@@ -626,7 +626,7 @@ func TestDynamicChannelPoolOnCallStart(t *testing.T) {
 				return nil
 			},
 			PrimeRPC:    func(context.Context, *DCPEntry[*fakeDCPClient], string) error { return nil },
-			OnCallStart: func(_ context.Context, load int32) { loads = append(loads, load) },
+			OnCallStart: func(_ context.Context, _ *DCPEntry[*fakeDCPClient], load int32) { loads = append(loads, load) },
 		},
 	)
 	if err != nil {
@@ -712,12 +712,18 @@ func (s *scriptedFixedStream) CloseSend() error             { return s.closeSend
 
 func newCallCountingFixedChannelPool(t *testing.T, underlying gtransport.ConnPool, onCallStart func(context.Context, int32)) *DynamicChannelPool[*fakeDCPClient] {
 	t.Helper()
+	var hook func(context.Context, *DCPEntry[*fakeDCPClient], int32)
+	if onCallStart != nil {
+		hook = func(ctx context.Context, _ *DCPEntry[*fakeDCPClient], load int32) {
+			onCallStart(ctx, load)
+		}
+	}
 	pool, err := NewFixedChannelPool(context.Background(), underlying, DCPHooks[*fakeDCPClient]{
 		NewEntryClient: func(_ context.Context, e *DCPEntry[*fakeDCPClient]) error {
 			e.Client = &fakeDCPClient{}
 			return nil
 		},
-		OnCallStart: onCallStart,
+		OnCallStart: hook,
 	})
 	if err != nil {
 		t.Fatalf("NewFixedChannelPool failed: %v", err)
@@ -967,7 +973,7 @@ func TestDynamicChannelPoolOnCallStartConcurrent(t *testing.T) {
 				return nil
 			},
 			PrimeRPC: func(context.Context, *DCPEntry[*fakeDCPClient], string) error { return nil },
-			OnCallStart: func(_ context.Context, load int32) {
+			OnCallStart: func(_ context.Context, _ *DCPEntry[*fakeDCPClient], load int32) {
 				calls.Add(1)
 				for {
 					cur := maxLoad.Load()
@@ -1173,5 +1179,41 @@ func TestDynamicChannelPool_PrimeRetryBaseDelay(t *testing.T) {
 	}
 	if got := attempts.Load(); got != 8 {
 		t.Fatalf("prime attempts = %d, want 8", got)
+	}
+}
+
+func TestDynamicChannelPoolOnEntryDrain(t *testing.T) {
+	ctx := context.Background()
+	drained := make(chan uint64, 2)
+	pool, err := NewDynamicChannelPool[*fakeDCPClient](
+		ctx,
+		DCPConfig{DCPEnabled: true, DCPInitialChannels: 2, DCPMinChannels: 1, DCPMaxChannels: 2, DCPDrainIdleGrace: time.Hour},
+		DCPHooks[*fakeDCPClient]{
+			Dial: func(context.Context) (gtransport.ConnPool, error) {
+				return &scriptedDCPConnPool{onCall: func() error { return nil }}, nil
+			},
+			NewEntryClient: func(_ context.Context, e *DCPEntry[*fakeDCPClient]) error {
+				e.Client = &fakeDCPClient{}
+				return nil
+			},
+			PrimeRPC: func(context.Context, *DCPEntry[*fakeDCPClient], string) error { return nil },
+			OnEntryDrain: func(e *DCPEntry[*fakeDCPClient]) {
+				drained <- e.ID
+			},
+		},
+	)
+	if err != nil {
+		t.Fatalf("NewDynamicChannelPool failed: %v", err)
+	}
+	defer pool.Close()
+
+	pool.RemoveEntries(1)
+	select {
+	case id := <-drained:
+		if id == 0 {
+			t.Fatal("OnEntryDrain received zero entry ID")
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("OnEntryDrain was not called immediately on RemoveEntries")
 	}
 }

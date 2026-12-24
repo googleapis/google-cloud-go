@@ -241,7 +241,7 @@ func TestChannelPoolBuiltinMetricsLaneFollowsFallback(t *testing.T) {
 	reader, mp := newDCPManualReader()
 	m := newPoolBuiltinMetricsForTest(t, p, channelPoolBuiltinMetricsConfig{meterProvider: mp, lane: laneDirectPath}, f)
 
-	m.recordChannelLoad(context.Background(), 2)
+	m.recordChannelLoad(context.Background(), nil, 2)
 	rm := collectDCPMetrics(t, reader)
 	requireChannelCounts(t, channelCountByState(t, rm, poolModeDynamic, laneDirectPath), 2, 0)
 	if dp := channelLoadPoint(t, rm, poolModeDynamic, laneDirectPath); dp.Count != 1 || dp.Sum != 2 {
@@ -252,7 +252,7 @@ func TestChannelPoolBuiltinMetricsLaneFollowsFallback(t *testing.T) {
 	if !f.closeWindow(time.Now()).switched {
 		t.Fatal("fallback did not switch to CloudPath")
 	}
-	m.recordChannelLoad(context.Background(), 3)
+	m.recordChannelLoad(context.Background(), nil, 3)
 	rm = collectDCPMetrics(t, reader)
 	requireChannelCounts(t, channelCountByState(t, rm, poolModeDynamic, laneCloudPath), 2, 0)
 	hist := requireDCPMetric(t, rm, channelLoadMetricName).Data.(metricdata.Histogram[float64])
@@ -408,7 +408,7 @@ func TestChannelPoolBuiltinMetricsRegistrationErrorKeepsOtherMetric(t *testing.T
 			meter := &failingChannelPoolMeter{Meter: sdkMP.Meter(builtInMetricsMeterName)}
 			tt.fail(meter)
 			m := newPoolBuiltinMetricsForTest(t, p, channelPoolBuiltinMetricsConfig{meterProvider: &failingChannelPoolMeterProvider{meter: meter}, lane: laneCloudPath}, nil)
-			m.recordChannelLoad(context.Background(), 1)
+			m.recordChannelLoad(context.Background(), nil, 1)
 
 			rm := collectDCPMetrics(t, reader)
 			if _, got := findDCPMetric(rm, channelCountMetricName); got != tt.wantCount {
@@ -468,13 +468,16 @@ func TestChannelPoolBuiltinMetricsCollectWhilePoolChanges(t *testing.T) {
 
 func TestChannelPoolBuiltinMetricsRecordsChannelLoad(t *testing.T) {
 	p, _ := newDCPRefTestPool(t, 1)
+	f := newTestDirectPathFallback(t)
+	e := p.GetEntries()[0]
+	e.Pool = newChannelSlot(e.Pool, f)
 	reader, mp := newDCPManualReader()
-	m := newPoolBuiltinMetricsForTest(t, p, channelPoolBuiltinMetricsConfig{meterProvider: mp, lane: laneDirectPath}, nil)
-	m.recordChannelLoad(context.Background(), 3)
+	m := newPoolBuiltinMetricsForTest(t, p, channelPoolBuiltinMetricsConfig{meterProvider: mp, lane: laneDirectPath}, f)
+	m.recordChannelLoad(context.Background(), e, 3)
 	if dp := channelLoadPoint(t, collectDCPMetrics(t, reader), poolModeDynamic, laneDirectPath); dp.Count != 1 || dp.Sum != 3 {
 		t.Fatalf("channel_load mismatch:\n Got: count %d, sum %v\nWant: count 1, sum 3", dp.Count, dp.Sum)
 	}
-	if allocs := testing.AllocsPerRun(100, func() { m.recordChannelLoad(context.Background(), 3) }); allocs != 0 {
+	if allocs := testing.AllocsPerRun(100, func() { m.recordChannelLoad(context.Background(), e, 3) }); allocs != 0 {
 		t.Fatalf("allocations per channel_load record mismatch:\n Got: %v\nWant: 0", allocs)
 	}
 }
