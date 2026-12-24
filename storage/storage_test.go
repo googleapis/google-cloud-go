@@ -46,6 +46,7 @@ import (
 	"google.golang.org/api/iterator"
 	"google.golang.org/api/option"
 	raw "google.golang.org/api/storage/v1"
+	"google.golang.org/grpc/metadata"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
@@ -3062,4 +3063,181 @@ func TestGRPCClientWithoutAuthenticationCredsNil(t *testing.T) {
 	if unauth.creds != nil {
 		t.Errorf("NewGRPCClient(WithoutAuthentication) populated Client.creds = %v, want nil", unauth.creds)
 	}
+}
+
+func TestEmulatorHostPreservesCredentialsForSignedURL(t *testing.T) {
+	key, err := rsa.GenerateKey(rand.Reader, 2048)
+	if err != nil {
+		t.Fatalf("rsa.GenerateKey: %v", err)
+	}
+	pemKey := pem.EncodeToMemory(&pem.Block{
+		Type:  "RSA PRIVATE KEY",
+		Bytes: x509.MarshalPKCS1PrivateKey(key),
+	})
+	const wantEmail = "emulator-signer@example.iam.gserviceaccount.com"
+	saJSON, err := json.Marshal(map[string]string{
+		"type":         "service_account",
+		"client_email": wantEmail,
+		"private_key":  string(pemKey),
+		"token_uri":    "https://oauth2.googleapis.com/token",
+	})
+	if err != nil {
+		t.Fatalf("json.Marshal: %v", err)
+	}
+
+	var gotAuthHeader string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotAuthHeader = r.Header.Get("Authorization")
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"name":"test-bucket"}`))
+	}))
+	defer srv.Close()
+
+	t.Run("http_with_auth_credentials_json", func(t *testing.T) {
+		t.Setenv("STORAGE_EMULATOR_HOST", srv.URL)
+		gotAuthHeader = "unset"
+
+		c, err := NewClient(t.Context(),
+			option.WithAuthCredentialsJSON(option.ServiceAccount, saJSON),
+		)
+		if err != nil {
+			t.Fatalf("NewClient: %v", err)
+		}
+		defer c.Close()
+
+		if _, err := c.Bucket("test-bucket").Attrs(t.Context()); err != nil {
+			t.Fatalf("Bucket.Attrs: %v", err)
+		}
+		if gotAuthHeader != "" {
+			t.Errorf("emulator request Authorization header = %q, want empty", gotAuthHeader)
+		}
+
+		u, err := c.Bucket("test-bucket").SignedURL("test-obj", &SignedURLOptions{
+			Scheme:  SigningSchemeV4,
+			Method:  "GET",
+			Expires: time.Now().Add(15 * time.Minute),
+		})
+		if err != nil {
+			t.Fatalf("Bucket.SignedURL: %v", err)
+		}
+		wantHost := srv.Listener.Addr().String()
+		if !strings.Contains(u, wantHost+"/") {
+			t.Errorf("SignedURL = %q, want host %q", u, wantHost)
+		}
+		if !strings.Contains(u, "emulator-signer%40example.iam.gserviceaccount.com") {
+			t.Errorf("SignedURL = %q, want credential email %s", u, wantEmail)
+		}
+
+		p, err := c.Bucket("test-bucket").GenerateSignedPostPolicyV4("test-obj", &PostPolicyV4Options{
+			Expires: time.Now().Add(15 * time.Minute),
+		})
+		if err != nil {
+			t.Fatalf("Bucket.GenerateSignedPostPolicyV4: %v", err)
+		}
+		if cred := p.Fields["x-goog-credential"]; !strings.Contains(cred, wantEmail) {
+			t.Errorf("x-goog-credential = %q, want %s", cred, wantEmail)
+		}
+	})
+
+	t.Run("http_with_gac_env", func(t *testing.T) {
+		credsPath := t.TempDir() + "/sa.json"
+		if err := os.WriteFile(credsPath, saJSON, 0600); err != nil {
+			t.Fatalf("WriteFile: %v", err)
+		}
+		t.Setenv("STORAGE_EMULATOR_HOST", srv.URL)
+		t.Setenv("GOOGLE_APPLICATION_CREDENTIALS", credsPath)
+		gotAuthHeader = "unset"
+
+		c, err := NewClient(t.Context())
+		if err != nil {
+			t.Fatalf("NewClient: %v", err)
+		}
+		defer c.Close()
+
+		if _, err := c.Bucket("test-bucket").Attrs(t.Context()); err != nil {
+			t.Fatalf("Bucket.Attrs: %v", err)
+		}
+		if gotAuthHeader != "" {
+			t.Errorf("emulator request Authorization header = %q, want empty", gotAuthHeader)
+		}
+
+		u, err := c.Bucket("test-bucket").SignedURL("test-obj", &SignedURLOptions{
+			Scheme:  SigningSchemeV4,
+			Method:  "GET",
+			Expires: time.Now().Add(15 * time.Minute),
+		})
+		if err != nil {
+			t.Fatalf("Bucket.SignedURL: %v", err)
+		}
+		if !strings.Contains(u, "emulator-signer%40example.iam.gserviceaccount.com") {
+			t.Errorf("SignedURL = %q, want credential email %s", u, wantEmail)
+		}
+	})
+
+	t.Run("http_without_authentication", func(t *testing.T) {
+		t.Setenv("STORAGE_EMULATOR_HOST", srv.URL)
+		c, err := NewClient(t.Context(), option.WithoutAuthentication())
+		if err != nil {
+			t.Fatalf("NewClient: %v", err)
+		}
+		defer c.Close()
+		if c.creds != nil {
+			t.Errorf("Client.creds = %v, want nil", c.creds)
+		}
+	})
+
+	t.Run("grpc_with_auth_credentials_json", func(t *testing.T) {
+		srv := &authHeaderCaptureStorageServer{}
+		startFakeStorageServer(t, srv)
+		c, err := NewGRPCClient(t.Context(),
+			option.WithAuthCredentialsJSON(option.ServiceAccount, saJSON),
+		)
+		if err != nil {
+			t.Fatalf("NewGRPCClient: %v", err)
+		}
+		defer c.Close()
+
+		if _, err := c.Bucket("test-bucket").Attrs(t.Context()); err != nil {
+			t.Fatalf("Bucket.Attrs: %v", err)
+		}
+		if len(srv.authHeaders) > 0 {
+			t.Errorf("gRPC emulator request authorization metadata = %v, want empty", srv.authHeaders)
+		}
+
+		u, err := c.Bucket("test-bucket").SignedURL("test-obj", &SignedURLOptions{
+			Scheme:  SigningSchemeV4,
+			Method:  "GET",
+			Expires: time.Now().Add(15 * time.Minute),
+		})
+		if err != nil {
+			t.Fatalf("Bucket.SignedURL: %v", err)
+		}
+		if !strings.Contains(u, "emulator-signer%40example.iam.gserviceaccount.com") {
+			t.Errorf("SignedURL = %q, want credential email %s", u, wantEmail)
+		}
+	})
+
+	t.Run("grpc_without_authentication", func(t *testing.T) {
+		startFakeStorageServer(t, &authHeaderCaptureStorageServer{})
+		c, err := NewGRPCClient(t.Context(), option.WithoutAuthentication())
+		if err != nil {
+			t.Fatalf("NewGRPCClient: %v", err)
+		}
+		defer c.Close()
+		if c.creds != nil {
+			t.Errorf("Client.creds = %v, want nil", c.creds)
+		}
+	})
+}
+
+type authHeaderCaptureStorageServer struct {
+	storagepb.UnimplementedStorageServer
+	authHeaders []string
+}
+
+func (s *authHeaderCaptureStorageServer) GetBucket(ctx context.Context, req *storagepb.GetBucketRequest) (*storagepb.Bucket, error) {
+	if md, ok := metadata.FromIncomingContext(ctx); ok {
+		s.authHeaders = append([]string(nil), md.Get("authorization")...)
+	}
+	return &storagepb.Bucket{Name: req.GetName()}, nil
 }

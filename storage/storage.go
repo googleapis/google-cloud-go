@@ -198,6 +198,8 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 			}
 		}
 	} else {
+		creds = resolveEmulatorSigningCreds(ctx, ur, opts)
+
 		var hostURL *url.URL
 
 		if strings.Contains(host, "://") {
@@ -307,9 +309,13 @@ func NewGRPCClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			isHTTP:        false,
 		}
 	}
+	creds := tc.creds
+	if creds == nil && os.Getenv("STORAGE_EMULATOR_HOST_GRPC") != "" {
+		creds = resolveEmulatorSigningCreds(ctx, ur, opts)
+	}
 	c := &Client{
 		tc:                    tcWrapped,
-		creds:                 tc.creds,
+		creds:                 creds,
 		universeDomain:        universeDomain,
 		grpcAppendableUploads: tc.config.grpcAppendableUploads,
 		rpcSystem:             rpcSystemGRPC,
@@ -318,6 +324,25 @@ func NewGRPCClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		c.bucketMetadataCache = newBucketMetadataCache(defaultBucketMetadataCacheLimit, c.tc)
 	}
 	return c, nil
+}
+
+// resolveEmulatorSigningCreds extracts credentials from caller options for local
+// signing operations (SignedURL and GenerateSignedPostPolicyV4) when an emulator
+// host is configured. Emulator network requests remain unauthenticated.
+func resolveEmulatorSigningCreds(ctx context.Context, ur *internaloption.UnsafeResolver, opts []option.ClientOption) *auth.Credentials {
+	if ur.ResolvedWithoutAuthentication() || ur.ResolvedWithAPIKeyIsCustom() || ur.ResolvedGRPCConnIsCustom() {
+		return nil
+	}
+	credOpts := append([]option.ClientOption{
+		option.WithScopes(ScopeFullControl, "https://www.googleapis.com/auth/cloud-platform"),
+		internaloption.EnableNewAuthLibrary(),
+	}, opts...)
+	c, err := internaloption.AuthCreds(ctx, credOpts)
+	if err != nil || c == nil {
+		return nil
+	}
+	clone := *c
+	return &clone
 }
 
 // CheckDirectConnectivitySupported checks if gRPC direct connectivity
