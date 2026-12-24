@@ -1,6 +1,22 @@
 # Changes
 
 
+## [1.73.0](https://github.com/googleapis/google-cloud-go/compare/storage/v1.72.0...storage/v1.73.0) (2026-12-24)
+
+
+### Features
+
+* **storage:** Warn once on metrics export failures and dual-export GCM with custom exporter/provider ([#21185](https://github.com/googleapis/google-cloud-go/issues/21185)) ([9546d24](https://github.com/googleapis/google-cloud-go/commit/9546d24bfd1228e53af2eb6ca6ca930f1f0cd0b0))
+
+
+### Bug Fixes
+
+* **storage:** Detect and retry HTTP XML mid-stream read stalls ([#21213](https://github.com/googleapis/google-cloud-go/issues/21213)) ([f91d826](https://github.com/googleapis/google-cloud-go/commit/f91d82688571c02c547e30efaad41d84ec540efe))
+* **storage:** Fix HTTP reader reopen, lifecycle, and retry deadline handling ([#21211](https://github.com/googleapis/google-cloud-go/issues/21211)) ([ea936ca](https://github.com/googleapis/google-cloud-go/commit/ea936ca3160a6e9756885abcc285ffaf79da0761))
+* **storage:** Lazily reopen idle-evicted appendable BidiWriteObject streams ([#21084](https://github.com/googleapis/google-cloud-go/issues/21084)) ([ee4f0e5](https://github.com/googleapis/google-cloud-go/commit/ee4f0e52b9ef90eab07036e6ba4b3751910235ae))
+* **storage:** Strip target query in metrics host and proxy checks ([#21208](https://github.com/googleapis/google-cloud-go/issues/21208)) ([28b0ad0](https://github.com/googleapis/google-cloud-go/commit/28b0ad09b2a72d789a96f57eca2f75c4f0c2440c))
+* **storage:** Validate positive read stall Min and add stallReader building blocks ([#21212](https://github.com/googleapis/google-cloud-go/issues/21212)) ([83843ed](https://github.com/googleapis/google-cloud-go/commit/83843ed0f2215f9be59ad7d2f2728ebc10bbe100))
+
 ## [1.72.0](https://github.com/googleapis/google-cloud-go/compare/storage/v1.71.1...storage/v1.72.0) (2026-12-17)
 
 
