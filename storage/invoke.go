@@ -151,7 +151,8 @@ func maxAttemptsErr(maxAttempts int, lastErr error) error {
 // readerRetryState shares retry identity, attempt count, backoff, and deadline
 // across an HTTP reader's initial open and mid-stream reopens. It is not safe
 // for concurrent use, expects the same retry and isIdempotent arguments to be
-// passed to run, and must not be combined with withProgressReset.
+// passed to run, and must not be combined with withProgressReset or
+// withAlwaysRetry.
 type readerRetryState struct {
 	invocationID     string
 	attempts         int
@@ -343,7 +344,6 @@ func run(ctx context.Context, call func(ctx context.Context) error, retry *retry
 			if ctx.Err() != nil || alwaysRetries >= maxConsecutiveAlwaysRetries {
 				return lastErr
 			}
-			st.lastErr = lastErr
 			alwaysRetries++
 			if alwaysRetries > maxAlwaysRetriesBeforeBackoff {
 				if err := st.waitRetry(ctx, start, lastErr); err != nil {

@@ -4922,7 +4922,7 @@ func TestGRPCWriter_IdleDormancyUnit(t *testing.T) {
 				go func() {
 					err := run(w.preRunCtx, func(ctx context.Context) error {
 						return attemptWriteLoop(ctx, w)
-					}, w.writerRetryConfig(), w.settings.idempotent, withProgressReset(w.budget.consumeProgress))
+					}, w.writerRetryConfig(), w.settings.idempotent, withProgressReset(w.budget.consumeProgress), w.redirectRunOption())
 					w.streamResult = err
 					close(w.donec)
 					runDone <- err

@@ -1069,17 +1069,19 @@ func TestInvokeWithAlwaysRetry(t *testing.T) {
 			wantCalls: maxAlwaysRetriesBeforeBackoff + 1,
 		},
 		{
-			desc:      "succeeds after backoff on consecutive retries",
-			backoff:   &gax.Backoff{Initial: time.Millisecond, Max: time.Millisecond},
-			errs:      append(slices.Repeat([]error{errRedirect}, maxAlwaysRetriesBeforeBackoff+1), nil),
-			wantCalls: maxAlwaysRetriesBeforeBackoff + 2,
+			desc:         "succeeds after backoff on consecutive retries",
+			backoff:      &gax.Backoff{Initial: time.Millisecond, Max: time.Millisecond},
+			errs:         append(slices.Repeat([]error{errRedirect}, maxAlwaysRetriesBeforeBackoff+1), nil),
+			wantCalls:    maxAlwaysRetriesBeforeBackoff + 2,
+			wantAttempts: []int{1, 2, 3, 4, 5},
 		},
 		{
-			desc:      "stops after max consecutive retries",
-			backoff:   &gax.Backoff{Initial: time.Millisecond, Max: time.Millisecond},
-			errs:      append(slices.Repeat([]error{errRedirect}, maxConsecutiveAlwaysRetries+1), nil),
-			wantErr:   errRedirect,
-			wantCalls: maxConsecutiveAlwaysRetries + 1,
+			desc:          "stops after max consecutive retries",
+			backoff:       &gax.Backoff{Initial: time.Millisecond, Max: time.Millisecond},
+			errs:          append(slices.Repeat([]error{errRedirect}, maxConsecutiveAlwaysRetries+1), nil),
+			wantErr:       errRedirect,
+			wantErrPrefix: errRedirect.Error(),
+			wantCalls:     maxConsecutiveAlwaysRetries + 1,
 		},
 		{
 			// The redirect that reports progress starts the new streak, so
@@ -1103,11 +1105,12 @@ func TestInvokeWithAlwaysRetry(t *testing.T) {
 			wantAttempts: []int{1, 2, 3, 4, 5, 6, 7, 8},
 		},
 		{
-			desc:         "stops when the context is done",
-			errs:         []error{errRedirect, nil},
-			cancelOnCall: true,
-			wantErr:      errRedirect,
-			wantCalls:    1,
+			desc:          "stops when the context is done",
+			errs:          []error{errRedirect, nil},
+			cancelOnCall:  true,
+			wantErr:       errRedirect,
+			wantErrPrefix: errRedirect.Error(),
+			wantCalls:     1,
 		},
 	} {
 		t.Run(tc.desc, func(t *testing.T) {
@@ -1131,14 +1134,14 @@ func TestInvokeWithAlwaysRetry(t *testing.T) {
 			ctx, cancel := context.WithTimeout(context.Background(), timeout)
 			defer cancel()
 			calls := 0
-			var gotHeaders []string
+			var gotAttempts []int
 			opts := []runOption{withAlwaysRetry(func(err error) bool { return errors.Is(err, errRedirect) })}
 			if tc.resetAfter > 0 {
 				opts = append(opts, withProgressReset(func() bool { return calls == tc.resetAfter }))
 			}
 			err := run(ctx, func(ctx context.Context) error {
 				calls++
-				gotHeaders = append(gotHeaders, strings.Join(callctx.HeadersFromContext(ctx)["x-goog-api-client"], " "))
+				gotAttempts = append(gotAttempts, parseRetryInfo(callctx.HeadersFromContext(ctx)[xGoogHeaderKey]).attempt)
 				if tc.cancelOnCall {
 					cancel()
 				}
@@ -1156,13 +1159,8 @@ func TestInvokeWithAlwaysRetry(t *testing.T) {
 			if calls != tc.wantCalls {
 				t.Errorf("calls: got %d, want %d", calls, tc.wantCalls)
 			}
-			if tc.wantAttempts != nil && len(gotHeaders) != len(tc.wantAttempts) {
-				t.Fatalf("got %d x-goog-api-client headers, want %d", len(gotHeaders), len(tc.wantAttempts))
-			}
-			for i, want := range tc.wantAttempts {
-				if wantCount := fmt.Sprintf("gccl-attempt-count/%d ", want); !strings.Contains(gotHeaders[i]+" ", wantCount) {
-					t.Errorf("call %d header = %q, want substring %q", i+1, gotHeaders[i], wantCount)
-				}
+			if tc.wantAttempts != nil && !slices.Equal(gotAttempts, tc.wantAttempts) {
+				t.Errorf("attempt headers = %v, want %v", gotAttempts, tc.wantAttempts)
 			}
 		})
 	}
