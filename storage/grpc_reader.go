@@ -239,10 +239,19 @@ func (c *grpcStorageClient) NewRangeReaderReadObject(ctx context.Context, params
 		wantCRC = checksums.GetCrc32C()
 	}
 
+	// A retry must use the absolute start even for a suffix read.
+	remain := rangeReaderRemain(size, startOffset, params.length)
+	if cr := msg.GetContentRange(); cr != nil {
+		startOffset = cr.GetStart()
+		remain = cr.GetEnd() - startOffset
+	}
+
+	params.offset = startOffset
 	metadata := obj.GetMetadata()
 	r = &Reader{
 		Attrs: ReaderObjectAttrs{
 			Size:            size,
+			StartOffset:     startOffset,
 			ContentType:     obj.GetContentType(),
 			ContentEncoding: obj.GetContentEncoding(),
 			CacheControl:    obj.GetCacheControl(),
@@ -253,11 +262,10 @@ func (c *grpcStorageClient) NewRangeReaderReadObject(ctx context.Context, params
 		},
 		objectMetadata: &metadata,
 		reader: &gRPCReadObjectReader{
-			stream:    res.stream,
-			reopen:    reopen,
-			cancel:    cancel,
-			size:      size,
-			readLimit: params.length,
+			stream: res.stream,
+			reopen: reopen,
+			cancel: cancel,
+			size:   remain,
 			// Preserve the decoder to read out object data when Read/WriteTo is called.
 			currMsg:         res.decoder,
 			wantChunkCRC:    chunkCRC,
@@ -269,18 +277,9 @@ func (c *grpcStorageClient) NewRangeReaderReadObject(ctx context.Context, params
 			disableCRCCheck: params.disableCRCCheck,
 		},
 		checkCRC: checkCRC,
+		remain:   remain,
 		bucket:   params.bucket,
 		object:   params.object,
-	}
-
-	cr := msg.GetContentRange()
-	if cr != nil {
-		r.Attrs.StartOffset = cr.GetStart()
-		r.remain = cr.GetEnd() - cr.GetStart()
-	} else {
-		// Without a content range, derive the expected byte count from the
-		// request rather than assuming the whole object is returned.
-		r.remain = rangeReaderRemain(size, startOffset, params.length)
 	}
 
 	// For a zero-length request, explicitly close the stream and set remaining
@@ -300,7 +299,6 @@ type readStreamResponseReadObject struct {
 
 type gRPCReadObjectReader struct {
 	seen, size      int64
-	readLimit       int64
 	zeroRange       bool
 	stream          storagepb.Storage_ReadObjectClient
 	reopen          func(seen int64) (*readStreamResponseReadObject, context.CancelFunc, error)
@@ -354,7 +352,7 @@ func (r *gRPCReadObjectReader) Read(p []byte) (int, error) {
 	}
 	// The entire object has been read by this reader, check the checksum if
 	// necessary and return EOF.
-	if r.size == r.seen || r.zeroRange {
+	if r.seen >= r.size || r.zeroRange {
 		if err := r.runCRCCheck(); err != nil {
 			return 0, err
 		}
@@ -439,7 +437,7 @@ func (r *gRPCReadObjectReader) WriteTo(w io.Writer) (int64, error) {
 	}
 	// The entire object has been read by this reader, check the checksum if
 	// necessary and return nil.
-	if r.size == r.seen || r.zeroRange {
+	if r.seen >= r.size || r.zeroRange {
 		if err := r.runCRCCheck(); err != nil {
 			return 0, err
 		}
@@ -485,6 +483,9 @@ func (r *gRPCReadObjectReader) WriteTo(w io.Writer) (int64, error) {
 			}
 		}
 
+		if r.seen >= r.size {
+			return r.seen - alreadySeen, r.runCRCCheck()
+		}
 		// Attempt to receive the next message on the stream.
 		// Will terminate with io.EOF once data has all come through.
 		// recv() handles stream reopening and retry logic so no need for retries here.
@@ -510,7 +511,7 @@ func (r *gRPCReadObjectReader) WriteTo(w io.Writer) (int64, error) {
 // Close drains a completed stream (bounded by defaultStreamDrainTimeout) so
 // the RPC ends cleanly, then cancels the context and frees buffers.
 func (r *gRPCReadObjectReader) Close() error {
-	if r.stream != nil && (r.size == r.seen || r.zeroRange) {
+	if r.stream != nil && (r.seen >= r.size || r.zeroRange) {
 		drainStreamOnCompletion(r.cancel, r.stream)
 	}
 	if r.cancel != nil {
@@ -564,7 +565,7 @@ func (r *gRPCReadObjectReader) recv() error {
 	if err != nil && r.settings != nil && r.settings.retry.runShouldRetry(err, nil) {
 		// A zero ReadLimit means read to the end of the object. Reopening
 		// after the last requested byte would extend a bounded range.
-		if r.readLimit > 0 && r.seen >= r.readLimit {
+		if r.seen >= r.size {
 			return io.EOF
 		}
 		// This will "close" the existing stream and immediately attempt to
