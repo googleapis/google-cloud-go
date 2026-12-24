@@ -496,6 +496,31 @@ func TestShouldRetry(t *testing.T) {
 			inputErr:    errReadStallTimeout,
 			shouldRetry: true,
 		},
+		{
+			desc:        "unavailable_wrapping_xds_unauthenticated",
+			inputErr:    status.Error(codes.Unavailable, "name resolver error: xds: error received from xDS stream: rpc error: code = Unauthenticated desc = transport: per-RPC creds failed due to error: compute: Received 403 Permission 'iam.serviceAccounts.getAccessToken' denied"),
+			shouldRetry: false,
+		},
+		{
+			desc:        "unavailable_wrapping_permission_denied",
+			inputErr:    status.Error(codes.Unavailable, "name resolver error: xds: error received from xDS stream: rpc error: code = PermissionDenied desc = caller does not have permission"),
+			shouldRetry: false,
+		},
+		{
+			desc:        "wrapped_unavailable_with_xds_unauthenticated",
+			inputErr:    fmt.Errorf("wrapped: %w", status.Error(codes.Unavailable, "name resolver error: rpc error: code = Unauthenticated desc = invalid token")),
+			shouldRetry: false,
+		},
+		{
+			desc:        "unavailable_wrapping_transient_unavailable",
+			inputErr:    status.Error(codes.Unavailable, "name resolver error: xds: error received from xDS stream: rpc error: code = Unavailable desc = connection reset"),
+			shouldRetry: true,
+		},
+		{
+			desc:        "unavailable_mentioning_unauthenticated_object_name",
+			inputErr:    status.Error(codes.Unavailable, "transient error reading Unauthenticated/PermissionDenied object"),
+			shouldRetry: true,
+		},
 	} {
 		t.Run(test.desc, func(s *testing.T) {
 			got := ShouldRetry(test.inputErr)
@@ -504,6 +529,27 @@ func TestShouldRetry(t *testing.T) {
 				s.Errorf("got %v, want %v", got, test.shouldRetry)
 			}
 		})
+	}
+}
+
+func TestRunStopsOnUnavailableWrappingAuthError(t *testing.T) {
+	t.Parallel()
+
+	xdsAuthErr := status.Error(codes.Unavailable, "name resolver error: xds: error received from xDS stream: rpc error: code = Unauthenticated desc = transport: per-RPC creds failed")
+	attempts := 0
+	retryCfg := defaultRetry.clone()
+	retryCfg.backoff = &gax.Backoff{Initial: time.Millisecond}
+
+	err := run(t.Context(), func(ctx context.Context) error {
+		attempts++
+		return xdsAuthErr
+	}, retryCfg, true)
+
+	if !errors.Is(err, xdsAuthErr) {
+		t.Errorf("got err %v, want %v", err, xdsAuthErr)
+	}
+	if attempts != 1 {
+		t.Errorf("got %d attempts, want 1", attempts)
 	}
 }
 

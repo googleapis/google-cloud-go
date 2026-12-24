@@ -430,7 +430,11 @@ func ShouldRetry(err error) bool {
 	}
 	// UNAVAILABLE, RESOURCE_EXHAUSTED, INTERNAL, and DEADLINE_EXCEEDED codes are all retryable for gRPC.
 	if st, ok := status.FromError(err); ok {
-		if code := st.Code(); code == codes.Unavailable || code == codes.ResourceExhausted || code == codes.Internal || code == codes.DeadlineExceeded {
+		code := st.Code()
+		if code == codes.Unavailable && isWrappedGRPCAuthError(st.Message()) {
+			return false
+		}
+		if code == codes.Unavailable || code == codes.ResourceExhausted || code == codes.Internal || code == codes.DeadlineExceeded {
 			return true
 		}
 	}
@@ -439,6 +443,14 @@ func ShouldRetry(err error) bool {
 		return ShouldRetry(e.Unwrap())
 	}
 	return false
+}
+
+// isWrappedGRPCAuthError reports whether a gRPC Unavailable status description
+// embeds a non-retryable Unauthenticated or PermissionDenied gRPC status
+// serialized as text by the xDS resolver / pickfirst balancer path.
+func isWrappedGRPCAuthError(msg string) bool {
+	return strings.Contains(msg, "rpc error: code = Unauthenticated desc =") ||
+		strings.Contains(msg, "rpc error: code = PermissionDenied desc =")
 }
 
 func isError(err error, httpErrorCode int, grpcErrorCode codes.Code) bool {
