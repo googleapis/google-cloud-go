@@ -326,18 +326,41 @@ func NewGRPCClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	return c, nil
 }
 
-// resolveEmulatorSigningCreds extracts credentials from caller options for local
-// signing operations (SignedURL and GenerateSignedPostPolicyV4) when an emulator
-// host is configured. Emulator network requests remain unauthenticated.
+// resolveEmulatorSigningCreds extracts explicitly configured credentials
+// (client options or GOOGLE_APPLICATION_CREDENTIALS) for local signing
+// operations (SignedURL and GenerateSignedPostPolicyV4) when an emulator host
+// is configured. Ambient gcloud ADC files and GCE metadata are skipped so
+// emulator clients remain offline and hermetic, and emulator network requests
+// remain unauthenticated.
 func resolveEmulatorSigningCreds(ctx context.Context, ur *internaloption.UnsafeResolver, opts []option.ClientOption) *auth.Credentials {
 	if ur.ResolvedWithoutAuthentication() || ur.ResolvedWithAPIKeyIsCustom() || ur.ResolvedGRPCConnIsCustom() {
 		return nil
 	}
-	credOpts := append([]option.ClientOption{
+	baseOpts := []option.ClientOption{
 		option.WithScopes(ScopeFullControl, "https://www.googleapis.com/auth/cloud-platform"),
 		internaloption.EnableNewAuthLibrary(),
-	}, opts...)
-	c, err := internaloption.AuthCreds(ctx, credOpts)
+	}
+	var (
+		c   *auth.Credentials
+		err error
+	)
+	if os.Getenv("GOOGLE_APPLICATION_CREDENTIALS") != "" {
+		c, err = internaloption.AuthCreds(ctx, append(baseOpts, opts...))
+	} else {
+		// Prepend an impossible credentials path so credentials.DetectDefault
+		// short-circuits instead of falling back to gcloud ADC or GCE metadata
+		// when no explicit credential option is supplied. Any caller-supplied
+		// credential option takes precedence, except legacy WithCredentialsJSON
+		// which triggers the mutually-exclusive file+JSON validation error.
+		sentinelOpts := make([]option.ClientOption, 0, len(baseOpts)+len(opts)+1)
+		sentinelOpts = append(sentinelOpts, option.WithCredentialsFile("\x00"))
+		sentinelOpts = append(sentinelOpts, baseOpts...)
+		sentinelOpts = append(sentinelOpts, opts...)
+		c, err = internaloption.AuthCreds(ctx, sentinelOpts)
+		if err != nil && strings.Contains(err.Error(), "both credentials file and JSON were provided") {
+			c, err = internaloption.AuthCreds(ctx, append(baseOpts, opts...))
+		}
+	}
 	if err != nil || c == nil {
 		return nil
 	}

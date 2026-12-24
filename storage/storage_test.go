@@ -3217,6 +3217,154 @@ func TestEmulatorHostPreservesCredentialsForSignedURL(t *testing.T) {
 		}
 	})
 
+	t.Run("http_no_creds_ignores_ambient_gcloud_adc", func(t *testing.T) {
+		cfgDir := t.TempDir()
+		gcloudDir := cfgDir + "/.config/gcloud"
+		if err := os.MkdirAll(gcloudDir, 0700); err != nil {
+			t.Fatalf("MkdirAll: %v", err)
+		}
+		for _, p := range []string{
+			cfgDir + "/application_default_credentials.json",
+			gcloudDir + "/application_default_credentials.json",
+		} {
+			if err := os.WriteFile(p, saJSON, 0600); err != nil {
+				t.Fatalf("WriteFile(%q): %v", p, err)
+			}
+		}
+		t.Setenv("HOME", cfgDir)
+		t.Setenv("CLOUDSDK_CONFIG", cfgDir)
+		t.Setenv("XDG_CONFIG_HOME", cfgDir+"/.config")
+		t.Setenv("GOOGLE_APPLICATION_CREDENTIALS", "")
+		t.Setenv("STORAGE_EMULATOR_HOST", srv.URL)
+
+		c, err := NewClient(t.Context())
+		if err != nil {
+			t.Fatalf("NewClient: %v", err)
+		}
+		defer c.Close()
+		if c.creds != nil {
+			t.Errorf("Client.creds = %v, want nil when no explicit credentials are configured", c.creds)
+		}
+	})
+
+	t.Run("http_with_legacy_credentials_json", func(t *testing.T) {
+		t.Setenv("GOOGLE_APPLICATION_CREDENTIALS", "")
+		t.Setenv("STORAGE_EMULATOR_HOST", srv.URL)
+		gotAuthHeader = "unset"
+
+		c, err := NewClient(t.Context(), option.WithCredentialsJSON(saJSON))
+		if err != nil {
+			t.Fatalf("NewClient: %v", err)
+		}
+		defer c.Close()
+
+		if _, err := c.Bucket("test-bucket").Attrs(t.Context()); err != nil {
+			t.Fatalf("Bucket.Attrs: %v", err)
+		}
+		if gotAuthHeader != "" {
+			t.Errorf("emulator request Authorization header = %q, want empty", gotAuthHeader)
+		}
+
+		u, err := c.Bucket("test-bucket").SignedURL("test-obj", &SignedURLOptions{
+			Scheme:  SigningSchemeV4,
+			Method:  "GET",
+			Expires: time.Now().Add(15 * time.Minute),
+		})
+		if err != nil {
+			t.Fatalf("Bucket.SignedURL: %v", err)
+		}
+		if !strings.Contains(u, "emulator-signer%40example.iam.gserviceaccount.com") {
+			t.Errorf("SignedURL = %q, want credential email %s", u, wantEmail)
+		}
+	})
+
+	t.Run("http_with_credentials_file", func(t *testing.T) {
+		credsPath := t.TempDir() + "/sa.json"
+		if err := os.WriteFile(credsPath, saJSON, 0600); err != nil {
+			t.Fatalf("WriteFile: %v", err)
+		}
+		t.Setenv("GOOGLE_APPLICATION_CREDENTIALS", "")
+		t.Setenv("STORAGE_EMULATOR_HOST", srv.URL)
+
+		c, err := NewClient(t.Context(), option.WithCredentialsFile(credsPath))
+		if err != nil {
+			t.Fatalf("NewClient: %v", err)
+		}
+		defer c.Close()
+
+		u, err := c.Bucket("test-bucket").SignedURL("test-obj", &SignedURLOptions{
+			Scheme:  SigningSchemeV4,
+			Method:  "GET",
+			Expires: time.Now().Add(15 * time.Minute),
+		})
+		if err != nil {
+			t.Fatalf("Bucket.SignedURL: %v", err)
+		}
+		if !strings.Contains(u, "emulator-signer%40example.iam.gserviceaccount.com") {
+			t.Errorf("SignedURL = %q, want credential email %s", u, wantEmail)
+		}
+	})
+
+	t.Run("grpc_no_creds_ignores_ambient_gcloud_adc", func(t *testing.T) {
+		cfgDir := t.TempDir()
+		gcloudDir := cfgDir + "/.config/gcloud"
+		if err := os.MkdirAll(gcloudDir, 0700); err != nil {
+			t.Fatalf("MkdirAll: %v", err)
+		}
+		for _, p := range []string{
+			cfgDir + "/application_default_credentials.json",
+			gcloudDir + "/application_default_credentials.json",
+		} {
+			if err := os.WriteFile(p, saJSON, 0600); err != nil {
+				t.Fatalf("WriteFile(%q): %v", p, err)
+			}
+		}
+		t.Setenv("HOME", cfgDir)
+		t.Setenv("CLOUDSDK_CONFIG", cfgDir)
+		t.Setenv("XDG_CONFIG_HOME", cfgDir+"/.config")
+		t.Setenv("GOOGLE_APPLICATION_CREDENTIALS", "")
+		startFakeStorageServer(t, &authHeaderCaptureStorageServer{})
+
+		c, err := NewGRPCClient(t.Context())
+		if err != nil {
+			t.Fatalf("NewGRPCClient: %v", err)
+		}
+		defer c.Close()
+		if c.creds != nil {
+			t.Errorf("Client.creds = %v, want nil when no explicit credentials are configured", c.creds)
+		}
+	})
+
+	t.Run("grpc_with_legacy_credentials_json", func(t *testing.T) {
+		t.Setenv("GOOGLE_APPLICATION_CREDENTIALS", "")
+		srv := &authHeaderCaptureStorageServer{}
+		startFakeStorageServer(t, srv)
+		c, err := NewGRPCClient(t.Context(), option.WithCredentialsJSON(saJSON))
+		if err != nil {
+			t.Fatalf("NewGRPCClient: %v", err)
+		}
+		defer c.Close()
+
+		if _, err := c.Bucket("test-bucket").Attrs(t.Context()); err != nil {
+			t.Fatalf("Bucket.Attrs: %v", err)
+		}
+		if len(srv.authHeaders) > 0 {
+			t.Errorf("gRPC emulator request authorization metadata = %v, want empty", srv.authHeaders)
+		}
+
+		u, err := c.Bucket("test-bucket").SignedURL("test-obj", &SignedURLOptions{
+			Scheme:  SigningSchemeV4,
+			Method:  "GET",
+			Expires: time.Now().Add(15 * time.Minute),
+		})
+		if err != nil {
+			t.Fatalf("Bucket.SignedURL: %v", err)
+		}
+		if !strings.Contains(u, "emulator-signer%40example.iam.gserviceaccount.com") {
+			t.Errorf("SignedURL = %q, want credential email %s", u, wantEmail)
+		}
+	})
+
 	t.Run("grpc_without_authentication", func(t *testing.T) {
 		startFakeStorageServer(t, &authHeaderCaptureStorageServer{})
 		c, err := NewGRPCClient(t.Context(), option.WithoutAuthentication())
