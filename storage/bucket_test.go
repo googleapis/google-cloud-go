@@ -2179,12 +2179,16 @@ func TestDefaultSignBlobGRPCReusesHTTPClient(t *testing.T) {
 		newSignBytesHTTPClient = origFactory
 	})
 
-	t.Run("reuses_across_sequential_and_concurrent_calls_and_closes_idle", func(t *testing.T) {
+	t.Run("reuses_client_and_endpoint_and_rejects_after_close", func(t *testing.T) {
 		var factoryCalls atomic.Int32
 		var reqCalls atomic.Int32
+		const wantHost = "iamcredentials.mtls.googleapis.com"
 		tr := &closeIdleTrackingTransport{
 			roundTrip: func(req *http.Request) (*http.Response, error) {
 				reqCalls.Add(1)
+				if req.URL.Host != wantHost {
+					return nil, fmt.Errorf("request host = %q, want %q", req.URL.Host, wantHost)
+				}
 				return &http.Response{
 					StatusCode: http.StatusOK,
 					Body:       bodyReader(`{"signedBlob":"c2ln"}`),
@@ -2193,15 +2197,14 @@ func TestDefaultSignBlobGRPCReusesHTTPClient(t *testing.T) {
 		}
 		newSignBytesHTTPClient = func(ctx context.Context, opts ...option.ClientOption) (*http.Client, string, error) {
 			factoryCalls.Add(1)
-			return &http.Client{Transport: tr}, "https://iamcredentials.googleapis.com/", nil
+			return &http.Client{Transport: tr}, "https://" + wantHost + "/", nil
 		}
 
 		c := &Client{
 			universeDomain: defaultUniverseDomain,
 			signBytesCache: &signBytesClientCache{},
 		}
-		b := c.Bucket("test-bucket")
-		signFn := b.defaultSignBytesFunc("signer@example.iam.gserviceaccount.com")
+		signFn := c.Bucket("test-bucket").defaultSignBytesFunc("signer@example.iam.gserviceaccount.com")
 
 		if _, err := signFn([]byte("first")); err != nil {
 			t.Fatalf("first signFn: %v", err)
@@ -2237,6 +2240,9 @@ func TestDefaultSignBlobGRPCReusesHTTPClient(t *testing.T) {
 		}
 		if got := tr.closedIdle.Load(); got != 1 {
 			t.Errorf("CloseIdleConnections calls = %d, want 1", got)
+		}
+		if _, err := signFn([]byte("after-close")); err == nil || !strings.Contains(err.Error(), "client is closed") {
+			t.Errorf("signFn after Close err = %v, want client is closed", err)
 		}
 	})
 

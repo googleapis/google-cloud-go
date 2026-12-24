@@ -48,6 +48,7 @@ import (
 	"go.opentelemetry.io/otel/sdk/metric"
 	"go.opentelemetry.io/otel/sdk/metric/metricdata"
 	"google.golang.org/api/googleapi"
+	"google.golang.org/api/iamcredentials/v1"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
 	raw "google.golang.org/api/storage/v1"
@@ -383,11 +384,10 @@ func CheckDirectConnectivitySupported(ctx context.Context, bucket string, opts .
 //
 // Close need not be called at program exit.
 func (c *Client) Close() error {
-	// Set fields to nil so that subsequent uses will panic.
 	if c.signBytesCache != nil {
 		c.signBytesCache.close()
-		c.signBytesCache = nil
 	}
+	// Set fields to nil so that subsequent uses will panic.
 	c.hc = nil
 	c.raw = nil
 	c.creds = nil
@@ -398,31 +398,35 @@ func (c *Client) Close() error {
 	return nil
 }
 
-// newSignBytesHTTPClient creates the HTTP client used by iamcredentials on gRPC
-// clients; overridable in tests.
+// newSignBytesHTTPClient creates the HTTP client and resolved endpoint used by
+// iamcredentials on gRPC storage clients; overridable in tests.
 var newSignBytesHTTPClient = htransport.NewClient
 
-// signBytesHTTPClient returns an HTTP client for iamcredentials SignBlob calls.
-// HTTP clients reuse c.hc directly; gRPC clients lazily create and cache an
-// authenticated HTTP client.
-func (c *Client) signBytesHTTPClient(ctx context.Context, universeDomain string) (*http.Client, error) {
-	if c.hc != nil {
-		return c.hc, nil
-	}
+// signBytesHTTPClient lazily creates and caches an authenticated HTTP client
+// and resolved endpoint for iamcredentials SignBlob calls on gRPC storage
+// clients. When c.signBytesCache is nil, cleanup closes idle connections on
+// the uncached client after the call completes.
+func (c *Client) signBytesHTTPClient(ctx context.Context, universeDomain string) (*http.Client, string, func(), error) {
 	cache := c.signBytesCache
 	if cache != nil {
 		cache.mu.Lock()
-		hc := cache.hc
-		ok := !cache.closed && hc != nil
-		cache.mu.Unlock()
-		if ok {
-			return hc, nil
+		if cache.closed {
+			cache.mu.Unlock()
+			return nil, "", nil, errors.New("storage: client is closed")
 		}
+		if cache.hc != nil {
+			hc, ep := cache.hc, cache.endpoint
+			cache.mu.Unlock()
+			return hc, ep, nil, nil
+		}
+		cache.mu.Unlock()
 	}
 	opts := []option.ClientOption{
-		internaloption.WithDefaultScopes("https://www.googleapis.com/auth/cloud-platform"),
+		internaloption.WithDefaultScopes(iamcredentials.CloudPlatformScope),
+		internaloption.WithDefaultEndpoint("https://iamcredentials.googleapis.com/"),
 		internaloption.WithDefaultEndpointTemplate("https://iamcredentials.UNIVERSE_DOMAIN/"),
 		internaloption.WithDefaultMTLSEndpoint("https://iamcredentials.mtls.googleapis.com/"),
+		internaloption.WithDefaultUniverseDomain(defaultUniverseDomain),
 		option.WithUniverseDomain(universeDomain),
 		internaloption.EnableNewAuthLibrary(),
 	}
@@ -430,37 +434,39 @@ func (c *Client) signBytesHTTPClient(ctx context.Context, universeDomain string)
 		credsCopy := *c.creds
 		opts = append(opts, option.WithAuthCredentials(&credsCopy))
 	}
-	hc, _, err := newSignBytesHTTPClient(ctx, opts...)
+	hc, ep, err := newSignBytesHTTPClient(ctx, opts...)
 	if err != nil {
-		return nil, err
+		return nil, "", nil, err
 	}
 	if cache == nil {
-		return hc, nil
+		return hc, ep, hc.CloseIdleConnections, nil
 	}
 	cache.mu.Lock()
 	if cache.closed {
 		cache.mu.Unlock()
 		hc.CloseIdleConnections()
-		return hc, nil
+		return nil, "", nil, errors.New("storage: client is closed")
 	}
 	if cache.hc != nil {
-		existing := cache.hc
+		existingHC, existingEP := cache.hc, cache.endpoint
 		cache.mu.Unlock()
 		hc.CloseIdleConnections()
-		return existing, nil
+		return existingHC, existingEP, nil, nil
 	}
 	cache.hc = hc
+	cache.endpoint = ep
 	cache.mu.Unlock()
-	return hc, nil
+	return hc, ep, nil, nil
 }
 
-// signBytesClientCache lazily caches an authenticated HTTP client for
-// iamcredentials SignBlob calls on gRPC clients.
+// signBytesClientCache lazily caches an authenticated HTTP client and endpoint
+// for iamcredentials SignBlob calls on gRPC storage clients.
 type signBytesClientCache struct {
-	// mu guards hc and closed.
-	mu     sync.Mutex
-	hc     *http.Client
-	closed bool
+	// mu guards hc, endpoint, and closed.
+	mu       sync.Mutex
+	hc       *http.Client
+	endpoint string
+	closed   bool
 }
 
 func (sc *signBytesClientCache) close() {
@@ -468,6 +474,7 @@ func (sc *signBytesClientCache) close() {
 	sc.closed = true
 	hc := sc.hc
 	sc.hc = nil
+	sc.endpoint = ""
 	sc.mu.Unlock()
 	if hc != nil {
 		hc.CloseIdleConnections()

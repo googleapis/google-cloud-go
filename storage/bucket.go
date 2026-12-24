@@ -352,14 +352,28 @@ func (b *BucketHandle) defaultSignBytesFunc(email string) func([]byte) ([]byte, 
 			}
 		}
 
-		hc, err := b.c.signBytesHTTPClient(ctx, universeDomain)
-		if err != nil {
-			return nil, fmt.Errorf("unable to create iamcredentials client: %w", err)
+		var opts []option.ClientOption
+		if b.c.hc != nil {
+			opts = append(opts, option.WithHTTPClient(b.c.hc), option.WithUniverseDomain(universeDomain))
+		} else {
+			hc, ep, cleanup, err := b.c.signBytesHTTPClient(ctx, universeDomain)
+			if err != nil {
+				return nil, fmt.Errorf("unable to create iamcredentials client: %w", err)
+			}
+			if cleanup != nil {
+				defer cleanup()
+			}
+			opts = append(opts, option.WithHTTPClient(hc))
+			if ep != "" {
+				opts = append(opts, option.WithEndpoint(ep))
+			} else {
+				opts = append(opts, option.WithUniverseDomain(universeDomain))
+			}
 		}
 
 		// Reuse b.c.hc for HTTP clients and the lazily cached HTTP client for gRPC
 		// clients so SignBlob calls share the underlying connection pool.
-		svc, err := iamcredentials.NewService(ctx, option.WithHTTPClient(hc), option.WithUniverseDomain(universeDomain))
+		svc, err := iamcredentials.NewService(ctx, opts...)
 		if err != nil {
 			return nil, fmt.Errorf("unable to create iamcredentials client: %w", err)
 		}
