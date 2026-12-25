@@ -18,6 +18,7 @@ import (
 	"encoding/base64"
 	"reflect"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -121,5 +122,82 @@ func TestGenerateSignedPostPolicyV4_RejectsInvalidBucket(t *testing.T) {
 				t.Errorf("GenerateSignedPostPolicyV4(%q) err = %q, want substring %q", tc.bucket, err.Error(), tc.wantErr)
 			}
 		})
+	}
+}
+
+func TestSignedURLAndPostPolicyV4_DoNotMutateOptions(t *testing.T) {
+	t.Parallel()
+
+	t.Run("SignedURL", func(t *testing.T) {
+		origHeaders := []string{"X-Goog-Meta-Foo:  bar"}
+		opts := &SignedURLOptions{
+			GoogleAccessID: "test@example.iam.gserviceaccount.com",
+			SignBytes:      func(b []byte) ([]byte, error) { return []byte("sig"), nil },
+			Method:         "get",
+			Expires:        time.Now().Add(time.Hour),
+			Headers:        origHeaders,
+			Scheme:         SigningSchemeV4,
+		}
+
+		var wg sync.WaitGroup
+		for i := 0; i < 8; i++ {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				if _, err := SignedURL("bucket", "object", opts); err != nil {
+					t.Errorf("SignedURL() failed: %v", err)
+				}
+			}()
+		}
+		wg.Wait()
+
+		if opts.Method != "get" {
+			t.Errorf("opts.Method mutated to %q, want %q", opts.Method, "get")
+		}
+		if opts.Style != nil {
+			t.Errorf("opts.Style mutated to %v, want nil", opts.Style)
+		}
+		if diff := cmp.Diff([]string{"X-Goog-Meta-Foo:  bar"}, opts.Headers); diff != "" {
+			t.Errorf("opts.Headers mutated (-want +got):\n%s", diff)
+		}
+	})
+
+	t.Run("GenerateSignedPostPolicyV4", func(t *testing.T) {
+		opts := &PostPolicyV4Options{
+			GoogleAccessID: "test@example.iam.gserviceaccount.com",
+			SignBytes:      func(b []byte) ([]byte, error) { return []byte("sig"), nil },
+			Expires:        time.Now().Add(time.Hour),
+		}
+
+		var wg sync.WaitGroup
+		for i := 0; i < 8; i++ {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				if _, err := GenerateSignedPostPolicyV4("bucket", "object", opts); err != nil {
+					t.Errorf("GenerateSignedPostPolicyV4() failed: %v", err)
+				}
+			}()
+		}
+		wg.Wait()
+
+		if opts.Style != nil {
+			t.Errorf("opts.Style mutated to %v, want nil", opts.Style)
+		}
+		if opts.shouldHashSignBytes {
+			t.Error("opts.shouldHashSignBytes mutated to true, want false")
+		}
+	})
+}
+
+func TestGenerateSignedPostPolicyV4_NilOptions(t *testing.T) {
+	t.Parallel()
+
+	_, err := GenerateSignedPostPolicyV4("bucket", "object", nil)
+	if err == nil {
+		t.Fatal("GenerateSignedPostPolicyV4(..., nil) = nil error, want error")
+	}
+	if !strings.Contains(err.Error(), "missing required GoogleAccessID") {
+		t.Errorf("GenerateSignedPostPolicyV4(..., nil) error = %q, want substring %q", err.Error(), "missing required GoogleAccessID")
 	}
 }
