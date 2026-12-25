@@ -143,3 +143,29 @@ func (opt suppressRetryCodesOption) contains(code codes.Code) bool {
 		return false
 	}
 }
+
+// retryStreamResetOption makes a call also retry the known Internal errors of a
+// broken stream. It is used for Commit, which may have been applied before the
+// stream broke. Spanner applies a transaction ID only once, so the same Commit
+// can be sent again, but the transaction must not be run again.
+type retryStreamResetOption struct{}
+
+func (retryStreamResetOption) Resolve(cs *gax.CallSettings) {
+	originalRetryFactory := cs.Retry
+	cs.Retry = func() gax.Retryer {
+		var originalRetryer gax.Retryer
+		if originalRetryFactory != nil {
+			originalRetryer = originalRetryFactory()
+		}
+		streamResetRetryer := onCodes(DefaultRetryBackoff, codes.Internal)
+
+		return wrapRetryFn(func(err error) (time.Duration, bool) {
+			if originalRetryer != nil {
+				if delay, shouldRetry := originalRetryer.Retry(err); shouldRetry {
+					return delay, true
+				}
+			}
+			return streamResetRetryer.Retry(err)
+		})
+	}
+}
