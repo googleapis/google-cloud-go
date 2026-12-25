@@ -60,9 +60,19 @@ func (iv *IntervalValue) String() string {
 	if !iv.IsCanonical() {
 		src = iv.Canonicalize()
 	}
-	out := fmt.Sprintf("%d-%d %d %d:%d:%d", src.Years, int32abs(src.Months), src.Days, src.Hours, int32abs(src.Minutes), int32abs(src.Seconds))
+	// The Y-M part and the time part each carry a single sign, written before
+	// the leading element.  It can't be taken from Years or Hours alone: those
+	// are zero for values like -5 months or -30 seconds.
+	var ymSign, timeSign string
+	if src.Years < 0 || src.Months < 0 {
+		ymSign = "-"
+	}
+	if src.Hours < 0 || src.Minutes < 0 || src.Seconds < 0 || src.SubSecondNanos < 0 {
+		timeSign = "-"
+	}
+	out := fmt.Sprintf("%s%d-%d %d %s%d:%d:%d", ymSign, int32abs(src.Years), int32abs(src.Months), src.Days, timeSign, int32abs(src.Hours), int32abs(src.Minutes), int32abs(src.Seconds))
 	if src.SubSecondNanos != 0 {
-		mantStr := fmt.Sprintf("%09d", src.SubSecondNanos)
+		mantStr := fmt.Sprintf("%09d", int32abs(src.SubSecondNanos))
 		for len(mantStr) > 0 && mantStr[len(mantStr)-1:] == "0" {
 			mantStr = mantStr[0 : len(mantStr)-1]
 		}
@@ -98,7 +108,13 @@ var canonicalParts = []intervalPart{yearsPart, monthsPart, daysPart, hoursPart, 
 // ParseInterval parses an interval in canonical string format and returns the IntervalValue it represents.
 func ParseInterval(value string) (*IntervalValue, error) {
 	iVal := &IntervalValue{}
+	// The Y-M part and the time part each carry a single sign, written before
+	// the leading element.  Track it separately from the parsed number: "-0"
+	// parses to 0, which would drop the sign of values like "-0-5" (-5 months)
+	// or "-0:0:30" (-30 seconds).
+	var ymNegative, timeNegative bool
 	for _, part := range canonicalParts {
+		negative := hasNegativeSign(trimPrefix(part, value))
 		remaining, v, err := getPartValue(part, value)
 		if err != nil {
 			return nil, err
@@ -106,28 +122,30 @@ func ParseInterval(value string) (*IntervalValue, error) {
 		switch part {
 		case yearsPart:
 			iVal.Years = v
+			ymNegative = negative
 		case monthsPart:
 			iVal.Months = v
-			if iVal.Years < 0 {
+			if ymNegative {
 				iVal.Months = -v
 			}
 		case daysPart:
 			iVal.Days = v
 		case hoursPart:
 			iVal.Hours = v
+			timeNegative = negative
 		case minutesPart:
 			iVal.Minutes = v
-			if iVal.Hours < 0 {
+			if timeNegative {
 				iVal.Minutes = -v
 			}
 		case secondsPart:
 			iVal.Seconds = v
-			if iVal.Hours < 0 {
+			if timeNegative {
 				iVal.Seconds = -v
 			}
 		case subsecsPart:
 			iVal.SubSecondNanos = v
-			if iVal.Hours < 0 {
+			if timeNegative {
 				iVal.SubSecondNanos = -v
 			}
 		default:
@@ -136,6 +154,11 @@ func ParseInterval(value string) (*IntervalValue, error) {
 		value = remaining
 	}
 	return iVal, nil
+}
+
+// hasNegativeSign reports whether s starts with a minus sign.
+func hasNegativeSign(s string) bool {
+	return len(s) > 0 && s[0] == '-'
 }
 
 func getPartValue(part intervalPart, s string) (string, int32, error) {
@@ -283,7 +306,7 @@ func (iv *IntervalValue) Canonicalize() *IntervalValue {
 // form.
 func (iv *IntervalValue) IsCanonical() bool {
 	if !sameSign(iv.Years, iv.Months) ||
-		!sameSign(iv.Hours, iv.Minutes) {
+		!sameSign(iv.Hours, iv.Minutes, iv.Seconds, iv.SubSecondNanos) {
 		return false
 	}
 	// We allow large days and hours values, because they are within different parts.
