@@ -1277,9 +1277,10 @@ type bidiReadStreamSession struct {
 	params   *newMultiRangeDownloaderParams
 	readSpec *storagepb.BidiReadObjectSpec
 
-	reqC  chan *storagepb.BidiReadObjectRequest
-	respC chan<- mrdSessionResult
-	wg    sync.WaitGroup
+	reqC      chan *storagepb.BidiReadObjectRequest
+	respC     chan<- mrdSessionResult
+	shutdownC chan struct{}
+	wg        sync.WaitGroup
 
 	// To make manualShutdown and streamErr fields thread-safe
 	// as it can be accessed by both event loop and receive loop.
@@ -1303,6 +1304,7 @@ func newBidiReadStreamSession(ctx context.Context, id int, respC chan<- mrdSessi
 		readSpec:   readSpec,
 		reqC:       make(chan *storagepb.BidiReadObjectRequest, mrdSendChannelSize),
 		respC:      respC,
+		shutdownC:  make(chan struct{}),
 	}
 
 	initialReq := &storagepb.BidiReadObjectRequest{
@@ -1338,7 +1340,15 @@ func newBidiReadStreamSession(ctx context.Context, id int, respC chan<- mrdSessi
 }
 func (s *bidiReadStreamSession) SendRequest(req *storagepb.BidiReadObjectRequest) {
 	select {
+	case <-s.shutdownC:
+		return
+	case <-s.ctx.Done():
+		return
+	default:
+	}
+	select {
 	case s.reqC <- req:
+	case <-s.shutdownC:
 	case <-s.ctx.Done():
 	}
 }
@@ -1349,10 +1359,8 @@ func (s *bidiReadStreamSession) Shutdown() {
 		return
 	}
 	s.manualShutdown = true
+	close(s.shutdownC)
 	s.mu.Unlock()
-
-	// Close reqC to tell sendLoop to exit cleanly and invoke CloseSend()
-	close(s.reqC)
 
 	done := make(chan struct{})
 	go func() {
@@ -1384,15 +1392,24 @@ func (s *bidiReadStreamSession) getError() error {
 	defer s.mu.RUnlock()
 	return s.streamErr
 }
+func (s *bidiReadStreamSession) isManualShutdown() bool {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.manualShutdown
+}
 func (s *bidiReadStreamSession) sendLoop() {
 	defer s.wg.Done()
 	defer s.stream.CloseSend()
 	for {
 		select {
-		case req, ok := <-s.reqC:
-			if !ok {
-				return
-			}
+		case <-s.shutdownC:
+			return
+		case <-s.ctx.Done():
+			return
+		default:
+		}
+		select {
+		case req := <-s.reqC:
 			if err := s.stream.Send(req); err != nil {
 				s.setError(err)
 				if err != io.EOF {
@@ -1400,6 +1417,8 @@ func (s *bidiReadStreamSession) sendLoop() {
 				}
 				return
 			}
+		case <-s.shutdownC:
+			return
 		case <-s.ctx.Done():
 			return
 		}
@@ -1412,6 +1431,16 @@ func (s *bidiReadStreamSession) receiveLoop() {
 		// Receive message without a copy.
 		databufs := mem.BufferSlice{}
 		err := s.stream.RecvMsg(&databufs)
+		if s.isManualShutdown() {
+			// During graceful shutdown, discard any remaining in-flight
+			// responses so RecvMsg can drain the stream until io.EOF (or
+			// shutdown timeout) and consume trailers without cancelling.
+			databufs.Free()
+			if err != nil {
+				return
+			}
+			continue
+		}
 		var decoder *readResponseDecoder
 		if err == nil {
 			// Use the custom decoder to parse the raw buffer without copying object data.
@@ -1427,10 +1456,7 @@ func (s *bidiReadStreamSession) receiveLoop() {
 
 		if err != nil {
 			databufs.Free()
-			s.mu.RLock()
-			isManual := s.manualShutdown
-			s.mu.RUnlock()
-			if isManual {
+			if s.isManualShutdown() {
 				return
 			}
 
@@ -1455,9 +1481,14 @@ func (s *bidiReadStreamSession) receiveLoop() {
 			}
 			select {
 			case s.respC <- result:
+			case <-s.shutdownC:
 			case <-s.managerCtx.Done():
 			}
 			return
+		}
+		if s.isManualShutdown() {
+			databufs.Free()
+			continue
 		}
 		if s.managerCtx.Err() != nil {
 			databufs.Free()
@@ -1470,11 +1501,12 @@ func (s *bidiReadStreamSession) receiveLoop() {
 			session: s,
 		}:
 
+		case <-s.shutdownC:
+			databufs.Free()
+			continue
+
 		case <-s.ctx.Done():
-			s.mu.RLock()
-			isManual := s.manualShutdown
-			s.mu.RUnlock()
-			if isManual {
+			if s.isManualShutdown() {
 				databufs.Free()
 				return
 			}
@@ -1494,6 +1526,7 @@ func (s *bidiReadStreamSession) receiveLoop() {
 			}
 			select {
 			case s.respC <- mrdSessionResult{id: s.id, session: s, err: err}:
+			case <-s.shutdownC:
 			case <-s.managerCtx.Done():
 			}
 			databufs.Free()
