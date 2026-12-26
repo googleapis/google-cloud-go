@@ -1085,6 +1085,25 @@ func TestReadWriteStmtBasedTransaction_CommitAborted(t *testing.T) {
 	}
 }
 
+func TestReadWriteStmtBasedTransaction_CommitStreamReset(t *testing.T) {
+	t.Parallel()
+
+	for _, beginTransactionOption := range []BeginTransactionOption{ExplicitBeginTransaction, InlinedBeginTransaction} {
+		rowCount, attempts, err := testReadWriteStmtBasedTransaction(t, beginTransactionOption, map[string]SimulatedExecutionTime{
+			MethodCommitTransaction: {Errors: []error{status.Error(codes.Internal, "stream terminated by RST_STREAM with error code: INTERNAL_ERROR")}},
+		})
+		if err != nil {
+			t.Fatalf("transaction failed to commit: %v", err)
+		}
+		if rowCount != SelectSingerIDAlbumIDAlbumTitleFromAlbumsRowCount {
+			t.Fatalf("Row count mismatch, got %v, expected %v", rowCount, SelectSingerIDAlbumIDAlbumTitleFromAlbumsRowCount)
+		}
+		if g, w := attempts, 1; g != w {
+			t.Fatalf("number of attempts mismatch:\nGot: %d\nWant: %d", g, w)
+		}
+	}
+}
+
 func TestReadWriteStmtBasedTransaction_QueryAborted(t *testing.T) {
 	t.Parallel()
 

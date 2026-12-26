@@ -1983,7 +1983,8 @@ func (t *ReadWriteTransaction) commit(ctx context.Context, options CommitOptions
 		if includeMutations {
 			req.Mutations = mutationProtos
 		}
-		return client.Commit(contextWithOutgoingMetadata(ctx, t.sh.getMetadata(), t.disableRouteToLeader), req, gfeLatencyHeaderOptions(&md, t.ct != nil, t.otConfig)...)
+		opts := append(gfeLatencyHeaderOptions(&md, t.ct != nil, t.otConfig), retryStreamResetOption{})
+		return client.Commit(contextWithOutgoingMetadata(ctx, t.sh.getMetadata(), t.disableRouteToLeader), req, opts...)
 	}
 	// Initial commit attempt with mutations
 	res, err := performCommit(true)
