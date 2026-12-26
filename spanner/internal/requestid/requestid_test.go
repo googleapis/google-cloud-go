@@ -1601,3 +1601,40 @@ func BenchmarkExtractRequestID(b *testing.B) {
 		})
 	}
 }
+
+func TestFormatAttemptRequestID(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name    string
+		id      string
+		attempt uint32
+		want    string
+	}{
+		{name: "empty request ID", id: "", attempt: 2, want: ""},
+		{name: "first attempt unchanged", id: "1.abc.1.1.5.1", attempt: 1, want: "1.abc.1.1.5.1"},
+		{name: "zero attempt unchanged", id: "1.abc.1.1.5.1", attempt: 0, want: "1.abc.1.1.5.1"},
+		{name: "increments standard request ID", id: "1.abc.1.1.5.1", attempt: 3, want: "1.abc.1.1.5.3"},
+		{name: "increments non-1 base attempt", id: "custom.10.2", attempt: 3, want: "custom.10.4"},
+		{name: "non-numeric suffix unchanged", id: "custom.req", attempt: 2, want: "custom.req"},
+		{name: "zero suffix unchanged", id: "custom.0", attempt: 2, want: "custom.0"},
+		{name: "trailing dot unchanged", id: "custom.", attempt: 2, want: "custom."},
+		{name: "dots only unchanged", id: "...", attempt: 2, want: "..."},
+		{name: "no dot unchanged", id: "nodots", attempt: 2, want: "nodots"},
+		{name: "uint32 overflow unchanged", id: "1.abc.1.1.1.4294967295", attempt: 2, want: "1.abc.1.1.1.4294967295"},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			got := FormatAttemptRequestID(tc.id, tc.attempt)
+			if got != tc.want {
+				t.Fatalf("FormatAttemptRequestID(%q, %d) mismatch\n Want: %q\n  Got: %q", tc.id, tc.attempt, tc.want, got)
+			}
+			if wantKey, gotKey := RequestID(tc.id).LogicalRequestKey(), RequestID(got).LogicalRequestKey(); wantKey != gotKey {
+				t.Fatalf("LogicalRequestKey() changed for (%q, %d)\n Want: %q\n  Got: %q", tc.id, tc.attempt, wantKey, gotKey)
+			}
+		})
+	}
+}
