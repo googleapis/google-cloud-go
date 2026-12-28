@@ -15,6 +15,7 @@
 package firestore
 
 import (
+	"errors"
 	"fmt"
 
 	pb "cloud.google.com/go/firestore/apiv1/firestorepb"
@@ -99,6 +100,21 @@ type AliasedAggregate struct {
 	aggregate AggregateFunction
 	alias     string
 }
+
+func (a *AliasedAggregate) isWindowField() {}
+
+func (a *AliasedAggregate) toWindowFieldProto() (string, *pb.Value, error) {
+	if a == nil || isNilInterfaceValue(a.aggregate) {
+		return "", nil, errors.New("firestore: aliased aggregate cannot be nil")
+	}
+	val, err := a.aggregate.toProto()
+	if err != nil {
+		return "", nil, fmt.Errorf("firestore: error converting aggregate for alias %q to proto: %w", a.alias, err)
+	}
+	return a.alias, val, nil
+}
+
+var _ WindowField = (*AliasedAggregate)(nil)
 
 // RawAggregate creates a raw aggregation function.
 //

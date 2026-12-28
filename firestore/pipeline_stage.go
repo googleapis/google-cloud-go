@@ -18,6 +18,7 @@ import (
 	"fmt"
 	"maps"
 	"reflect"
+	"slices"
 	"strings"
 
 	pb "cloud.google.com/go/firestore/apiv1/firestorepb"
@@ -29,6 +30,7 @@ func errInvalidArg(stageName string, v any, expected ...string) error {
 
 const (
 	stageNameAddFields       = "add_fields"
+	stageNameAddWindowFields = "add_window_fields"
 	stageNameAggregate       = "aggregate"
 	stageNameCollection      = "collection"
 	stageNameCollectionGroup = "collection_group"
@@ -1159,6 +1161,119 @@ func (s *upsertStage) toProto() (*pb.Pipeline_Stage, error) {
 	return &pb.Pipeline_Stage{
 		Name:    s.name(),
 		Args:    []*pb.Value{mapVal},
+		Options: optionsPb,
+	}, nil
+}
+
+type addWindowFieldsStage struct {
+	fields    []WindowField
+	partition []any
+	sort      []Ordering
+	options   map[string]any
+}
+
+func newAddWindowFieldsStage(fields []WindowField, windowOpts, options map[string]any) (*addWindowFieldsStage, error) {
+	if len(fields) == 0 {
+		return nil, fmt.Errorf("firestore: the 'add_window_fields' stage requires at least one window field")
+	}
+	partition, _ := windowOpts["partition"].([]any)
+	orders, _ := windowOpts["sort"].([]Ordering)
+	return &addWindowFieldsStage{
+		fields:    slices.Clone(fields),
+		partition: partition,
+		sort:      orders,
+		options:   options,
+	}, nil
+}
+
+func (s *addWindowFieldsStage) name() string { return stageNameAddWindowFields }
+
+func (s *addWindowFieldsStage) toProto() (*pb.Pipeline_Stage, error) {
+	fieldsPb, err := windowFieldsToMapValue(s.fields)
+	if err != nil {
+		return nil, err
+	}
+
+	windowFields := make(map[string]*pb.Value)
+	if len(s.partition) > 0 {
+		partVals := make([]*pb.Value, len(s.partition))
+		for i, p := range s.partition {
+			var partExpr Expression
+			switch pv := p.(type) {
+			case string:
+				if pv == "" {
+					return nil, fmt.Errorf("firestore: path cannot be empty")
+				}
+				partExpr = FieldOf(pv)
+			case FieldPath:
+				partExpr = FieldOf(pv)
+			case Expression:
+				if isNilInterfaceValue(pv) {
+					return nil, fmt.Errorf("firestore: partition expression cannot be nil")
+				}
+				partExpr = pv
+			default:
+				return nil, errInvalidArg("AddWindowFields", p, "string", "FieldPath", "Expression")
+			}
+			partPb, err := partExpr.toProto()
+			if err != nil {
+				return nil, err
+			}
+			partVals[i] = partPb
+		}
+		windowFields["partition"] = &pb.Value{
+			ValueType: &pb.Value_ArrayValue{
+				ArrayValue: &pb.ArrayValue{Values: partVals},
+			},
+		}
+	}
+
+	if len(s.sort) > 0 {
+		sortVals := make([]*pb.Value, len(s.sort))
+		for i, so := range s.sort {
+			if isNilInterfaceValue(so.Expr) {
+				return nil, fmt.Errorf("firestore: add_window_fields stage contains ordering with nil expression")
+			}
+			exprPb, err := so.Expr.toProto()
+			if err != nil {
+				return nil, err
+			}
+			sortVals[i] = &pb.Value{
+				ValueType: &pb.Value_MapValue{
+					MapValue: &pb.MapValue{
+						Fields: map[string]*pb.Value{
+							"direction": {
+								ValueType: &pb.Value_StringValue{
+									StringValue: string(so.Direction),
+								},
+							},
+							"expression": exprPb,
+						},
+					},
+				},
+			}
+		}
+		windowFields["sort"] = &pb.Value{
+			ValueType: &pb.Value_ArrayValue{
+				ArrayValue: &pb.ArrayValue{Values: sortVals},
+			},
+		}
+	}
+
+	windowPb := &pb.Value{
+		ValueType: &pb.Value_MapValue{
+			MapValue: &pb.MapValue{Fields: windowFields},
+		},
+	}
+
+	optionsPb, err := stageOptionsToProto(s.options)
+	if err != nil {
+		return nil, err
+	}
+
+	return &pb.Pipeline_Stage{
+		Name:    s.name(),
+		Args:    []*pb.Value{windowPb, fieldsPb},
 		Options: optionsPb,
 	}, nil
 }

@@ -4136,6 +4136,7 @@ func TestIntegration_EnterpriseDB(t *testing.T) {
 			t.Run("AggregationQuery_Pipeline", testIntegrationAggregationQueryPipeline)
 			t.Run("PipelineSubqueriesAndVariables", testIntegrationPipelineSubqueriesAndVariables)
 			t.Run("PipelineSearch", testIntegrationPipelineSearch)
+			t.Run("PipelineWindow", testIntegrationPipelineWindow)
 			t.Run("BSONTypes", testIntegrationBSONTypes)
 			t.Run("BSONQueries", testIntegrationBSONQueries)
 			t.Run("BSONCrossTypeOrder", testIntegrationBSONCrossTypeOrder)
