@@ -24,6 +24,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"slices"
 	"strconv"
 	"strings"
@@ -438,8 +439,12 @@ func TestErrorAttributes(t *testing.T) {
 	}
 	generatedHTTPErr.Wrap(apiErr)
 
+	deadlineCauseCtx, deadlineCauseCancel := context.WithCancelCause(t.Context())
+	deadlineCauseCancel(context.DeadlineExceeded)
+
 	tests := []struct {
 		name       string
+		ctx        context.Context
 		err        error
 		wantType   string // "" means the attribute must not be set.
 		wantDomain string // "" means the attribute must not be set.
@@ -489,6 +494,12 @@ func TestErrorAttributes(t *testing.T) {
 			name:     "context canceled",
 			err:      context.Canceled,
 			wantType: "CANCELLED",
+		},
+		{
+			name:     "context canceled with deadline exceeded cause",
+			ctx:      deadlineCauseCtx,
+			err:      context.Canceled,
+			wantType: "TIMEOUT",
 		},
 		{
 			name:     "deadline exceeded",
@@ -621,7 +632,7 @@ func TestErrorAttributes(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			got := map[attribute.Key]string{}
-			for _, kv := range errorAttributes(tc.err) {
+			for _, kv := range errorAttributes(tc.ctx, tc.err) {
 				got[kv.Key] = kv.Value.AsString()
 			}
 			want := map[attribute.Key]string{}
@@ -2693,6 +2704,72 @@ func newTestGRPCUploadChunkTracker(t *testing.T, chunkSize int64) (*grpcUploadCh
 	return &grpcUploadChunkTracker{parentCtx: ctx, chunkSize: chunkSize}, te
 }
 
+func TestGRPCUploadChunkTracker_StallCancelCause(t *testing.T) {
+	t.Setenv(storageOtelTracingDevVar, "true")
+	te := testutil.NewOpenTelemetryTestExporter()
+	t.Cleanup(func() { te.Unregister(context.Background()) })
+
+	opCtx, opSpan := startSpan(t.Context(), "Object.Writer")
+	opCtx = withUploadChunkSize(opCtx, googleapi.MinUploadChunkSize)
+	opCtx = withRetryAttempt(opCtx, 1)
+
+	attemptCtx, cancel := context.WithCancelCause(opCtx)
+	rpcCtx := attemptStatsHandler{}.TagRPC(attemptCtx, &stats.RPCTagInfo{
+		FullMethodName: "/google.storage.v2.Storage/BidiWriteObject",
+	})
+	attemptStatsHandler{}.HandleRPC(rpcCtx, &stats.OutPayload{
+		Client: true,
+		Payload: &storagepb.BidiWriteObjectRequest{
+			Data: &storagepb.BidiWriteObjectRequest_ChecksummedData{
+				ChecksummedData: &storagepb.ChecksummedData{Content: make([]byte, 16)},
+			},
+		},
+	})
+	cancel(errStallTimeout)
+	attemptStatsHandler{}.HandleRPC(rpcCtx, &stats.End{
+		Client: true,
+		Error:  status.Error(codes.Canceled, "context canceled"),
+	})
+	opSpan.End()
+
+	want := []uploadChunkSpanInfo{{Number: 1, Offset: 0, SizeBytes: 16, Failed: true, ErrorType: "TIMEOUT"}}
+	if diff := cmp.Diff(want, extractAndVerifyUploadChunkSpans(t, te.Spans())); diff != "" {
+		t.Errorf("%s spans mismatch (-want +got):\n%s", uploadChunkSpanName, diff)
+	}
+}
+
+func TestHTTPUploadChunkSpan_TimeoutCancelCause(t *testing.T) {
+	t.Setenv(storageOtelTracingDevVar, "true")
+	te := testutil.NewOpenTelemetryTestExporter()
+	t.Cleanup(func() { te.Unregister(context.Background()) })
+
+	opCtx, opSpan := startSpan(t.Context(), "Object.Writer")
+	opCtx = withUploadChunkSize(opCtx, googleapi.MinUploadChunkSize)
+
+	reqCtx, cancel := context.WithCancelCause(opCtx)
+	cancel(context.DeadlineExceeded)
+	req, err := http.NewRequestWithContext(reqCtx, http.MethodPut, "https://storage.googleapis.com/upload/storage/v1/b/bkt/o?uploadType=resumable&upload_id=u1", nil)
+	if err != nil {
+		t.Fatalf("NewRequestWithContext: %v", err)
+	}
+	req.Header.Set("Content-Range", "bytes 0-15/16")
+
+	rt := &trackingTransport{
+		base: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+			return nil, r.Context().Err()
+		}),
+	}
+	if _, err := rt.RoundTrip(req); !errors.Is(err, context.Canceled) {
+		t.Fatalf("RoundTrip() err = %v, want context.Canceled", err)
+	}
+	opSpan.End()
+
+	want := []uploadChunkSpanInfo{{Number: 1, Offset: 0, SizeBytes: 16, Failed: true, ErrorType: "TIMEOUT"}}
+	if diff := cmp.Diff(want, extractAndVerifyUploadChunkSpans(t, te.Spans())); diff != "" {
+		t.Errorf("%s spans mismatch (-want +got):\n%s", uploadChunkSpanName, diff)
+	}
+}
+
 func TestGRPCUploadChunkTrackerResourceAck(t *testing.T) {
 	const chunk = googleapi.MinUploadChunkSize
 	data := func(offset int64) *storagepb.BidiWriteObjectRequest {
@@ -3061,6 +3138,63 @@ func TestTracedTokenProviderError(t *testing.T) {
 	}
 	if !hasExceptionEvent {
 		t.Errorf("expected exception event on error span, got events: %+v", span.Events)
+	}
+	var gotErrType string
+	for _, kv := range span.Attributes {
+		if kv.Key == "error.type" {
+			gotErrType = kv.Value.AsString()
+		}
+	}
+	if gotErrType != "AUTHENTICATION_ERROR" {
+		t.Errorf("got span error.type = %q, want AUTHENTICATION_ERROR", gotErrType)
+	}
+}
+
+func TestAuthRefreshSpanAndMetricAgreement(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		err  error
+	}{
+		{name: "stall_timeout", err: &url.Error{Op: "Get", URL: "http://metadata.google.internal", Err: errStallTimeout}},
+		{name: "deadline_exceeded", err: context.DeadlineExceeded},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Setenv(storageOtelTracingDevVar, "true")
+			te := testutil.NewOpenTelemetryTestExporter()
+			t.Cleanup(func() { te.Unregister(context.Background()) })
+			cm, mr := newTestMetrics(t, true)
+
+			creds := wrapAuthCredentialsForTracing(wrapAuthCredentials(&auth.Credentials{
+				TokenProvider: &staticAuthTokenProvider{err: tc.err},
+			}, cm))
+
+			parentCtx, _ := startSpan(t.Context(), "Object.Attrs")
+			_, err := creds.Token(parentCtx)
+			endSpan(parentCtx, nil)
+			if !errors.Is(err, tc.err) {
+				t.Fatalf("creds.Token() err = %v, want %v", err, tc.err)
+			}
+
+			authSpans := findSpansByName(te.Spans(), appendPackageName("Auth.RefreshAccessToken"))
+			if len(authSpans) != 1 {
+				t.Fatalf("expected 1 Auth.RefreshAccessToken span, got %d", len(authSpans))
+			}
+			var spanErrType string
+			for _, kv := range authSpans[0].Attributes {
+				if kv.Key == "error.type" {
+					spanErrType = kv.Value.AsString()
+				}
+			}
+			if spanErrType != "TIMEOUT" {
+				t.Errorf("Auth.RefreshAccessToken span error.type = %q, want TIMEOUT", spanErrType)
+			}
+
+			m := collectMetrics(t, mr)["gcp.storage.client.auth.credential_refresh.duration"]
+			hist, ok := m.Data.(metricdata.Histogram[float64])
+			if !ok || len(hist.DataPoints) != 1 || getHistAttr(hist.DataPoints[0], "error.type") != "TIMEOUT" {
+				t.Errorf("credential_refresh.duration = %+v, want 1 TIMEOUT datapoint", m.Data)
+			}
+		})
 	}
 }
 

@@ -242,10 +242,11 @@ func isNotFoundError(err error) bool {
 // errorAttributes returns the error.type and, when known, gcp.errors.domain
 // span attributes for err. It returns no attributes for a nil error or io.EOF.
 //
-// error.type reuses computeErrorType, the classifier behind the error.type
-// metric attribute, so spans and metrics report the same value for a failure.
-// gcp.errors.domain is the google.rpc.ErrorInfo domain of the error response.
-func errorAttributes(err error) []attribute.KeyValue {
+// error.type reuses computeErrorType and refineCancelled (using ctx's cancel
+// cause), the classifiers behind the error.type metric attribute, so spans and
+// metrics report the same value for a failure. gcp.errors.domain is the
+// google.rpc.ErrorInfo domain of the error response.
+func errorAttributes(ctx context.Context, err error) []attribute.KeyValue {
 	if err == nil || errors.Is(err, io.EOF) {
 		return nil
 	}
@@ -253,7 +254,13 @@ func errorAttributes(err error) []attribute.KeyValue {
 	// HTTP errors always carry a *googleapi.Error.
 	var httpErr *googleapi.Error
 	isHTTP := errors.As(err, &httpErr)
-	attrs := []attribute.KeyValue{attribute.String("error.type", computeErrorType(err, isHTTP, 0))}
+	return errorTypeAttributes(err, refineCancelled(ctx, computeErrorType(err, isHTTP, 0)))
+}
+
+// errorTypeAttributes returns error.type and, when known, gcp.errors.domain
+// span attributes for a pre-classified errorType.
+func errorTypeAttributes(err error, errorType string) []attribute.KeyValue {
+	attrs := []attribute.KeyValue{attribute.String("error.type", errorType)}
 	if domain := errorDomain(err); domain != "" {
 		attrs = append(attrs, attribute.String("gcp.errors.domain", domain))
 	}
@@ -311,18 +318,28 @@ func endSpan(ctx context.Context, err error) {
 // this span, and the span status is set in the form of a code and a
 // description.
 func finishSpan(ctx context.Context, err error) {
+	finishSpanWithErrorType(ctx, err, "")
+}
+
+// finishSpanWithErrorType completes the span in ctx, overriding the error.type
+// attribute with errorType when err and errorType are non-empty.
+func finishSpanWithErrorType(ctx context.Context, err error, errorType string) {
 	// TODO: Remove internalTrace upon experimental launch.
 	if !isOTelTracingDevEnabled() {
 		internalTrace.EndSpan(ctx, err)
-	} else {
-		span := trace.SpanFromContext(ctx)
-		if err != nil {
-			span.SetAttributes(errorAttributes(err)...)
-			span.SetStatus(otelcodes.Error, err.Error())
-			span.RecordError(err)
-		}
-		span.End()
+		return
 	}
+	span := trace.SpanFromContext(ctx)
+	if err != nil {
+		if errorType != "" {
+			span.SetAttributes(errorTypeAttributes(err, errorType)...)
+		} else {
+			span.SetAttributes(errorAttributes(ctx, err)...)
+		}
+		span.SetStatus(otelcodes.Error, err.Error())
+		span.RecordError(err)
+	}
+	span.End()
 }
 
 // getCommonTraceOptions makes a SpanStartOption with common attributes.
@@ -438,7 +455,8 @@ func (attemptStatsHandler) TagRPC(ctx context.Context, info *stats.RPCTagInfo) c
 	if chunkSize, ok := ctx.Value(uploadChunkSizeKey).(int64); ok && chunkSize > 0 &&
 		info != nil && strings.HasSuffix(info.FullMethodName, "/BidiWriteObject") {
 		ctx = context.WithValue(ctx, grpcUploadChunkKey, &grpcUploadChunkTracker{
-			parentCtx: attempt.parentCtx,
+			// Keep the attempt ctx's cancel cause (stall aborts -> TIMEOUT) while parenting chunk spans to the operation span.
+			parentCtx: withSpanFrom(ctx, attempt.parentCtx),
 			chunkSize: chunkSize,
 		})
 	}
@@ -859,7 +877,7 @@ func (p *tracedTokenProvider) Token(ctx context.Context) (*auth.Token, error) {
 		return tok, err
 	}
 	ctx, _ = startSpan(ctx, "Auth.RefreshAccessToken", trace.WithTimestamp(start))
-	finishSpan(ctx, err)
+	finishSpanWithErrorType(ctx, err, credentialRefreshErrorType(ctx, err))
 	return tok, err
 }
 
