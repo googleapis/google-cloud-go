@@ -166,12 +166,12 @@ func BaseTransport() *http.Transport {
 
 // DefaultPropagator returns a [propagation.TextMapPropagator] that checks the
 // global OpenTelemetry propagator on every call and delegates to it when it is
-// non-nil and defines at least one field. Otherwise, unless OTEL_PROPAGATORS
-// contains "none" (case-insensitive, comma-separated, evaluated when
-// DefaultPropagator is called), it falls back to W3C Trace Context
-// ([propagation.TraceContext]). In fallback mode, Inject skips writing both
-// traceparent and tracestate when a non-empty traceparent entry is already
-// present on the carrier.
+// non-nil and defines at least one field. Otherwise, unless OTEL_PROPAGATORS is
+// set (non-empty) and either contains "none" or omits "tracecontext"
+// (case-insensitive, comma-separated, evaluated when DefaultPropagator is
+// called), it falls back to W3C Trace Context ([propagation.TraceContext]). In
+// fallback mode, Inject skips writing both traceparent and tracestate when a
+// non-empty traceparent entry is already present on the carrier.
 func DefaultPropagator() propagation.TextMapPropagator {
 	return defaultPropagator{envDisabled: isPropagatorDisabledByEnv()}
 }
@@ -181,12 +181,39 @@ type defaultPropagator struct {
 }
 
 func isPropagatorDisabledByEnv() bool {
+	hasToken := false
+	hasTraceContext := false
 	for part := range strings.SplitSeq(os.Getenv("OTEL_PROPAGATORS"), ",") {
-		if strings.EqualFold(strings.TrimSpace(part), "none") {
+		token := strings.TrimSpace(part)
+		if token == "" {
+			continue
+		}
+		hasToken = true
+		if strings.EqualFold(token, "none") {
 			return true
 		}
+		if strings.EqualFold(token, "tracecontext") {
+			hasTraceContext = true
+		}
 	}
-	return false
+	return hasToken && !hasTraceContext
+}
+
+// activeGlobalPropagator returns the global OpenTelemetry propagator if it is
+// non-nil and defines at least one field, or nil otherwise.
+func activeGlobalPropagator() propagation.TextMapPropagator {
+	p := otel.GetTextMapPropagator()
+	switch p.(type) {
+	case nil:
+		return nil
+	case propagation.TraceContext, *propagation.TraceContext,
+		propagation.Baggage, *propagation.Baggage:
+		return p
+	}
+	if len(p.Fields()) > 0 {
+		return p
+	}
+	return nil
 }
 
 func hasTraceparent(carrier propagation.TextMapCarrier) bool {
@@ -199,7 +226,7 @@ func hasTraceparent(carrier propagation.TextMapCarrier) bool {
 }
 
 func (d defaultPropagator) Inject(ctx context.Context, carrier propagation.TextMapCarrier) {
-	if p := otel.GetTextMapPropagator(); p != nil && len(p.Fields()) > 0 {
+	if p := activeGlobalPropagator(); p != nil {
 		p.Inject(ctx, carrier)
 		return
 	}
@@ -210,7 +237,7 @@ func (d defaultPropagator) Inject(ctx context.Context, carrier propagation.TextM
 }
 
 func (d defaultPropagator) Extract(ctx context.Context, carrier propagation.TextMapCarrier) context.Context {
-	if p := otel.GetTextMapPropagator(); p != nil && len(p.Fields()) > 0 {
+	if p := activeGlobalPropagator(); p != nil {
 		return p.Extract(ctx, carrier)
 	}
 	if d.envDisabled {

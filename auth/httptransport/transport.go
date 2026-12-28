@@ -211,7 +211,7 @@ func addOpenTelemetryTransport(trans http.RoundTripper, opts *Options) http.Roun
 	}
 
 	var otelOpts []otelhttp.Option
-	if opts.InternalOptions != nil && opts.InternalOptions.EnableDefaultTracePropagation {
+	if opts.InternalOptions != nil && opts.InternalOptions.EnableTraceContextFallback {
 		otelOpts = append(otelOpts, otelhttp.WithPropagators(transport.DefaultPropagator()))
 	}
 	if len(traceAttrs) > 0 {

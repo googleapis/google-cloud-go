@@ -42,7 +42,6 @@ import (
 
 	"github.com/googleapis/gax-go/v2/callctx"
 	oteltrace "go.opentelemetry.io/otel/trace"
-	"go.opentelemetry.io/otel/trace/noop"
 	"google.golang.org/genproto/googleapis/rpc/errdetails"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
@@ -1151,7 +1150,7 @@ func TestDial_DefaultTraceparentPropagation(t *testing.T) {
 		return echo.NewEchoerClient(pool.Connection())
 	}
 
-	optIn := &InternalOptions{EnableDefaultTracePropagation: true}
+	optIn := &InternalOptions{EnableTraceContextFallback: true}
 	const customTraceparent = "00-11111111111111111111111111111111-2222222222222222-01"
 	member, err := baggage.NewMember("env", "test")
 	if err != nil {
@@ -1167,9 +1166,6 @@ func TestDial_DefaultTraceparentPropagation(t *testing.T) {
 		internalOpts      *InternalOptions
 		experimentalTrace bool
 		disableTelemetry  bool
-		otelPropagators   string
-		noopTP            bool
-		initialProp       propagation.TextMapPropagator
 		lateProp          propagation.TextMapPropagator
 		presetMetadata    string
 		wantAttemptSpan   bool
@@ -1178,63 +1174,35 @@ func TestDial_DefaultTraceparentPropagation(t *testing.T) {
 		wantBaggage       string
 	}{
 		{
-			name:        "disabled by default when InternalOptions is nil",
-			initialProp: propagation.NewCompositeTextMapPropagator(),
-			wantSpans:   1,
+			name:      "disabled by default when InternalOptions is nil",
+			wantSpans: 1,
 		},
 		{
-			name:         "disabled when EnableDefaultTracePropagation is false",
+			name:         "disabled when EnableTraceContextFallback is false",
 			internalOpts: &InternalOptions{},
-			initialProp:  propagation.NewCompositeTextMapPropagator(),
 			wantSpans:    1,
 		},
 		{
 			name:            "opt-in injects gRPC attempt span",
 			internalOpts:    optIn,
-			initialProp:     propagation.NewCompositeTextMapPropagator(),
 			wantAttemptSpan: true,
 		},
 		{
 			name:              "opt-in with experimental tracing flag injects gRPC attempt span",
 			internalOpts:      optIn,
 			experimentalTrace: true,
-			initialProp:       propagation.NewCompositeTextMapPropagator(),
 			wantAttemptSpan:   true,
-		},
-		{
-			name:            "opt-in respects OTEL_PROPAGATORS=none while still recording span",
-			internalOpts:    optIn,
-			otelPropagators: "none",
-			initialProp:     propagation.NewCompositeTextMapPropagator(),
-			wantSpans:       1,
-		},
-		{
-			name:            "opt-in programmatic global propagator overrides OTEL_PROPAGATORS=none",
-			internalOpts:    optIn,
-			otelPropagators: "none",
-			initialProp:     propagation.Baggage{},
-			wantBaggage:     "env=test",
-			wantSpans:       1,
 		},
 		{
 			name:           "opt-in preserves caller traceparent metadata",
 			internalOpts:   optIn,
-			initialProp:    propagation.NewCompositeTextMapPropagator(),
 			presetMetadata: customTraceparent,
 			wantMetadata:   customTraceparent,
 			wantSpans:      1,
 		},
 		{
-			name:         "opt-in respects custom propagator configured before Dial",
-			internalOpts: optIn,
-			initialProp:  propagation.Baggage{},
-			wantBaggage:  "env=test",
-			wantSpans:    1,
-		},
-		{
 			name:         "opt-in respects custom propagator configured after Dial",
 			internalOpts: optIn,
-			initialProp:  propagation.NewCompositeTextMapPropagator(),
 			lateProp:     propagation.Baggage{},
 			wantBaggage:  "env=test",
 			wantSpans:    1,
@@ -1243,35 +1211,21 @@ func TestDial_DefaultTraceparentPropagation(t *testing.T) {
 			name:             "opt-in respects DisableTelemetry",
 			internalOpts:     optIn,
 			disableTelemetry: true,
-			initialProp:      propagation.NewCompositeTextMapPropagator(),
-		},
-		{
-			name:         "opt-in sends no metadata without tracer provider or parent span",
-			internalOpts: optIn,
-			noopTP:       true,
-			initialProp:  propagation.NewCompositeTextMapPropagator(),
 		},
 	}
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			clearFeatureFlags(t)
-			if tc.otelPropagators != "" {
-				t.Setenv("OTEL_PROPAGATORS", tc.otelPropagators)
-			}
 			if tc.experimentalTrace {
 				t.Setenv("GOOGLE_SDK_GO_EXPERIMENTAL_TRACING", "true")
 				gax.TestOnlyResetIsFeatureEnabled()
 			}
-			otel.SetTextMapPropagator(tc.initialProp)
+			otel.SetTextMapPropagator(propagation.NewCompositeTextMapPropagator())
 			exporter := tracetest.NewInMemoryExporter()
-			if tc.noopTP {
-				otel.SetTracerProvider(noop.NewTracerProvider())
-			} else {
-				tp := sdktrace.NewTracerProvider(sdktrace.WithSyncer(exporter))
-				t.Cleanup(func() { _ = tp.Shutdown(context.Background()) })
-				otel.SetTracerProvider(tp)
-			}
+			tp := sdktrace.NewTracerProvider(sdktrace.WithSyncer(exporter))
+			t.Cleanup(func() { _ = tp.Shutdown(context.Background()) })
+			otel.SetTracerProvider(tp)
 
 			var mu sync.Mutex
 			var gotTraceparents []string

@@ -261,13 +261,13 @@ type InternalOptions struct {
 	// It should only be used internally by generated clients. Callers should not
 	// modify the map after it is passed in.
 	TelemetryAttributes map[string]string
-	// EnableDefaultTracePropagation enables fallback W3C Trace Context
+	// EnableTraceContextFallback enables fallback W3C Trace Context
 	// (traceparent and tracestate) propagation when the global OpenTelemetry
 	// propagator is nil or defines no fields. Fallback propagation is skipped
-	// when DisableTelemetry is true, when OTEL_PROPAGATORS contains "none"
-	// (evaluated when dialing), or when a non-empty traceparent entry is
-	// already present in outgoing metadata.
-	EnableDefaultTracePropagation bool
+	// when DisableTelemetry is true, when OTEL_PROPAGATORS is set and either
+	// contains "none" or omits "tracecontext" (evaluated when dialing), or when
+	// a non-empty traceparent entry is already present in outgoing metadata.
+	EnableTraceContextFallback bool
 }
 
 // Dial returns a GRPCClientConnPool that can be used to communicate with a
@@ -483,7 +483,7 @@ func addOpenTelemetryStatsHandler(dialOpts []grpc.DialOption, opts *Options, end
 		dialOpts = append(dialOpts, grpc.WithChainUnaryInterceptor(openTelemetryUnaryClientInterceptor(host, port)))
 	}
 	var otelOpts []otelgrpc.Option
-	if opts.InternalOptions != nil && opts.InternalOptions.EnableDefaultTracePropagation {
+	if opts.InternalOptions != nil && opts.InternalOptions.EnableTraceContextFallback {
 		otelOpts = append(otelOpts, otelgrpc.WithPropagators(transport.DefaultPropagator()))
 	}
 	if !gax.IsFeatureEnabled("TRACING") && !gax.IsFeatureEnabled("LOGGING") {
