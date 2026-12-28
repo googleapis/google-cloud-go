@@ -63,11 +63,11 @@ func testIntegrationPipelineWindow(t *testing.T) {
 				)).
 				Sort(Orders(FieldOf("item").Ascending())),
 			want: []map[string]any{
-				{"item": "apple", "category": "fruit", "price": int64(10), "meta": map[string]any{"region": "west"}, "total_count": int64(5), "total_price": int64(65)},
-				{"item": "banana", "category": "fruit", "price": int64(10), "meta": map[string]any{"region": "east"}, "total_count": int64(5), "total_price": int64(65)},
-				{"item": "carrot", "category": "veg", "price": int64(5), "meta": map[string]any{"region": "east"}, "total_count": int64(5), "total_price": int64(65)},
-				{"item": "cherry", "category": "fruit", "price": int64(25), "meta": map[string]any{"region": "west"}, "total_count": int64(5), "total_price": int64(65)},
-				{"item": "kale", "category": "veg", "price": int64(15), "meta": map[string]any{"region": "west"}, "total_count": int64(5), "total_price": int64(65)},
+				{"item": "apple", "category": "fruit", "price": int64(10), "sold_at": baseTime.Add(1 * time.Hour), "meta": map[string]any{"region": "west"}, "total_count": int64(5), "total_price": int64(65)},
+				{"item": "banana", "category": "fruit", "price": int64(10), "sold_at": baseTime.Add(2 * time.Hour), "meta": map[string]any{"region": "east"}, "total_count": int64(5), "total_price": int64(65)},
+				{"item": "carrot", "category": "veg", "price": int64(5), "sold_at": baseTime, "meta": map[string]any{"region": "east"}, "total_count": int64(5), "total_price": int64(65)},
+				{"item": "cherry", "category": "fruit", "price": int64(25), "sold_at": baseTime.Add(26 * time.Hour), "meta": map[string]any{"region": "west"}, "total_count": int64(5), "total_price": int64(65)},
+				{"item": "kale", "category": "veg", "price": int64(15), "sold_at": baseTime.Add(5 * time.Hour), "meta": map[string]any{"region": "west"}, "total_count": int64(5), "total_price": int64(65)},
 			},
 		},
 		{
@@ -250,17 +250,17 @@ func testIntegrationPipelineWindow(t *testing.T) {
 			pipeline: client.Pipeline().Collection(coll.ID).
 				AddWindowFields(
 					WindowFields(Sum("price").As("win_sum")),
-					WithAddWindowFieldsSort(FieldOf("price").Ascending()),
+					WithAddWindowFieldsSort(FieldOf("price").Divide(2.0).Ascending()),
 					WithAddWindowFieldsFrame(RangeWindowFrame{Preceding: 5, Following: 2.5}),
 				).
 				Sort(Orders(FieldOf("item").Ascending())).
 				Select(Fields("item", "win_sum")),
 			want: []map[string]any{
-				{"item": "apple", "win_sum": int64(25)},
-				{"item": "banana", "win_sum": int64(25)},
-				{"item": "carrot", "win_sum": int64(5)},
-				{"item": "cherry", "win_sum": int64(25)},
-				{"item": "kale", "win_sum": int64(35)},
+				{"item": "apple", "win_sum": int64(40)},
+				{"item": "banana", "win_sum": int64(40)},
+				{"item": "carrot", "win_sum": int64(25)},
+				{"item": "cherry", "win_sum": int64(40)},
+				{"item": "kale", "win_sum": int64(40)},
 			},
 		},
 		{

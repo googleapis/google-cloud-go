@@ -1711,8 +1711,8 @@ func WithAddWindowFieldsFrame(frame WindowFrame) AddWindowFieldsOption {
 // equal sort values) when a sort is provided.
 //
 // [RawOptions] are passed as stage options and do not override window
-// specification options such as [WithAddWindowFieldsPartition] or
-// [WithAddWindowFieldsSort].
+// specification options such as [WithAddWindowFieldsPartition],
+// [WithAddWindowFieldsSort], or [WithAddWindowFieldsFrame].
 //
 // Example:
 //

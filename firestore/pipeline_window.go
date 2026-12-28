@@ -107,9 +107,9 @@ type WindowBound string
 
 const (
 	// WindowBoundCurrent refers to the current document's position in a
-	// [DocumentWindowFrame] (excluding peers with equal sort values), or the
-	// current document's sort value in a [RangeWindowFrame] (including all
-	// peers with equal sort values).
+	// [DocumentWindowFrame] (without automatically including peers with
+	// equal sort values), or the current document's sort value in a
+	// [RangeWindowFrame] (including all peers with equal sort values).
 	WindowBoundCurrent WindowBound = "current"
 
 	// WindowBoundUnbounded extends the frame boundary to the start of the

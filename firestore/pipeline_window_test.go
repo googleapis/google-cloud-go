@@ -494,7 +494,8 @@ func TestAddWindowFieldsFrameIntegerTypes(t *testing.T) {
 				AddWindowFields(WindowFields(CountAll().As("c")), WithAddWindowFieldsFrame(fc.frame)).
 				toProto()
 			if err != nil {
-				t.Fatalf("%s with %T: toProto() unexpected error: %v", fc.key, v, err)
+				t.Errorf("%s with %T: toProto() unexpected error: %v", fc.key, v, err)
+				continue
 			}
 			fields := gotPb.Stages[1].GetArgs()[0].GetMapValue().GetFields()[fc.key].GetMapValue().GetFields()
 			for _, boundName := range []string{"preceding", "following"} {
