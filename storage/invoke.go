@@ -468,11 +468,11 @@ func isWrappedXDSAuthError(msg string) bool {
 	if strings.HasPrefix(streamErr, "rpc error: code = PermissionDenied desc = ") {
 		return true
 	}
-	unauthDesc, ok := strings.CutPrefix(streamErr, "rpc error: code = Unauthenticated desc = ")
-	if !ok {
-		return false
-	}
-	credErr, ok := strings.CutPrefix(unauthDesc, "transport: per-RPC creds failed due to error: ")
+	credErr, ok := strings.CutPrefix(
+		streamErr,
+		"rpc error: code = Unauthenticated desc = "+
+			"transport: per-RPC creds failed due to error: ",
+	)
 	if !ok {
 		return false
 	}
