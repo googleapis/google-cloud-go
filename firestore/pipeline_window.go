@@ -133,7 +133,9 @@ type WindowFrame interface {
 // ([WindowBoundCurrent] or [WindowBoundUnbounded]), an integer offset (int,
 // int8, int16, int32, int64, uint8, uint16, or uint32; must fit in a 32-bit
 // signed integer), or an [Expression]. Raw strings are not accepted; use
-// [WindowBound] for symbolic bounds.
+// [WindowBound] for symbolic bounds. Only constant expressions (such as
+// [ConstantOf]) are currently supported by the Firestore backend; dynamic
+// expressions are rejected.
 //
 // Offsets are distances from the current document: the inclusive frame covers
 // positions from (current - Preceding) through (current + Following). Positive
@@ -181,9 +183,10 @@ var _ WindowFrame = DocumentWindowFrame{}
 // ([WindowBoundCurrent] or [WindowBoundUnbounded]), a numeric offset (int,
 // int8, int16, int32, int64, uint8, uint16, uint32, float32, or float64), or
 // an [Expression]. Raw strings are not accepted; use [WindowBound] for symbolic
-// bounds. Without Unit, numeric offsets must be finite (not NaN or infinity).
-// With Unit set, offsets must be whole numbers fitting in a 64-bit signed
-// integer.
+// bounds. Only constant expressions (such as [ConstantOf]) are currently
+// supported by the Firestore backend; dynamic expressions are rejected. Without
+// Unit, numeric offsets must be finite (not NaN or infinity). With Unit set,
+// offsets must be whole numbers fitting in a 64-bit signed integer.
 //
 // Offsets are distances relative to the sort direction: for an ascending sort,
 // the inclusive frame covers sort values from (current - Preceding) through

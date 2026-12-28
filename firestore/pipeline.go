@@ -1676,6 +1676,17 @@ func WithAddWindowFieldsSort(orders ...Ordering) AddWindowFieldsOption {
 // multiple times, the last call wins. A stage-level frame cannot be combined
 // with [Rank] in the same stage.
 func WithAddWindowFieldsFrame(frame WindowFrame) AddWindowFieldsOption {
+	// Snapshot pointer frames so later caller mutations cannot alter the stage.
+	switch f := frame.(type) {
+	case *DocumentWindowFrame:
+		if f != nil {
+			frame = *f
+		}
+	case *RangeWindowFrame:
+		if f != nil {
+			frame = *f
+		}
+	}
 	return newFuncAddWindowFieldsOption(func(wo map[string]any) {
 		wo["frame"] = frame
 	})

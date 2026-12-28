@@ -523,6 +523,49 @@ func TestAddWindowFieldsClonesInputSlice(t *testing.T) {
 	}
 }
 
+func TestAddWindowFieldsSnapshotsFramePointer(t *testing.T) {
+	client := &Client{projectID: "p", databaseID: "(default)"}
+
+	docFrame := &DocumentWindowFrame{Preceding: 1, Following: 2}
+	docOpt := WithAddWindowFieldsFrame(docFrame)
+	docFrame.Preceding = 99
+	docFrame.Following = 99
+	docPb, err := client.Pipeline().Collection("books").
+		AddWindowFields(WindowFields(CountAll().As("c")), docOpt).
+		toProto()
+	if err != nil {
+		t.Fatalf("document frame toProto() unexpected error: %v", err)
+	}
+	wantDoc := &pb.Value{ValueType: &pb.Value_MapValue{MapValue: &pb.MapValue{Fields: map[string]*pb.Value{
+		"preceding": {ValueType: &pb.Value_IntegerValue{IntegerValue: 1}},
+		"following": {ValueType: &pb.Value_IntegerValue{IntegerValue: 2}},
+	}}}}
+	gotDoc := docPb.Stages[1].GetArgs()[0].GetMapValue().GetFields()["documents"]
+	if diff := cmp.Diff(wantDoc, gotDoc, protocmp.Transform()); diff != "" {
+		t.Errorf("document frame mismatch after caller mutation (-want +got):\n%s", diff)
+	}
+
+	rangeFrame := &RangeWindowFrame{Preceding: 3, Following: 4, Unit: "hour"}
+	rangePipeline := client.Pipeline().Collection("books").
+		AddWindowFields(WindowFields(CountAll().As("c")), WithAddWindowFieldsFrame(rangeFrame))
+	rangeFrame.Preceding = 99
+	rangeFrame.Following = 99
+	rangeFrame.Unit = "year"
+	rangePb, err := rangePipeline.toProto()
+	if err != nil {
+		t.Fatalf("range frame toProto() unexpected error: %v", err)
+	}
+	wantRange := &pb.Value{ValueType: &pb.Value_MapValue{MapValue: &pb.MapValue{Fields: map[string]*pb.Value{
+		"preceding": {ValueType: &pb.Value_IntegerValue{IntegerValue: 3}},
+		"following": {ValueType: &pb.Value_IntegerValue{IntegerValue: 4}},
+		"unit":      {ValueType: &pb.Value_StringValue{StringValue: "hour"}},
+	}}}}
+	gotRange := rangePb.Stages[1].GetArgs()[0].GetMapValue().GetFields()["range"]
+	if diff := cmp.Diff(wantRange, gotRange, protocmp.Transform()); diff != "" {
+		t.Errorf("range frame mismatch after caller mutation (-want +got):\n%s", diff)
+	}
+}
+
 func TestAddWindowFieldsErrorDoesNotMutateReceiver(t *testing.T) {
 	client := &Client{projectID: "p", databaseID: "(default)"}
 	base := client.Pipeline().Collection("books")
