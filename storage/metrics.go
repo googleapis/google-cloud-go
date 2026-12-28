@@ -1044,9 +1044,11 @@ func errorTypeFromMessage(errStr string) string {
 
 // refineCancelled maps CANCELLED to TIMEOUT when ctx was cancelled with a
 // client stall or chunk-transfer timeout cause. context.DeadlineExceeded is
-// matched by exact equality (for gensupport's chunk-transfer timeout cause) so
-// wrapped app errors such as errgroup sibling cancellations stay CANCELLED,
-// while errors.Is matches errReadStallTimeout and errStallTimeout.
+// matched by exact equality (for gensupport's chunk-transfer timeout cause);
+// callers such as errgroup pass the first error through as-is, so a bare
+// context.DeadlineExceeded still maps siblings to TIMEOUT while wrapped app
+// errors stay CANCELLED. errors.Is matches errReadStallTimeout and
+// errStallTimeout.
 func refineCancelled(ctx context.Context, errorType string) string {
 	if errorType == "CANCELLED" && ctx != nil {
 		cause := context.Cause(ctx)

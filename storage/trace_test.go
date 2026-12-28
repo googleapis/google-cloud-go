@@ -3139,6 +3139,15 @@ func TestTracedTokenProviderError(t *testing.T) {
 	if !hasExceptionEvent {
 		t.Errorf("expected exception event on error span, got events: %+v", span.Events)
 	}
+	var gotErrType string
+	for _, kv := range span.Attributes {
+		if kv.Key == "error.type" {
+			gotErrType = kv.Value.AsString()
+		}
+	}
+	if gotErrType != "AUTHENTICATION_ERROR" {
+		t.Errorf("got span error.type = %q, want AUTHENTICATION_ERROR", gotErrType)
+	}
 }
 
 func TestAuthRefreshSpanAndMetricAgreement(t *testing.T) {

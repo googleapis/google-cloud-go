@@ -254,7 +254,13 @@ func errorAttributes(ctx context.Context, err error) []attribute.KeyValue {
 	// HTTP errors always carry a *googleapi.Error.
 	var httpErr *googleapi.Error
 	isHTTP := errors.As(err, &httpErr)
-	attrs := []attribute.KeyValue{attribute.String("error.type", refineCancelled(ctx, computeErrorType(err, isHTTP, 0)))}
+	return errorTypeAttributes(err, refineCancelled(ctx, computeErrorType(err, isHTTP, 0)))
+}
+
+// errorTypeAttributes returns error.type and, when known, gcp.errors.domain
+// span attributes for a pre-classified errorType.
+func errorTypeAttributes(err error, errorType string) []attribute.KeyValue {
+	attrs := []attribute.KeyValue{attribute.String("error.type", errorType)}
 	if domain := errorDomain(err); domain != "" {
 		attrs = append(attrs, attribute.String("gcp.errors.domain", domain))
 	}
@@ -326,11 +332,7 @@ func finishSpanWithErrorType(ctx context.Context, err error, errorType string) {
 	span := trace.SpanFromContext(ctx)
 	if err != nil {
 		if errorType != "" {
-			attrs := []attribute.KeyValue{attribute.String("error.type", errorType)}
-			if domain := errorDomain(err); domain != "" {
-				attrs = append(attrs, attribute.String("gcp.errors.domain", domain))
-			}
-			span.SetAttributes(attrs...)
+			span.SetAttributes(errorTypeAttributes(err, errorType)...)
 		} else {
 			span.SetAttributes(errorAttributes(ctx, err)...)
 		}

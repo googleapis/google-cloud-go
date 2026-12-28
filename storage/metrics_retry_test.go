@@ -100,7 +100,7 @@ func TestParseRetryInfo(t *testing.T) {
 	}
 }
 
-func TestHTTPRetryMidBodyUnexpectedEOFAttribution(t *testing.T) {
+func TestHTTPRetryErrorTypeAttribution(t *testing.T) {
 	// The DeadlineExceeded cancel cause simulates gensupport's ChunkTransferTimeout abort (googleapis/google-api-go-client#3882).
 	for _, tc := range []struct {
 		name           string
