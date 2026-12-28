@@ -1173,8 +1173,33 @@ func (cm *clientMetrics) recordHTTP(ctx context.Context, req *http.Request, resp
 		statusCode = int64(resp.StatusCode)
 	}
 
+	logicalMethod := operationName(ctx, "Unknown")
+	host := stripPort(req.URL.Host)
 	urlTemplate := computeURLTemplate(req.URL.Path, req.URL.Host)
 	errorType := refineCancelled(ctx, computeErrorType(err, true, statusCode))
+
+	attemptOpts := cm.attrCache.get(metricAttrKey{
+		shape:       attrShapeHTTPAttempt,
+		system:      "http",
+		op:          logicalMethod,
+		statusCode:  statusCode,
+		server:      host,
+		networkPath: networkPathCloud,
+		errorType:   errorType,
+	})
+	cm.attempts.Add(ctx, 1, attemptOpts.add...)
+
+	if errorType != "OK" {
+		errOpts := cm.attrCache.get(metricAttrKey{
+			shape:       attrShapeErrorPath,
+			system:      "http",
+			op:          logicalMethod,
+			server:      host,
+			networkPath: networkPathCloud,
+			errorType:   errorType,
+		})
+		cm.errors.Add(ctx, 1, errOpts.add...)
+	}
 
 	opts := cm.attrCache.get(metricAttrKey{
 		shape:       attrShapeHTTPDuration,
@@ -1182,7 +1207,7 @@ func (cm *clientMetrics) recordHTTP(ctx context.Context, req *http.Request, resp
 		httpMethod:  req.Method,
 		urlTemplate: urlTemplate,
 		statusCode:  statusCode,
-		server:      stripPort(req.URL.Host),
+		server:      host,
 		networkPath: networkPathCloud,
 		errorType:   errorType,
 	})
@@ -1450,30 +1475,6 @@ func (rt *metricsRoundTripper) RoundTrip(req *http.Request) (*http.Response, err
 	errorType := refineCancelled(req.Context(), computeErrorType(err, true, statusCode))
 
 	if rt.metrics != nil {
-		// Record attempt.
-		attemptOpts := rt.metrics.attrCache.get(metricAttrKey{
-			shape:       attrShapeHTTPAttempt,
-			system:      "http",
-			op:          logicalMethod,
-			statusCode:  statusCode,
-			server:      host,
-			networkPath: networkPathCloud,
-			errorType:   errorType,
-		})
-		rt.metrics.attempts.Add(req.Context(), 1, attemptOpts.add...)
-
-		// Record error if failed.
-		if err != nil || (resp != nil && resp.StatusCode >= 400) {
-			errOpts := rt.metrics.attrCache.get(metricAttrKey{
-				shape:       attrShapeErrorPath,
-				system:      "http",
-				op:          logicalMethod,
-				server:      host,
-				networkPath: networkPathCloud,
-				errorType:   errorType,
-			})
-			rt.metrics.errors.Add(req.Context(), 1, errOpts.add...)
-		}
 		rt.metrics.recordRetry(req.Context(), "http", logicalMethod, host, networkPathCloud, parseRetryInfo(req.Header.Values(xGoogHTTPHeaderKey)), errorType)
 
 		rt.metrics.recordHTTPServerMetrics(req.Context(), resp, logicalMethod, host, errorType)
@@ -1560,19 +1561,34 @@ func (w *wrappedResponseBody) Close() error {
 }
 
 func (w *wrappedResponseBody) record(err error) {
-	if w.recorded.CompareAndSwap(false, true) {
-		duration := time.Since(w.startTime).Seconds()
-		errorType := w.metrics.recordHTTP(w.req.Context(), w.req, w.resp, duration, err)
-		if err != nil && !errors.Is(err, io.EOF) {
-			// Remember mid-body read/decode failures so a subsequent attempt within
-			// the same run() invocation (e.g. metadata JSON decode retries) is
-			// attributed to this error rather than "UNKNOWN".
-			metricsStateFromContext(w.req.Context()).retryState().recordFailure(parseRetryInfo(w.req.Header.Values(xGoogHTTPHeaderKey)), errorType)
+	if !w.recorded.CompareAndSwap(false, true) {
+		return
+	}
+	ctx := w.req.Context()
+	if err != io.EOF {
+		cause := context.Cause(ctx)
+		if errors.Is(cause, errReadStallTimeout) {
+			// Promote any non-bare-EOF outcome (nil on Close or a racing transport
+			// error like net.ErrClosed) to errReadStallTimeout when stallReader
+			// already canceled the attempt for a mid-stream stall.
+			err = cause
+		} else if err != nil && errors.Is(cause, errStreamDrainTimeout) {
+			// drainEOF cancels the attempt after all expected bytes were already
+			// delivered cleanly, so record the attempt as OK rather than CANCELLED.
+			err = io.EOF
 		}
+	}
+	duration := time.Since(w.startTime).Seconds()
+	errorType := w.metrics.recordHTTP(ctx, w.req, w.resp, duration, err)
+	if err != nil && !errors.Is(err, io.EOF) {
+		// Remember mid-body read/decode failures so a subsequent attempt within
+		// the same run() invocation (e.g. metadata JSON decode retries) is
+		// attributed to this error rather than "UNKNOWN".
+		metricsStateFromContext(ctx).retryState().recordFailure(parseRetryInfo(w.req.Header.Values(xGoogHTTPHeaderKey)), errorType)
+	}
 
-		if w.metrics.activeRequests != nil {
-			w.metrics.activeRequests.Add(w.req.Context(), -1, w.activeOpts...)
-		}
+	if w.metrics.activeRequests != nil {
+		w.metrics.activeRequests.Add(ctx, -1, w.activeOpts...)
 	}
 }
 
