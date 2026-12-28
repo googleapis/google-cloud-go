@@ -254,6 +254,9 @@ func GenerateSignedPostPolicyV4(bucket, object string, opts *PostPolicyV4Options
 	if err := validateBucketName(bucket); err != nil {
 		return nil, err
 	}
+	if opts != nil {
+		opts = opts.clone()
+	}
 	now := utcNow()
 	if err := validatePostPolicyV4Options(opts, now); err != nil {
 		return nil, err
