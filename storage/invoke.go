@@ -452,52 +452,67 @@ func ShouldRetry(err error) bool {
 //
 // Transient per-RPC credential errors (such as metadata server 5xx/429 or
 // network timeouts) are also converted to codes.Unauthenticated by grpc-go's
-// HTTP/2 transport, so per-RPC credential failures only stop retries when the
-// underlying credential error indicates a non-retryable auth failure.
+// HTTP/2 transport, so Unauthenticated xDS stream errors only stop retries when
+// the underlying per-RPC credential error matches a known permanent auth
+// failure. Unrecognized Unauthenticated messages fail open so retries continue
+// if grpc-go changes the error wording.
+//
+// TODO(https://github.com/googleapis/google-cloud-go/issues/14391): Remove once
+// grpc-go preserves non-retryable auth status codes across xDS stream and
+// pickfirst resolver errors.
 func isWrappedXDSAuthError(msg string) bool {
 	_, streamErr, ok := strings.Cut(msg, "xds: error received from xDS stream: ")
 	if !ok {
 		return false
 	}
-	if strings.HasPrefix(streamErr, "rpc error: code = PermissionDenied desc =") {
+	if strings.HasPrefix(streamErr, "rpc error: code = PermissionDenied desc = ") {
 		return true
 	}
 	unauthDesc, ok := strings.CutPrefix(streamErr, "rpc error: code = Unauthenticated desc = ")
 	if !ok {
 		return false
 	}
-	credErr, isPerRPCCredErr := strings.CutPrefix(unauthDesc, "transport: per-RPC creds failed due to error:")
-	if !isPerRPCCredErr {
-		return true
+	credErr, ok := strings.CutPrefix(unauthDesc, "transport: per-RPC creds failed due to error: ")
+	if !ok {
+		return false
 	}
 	return isPermanentCredError(credErr)
 }
 
-// isPermanentCredError matches non-retryable credential error strings emitted
-// by cloud.google.com/go/compute/metadata, golang.org/x/oauth2, and
-// cloud.google.com/go/auth. Transient 404/429/5xx responses and network
-// timeouts are intentionally excluded so retries continue.
+// permanentCredErrorPrefixes lists anchored non-retryable credential error
+// prefixes emitted by cloud.google.com/go/compute/metadata and
+// golang.org/x/oauth2. Matching anchored prefixes prevents echoed HTTP response
+// bodies on transient 5xx/429 responses from falsely stopping retries.
+// Transient 404/429/5xx responses and network timeouts are intentionally
+// excluded.
+var permanentCredErrorPrefixes = []string{
+	"compute: Received 400 ",
+	"compute: Received 401 ",
+	"compute: Received 403 ",
+	"oauth2: cannot fetch token: 400 ",
+	"oauth2: cannot fetch token: 400\n",
+	"oauth2: cannot fetch token: 401 ",
+	"oauth2: cannot fetch token: 401\n",
+	"oauth2: cannot fetch token: 403 ",
+	"oauth2: cannot fetch token: 403\n",
+	`oauth2: "invalid_grant"`,
+	`oauth2: "unauthorized_client"`,
+	`oauth2: "access_denied"`,
+	`oauth2: "invalid_client"`,
+	`oauth2: "invalid_scope"`,
+	`oauth2: "invalid_request"`,
+	`oauth2: "unsupported_grant_type"`,
+	"oauth2/google: status code 400:",
+	"oauth2/google: status code 401:",
+	"oauth2/google: status code 403:",
+	"oauth2/google/externalaccount: status code 400:",
+	"oauth2/google/externalaccount: status code 401:",
+	"oauth2/google/externalaccount: status code 403:",
+}
+
 func isPermanentCredError(msg string) bool {
-	for _, marker := range []string{
-		"compute: Received 400 ",
-		"compute: Received 401 ",
-		"compute: Received 403 ",
-		"cannot fetch token: 400",
-		"cannot fetch token: 401",
-		"cannot fetch token: 403",
-		"status code 400:",
-		"status code 401:",
-		"status code 403:",
-		`"invalid_grant"`,
-		`"unauthorized_client"`,
-		`"access_denied"`,
-		`"invalid_client"`,
-		`"invalid_scope"`,
-		`"invalid_request"`,
-		`"unsupported_grant_type"`,
-		"does not match the universe domain found in the credentials",
-	} {
-		if strings.Contains(msg, marker) {
+	for _, prefix := range permanentCredErrorPrefixes {
+		if strings.HasPrefix(msg, prefix) {
 			return true
 		}
 	}
