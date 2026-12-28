@@ -371,6 +371,65 @@ func testIntegrationPipelineWindow(t *testing.T) {
 				{"item": "kale", "win_sum": int64(40)},
 			},
 		},
+		{
+			name: "over_mixed_frames_unframed_and_rank",
+			pipeline: client.Pipeline().Collection(coll.ID).
+				AddWindowFields(
+					WindowFields(
+						Rank().As("price_rank"),
+						Sum("price").As("default_running_sum"),
+						CountAll().Over(DocumentWindowFrame{
+							Preceding: WindowBoundCurrent,
+							Following: WindowBoundCurrent,
+						}).As("doc_self_count"),
+						FieldOf("price").Sum().Over(DocumentWindowFrame{
+							Preceding: WindowBoundUnbounded,
+							Following: WindowBoundUnbounded,
+						}).As("total_sum"),
+						Sum("price").Over(RangeWindowFrame{
+							Preceding: 5,
+							Following: 0,
+						}).As("range_sum"),
+					),
+					WithAddWindowFieldsSort(FieldOf("price").Ascending()),
+				).
+				Sort(Orders(FieldOf("item").Ascending())).
+				Select(Fields("item", "price_rank", "default_running_sum", "doc_self_count", "total_sum", "range_sum")),
+			want: []map[string]any{
+				{"item": "apple", "price_rank": int64(2), "default_running_sum": int64(25), "doc_self_count": int64(1), "total_sum": int64(65), "range_sum": int64(25)},
+				{"item": "banana", "price_rank": int64(2), "default_running_sum": int64(25), "doc_self_count": int64(1), "total_sum": int64(65), "range_sum": int64(25)},
+				{"item": "carrot", "price_rank": int64(1), "default_running_sum": int64(5), "doc_self_count": int64(1), "total_sum": int64(65), "range_sum": int64(5)},
+				{"item": "cherry", "price_rank": int64(5), "default_running_sum": int64(65), "doc_self_count": int64(1), "total_sum": int64(65), "range_sum": int64(25)},
+				{"item": "kale", "price_rank": int64(4), "default_running_sum": int64(40), "doc_self_count": int64(1), "total_sum": int64(65), "range_sum": int64(35)},
+			},
+		},
+		{
+			name: "over_distinct_document_and_time_range_frames",
+			pipeline: client.Pipeline().Collection(coll.ID).
+				AddWindowFields(
+					WindowFields(
+						Sum("price").Over(DocumentWindowFrame{
+							Preceding: 1,
+							Following: WindowBoundCurrent,
+						}).As("last_two_sum"),
+						Sum("price").Over(RangeWindowFrame{
+							Preceding: 2,
+							Following: WindowBoundCurrent,
+							Unit:      "hour",
+						}).As("last_2h_sum"),
+					),
+					WithAddWindowFieldsSort(FieldOf("sold_at").Ascending()),
+				).
+				Sort(Orders(FieldOf("item").Ascending())).
+				Select(Fields("item", "last_two_sum", "last_2h_sum")),
+			want: []map[string]any{
+				{"item": "apple", "last_two_sum": int64(15), "last_2h_sum": int64(15)},
+				{"item": "banana", "last_two_sum": int64(20), "last_2h_sum": int64(25)},
+				{"item": "carrot", "last_two_sum": int64(5), "last_2h_sum": int64(5)},
+				{"item": "cherry", "last_two_sum": int64(40), "last_2h_sum": int64(25)},
+				{"item": "kale", "last_two_sum": int64(25), "last_2h_sum": int64(15)},
+			},
+		},
 	}
 
 	for _, tc := range tests {
@@ -473,6 +532,25 @@ func testIntegrationPipelineWindow(t *testing.T) {
 					WindowFields(CountAll().As("c")),
 					WithAddWindowFieldsSort(FieldOf("item").Ascending()),
 					WithAddWindowFieldsFrame(DocumentWindowFrame{Preceding: -2, Following: 1}),
+				),
+		},
+		{
+			name: "over_combined_with_stage_frame",
+			pipeline: client.Pipeline().Collection(coll.ID).
+				AddWindowFields(
+					WindowFields(Sum("price").Over(DocumentWindowFrame{Preceding: 1, Following: 0}).As("s")),
+					WithAddWindowFieldsSort(FieldOf("item").Ascending()),
+					WithAddWindowFieldsFrame(DocumentWindowFrame{
+						Preceding: WindowBoundUnbounded,
+						Following: WindowBoundCurrent,
+					}),
+				),
+		},
+		{
+			name: "over_range_frame_without_sort",
+			pipeline: client.Pipeline().Collection(coll.ID).
+				AddWindowFields(
+					WindowFields(Sum("price").Over(RangeWindowFrame{Preceding: 5, Following: 0}).As("s")),
 				),
 		},
 	}

@@ -27,6 +27,26 @@ type AggregateFunction interface {
 	getBaseAggregateFunction() *baseAggregateFunction
 	isAggregateFunction()
 	As(alias string) *AliasedAggregate
+	// Over applies a [WindowFrame] ([DocumentWindowFrame] or [RangeWindowFrame])
+	// to this aggregate function for use in [Pipeline.AddWindowFields].
+	//
+	// It returns a [WindowFunction], so the result can be passed (after calling
+	// [WindowFunction.As]) via [WindowFields] to [Pipeline.AddWindowFields],
+	// cannot be passed to [Pipeline.Aggregate], and cannot be chained with
+	// another Over call.
+	//
+	// Over cannot be combined with a stage-level [WithAddWindowFieldsFrame] on
+	// the enclosing [Pipeline.AddWindowFields] stage; the backend rejects
+	// stages that specify both. Passing a nil frame returns an error when the
+	// pipeline is executed.
+	//
+	// Example:
+	//
+	//	Sum("price").Over(DocumentWindowFrame{
+	//		Preceding: 1,
+	//		Following: WindowBoundCurrent,
+	//	}).As("moving_sum")
+	Over(frame WindowFrame) WindowFunction
 }
 
 // baseAggregateFunction provides common methods for all AggregateFunction implementations.
@@ -89,6 +109,9 @@ func (b *baseAggregateFunction) getBaseAggregateFunction() *baseAggregateFunctio
 func (b *baseAggregateFunction) isAggregateFunction()                             {}
 func (b *baseAggregateFunction) As(alias string) *AliasedAggregate {
 	return &AliasedAggregate{aggregate: b, alias: alias}
+}
+func (b *baseAggregateFunction) Over(frame WindowFrame) WindowFunction {
+	return newOverWindowFunction(b, frame)
 }
 
 // Ensure that baseAggregateFunction implements the AggregateFunction interface.

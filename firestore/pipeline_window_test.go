@@ -507,6 +507,168 @@ func TestAddWindowFieldsFrameIntegerTypes(t *testing.T) {
 	}
 }
 
+func TestAddWindowFieldsOver(t *testing.T) {
+	client := &Client{projectID: "p", databaseID: "(default)"}
+	reusedSum := Sum("price")
+
+	tests := []struct {
+		name       string
+		fields     []WindowField
+		opts       []AddWindowFieldsOption
+		wantSpec   map[string]*pb.Value
+		wantFields map[string]*pb.Value
+	}{
+		{
+			name: "over_document_frame",
+			fields: WindowFields(
+				Sum("price").Over(DocumentWindowFrame{
+					Preceding: 1,
+					Following: WindowBoundCurrent,
+				}).As("moving_sum"),
+			),
+			wantFields: map[string]*pb.Value{
+				"moving_sum": {ValueType: &pb.Value_FunctionValue{FunctionValue: &pb.Function{
+					Name: "over",
+					Args: []*pb.Value{
+						{ValueType: &pb.Value_FunctionValue{FunctionValue: &pb.Function{
+							Name: "sum",
+							Args: []*pb.Value{{ValueType: &pb.Value_FieldReferenceValue{FieldReferenceValue: "price"}}},
+						}}},
+						{ValueType: &pb.Value_MapValue{MapValue: &pb.MapValue{Fields: map[string]*pb.Value{
+							"documents": {ValueType: &pb.Value_MapValue{MapValue: &pb.MapValue{Fields: map[string]*pb.Value{
+								"preceding": {ValueType: &pb.Value_IntegerValue{IntegerValue: 1}},
+								"following": {ValueType: &pb.Value_StringValue{StringValue: "current"}},
+							}}}},
+						}}}},
+					},
+				}}},
+			},
+		},
+		{
+			name: "over_range_frame_with_unit",
+			fields: WindowFields(
+				Average("price").Over(RangeWindowFrame{
+					Preceding: 12,
+					Following: WindowBoundCurrent,
+					Unit:      "hour",
+				}).As("moving_avg"),
+			),
+			wantFields: map[string]*pb.Value{
+				"moving_avg": {ValueType: &pb.Value_FunctionValue{FunctionValue: &pb.Function{
+					Name: "over",
+					Args: []*pb.Value{
+						{ValueType: &pb.Value_FunctionValue{FunctionValue: &pb.Function{
+							Name: "average",
+							Args: []*pb.Value{{ValueType: &pb.Value_FieldReferenceValue{FieldReferenceValue: "price"}}},
+						}}},
+						{ValueType: &pb.Value_MapValue{MapValue: &pb.MapValue{Fields: map[string]*pb.Value{
+							"range": {ValueType: &pb.Value_MapValue{MapValue: &pb.MapValue{Fields: map[string]*pb.Value{
+								"preceding": {ValueType: &pb.Value_IntegerValue{IntegerValue: 12}},
+								"following": {ValueType: &pb.Value_StringValue{StringValue: "current"}},
+								"unit":      {ValueType: &pb.Value_StringValue{StringValue: "hour"}},
+							}}}},
+						}}}},
+					},
+				}}},
+			},
+		},
+		{
+			name: "over_chained_field_expr_and_mixed_fields",
+			fields: WindowFields(
+				FieldOf("price").Sum().Over(&DocumentWindowFrame{
+					Preceding: WindowBoundUnbounded,
+					Following: WindowBoundUnbounded,
+				}).As("total"),
+				CountAll().As("running_count"),
+				Rank().As("price_rank"),
+			),
+			opts: []AddWindowFieldsOption{
+				WithAddWindowFieldsPartition("genre"),
+				WithAddWindowFieldsSort(FieldOf("price").Ascending()),
+			},
+			wantSpec: map[string]*pb.Value{
+				"partition": {ValueType: &pb.Value_ArrayValue{ArrayValue: &pb.ArrayValue{Values: []*pb.Value{
+					{ValueType: &pb.Value_FieldReferenceValue{FieldReferenceValue: "genre"}},
+				}}}},
+				"sort": {ValueType: &pb.Value_ArrayValue{ArrayValue: &pb.ArrayValue{Values: []*pb.Value{
+					{ValueType: &pb.Value_MapValue{MapValue: &pb.MapValue{Fields: map[string]*pb.Value{
+						"direction":  {ValueType: &pb.Value_StringValue{StringValue: "ascending"}},
+						"expression": {ValueType: &pb.Value_FieldReferenceValue{FieldReferenceValue: "price"}},
+					}}}},
+				}}}},
+			},
+			wantFields: map[string]*pb.Value{
+				"total": {ValueType: &pb.Value_FunctionValue{FunctionValue: &pb.Function{
+					Name: "over",
+					Args: []*pb.Value{
+						{ValueType: &pb.Value_FunctionValue{FunctionValue: &pb.Function{
+							Name: "sum",
+							Args: []*pb.Value{{ValueType: &pb.Value_FieldReferenceValue{FieldReferenceValue: "price"}}},
+						}}},
+						{ValueType: &pb.Value_MapValue{MapValue: &pb.MapValue{Fields: map[string]*pb.Value{
+							"documents": {ValueType: &pb.Value_MapValue{MapValue: &pb.MapValue{Fields: map[string]*pb.Value{
+								"preceding": {ValueType: &pb.Value_StringValue{StringValue: "unbounded"}},
+								"following": {ValueType: &pb.Value_StringValue{StringValue: "unbounded"}},
+							}}}},
+						}}}},
+					},
+				}}},
+				"running_count": {ValueType: &pb.Value_FunctionValue{FunctionValue: &pb.Function{Name: "count"}}},
+				"price_rank":    {ValueType: &pb.Value_FunctionValue{FunctionValue: &pb.Function{Name: "rank"}}},
+			},
+		},
+		{
+			name: "over_does_not_mutate_receiver_aggregate",
+			fields: WindowFields(
+				reusedSum.Over(RangeWindowFrame{Preceding: 5, Following: 0}).As("framed"),
+				reusedSum.As("plain"),
+			),
+			wantFields: map[string]*pb.Value{
+				"framed": {ValueType: &pb.Value_FunctionValue{FunctionValue: &pb.Function{
+					Name: "over",
+					Args: []*pb.Value{
+						{ValueType: &pb.Value_FunctionValue{FunctionValue: &pb.Function{
+							Name: "sum",
+							Args: []*pb.Value{{ValueType: &pb.Value_FieldReferenceValue{FieldReferenceValue: "price"}}},
+						}}},
+						{ValueType: &pb.Value_MapValue{MapValue: &pb.MapValue{Fields: map[string]*pb.Value{
+							"range": {ValueType: &pb.Value_MapValue{MapValue: &pb.MapValue{Fields: map[string]*pb.Value{
+								"preceding": {ValueType: &pb.Value_IntegerValue{IntegerValue: 5}},
+								"following": {ValueType: &pb.Value_IntegerValue{IntegerValue: 0}},
+							}}}},
+						}}}},
+					},
+				}}},
+				"plain": {ValueType: &pb.Value_FunctionValue{FunctionValue: &pb.Function{
+					Name: "sum",
+					Args: []*pb.Value{{ValueType: &pb.Value_FieldReferenceValue{FieldReferenceValue: "price"}}},
+				}}},
+			},
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			gotPb, err := client.Pipeline().Collection("books").
+				AddWindowFields(tc.fields, tc.opts...).
+				toProto()
+			if err != nil {
+				t.Fatalf("toProto() unexpected error: %v", err)
+			}
+			want := &pb.Pipeline_Stage{
+				Name: "add_window_fields",
+				Args: []*pb.Value{
+					{ValueType: &pb.Value_MapValue{MapValue: &pb.MapValue{Fields: tc.wantSpec}}},
+					{ValueType: &pb.Value_MapValue{MapValue: &pb.MapValue{Fields: tc.wantFields}}},
+				},
+			}
+			if diff := cmp.Diff(want, gotPb.Stages[1], protocmp.Transform()); diff != "" {
+				t.Errorf("toProto() stage mismatch (-want +got):\n%s", diff)
+			}
+		})
+	}
+}
+
 func TestAddWindowFieldsClonesInputSlice(t *testing.T) {
 	client := &Client{projectID: "p", databaseID: "(default)"}
 	fields := WindowFields(CountAll().As("first"))
@@ -628,6 +790,7 @@ func TestAddWindowFieldsErrors(t *testing.T) {
 	var nilFieldExpr *field
 	var nilDocFrame *DocumentWindowFrame
 	var nilRangeFrame *RangeWindowFrame
+	var nilBaseAgg *baseAggregateFunction
 
 	tests := []struct {
 		name     string
@@ -822,6 +985,41 @@ func TestAddWindowFieldsErrors(t *testing.T) {
 			name:     "range_frame_invalid_expression_bound",
 			pipeline: client.Pipeline().Collection("books").AddWindowFields(WindowFields(CountAll().As("c")), WithAddWindowFieldsFrame(RangeWindowFrame{Preceding: 0, Following: FieldOf("a..b")})),
 			wantErr:  "error converting RangeWindowFrame Following bound to proto",
+		},
+		{
+			name:     "over_nil_frame",
+			pipeline: client.Pipeline().Collection("books").AddWindowFields(WindowFields(Sum("price").Over(nil).As("s"))),
+			wantErr:  `error converting window function for alias "s" to proto: firestore: window frame cannot be nil`,
+		},
+		{
+			name:     "over_typed_nil_document_frame",
+			pipeline: client.Pipeline().Collection("books").AddWindowFields(WindowFields(Sum("price").Over(nilDocFrame).As("s"))),
+			wantErr:  "window frame cannot be nil",
+		},
+		{
+			name:     "over_typed_nil_range_frame",
+			pipeline: client.Pipeline().Collection("books").AddWindowFields(WindowFields(Sum("price").Over(nilRangeFrame).As("s"))),
+			wantErr:  "window frame cannot be nil",
+		},
+		{
+			name:     "over_invalid_frame",
+			pipeline: client.Pipeline().Collection("books").AddWindowFields(WindowFields(Sum("price").Over(DocumentWindowFrame{Preceding: "current", Following: 0}).As("s"))),
+			wantErr:  "got string",
+		},
+		{
+			name:     "over_missing_frame_bound",
+			pipeline: client.Pipeline().Collection("books").AddWindowFields(WindowFields(Sum("price").Over(RangeWindowFrame{Preceding: 1}).As("s"))),
+			wantErr:  "RangeWindowFrame Following bound is required",
+		},
+		{
+			name:     "over_propagated_aggregate_error",
+			pipeline: client.Pipeline().Collection("books").AddWindowFields(WindowFields(Sum(123).Over(DocumentWindowFrame{Preceding: 1, Following: 1}).As("s"))),
+			wantErr:  `error converting window function for alias "s" to proto: firestore: invalid type for parameter 'value' for sum`,
+		},
+		{
+			name:     "over_nil_base_aggregate",
+			pipeline: client.Pipeline().Collection("books").AddWindowFields(WindowFields(nilBaseAgg.Over(DocumentWindowFrame{Preceding: 1, Following: 1}).As("s"))),
+			wantErr:  "aggregate function cannot be nil",
 		},
 		{
 			name:     "invalid_raw_option_value",
