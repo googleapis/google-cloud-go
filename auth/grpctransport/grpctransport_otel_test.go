@@ -1116,14 +1116,17 @@ func TestDial_DefaultTraceparentPropagation(t *testing.T) {
 
 	clearFeatureFlags := func(t *testing.T) {
 		t.Helper()
+		t.Setenv("GOOGLE_SDK_GO_METRICS", "false")
 		t.Setenv("GOOGLE_SDK_GO_TRACING", "false")
 		t.Setenv("GOOGLE_SDK_GO_LOGGING", "false")
+		t.Setenv("GOOGLE_SDK_GO_EXPERIMENTAL_METRICS", "false")
 		t.Setenv("GOOGLE_SDK_GO_EXPERIMENTAL_TRACING", "false")
 		t.Setenv("GOOGLE_SDK_GO_EXPERIMENTAL_LOGGING", "false")
+		t.Setenv("OTEL_PROPAGATORS", "")
 		gax.TestOnlyResetIsFeatureEnabled()
 	}
 
-	dialEcho := func(t *testing.T, disableTelemetry bool, fn func(context.Context, *echo.EchoRequest) (*echo.EchoReply, error)) echo.EchoerClient {
+	dialEcho := func(t *testing.T, disableTelemetry bool, internalOpts *InternalOptions, fn func(context.Context, *echo.EchoRequest) (*echo.EchoReply, error)) echo.EchoerClient {
 		t.Helper()
 		lis, err := net.Listen("tcp", "127.0.0.1:0")
 		if err != nil {
@@ -1139,6 +1142,7 @@ func TestDial_DefaultTraceparentPropagation(t *testing.T) {
 			DisableTelemetry:      disableTelemetry,
 			Endpoint:              lis.Addr().String(),
 			GRPCDialOpts:          []grpc.DialOption{grpc.WithTransportCredentials(insecure.NewCredentials())},
+			InternalOptions:       internalOpts,
 		})
 		if err != nil {
 			t.Fatalf("Dial() = %v", err)
@@ -1147,6 +1151,7 @@ func TestDial_DefaultTraceparentPropagation(t *testing.T) {
 		return echo.NewEchoerClient(pool.Connection())
 	}
 
+	optIn := &InternalOptions{EnableDefaultTracePropagation: true}
 	const customTraceparent = "00-11111111111111111111111111111111-2222222222222222-01"
 	member, err := baggage.NewMember("env", "test")
 	if err != nil {
@@ -1159,59 +1164,101 @@ func TestDial_DefaultTraceparentPropagation(t *testing.T) {
 
 	tests := []struct {
 		name              string
+		internalOpts      *InternalOptions
 		experimentalTrace bool
 		disableTelemetry  bool
+		otelPropagators   string
 		noopTP            bool
 		initialProp       propagation.TextMapPropagator
 		lateProp          propagation.TextMapPropagator
 		presetMetadata    string
 		wantAttemptSpan   bool
+		wantSpans         int
 		wantMetadata      string
 		wantBaggage       string
 	}{
 		{
-			name:            "default propagator injects gRPC attempt span",
+			name:        "disabled by default when InternalOptions is nil",
+			initialProp: propagation.NewCompositeTextMapPropagator(),
+			wantSpans:   1,
+		},
+		{
+			name:         "disabled when EnableDefaultTracePropagation is false",
+			internalOpts: &InternalOptions{},
+			initialProp:  propagation.NewCompositeTextMapPropagator(),
+			wantSpans:    1,
+		},
+		{
+			name:            "opt-in injects gRPC attempt span",
+			internalOpts:    optIn,
 			initialProp:     propagation.NewCompositeTextMapPropagator(),
 			wantAttemptSpan: true,
 		},
 		{
-			name:              "experimental tracing flag injects gRPC attempt span",
+			name:              "opt-in with experimental tracing flag injects gRPC attempt span",
+			internalOpts:      optIn,
 			experimentalTrace: true,
 			initialProp:       propagation.NewCompositeTextMapPropagator(),
 			wantAttemptSpan:   true,
 		},
 		{
-			name:           "preserves caller traceparent metadata",
+			name:            "opt-in respects OTEL_PROPAGATORS=none while still recording span",
+			internalOpts:    optIn,
+			otelPropagators: "none",
+			initialProp:     propagation.NewCompositeTextMapPropagator(),
+			wantSpans:       1,
+		},
+		{
+			name:            "opt-in programmatic global propagator overrides OTEL_PROPAGATORS=none",
+			internalOpts:    optIn,
+			otelPropagators: "none",
+			initialProp:     propagation.Baggage{},
+			wantBaggage:     "env=test",
+			wantSpans:       1,
+		},
+		{
+			name:           "opt-in preserves caller traceparent metadata",
+			internalOpts:   optIn,
 			initialProp:    propagation.NewCompositeTextMapPropagator(),
 			presetMetadata: customTraceparent,
 			wantMetadata:   customTraceparent,
+			wantSpans:      1,
 		},
 		{
-			name:        "respects custom propagator configured before Dial",
-			initialProp: propagation.Baggage{},
-			wantBaggage: "env=test",
+			name:         "opt-in respects custom propagator configured before Dial",
+			internalOpts: optIn,
+			initialProp:  propagation.Baggage{},
+			wantBaggage:  "env=test",
+			wantSpans:    1,
 		},
 		{
-			name:        "respects custom propagator configured after Dial",
-			initialProp: propagation.NewCompositeTextMapPropagator(),
-			lateProp:    propagation.Baggage{},
-			wantBaggage: "env=test",
+			name:         "opt-in respects custom propagator configured after Dial",
+			internalOpts: optIn,
+			initialProp:  propagation.NewCompositeTextMapPropagator(),
+			lateProp:     propagation.Baggage{},
+			wantBaggage:  "env=test",
+			wantSpans:    1,
 		},
 		{
-			name:             "respects DisableTelemetry",
+			name:             "opt-in respects DisableTelemetry",
+			internalOpts:     optIn,
 			disableTelemetry: true,
 			initialProp:      propagation.NewCompositeTextMapPropagator(),
 		},
 		{
-			name:        "no metadata without tracer provider or parent span",
-			noopTP:      true,
-			initialProp: propagation.NewCompositeTextMapPropagator(),
+			name:         "opt-in sends no metadata without tracer provider or parent span",
+			internalOpts: optIn,
+			noopTP:       true,
+			initialProp:  propagation.NewCompositeTextMapPropagator(),
 		},
 	}
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			clearFeatureFlags(t)
+			if tc.otelPropagators != "" {
+				t.Setenv("OTEL_PROPAGATORS", tc.otelPropagators)
+			}
 			if tc.experimentalTrace {
 				t.Setenv("GOOGLE_SDK_GO_EXPERIMENTAL_TRACING", "true")
 				gax.TestOnlyResetIsFeatureEnabled()
@@ -1229,7 +1276,7 @@ func TestDial_DefaultTraceparentPropagation(t *testing.T) {
 			var mu sync.Mutex
 			var gotTraceparents []string
 			var gotBaggage []string
-			client := dialEcho(t, tc.disableTelemetry, func(ctx context.Context, req *echo.EchoRequest) (*echo.EchoReply, error) {
+			client := dialEcho(t, tc.disableTelemetry, tc.internalOpts, func(ctx context.Context, req *echo.EchoRequest) (*echo.EchoReply, error) {
 				md, _ := metadata.FromIncomingContext(ctx)
 				mu.Lock()
 				gotTraceparents = append([]string(nil), md.Get("traceparent")...)
@@ -1257,11 +1304,15 @@ func TestDial_DefaultTraceparentPropagation(t *testing.T) {
 			mu.Unlock()
 
 			wantMetadata := tc.wantMetadata
+			wantSpans := tc.wantSpans
 			if tc.wantAttemptSpan {
-				spans := getSpansWithTimeout(exporter, 1)
-				if len(spans) != 1 {
-					t.Fatalf("got %d spans, want 1", len(spans))
-				}
+				wantSpans = 1
+			}
+			spans := getSpansWithTimeout(exporter, wantSpans)
+			if len(spans) != wantSpans {
+				t.Fatalf("got %d spans, want %d", len(spans), wantSpans)
+			}
+			if tc.wantAttemptSpan {
 				sc := spans[0].SpanContext
 				wantMetadata = fmt.Sprintf("00-%s-%s-01", sc.TraceID(), sc.SpanID())
 			}
@@ -1291,7 +1342,7 @@ func TestDial_DefaultTraceparentPropagation(t *testing.T) {
 
 		var mu sync.Mutex
 		var seen []string
-		client := dialEcho(t, false, func(ctx context.Context, req *echo.EchoRequest) (*echo.EchoReply, error) {
+		client := dialEcho(t, false, optIn, func(ctx context.Context, req *echo.EchoRequest) (*echo.EchoReply, error) {
 			md, _ := metadata.FromIncomingContext(ctx)
 			vals := md.Get("traceparent")
 			mu.Lock()
@@ -1317,7 +1368,7 @@ func TestDial_DefaultTraceparentPropagation(t *testing.T) {
 		defer mu.Unlock()
 		wantPrefix := fmt.Sprintf("00-%s-", span.SpanContext().TraceID())
 		if len(seen) != 2 || !strings.HasPrefix(seen[0], wantPrefix) || !strings.HasPrefix(seen[1], wantPrefix) || seen[0] == seen[1] {
-			t.Fatalf("seen traceparents = %v, want 2 distinct values sharing prefix %q", seen, wantPrefix)
+			t.Errorf("seen traceparents = %v, want 2 distinct values sharing prefix %q", seen, wantPrefix)
 		}
 		if md, _ := metadata.FromOutgoingContext(ctx); len(md.Get("traceparent")) != 0 {
 			t.Errorf("caller outgoing metadata mutated: %v", md.Get("traceparent"))

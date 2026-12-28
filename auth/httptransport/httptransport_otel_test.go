@@ -1603,13 +1603,17 @@ func TestNewClient_DefaultTraceparentPropagation(t *testing.T) {
 
 	clearFeatureFlags := func(t *testing.T) {
 		t.Helper()
+		t.Setenv("GOOGLE_SDK_GO_METRICS", "false")
 		t.Setenv("GOOGLE_SDK_GO_TRACING", "false")
 		t.Setenv("GOOGLE_SDK_GO_LOGGING", "false")
+		t.Setenv("GOOGLE_SDK_GO_EXPERIMENTAL_METRICS", "false")
 		t.Setenv("GOOGLE_SDK_GO_EXPERIMENTAL_TRACING", "false")
 		t.Setenv("GOOGLE_SDK_GO_EXPERIMENTAL_LOGGING", "false")
+		t.Setenv("OTEL_PROPAGATORS", "")
 		gax.TestOnlyResetIsFeatureEnabled()
 	}
 
+	optIn := &InternalOptions{EnableDefaultTracePropagation: true}
 	const customTraceparent = "00-11111111111111111111111111111111-2222222222222222-01"
 	member, err := baggage.NewMember("env", "test")
 	if err != nil {
@@ -1622,59 +1626,101 @@ func TestNewClient_DefaultTraceparentPropagation(t *testing.T) {
 
 	tests := []struct {
 		name              string
+		internalOpts      *InternalOptions
 		experimentalTrace bool
 		disableTelemetry  bool
+		otelPropagators   string
 		noopTP            bool
 		initialProp       propagation.TextMapPropagator
 		lateProp          propagation.TextMapPropagator
 		presetHeader      string
 		wantAttemptSpan   bool
+		wantSpans         int
 		wantHeader        string
 		wantBaggage       string
 	}{
 		{
-			name:            "default propagator injects HTTP attempt span",
+			name:        "disabled by default when InternalOptions is nil",
+			initialProp: propagation.NewCompositeTextMapPropagator(),
+			wantSpans:   1,
+		},
+		{
+			name:         "disabled when EnableDefaultTracePropagation is false",
+			internalOpts: &InternalOptions{},
+			initialProp:  propagation.NewCompositeTextMapPropagator(),
+			wantSpans:    1,
+		},
+		{
+			name:            "opt-in injects HTTP attempt span",
+			internalOpts:    optIn,
 			initialProp:     propagation.NewCompositeTextMapPropagator(),
 			wantAttemptSpan: true,
 		},
 		{
-			name:              "experimental tracing flag injects HTTP attempt span",
+			name:              "opt-in with experimental tracing flag injects HTTP attempt span",
+			internalOpts:      optIn,
 			experimentalTrace: true,
 			initialProp:       propagation.NewCompositeTextMapPropagator(),
 			wantAttemptSpan:   true,
 		},
 		{
-			name:         "preserves caller traceparent header",
+			name:            "opt-in respects OTEL_PROPAGATORS=none while still recording span",
+			internalOpts:    optIn,
+			otelPropagators: "none",
+			initialProp:     propagation.NewCompositeTextMapPropagator(),
+			wantSpans:       1,
+		},
+		{
+			name:            "opt-in programmatic global propagator overrides OTEL_PROPAGATORS=none",
+			internalOpts:    optIn,
+			otelPropagators: "none",
+			initialProp:     propagation.Baggage{},
+			wantBaggage:     "env=test",
+			wantSpans:       1,
+		},
+		{
+			name:         "opt-in preserves caller traceparent header",
+			internalOpts: optIn,
 			initialProp:  propagation.NewCompositeTextMapPropagator(),
 			presetHeader: customTraceparent,
 			wantHeader:   customTraceparent,
+			wantSpans:    1,
 		},
 		{
-			name:        "respects custom propagator configured before NewClient",
-			initialProp: propagation.Baggage{},
-			wantBaggage: "env=test",
+			name:         "opt-in respects custom propagator configured before NewClient",
+			internalOpts: optIn,
+			initialProp:  propagation.Baggage{},
+			wantBaggage:  "env=test",
+			wantSpans:    1,
 		},
 		{
-			name:        "respects custom propagator configured after NewClient",
-			initialProp: propagation.NewCompositeTextMapPropagator(),
-			lateProp:    propagation.Baggage{},
-			wantBaggage: "env=test",
+			name:         "opt-in respects custom propagator configured after NewClient",
+			internalOpts: optIn,
+			initialProp:  propagation.NewCompositeTextMapPropagator(),
+			lateProp:     propagation.Baggage{},
+			wantBaggage:  "env=test",
+			wantSpans:    1,
 		},
 		{
-			name:             "respects DisableTelemetry",
+			name:             "opt-in respects DisableTelemetry",
+			internalOpts:     optIn,
 			disableTelemetry: true,
 			initialProp:      propagation.NewCompositeTextMapPropagator(),
 		},
 		{
-			name:        "no header without tracer provider or parent span",
-			noopTP:      true,
-			initialProp: propagation.NewCompositeTextMapPropagator(),
+			name:         "opt-in sends no header without tracer provider or parent span",
+			internalOpts: optIn,
+			noopTP:       true,
+			initialProp:  propagation.NewCompositeTextMapPropagator(),
 		},
 	}
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			clearFeatureFlags(t)
+			if tc.otelPropagators != "" {
+				t.Setenv("OTEL_PROPAGATORS", tc.otelPropagators)
+			}
 			if tc.experimentalTrace {
 				t.Setenv("GOOGLE_SDK_GO_EXPERIMENTAL_TRACING", "true")
 				gax.TestOnlyResetIsFeatureEnabled()
@@ -1705,6 +1751,7 @@ func TestNewClient_DefaultTraceparentPropagation(t *testing.T) {
 				DisableAuthentication: true,
 				DisableTelemetry:      tc.disableTelemetry,
 				Endpoint:              ts.URL,
+				InternalOptions:       tc.internalOpts,
 			})
 			if err != nil {
 				t.Fatalf("NewClient() = %v", err)
@@ -1733,11 +1780,15 @@ func TestNewClient_DefaultTraceparentPropagation(t *testing.T) {
 			mu.Unlock()
 
 			wantHeader := tc.wantHeader
+			wantSpans := tc.wantSpans
 			if tc.wantAttemptSpan {
-				spans := exporter.GetSpans()
-				if len(spans) != 1 {
-					t.Fatalf("got %d spans, want 1", len(spans))
-				}
+				wantSpans = 1
+			}
+			spans := exporter.GetSpans()
+			if len(spans) != wantSpans {
+				t.Fatalf("got %d spans, want %d", len(spans), wantSpans)
+			}
+			if tc.wantAttemptSpan {
 				sc := spans[0].SpanContext
 				wantHeader = fmt.Sprintf("00-%s-%s-01", sc.TraceID(), sc.SpanID())
 			}
@@ -1779,6 +1830,7 @@ func TestNewClient_DefaultTraceparentPropagation(t *testing.T) {
 		client, err := NewClient(&Options{
 			DisableAuthentication: true,
 			Endpoint:              ts.URL,
+			InternalOptions:       optIn,
 		})
 		if err != nil {
 			t.Fatalf("NewClient() = %v", err)
@@ -1800,7 +1852,7 @@ func TestNewClient_DefaultTraceparentPropagation(t *testing.T) {
 		defer mu.Unlock()
 		wantPrefix := fmt.Sprintf("00-%s-", span.SpanContext().TraceID())
 		if len(seen) != 2 || !strings.HasPrefix(seen[0], wantPrefix) || !strings.HasPrefix(seen[1], wantPrefix) || seen[0] == seen[1] {
-			t.Fatalf("seen traceparents = %v, want 2 distinct values sharing prefix %q", seen, wantPrefix)
+			t.Errorf("seen traceparents = %v, want 2 distinct values sharing prefix %q", seen, wantPrefix)
 		}
 		if req.Header.Get("Traceparent") != "" {
 			t.Errorf("caller request header mutated: %q", req.Header.Get("Traceparent"))

@@ -38,14 +38,9 @@ type ClientCertProvider = func(*tls.CertificateRequestInfo) (*tls.Certificate, e
 
 // Options used to configure a [net/http.Client] from [NewClient].
 type Options struct {
-	// DisableTelemetry disables default telemetry (OpenTelemetry), including
-	// default W3C Trace Context (traceparent and tracestate) propagation when
-	// the global OpenTelemetry propagator is nil or defines no fields (such as
-	// an explicit empty composite propagator, for example from
-	// OTEL_PROPAGATORS=none). Propagation applies even when tracing feature
-	// flags are unset or disabled, and setting DisableTelemetry is required to
-	// turn off fallback propagation without registering a non-empty global
-	// propagator to replace it.
+	// DisableTelemetry disables default telemetry (OpenTelemetry). An example
+	// reason to do so would be to bind custom telemetry that overrides the
+	// defaults.
 	DisableTelemetry bool
 	// DisableAuthentication specifies that no authentication should be used. It
 	// is suitable only for testing and for accessing public resources, like
@@ -183,6 +178,13 @@ type InternalOptions struct {
 	// It should only be used internally by generated clients. Callers should not
 	// modify the map after it is passed in.
 	TelemetryAttributes map[string]string
+	// EnableDefaultTracePropagation enables fallback W3C Trace Context
+	// (traceparent and tracestate) propagation when the global OpenTelemetry
+	// propagator is nil or defines no fields. Fallback propagation is skipped
+	// when DisableTelemetry is true, when OTEL_PROPAGATORS contains "none"
+	// (evaluated when the client is created), or when a non-empty traceparent
+	// header is already present on the request.
+	EnableDefaultTracePropagation bool
 }
 
 // AddAuthorizationMiddleware adds a middleware to the provided client's
