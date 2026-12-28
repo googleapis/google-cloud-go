@@ -1102,33 +1102,36 @@ func TestBidiReadStreamSessionGracefulShutdown(t *testing.T) {
 }
 
 func TestGRPCReaderCloseDrainOnCompletion(t *testing.T) {
-	var canceled bool
-	mockCancel := func() {
-		canceled = true
-	}
-
-	fakeStream := &fakeBidiReadObjectClient{}
-	r := &gRPCReader{
-		size:      100,
-		seen:      100,
-		finalized: true,
-		cancel:    mockCancel,
-		stream:    fakeStream,
-		settings:  &settings{},
-	}
-
-	if err := r.Close(); err != nil {
-		t.Fatalf("r.Close(): %v", err)
-	}
-
-	if !fakeStream.recvd {
-		t.Errorf("expected stream.RecvMsg to be drained on completed read Close")
-	}
-	if !canceled {
-		t.Errorf("expected cancel to be called")
-	}
-	if r.stream != nil {
-		t.Errorf("expected r.stream to be nil after Close")
+	for _, tc := range []struct {
+		name      string
+		finalized bool
+		limit     int64
+		wantDrain bool
+	}{
+		{name: "finalized", finalized: true, wantDrain: true},
+		{name: "unfinalized_bounded", limit: 100, wantDrain: true},
+		{name: "unfinalized_open_ended", limit: -1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var canceled bool
+			fakeStream := &fakeBidiReadObjectClient{}
+			r := &gRPCReader{
+				size: 100, seen: 100, finalized: tc.finalized, readLimit: tc.limit,
+				cancel: func() { canceled = true }, stream: fakeStream, settings: &settings{},
+			}
+			if err := r.Close(); err != nil {
+				t.Fatalf("r.Close(): %v", err)
+			}
+			if fakeStream.recvd != tc.wantDrain {
+				t.Errorf("drained = %t, want %t", fakeStream.recvd, tc.wantDrain)
+			}
+			if !canceled {
+				t.Errorf("expected cancel to be called")
+			}
+			if r.stream != nil {
+				t.Errorf("expected r.stream to be nil after Close")
+			}
+		})
 	}
 }
 
@@ -1992,16 +1995,26 @@ func TestGRPCReadReopenNotFound(t *testing.T) {
 // rangeRetryServer fails the first stream after sending firstBytes bytes.
 type rangeRetryServer struct {
 	storagepb.UnimplementedStorageServer
-	data        []byte
-	firstBytes  int64
-	streams     atomic.Int32
-	unfinalized bool
-	badCRC      bool
-	failure     codes.Code
+	data         []byte
+	firstBytes   int64
+	streams      atomic.Int32
+	retryOffset  atomic.Int64
+	omitMetadata bool
+	initialSize  int64
+	unfinalized  bool
+	badCRC       bool
+	failure      codes.Code
 }
 
 func (s *rangeRetryServer) response(offset, limit int64) (*storagepb.ReadObjectResponse, error) {
 	size := int64(len(s.data))
+	attempt := s.streams.Add(1)
+	if attempt == 2 {
+		s.retryOffset.Store(offset)
+	}
+	if offset < 0 && s.initialSize > 0 {
+		size = s.initialSize
+	}
 	if offset < 0 {
 		offset = max(0, size+offset)
 	}
@@ -2013,6 +2026,9 @@ func (s *rangeRetryServer) response(offset, limit int64) (*storagepb.ReadObjectR
 		end = min(size, offset+limit)
 	}
 	obj := &storagepb.Object{Size: size, Generation: reopenTestGeneration}
+	if attempt == 1 && s.initialSize > 0 {
+		obj.Size = s.initialSize
+	}
 	if !s.unfinalized {
 		obj.FinalizeTime = timestamppb.Now()
 	}
@@ -2023,7 +2039,7 @@ func (s *rangeRetryServer) response(offset, limit int64) (*storagepb.ReadObjectR
 	obj.Checksums = &storagepb.ObjectChecksums{Crc32C: &crc}
 	data := s.data[offset:end]
 	var err error
-	if s.streams.Add(1) == 1 {
+	if attempt == 1 && !s.omitMetadata {
 		data = data[:min(int64(len(data)), s.firstBytes)]
 		err = status.Error(s.failure, "transient")
 	}
@@ -2056,6 +2072,9 @@ func (s *rangeRetryServer) BidiReadObject(stream storagepb.Storage_BidiReadObjec
 	rr := req.GetReadRanges()[0]
 	resp, err := s.response(rr.GetReadOffset(), rr.GetReadLength())
 	if resp != nil {
+		if s.omitMetadata {
+			resp.Metadata = nil
+		}
 		if sendErr := stream.Send(&storagepb.BidiReadObjectResponse{
 			Metadata:   resp.Metadata,
 			ReadHandle: &storagepb.BidiReadHandle{Handle: []byte("handle")},
@@ -2072,38 +2091,46 @@ func (s *rangeRetryServer) BidiReadObject(stream storagepb.Storage_BidiReadObjec
 
 func TestGRPCReadRangeRetryLimit(t *testing.T) {
 	for _, tc := range []struct {
-		name           string
-		offset, length int64
-		firstBytes     int64
-		want           string
-		wantStreams    int32
-		unfinalized    bool
-		badCRC         bool
-		redirect       bool
+		name            string
+		offset, length  int64
+		firstBytes      int64
+		want            string
+		wantStreams     int32
+		unfinalized     bool
+		initialSize     int64
+		omitMetadata    bool
+		wantRetryOffset int64
+		badCRC          bool
+		redirect        bool
 	}{
 		{name: "complete", offset: 2, length: 3, firstBytes: 3, want: "234", wantStreams: 1},
 		{name: "partial", offset: 2, length: 3, firstBytes: 2, want: "234", wantStreams: 2},
 		{name: "past_eof", offset: 7, length: 8, firstBytes: 3, want: "789", wantStreams: 1},
 		{name: "open_ended", offset: 7, length: -1, firstBytes: 3, want: "789", wantStreams: 1},
 		{name: "suffix", offset: -3, length: -1, firstBytes: 3, want: "789", wantStreams: 1},
-		{name: "partial_suffix", offset: -3, length: -1, firstBytes: 2, want: "789", wantStreams: 2},
+		{name: "partial_suffix", wantRetryOffset: 9, offset: -3, length: -1, firstBytes: 2, want: "789", wantStreams: 2},
 		{name: "bad_crc", length: -1, firstBytes: 10, want: "0123456789", wantStreams: 1, badCRC: true},
-		{name: "growing", offset: 2, length: 3, firstBytes: 3, want: "234", wantStreams: 1, unfinalized: true},
+		{name: "suffix_without_metadata", offset: -3, length: -1, want: "789", wantStreams: 1, omitMetadata: true},
+		{name: "growing_open", offset: 2, length: -1, firstBytes: 3, want: "23456789", wantStreams: 2, unfinalized: true, initialSize: 4},
+		{name: "growing_suffix", offset: -3, length: -1, firstBytes: 2, want: "123", wantStreams: 2, unfinalized: true, initialSize: 4, wantRetryOffset: 3},
+		{name: "growing", initialSize: 4, offset: 2, length: 3, firstBytes: 3, want: "234", wantStreams: 1, unfinalized: true},
 		{name: "redirect", offset: 2, length: 3, firstBytes: 3, want: "234", wantStreams: 1, redirect: true},
 		{name: "partial_redirect", offset: 2, length: 3, firstBytes: 2, want: "234", wantStreams: 2, redirect: true},
 	} {
 		for _, bidi := range []bool{false, true} {
-			if !bidi && (tc.unfinalized || tc.redirect) {
+			if !bidi && (tc.unfinalized || tc.redirect || tc.omitMetadata) {
 				continue
 			}
 			for _, method := range []string{"Read", "WriteTo"} {
 				t.Run(fmt.Sprintf("%s_bidi_%t_%s", tc.name, bidi, method), func(t *testing.T) {
 					srv := &rangeRetryServer{
-						data:        []byte("0123456789"),
-						firstBytes:  tc.firstBytes,
-						unfinalized: tc.unfinalized,
-						badCRC:      tc.badCRC,
-						failure:     codes.Unavailable,
+						data:         []byte("0123456789"),
+						firstBytes:   tc.firstBytes,
+						initialSize:  tc.initialSize,
+						omitMetadata: tc.omitMetadata,
+						unfinalized:  tc.unfinalized,
+						badCRC:       tc.badCRC,
+						failure:      codes.Unavailable,
 					}
 					if tc.redirect {
 						srv.failure = codes.Aborted
@@ -2141,8 +2168,15 @@ func TestGRPCReadRangeRetryLimit(t *testing.T) {
 					if !errors.Is(err, wantErr) || string(got) != tc.want {
 						t.Errorf("got %q, %v, want %q, %v", got, err, tc.want, wantErr)
 					}
-					if !tc.unfinalized && r.Remain() != 0 {
-						t.Errorf("Remain() = %d, want 0", r.Remain())
+					var wantRemain int64
+					if tc.unfinalized || tc.omitMetadata {
+						wantRemain = -1
+					}
+					if r.Remain() != wantRemain {
+						t.Errorf("Remain() = %d, want %d", r.Remain(), wantRemain)
+					}
+					if tc.wantRetryOffset != 0 && srv.retryOffset.Load() != tc.wantRetryOffset {
+						t.Errorf("retry offset = %d, want %d", srv.retryOffset.Load(), tc.wantRetryOffset)
 					}
 					if !tc.badCRC {
 						if n, err := r.Read(make([]byte, 1)); n != 0 || err != io.EOF {

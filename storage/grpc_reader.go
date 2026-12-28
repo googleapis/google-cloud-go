@@ -239,13 +239,13 @@ func (c *grpcStorageClient) NewRangeReaderReadObject(ctx context.Context, params
 		wantCRC = checksums.GetCrc32C()
 	}
 
-	// A retry must use the absolute start even for a suffix read.
 	remain := rangeReaderRemain(size, startOffset, params.length)
 	if cr := msg.GetContentRange(); cr != nil {
 		startOffset = cr.GetStart()
 		remain = cr.GetEnd() - startOffset
 	}
 
+	// A retry must use the absolute start even for a suffix read.
 	params.offset = startOffset
 	metadata := obj.GetMetadata()
 	r = &Reader{
@@ -350,7 +350,7 @@ func (r *gRPCReadObjectReader) Read(p []byte) (int, error) {
 	if r.writeErr != nil {
 		return 0, r.writeErr
 	}
-	// The entire object has been read by this reader, check the checksum if
+	// The requested range has been read by this reader, check the checksum if
 	// necessary and return EOF.
 	if r.seen >= r.size || r.zeroRange {
 		if err := r.runCRCCheck(); err != nil {
@@ -435,7 +435,7 @@ func (r *gRPCReadObjectReader) WriteTo(w io.Writer) (int64, error) {
 	if r.writeErr != nil {
 		return 0, r.writeErr
 	}
-	// The entire object has been read by this reader, check the checksum if
+	// The requested range has been read by this reader, check the checksum if
 	// necessary and return nil.
 	if r.seen >= r.size || r.zeroRange {
 		if err := r.runCRCCheck(); err != nil {
@@ -518,6 +518,9 @@ func (r *gRPCReadObjectReader) Close() error {
 		r.cancel()
 	}
 	r.stream = nil
+	if r.currMsg != nil && !r.currMsg.done {
+		r.currMsg.databufs.Free()
+	}
 	r.currMsg = nil
 	return nil
 }

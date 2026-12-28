@@ -1573,9 +1573,8 @@ func (c *grpcStorageClient) NewRangeReader(ctx context.Context, params *newRange
 	size := obj.GetSize()
 
 	finalized := obj.GetFinalizeTime() != nil
-	negativeOffset := params.offset < 0
 	startOffset := params.offset
-	if negativeOffset {
+	if params.offset < 0 && obj != nil {
 		// Resolve suffixes once so a retry starts at the next absolute byte.
 		startOffset = max(0, size+params.offset)
 		params.offset = startOffset
@@ -1639,7 +1638,6 @@ func (c *grpcStorageClient) NewRangeReader(ctx context.Context, params *newRange
 			checkCRC:        checkCRC,
 			disableCRCCheck: params.disableCRCCheck,
 			finalized:       finalized,
-			negativeOffset:  negativeOffset,
 			readLimit:       params.length,
 		},
 		checkCRC: checkCRC,
@@ -1803,7 +1801,6 @@ type gRPCReader struct {
 	seen, size      int64
 	zeroRange       bool
 	finalized       bool // if we are reading from a finalized object; in this case, remain and size may be inaccurate
-	negativeOffset  bool
 	readLimit       int64
 	stream          storagepb.Storage_BidiReadObjectClient
 	reopen          func(seen int64) (*readStreamResponse, context.CancelFunc, error)
@@ -1821,12 +1818,17 @@ type gRPCReader struct {
 	writeErr        error // sticky error from a failed WriteTo call
 }
 
-// For a growing object only a requested limit or a pinned suffix is final.
+// rangeComplete reports whether all requested bytes have been read.
+// A growing object's size is only a snapshot, so rely on the read limit
+// (including a resolved suffix) or wait for the server to finish.
 func (r *gRPCReader) rangeComplete() bool {
-	if r.finalized || r.negativeOffset {
-		return r.zeroRange || r.seen >= r.size
+	if r.zeroRange {
+		return true
 	}
-	return r.zeroRange || (r.readLimit > 0 && r.seen >= r.readLimit)
+	if r.finalized {
+		return r.seen >= r.size
+	}
+	return r.readLimit > 0 && r.seen >= r.readLimit
 }
 
 // Update the running CRC with the data in the slice, if CRC checking was enabled.
@@ -1863,7 +1865,7 @@ func (r *gRPCReader) Read(p []byte) (int, error) {
 	if r.writeErr != nil {
 		return 0, r.writeErr
 	}
-	// The entire object has been read by this reader, check the checksum if
+	// The requested range has been read by this reader, check the checksum if
 	// necessary and return EOF.
 	if r.rangeComplete() {
 		if err := r.runCRCCheck(); err != nil {
@@ -1937,7 +1939,7 @@ func (r *gRPCReader) WriteTo(w io.Writer) (int64, error) {
 	if r.writeErr != nil {
 		return 0, r.writeErr
 	}
-	// The entire object has been read by this reader, check the checksum if
+	// The requested range has been read by this reader, check the checksum if
 	// necessary and return nil.
 	if r.rangeComplete() {
 		if err := r.runCRCCheck(); err != nil {
@@ -2027,6 +2029,9 @@ func (r *gRPCReader) Close() error {
 	}
 
 	r.stream = nil
+	if r.currMsg != nil && !r.currMsg.done {
+		r.currMsg.databufs.Free()
+	}
 	r.currMsg = nil
 	return nil
 }
