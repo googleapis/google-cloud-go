@@ -29,6 +29,7 @@ import (
 	"cloud.google.com/go/auth/credentials"
 	"cloud.google.com/go/auth/httptransport"
 	"cloud.google.com/go/auth/internal"
+	"cloud.google.com/go/auth/internal/transport"
 	"github.com/googleapis/gax-go/v2/internallog"
 )
 
@@ -86,11 +87,12 @@ func NewCredentials(opts *CredentialsOptions) (*auth.Credentials, error) {
 		}
 	}
 
-	universeDomainProvider := resolveUniverseDomainProvider(creds)
+	universeDomainProvider := resolveUniverseDomainProvider(creds, opts.UniverseDomain)
+	tokenUDP := validatingUniverseDomainProvider(creds, universeDomainProvider, opts.UniverseDomain)
 	// If a subject is specified a domain-wide delegation auth-flow is initiated
 	// to impersonate as the provided subject (user).
 	if opts.Subject != "" {
-		tp, err := user(opts, client, lifetime, isStaticToken, universeDomainProvider)
+		tp, err := user(opts, client, lifetime, isStaticToken, tokenUDP)
 		if err != nil {
 			return nil, err
 		}
@@ -104,7 +106,7 @@ func NewCredentials(opts *CredentialsOptions) (*auth.Credentials, error) {
 		client:                 client,
 		targetPrincipal:        opts.TargetPrincipal,
 		lifetime:               fmt.Sprintf("%.fs", lifetime.Seconds()),
-		universeDomainProvider: universeDomainProvider,
+		universeDomainProvider: tokenUDP,
 		logger:                 logger,
 	}
 	for _, v := range opts.Delegates {
@@ -146,14 +148,41 @@ func transportOpts(opts *CredentialsOptions, creds *auth.Credentials, logger *sl
 }
 
 // resolveUniverseDomainProvider returns the default service domain for a given
-// Cloud universe. This is the universe domain configured for the credentials,
-// which will be used in endpoint(s), and compared to the universe domain that
-// is separately configured for the client.
-func resolveUniverseDomainProvider(creds *auth.Credentials) auth.CredentialsPropertyProvider {
+// Cloud universe. When creds is non-nil, the universe domain configured for the
+// base credentials is used. Otherwise (when a custom Client is supplied without
+// Credentials), universeDomain is used if non-empty, falling back to
+// "googleapis.com". It intentionally does not read GOOGLE_CLOUD_UNIVERSE_DOMAIN,
+// which applies to client/transport configuration rather than credentials.
+func resolveUniverseDomainProvider(creds *auth.Credentials, universeDomain string) auth.CredentialsPropertyProvider {
 	if creds != nil {
 		return auth.CredentialsPropertyFunc(creds.UniverseDomain)
 	}
+	if universeDomain != "" {
+		return internal.StaticCredentialsProperty(universeDomain)
+	}
 	return internal.StaticCredentialsProperty(internal.DefaultUniverseDomain)
+}
+
+// validatingUniverseDomainProvider wraps provider so that, when base
+// credentials and an explicit expected universe domain are both present, token
+// requests fail if the two do not match. This keeps validation active even when
+// a caller supplies a custom Client and bypasses httptransport.NewClient, while
+// leaving the returned Credentials.UniverseDomain reflecting the base
+// credentials.
+func validatingUniverseDomainProvider(creds *auth.Credentials, provider auth.CredentialsPropertyProvider, expected string) auth.CredentialsPropertyProvider {
+	if creds == nil || expected == "" {
+		return provider
+	}
+	return auth.CredentialsPropertyFunc(func(ctx context.Context) (string, error) {
+		ud, err := provider.GetProperty(ctx)
+		if err != nil {
+			return "", err
+		}
+		if err := transport.ValidateUniverseDomain(expected, ud); err != nil {
+			return "", fmt.Errorf("impersonate: %w", err)
+		}
+		return ud, nil
+	})
 }
 
 // CredentialsOptions for generating an impersonated credential token.
@@ -185,11 +214,16 @@ type CredentialsOptions struct {
 	Credentials *auth.Credentials
 	// Client configures the underlying client used to make network requests
 	// when fetching tokens. If provided this should be a fully-authenticated
-	// client. Optional.
+	// client. If provided without Credentials in a non-default universe,
+	// UniverseDomain must also be set to match the client's universe. Optional.
 	Client *http.Client
 	// UniverseDomain is the default service domain for a given Cloud universe.
-	// This field has no default value, and only if provided will it be used to
-	// verify the universe domain from the credentials. Optional.
+	// When Credentials is provided or detected, this field has no default value
+	// and, if non-empty, is verified against the universe domain from the
+	// credentials when fetching a token. When a custom Client is provided
+	// without Credentials, this field specifies the universe domain used for
+	// endpoint construction and reported by the returned Credentials,
+	// defaulting to "googleapis.com". Optional.
 	UniverseDomain string
 	// Logger is used for debug logging. If provided, logging will be enabled
 	// at the loggers configured level. By default logging is disabled unless
