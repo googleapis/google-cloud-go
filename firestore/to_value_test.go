@@ -138,6 +138,25 @@ func TestToProtoValue_Conversions(t *testing.T) {
 			}},
 		},
 		{
+			desc: "nil WindowFunction",
+			in:   WindowFunction(nil),
+			want: nullValue,
+		},
+		{
+			desc: "nil pointer to WindowFunction",
+			in:   (*baseWindowFunction)(nil),
+			want: nullValue,
+		},
+		{
+			desc: "WindowFunction",
+			in:   Rank(),
+			want: &pb.Value{ValueType: &pb.Value_FunctionValue{
+				FunctionValue: &pb.Function{
+					Name: "rank",
+				},
+			}},
+		},
+		{
 			desc: "bool",
 			in:   true,
 			want: boolval(true),
