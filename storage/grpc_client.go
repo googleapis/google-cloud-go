@@ -163,6 +163,7 @@ func enableClientMetrics(ctx context.Context, project string, config storageConf
 		manualReader:    config.manualReader,
 		meterProvider:   config.meterProvider,
 		disableExporter: disableExporter,
+		resourceOpts:    config.resourceOpts,
 		monitoringOpts:  config.monitoringOpts,
 	},
 	)
@@ -239,7 +240,7 @@ func newGRPCStorageClient(ctx context.Context, opts ...storageOption) (client *g
 					option.WithGRPCDialOption(grpc.WithChainUnaryInterceptor(unaryInt)),
 					option.WithGRPCDialOption(grpc.WithChainStreamInterceptor(streamInt)),
 				)
-				s.clientOption = applyGRPCNetworkMetricsOptions(s.clientOption, clientMetrics, config.grpcKeepalive, defaultC2PResolverBuilder())
+				s.clientOption = applyGRPCNetworkMetricsOptions(s.clientOption, clientMetrics, config.grpcKeepalive, defaultC2PResolverBuilder)
 			}
 		}
 		if tracingEnabled {
@@ -324,13 +325,12 @@ func newGRPCStorageClient(ctx context.Context, opts ...storageOption) (client *g
 	return c, nil
 }
 
-// applyGRPCNetworkMetricsOptions attaches gRPC network metrics dial options to
-// clientOpts while preserving caller precedence for both custom dialers and
-// custom google-c2p resolvers. For single-channel clients that request
-// DirectPath over Interconnect, it wraps c2pBuilder so dial-level socket
-// metrics observe the logical Interconnect host selected by auth/grpctransport
-// before the first TCP dial.
-func applyGRPCNetworkMetricsOptions(clientOpts []option.ClientOption, metrics *clientMetrics, kp *experimental.GRPCKeepaliveConfig, c2pBuilder resolver.Builder) []option.ClientOption {
+// applyGRPCNetworkMetricsOptions preserves caller-supplied dialers and resolvers
+// while instrumenting connections for clients with debug network metrics.
+func applyGRPCNetworkMetricsOptions(clientOpts []option.ClientOption, metrics *clientMetrics, kp *experimental.GRPCKeepaliveConfig, lookupC2P func() resolver.Builder) []option.ClientOption {
+	if !metrics.hasGRPCNetworkMetrics() {
+		return clientOpts
+	}
 	endpoint := "storage.googleapis.com"
 	var observerBase resolver.Builder
 	if res, err := internaloption.NewUnsafeResolver(clientOpts...); err == nil { // if NO error
@@ -338,20 +338,18 @@ func applyGRPCNetworkMetricsOptions(clientOpts []option.ClientOption, metrics *c
 			if ep != "" {
 				endpoint = ep
 			}
-			if canObserveInterconnectTarget(res, ep) && c2pBuilder != nil {
-				// Skip builders implementing AuthorityOverrider so embedding
-				// resolver.Builder never hides an authority override on a newer grpc-go.
-				if _, ok := c2pBuilder.(resolver.AuthorityOverrider); !ok {
-					observerBase = c2pBuilder
+			if canObserveInterconnectTarget(res, ep) {
+				// The builder may be nil with disable_grpc_modules. Wrapping a
+				// builder with an authority override would hide that override.
+				builder := lookupC2P()
+				if _, overrides := builder.(resolver.AuthorityOverrider); !overrides {
+					observerBase = builder
 				}
 			}
 		}
 	}
 
 	early, late := grpcNetworkMetricsDialOptions(endpoint, metrics, kp, observerBase)
-	if len(early) == 0 {
-		return clientOpts
-	}
 	extra := len(early)
 	if late != nil {
 		extra++

@@ -2756,6 +2756,14 @@ func (r *interconnectMetricsResolver) Build(target resolver.Target, cc resolver.
 	return r.Builder.Build(target, cc, opts)
 }
 
+func (cm *clientMetrics) hasGRPCNetworkMetrics() bool {
+	if cm == nil {
+		return false
+	}
+	return cm.dnsLookupDuration != nil || cm.tcpConnectDuration != nil ||
+		cm.tlsHandshakeDuration != nil || cm.networkIO != nil
+}
+
 // grpcNetworkMetricsDialOptions returns early dial options (to prepend before
 // caller options) and an optional late resolver option (to append after caller
 // options) that instrument DNS, TCP, TLS handshake, and socket-level
@@ -2768,9 +2776,6 @@ func grpcNetworkMetricsDialOptions(host string, metrics *clientMetrics, kp *expe
 		targetHost = &observer.observed
 	}
 	dialOpts, hasDialer := grpcNetworkMetricsRawDialOptionsWithTarget(host, metrics, kp, targetHost)
-	if len(dialOpts) == 0 {
-		return nil, nil
-	}
 	early := make([]option.ClientOption, 0, len(dialOpts))
 	for _, do := range dialOpts {
 		early = append(early, option.WithGRPCDialOption(do))
@@ -2783,29 +2788,35 @@ func grpcNetworkMetricsDialOptions(host string, metrics *clientMetrics, kp *expe
 }
 
 func grpcNetworkMetricsRawDialOptions(host string, metrics *clientMetrics, kp *experimental.GRPCKeepaliveConfig) []grpc.DialOption {
+	if !metrics.hasGRPCNetworkMetrics() {
+		return nil
+	}
 	dialOpts, _ := grpcNetworkMetricsRawDialOptionsWithTarget(host, metrics, kp, nil)
 	return dialOpts
 }
 
-// grpcNetworkMetricsRawDialOptionsWithTarget builds the raw gRPC network
-// metrics dial options and reports whether a custom dialer was installed
-// (false when metrics are disabled or an HTTP proxy applies to host).
+// grpcNetworkMetricsRawDialOptionsWithTarget requires enabled network metrics.
+// It reports whether the options include a dialer in addition to the stats handler.
 func grpcNetworkMetricsRawDialOptionsWithTarget(host string, metrics *clientMetrics, kp *experimental.GRPCKeepaliveConfig, targetHost *atomic.Pointer[string]) ([]grpc.DialOption, bool) {
-	if metrics == nil || (metrics.dnsLookupDuration == nil && metrics.tcpConnectDuration == nil && metrics.tlsHandshakeDuration == nil && metrics.networkIO == nil) {
-		return nil, false
-	}
 	cleanHost := stripPort(host)
 	var dialTimes sync.Map
 	var lastDNSLookup atomic.Pointer[time.Time]
 
 	dialer := func(ctx context.Context, addr string) (net.Conn, error) {
-		// On CloudPath (non-DirectPath IP), sample DNS lookup duration for the
-		// configured host asynchronously with a 60s cooldown so connection
+		// An observed Interconnect target uses xDS. A lookup of the configured
+		// host would measure an unrelated DNS query. On fallback the observer
+		// has no value, so the usual CloudPath sampling rules still apply.
+		var observed *string
+		if targetHost != nil {
+			observed = targetHost.Load()
+		}
+
+		// Sample the configured host asynchronously with a 60s cooldown so connection
 		// bursts do not re-resolve on every socket dial and DNS probes never
 		// delay the caller's TCP dial. Skip loopback dials when dnsLookupHost
 		// is the default resolver so local test servers do not trigger external
 		// DNS lookups.
-		if metrics.dnsLookupDuration != nil && cleanHost != "" && net.ParseIP(cleanHost) == nil {
+		if observed == nil && metrics.dnsLookupDuration != nil && cleanHost != "" && net.ParseIP(cleanHost) == nil {
 			ip := parseHostIP(addr)
 			if !isDirectPathIP(ip) && (!ip.IsLoopback() || !isDefaultDNSLookupHost) {
 				now := dnsNow()
@@ -2832,10 +2843,8 @@ func grpcNetworkMetricsRawDialOptionsWithTarget(host string, metrics *clientMetr
 		if err == nil {
 			path := networkPathOfAddr(conn.RemoteAddr())
 			socketHost := cleanHost
-			if targetHost != nil {
-				if observed := targetHost.Load(); observed != nil {
-					socketHost = *observed
-				}
+			if observed != nil {
+				socketHost = *observed
 			}
 			if metrics.tcpConnectDuration != nil {
 				tcpDuration := time.Since(tcpStart).Seconds()
