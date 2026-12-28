@@ -342,8 +342,8 @@ func (b *BucketHandle) defaultSignBytesFunc(email string) func([]byte) ([]byte, 
 		if universeDomain == "" {
 			universeDomain = defaultUniverseDomainFromEnv()
 		}
-		if b.c.creds != nil && !b.c.customHTTPClient {
-			credUniverseDomain, err := b.c.creds.UniverseDomain(ctx)
+		if creds := b.c.signBytesCreds(); creds != nil && !b.c.customHTTPClient {
+			credUniverseDomain, err := creds.UniverseDomain(ctx)
 			if err != nil {
 				return nil, err
 			}
@@ -365,6 +365,8 @@ func (b *BucketHandle) defaultSignBytesFunc(email string) func([]byte) ([]byte, 
 			}
 			opts = append(opts, option.WithHTTPClient(hc))
 			if ep != "" {
+				// Forward the pre-resolved endpoint so iamcredentials.NewService stays
+				// aligned with hc's resolved mTLS and universe-domain transport.
 				opts = append(opts, option.WithEndpoint(ep))
 			} else {
 				opts = append(opts, option.WithUniverseDomain(universeDomain))
