@@ -20,6 +20,7 @@ import (
 	"fmt"
 	"maps"
 	"reflect"
+	"slices"
 
 	pb "cloud.google.com/go/firestore/apiv1/firestorepb"
 )
@@ -1639,9 +1640,15 @@ func newFuncAddWindowFieldsOption(f func(map[string]any)) *funcAddWindowFieldsOp
 // documents are treated as a single global partition. Multiple calls append
 // partition keys in order.
 func WithAddWindowFieldsPartition(fields ...any) AddWindowFieldsOption {
+	cloned := slices.Clone(fields)
+	for i, f := range cloned {
+		if fp, ok := f.(FieldPath); ok {
+			cloned[i] = slices.Clone(fp)
+		}
+	}
 	return newFuncAddWindowFieldsOption(func(wo map[string]any) {
 		p, _ := wo["partition"].([]any)
-		wo["partition"] = append(p, fields...)
+		wo["partition"] = append(p, cloned...)
 	})
 }
 
@@ -1652,9 +1659,10 @@ func WithAddWindowFieldsPartition(fields ...any) AddWindowFieldsOption {
 // value, including peers with equal sort values. Multiple calls append sort
 // orderings in order.
 func WithAddWindowFieldsSort(orders ...Ordering) AddWindowFieldsOption {
+	cloned := slices.Clone(orders)
 	return newFuncAddWindowFieldsOption(func(wo map[string]any) {
 		s, _ := wo["sort"].([]Ordering)
-		wo["sort"] = append(s, orders...)
+		wo["sort"] = append(s, cloned...)
 	})
 }
 
@@ -1662,10 +1670,11 @@ func WithAddWindowFieldsSort(orders ...Ordering) AddWindowFieldsOption {
 // documents and adds the computed fields to each input document.
 //
 // Unlike [Pipeline.Aggregate], which collapses documents into summary rows,
-// AddWindowFields preserves every input document and its existing fields.
+// AddWindowFields preserves every input document and its existing fields; if an
+// output alias matches an existing field, that field is overwritten.
 // Use [WindowFields] to pass one or more aliased aggregates (such as [Sum],
 // [Average], or [CountAll]) or window functions (such as [Rank]). At least one
-// field is required.
+// field is required, and duplicate aliases return an error.
 //
 // Configure the window with [WithAddWindowFieldsPartition] and
 // [WithAddWindowFieldsSort]. If no partition is provided, all input documents
@@ -1673,6 +1682,10 @@ func WithAddWindowFieldsSort(orders ...Ordering) AddWindowFieldsOption {
 // across the entire partition; if a sort is provided, aggregates default to a
 // running range window from the start of the partition through the current
 // document's sort value, including peers with equal sort values.
+//
+// [RawOptions] are passed as stage options and do not override window
+// specification options such as [WithAddWindowFieldsPartition] or
+// [WithAddWindowFieldsSort].
 //
 // Example:
 //

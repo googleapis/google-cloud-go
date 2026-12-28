@@ -23,8 +23,8 @@ import (
 )
 
 // WindowField represents an aliased aggregate or window function that can be
-// added by [Pipeline.AddWindowFields]. It is implemented by [AliasedAggregate]
-// and [AliasedWindowFunction].
+// added by [Pipeline.AddWindowFields]. It is implemented by pointers to
+// [AliasedAggregate] and [AliasedWindowFunction].
 type WindowField interface {
 	toWindowFieldProto() (alias string, val *pb.Value, err error)
 	isWindowField()

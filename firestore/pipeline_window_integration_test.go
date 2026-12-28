@@ -40,12 +40,11 @@ func testIntegrationPipelineWindow(t *testing.T) {
 		{"item": "carrot", "category": "veg", "price": 5, "meta": map[string]any{"region": "east"}},
 		{"item": "kale", "category": "veg", "price": 15, "meta": map[string]any{"region": "west"}},
 	}
-	batch := client.Batch()
 	for _, d := range docs {
-		batch.Set(coll.Doc(d["item"].(string)), d)
-	}
-	if _, err := batch.Commit(ctx); err != nil {
-		t.Fatalf("batch.Commit() failed: %v", err)
+		id := d["item"].(string)
+		if _, err := coll.Doc(id).Create(ctx, d); err != nil {
+			t.Fatalf("Create(%q) failed: %v", id, err)
+		}
 	}
 
 	tests := []struct {
@@ -60,14 +59,13 @@ func testIntegrationPipelineWindow(t *testing.T) {
 					CountAll().As("total_count"),
 					Sum("price").As("total_price"),
 				)).
-				Sort(Orders(FieldOf("item").Ascending())).
-				Select(Fields("item", "category", "price", "total_count", "total_price")),
+				Sort(Orders(FieldOf("item").Ascending())),
 			want: []map[string]any{
-				{"item": "apple", "category": "fruit", "price": int64(10), "total_count": int64(5), "total_price": int64(65)},
-				{"item": "banana", "category": "fruit", "price": int64(10), "total_count": int64(5), "total_price": int64(65)},
-				{"item": "carrot", "category": "veg", "price": int64(5), "total_count": int64(5), "total_price": int64(65)},
-				{"item": "cherry", "category": "fruit", "price": int64(25), "total_count": int64(5), "total_price": int64(65)},
-				{"item": "kale", "category": "veg", "price": int64(15), "total_count": int64(5), "total_price": int64(65)},
+				{"item": "apple", "category": "fruit", "price": int64(10), "meta": map[string]any{"region": "west"}, "total_count": int64(5), "total_price": int64(65)},
+				{"item": "banana", "category": "fruit", "price": int64(10), "meta": map[string]any{"region": "east"}, "total_count": int64(5), "total_price": int64(65)},
+				{"item": "carrot", "category": "veg", "price": int64(5), "meta": map[string]any{"region": "east"}, "total_count": int64(5), "total_price": int64(65)},
+				{"item": "cherry", "category": "fruit", "price": int64(25), "meta": map[string]any{"region": "west"}, "total_count": int64(5), "total_price": int64(65)},
+				{"item": "kale", "category": "veg", "price": int64(15), "meta": map[string]any{"region": "west"}, "total_count": int64(5), "total_price": int64(65)},
 			},
 		},
 		{

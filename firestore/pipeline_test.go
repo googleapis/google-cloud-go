@@ -971,6 +971,27 @@ func TestPipelineOptions_UniqueKeys(t *testing.T) {
 			}
 		}
 	})
+
+	// 7. AddWindowFields Options
+	t.Run("AddWindowFieldsOptions", func(t *testing.T) {
+		options := []AddWindowFieldsOption{
+			WithAddWindowFieldsPartition("genre"),
+			WithAddWindowFieldsSort(FieldOf("price").Ascending()),
+		}
+
+		keys := make(map[string]bool)
+		for _, opt := range options {
+			m := make(map[string]any)
+			opt.applyStage(m)
+
+			for k := range m {
+				if keys[k] {
+					t.Errorf("Duplicate key found in AddWindowFieldsOptions: %q", k)
+				}
+				keys[k] = true
+			}
+		}
+	})
 }
 
 func TestPipeline_ExecuteOptions(t *testing.T) {

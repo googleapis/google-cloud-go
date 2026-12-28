@@ -264,6 +264,43 @@ func TestAddWindowFieldsErrorDoesNotMutateReceiver(t *testing.T) {
 	}
 }
 
+func TestAddWindowFieldsClonesOptionInputs(t *testing.T) {
+	client := &Client{projectID: "p", databaseID: "(default)"}
+
+	fp := FieldPath{"meta", "region"}
+	partFields := []any{"genre", fp}
+	partOpt := WithAddWindowFieldsPartition(partFields...)
+	partFields[0] = "mutated_genre"
+
+	orders := []Ordering{FieldOf("price").Ascending()}
+	sortOpt := WithAddWindowFieldsSort(orders...)
+	orders[0] = FieldOf("mutated_sort").Descending()
+
+	p := client.Pipeline().Collection("books").
+		AddWindowFields(WindowFields(CountAll().As("c")), partOpt, sortOpt)
+	fp[0] = "mutated_meta"
+
+	gotPb, err := p.toProto()
+	if err != nil {
+		t.Fatalf("toProto() unexpected error: %v", err)
+	}
+	wantSpec := &pb.Value{ValueType: &pb.Value_MapValue{MapValue: &pb.MapValue{Fields: map[string]*pb.Value{
+		"partition": {ValueType: &pb.Value_ArrayValue{ArrayValue: &pb.ArrayValue{Values: []*pb.Value{
+			{ValueType: &pb.Value_FieldReferenceValue{FieldReferenceValue: "genre"}},
+			{ValueType: &pb.Value_FieldReferenceValue{FieldReferenceValue: "meta.region"}},
+		}}}},
+		"sort": {ValueType: &pb.Value_ArrayValue{ArrayValue: &pb.ArrayValue{Values: []*pb.Value{
+			{ValueType: &pb.Value_MapValue{MapValue: &pb.MapValue{Fields: map[string]*pb.Value{
+				"direction":  {ValueType: &pb.Value_StringValue{StringValue: "ascending"}},
+				"expression": {ValueType: &pb.Value_FieldReferenceValue{FieldReferenceValue: "price"}},
+			}}}},
+		}}}},
+	}}}}
+	if diff := cmp.Diff(wantSpec, gotPb.Stages[1].GetArgs()[0], protocmp.Transform()); diff != "" {
+		t.Errorf("window spec mismatch after caller mutation (-want +got):\n%s", diff)
+	}
+}
+
 func TestAddWindowFieldsErrors(t *testing.T) {
 	client := &Client{projectID: "p", databaseID: "(default)"}
 	var nilAliasedAgg *AliasedAggregate
