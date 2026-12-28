@@ -820,8 +820,10 @@ func (c *grpcStorageClient) GetObject(ctx context.Context, params *getObjectPara
 	req := &storagepb.GetObjectRequest{
 		Bucket: bucketResourceName(globalProjectAlias, params.bucket),
 		Object: params.object,
-		// ProjectionFull by default.
-		ReadMask: &fieldmaskpb.FieldMask{Paths: []string{"*"}},
+	}
+	// Without a read mask, GetObject omits ACL and Owner.
+	if params.projection != ProjectionNoACL {
+		req.ReadMask = &fieldmaskpb.FieldMask{Paths: []string{"*"}}
 	}
 	if err := applyCondsProto("grpcStorageClient.GetObject", params.gen, params.conds, req); err != nil {
 		return nil, err
@@ -1144,7 +1146,7 @@ func (c *grpcStorageClient) UpdateBucketACL(ctx context.Context, bucket string, 
 func (c *grpcStorageClient) DeleteObjectACL(ctx context.Context, bucket, object string, entity ACLEntity, opts ...storageOption) error {
 	// There is no separate API for PATCH in gRPC.
 	// Make a GET call first to retrieve ObjectAttrs.
-	attrs, err := c.GetObject(ctx, &getObjectParams{bucket, object, defaultGen, nil, nil, false}, opts...)
+	attrs, err := c.GetObject(ctx, &getObjectParams{bucket: bucket, object: object, gen: defaultGen}, opts...)
 	if err != nil {
 		return err
 	}
@@ -1177,7 +1179,7 @@ func (c *grpcStorageClient) DeleteObjectACL(ctx context.Context, bucket, object 
 // ListObjectACLs retrieves object ACL entries. By default, it operates on the latest generation of this object.
 // Selecting a specific generation of this object is not currently supported by the client.
 func (c *grpcStorageClient) ListObjectACLs(ctx context.Context, bucket, object string, opts ...storageOption) ([]ACLRule, error) {
-	o, err := c.GetObject(ctx, &getObjectParams{bucket, object, defaultGen, nil, nil, false}, opts...)
+	o, err := c.GetObject(ctx, &getObjectParams{bucket: bucket, object: object, gen: defaultGen}, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -1187,7 +1189,7 @@ func (c *grpcStorageClient) ListObjectACLs(ctx context.Context, bucket, object s
 func (c *grpcStorageClient) UpdateObjectACL(ctx context.Context, bucket, object string, entity ACLEntity, role ACLRole, opts ...storageOption) error {
 	// There is no separate API for PATCH in gRPC.
 	// Make a GET call first to retrieve ObjectAttrs.
-	attrs, err := c.GetObject(ctx, &getObjectParams{bucket, object, defaultGen, nil, nil, false}, opts...)
+	attrs, err := c.GetObject(ctx, &getObjectParams{bucket: bucket, object: object, gen: defaultGen}, opts...)
 	if err != nil {
 		return err
 	}

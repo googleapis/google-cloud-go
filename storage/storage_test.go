@@ -867,6 +867,33 @@ func dummyKey(kind string) []byte {
 	return slurp
 }
 
+func TestObjectAttrsProjectionHTTP(t *testing.T) {
+	mt := &mockTransport{}
+	client := mockClient(t, mt)
+	defer client.Close()
+	obj := client.Bucket("bucket").Object("object")
+	noACL := obj.Projection(ProjectionNoACL)
+	for _, tc := range []struct {
+		name string
+		obj  *ObjectHandle
+		want string
+	}{
+		{name: "no_acl", obj: noACL, want: "noAcl"},
+		{name: "original", obj: obj, want: "full"},
+		{name: "full", obj: noACL.Projection(ProjectionFull), want: "full"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			mt.addResult(&http.Response{StatusCode: http.StatusOK, Body: bodyReader(`{}`)}, nil)
+			if _, err := tc.obj.Attrs(t.Context()); err != nil {
+				t.Fatalf("Attrs() failed: %v", err)
+			}
+			if got := mt.gotReq.URL.Query().Get("projection"); got != tc.want {
+				t.Errorf("Attrs() projection = %q, want %q", got, tc.want)
+			}
+		})
+	}
+}
+
 func TestObjectNames(t *testing.T) {
 	t.Parallel()
 	// Naming requirements: https://cloud.google.com/storage/docs/bucket-naming

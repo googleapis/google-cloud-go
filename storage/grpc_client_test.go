@@ -50,7 +50,42 @@ import (
 	"google.golang.org/protobuf/protoadapt"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	"google.golang.org/protobuf/testing/protocmp"
+	"google.golang.org/protobuf/types/known/fieldmaskpb"
 )
+
+func TestObjectAttrsProjectionGRPC(t *testing.T) {
+	var req *storagepb.GetObjectRequest
+	capture := func(_ context.Context, _ string, in, _ any, _ *grpc.ClientConn, _ grpc.UnaryInvoker, _ ...grpc.CallOption) error {
+		req = in.(*storagepb.GetObjectRequest)
+		return nil
+	}
+	client := newBufconnGRPCClient(t, &storagepb.UnimplementedStorageServer{},
+		option.WithGRPCDialOption(grpc.WithChainUnaryInterceptor(capture)))
+	obj := client.Bucket("bucket").Object("object")
+	full := &fieldmaskpb.FieldMask{Paths: []string{"*"}}
+	for _, tc := range []struct {
+		name string
+		obj  *ObjectHandle
+		want *fieldmaskpb.FieldMask
+	}{
+		{name: "no_acl", obj: obj.Projection(ProjectionNoACL)},
+		{name: "original", obj: obj, want: full},
+		{name: "full", obj: obj.Projection(ProjectionFull), want: full},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			req = nil
+			if _, err := tc.obj.Attrs(t.Context()); err != nil {
+				t.Fatalf("Attrs() failed: %v", err)
+			}
+			if req == nil {
+				t.Fatal("Attrs() did not send GetObject")
+			}
+			if diff := cmp.Diff(tc.want, req.GetReadMask(), protocmp.Transform()); diff != "" {
+				t.Errorf("Attrs() read mask mismatch (-want +got):\n%s", diff)
+			}
+		})
+	}
+}
 
 func TestBytesCodecV2(t *testing.T) {
 	// Generate some random content.
