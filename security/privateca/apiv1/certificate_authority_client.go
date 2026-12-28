@@ -1485,10 +1485,115 @@ func NewCertificateAuthorityClient(ctx context.Context, opts ...option.ClientOpt
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "privateca",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/security/privateca/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "privateca.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateCertificate = append(client.CallOptions.CreateCertificate, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCertificate = append(client.CallOptions.GetCertificate, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCertificates = append(client.CallOptions.ListCertificates, gax.WithClientTracing(tracing))
+		client.CallOptions.RevokeCertificate = append(client.CallOptions.RevokeCertificate, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCertificate = append(client.CallOptions.UpdateCertificate, gax.WithClientTracing(tracing))
+		client.CallOptions.ActivateCertificateAuthority = append(client.CallOptions.ActivateCertificateAuthority, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateCertificateAuthority = append(client.CallOptions.CreateCertificateAuthority, gax.WithClientTracing(tracing))
+		client.CallOptions.DisableCertificateAuthority = append(client.CallOptions.DisableCertificateAuthority, gax.WithClientTracing(tracing))
+		client.CallOptions.EnableCertificateAuthority = append(client.CallOptions.EnableCertificateAuthority, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchCertificateAuthorityCsr = append(client.CallOptions.FetchCertificateAuthorityCsr, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCertificateAuthority = append(client.CallOptions.GetCertificateAuthority, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCertificateAuthorities = append(client.CallOptions.ListCertificateAuthorities, gax.WithClientTracing(tracing))
+		client.CallOptions.UndeleteCertificateAuthority = append(client.CallOptions.UndeleteCertificateAuthority, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteCertificateAuthority = append(client.CallOptions.DeleteCertificateAuthority, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCertificateAuthority = append(client.CallOptions.UpdateCertificateAuthority, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateCaPool = append(client.CallOptions.CreateCaPool, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCaPool = append(client.CallOptions.UpdateCaPool, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCaPool = append(client.CallOptions.GetCaPool, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCaPools = append(client.CallOptions.ListCaPools, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteCaPool = append(client.CallOptions.DeleteCaPool, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchCaCerts = append(client.CallOptions.FetchCaCerts, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCertificateRevocationList = append(client.CallOptions.GetCertificateRevocationList, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCertificateRevocationLists = append(client.CallOptions.ListCertificateRevocationLists, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCertificateRevocationList = append(client.CallOptions.UpdateCertificateRevocationList, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateCertificateTemplate = append(client.CallOptions.CreateCertificateTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteCertificateTemplate = append(client.CallOptions.DeleteCertificateTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCertificateTemplate = append(client.CallOptions.GetCertificateTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCertificateTemplates = append(client.CallOptions.ListCertificateTemplates, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCertificateTemplate = append(client.CallOptions.UpdateCertificateTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "privateca",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/security/privateca/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "privateca.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateCertificate = append(client.CallOptions.CreateCertificate, gax.WithClientLogging(logging))
+		client.CallOptions.GetCertificate = append(client.CallOptions.GetCertificate, gax.WithClientLogging(logging))
+		client.CallOptions.ListCertificates = append(client.CallOptions.ListCertificates, gax.WithClientLogging(logging))
+		client.CallOptions.RevokeCertificate = append(client.CallOptions.RevokeCertificate, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCertificate = append(client.CallOptions.UpdateCertificate, gax.WithClientLogging(logging))
+		client.CallOptions.ActivateCertificateAuthority = append(client.CallOptions.ActivateCertificateAuthority, gax.WithClientLogging(logging))
+		client.CallOptions.CreateCertificateAuthority = append(client.CallOptions.CreateCertificateAuthority, gax.WithClientLogging(logging))
+		client.CallOptions.DisableCertificateAuthority = append(client.CallOptions.DisableCertificateAuthority, gax.WithClientLogging(logging))
+		client.CallOptions.EnableCertificateAuthority = append(client.CallOptions.EnableCertificateAuthority, gax.WithClientLogging(logging))
+		client.CallOptions.FetchCertificateAuthorityCsr = append(client.CallOptions.FetchCertificateAuthorityCsr, gax.WithClientLogging(logging))
+		client.CallOptions.GetCertificateAuthority = append(client.CallOptions.GetCertificateAuthority, gax.WithClientLogging(logging))
+		client.CallOptions.ListCertificateAuthorities = append(client.CallOptions.ListCertificateAuthorities, gax.WithClientLogging(logging))
+		client.CallOptions.UndeleteCertificateAuthority = append(client.CallOptions.UndeleteCertificateAuthority, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteCertificateAuthority = append(client.CallOptions.DeleteCertificateAuthority, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCertificateAuthority = append(client.CallOptions.UpdateCertificateAuthority, gax.WithClientLogging(logging))
+		client.CallOptions.CreateCaPool = append(client.CallOptions.CreateCaPool, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCaPool = append(client.CallOptions.UpdateCaPool, gax.WithClientLogging(logging))
+		client.CallOptions.GetCaPool = append(client.CallOptions.GetCaPool, gax.WithClientLogging(logging))
+		client.CallOptions.ListCaPools = append(client.CallOptions.ListCaPools, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteCaPool = append(client.CallOptions.DeleteCaPool, gax.WithClientLogging(logging))
+		client.CallOptions.FetchCaCerts = append(client.CallOptions.FetchCaCerts, gax.WithClientLogging(logging))
+		client.CallOptions.GetCertificateRevocationList = append(client.CallOptions.GetCertificateRevocationList, gax.WithClientLogging(logging))
+		client.CallOptions.ListCertificateRevocationLists = append(client.CallOptions.ListCertificateRevocationLists, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCertificateRevocationList = append(client.CallOptions.UpdateCertificateRevocationList, gax.WithClientLogging(logging))
+		client.CallOptions.CreateCertificateTemplate = append(client.CallOptions.CreateCertificateTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteCertificateTemplate = append(client.CallOptions.DeleteCertificateTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.GetCertificateTemplate = append(client.CallOptions.GetCertificateTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.ListCertificateTemplates = append(client.CallOptions.ListCertificateTemplates, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCertificateTemplate = append(client.CallOptions.UpdateCertificateTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -1571,11 +1676,11 @@ func NewCertificateAuthorityRESTClient(ctx context.Context, opts ...option.Clien
 		return nil, err
 	}
 
-	callOpts := defaultCertificateAuthorityRESTCallOptions()
+	client := CertificateAuthorityClient{CallOptions: defaultCertificateAuthorityRESTCallOptions()}
 	c := &certificateAuthorityRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -1592,49 +1697,151 @@ func NewCertificateAuthorityRESTClient(ctx context.Context, opts ...option.Clien
 			}),
 		)
 
-		callOpts.CreateCertificate = append(callOpts.CreateCertificate, gax.WithClientMetrics(metrics))
-		callOpts.GetCertificate = append(callOpts.GetCertificate, gax.WithClientMetrics(metrics))
-		callOpts.ListCertificates = append(callOpts.ListCertificates, gax.WithClientMetrics(metrics))
-		callOpts.RevokeCertificate = append(callOpts.RevokeCertificate, gax.WithClientMetrics(metrics))
-		callOpts.UpdateCertificate = append(callOpts.UpdateCertificate, gax.WithClientMetrics(metrics))
-		callOpts.ActivateCertificateAuthority = append(callOpts.ActivateCertificateAuthority, gax.WithClientMetrics(metrics))
-		callOpts.CreateCertificateAuthority = append(callOpts.CreateCertificateAuthority, gax.WithClientMetrics(metrics))
-		callOpts.DisableCertificateAuthority = append(callOpts.DisableCertificateAuthority, gax.WithClientMetrics(metrics))
-		callOpts.EnableCertificateAuthority = append(callOpts.EnableCertificateAuthority, gax.WithClientMetrics(metrics))
-		callOpts.FetchCertificateAuthorityCsr = append(callOpts.FetchCertificateAuthorityCsr, gax.WithClientMetrics(metrics))
-		callOpts.GetCertificateAuthority = append(callOpts.GetCertificateAuthority, gax.WithClientMetrics(metrics))
-		callOpts.ListCertificateAuthorities = append(callOpts.ListCertificateAuthorities, gax.WithClientMetrics(metrics))
-		callOpts.UndeleteCertificateAuthority = append(callOpts.UndeleteCertificateAuthority, gax.WithClientMetrics(metrics))
-		callOpts.DeleteCertificateAuthority = append(callOpts.DeleteCertificateAuthority, gax.WithClientMetrics(metrics))
-		callOpts.UpdateCertificateAuthority = append(callOpts.UpdateCertificateAuthority, gax.WithClientMetrics(metrics))
-		callOpts.CreateCaPool = append(callOpts.CreateCaPool, gax.WithClientMetrics(metrics))
-		callOpts.UpdateCaPool = append(callOpts.UpdateCaPool, gax.WithClientMetrics(metrics))
-		callOpts.GetCaPool = append(callOpts.GetCaPool, gax.WithClientMetrics(metrics))
-		callOpts.ListCaPools = append(callOpts.ListCaPools, gax.WithClientMetrics(metrics))
-		callOpts.DeleteCaPool = append(callOpts.DeleteCaPool, gax.WithClientMetrics(metrics))
-		callOpts.FetchCaCerts = append(callOpts.FetchCaCerts, gax.WithClientMetrics(metrics))
-		callOpts.GetCertificateRevocationList = append(callOpts.GetCertificateRevocationList, gax.WithClientMetrics(metrics))
-		callOpts.ListCertificateRevocationLists = append(callOpts.ListCertificateRevocationLists, gax.WithClientMetrics(metrics))
-		callOpts.UpdateCertificateRevocationList = append(callOpts.UpdateCertificateRevocationList, gax.WithClientMetrics(metrics))
-		callOpts.CreateCertificateTemplate = append(callOpts.CreateCertificateTemplate, gax.WithClientMetrics(metrics))
-		callOpts.DeleteCertificateTemplate = append(callOpts.DeleteCertificateTemplate, gax.WithClientMetrics(metrics))
-		callOpts.GetCertificateTemplate = append(callOpts.GetCertificateTemplate, gax.WithClientMetrics(metrics))
-		callOpts.ListCertificateTemplates = append(callOpts.ListCertificateTemplates, gax.WithClientMetrics(metrics))
-		callOpts.UpdateCertificateTemplate = append(callOpts.UpdateCertificateTemplate, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateCertificate = append(client.CallOptions.CreateCertificate, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetCertificate = append(client.CallOptions.GetCertificate, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListCertificates = append(client.CallOptions.ListCertificates, gax.WithClientMetrics(metrics))
+		client.CallOptions.RevokeCertificate = append(client.CallOptions.RevokeCertificate, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateCertificate = append(client.CallOptions.UpdateCertificate, gax.WithClientMetrics(metrics))
+		client.CallOptions.ActivateCertificateAuthority = append(client.CallOptions.ActivateCertificateAuthority, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateCertificateAuthority = append(client.CallOptions.CreateCertificateAuthority, gax.WithClientMetrics(metrics))
+		client.CallOptions.DisableCertificateAuthority = append(client.CallOptions.DisableCertificateAuthority, gax.WithClientMetrics(metrics))
+		client.CallOptions.EnableCertificateAuthority = append(client.CallOptions.EnableCertificateAuthority, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchCertificateAuthorityCsr = append(client.CallOptions.FetchCertificateAuthorityCsr, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetCertificateAuthority = append(client.CallOptions.GetCertificateAuthority, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListCertificateAuthorities = append(client.CallOptions.ListCertificateAuthorities, gax.WithClientMetrics(metrics))
+		client.CallOptions.UndeleteCertificateAuthority = append(client.CallOptions.UndeleteCertificateAuthority, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteCertificateAuthority = append(client.CallOptions.DeleteCertificateAuthority, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateCertificateAuthority = append(client.CallOptions.UpdateCertificateAuthority, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateCaPool = append(client.CallOptions.CreateCaPool, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateCaPool = append(client.CallOptions.UpdateCaPool, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetCaPool = append(client.CallOptions.GetCaPool, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListCaPools = append(client.CallOptions.ListCaPools, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteCaPool = append(client.CallOptions.DeleteCaPool, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchCaCerts = append(client.CallOptions.FetchCaCerts, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetCertificateRevocationList = append(client.CallOptions.GetCertificateRevocationList, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListCertificateRevocationLists = append(client.CallOptions.ListCertificateRevocationLists, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateCertificateRevocationList = append(client.CallOptions.UpdateCertificateRevocationList, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateCertificateTemplate = append(client.CallOptions.CreateCertificateTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteCertificateTemplate = append(client.CallOptions.DeleteCertificateTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetCertificateTemplate = append(client.CallOptions.GetCertificateTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListCertificateTemplates = append(client.CallOptions.ListCertificateTemplates, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateCertificateTemplate = append(client.CallOptions.UpdateCertificateTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "privateca",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/security/privateca/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "privateca.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateCertificate = append(client.CallOptions.CreateCertificate, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCertificate = append(client.CallOptions.GetCertificate, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCertificates = append(client.CallOptions.ListCertificates, gax.WithClientTracing(tracing))
+		client.CallOptions.RevokeCertificate = append(client.CallOptions.RevokeCertificate, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCertificate = append(client.CallOptions.UpdateCertificate, gax.WithClientTracing(tracing))
+		client.CallOptions.ActivateCertificateAuthority = append(client.CallOptions.ActivateCertificateAuthority, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateCertificateAuthority = append(client.CallOptions.CreateCertificateAuthority, gax.WithClientTracing(tracing))
+		client.CallOptions.DisableCertificateAuthority = append(client.CallOptions.DisableCertificateAuthority, gax.WithClientTracing(tracing))
+		client.CallOptions.EnableCertificateAuthority = append(client.CallOptions.EnableCertificateAuthority, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchCertificateAuthorityCsr = append(client.CallOptions.FetchCertificateAuthorityCsr, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCertificateAuthority = append(client.CallOptions.GetCertificateAuthority, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCertificateAuthorities = append(client.CallOptions.ListCertificateAuthorities, gax.WithClientTracing(tracing))
+		client.CallOptions.UndeleteCertificateAuthority = append(client.CallOptions.UndeleteCertificateAuthority, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteCertificateAuthority = append(client.CallOptions.DeleteCertificateAuthority, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCertificateAuthority = append(client.CallOptions.UpdateCertificateAuthority, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateCaPool = append(client.CallOptions.CreateCaPool, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCaPool = append(client.CallOptions.UpdateCaPool, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCaPool = append(client.CallOptions.GetCaPool, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCaPools = append(client.CallOptions.ListCaPools, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteCaPool = append(client.CallOptions.DeleteCaPool, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchCaCerts = append(client.CallOptions.FetchCaCerts, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCertificateRevocationList = append(client.CallOptions.GetCertificateRevocationList, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCertificateRevocationLists = append(client.CallOptions.ListCertificateRevocationLists, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCertificateRevocationList = append(client.CallOptions.UpdateCertificateRevocationList, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateCertificateTemplate = append(client.CallOptions.CreateCertificateTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteCertificateTemplate = append(client.CallOptions.DeleteCertificateTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCertificateTemplate = append(client.CallOptions.GetCertificateTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCertificateTemplates = append(client.CallOptions.ListCertificateTemplates, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCertificateTemplate = append(client.CallOptions.UpdateCertificateTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "privateca",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/security/privateca/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "privateca.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateCertificate = append(client.CallOptions.CreateCertificate, gax.WithClientLogging(logging))
+		client.CallOptions.GetCertificate = append(client.CallOptions.GetCertificate, gax.WithClientLogging(logging))
+		client.CallOptions.ListCertificates = append(client.CallOptions.ListCertificates, gax.WithClientLogging(logging))
+		client.CallOptions.RevokeCertificate = append(client.CallOptions.RevokeCertificate, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCertificate = append(client.CallOptions.UpdateCertificate, gax.WithClientLogging(logging))
+		client.CallOptions.ActivateCertificateAuthority = append(client.CallOptions.ActivateCertificateAuthority, gax.WithClientLogging(logging))
+		client.CallOptions.CreateCertificateAuthority = append(client.CallOptions.CreateCertificateAuthority, gax.WithClientLogging(logging))
+		client.CallOptions.DisableCertificateAuthority = append(client.CallOptions.DisableCertificateAuthority, gax.WithClientLogging(logging))
+		client.CallOptions.EnableCertificateAuthority = append(client.CallOptions.EnableCertificateAuthority, gax.WithClientLogging(logging))
+		client.CallOptions.FetchCertificateAuthorityCsr = append(client.CallOptions.FetchCertificateAuthorityCsr, gax.WithClientLogging(logging))
+		client.CallOptions.GetCertificateAuthority = append(client.CallOptions.GetCertificateAuthority, gax.WithClientLogging(logging))
+		client.CallOptions.ListCertificateAuthorities = append(client.CallOptions.ListCertificateAuthorities, gax.WithClientLogging(logging))
+		client.CallOptions.UndeleteCertificateAuthority = append(client.CallOptions.UndeleteCertificateAuthority, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteCertificateAuthority = append(client.CallOptions.DeleteCertificateAuthority, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCertificateAuthority = append(client.CallOptions.UpdateCertificateAuthority, gax.WithClientLogging(logging))
+		client.CallOptions.CreateCaPool = append(client.CallOptions.CreateCaPool, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCaPool = append(client.CallOptions.UpdateCaPool, gax.WithClientLogging(logging))
+		client.CallOptions.GetCaPool = append(client.CallOptions.GetCaPool, gax.WithClientLogging(logging))
+		client.CallOptions.ListCaPools = append(client.CallOptions.ListCaPools, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteCaPool = append(client.CallOptions.DeleteCaPool, gax.WithClientLogging(logging))
+		client.CallOptions.FetchCaCerts = append(client.CallOptions.FetchCaCerts, gax.WithClientLogging(logging))
+		client.CallOptions.GetCertificateRevocationList = append(client.CallOptions.GetCertificateRevocationList, gax.WithClientLogging(logging))
+		client.CallOptions.ListCertificateRevocationLists = append(client.CallOptions.ListCertificateRevocationLists, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCertificateRevocationList = append(client.CallOptions.UpdateCertificateRevocationList, gax.WithClientLogging(logging))
+		client.CallOptions.CreateCertificateTemplate = append(client.CallOptions.CreateCertificateTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteCertificateTemplate = append(client.CallOptions.DeleteCertificateTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.GetCertificateTemplate = append(client.CallOptions.GetCertificateTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.ListCertificateTemplates = append(client.CallOptions.ListCertificateTemplates, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCertificateTemplate = append(client.CallOptions.UpdateCertificateTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -1642,7 +1849,8 @@ func NewCertificateAuthorityRESTClient(ctx context.Context, opts ...option.Clien
 	}
 	c.LROClient = &opClient
 
-	return &CertificateAuthorityClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultCertificateAuthorityRESTClientOptions() []option.ClientOption {
@@ -1687,9 +1895,6 @@ func (c *certificateAuthorityGRPCClient) CreateCertificate(ctx context.Context, 
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//privateca.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/CreateCertificate")
 	}
@@ -1711,9 +1916,6 @@ func (c *certificateAuthorityGRPCClient) GetCertificate(ctx context.Context, req
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//privateca.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/GetCertificate")
 	}
@@ -1735,9 +1937,6 @@ func (c *certificateAuthorityGRPCClient) ListCertificates(ctx context.Context, r
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//privateca.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/ListCertificates")
 	}
@@ -1787,9 +1986,6 @@ func (c *certificateAuthorityGRPCClient) RevokeCertificate(ctx context.Context, 
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//privateca.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/RevokeCertificate")
 	}
@@ -1832,9 +2028,6 @@ func (c *certificateAuthorityGRPCClient) ActivateCertificateAuthority(ctx contex
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//privateca.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/ActivateCertificateAuthority")
 	}
@@ -1862,9 +2055,6 @@ func (c *certificateAuthorityGRPCClient) CreateCertificateAuthority(ctx context.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//privateca.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/CreateCertificateAuthority")
 	}
@@ -1892,9 +2082,6 @@ func (c *certificateAuthorityGRPCClient) DisableCertificateAuthority(ctx context
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//privateca.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/DisableCertificateAuthority")
 	}
@@ -1922,9 +2109,6 @@ func (c *certificateAuthorityGRPCClient) EnableCertificateAuthority(ctx context.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//privateca.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/EnableCertificateAuthority")
 	}
@@ -1952,9 +2136,6 @@ func (c *certificateAuthorityGRPCClient) FetchCertificateAuthorityCsr(ctx contex
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//privateca.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/FetchCertificateAuthorityCsr")
 	}
@@ -1976,9 +2157,6 @@ func (c *certificateAuthorityGRPCClient) GetCertificateAuthority(ctx context.Con
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//privateca.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/GetCertificateAuthority")
 	}
@@ -2000,9 +2178,6 @@ func (c *certificateAuthorityGRPCClient) ListCertificateAuthorities(ctx context.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//privateca.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/ListCertificateAuthorities")
 	}
@@ -2052,9 +2227,6 @@ func (c *certificateAuthorityGRPCClient) UndeleteCertificateAuthority(ctx contex
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//privateca.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/UndeleteCertificateAuthority")
 	}
@@ -2082,9 +2254,6 @@ func (c *certificateAuthorityGRPCClient) DeleteCertificateAuthority(ctx context.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//privateca.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/DeleteCertificateAuthority")
 	}
@@ -2139,9 +2308,6 @@ func (c *certificateAuthorityGRPCClient) CreateCaPool(ctx context.Context, req *
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//privateca.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/CreateCaPool")
 	}
@@ -2196,9 +2362,6 @@ func (c *certificateAuthorityGRPCClient) GetCaPool(ctx context.Context, req *pri
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//privateca.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/GetCaPool")
 	}
@@ -2220,9 +2383,6 @@ func (c *certificateAuthorityGRPCClient) ListCaPools(ctx context.Context, req *p
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//privateca.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/ListCaPools")
 	}
@@ -2272,9 +2432,6 @@ func (c *certificateAuthorityGRPCClient) DeleteCaPool(ctx context.Context, req *
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//privateca.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/DeleteCaPool")
 	}
@@ -2302,9 +2459,6 @@ func (c *certificateAuthorityGRPCClient) FetchCaCerts(ctx context.Context, req *
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//privateca.googleapis.com/%v", req.GetCaPool()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/FetchCaCerts")
 	}
@@ -2326,9 +2480,6 @@ func (c *certificateAuthorityGRPCClient) GetCertificateRevocationList(ctx contex
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//privateca.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/GetCertificateRevocationList")
 	}
@@ -2350,9 +2501,6 @@ func (c *certificateAuthorityGRPCClient) ListCertificateRevocationLists(ctx cont
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//privateca.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/ListCertificateRevocationLists")
 	}
@@ -2429,9 +2577,6 @@ func (c *certificateAuthorityGRPCClient) CreateCertificateTemplate(ctx context.C
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//privateca.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/CreateCertificateTemplate")
 	}
@@ -2459,9 +2604,6 @@ func (c *certificateAuthorityGRPCClient) DeleteCertificateTemplate(ctx context.C
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//privateca.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/DeleteCertificateTemplate")
 	}
@@ -2489,9 +2631,6 @@ func (c *certificateAuthorityGRPCClient) GetCertificateTemplate(ctx context.Cont
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//privateca.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/GetCertificateTemplate")
 	}
@@ -2513,9 +2652,6 @@ func (c *certificateAuthorityGRPCClient) ListCertificateTemplates(ctx context.Co
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//privateca.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/ListCertificateTemplates")
 	}
@@ -2662,9 +2798,6 @@ func (c *certificateAuthorityGRPCClient) GetIamPolicy(ctx context.Context, req *
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/GetIamPolicy")
 	}
@@ -2686,9 +2819,6 @@ func (c *certificateAuthorityGRPCClient) SetIamPolicy(ctx context.Context, req *
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/SetIamPolicy")
 	}
@@ -2710,9 +2840,6 @@ func (c *certificateAuthorityGRPCClient) TestIamPermissions(ctx context.Context,
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/TestIamPermissions")
 	}
@@ -2848,6 +2975,11 @@ func (c *certificateAuthorityRESTClient) CreateCertificate(ctx context.Context, 
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/certificates", req.GetParent())
 
 	params := url.Values{}
@@ -2873,9 +3005,6 @@ func (c *certificateAuthorityRESTClient) CreateCertificate(ctx context.Context, 
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//privateca.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/CreateCertificate")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/caPools/*}/certificates")
@@ -2917,6 +3046,11 @@ func (c *certificateAuthorityRESTClient) GetCertificate(ctx context.Context, req
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2930,9 +3064,6 @@ func (c *certificateAuthorityRESTClient) GetCertificate(ctx context.Context, req
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//privateca.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/GetCertificate")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/caPools/*/certificates/*}")
@@ -2970,6 +3101,11 @@ func (c *certificateAuthorityRESTClient) GetCertificate(ctx context.Context, req
 
 // ListCertificates lists Certificates.
 func (c *certificateAuthorityRESTClient) ListCertificates(ctx context.Context, req *privatecapb.ListCertificatesRequest, opts ...gax.CallOption) *CertificateIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/ListCertificates")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/caPools/*}/certificates")
+	}
+	opts = append((*c.CallOptions).ListCertificates[0:len((*c.CallOptions).ListCertificates):len((*c.CallOptions).ListCertificates)], opts...)
 	it := &CertificateIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2985,6 +3121,11 @@ func (c *certificateAuthorityRESTClient) ListCertificates(ctx context.Context, r
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/certificates", req.GetParent())
@@ -3007,7 +3148,10 @@ func (c *certificateAuthorityRESTClient) ListCertificates(ctx context.Context, r
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3017,6 +3161,7 @@ func (c *certificateAuthorityRESTClient) ListCertificates(ctx context.Context, r
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListCertificates")
@@ -3064,6 +3209,11 @@ func (c *certificateAuthorityRESTClient) RevokeCertificate(ctx context.Context, 
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:revoke", req.GetName())
 
 	params := url.Values{}
@@ -3077,9 +3227,6 @@ func (c *certificateAuthorityRESTClient) RevokeCertificate(ctx context.Context, 
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//privateca.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/RevokeCertificate")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/caPools/*/certificates/*}:revoke")
@@ -3128,6 +3275,11 @@ func (c *certificateAuthorityRESTClient) UpdateCertificate(ctx context.Context, 
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetCertificate().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetCertificate().GetName())
@@ -3209,6 +3361,11 @@ func (c *certificateAuthorityRESTClient) ActivateCertificateAuthority(ctx contex
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:activate", req.GetName())
 
 	params := url.Values{}
@@ -3222,13 +3379,11 @@ func (c *certificateAuthorityRESTClient) ActivateCertificateAuthority(ctx contex
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//privateca.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/ActivateCertificateAuthority")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/caPools/*/certificateAuthorities/*}:activate")
 	}
+	opts = append((*c.CallOptions).ActivateCertificateAuthority[0:len((*c.CallOptions).ActivateCertificateAuthority):len((*c.CallOptions).ActivateCertificateAuthority)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3282,6 +3437,11 @@ func (c *certificateAuthorityRESTClient) CreateCertificateAuthority(ctx context.
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/certificateAuthorities", req.GetParent())
 
 	params := url.Values{}
@@ -3299,13 +3459,11 @@ func (c *certificateAuthorityRESTClient) CreateCertificateAuthority(ctx context.
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//privateca.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/CreateCertificateAuthority")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/caPools/*}/certificateAuthorities")
 	}
+	opts = append((*c.CallOptions).CreateCertificateAuthority[0:len((*c.CallOptions).CreateCertificateAuthority):len((*c.CallOptions).CreateCertificateAuthority)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3357,6 +3515,11 @@ func (c *certificateAuthorityRESTClient) DisableCertificateAuthority(ctx context
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:disable", req.GetName())
 
 	params := url.Values{}
@@ -3370,13 +3533,11 @@ func (c *certificateAuthorityRESTClient) DisableCertificateAuthority(ctx context
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//privateca.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/DisableCertificateAuthority")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/caPools/*/certificateAuthorities/*}:disable")
 	}
+	opts = append((*c.CallOptions).DisableCertificateAuthority[0:len((*c.CallOptions).DisableCertificateAuthority):len((*c.CallOptions).DisableCertificateAuthority)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3428,6 +3589,11 @@ func (c *certificateAuthorityRESTClient) EnableCertificateAuthority(ctx context.
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:enable", req.GetName())
 
 	params := url.Values{}
@@ -3441,13 +3607,11 @@ func (c *certificateAuthorityRESTClient) EnableCertificateAuthority(ctx context.
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//privateca.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/EnableCertificateAuthority")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/caPools/*/certificateAuthorities/*}:enable")
 	}
+	opts = append((*c.CallOptions).EnableCertificateAuthority[0:len((*c.CallOptions).EnableCertificateAuthority):len((*c.CallOptions).EnableCertificateAuthority)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3502,6 +3666,11 @@ func (c *certificateAuthorityRESTClient) FetchCertificateAuthorityCsr(ctx contex
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:fetch", req.GetName())
 
 	params := url.Values{}
@@ -3515,9 +3684,6 @@ func (c *certificateAuthorityRESTClient) FetchCertificateAuthorityCsr(ctx contex
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//privateca.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/FetchCertificateAuthorityCsr")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/caPools/*/certificateAuthorities/*}:fetch")
@@ -3560,6 +3726,11 @@ func (c *certificateAuthorityRESTClient) GetCertificateAuthority(ctx context.Con
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -3573,9 +3744,6 @@ func (c *certificateAuthorityRESTClient) GetCertificateAuthority(ctx context.Con
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//privateca.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/GetCertificateAuthority")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/caPools/*/certificateAuthorities/*}")
@@ -3614,6 +3782,11 @@ func (c *certificateAuthorityRESTClient) GetCertificateAuthority(ctx context.Con
 // ListCertificateAuthorities lists
 // CertificateAuthorities.
 func (c *certificateAuthorityRESTClient) ListCertificateAuthorities(ctx context.Context, req *privatecapb.ListCertificateAuthoritiesRequest, opts ...gax.CallOption) *CertificateAuthorityIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/ListCertificateAuthorities")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/caPools/*}/certificateAuthorities")
+	}
+	opts = append((*c.CallOptions).ListCertificateAuthorities[0:len((*c.CallOptions).ListCertificateAuthorities):len((*c.CallOptions).ListCertificateAuthorities)], opts...)
 	it := &CertificateAuthorityIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3629,6 +3802,11 @@ func (c *certificateAuthorityRESTClient) ListCertificateAuthorities(ctx context.
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/certificateAuthorities", req.GetParent())
@@ -3651,7 +3829,10 @@ func (c *certificateAuthorityRESTClient) ListCertificateAuthorities(ctx context.
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3661,6 +3842,7 @@ func (c *certificateAuthorityRESTClient) ListCertificateAuthorities(ctx context.
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListCertificateAuthorities")
@@ -3710,6 +3892,11 @@ func (c *certificateAuthorityRESTClient) UndeleteCertificateAuthority(ctx contex
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:undelete", req.GetName())
 
 	params := url.Values{}
@@ -3723,13 +3910,11 @@ func (c *certificateAuthorityRESTClient) UndeleteCertificateAuthority(ctx contex
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//privateca.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/UndeleteCertificateAuthority")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/caPools/*/certificateAuthorities/*}:undelete")
 	}
+	opts = append((*c.CallOptions).UndeleteCertificateAuthority[0:len((*c.CallOptions).UndeleteCertificateAuthority):len((*c.CallOptions).UndeleteCertificateAuthority)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3775,6 +3960,11 @@ func (c *certificateAuthorityRESTClient) DeleteCertificateAuthority(ctx context.
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -3800,13 +3990,11 @@ func (c *certificateAuthorityRESTClient) DeleteCertificateAuthority(ctx context.
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//privateca.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/DeleteCertificateAuthority")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/caPools/*/certificateAuthorities/*}")
 	}
+	opts = append((*c.CallOptions).DeleteCertificateAuthority[0:len((*c.CallOptions).DeleteCertificateAuthority):len((*c.CallOptions).DeleteCertificateAuthority)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3859,6 +4047,11 @@ func (c *certificateAuthorityRESTClient) UpdateCertificateAuthority(ctx context.
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetCertificateAuthority().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetCertificateAuthority().GetName())
 
 	params := url.Values{}
@@ -3886,6 +4079,7 @@ func (c *certificateAuthorityRESTClient) UpdateCertificateAuthority(ctx context.
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/UpdateCertificateAuthority")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{certificate_authority.name=projects/*/locations/*/caPools/*/certificateAuthorities/*}")
 	}
+	opts = append((*c.CallOptions).UpdateCertificateAuthority[0:len((*c.CallOptions).UpdateCertificateAuthority):len((*c.CallOptions).UpdateCertificateAuthority)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3937,6 +4131,11 @@ func (c *certificateAuthorityRESTClient) CreateCaPool(ctx context.Context, req *
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/caPools", req.GetParent())
 
 	params := url.Values{}
@@ -3954,13 +4153,11 @@ func (c *certificateAuthorityRESTClient) CreateCaPool(ctx context.Context, req *
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//privateca.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/CreateCaPool")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/caPools")
 	}
+	opts = append((*c.CallOptions).CreateCaPool[0:len((*c.CallOptions).CreateCaPool):len((*c.CallOptions).CreateCaPool)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4012,6 +4209,11 @@ func (c *certificateAuthorityRESTClient) UpdateCaPool(ctx context.Context, req *
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetCaPool().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetCaPool().GetName())
 
 	params := url.Values{}
@@ -4039,6 +4241,7 @@ func (c *certificateAuthorityRESTClient) UpdateCaPool(ctx context.Context, req *
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/UpdateCaPool")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{ca_pool.name=projects/*/locations/*/caPools/*}")
 	}
+	opts = append((*c.CallOptions).UpdateCaPool[0:len((*c.CallOptions).UpdateCaPool):len((*c.CallOptions).UpdateCaPool)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4083,6 +4286,11 @@ func (c *certificateAuthorityRESTClient) GetCaPool(ctx context.Context, req *pri
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -4096,9 +4304,6 @@ func (c *certificateAuthorityRESTClient) GetCaPool(ctx context.Context, req *pri
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//privateca.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/GetCaPool")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/caPools/*}")
@@ -4136,6 +4341,11 @@ func (c *certificateAuthorityRESTClient) GetCaPool(ctx context.Context, req *pri
 
 // ListCaPools lists CaPools.
 func (c *certificateAuthorityRESTClient) ListCaPools(ctx context.Context, req *privatecapb.ListCaPoolsRequest, opts ...gax.CallOption) *CaPoolIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/ListCaPools")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/caPools")
+	}
+	opts = append((*c.CallOptions).ListCaPools[0:len((*c.CallOptions).ListCaPools):len((*c.CallOptions).ListCaPools)], opts...)
 	it := &CaPoolIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4151,6 +4361,11 @@ func (c *certificateAuthorityRESTClient) ListCaPools(ctx context.Context, req *p
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/caPools", req.GetParent())
@@ -4173,7 +4388,10 @@ func (c *certificateAuthorityRESTClient) ListCaPools(ctx context.Context, req *p
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4183,6 +4401,7 @@ func (c *certificateAuthorityRESTClient) ListCaPools(ctx context.Context, req *p
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListCaPools")
@@ -4224,6 +4443,11 @@ func (c *certificateAuthorityRESTClient) DeleteCaPool(ctx context.Context, req *
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -4243,13 +4467,11 @@ func (c *certificateAuthorityRESTClient) DeleteCaPool(ctx context.Context, req *
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//privateca.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/DeleteCaPool")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/caPools/*}")
 	}
+	opts = append((*c.CallOptions).DeleteCaPool[0:len((*c.CallOptions).DeleteCaPool):len((*c.CallOptions).DeleteCaPool)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4303,6 +4525,11 @@ func (c *certificateAuthorityRESTClient) FetchCaCerts(ctx context.Context, req *
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetCaPool(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:fetchCaCerts", req.GetCaPool())
 
 	params := url.Values{}
@@ -4316,9 +4543,6 @@ func (c *certificateAuthorityRESTClient) FetchCaCerts(ctx context.Context, req *
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//privateca.googleapis.com/%v", req.GetCaPool()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/FetchCaCerts")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{ca_pool=projects/*/locations/*/caPools/*}:fetchCaCerts")
@@ -4361,6 +4585,11 @@ func (c *certificateAuthorityRESTClient) GetCertificateRevocationList(ctx contex
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -4374,9 +4603,6 @@ func (c *certificateAuthorityRESTClient) GetCertificateRevocationList(ctx contex
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//privateca.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/GetCertificateRevocationList")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/caPools/*/certificateAuthorities/*/certificateRevocationLists/*}")
@@ -4415,6 +4641,11 @@ func (c *certificateAuthorityRESTClient) GetCertificateRevocationList(ctx contex
 // ListCertificateRevocationLists lists
 // CertificateRevocationLists.
 func (c *certificateAuthorityRESTClient) ListCertificateRevocationLists(ctx context.Context, req *privatecapb.ListCertificateRevocationListsRequest, opts ...gax.CallOption) *CertificateRevocationListIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/ListCertificateRevocationLists")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/caPools/*/certificateAuthorities/*}/certificateRevocationLists")
+	}
+	opts = append((*c.CallOptions).ListCertificateRevocationLists[0:len((*c.CallOptions).ListCertificateRevocationLists):len((*c.CallOptions).ListCertificateRevocationLists)], opts...)
 	it := &CertificateRevocationListIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4430,6 +4661,11 @@ func (c *certificateAuthorityRESTClient) ListCertificateRevocationLists(ctx cont
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/certificateRevocationLists", req.GetParent())
@@ -4452,7 +4688,10 @@ func (c *certificateAuthorityRESTClient) ListCertificateRevocationLists(ctx cont
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4462,6 +4701,7 @@ func (c *certificateAuthorityRESTClient) ListCertificateRevocationLists(ctx cont
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListCertificateRevocationLists")
@@ -4511,6 +4751,11 @@ func (c *certificateAuthorityRESTClient) UpdateCertificateRevocationList(ctx con
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetCertificateRevocationList().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetCertificateRevocationList().GetName())
 
 	params := url.Values{}
@@ -4538,6 +4783,7 @@ func (c *certificateAuthorityRESTClient) UpdateCertificateRevocationList(ctx con
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/UpdateCertificateRevocationList")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{certificate_revocation_list.name=projects/*/locations/*/caPools/*/certificateAuthorities/*/certificateRevocationLists/*}")
 	}
+	opts = append((*c.CallOptions).UpdateCertificateRevocationList[0:len((*c.CallOptions).UpdateCertificateRevocationList):len((*c.CallOptions).UpdateCertificateRevocationList)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4591,6 +4837,11 @@ func (c *certificateAuthorityRESTClient) CreateCertificateTemplate(ctx context.C
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/certificateTemplates", req.GetParent())
 
 	params := url.Values{}
@@ -4608,13 +4859,11 @@ func (c *certificateAuthorityRESTClient) CreateCertificateTemplate(ctx context.C
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//privateca.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/CreateCertificateTemplate")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/certificateTemplates")
 	}
+	opts = append((*c.CallOptions).CreateCertificateTemplate[0:len((*c.CallOptions).CreateCertificateTemplate):len((*c.CallOptions).CreateCertificateTemplate)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4660,6 +4909,11 @@ func (c *certificateAuthorityRESTClient) DeleteCertificateTemplate(ctx context.C
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -4676,13 +4930,11 @@ func (c *certificateAuthorityRESTClient) DeleteCertificateTemplate(ctx context.C
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//privateca.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/DeleteCertificateTemplate")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/certificateTemplates/*}")
 	}
+	opts = append((*c.CallOptions).DeleteCertificateTemplate[0:len((*c.CallOptions).DeleteCertificateTemplate):len((*c.CallOptions).DeleteCertificateTemplate)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4728,6 +4980,11 @@ func (c *certificateAuthorityRESTClient) GetCertificateTemplate(ctx context.Cont
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -4741,9 +4998,6 @@ func (c *certificateAuthorityRESTClient) GetCertificateTemplate(ctx context.Cont
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//privateca.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/GetCertificateTemplate")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/certificateTemplates/*}")
@@ -4782,6 +5036,11 @@ func (c *certificateAuthorityRESTClient) GetCertificateTemplate(ctx context.Cont
 // ListCertificateTemplates lists
 // CertificateTemplates.
 func (c *certificateAuthorityRESTClient) ListCertificateTemplates(ctx context.Context, req *privatecapb.ListCertificateTemplatesRequest, opts ...gax.CallOption) *CertificateTemplateIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/ListCertificateTemplates")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/certificateTemplates")
+	}
+	opts = append((*c.CallOptions).ListCertificateTemplates[0:len((*c.CallOptions).ListCertificateTemplates):len((*c.CallOptions).ListCertificateTemplates)], opts...)
 	it := &CertificateTemplateIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4797,6 +5056,11 @@ func (c *certificateAuthorityRESTClient) ListCertificateTemplates(ctx context.Co
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/certificateTemplates", req.GetParent())
@@ -4819,7 +5083,10 @@ func (c *certificateAuthorityRESTClient) ListCertificateTemplates(ctx context.Co
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4829,6 +5096,7 @@ func (c *certificateAuthorityRESTClient) ListCertificateTemplates(ctx context.Co
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListCertificateTemplates")
@@ -4878,6 +5146,11 @@ func (c *certificateAuthorityRESTClient) UpdateCertificateTemplate(ctx context.C
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetCertificateTemplate().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetCertificateTemplate().GetName())
 
 	params := url.Values{}
@@ -4905,6 +5178,7 @@ func (c *certificateAuthorityRESTClient) UpdateCertificateTemplate(ctx context.C
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.privateca.v1.CertificateAuthorityService/UpdateCertificateTemplate")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{certificate_template.name=projects/*/locations/*/certificateTemplates/*}")
 	}
+	opts = append((*c.CallOptions).UpdateCertificateTemplate[0:len((*c.CallOptions).UpdateCertificateTemplate):len((*c.CallOptions).UpdateCertificateTemplate)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4947,6 +5221,11 @@ func (c *certificateAuthorityRESTClient) UpdateCertificateTemplate(ctx context.C
 func (c *certificateAuthorityRESTClient) GetLocation(ctx context.Context, req *locationpb.GetLocationRequest, opts ...gax.CallOption) (*locationpb.Location, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -5014,6 +5293,11 @@ func (c *certificateAuthorityRESTClient) GetLocation(ctx context.Context, req *l
 // incorporated into the request path based on the specific service
 // implementation and version.
 func (c *certificateAuthorityRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5029,6 +5313,11 @@ func (c *certificateAuthorityRESTClient) ListLocations(ctx context.Context, req 
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/locations", req.GetName())
@@ -5048,7 +5337,10 @@ func (c *certificateAuthorityRESTClient) ListLocations(ctx context.Context, req 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5058,6 +5350,7 @@ func (c *certificateAuthorityRESTClient) ListLocations(ctx context.Context, req 
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -5100,6 +5393,11 @@ func (c *certificateAuthorityRESTClient) GetIamPolicy(ctx context.Context, req *
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:getIamPolicy", req.GetResource())
 
 	params := url.Values{}
@@ -5116,9 +5414,6 @@ func (c *certificateAuthorityRESTClient) GetIamPolicy(ctx context.Context, req *
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/GetIamPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{resource=projects/*/locations/*/caPools/*}:getIamPolicy")
@@ -5170,6 +5465,11 @@ func (c *certificateAuthorityRESTClient) SetIamPolicy(ctx context.Context, req *
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:setIamPolicy", req.GetResource())
 
 	params := url.Values{}
@@ -5183,9 +5483,6 @@ func (c *certificateAuthorityRESTClient) SetIamPolicy(ctx context.Context, req *
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/SetIamPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{resource=projects/*/locations/*/caPools/*}:setIamPolicy")
@@ -5239,6 +5536,11 @@ func (c *certificateAuthorityRESTClient) TestIamPermissions(ctx context.Context,
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:testIamPermissions", req.GetResource())
 
 	params := url.Values{}
@@ -5252,9 +5554,6 @@ func (c *certificateAuthorityRESTClient) TestIamPermissions(ctx context.Context,
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/TestIamPermissions")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{resource=projects/*/locations/*/caPools/*}:testIamPermissions")
@@ -5302,6 +5601,11 @@ func (c *certificateAuthorityRESTClient) CancelOperation(ctx context.Context, re
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:cancel", req.GetName())
 
 	params := url.Values{}
@@ -5319,6 +5623,7 @@ func (c *certificateAuthorityRESTClient) CancelOperation(ctx context.Context, re
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -5341,6 +5646,11 @@ func (c *certificateAuthorityRESTClient) DeleteOperation(ctx context.Context, re
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -5358,6 +5668,7 @@ func (c *certificateAuthorityRESTClient) DeleteOperation(ctx context.Context, re
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -5378,6 +5689,11 @@ func (c *certificateAuthorityRESTClient) DeleteOperation(ctx context.Context, re
 func (c *certificateAuthorityRESTClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -5430,6 +5746,11 @@ func (c *certificateAuthorityRESTClient) GetOperation(ctx context.Context, req *
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *certificateAuthorityRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5445,6 +5766,11 @@ func (c *certificateAuthorityRESTClient) ListOperations(ctx context.Context, req
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/operations", req.GetName())
@@ -5467,7 +5793,10 @@ func (c *certificateAuthorityRESTClient) ListOperations(ctx context.Context, req
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5477,6 +5806,7 @@ func (c *certificateAuthorityRESTClient) ListOperations(ctx context.Context, req
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

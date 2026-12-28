@@ -50,23 +50,25 @@ var newDataAgentClientHook clientHook
 
 // DataAgentCallOptions contains the retry settings for each method of DataAgentClient.
 type DataAgentCallOptions struct {
-	ListDataAgents           []gax.CallOption
-	ListAccessibleDataAgents []gax.CallOption
-	GetDataAgent             []gax.CallOption
-	CreateDataAgent          []gax.CallOption
-	CreateDataAgentSync      []gax.CallOption
-	UpdateDataAgent          []gax.CallOption
-	UpdateDataAgentSync      []gax.CallOption
-	DeleteDataAgent          []gax.CallOption
-	DeleteDataAgentSync      []gax.CallOption
-	GetIamPolicy             []gax.CallOption
-	SetIamPolicy             []gax.CallOption
-	GetLocation              []gax.CallOption
-	ListLocations            []gax.CallOption
-	CancelOperation          []gax.CallOption
-	DeleteOperation          []gax.CallOption
-	GetOperation             []gax.CallOption
-	ListOperations           []gax.CallOption
+	ListDataAgents                []gax.CallOption
+	ListAccessibleDataAgents      []gax.CallOption
+	GetDataAgent                  []gax.CallOption
+	CreateDataAgent               []gax.CallOption
+	CreateDataAgentSync           []gax.CallOption
+	UpdateDataAgent               []gax.CallOption
+	UpdateDataAgentSync           []gax.CallOption
+	DeleteDataAgent               []gax.CallOption
+	DeleteDataAgentSync           []gax.CallOption
+	GetIamPolicy                  []gax.CallOption
+	SetIamPolicy                  []gax.CallOption
+	SetAgentOpsObservability      []gax.CallOption
+	RetrieveAgentOpsObservability []gax.CallOption
+	GetLocation                   []gax.CallOption
+	ListLocations                 []gax.CallOption
+	CancelOperation               []gax.CallOption
+	DeleteOperation               []gax.CallOption
+	GetOperation                  []gax.CallOption
+	ListOperations                []gax.CallOption
 }
 
 func defaultDataAgentGRPCClientOptions() []option.ClientOption {
@@ -87,7 +89,7 @@ func defaultDataAgentGRPCClientOptions() []option.ClientOption {
 func defaultDataAgentCallOptions() *DataAgentCallOptions {
 	return &DataAgentCallOptions{
 		ListDataAgents: []gax.CallOption{
-			gax.WithTimeout(600000 * time.Millisecond),
+			gax.WithTimeout(1800000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnCodes([]codes.Code{
 					codes.Unavailable,
@@ -99,7 +101,7 @@ func defaultDataAgentCallOptions() *DataAgentCallOptions {
 			}),
 		},
 		ListAccessibleDataAgents: []gax.CallOption{
-			gax.WithTimeout(600000 * time.Millisecond),
+			gax.WithTimeout(1800000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnCodes([]codes.Code{
 					codes.Unavailable,
@@ -111,7 +113,7 @@ func defaultDataAgentCallOptions() *DataAgentCallOptions {
 			}),
 		},
 		GetDataAgent: []gax.CallOption{
-			gax.WithTimeout(600000 * time.Millisecond),
+			gax.WithTimeout(1800000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnCodes([]codes.Code{
 					codes.Unavailable,
@@ -123,7 +125,7 @@ func defaultDataAgentCallOptions() *DataAgentCallOptions {
 			}),
 		},
 		CreateDataAgent: []gax.CallOption{
-			gax.WithTimeout(600000 * time.Millisecond),
+			gax.WithTimeout(1800000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnCodes([]codes.Code{
 					codes.Unavailable,
@@ -135,7 +137,7 @@ func defaultDataAgentCallOptions() *DataAgentCallOptions {
 			}),
 		},
 		CreateDataAgentSync: []gax.CallOption{
-			gax.WithTimeout(600000 * time.Millisecond),
+			gax.WithTimeout(1800000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnCodes([]codes.Code{
 					codes.Unavailable,
@@ -147,7 +149,7 @@ func defaultDataAgentCallOptions() *DataAgentCallOptions {
 			}),
 		},
 		UpdateDataAgent: []gax.CallOption{
-			gax.WithTimeout(600000 * time.Millisecond),
+			gax.WithTimeout(1800000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnCodes([]codes.Code{
 					codes.Unavailable,
@@ -159,7 +161,7 @@ func defaultDataAgentCallOptions() *DataAgentCallOptions {
 			}),
 		},
 		UpdateDataAgentSync: []gax.CallOption{
-			gax.WithTimeout(600000 * time.Millisecond),
+			gax.WithTimeout(1800000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnCodes([]codes.Code{
 					codes.Unavailable,
@@ -171,7 +173,7 @@ func defaultDataAgentCallOptions() *DataAgentCallOptions {
 			}),
 		},
 		DeleteDataAgent: []gax.CallOption{
-			gax.WithTimeout(600000 * time.Millisecond),
+			gax.WithTimeout(1800000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnCodes([]codes.Code{
 					codes.Unavailable,
@@ -183,7 +185,7 @@ func defaultDataAgentCallOptions() *DataAgentCallOptions {
 			}),
 		},
 		DeleteDataAgentSync: []gax.CallOption{
-			gax.WithTimeout(600000 * time.Millisecond),
+			gax.WithTimeout(1800000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnCodes([]codes.Code{
 					codes.Unavailable,
@@ -195,7 +197,7 @@ func defaultDataAgentCallOptions() *DataAgentCallOptions {
 			}),
 		},
 		GetIamPolicy: []gax.CallOption{
-			gax.WithTimeout(600000 * time.Millisecond),
+			gax.WithTimeout(1800000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnCodes([]codes.Code{
 					codes.Unavailable,
@@ -207,7 +209,31 @@ func defaultDataAgentCallOptions() *DataAgentCallOptions {
 			}),
 		},
 		SetIamPolicy: []gax.CallOption{
-			gax.WithTimeout(600000 * time.Millisecond),
+			gax.WithTimeout(1800000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnCodes([]codes.Code{
+					codes.Unavailable,
+				}, gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				})
+			}),
+		},
+		SetAgentOpsObservability: []gax.CallOption{
+			gax.WithTimeout(1800000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnCodes([]codes.Code{
+					codes.Unavailable,
+				}, gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				})
+			}),
+		},
+		RetrieveAgentOpsObservability: []gax.CallOption{
+			gax.WithTimeout(1800000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnCodes([]codes.Code{
 					codes.Unavailable,
@@ -219,7 +245,7 @@ func defaultDataAgentCallOptions() *DataAgentCallOptions {
 			}),
 		},
 		GetLocation: []gax.CallOption{
-			gax.WithTimeout(600000 * time.Millisecond),
+			gax.WithTimeout(1800000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnCodes([]codes.Code{
 					codes.Unavailable,
@@ -231,7 +257,7 @@ func defaultDataAgentCallOptions() *DataAgentCallOptions {
 			}),
 		},
 		ListLocations: []gax.CallOption{
-			gax.WithTimeout(600000 * time.Millisecond),
+			gax.WithTimeout(1800000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnCodes([]codes.Code{
 					codes.Unavailable,
@@ -243,7 +269,7 @@ func defaultDataAgentCallOptions() *DataAgentCallOptions {
 			}),
 		},
 		CancelOperation: []gax.CallOption{
-			gax.WithTimeout(600000 * time.Millisecond),
+			gax.WithTimeout(1800000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnCodes([]codes.Code{
 					codes.Unavailable,
@@ -255,7 +281,7 @@ func defaultDataAgentCallOptions() *DataAgentCallOptions {
 			}),
 		},
 		DeleteOperation: []gax.CallOption{
-			gax.WithTimeout(600000 * time.Millisecond),
+			gax.WithTimeout(1800000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnCodes([]codes.Code{
 					codes.Unavailable,
@@ -267,7 +293,7 @@ func defaultDataAgentCallOptions() *DataAgentCallOptions {
 			}),
 		},
 		GetOperation: []gax.CallOption{
-			gax.WithTimeout(600000 * time.Millisecond),
+			gax.WithTimeout(1800000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnCodes([]codes.Code{
 					codes.Unavailable,
@@ -279,7 +305,7 @@ func defaultDataAgentCallOptions() *DataAgentCallOptions {
 			}),
 		},
 		ListOperations: []gax.CallOption{
-			gax.WithTimeout(600000 * time.Millisecond),
+			gax.WithTimeout(1800000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnCodes([]codes.Code{
 					codes.Unavailable,
@@ -296,7 +322,7 @@ func defaultDataAgentCallOptions() *DataAgentCallOptions {
 func defaultDataAgentRESTCallOptions() *DataAgentCallOptions {
 	return &DataAgentCallOptions{
 		ListDataAgents: []gax.CallOption{
-			gax.WithTimeout(600000 * time.Millisecond),
+			gax.WithTimeout(1800000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnHTTPCodes(gax.Backoff{
 					Initial:    1000 * time.Millisecond,
@@ -307,7 +333,7 @@ func defaultDataAgentRESTCallOptions() *DataAgentCallOptions {
 			}),
 		},
 		ListAccessibleDataAgents: []gax.CallOption{
-			gax.WithTimeout(600000 * time.Millisecond),
+			gax.WithTimeout(1800000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnHTTPCodes(gax.Backoff{
 					Initial:    1000 * time.Millisecond,
@@ -318,7 +344,7 @@ func defaultDataAgentRESTCallOptions() *DataAgentCallOptions {
 			}),
 		},
 		GetDataAgent: []gax.CallOption{
-			gax.WithTimeout(600000 * time.Millisecond),
+			gax.WithTimeout(1800000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnHTTPCodes(gax.Backoff{
 					Initial:    1000 * time.Millisecond,
@@ -329,7 +355,7 @@ func defaultDataAgentRESTCallOptions() *DataAgentCallOptions {
 			}),
 		},
 		CreateDataAgent: []gax.CallOption{
-			gax.WithTimeout(600000 * time.Millisecond),
+			gax.WithTimeout(1800000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnHTTPCodes(gax.Backoff{
 					Initial:    1000 * time.Millisecond,
@@ -340,7 +366,7 @@ func defaultDataAgentRESTCallOptions() *DataAgentCallOptions {
 			}),
 		},
 		CreateDataAgentSync: []gax.CallOption{
-			gax.WithTimeout(600000 * time.Millisecond),
+			gax.WithTimeout(1800000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnHTTPCodes(gax.Backoff{
 					Initial:    1000 * time.Millisecond,
@@ -351,7 +377,7 @@ func defaultDataAgentRESTCallOptions() *DataAgentCallOptions {
 			}),
 		},
 		UpdateDataAgent: []gax.CallOption{
-			gax.WithTimeout(600000 * time.Millisecond),
+			gax.WithTimeout(1800000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnHTTPCodes(gax.Backoff{
 					Initial:    1000 * time.Millisecond,
@@ -362,7 +388,7 @@ func defaultDataAgentRESTCallOptions() *DataAgentCallOptions {
 			}),
 		},
 		UpdateDataAgentSync: []gax.CallOption{
-			gax.WithTimeout(600000 * time.Millisecond),
+			gax.WithTimeout(1800000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnHTTPCodes(gax.Backoff{
 					Initial:    1000 * time.Millisecond,
@@ -373,7 +399,7 @@ func defaultDataAgentRESTCallOptions() *DataAgentCallOptions {
 			}),
 		},
 		DeleteDataAgent: []gax.CallOption{
-			gax.WithTimeout(600000 * time.Millisecond),
+			gax.WithTimeout(1800000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnHTTPCodes(gax.Backoff{
 					Initial:    1000 * time.Millisecond,
@@ -384,7 +410,7 @@ func defaultDataAgentRESTCallOptions() *DataAgentCallOptions {
 			}),
 		},
 		DeleteDataAgentSync: []gax.CallOption{
-			gax.WithTimeout(600000 * time.Millisecond),
+			gax.WithTimeout(1800000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnHTTPCodes(gax.Backoff{
 					Initial:    1000 * time.Millisecond,
@@ -395,7 +421,7 @@ func defaultDataAgentRESTCallOptions() *DataAgentCallOptions {
 			}),
 		},
 		GetIamPolicy: []gax.CallOption{
-			gax.WithTimeout(600000 * time.Millisecond),
+			gax.WithTimeout(1800000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnHTTPCodes(gax.Backoff{
 					Initial:    1000 * time.Millisecond,
@@ -406,7 +432,29 @@ func defaultDataAgentRESTCallOptions() *DataAgentCallOptions {
 			}),
 		},
 		SetIamPolicy: []gax.CallOption{
-			gax.WithTimeout(600000 * time.Millisecond),
+			gax.WithTimeout(1800000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnHTTPCodes(gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				},
+					http.StatusServiceUnavailable)
+			}),
+		},
+		SetAgentOpsObservability: []gax.CallOption{
+			gax.WithTimeout(1800000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnHTTPCodes(gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				},
+					http.StatusServiceUnavailable)
+			}),
+		},
+		RetrieveAgentOpsObservability: []gax.CallOption{
+			gax.WithTimeout(1800000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnHTTPCodes(gax.Backoff{
 					Initial:    1000 * time.Millisecond,
@@ -417,7 +465,7 @@ func defaultDataAgentRESTCallOptions() *DataAgentCallOptions {
 			}),
 		},
 		GetLocation: []gax.CallOption{
-			gax.WithTimeout(600000 * time.Millisecond),
+			gax.WithTimeout(1800000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnHTTPCodes(gax.Backoff{
 					Initial:    1000 * time.Millisecond,
@@ -428,7 +476,7 @@ func defaultDataAgentRESTCallOptions() *DataAgentCallOptions {
 			}),
 		},
 		ListLocations: []gax.CallOption{
-			gax.WithTimeout(600000 * time.Millisecond),
+			gax.WithTimeout(1800000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnHTTPCodes(gax.Backoff{
 					Initial:    1000 * time.Millisecond,
@@ -439,7 +487,7 @@ func defaultDataAgentRESTCallOptions() *DataAgentCallOptions {
 			}),
 		},
 		CancelOperation: []gax.CallOption{
-			gax.WithTimeout(600000 * time.Millisecond),
+			gax.WithTimeout(1800000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnHTTPCodes(gax.Backoff{
 					Initial:    1000 * time.Millisecond,
@@ -450,7 +498,7 @@ func defaultDataAgentRESTCallOptions() *DataAgentCallOptions {
 			}),
 		},
 		DeleteOperation: []gax.CallOption{
-			gax.WithTimeout(600000 * time.Millisecond),
+			gax.WithTimeout(1800000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnHTTPCodes(gax.Backoff{
 					Initial:    1000 * time.Millisecond,
@@ -461,7 +509,7 @@ func defaultDataAgentRESTCallOptions() *DataAgentCallOptions {
 			}),
 		},
 		GetOperation: []gax.CallOption{
-			gax.WithTimeout(600000 * time.Millisecond),
+			gax.WithTimeout(1800000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnHTTPCodes(gax.Backoff{
 					Initial:    1000 * time.Millisecond,
@@ -472,7 +520,7 @@ func defaultDataAgentRESTCallOptions() *DataAgentCallOptions {
 			}),
 		},
 		ListOperations: []gax.CallOption{
-			gax.WithTimeout(600000 * time.Millisecond),
+			gax.WithTimeout(1800000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnHTTPCodes(gax.Backoff{
 					Initial:    1000 * time.Millisecond,
@@ -504,6 +552,9 @@ type internalDataAgentClient interface {
 	DeleteDataAgentSync(context.Context, *geminidataanalyticspb.DeleteDataAgentRequest, ...gax.CallOption) error
 	GetIamPolicy(context.Context, *iampb.GetIamPolicyRequest, ...gax.CallOption) (*iampb.Policy, error)
 	SetIamPolicy(context.Context, *iampb.SetIamPolicyRequest, ...gax.CallOption) (*iampb.Policy, error)
+	SetAgentOpsObservability(context.Context, *geminidataanalyticspb.SetAgentOpsObservabilityRequest, ...gax.CallOption) (*SetAgentOpsObservabilityOperation, error)
+	SetAgentOpsObservabilityOperation(name string) *SetAgentOpsObservabilityOperation
+	RetrieveAgentOpsObservability(context.Context, *geminidataanalyticspb.RetrieveAgentOpsObservabilityRequest, ...gax.CallOption) (*geminidataanalyticspb.RetrieveAgentOpsObservabilityResponse, error)
 	GetLocation(context.Context, *locationpb.GetLocationRequest, ...gax.CallOption) (*locationpb.Location, error)
 	ListLocations(context.Context, *locationpb.ListLocationsRequest, ...gax.CallOption) *LocationIterator
 	CancelOperation(context.Context, *longrunningpb.CancelOperationRequest, ...gax.CallOption) error
@@ -624,6 +675,23 @@ func (c *DataAgentClient) GetIamPolicy(ctx context.Context, req *iampb.GetIamPol
 // SetIamPolicy sets the IAM policy for a DataAgent.
 func (c *DataAgentClient) SetIamPolicy(ctx context.Context, req *iampb.SetIamPolicyRequest, opts ...gax.CallOption) (*iampb.Policy, error) {
 	return c.internalClient.SetIamPolicy(ctx, req, opts...)
+}
+
+// SetAgentOpsObservability enables/Disables required GCP services and configures AgentOps
+// observability settings.
+func (c *DataAgentClient) SetAgentOpsObservability(ctx context.Context, req *geminidataanalyticspb.SetAgentOpsObservabilityRequest, opts ...gax.CallOption) (*SetAgentOpsObservabilityOperation, error) {
+	return c.internalClient.SetAgentOpsObservability(ctx, req, opts...)
+}
+
+// SetAgentOpsObservabilityOperation returns a new SetAgentOpsObservabilityOperation from a given name.
+// The name must be that of a previously created SetAgentOpsObservabilityOperation, possibly from a different process.
+func (c *DataAgentClient) SetAgentOpsObservabilityOperation(name string) *SetAgentOpsObservabilityOperation {
+	return c.internalClient.SetAgentOpsObservabilityOperation(name)
+}
+
+// RetrieveAgentOpsObservability gets AgentOps observability settings and status of required services.
+func (c *DataAgentClient) RetrieveAgentOpsObservability(ctx context.Context, req *geminidataanalyticspb.RetrieveAgentOpsObservabilityRequest, opts ...gax.CallOption) (*geminidataanalyticspb.RetrieveAgentOpsObservabilityResponse, error) {
+	return c.internalClient.RetrieveAgentOpsObservability(ctx, req, opts...)
 }
 
 // GetLocation gets information about a location.
@@ -761,6 +829,8 @@ func NewDataAgentClient(ctx context.Context, opts ...option.ClientOption) (*Data
 		client.CallOptions.DeleteDataAgentSync = append(client.CallOptions.DeleteDataAgentSync, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
 		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetAgentOpsObservability = append(client.CallOptions.SetAgentOpsObservability, gax.WithClientMetrics(metrics))
+		client.CallOptions.RetrieveAgentOpsObservability = append(client.CallOptions.RetrieveAgentOpsObservability, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
 		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
@@ -768,10 +838,77 @@ func NewDataAgentClient(ctx context.Context, opts ...option.ClientOption) (*Data
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "geminidataanalytics",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/geminidataanalytics/apiv1beta",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "geminidataanalytics.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListDataAgents = append(client.CallOptions.ListDataAgents, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAccessibleDataAgents = append(client.CallOptions.ListAccessibleDataAgents, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDataAgent = append(client.CallOptions.GetDataAgent, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDataAgent = append(client.CallOptions.CreateDataAgent, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDataAgentSync = append(client.CallOptions.CreateDataAgentSync, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDataAgent = append(client.CallOptions.UpdateDataAgent, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDataAgentSync = append(client.CallOptions.UpdateDataAgentSync, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDataAgent = append(client.CallOptions.DeleteDataAgent, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDataAgentSync = append(client.CallOptions.DeleteDataAgentSync, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetAgentOpsObservability = append(client.CallOptions.SetAgentOpsObservability, gax.WithClientTracing(tracing))
+		client.CallOptions.RetrieveAgentOpsObservability = append(client.CallOptions.RetrieveAgentOpsObservability, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "geminidataanalytics",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/geminidataanalytics/apiv1beta",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "geminidataanalytics.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListDataAgents = append(client.CallOptions.ListDataAgents, gax.WithClientLogging(logging))
+		client.CallOptions.ListAccessibleDataAgents = append(client.CallOptions.ListAccessibleDataAgents, gax.WithClientLogging(logging))
+		client.CallOptions.GetDataAgent = append(client.CallOptions.GetDataAgent, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDataAgent = append(client.CallOptions.CreateDataAgent, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDataAgentSync = append(client.CallOptions.CreateDataAgentSync, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDataAgent = append(client.CallOptions.UpdateDataAgent, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDataAgentSync = append(client.CallOptions.UpdateDataAgentSync, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDataAgent = append(client.CallOptions.DeleteDataAgent, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDataAgentSync = append(client.CallOptions.DeleteDataAgentSync, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetAgentOpsObservability = append(client.CallOptions.SetAgentOpsObservability, gax.WithClientLogging(logging))
+		client.CallOptions.RetrieveAgentOpsObservability = append(client.CallOptions.RetrieveAgentOpsObservability, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -852,11 +989,11 @@ func NewDataAgentRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 		return nil, err
 	}
 
-	callOpts := defaultDataAgentRESTCallOptions()
+	client := DataAgentClient{CallOptions: defaultDataAgentRESTCallOptions()}
 	c := &dataAgentRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -873,28 +1010,94 @@ func NewDataAgentRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 			}),
 		)
 
-		callOpts.ListDataAgents = append(callOpts.ListDataAgents, gax.WithClientMetrics(metrics))
-		callOpts.ListAccessibleDataAgents = append(callOpts.ListAccessibleDataAgents, gax.WithClientMetrics(metrics))
-		callOpts.GetDataAgent = append(callOpts.GetDataAgent, gax.WithClientMetrics(metrics))
-		callOpts.CreateDataAgent = append(callOpts.CreateDataAgent, gax.WithClientMetrics(metrics))
-		callOpts.CreateDataAgentSync = append(callOpts.CreateDataAgentSync, gax.WithClientMetrics(metrics))
-		callOpts.UpdateDataAgent = append(callOpts.UpdateDataAgent, gax.WithClientMetrics(metrics))
-		callOpts.UpdateDataAgentSync = append(callOpts.UpdateDataAgentSync, gax.WithClientMetrics(metrics))
-		callOpts.DeleteDataAgent = append(callOpts.DeleteDataAgent, gax.WithClientMetrics(metrics))
-		callOpts.DeleteDataAgentSync = append(callOpts.DeleteDataAgentSync, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDataAgents = append(client.CallOptions.ListDataAgents, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAccessibleDataAgents = append(client.CallOptions.ListAccessibleDataAgents, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDataAgent = append(client.CallOptions.GetDataAgent, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateDataAgent = append(client.CallOptions.CreateDataAgent, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateDataAgentSync = append(client.CallOptions.CreateDataAgentSync, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateDataAgent = append(client.CallOptions.UpdateDataAgent, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateDataAgentSync = append(client.CallOptions.UpdateDataAgentSync, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteDataAgent = append(client.CallOptions.DeleteDataAgent, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteDataAgentSync = append(client.CallOptions.DeleteDataAgentSync, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetAgentOpsObservability = append(client.CallOptions.SetAgentOpsObservability, gax.WithClientMetrics(metrics))
+		client.CallOptions.RetrieveAgentOpsObservability = append(client.CallOptions.RetrieveAgentOpsObservability, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "geminidataanalytics",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/geminidataanalytics/apiv1beta",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "geminidataanalytics.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListDataAgents = append(client.CallOptions.ListDataAgents, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAccessibleDataAgents = append(client.CallOptions.ListAccessibleDataAgents, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDataAgent = append(client.CallOptions.GetDataAgent, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDataAgent = append(client.CallOptions.CreateDataAgent, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDataAgentSync = append(client.CallOptions.CreateDataAgentSync, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDataAgent = append(client.CallOptions.UpdateDataAgent, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDataAgentSync = append(client.CallOptions.UpdateDataAgentSync, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDataAgent = append(client.CallOptions.DeleteDataAgent, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDataAgentSync = append(client.CallOptions.DeleteDataAgentSync, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetAgentOpsObservability = append(client.CallOptions.SetAgentOpsObservability, gax.WithClientTracing(tracing))
+		client.CallOptions.RetrieveAgentOpsObservability = append(client.CallOptions.RetrieveAgentOpsObservability, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "geminidataanalytics",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/geminidataanalytics/apiv1beta",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "geminidataanalytics.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListDataAgents = append(client.CallOptions.ListDataAgents, gax.WithClientLogging(logging))
+		client.CallOptions.ListAccessibleDataAgents = append(client.CallOptions.ListAccessibleDataAgents, gax.WithClientLogging(logging))
+		client.CallOptions.GetDataAgent = append(client.CallOptions.GetDataAgent, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDataAgent = append(client.CallOptions.CreateDataAgent, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDataAgentSync = append(client.CallOptions.CreateDataAgentSync, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDataAgent = append(client.CallOptions.UpdateDataAgent, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDataAgentSync = append(client.CallOptions.UpdateDataAgentSync, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDataAgent = append(client.CallOptions.DeleteDataAgent, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDataAgentSync = append(client.CallOptions.DeleteDataAgentSync, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetAgentOpsObservability = append(client.CallOptions.SetAgentOpsObservability, gax.WithClientLogging(logging))
+		client.CallOptions.RetrieveAgentOpsObservability = append(client.CallOptions.RetrieveAgentOpsObservability, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -902,7 +1105,8 @@ func NewDataAgentRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 	}
 	c.LROClient = &opClient
 
-	return &DataAgentClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultDataAgentRESTClientOptions() []option.ClientOption {
@@ -947,9 +1151,6 @@ func (c *dataAgentGRPCClient) ListDataAgents(ctx context.Context, req *geminidat
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//geminidataanalytics.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.geminidataanalytics.v1beta.DataAgentService/ListDataAgents")
 	}
@@ -999,9 +1200,6 @@ func (c *dataAgentGRPCClient) ListAccessibleDataAgents(ctx context.Context, req 
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//geminidataanalytics.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.geminidataanalytics.v1beta.DataAgentService/ListAccessibleDataAgents")
 	}
@@ -1051,9 +1249,6 @@ func (c *dataAgentGRPCClient) GetDataAgent(ctx context.Context, req *geminidataa
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//geminidataanalytics.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.geminidataanalytics.v1beta.DataAgentService/GetDataAgent")
 	}
@@ -1075,9 +1270,6 @@ func (c *dataAgentGRPCClient) CreateDataAgent(ctx context.Context, req *geminida
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//geminidataanalytics.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.geminidataanalytics.v1beta.DataAgentService/CreateDataAgent")
 	}
@@ -1105,9 +1297,6 @@ func (c *dataAgentGRPCClient) CreateDataAgentSync(ctx context.Context, req *gemi
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//geminidataanalytics.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.geminidataanalytics.v1beta.DataAgentService/CreateDataAgentSync")
 	}
@@ -1177,9 +1366,6 @@ func (c *dataAgentGRPCClient) DeleteDataAgent(ctx context.Context, req *geminida
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//geminidataanalytics.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.geminidataanalytics.v1beta.DataAgentService/DeleteDataAgent")
 	}
@@ -1207,9 +1393,6 @@ func (c *dataAgentGRPCClient) DeleteDataAgentSync(ctx context.Context, req *gemi
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//geminidataanalytics.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.geminidataanalytics.v1beta.DataAgentService/DeleteDataAgentSync")
 	}
@@ -1227,9 +1410,6 @@ func (c *dataAgentGRPCClient) GetIamPolicy(ctx context.Context, req *iampb.GetIa
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//geminidataanalytics.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.geminidataanalytics.v1beta.DataAgentService/GetIamPolicy")
 	}
@@ -1251,9 +1431,6 @@ func (c *dataAgentGRPCClient) SetIamPolicy(ctx context.Context, req *iampb.SetIa
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//geminidataanalytics.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.geminidataanalytics.v1beta.DataAgentService/SetIamPolicy")
 	}
@@ -1262,6 +1439,54 @@ func (c *dataAgentGRPCClient) SetIamPolicy(ctx context.Context, req *iampb.SetIa
 	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		var err error
 		resp, err = executeRPC(ctx, c.dataAgentClient.SetIamPolicy, req, settings.GRPC, c.logger, "SetIamPolicy")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+func (c *dataAgentGRPCClient) SetAgentOpsObservability(ctx context.Context, req *geminidataanalyticspb.SetAgentOpsObservabilityRequest, opts ...gax.CallOption) (*SetAgentOpsObservabilityOperation, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.geminidataanalytics.v1beta.DataAgentService/SetAgentOpsObservability")
+	}
+	opts = append((*c.CallOptions).SetAgentOpsObservability[0:len((*c.CallOptions).SetAgentOpsObservability):len((*c.CallOptions).SetAgentOpsObservability)], opts...)
+	var resp *longrunningpb.Operation
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.dataAgentClient.SetAgentOpsObservability, req, settings.GRPC, c.logger, "SetAgentOpsObservability")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*geminidataanalytics.SetAgentOpsObservabilityOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &SetAgentOpsObservabilityOperation{
+		lro: lro,
+	}, nil
+}
+
+func (c *dataAgentGRPCClient) RetrieveAgentOpsObservability(ctx context.Context, req *geminidataanalyticspb.RetrieveAgentOpsObservabilityRequest, opts ...gax.CallOption) (*geminidataanalyticspb.RetrieveAgentOpsObservabilityResponse, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.geminidataanalytics.v1beta.DataAgentService/RetrieveAgentOpsObservability")
+	}
+	opts = append((*c.CallOptions).RetrieveAgentOpsObservability[0:len((*c.CallOptions).RetrieveAgentOpsObservability):len((*c.CallOptions).RetrieveAgentOpsObservability)], opts...)
+	var resp *geminidataanalyticspb.RetrieveAgentOpsObservabilityResponse
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.dataAgentClient.RetrieveAgentOpsObservability, req, settings.GRPC, c.logger, "RetrieveAgentOpsObservability")
 		return err
 	}, opts...)
 	if err != nil {
@@ -1446,6 +1671,11 @@ func (c *dataAgentGRPCClient) ListOperations(ctx context.Context, req *longrunni
 
 // ListDataAgents lists DataAgents in a given project and location.
 func (c *dataAgentRESTClient) ListDataAgents(ctx context.Context, req *geminidataanalyticspb.ListDataAgentsRequest, opts ...gax.CallOption) *DataAgentIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.geminidataanalytics.v1beta.DataAgentService/ListDataAgents")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*}/dataAgents")
+	}
+	opts = append((*c.CallOptions).ListDataAgents[0:len((*c.CallOptions).ListDataAgents):len((*c.CallOptions).ListDataAgents)], opts...)
 	it := &DataAgentIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1463,10 +1693,18 @@ func (c *dataAgentRESTClient) ListDataAgents(ctx context.Context, req *geminidat
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1beta/%v/dataAgents", req.GetParent())
 
 		params := url.Values{}
 		params.Add("$alt", "json;enum-encoding=int")
+		if req.GetCreatorFilter() != 0 {
+			params.Add("creatorFilter", fmt.Sprintf("%v", int32(req.GetCreatorFilter())))
+		}
 		if req.GetFilter() != "" {
 			params.Add("filter", fmt.Sprintf("%v", req.GetFilter()))
 		}
@@ -1486,7 +1724,10 @@ func (c *dataAgentRESTClient) ListDataAgents(ctx context.Context, req *geminidat
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1496,6 +1737,7 @@ func (c *dataAgentRESTClient) ListDataAgents(ctx context.Context, req *geminidat
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDataAgents")
@@ -1534,6 +1776,11 @@ func (c *dataAgentRESTClient) ListDataAgents(ctx context.Context, req *geminidat
 // ListAccessibleDataAgents lists DataAgents that are accessible to the caller in a given project and
 // location.
 func (c *dataAgentRESTClient) ListAccessibleDataAgents(ctx context.Context, req *geminidataanalyticspb.ListAccessibleDataAgentsRequest, opts ...gax.CallOption) *DataAgentIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.geminidataanalytics.v1beta.DataAgentService/ListAccessibleDataAgents")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*}/dataAgents:listAccessible")
+	}
+	opts = append((*c.CallOptions).ListAccessibleDataAgents[0:len((*c.CallOptions).ListAccessibleDataAgents):len((*c.CallOptions).ListAccessibleDataAgents)], opts...)
 	it := &DataAgentIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1551,12 +1798,17 @@ func (c *dataAgentRESTClient) ListAccessibleDataAgents(ctx context.Context, req 
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1beta/%v/dataAgents:listAccessible", req.GetParent())
 
 		params := url.Values{}
 		params.Add("$alt", "json;enum-encoding=int")
 		if req.GetCreatorFilter() != 0 {
-			params.Add("creatorFilter", fmt.Sprintf("%v", req.GetCreatorFilter()))
+			params.Add("creatorFilter", fmt.Sprintf("%v", int32(req.GetCreatorFilter())))
 		}
 		if req.GetFilter() != "" {
 			params.Add("filter", fmt.Sprintf("%v", req.GetFilter()))
@@ -1577,7 +1829,10 @@ func (c *dataAgentRESTClient) ListAccessibleDataAgents(ctx context.Context, req 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1587,6 +1842,7 @@ func (c *dataAgentRESTClient) ListAccessibleDataAgents(ctx context.Context, req 
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAccessibleDataAgents")
@@ -1628,6 +1884,11 @@ func (c *dataAgentRESTClient) GetDataAgent(ctx context.Context, req *geminidataa
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -1641,9 +1902,6 @@ func (c *dataAgentRESTClient) GetDataAgent(ctx context.Context, req *geminidataa
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//geminidataanalytics.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.geminidataanalytics.v1beta.DataAgentService/GetDataAgent")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/dataAgents/*}")
@@ -1692,6 +1950,11 @@ func (c *dataAgentRESTClient) CreateDataAgent(ctx context.Context, req *geminida
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v/dataAgents", req.GetParent())
 
 	params := url.Values{}
@@ -1711,13 +1974,11 @@ func (c *dataAgentRESTClient) CreateDataAgent(ctx context.Context, req *geminida
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//geminidataanalytics.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.geminidataanalytics.v1beta.DataAgentService/CreateDataAgent")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*}/dataAgents")
 	}
+	opts = append((*c.CallOptions).CreateDataAgent[0:len((*c.CallOptions).CreateDataAgent):len((*c.CallOptions).CreateDataAgent)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1769,6 +2030,11 @@ func (c *dataAgentRESTClient) CreateDataAgentSync(ctx context.Context, req *gemi
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v/dataAgents:createSync", req.GetParent())
 
 	params := url.Values{}
@@ -1788,9 +2054,6 @@ func (c *dataAgentRESTClient) CreateDataAgentSync(ctx context.Context, req *gemi
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//geminidataanalytics.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.geminidataanalytics.v1beta.DataAgentService/CreateDataAgentSync")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*}/dataAgents:createSync")
@@ -1839,6 +2102,11 @@ func (c *dataAgentRESTClient) UpdateDataAgent(ctx context.Context, req *geminida
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetDataAgent().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetDataAgent().GetName())
 
 	params := url.Values{}
@@ -1866,6 +2134,7 @@ func (c *dataAgentRESTClient) UpdateDataAgent(ctx context.Context, req *geminida
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.geminidataanalytics.v1beta.DataAgentService/UpdateDataAgent")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{data_agent.name=projects/*/locations/*/dataAgents/*}")
 	}
+	opts = append((*c.CallOptions).UpdateDataAgent[0:len((*c.CallOptions).UpdateDataAgent):len((*c.CallOptions).UpdateDataAgent)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1915,6 +2184,11 @@ func (c *dataAgentRESTClient) UpdateDataAgentSync(ctx context.Context, req *gemi
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetDataAgent().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v:updateSync", req.GetDataAgent().GetName())
@@ -1981,6 +2255,11 @@ func (c *dataAgentRESTClient) DeleteDataAgent(ctx context.Context, req *geminida
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -1997,13 +2276,11 @@ func (c *dataAgentRESTClient) DeleteDataAgent(ctx context.Context, req *geminida
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//geminidataanalytics.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.geminidataanalytics.v1beta.DataAgentService/DeleteDataAgent")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/dataAgents/*}")
 	}
+	opts = append((*c.CallOptions).DeleteDataAgent[0:len((*c.CallOptions).DeleteDataAgent):len((*c.CallOptions).DeleteDataAgent)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2048,6 +2325,11 @@ func (c *dataAgentRESTClient) DeleteDataAgentSync(ctx context.Context, req *gemi
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v:deleteSync", req.GetName())
 
 	params := url.Values{}
@@ -2064,13 +2346,11 @@ func (c *dataAgentRESTClient) DeleteDataAgentSync(ctx context.Context, req *gemi
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//geminidataanalytics.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.geminidataanalytics.v1beta.DataAgentService/DeleteDataAgentSync")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/dataAgents/*}:deleteSync")
 	}
+	opts = append((*c.CallOptions).DeleteDataAgentSync[0:len((*c.CallOptions).DeleteDataAgentSync):len((*c.CallOptions).DeleteDataAgentSync)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2099,6 +2379,11 @@ func (c *dataAgentRESTClient) GetIamPolicy(ctx context.Context, req *iampb.GetIa
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v:getIamPolicy", req.GetResource())
 
 	params := url.Values{}
@@ -2112,9 +2397,6 @@ func (c *dataAgentRESTClient) GetIamPolicy(ctx context.Context, req *iampb.GetIa
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//geminidataanalytics.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.geminidataanalytics.v1beta.DataAgentService/GetIamPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{resource=projects/*/locations/*/dataAgents/*}:getIamPolicy")
@@ -2162,6 +2444,11 @@ func (c *dataAgentRESTClient) SetIamPolicy(ctx context.Context, req *iampb.SetIa
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v:setIamPolicy", req.GetResource())
 
 	params := url.Values{}
@@ -2175,9 +2462,6 @@ func (c *dataAgentRESTClient) SetIamPolicy(ctx context.Context, req *iampb.SetIa
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//geminidataanalytics.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.geminidataanalytics.v1beta.DataAgentService/SetIamPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{resource=projects/*/locations/*/dataAgents/*}:setIamPolicy")
@@ -2213,10 +2497,149 @@ func (c *dataAgentRESTClient) SetIamPolicy(ctx context.Context, req *iampb.SetIa
 	return resp, nil
 }
 
+// SetAgentOpsObservability enables/Disables required GCP services and configures AgentOps
+// observability settings.
+func (c *dataAgentRESTClient) SetAgentOpsObservability(ctx context.Context, req *geminidataanalyticspb.SetAgentOpsObservabilityRequest, opts ...gax.CallOption) (*SetAgentOpsObservabilityOperation, error) {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	jsonReq, err := m.Marshal(req)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1beta/%v/observabilitySettings:setAgentOpsObservability", req.GetParent())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.geminidataanalytics.v1beta.DataAgentService/SetAgentOpsObservability")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*}/observabilitySettings:setAgentOpsObservability")
+	}
+	opts = append((*c.CallOptions).SetAgentOpsObservability[0:len((*c.CallOptions).SetAgentOpsObservability):len((*c.CallOptions).SetAgentOpsObservability)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &longrunningpb.Operation{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("POST", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "SetAgentOpsObservability")
+		if err != nil {
+			return err
+		}
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+
+	override := fmt.Sprintf("/v1beta/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*geminidataanalytics.SetAgentOpsObservabilityOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &SetAgentOpsObservabilityOperation{
+		lro:      lro,
+		pollPath: override,
+	}, nil
+}
+
+// RetrieveAgentOpsObservability gets AgentOps observability settings and status of required services.
+func (c *dataAgentRESTClient) RetrieveAgentOpsObservability(ctx context.Context, req *geminidataanalyticspb.RetrieveAgentOpsObservabilityRequest, opts ...gax.CallOption) (*geminidataanalyticspb.RetrieveAgentOpsObservabilityResponse, error) {
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1beta/%v:retrieveAgentOpsObservability", req.GetParent())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	params.Add("dataSourceType", fmt.Sprintf("%v", req.GetDataSourceType()))
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.geminidataanalytics.v1beta.DataAgentService/RetrieveAgentOpsObservability")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*}:retrieveAgentOpsObservability")
+	}
+	opts = append((*c.CallOptions).RetrieveAgentOpsObservability[0:len((*c.CallOptions).RetrieveAgentOpsObservability):len((*c.CallOptions).RetrieveAgentOpsObservability)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &geminidataanalyticspb.RetrieveAgentOpsObservabilityResponse{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "RetrieveAgentOpsObservability")
+		if err != nil {
+			return err
+		}
+
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+	return resp, nil
+}
+
 // GetLocation gets information about a location.
 func (c *dataAgentRESTClient) GetLocation(ctx context.Context, req *locationpb.GetLocationRequest, opts ...gax.CallOption) (*locationpb.Location, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
@@ -2284,6 +2707,11 @@ func (c *dataAgentRESTClient) GetLocation(ctx context.Context, req *locationpb.G
 // incorporated into the request path based on the specific service
 // implementation and version.
 func (c *dataAgentRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2299,6 +2727,11 @@ func (c *dataAgentRESTClient) ListLocations(ctx context.Context, req *locationpb
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta/%v/locations", req.GetName())
@@ -2318,7 +2751,10 @@ func (c *dataAgentRESTClient) ListLocations(ctx context.Context, req *locationpb
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2328,6 +2764,7 @@ func (c *dataAgentRESTClient) ListLocations(ctx context.Context, req *locationpb
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -2375,6 +2812,11 @@ func (c *dataAgentRESTClient) CancelOperation(ctx context.Context, req *longrunn
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v:cancel", req.GetName())
 
 	params := url.Values{}
@@ -2392,6 +2834,7 @@ func (c *dataAgentRESTClient) CancelOperation(ctx context.Context, req *longrunn
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2414,6 +2857,11 @@ func (c *dataAgentRESTClient) DeleteOperation(ctx context.Context, req *longrunn
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -2431,6 +2879,7 @@ func (c *dataAgentRESTClient) DeleteOperation(ctx context.Context, req *longrunn
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2451,6 +2900,11 @@ func (c *dataAgentRESTClient) DeleteOperation(ctx context.Context, req *longrunn
 func (c *dataAgentRESTClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
@@ -2503,6 +2957,11 @@ func (c *dataAgentRESTClient) GetOperation(ctx context.Context, req *longrunning
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *dataAgentRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2518,6 +2977,11 @@ func (c *dataAgentRESTClient) ListOperations(ctx context.Context, req *longrunni
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta/%v/operations", req.GetName())
@@ -2540,7 +3004,10 @@ func (c *dataAgentRESTClient) ListOperations(ctx context.Context, req *longrunni
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2550,6 +3017,7 @@ func (c *dataAgentRESTClient) ListOperations(ctx context.Context, req *longrunni
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")
@@ -2617,6 +3085,24 @@ func (c *dataAgentRESTClient) DeleteDataAgentOperation(name string) *DeleteDataA
 	override := fmt.Sprintf("/v1beta/%s", name)
 	return &DeleteDataAgentOperation{
 		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*geminidataanalytics.DeleteDataAgentOperation"),
+		pollPath: override,
+	}
+}
+
+// SetAgentOpsObservabilityOperation returns a new SetAgentOpsObservabilityOperation from a given name.
+// The name must be that of a previously created SetAgentOpsObservabilityOperation, possibly from a different process.
+func (c *dataAgentGRPCClient) SetAgentOpsObservabilityOperation(name string) *SetAgentOpsObservabilityOperation {
+	return &SetAgentOpsObservabilityOperation{
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*geminidataanalytics.SetAgentOpsObservabilityOperation"),
+	}
+}
+
+// SetAgentOpsObservabilityOperation returns a new SetAgentOpsObservabilityOperation from a given name.
+// The name must be that of a previously created SetAgentOpsObservabilityOperation, possibly from a different process.
+func (c *dataAgentRESTClient) SetAgentOpsObservabilityOperation(name string) *SetAgentOpsObservabilityOperation {
+	override := fmt.Sprintf("/v1beta/%s", name)
+	return &SetAgentOpsObservabilityOperation{
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*geminidataanalytics.SetAgentOpsObservabilityOperation"),
 		pollPath: override,
 	}
 }

@@ -643,7 +643,7 @@ type UpsertDatapointsRequest struct {
 	//
 	// Updatable fields:
 	//
-	//   - Use `all_restricts` to update both restricts and numeric_restricts.
+	//   * Use `all_restricts` to update both restricts and numeric_restricts.
 	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,3,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1073,19 +1073,19 @@ var File_google_cloud_aiplatform_v1_index_service_proto protoreflect.FileDescrip
 
 const file_google_cloud_aiplatform_v1_index_service_proto_rawDesc = "" +
 	"\n" +
-	".google/cloud/aiplatform/v1/index_service.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a&google/cloud/aiplatform/v1/index.proto\x1a*google/cloud/aiplatform/v1/operation.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\x95\x01\n" +
-	"\x12CreateIndexRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\x06parent\x12<\n" +
-	"\x05index\x18\x02 \x01(\v2!.google.cloud.aiplatform.v1.IndexB\x03\xe0A\x02R\x05index\"\xa0\x02\n" +
+	".google/cloud/aiplatform/v1/index_service.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a&google/cloud/aiplatform/v1/index.proto\x1a*google/cloud/aiplatform/v1/operation.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\x97\x01\n" +
+	"\x12CreateIndexRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12=\n" +
+	"\x05index\x18\x02 \x01(\v2!.google.cloud.aiplatform.v1.IndexB\x04\xe2A\x01\x02R\x05index\"\xa0\x02\n" +
 	"\x1cCreateIndexOperationMetadata\x12_\n" +
 	"\x10generic_metadata\x18\x01 \x01(\v24.google.cloud.aiplatform.v1.GenericOperationMetadataR\x0fgenericMetadata\x12\x9e\x01\n" +
-	"*nearest_neighbor_search_operation_metadata\x18\x02 \x01(\v2B.google.cloud.aiplatform.v1.NearestNeighborSearchOperationMetadataR&nearestNeighborSearchOperationMetadata\"N\n" +
-	"\x0fGetIndexRequest\x12;\n" +
-	"\x04name\x18\x01 \x01(\tB'\xe0A\x02\xfaA!\n" +
-	"\x1faiplatform.googleapis.com/IndexR\x04name\"\xe4\x01\n" +
-	"\x12ListIndexesRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
+	"*nearest_neighbor_search_operation_metadata\x18\x02 \x01(\v2B.google.cloud.aiplatform.v1.NearestNeighborSearchOperationMetadataR&nearestNeighborSearchOperationMetadata\"O\n" +
+	"\x0fGetIndexRequest\x12<\n" +
+	"\x04name\x18\x01 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
+	"\x1faiplatform.googleapis.com/IndexR\x04name\"\xe5\x01\n" +
+	"\x12ListIndexesRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
 	"!locations.googleapis.com/LocationR\x06parent\x12\x16\n" +
 	"\x06filter\x18\x02 \x01(\tR\x06filter\x12\x1b\n" +
 	"\tpage_size\x18\x03 \x01(\x05R\bpageSize\x12\x1d\n" +
@@ -1094,28 +1094,28 @@ const file_google_cloud_aiplatform_v1_index_service_proto_rawDesc = "" +
 	"\tread_mask\x18\x05 \x01(\v2\x1a.google.protobuf.FieldMaskR\breadMask\"z\n" +
 	"\x13ListIndexesResponse\x12;\n" +
 	"\aindexes\x18\x01 \x03(\v2!.google.cloud.aiplatform.v1.IndexR\aindexes\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x8f\x01\n" +
-	"\x12UpdateIndexRequest\x12<\n" +
-	"\x05index\x18\x01 \x01(\v2!.google.cloud.aiplatform.v1.IndexB\x03\xe0A\x02R\x05index\x12;\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x90\x01\n" +
+	"\x12UpdateIndexRequest\x12=\n" +
+	"\x05index\x18\x01 \x01(\v2!.google.cloud.aiplatform.v1.IndexB\x04\xe2A\x01\x02R\x05index\x12;\n" +
 	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
 	"updateMask\"\xa0\x02\n" +
 	"\x1cUpdateIndexOperationMetadata\x12_\n" +
 	"\x10generic_metadata\x18\x01 \x01(\v24.google.cloud.aiplatform.v1.GenericOperationMetadataR\x0fgenericMetadata\x12\x9e\x01\n" +
-	"*nearest_neighbor_search_operation_metadata\x18\x02 \x01(\v2B.google.cloud.aiplatform.v1.NearestNeighborSearchOperationMetadataR&nearestNeighborSearchOperationMetadata\"Q\n" +
-	"\x12DeleteIndexRequest\x12;\n" +
-	"\x04name\x18\x01 \x01(\tB'\xe0A\x02\xfaA!\n" +
-	"\x1faiplatform.googleapis.com/IndexR\x04name\"\xe6\x01\n" +
-	"\x17UpsertDatapointsRequest\x12=\n" +
-	"\x05index\x18\x01 \x01(\tB'\xe0A\x02\xfaA!\n" +
+	"*nearest_neighbor_search_operation_metadata\x18\x02 \x01(\v2B.google.cloud.aiplatform.v1.NearestNeighborSearchOperationMetadataR&nearestNeighborSearchOperationMetadata\"R\n" +
+	"\x12DeleteIndexRequest\x12<\n" +
+	"\x04name\x18\x01 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
+	"\x1faiplatform.googleapis.com/IndexR\x04name\"\xe8\x01\n" +
+	"\x17UpsertDatapointsRequest\x12>\n" +
+	"\x05index\x18\x01 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
 	"\x1faiplatform.googleapis.com/IndexR\x05index\x12J\n" +
 	"\n" +
 	"datapoints\x18\x02 \x03(\v2*.google.cloud.aiplatform.v1.IndexDatapointR\n" +
-	"datapoints\x12@\n" +
-	"\vupdate_mask\x18\x03 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x01R\n" +
+	"datapoints\x12A\n" +
+	"\vupdate_mask\x18\x03 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\n" +
 	"updateMask\"\x1a\n" +
-	"\x18UpsertDatapointsResponse\"}\n" +
-	"\x17RemoveDatapointsRequest\x12=\n" +
-	"\x05index\x18\x01 \x01(\tB'\xe0A\x02\xfaA!\n" +
+	"\x18UpsertDatapointsResponse\"~\n" +
+	"\x17RemoveDatapointsRequest\x12>\n" +
+	"\x05index\x18\x01 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
 	"\x1faiplatform.googleapis.com/IndexR\x05index\x12#\n" +
 	"\rdatapoint_ids\x18\x02 \x03(\tR\fdatapointIds\"\x1a\n" +
 	"\x18RemoveDatapointsResponse\"\xe2\n" +
@@ -1203,11 +1203,11 @@ var file_google_cloud_aiplatform_v1_index_service_proto_goTypes = []any{
 	(*NearestNeighborSearchOperationMetadata)(nil),                        // 13: google.cloud.aiplatform.v1.NearestNeighborSearchOperationMetadata
 	(*NearestNeighborSearchOperationMetadata_RecordError)(nil),            // 14: google.cloud.aiplatform.v1.NearestNeighborSearchOperationMetadata.RecordError
 	(*NearestNeighborSearchOperationMetadata_ContentValidationStats)(nil), // 15: google.cloud.aiplatform.v1.NearestNeighborSearchOperationMetadata.ContentValidationStats
-	(*Index)(nil),                    // 16: google.cloud.aiplatform.v1.Index
-	(*GenericOperationMetadata)(nil), // 17: google.cloud.aiplatform.v1.GenericOperationMetadata
-	(*fieldmaskpb.FieldMask)(nil),    // 18: google.protobuf.FieldMask
-	(*IndexDatapoint)(nil),           // 19: google.cloud.aiplatform.v1.IndexDatapoint
-	(*longrunningpb.Operation)(nil),  // 20: google.longrunning.Operation
+	(*Index)(nil),                                                         // 16: google.cloud.aiplatform.v1.Index
+	(*GenericOperationMetadata)(nil),                                      // 17: google.cloud.aiplatform.v1.GenericOperationMetadata
+	(*fieldmaskpb.FieldMask)(nil),                                         // 18: google.protobuf.FieldMask
+	(*IndexDatapoint)(nil),                                                // 19: google.cloud.aiplatform.v1.IndexDatapoint
+	(*longrunningpb.Operation)(nil),                                       // 20: google.longrunning.Operation
 }
 var file_google_cloud_aiplatform_v1_index_service_proto_depIdxs = []int32{
 	16, // 0: google.cloud.aiplatform.v1.CreateIndexRequest.index:type_name -> google.cloud.aiplatform.v1.Index

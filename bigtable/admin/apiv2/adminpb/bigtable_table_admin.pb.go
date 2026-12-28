@@ -60,7 +60,24 @@ type RestoreTableRequest struct {
 	// Types that are valid to be assigned to Source:
 	//
 	//	*RestoreTableRequest_Backup
-	Source        isRestoreTableRequest_Source `protobuf_oneof:"source"`
+	Source isRestoreTableRequest_Source `protobuf_oneof:"source"`
+	// Optional. Properties of the table to be restored. Only the fields specified
+	// in update_mask will be used to set the restored table's properties.
+	Table *Table `protobuf:"bytes,5,opt,name=table,proto3" json:"table,omitempty"`
+	// Optional. The list of fields to set on the new table.
+	// A mask specifying which fields (e.g. `deletion_protection`) in the `table`
+	// field should be set. This mask is relative to the `table` field, not
+	// to the request message. The wildcard (*) path is currently not supported.
+	// Currently RestoreTable only supports the following fields for modification:
+	//
+	// * `deletion_protection`: Defaults to `false` if not set.
+	// * `automated_backup_policy`: Defaults to no automated backup policy if not
+	// set.
+	//
+	// Output-only fields in the mask will be ignored. If any other field not
+	// listed above is included in `update_mask`, it will result in an
+	// INVALID_ARGUMENT error.
+	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,6,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -123,6 +140,20 @@ func (x *RestoreTableRequest) GetBackup() string {
 		}
 	}
 	return ""
+}
+
+func (x *RestoreTableRequest) GetTable() *Table {
+	if x != nil {
+		return x.Table
+	}
+	return nil
+}
+
+func (x *RestoreTableRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
+	if x != nil {
+		return x.UpdateMask
+	}
+	return nil
 }
 
 type isRestoreTableRequest_Source interface {
@@ -333,15 +364,15 @@ type CreateTableRequest struct {
 	//
 	// Example:
 	//
-	//   - Row keys := `["a", "apple", "custom", "customer_1", "customer_2",`
-	//     `"other", "zz"]`
-	//   - initial_split_keys := `["apple", "customer_1", "customer_2", "other"]`
-	//   - Key assignment:
-	//   - Tablet 1 `[, apple)                => {"a"}.`
-	//   - Tablet 2 `[apple, customer_1)      => {"apple", "custom"}.`
-	//   - Tablet 3 `[customer_1, customer_2) => {"customer_1"}.`
-	//   - Tablet 4 `[customer_2, other)      => {"customer_2"}.`
-	//   - Tablet 5 `[other, )                => {"other", "zz"}.`
+	// * Row keys := `["a", "apple", "custom", "customer_1", "customer_2",`
+	//                `"other", "zz"]`
+	// * initial_split_keys := `["apple", "customer_1", "customer_2", "other"]`
+	// * Key assignment:
+	//     - Tablet 1 `[, apple)                => {"a"}.`
+	//     - Tablet 2 `[apple, customer_1)      => {"apple", "custom"}.`
+	//     - Tablet 3 `[customer_1, customer_2) => {"customer_1"}.`
+	//     - Tablet 4 `[customer_2, other)      => {"customer_2"}.`
+	//     - Tablet 5 `[other, )                => {"other", "zz"}.`
 	InitialSplits []*CreateTableRequest_Split `protobuf:"bytes,4,rep,name=initial_splits,json=initialSplits,proto3" json:"initial_splits,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2127,7 +2158,7 @@ type UpdateBackupRequest struct {
 	// as specified by `update_mask` are required. Other fields are ignored.
 	// Update is only supported for the following fields:
 	//
-	//   - `backup.expire_time`.
+	//  * `backup.expire_time`.
 	Backup *Backup `protobuf:"bytes,1,opt,name=backup,proto3" json:"backup,omitempty"`
 	// Required. A mask specifying which fields (e.g. `expire_time`) in the
 	// Backup resource should be updated. This mask is relative to the Backup
@@ -2313,16 +2344,16 @@ type ListBackupsRequest struct {
 	//
 	// Some examples of using filters are:
 	//
-	//   - `name:"exact"` --> The backup's name is the string "exact".
-	//   - `name:howl` --> The backup's name contains the string "howl".
-	//   - `source_table:prod`
-	//     --> The source_table's name contains the string "prod".
-	//   - `state:CREATING` --> The backup is pending creation.
-	//   - `state:READY` --> The backup is fully created and ready for use.
-	//   - `(name:howl) AND (start_time < \"2018-03-28T14:50:00Z\")`
-	//     --> The backup name contains the string "howl" and start_time
-	//     of the backup is before 2018-03-28T14:50:00Z.
-	//   - `size_bytes > 10000000000` --> The backup's size is greater than 10GB
+	// * `name:"exact"` --> The backup's name is the string "exact".
+	// * `name:howl` --> The backup's name contains the string "howl".
+	// * `source_table:prod`
+	//        --> The source_table's name contains the string "prod".
+	// * `state:CREATING` --> The backup is pending creation.
+	// * `state:READY` --> The backup is fully created and ready for use.
+	// * `(name:howl) AND (start_time < \"2018-03-28T14:50:00Z\")`
+	//        --> The backup name contains the string "howl" and start_time
+	//            of the backup is before 2018-03-28T14:50:00Z.
+	// * `size_bytes > 10000000000` --> The backup's size is greater than 10GB
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// An expression for specifying the sort order of the results of the request.
 	// The string value should specify one or more fields in
@@ -3875,13 +3906,16 @@ var File_google_bigtable_admin_v2_bigtable_table_admin_proto protoreflect.FileDe
 
 const file_google_bigtable_admin_v2_bigtable_table_admin_proto_rawDesc = "" +
 	"\n" +
-	"3google/bigtable/admin/v2/bigtable_table_admin.proto\x12\x18google.bigtable.admin.v2\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a%google/bigtable/admin/v2/common.proto\x1a$google/bigtable/admin/v2/table.proto\x1a\x1egoogle/iam/v1/iam_policy.proto\x1a\x1agoogle/iam/v1/policy.proto\x1a#google/longrunning/operations.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xca\x01\n" +
-	"\x13RestoreTableRequest\x12E\n" +
-	"\x06parent\x18\x01 \x01(\tB-\xe0A\x02\xfaA'\n" +
-	"%bigtableadmin.googleapis.com/InstanceR\x06parent\x12\x1e\n" +
-	"\btable_id\x18\x02 \x01(\tB\x03\xe0A\x02R\atableId\x12B\n" +
+	"3google/bigtable/admin/v2/bigtable_table_admin.proto\x12\x18google.bigtable.admin.v2\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a%google/bigtable/admin/v2/common.proto\x1a$google/bigtable/admin/v2/table.proto\x1a\x1egoogle/iam/v1/iam_policy.proto\x1a\x1agoogle/iam/v1/policy.proto\x1a#google/longrunning/operations.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xcc\x02\n" +
+	"\x13RestoreTableRequest\x12F\n" +
+	"\x06parent\x18\x01 \x01(\tB.\xe2A\x01\x02\xfaA'\n" +
+	"%bigtableadmin.googleapis.com/InstanceR\x06parent\x12\x1f\n" +
+	"\btable_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\atableId\x12B\n" +
 	"\x06backup\x18\x03 \x01(\tB(\xfaA%\n" +
-	"#bigtableadmin.googleapis.com/BackupH\x00R\x06backupB\b\n" +
+	"#bigtableadmin.googleapis.com/BackupH\x00R\x06backup\x12;\n" +
+	"\x05table\x18\x05 \x01(\v2\x1f.google.bigtable.admin.v2.TableB\x04\xe2A\x01\x01R\x05table\x12A\n" +
+	"\vupdate_mask\x18\x06 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\n" +
+	"updateMaskB\b\n" +
 	"\x06source\"\xdc\x02\n" +
 	"\x14RestoreTableMetadata\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12L\n" +
@@ -3894,29 +3928,29 @@ const file_google_bigtable_admin_v2_bigtable_table_admin_proto_rawDesc = "" +
 	"\vsource_info\"|\n" +
 	"\x1dOptimizeRestoredTableMetadata\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12G\n" +
-	"\bprogress\x18\x02 \x01(\v2+.google.bigtable.admin.v2.OperationProgressR\bprogress\"\xad\x02\n" +
-	"\x12CreateTableRequest\x12E\n" +
-	"\x06parent\x18\x01 \x01(\tB-\xe0A\x02\xfaA'\n" +
-	"%bigtableadmin.googleapis.com/InstanceR\x06parent\x12\x1e\n" +
-	"\btable_id\x18\x02 \x01(\tB\x03\xe0A\x02R\atableId\x12:\n" +
-	"\x05table\x18\x03 \x01(\v2\x1f.google.bigtable.admin.v2.TableB\x03\xe0A\x02R\x05table\x12Y\n" +
+	"\bprogress\x18\x02 \x01(\v2+.google.bigtable.admin.v2.OperationProgressR\bprogress\"\xb0\x02\n" +
+	"\x12CreateTableRequest\x12F\n" +
+	"\x06parent\x18\x01 \x01(\tB.\xe2A\x01\x02\xfaA'\n" +
+	"%bigtableadmin.googleapis.com/InstanceR\x06parent\x12\x1f\n" +
+	"\btable_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\atableId\x12;\n" +
+	"\x05table\x18\x03 \x01(\v2\x1f.google.bigtable.admin.v2.TableB\x04\xe2A\x01\x02R\x05table\x12Y\n" +
 	"\x0einitial_splits\x18\x04 \x03(\v22.google.bigtable.admin.v2.CreateTableRequest.SplitR\rinitialSplits\x1a\x19\n" +
 	"\x05Split\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\fR\x03key\"\xdf\x01\n" +
-	"\x1eCreateTableFromSnapshotRequest\x12E\n" +
-	"\x06parent\x18\x01 \x01(\tB-\xe0A\x02\xfaA'\n" +
-	"%bigtableadmin.googleapis.com/InstanceR\x06parent\x12\x1e\n" +
-	"\btable_id\x18\x02 \x01(\tB\x03\xe0A\x02R\atableId\x12V\n" +
-	"\x0fsource_snapshot\x18\x03 \x01(\tB-\xe0A\x02\xfaA'\n" +
-	"%bigtableadmin.googleapis.com/SnapshotR\x0esourceSnapshot\"\xc5\x01\n" +
-	"\x13DropRowRangeRequest\x12>\n" +
-	"\x04name\x18\x01 \x01(\tB*\xe0A\x02\xfaA$\n" +
+	"\x03key\x18\x01 \x01(\fR\x03key\"\xe2\x01\n" +
+	"\x1eCreateTableFromSnapshotRequest\x12F\n" +
+	"\x06parent\x18\x01 \x01(\tB.\xe2A\x01\x02\xfaA'\n" +
+	"%bigtableadmin.googleapis.com/InstanceR\x06parent\x12\x1f\n" +
+	"\btable_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\atableId\x12W\n" +
+	"\x0fsource_snapshot\x18\x03 \x01(\tB.\xe2A\x01\x02\xfaA'\n" +
+	"%bigtableadmin.googleapis.com/SnapshotR\x0esourceSnapshot\"\xc6\x01\n" +
+	"\x13DropRowRangeRequest\x12?\n" +
+	"\x04name\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
 	"\"bigtableadmin.googleapis.com/TableR\x04name\x12&\n" +
 	"\x0erow_key_prefix\x18\x02 \x01(\fH\x00R\frowKeyPrefix\x12<\n" +
 	"\x1adelete_all_data_from_table\x18\x03 \x01(\bH\x00R\x16deleteAllDataFromTableB\b\n" +
-	"\x06target\"\xd0\x01\n" +
-	"\x11ListTablesRequest\x12E\n" +
-	"\x06parent\x18\x01 \x01(\tB-\xe0A\x02\xfaA'\n" +
+	"\x06target\"\xd1\x01\n" +
+	"\x11ListTablesRequest\x12F\n" +
+	"\x06parent\x18\x01 \x01(\tB.\xe2A\x01\x02\xfaA'\n" +
 	"%bigtableadmin.googleapis.com/InstanceR\x06parent\x128\n" +
 	"\x04view\x18\x02 \x01(\x0e2$.google.bigtable.admin.v2.Table.ViewR\x04view\x12\x1b\n" +
 	"\tpage_size\x18\x04 \x01(\x05R\bpageSize\x12\x1d\n" +
@@ -3924,54 +3958,54 @@ const file_google_bigtable_admin_v2_bigtable_table_admin_proto_rawDesc = "" +
 	"page_token\x18\x03 \x01(\tR\tpageToken\"u\n" +
 	"\x12ListTablesResponse\x127\n" +
 	"\x06tables\x18\x01 \x03(\v2\x1f.google.bigtable.admin.v2.TableR\x06tables\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x8b\x01\n" +
-	"\x0fGetTableRequest\x12>\n" +
-	"\x04name\x18\x01 \x01(\tB*\xe0A\x02\xfaA$\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x8c\x01\n" +
+	"\x0fGetTableRequest\x12?\n" +
+	"\x04name\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
 	"\"bigtableadmin.googleapis.com/TableR\x04name\x128\n" +
-	"\x04view\x18\x02 \x01(\x0e2$.google.bigtable.admin.v2.Table.ViewR\x04view\"\xc0\x01\n" +
-	"\x12UpdateTableRequest\x12:\n" +
-	"\x05table\x18\x01 \x01(\v2\x1f.google.bigtable.admin.v2.TableB\x03\xe0A\x02R\x05table\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\x12,\n" +
-	"\x0fignore_warnings\x18\x03 \x01(\bB\x03\xe0A\x01R\x0eignoreWarnings\"\x9b\x01\n" +
+	"\x04view\x18\x02 \x01(\x0e2$.google.bigtable.admin.v2.Table.ViewR\x04view\"\xc3\x01\n" +
+	"\x12UpdateTableRequest\x12;\n" +
+	"\x05table\x18\x01 \x01(\v2\x1f.google.bigtable.admin.v2.TableB\x04\xe2A\x01\x02R\x05table\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\x12-\n" +
+	"\x0fignore_warnings\x18\x03 \x01(\bB\x04\xe2A\x01\x01R\x0eignoreWarnings\"\x9b\x01\n" +
 	"\x13UpdateTableMetadata\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x129\n" +
 	"\n" +
 	"start_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\tstartTime\x125\n" +
-	"\bend_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\aendTime\"T\n" +
-	"\x12DeleteTableRequest\x12>\n" +
-	"\x04name\x18\x01 \x01(\tB*\xe0A\x02\xfaA$\n" +
-	"\"bigtableadmin.googleapis.com/TableR\x04name\"V\n" +
-	"\x14UndeleteTableRequest\x12>\n" +
-	"\x04name\x18\x01 \x01(\tB*\xe0A\x02\xfaA$\n" +
+	"\bend_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\aendTime\"U\n" +
+	"\x12DeleteTableRequest\x12?\n" +
+	"\x04name\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
+	"\"bigtableadmin.googleapis.com/TableR\x04name\"W\n" +
+	"\x14UndeleteTableRequest\x12?\n" +
+	"\x04name\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
 	"\"bigtableadmin.googleapis.com/TableR\x04name\"\x9d\x01\n" +
 	"\x15UndeleteTableMetadata\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x129\n" +
 	"\n" +
 	"start_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\tstartTime\x125\n" +
-	"\bend_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\aendTime\"\xfe\x03\n" +
-	"\x1bModifyColumnFamiliesRequest\x12>\n" +
-	"\x04name\x18\x01 \x01(\tB*\xe0A\x02\xfaA$\n" +
-	"\"bigtableadmin.googleapis.com/TableR\x04name\x12m\n" +
-	"\rmodifications\x18\x02 \x03(\v2B.google.bigtable.admin.v2.ModifyColumnFamiliesRequest.ModificationB\x03\xe0A\x02R\rmodifications\x12,\n" +
-	"\x0fignore_warnings\x18\x03 \x01(\bB\x03\xe0A\x01R\x0eignoreWarnings\x1a\x81\x02\n" +
+	"\bend_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\aendTime\"\x82\x04\n" +
+	"\x1bModifyColumnFamiliesRequest\x12?\n" +
+	"\x04name\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
+	"\"bigtableadmin.googleapis.com/TableR\x04name\x12n\n" +
+	"\rmodifications\x18\x02 \x03(\v2B.google.bigtable.admin.v2.ModifyColumnFamiliesRequest.ModificationB\x04\xe2A\x01\x02R\rmodifications\x12-\n" +
+	"\x0fignore_warnings\x18\x03 \x01(\bB\x04\xe2A\x01\x01R\x0eignoreWarnings\x1a\x82\x02\n" +
 	"\fModification\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12@\n" +
 	"\x06create\x18\x02 \x01(\v2&.google.bigtable.admin.v2.ColumnFamilyH\x00R\x06create\x12@\n" +
 	"\x06update\x18\x03 \x01(\v2&.google.bigtable.admin.v2.ColumnFamilyH\x00R\x06update\x12\x14\n" +
-	"\x04drop\x18\x04 \x01(\bH\x00R\x04drop\x12@\n" +
-	"\vupdate_mask\x18\x06 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x01R\n" +
+	"\x04drop\x18\x04 \x01(\bH\x00R\x04drop\x12A\n" +
+	"\vupdate_mask\x18\x06 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\n" +
 	"updateMaskB\x05\n" +
-	"\x03mod\"a\n" +
-	"\x1fGenerateConsistencyTokenRequest\x12>\n" +
-	"\x04name\x18\x01 \x01(\tB*\xe0A\x02\xfaA$\n" +
+	"\x03mod\"b\n" +
+	"\x1fGenerateConsistencyTokenRequest\x12?\n" +
+	"\x04name\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
 	"\"bigtableadmin.googleapis.com/TableR\x04name\"O\n" +
 	" GenerateConsistencyTokenResponse\x12+\n" +
-	"\x11consistency_token\x18\x01 \x01(\tR\x10consistencyToken\"\xfe\x02\n" +
-	"\x17CheckConsistencyRequest\x12>\n" +
-	"\x04name\x18\x01 \x01(\tB*\xe0A\x02\xfaA$\n" +
-	"\"bigtableadmin.googleapis.com/TableR\x04name\x120\n" +
-	"\x11consistency_token\x18\x02 \x01(\tB\x03\xe0A\x02R\x10consistencyToken\x12s\n" +
+	"\x11consistency_token\x18\x01 \x01(\tR\x10consistencyToken\"\x80\x03\n" +
+	"\x17CheckConsistencyRequest\x12?\n" +
+	"\x04name\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
+	"\"bigtableadmin.googleapis.com/TableR\x04name\x121\n" +
+	"\x11consistency_token\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x10consistencyToken\x12s\n" +
 	"\x1bstandard_read_remote_writes\x18\x03 \x01(\v22.google.bigtable.admin.v2.StandardReadRemoteWritesH\x00R\x18standardReadRemoteWrites\x12t\n" +
 	"\x1cdata_boost_read_local_writes\x18\x04 \x01(\v22.google.bigtable.admin.v2.DataBoostReadLocalWritesH\x00R\x18dataBoostReadLocalWritesB\x06\n" +
 	"\x04mode\"\x1a\n" +
@@ -3980,30 +4014,30 @@ const file_google_bigtable_admin_v2_bigtable_table_admin_proto_rawDesc = "" +
 	"\x18CheckConsistencyResponse\x12\x1e\n" +
 	"\n" +
 	"consistent\x18\x01 \x01(\bR\n" +
-	"consistent\"\x93\x02\n" +
-	"\x14SnapshotTableRequest\x12>\n" +
-	"\x04name\x18\x01 \x01(\tB*\xe0A\x02\xfaA$\n" +
-	"\"bigtableadmin.googleapis.com/TableR\x04name\x12F\n" +
-	"\acluster\x18\x02 \x01(\tB,\xe0A\x02\xfaA&\n" +
-	"$bigtableadmin.googleapis.com/ClusterR\acluster\x12$\n" +
-	"\vsnapshot_id\x18\x03 \x01(\tB\x03\xe0A\x02R\n" +
+	"consistent\"\x96\x02\n" +
+	"\x14SnapshotTableRequest\x12?\n" +
+	"\x04name\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
+	"\"bigtableadmin.googleapis.com/TableR\x04name\x12G\n" +
+	"\acluster\x18\x02 \x01(\tB-\xe2A\x01\x02\xfaA&\n" +
+	"$bigtableadmin.googleapis.com/ClusterR\acluster\x12%\n" +
+	"\vsnapshot_id\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\n" +
 	"snapshotId\x12+\n" +
 	"\x03ttl\x18\x04 \x01(\v2\x19.google.protobuf.DurationR\x03ttl\x12 \n" +
-	"\vdescription\x18\x05 \x01(\tR\vdescription\"W\n" +
-	"\x12GetSnapshotRequest\x12A\n" +
-	"\x04name\x18\x01 \x01(\tB-\xe0A\x02\xfaA'\n" +
-	"%bigtableadmin.googleapis.com/SnapshotR\x04name\"\x98\x01\n" +
-	"\x14ListSnapshotsRequest\x12D\n" +
-	"\x06parent\x18\x01 \x01(\tB,\xe0A\x02\xfaA&\n" +
+	"\vdescription\x18\x05 \x01(\tR\vdescription\"X\n" +
+	"\x12GetSnapshotRequest\x12B\n" +
+	"\x04name\x18\x01 \x01(\tB.\xe2A\x01\x02\xfaA'\n" +
+	"%bigtableadmin.googleapis.com/SnapshotR\x04name\"\x99\x01\n" +
+	"\x14ListSnapshotsRequest\x12E\n" +
+	"\x06parent\x18\x01 \x01(\tB-\xe2A\x01\x02\xfaA&\n" +
 	"$bigtableadmin.googleapis.com/ClusterR\x06parent\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
 	"page_token\x18\x03 \x01(\tR\tpageToken\"\x81\x01\n" +
 	"\x15ListSnapshotsResponse\x12@\n" +
 	"\tsnapshots\x18\x01 \x03(\v2\".google.bigtable.admin.v2.SnapshotR\tsnapshots\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"Z\n" +
-	"\x15DeleteSnapshotRequest\x12A\n" +
-	"\x04name\x18\x01 \x01(\tB-\xe0A\x02\xfaA'\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"[\n" +
+	"\x15DeleteSnapshotRequest\x12B\n" +
+	"\x04name\x18\x01 \x01(\tB.\xe2A\x01\x02\xfaA'\n" +
 	"%bigtableadmin.googleapis.com/SnapshotR\x04name\"\xee\x01\n" +
 	"\x15SnapshotTableMetadata\x12Y\n" +
 	"\x10original_request\x18\x01 \x01(\v2..google.bigtable.admin.v2.SnapshotTableRequestR\x0foriginalRequest\x12=\n" +
@@ -4014,30 +4048,30 @@ const file_google_bigtable_admin_v2_bigtable_table_admin_proto_rawDesc = "" +
 	"\x10original_request\x18\x01 \x01(\v28.google.bigtable.admin.v2.CreateTableFromSnapshotRequestR\x0foriginalRequest\x12=\n" +
 	"\frequest_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\vrequestTime\x12;\n" +
 	"\vfinish_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"finishTime\"\xbc\x01\n" +
-	"\x13CreateBackupRequest\x12D\n" +
-	"\x06parent\x18\x01 \x01(\tB,\xe0A\x02\xfaA&\n" +
-	"$bigtableadmin.googleapis.com/ClusterR\x06parent\x12 \n" +
-	"\tbackup_id\x18\x02 \x01(\tB\x03\xe0A\x02R\bbackupId\x12=\n" +
-	"\x06backup\x18\x03 \x01(\v2 .google.bigtable.admin.v2.BackupB\x03\xe0A\x02R\x06backup\"\xbf\x01\n" +
+	"finishTime\"\xbf\x01\n" +
+	"\x13CreateBackupRequest\x12E\n" +
+	"\x06parent\x18\x01 \x01(\tB-\xe2A\x01\x02\xfaA&\n" +
+	"$bigtableadmin.googleapis.com/ClusterR\x06parent\x12!\n" +
+	"\tbackup_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\bbackupId\x12>\n" +
+	"\x06backup\x18\x03 \x01(\v2 .google.bigtable.admin.v2.BackupB\x04\xe2A\x01\x02R\x06backup\"\xbf\x01\n" +
 	"\x14CreateBackupMetadata\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12!\n" +
 	"\fsource_table\x18\x02 \x01(\tR\vsourceTable\x129\n" +
 	"\n" +
 	"start_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\tstartTime\x125\n" +
-	"\bend_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\aendTime\"\x96\x01\n" +
-	"\x13UpdateBackupRequest\x12=\n" +
-	"\x06backup\x18\x01 \x01(\v2 .google.bigtable.admin.v2.BackupB\x03\xe0A\x02R\x06backup\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\"S\n" +
-	"\x10GetBackupRequest\x12?\n" +
-	"\x04name\x18\x01 \x01(\tB+\xe0A\x02\xfaA%\n" +
-	"#bigtableadmin.googleapis.com/BackupR\x04name\"V\n" +
-	"\x13DeleteBackupRequest\x12?\n" +
-	"\x04name\x18\x01 \x01(\tB+\xe0A\x02\xfaA%\n" +
-	"#bigtableadmin.googleapis.com/BackupR\x04name\"\xc9\x01\n" +
-	"\x12ListBackupsRequest\x12D\n" +
-	"\x06parent\x18\x01 \x01(\tB,\xe0A\x02\xfaA&\n" +
+	"\bend_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\aendTime\"\x98\x01\n" +
+	"\x13UpdateBackupRequest\x12>\n" +
+	"\x06backup\x18\x01 \x01(\v2 .google.bigtable.admin.v2.BackupB\x04\xe2A\x01\x02R\x06backup\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\"T\n" +
+	"\x10GetBackupRequest\x12@\n" +
+	"\x04name\x18\x01 \x01(\tB,\xe2A\x01\x02\xfaA%\n" +
+	"#bigtableadmin.googleapis.com/BackupR\x04name\"W\n" +
+	"\x13DeleteBackupRequest\x12@\n" +
+	"\x04name\x18\x01 \x01(\tB,\xe2A\x01\x02\xfaA%\n" +
+	"#bigtableadmin.googleapis.com/BackupR\x04name\"\xca\x01\n" +
+	"\x12ListBackupsRequest\x12E\n" +
+	"\x06parent\x18\x01 \x01(\tB-\xe2A\x01\x02\xfaA&\n" +
 	"$bigtableadmin.googleapis.com/ClusterR\x06parent\x12\x16\n" +
 	"\x06filter\x18\x02 \x01(\tR\x06filter\x12\x19\n" +
 	"\border_by\x18\x03 \x01(\tR\aorderBy\x12\x1b\n" +
@@ -4046,91 +4080,91 @@ const file_google_bigtable_admin_v2_bigtable_table_admin_proto_rawDesc = "" +
 	"page_token\x18\x05 \x01(\tR\tpageToken\"y\n" +
 	"\x13ListBackupsResponse\x12:\n" +
 	"\abackups\x18\x01 \x03(\v2 .google.bigtable.admin.v2.BackupR\abackups\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x8f\x02\n" +
-	"\x11CopyBackupRequest\x12D\n" +
-	"\x06parent\x18\x01 \x01(\tB,\xe0A\x02\xfaA&\n" +
-	"$bigtableadmin.googleapis.com/ClusterR\x06parent\x12 \n" +
-	"\tbackup_id\x18\x02 \x01(\tB\x03\xe0A\x02R\bbackupId\x12P\n" +
-	"\rsource_backup\x18\x03 \x01(\tB+\xe0A\x02\xfaA%\n" +
-	"#bigtableadmin.googleapis.com/BackupR\fsourceBackup\x12@\n" +
-	"\vexpire_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x02R\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x93\x02\n" +
+	"\x11CopyBackupRequest\x12E\n" +
+	"\x06parent\x18\x01 \x01(\tB-\xe2A\x01\x02\xfaA&\n" +
+	"$bigtableadmin.googleapis.com/ClusterR\x06parent\x12!\n" +
+	"\tbackup_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\bbackupId\x12Q\n" +
+	"\rsource_backup\x18\x03 \x01(\tB,\xe2A\x01\x02\xfaA%\n" +
+	"#bigtableadmin.googleapis.com/BackupR\fsourceBackup\x12A\n" +
+	"\vexpire_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x02R\n" +
 	"expireTime\"\xef\x01\n" +
 	"\x12CopyBackupMetadata\x12<\n" +
 	"\x04name\x18\x01 \x01(\tB(\xfaA%\n" +
 	"#bigtableadmin.googleapis.com/BackupR\x04name\x12R\n" +
 	"\x12source_backup_info\x18\x02 \x01(\v2$.google.bigtable.admin.v2.BackupInfoR\x10sourceBackupInfo\x12G\n" +
-	"\bprogress\x18\x03 \x01(\v2+.google.bigtable.admin.v2.OperationProgressR\bprogress\"\xf5\x01\n" +
-	"\x1bCreateAuthorizedViewRequest\x12K\n" +
-	"\x06parent\x18\x01 \x01(\tB3\xe0A\x02\xfaA-\x12+bigtableadmin.googleapis.com/AuthorizedViewR\x06parent\x121\n" +
-	"\x12authorized_view_id\x18\x02 \x01(\tB\x03\xe0A\x02R\x10authorizedViewId\x12V\n" +
-	"\x0fauthorized_view\x18\x03 \x01(\v2(.google.bigtable.admin.v2.AuthorizedViewB\x03\xe0A\x02R\x0eauthorizedView\"\xfc\x01\n" +
+	"\bprogress\x18\x03 \x01(\v2+.google.bigtable.admin.v2.OperationProgressR\bprogress\"\xf8\x01\n" +
+	"\x1bCreateAuthorizedViewRequest\x12L\n" +
+	"\x06parent\x18\x01 \x01(\tB4\xe2A\x01\x02\xfaA-\x12+bigtableadmin.googleapis.com/AuthorizedViewR\x06parent\x122\n" +
+	"\x12authorized_view_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x10authorizedViewId\x12W\n" +
+	"\x0fauthorized_view\x18\x03 \x01(\v2(.google.bigtable.admin.v2.AuthorizedViewB\x04\xe2A\x01\x02R\x0eauthorizedView\"\xfc\x01\n" +
 	"\x1cCreateAuthorizedViewMetadata\x12`\n" +
 	"\x10original_request\x18\x01 \x01(\v25.google.bigtable.admin.v2.CreateAuthorizedViewRequestR\x0foriginalRequest\x12=\n" +
 	"\frequest_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\vrequestTime\x12;\n" +
 	"\vfinish_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"finishTime\"\xff\x01\n" +
-	"\x1aListAuthorizedViewsRequest\x12K\n" +
-	"\x06parent\x18\x01 \x01(\tB3\xe0A\x02\xfaA-\x12+bigtableadmin.googleapis.com/AuthorizedViewR\x06parent\x12 \n" +
-	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"finishTime\"\x83\x02\n" +
+	"\x1aListAuthorizedViewsRequest\x12L\n" +
+	"\x06parent\x18\x01 \x01(\tB4\xe2A\x01\x02\xfaA-\x12+bigtableadmin.googleapis.com/AuthorizedViewR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\x12N\n" +
-	"\x04view\x18\x04 \x01(\x0e25.google.bigtable.admin.v2.AuthorizedView.ResponseViewB\x03\xe0A\x01R\x04view\"\x9a\x01\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12O\n" +
+	"\x04view\x18\x04 \x01(\x0e25.google.bigtable.admin.v2.AuthorizedView.ResponseViewB\x04\xe2A\x01\x01R\x04view\"\x9a\x01\n" +
 	"\x1bListAuthorizedViewsResponse\x12S\n" +
 	"\x10authorized_views\x18\x01 \x03(\v2(.google.bigtable.admin.v2.AuthorizedViewR\x0fauthorizedViews\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xb3\x01\n" +
-	"\x18GetAuthorizedViewRequest\x12G\n" +
-	"\x04name\x18\x01 \x01(\tB3\xe0A\x02\xfaA-\n" +
-	"+bigtableadmin.googleapis.com/AuthorizedViewR\x04name\x12N\n" +
-	"\x04view\x18\x02 \x01(\x0e25.google.bigtable.admin.v2.AuthorizedView.ResponseViewB\x03\xe0A\x01R\x04view\"\xe5\x01\n" +
-	"\x1bUpdateAuthorizedViewRequest\x12V\n" +
-	"\x0fauthorized_view\x18\x01 \x01(\v2(.google.bigtable.admin.v2.AuthorizedViewB\x03\xe0A\x02R\x0eauthorizedView\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x01R\n" +
-	"updateMask\x12,\n" +
-	"\x0fignore_warnings\x18\x03 \x01(\bB\x03\xe0A\x01R\x0eignoreWarnings\"\xfc\x01\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xb5\x01\n" +
+	"\x18GetAuthorizedViewRequest\x12H\n" +
+	"\x04name\x18\x01 \x01(\tB4\xe2A\x01\x02\xfaA-\n" +
+	"+bigtableadmin.googleapis.com/AuthorizedViewR\x04name\x12O\n" +
+	"\x04view\x18\x02 \x01(\x0e25.google.bigtable.admin.v2.AuthorizedView.ResponseViewB\x04\xe2A\x01\x01R\x04view\"\xe8\x01\n" +
+	"\x1bUpdateAuthorizedViewRequest\x12W\n" +
+	"\x0fauthorized_view\x18\x01 \x01(\v2(.google.bigtable.admin.v2.AuthorizedViewB\x04\xe2A\x01\x02R\x0eauthorizedView\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\n" +
+	"updateMask\x12-\n" +
+	"\x0fignore_warnings\x18\x03 \x01(\bB\x04\xe2A\x01\x01R\x0eignoreWarnings\"\xfc\x01\n" +
 	"\x1cUpdateAuthorizedViewMetadata\x12`\n" +
 	"\x10original_request\x18\x01 \x01(\v25.google.bigtable.admin.v2.UpdateAuthorizedViewRequestR\x0foriginalRequest\x12=\n" +
 	"\frequest_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\vrequestTime\x12;\n" +
 	"\vfinish_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"finishTime\"\x7f\n" +
-	"\x1bDeleteAuthorizedViewRequest\x12G\n" +
-	"\x04name\x18\x01 \x01(\tB3\xe0A\x02\xfaA-\n" +
-	"+bigtableadmin.googleapis.com/AuthorizedViewR\x04name\x12\x17\n" +
-	"\x04etag\x18\x02 \x01(\tB\x03\xe0A\x01R\x04etag\"\xe0\x01\n" +
-	"\x19CreateSchemaBundleRequest\x12B\n" +
-	"\x06parent\x18\x01 \x01(\tB*\xe0A\x02\xfaA$\n" +
-	"\"bigtableadmin.googleapis.com/TableR\x06parent\x12-\n" +
-	"\x10schema_bundle_id\x18\x02 \x01(\tB\x03\xe0A\x02R\x0eschemaBundleId\x12P\n" +
-	"\rschema_bundle\x18\x03 \x01(\v2&.google.bigtable.admin.v2.SchemaBundleB\x03\xe0A\x02R\fschemaBundle\"\xa2\x01\n" +
+	"finishTime\"\x81\x01\n" +
+	"\x1bDeleteAuthorizedViewRequest\x12H\n" +
+	"\x04name\x18\x01 \x01(\tB4\xe2A\x01\x02\xfaA-\n" +
+	"+bigtableadmin.googleapis.com/AuthorizedViewR\x04name\x12\x18\n" +
+	"\x04etag\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x04etag\"\xe3\x01\n" +
+	"\x19CreateSchemaBundleRequest\x12C\n" +
+	"\x06parent\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
+	"\"bigtableadmin.googleapis.com/TableR\x06parent\x12.\n" +
+	"\x10schema_bundle_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x0eschemaBundleId\x12Q\n" +
+	"\rschema_bundle\x18\x03 \x01(\v2&.google.bigtable.admin.v2.SchemaBundleB\x04\xe2A\x01\x02R\fschemaBundle\"\xa2\x01\n" +
 	"\x1aCreateSchemaBundleMetadata\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x129\n" +
 	"\n" +
 	"start_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\tstartTime\x125\n" +
-	"\bend_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\aendTime\"\xdd\x01\n" +
-	"\x19UpdateSchemaBundleRequest\x12P\n" +
-	"\rschema_bundle\x18\x01 \x01(\v2&.google.bigtable.admin.v2.SchemaBundleB\x03\xe0A\x02R\fschemaBundle\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x01R\n" +
-	"updateMask\x12,\n" +
-	"\x0fignore_warnings\x18\x03 \x01(\bB\x03\xe0A\x01R\x0eignoreWarnings\"\xa2\x01\n" +
+	"\bend_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\aendTime\"\xe0\x01\n" +
+	"\x19UpdateSchemaBundleRequest\x12Q\n" +
+	"\rschema_bundle\x18\x01 \x01(\v2&.google.bigtable.admin.v2.SchemaBundleB\x04\xe2A\x01\x02R\fschemaBundle\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\n" +
+	"updateMask\x12-\n" +
+	"\x0fignore_warnings\x18\x03 \x01(\bB\x04\xe2A\x01\x01R\x0eignoreWarnings\"\xa2\x01\n" +
 	"\x1aUpdateSchemaBundleMetadata\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x129\n" +
 	"\n" +
 	"start_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\tstartTime\x125\n" +
-	"\bend_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\aendTime\"_\n" +
-	"\x16GetSchemaBundleRequest\x12E\n" +
-	"\x04name\x18\x01 \x01(\tB1\xe0A\x02\xfaA+\n" +
-	")bigtableadmin.googleapis.com/SchemaBundleR\x04name\"\xa1\x01\n" +
-	"\x18ListSchemaBundlesRequest\x12I\n" +
-	"\x06parent\x18\x01 \x01(\tB1\xe0A\x02\xfaA+\x12)bigtableadmin.googleapis.com/SchemaBundleR\x06parent\x12\x1b\n" +
+	"\bend_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\aendTime\"`\n" +
+	"\x16GetSchemaBundleRequest\x12F\n" +
+	"\x04name\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\n" +
+	")bigtableadmin.googleapis.com/SchemaBundleR\x04name\"\xa2\x01\n" +
+	"\x18ListSchemaBundlesRequest\x12J\n" +
+	"\x06parent\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\x12)bigtableadmin.googleapis.com/SchemaBundleR\x06parent\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
 	"page_token\x18\x03 \x01(\tR\tpageToken\"\x92\x01\n" +
 	"\x19ListSchemaBundlesResponse\x12M\n" +
 	"\x0eschema_bundles\x18\x01 \x03(\v2&.google.bigtable.admin.v2.SchemaBundleR\rschemaBundles\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"{\n" +
-	"\x19DeleteSchemaBundleRequest\x12E\n" +
-	"\x04name\x18\x01 \x01(\tB1\xe0A\x02\xfaA+\n" +
-	")bigtableadmin.googleapis.com/SchemaBundleR\x04name\x12\x17\n" +
-	"\x04etag\x18\x02 \x01(\tB\x03\xe0A\x01R\x04etag2\x92@\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"}\n" +
+	"\x19DeleteSchemaBundleRequest\x12F\n" +
+	"\x04name\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\n" +
+	")bigtableadmin.googleapis.com/SchemaBundleR\x04name\x12\x18\n" +
+	"\x04etag\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x04etag2\x92@\n" +
 	"\x12BigtableTableAdmin\x12\xab\x01\n" +
 	"\vCreateTable\x12,.google.bigtable.admin.v2.CreateTableRequest\x1a\x1f.google.bigtable.admin.v2.Table\"M\xdaA\x15parent,table_id,table\x82\xd3\xe4\x93\x02/:\x01*\"*/v2/{parent=projects/*/instances/*}/tables\x12\x8a\x02\n" +
 	"\x17CreateTableFromSnapshot\x128.google.bigtable.admin.v2.CreateTableFromSnapshotRequest\x1a\x1d.google.longrunning.Operation\"\x95\x01\xcaA(\n" +
@@ -4251,12 +4285,12 @@ var file_google_bigtable_admin_v2_bigtable_table_admin_proto_goTypes = []any{
 	(*DeleteSchemaBundleRequest)(nil),                // 52: google.bigtable.admin.v2.DeleteSchemaBundleRequest
 	(*CreateTableRequest_Split)(nil),                 // 53: google.bigtable.admin.v2.CreateTableRequest.Split
 	(*ModifyColumnFamiliesRequest_Modification)(nil), // 54: google.bigtable.admin.v2.ModifyColumnFamiliesRequest.Modification
-	(RestoreSourceType)(0),                           // 55: google.bigtable.admin.v2.RestoreSourceType
-	(*BackupInfo)(nil),                               // 56: google.bigtable.admin.v2.BackupInfo
-	(*OperationProgress)(nil),                        // 57: google.bigtable.admin.v2.OperationProgress
-	(*Table)(nil),                                    // 58: google.bigtable.admin.v2.Table
-	(Table_View)(0),                                  // 59: google.bigtable.admin.v2.Table.View
-	(*fieldmaskpb.FieldMask)(nil),                    // 60: google.protobuf.FieldMask
+	(*Table)(nil),                                    // 55: google.bigtable.admin.v2.Table
+	(*fieldmaskpb.FieldMask)(nil),                    // 56: google.protobuf.FieldMask
+	(RestoreSourceType)(0),                           // 57: google.bigtable.admin.v2.RestoreSourceType
+	(*BackupInfo)(nil),                               // 58: google.bigtable.admin.v2.BackupInfo
+	(*OperationProgress)(nil),                        // 59: google.bigtable.admin.v2.OperationProgress
+	(Table_View)(0),                                  // 60: google.bigtable.admin.v2.Table.View
 	(*timestamppb.Timestamp)(nil),                    // 61: google.protobuf.Timestamp
 	(*durationpb.Duration)(nil),                      // 62: google.protobuf.Duration
 	(*Snapshot)(nil),                                 // 63: google.bigtable.admin.v2.Snapshot
@@ -4274,139 +4308,141 @@ var file_google_bigtable_admin_v2_bigtable_table_admin_proto_goTypes = []any{
 	(*iampb.TestIamPermissionsResponse)(nil),         // 75: google.iam.v1.TestIamPermissionsResponse
 }
 var file_google_bigtable_admin_v2_bigtable_table_admin_proto_depIdxs = []int32{
-	55, // 0: google.bigtable.admin.v2.RestoreTableMetadata.source_type:type_name -> google.bigtable.admin.v2.RestoreSourceType
-	56, // 1: google.bigtable.admin.v2.RestoreTableMetadata.backup_info:type_name -> google.bigtable.admin.v2.BackupInfo
-	57, // 2: google.bigtable.admin.v2.RestoreTableMetadata.progress:type_name -> google.bigtable.admin.v2.OperationProgress
-	57, // 3: google.bigtable.admin.v2.OptimizeRestoredTableMetadata.progress:type_name -> google.bigtable.admin.v2.OperationProgress
-	58, // 4: google.bigtable.admin.v2.CreateTableRequest.table:type_name -> google.bigtable.admin.v2.Table
-	53, // 5: google.bigtable.admin.v2.CreateTableRequest.initial_splits:type_name -> google.bigtable.admin.v2.CreateTableRequest.Split
-	59, // 6: google.bigtable.admin.v2.ListTablesRequest.view:type_name -> google.bigtable.admin.v2.Table.View
-	58, // 7: google.bigtable.admin.v2.ListTablesResponse.tables:type_name -> google.bigtable.admin.v2.Table
-	59, // 8: google.bigtable.admin.v2.GetTableRequest.view:type_name -> google.bigtable.admin.v2.Table.View
-	58, // 9: google.bigtable.admin.v2.UpdateTableRequest.table:type_name -> google.bigtable.admin.v2.Table
-	60, // 10: google.bigtable.admin.v2.UpdateTableRequest.update_mask:type_name -> google.protobuf.FieldMask
-	61, // 11: google.bigtable.admin.v2.UpdateTableMetadata.start_time:type_name -> google.protobuf.Timestamp
-	61, // 12: google.bigtable.admin.v2.UpdateTableMetadata.end_time:type_name -> google.protobuf.Timestamp
-	61, // 13: google.bigtable.admin.v2.UndeleteTableMetadata.start_time:type_name -> google.protobuf.Timestamp
-	61, // 14: google.bigtable.admin.v2.UndeleteTableMetadata.end_time:type_name -> google.protobuf.Timestamp
-	54, // 15: google.bigtable.admin.v2.ModifyColumnFamiliesRequest.modifications:type_name -> google.bigtable.admin.v2.ModifyColumnFamiliesRequest.Modification
-	18, // 16: google.bigtable.admin.v2.CheckConsistencyRequest.standard_read_remote_writes:type_name -> google.bigtable.admin.v2.StandardReadRemoteWrites
-	19, // 17: google.bigtable.admin.v2.CheckConsistencyRequest.data_boost_read_local_writes:type_name -> google.bigtable.admin.v2.DataBoostReadLocalWrites
-	62, // 18: google.bigtable.admin.v2.SnapshotTableRequest.ttl:type_name -> google.protobuf.Duration
-	63, // 19: google.bigtable.admin.v2.ListSnapshotsResponse.snapshots:type_name -> google.bigtable.admin.v2.Snapshot
-	21, // 20: google.bigtable.admin.v2.SnapshotTableMetadata.original_request:type_name -> google.bigtable.admin.v2.SnapshotTableRequest
-	61, // 21: google.bigtable.admin.v2.SnapshotTableMetadata.request_time:type_name -> google.protobuf.Timestamp
-	61, // 22: google.bigtable.admin.v2.SnapshotTableMetadata.finish_time:type_name -> google.protobuf.Timestamp
-	4,  // 23: google.bigtable.admin.v2.CreateTableFromSnapshotMetadata.original_request:type_name -> google.bigtable.admin.v2.CreateTableFromSnapshotRequest
-	61, // 24: google.bigtable.admin.v2.CreateTableFromSnapshotMetadata.request_time:type_name -> google.protobuf.Timestamp
-	61, // 25: google.bigtable.admin.v2.CreateTableFromSnapshotMetadata.finish_time:type_name -> google.protobuf.Timestamp
-	64, // 26: google.bigtable.admin.v2.CreateBackupRequest.backup:type_name -> google.bigtable.admin.v2.Backup
-	61, // 27: google.bigtable.admin.v2.CreateBackupMetadata.start_time:type_name -> google.protobuf.Timestamp
-	61, // 28: google.bigtable.admin.v2.CreateBackupMetadata.end_time:type_name -> google.protobuf.Timestamp
-	64, // 29: google.bigtable.admin.v2.UpdateBackupRequest.backup:type_name -> google.bigtable.admin.v2.Backup
-	60, // 30: google.bigtable.admin.v2.UpdateBackupRequest.update_mask:type_name -> google.protobuf.FieldMask
-	64, // 31: google.bigtable.admin.v2.ListBackupsResponse.backups:type_name -> google.bigtable.admin.v2.Backup
-	61, // 32: google.bigtable.admin.v2.CopyBackupRequest.expire_time:type_name -> google.protobuf.Timestamp
-	56, // 33: google.bigtable.admin.v2.CopyBackupMetadata.source_backup_info:type_name -> google.bigtable.admin.v2.BackupInfo
-	57, // 34: google.bigtable.admin.v2.CopyBackupMetadata.progress:type_name -> google.bigtable.admin.v2.OperationProgress
-	65, // 35: google.bigtable.admin.v2.CreateAuthorizedViewRequest.authorized_view:type_name -> google.bigtable.admin.v2.AuthorizedView
-	37, // 36: google.bigtable.admin.v2.CreateAuthorizedViewMetadata.original_request:type_name -> google.bigtable.admin.v2.CreateAuthorizedViewRequest
-	61, // 37: google.bigtable.admin.v2.CreateAuthorizedViewMetadata.request_time:type_name -> google.protobuf.Timestamp
-	61, // 38: google.bigtable.admin.v2.CreateAuthorizedViewMetadata.finish_time:type_name -> google.protobuf.Timestamp
-	66, // 39: google.bigtable.admin.v2.ListAuthorizedViewsRequest.view:type_name -> google.bigtable.admin.v2.AuthorizedView.ResponseView
-	65, // 40: google.bigtable.admin.v2.ListAuthorizedViewsResponse.authorized_views:type_name -> google.bigtable.admin.v2.AuthorizedView
-	66, // 41: google.bigtable.admin.v2.GetAuthorizedViewRequest.view:type_name -> google.bigtable.admin.v2.AuthorizedView.ResponseView
-	65, // 42: google.bigtable.admin.v2.UpdateAuthorizedViewRequest.authorized_view:type_name -> google.bigtable.admin.v2.AuthorizedView
-	60, // 43: google.bigtable.admin.v2.UpdateAuthorizedViewRequest.update_mask:type_name -> google.protobuf.FieldMask
-	42, // 44: google.bigtable.admin.v2.UpdateAuthorizedViewMetadata.original_request:type_name -> google.bigtable.admin.v2.UpdateAuthorizedViewRequest
-	61, // 45: google.bigtable.admin.v2.UpdateAuthorizedViewMetadata.request_time:type_name -> google.protobuf.Timestamp
-	61, // 46: google.bigtable.admin.v2.UpdateAuthorizedViewMetadata.finish_time:type_name -> google.protobuf.Timestamp
-	67, // 47: google.bigtable.admin.v2.CreateSchemaBundleRequest.schema_bundle:type_name -> google.bigtable.admin.v2.SchemaBundle
-	61, // 48: google.bigtable.admin.v2.CreateSchemaBundleMetadata.start_time:type_name -> google.protobuf.Timestamp
-	61, // 49: google.bigtable.admin.v2.CreateSchemaBundleMetadata.end_time:type_name -> google.protobuf.Timestamp
-	67, // 50: google.bigtable.admin.v2.UpdateSchemaBundleRequest.schema_bundle:type_name -> google.bigtable.admin.v2.SchemaBundle
-	60, // 51: google.bigtable.admin.v2.UpdateSchemaBundleRequest.update_mask:type_name -> google.protobuf.FieldMask
-	61, // 52: google.bigtable.admin.v2.UpdateSchemaBundleMetadata.start_time:type_name -> google.protobuf.Timestamp
-	61, // 53: google.bigtable.admin.v2.UpdateSchemaBundleMetadata.end_time:type_name -> google.protobuf.Timestamp
-	67, // 54: google.bigtable.admin.v2.ListSchemaBundlesResponse.schema_bundles:type_name -> google.bigtable.admin.v2.SchemaBundle
-	68, // 55: google.bigtable.admin.v2.ModifyColumnFamiliesRequest.Modification.create:type_name -> google.bigtable.admin.v2.ColumnFamily
-	68, // 56: google.bigtable.admin.v2.ModifyColumnFamiliesRequest.Modification.update:type_name -> google.bigtable.admin.v2.ColumnFamily
-	60, // 57: google.bigtable.admin.v2.ModifyColumnFamiliesRequest.Modification.update_mask:type_name -> google.protobuf.FieldMask
-	3,  // 58: google.bigtable.admin.v2.BigtableTableAdmin.CreateTable:input_type -> google.bigtable.admin.v2.CreateTableRequest
-	4,  // 59: google.bigtable.admin.v2.BigtableTableAdmin.CreateTableFromSnapshot:input_type -> google.bigtable.admin.v2.CreateTableFromSnapshotRequest
-	6,  // 60: google.bigtable.admin.v2.BigtableTableAdmin.ListTables:input_type -> google.bigtable.admin.v2.ListTablesRequest
-	8,  // 61: google.bigtable.admin.v2.BigtableTableAdmin.GetTable:input_type -> google.bigtable.admin.v2.GetTableRequest
-	9,  // 62: google.bigtable.admin.v2.BigtableTableAdmin.UpdateTable:input_type -> google.bigtable.admin.v2.UpdateTableRequest
-	11, // 63: google.bigtable.admin.v2.BigtableTableAdmin.DeleteTable:input_type -> google.bigtable.admin.v2.DeleteTableRequest
-	12, // 64: google.bigtable.admin.v2.BigtableTableAdmin.UndeleteTable:input_type -> google.bigtable.admin.v2.UndeleteTableRequest
-	37, // 65: google.bigtable.admin.v2.BigtableTableAdmin.CreateAuthorizedView:input_type -> google.bigtable.admin.v2.CreateAuthorizedViewRequest
-	39, // 66: google.bigtable.admin.v2.BigtableTableAdmin.ListAuthorizedViews:input_type -> google.bigtable.admin.v2.ListAuthorizedViewsRequest
-	41, // 67: google.bigtable.admin.v2.BigtableTableAdmin.GetAuthorizedView:input_type -> google.bigtable.admin.v2.GetAuthorizedViewRequest
-	42, // 68: google.bigtable.admin.v2.BigtableTableAdmin.UpdateAuthorizedView:input_type -> google.bigtable.admin.v2.UpdateAuthorizedViewRequest
-	44, // 69: google.bigtable.admin.v2.BigtableTableAdmin.DeleteAuthorizedView:input_type -> google.bigtable.admin.v2.DeleteAuthorizedViewRequest
-	14, // 70: google.bigtable.admin.v2.BigtableTableAdmin.ModifyColumnFamilies:input_type -> google.bigtable.admin.v2.ModifyColumnFamiliesRequest
-	5,  // 71: google.bigtable.admin.v2.BigtableTableAdmin.DropRowRange:input_type -> google.bigtable.admin.v2.DropRowRangeRequest
-	15, // 72: google.bigtable.admin.v2.BigtableTableAdmin.GenerateConsistencyToken:input_type -> google.bigtable.admin.v2.GenerateConsistencyTokenRequest
-	17, // 73: google.bigtable.admin.v2.BigtableTableAdmin.CheckConsistency:input_type -> google.bigtable.admin.v2.CheckConsistencyRequest
-	21, // 74: google.bigtable.admin.v2.BigtableTableAdmin.SnapshotTable:input_type -> google.bigtable.admin.v2.SnapshotTableRequest
-	22, // 75: google.bigtable.admin.v2.BigtableTableAdmin.GetSnapshot:input_type -> google.bigtable.admin.v2.GetSnapshotRequest
-	23, // 76: google.bigtable.admin.v2.BigtableTableAdmin.ListSnapshots:input_type -> google.bigtable.admin.v2.ListSnapshotsRequest
-	25, // 77: google.bigtable.admin.v2.BigtableTableAdmin.DeleteSnapshot:input_type -> google.bigtable.admin.v2.DeleteSnapshotRequest
-	28, // 78: google.bigtable.admin.v2.BigtableTableAdmin.CreateBackup:input_type -> google.bigtable.admin.v2.CreateBackupRequest
-	31, // 79: google.bigtable.admin.v2.BigtableTableAdmin.GetBackup:input_type -> google.bigtable.admin.v2.GetBackupRequest
-	30, // 80: google.bigtable.admin.v2.BigtableTableAdmin.UpdateBackup:input_type -> google.bigtable.admin.v2.UpdateBackupRequest
-	32, // 81: google.bigtable.admin.v2.BigtableTableAdmin.DeleteBackup:input_type -> google.bigtable.admin.v2.DeleteBackupRequest
-	33, // 82: google.bigtable.admin.v2.BigtableTableAdmin.ListBackups:input_type -> google.bigtable.admin.v2.ListBackupsRequest
-	0,  // 83: google.bigtable.admin.v2.BigtableTableAdmin.RestoreTable:input_type -> google.bigtable.admin.v2.RestoreTableRequest
-	35, // 84: google.bigtable.admin.v2.BigtableTableAdmin.CopyBackup:input_type -> google.bigtable.admin.v2.CopyBackupRequest
-	69, // 85: google.bigtable.admin.v2.BigtableTableAdmin.GetIamPolicy:input_type -> google.iam.v1.GetIamPolicyRequest
-	70, // 86: google.bigtable.admin.v2.BigtableTableAdmin.SetIamPolicy:input_type -> google.iam.v1.SetIamPolicyRequest
-	71, // 87: google.bigtable.admin.v2.BigtableTableAdmin.TestIamPermissions:input_type -> google.iam.v1.TestIamPermissionsRequest
-	45, // 88: google.bigtable.admin.v2.BigtableTableAdmin.CreateSchemaBundle:input_type -> google.bigtable.admin.v2.CreateSchemaBundleRequest
-	47, // 89: google.bigtable.admin.v2.BigtableTableAdmin.UpdateSchemaBundle:input_type -> google.bigtable.admin.v2.UpdateSchemaBundleRequest
-	49, // 90: google.bigtable.admin.v2.BigtableTableAdmin.GetSchemaBundle:input_type -> google.bigtable.admin.v2.GetSchemaBundleRequest
-	50, // 91: google.bigtable.admin.v2.BigtableTableAdmin.ListSchemaBundles:input_type -> google.bigtable.admin.v2.ListSchemaBundlesRequest
-	52, // 92: google.bigtable.admin.v2.BigtableTableAdmin.DeleteSchemaBundle:input_type -> google.bigtable.admin.v2.DeleteSchemaBundleRequest
-	58, // 93: google.bigtable.admin.v2.BigtableTableAdmin.CreateTable:output_type -> google.bigtable.admin.v2.Table
-	72, // 94: google.bigtable.admin.v2.BigtableTableAdmin.CreateTableFromSnapshot:output_type -> google.longrunning.Operation
-	7,  // 95: google.bigtable.admin.v2.BigtableTableAdmin.ListTables:output_type -> google.bigtable.admin.v2.ListTablesResponse
-	58, // 96: google.bigtable.admin.v2.BigtableTableAdmin.GetTable:output_type -> google.bigtable.admin.v2.Table
-	72, // 97: google.bigtable.admin.v2.BigtableTableAdmin.UpdateTable:output_type -> google.longrunning.Operation
-	73, // 98: google.bigtable.admin.v2.BigtableTableAdmin.DeleteTable:output_type -> google.protobuf.Empty
-	72, // 99: google.bigtable.admin.v2.BigtableTableAdmin.UndeleteTable:output_type -> google.longrunning.Operation
-	72, // 100: google.bigtable.admin.v2.BigtableTableAdmin.CreateAuthorizedView:output_type -> google.longrunning.Operation
-	40, // 101: google.bigtable.admin.v2.BigtableTableAdmin.ListAuthorizedViews:output_type -> google.bigtable.admin.v2.ListAuthorizedViewsResponse
-	65, // 102: google.bigtable.admin.v2.BigtableTableAdmin.GetAuthorizedView:output_type -> google.bigtable.admin.v2.AuthorizedView
-	72, // 103: google.bigtable.admin.v2.BigtableTableAdmin.UpdateAuthorizedView:output_type -> google.longrunning.Operation
-	73, // 104: google.bigtable.admin.v2.BigtableTableAdmin.DeleteAuthorizedView:output_type -> google.protobuf.Empty
-	58, // 105: google.bigtable.admin.v2.BigtableTableAdmin.ModifyColumnFamilies:output_type -> google.bigtable.admin.v2.Table
-	73, // 106: google.bigtable.admin.v2.BigtableTableAdmin.DropRowRange:output_type -> google.protobuf.Empty
-	16, // 107: google.bigtable.admin.v2.BigtableTableAdmin.GenerateConsistencyToken:output_type -> google.bigtable.admin.v2.GenerateConsistencyTokenResponse
-	20, // 108: google.bigtable.admin.v2.BigtableTableAdmin.CheckConsistency:output_type -> google.bigtable.admin.v2.CheckConsistencyResponse
-	72, // 109: google.bigtable.admin.v2.BigtableTableAdmin.SnapshotTable:output_type -> google.longrunning.Operation
-	63, // 110: google.bigtable.admin.v2.BigtableTableAdmin.GetSnapshot:output_type -> google.bigtable.admin.v2.Snapshot
-	24, // 111: google.bigtable.admin.v2.BigtableTableAdmin.ListSnapshots:output_type -> google.bigtable.admin.v2.ListSnapshotsResponse
-	73, // 112: google.bigtable.admin.v2.BigtableTableAdmin.DeleteSnapshot:output_type -> google.protobuf.Empty
-	72, // 113: google.bigtable.admin.v2.BigtableTableAdmin.CreateBackup:output_type -> google.longrunning.Operation
-	64, // 114: google.bigtable.admin.v2.BigtableTableAdmin.GetBackup:output_type -> google.bigtable.admin.v2.Backup
-	64, // 115: google.bigtable.admin.v2.BigtableTableAdmin.UpdateBackup:output_type -> google.bigtable.admin.v2.Backup
-	73, // 116: google.bigtable.admin.v2.BigtableTableAdmin.DeleteBackup:output_type -> google.protobuf.Empty
-	34, // 117: google.bigtable.admin.v2.BigtableTableAdmin.ListBackups:output_type -> google.bigtable.admin.v2.ListBackupsResponse
-	72, // 118: google.bigtable.admin.v2.BigtableTableAdmin.RestoreTable:output_type -> google.longrunning.Operation
-	72, // 119: google.bigtable.admin.v2.BigtableTableAdmin.CopyBackup:output_type -> google.longrunning.Operation
-	74, // 120: google.bigtable.admin.v2.BigtableTableAdmin.GetIamPolicy:output_type -> google.iam.v1.Policy
-	74, // 121: google.bigtable.admin.v2.BigtableTableAdmin.SetIamPolicy:output_type -> google.iam.v1.Policy
-	75, // 122: google.bigtable.admin.v2.BigtableTableAdmin.TestIamPermissions:output_type -> google.iam.v1.TestIamPermissionsResponse
-	72, // 123: google.bigtable.admin.v2.BigtableTableAdmin.CreateSchemaBundle:output_type -> google.longrunning.Operation
-	72, // 124: google.bigtable.admin.v2.BigtableTableAdmin.UpdateSchemaBundle:output_type -> google.longrunning.Operation
-	67, // 125: google.bigtable.admin.v2.BigtableTableAdmin.GetSchemaBundle:output_type -> google.bigtable.admin.v2.SchemaBundle
-	51, // 126: google.bigtable.admin.v2.BigtableTableAdmin.ListSchemaBundles:output_type -> google.bigtable.admin.v2.ListSchemaBundlesResponse
-	73, // 127: google.bigtable.admin.v2.BigtableTableAdmin.DeleteSchemaBundle:output_type -> google.protobuf.Empty
-	93, // [93:128] is the sub-list for method output_type
-	58, // [58:93] is the sub-list for method input_type
-	58, // [58:58] is the sub-list for extension type_name
-	58, // [58:58] is the sub-list for extension extendee
-	0,  // [0:58] is the sub-list for field type_name
+	55, // 0: google.bigtable.admin.v2.RestoreTableRequest.table:type_name -> google.bigtable.admin.v2.Table
+	56, // 1: google.bigtable.admin.v2.RestoreTableRequest.update_mask:type_name -> google.protobuf.FieldMask
+	57, // 2: google.bigtable.admin.v2.RestoreTableMetadata.source_type:type_name -> google.bigtable.admin.v2.RestoreSourceType
+	58, // 3: google.bigtable.admin.v2.RestoreTableMetadata.backup_info:type_name -> google.bigtable.admin.v2.BackupInfo
+	59, // 4: google.bigtable.admin.v2.RestoreTableMetadata.progress:type_name -> google.bigtable.admin.v2.OperationProgress
+	59, // 5: google.bigtable.admin.v2.OptimizeRestoredTableMetadata.progress:type_name -> google.bigtable.admin.v2.OperationProgress
+	55, // 6: google.bigtable.admin.v2.CreateTableRequest.table:type_name -> google.bigtable.admin.v2.Table
+	53, // 7: google.bigtable.admin.v2.CreateTableRequest.initial_splits:type_name -> google.bigtable.admin.v2.CreateTableRequest.Split
+	60, // 8: google.bigtable.admin.v2.ListTablesRequest.view:type_name -> google.bigtable.admin.v2.Table.View
+	55, // 9: google.bigtable.admin.v2.ListTablesResponse.tables:type_name -> google.bigtable.admin.v2.Table
+	60, // 10: google.bigtable.admin.v2.GetTableRequest.view:type_name -> google.bigtable.admin.v2.Table.View
+	55, // 11: google.bigtable.admin.v2.UpdateTableRequest.table:type_name -> google.bigtable.admin.v2.Table
+	56, // 12: google.bigtable.admin.v2.UpdateTableRequest.update_mask:type_name -> google.protobuf.FieldMask
+	61, // 13: google.bigtable.admin.v2.UpdateTableMetadata.start_time:type_name -> google.protobuf.Timestamp
+	61, // 14: google.bigtable.admin.v2.UpdateTableMetadata.end_time:type_name -> google.protobuf.Timestamp
+	61, // 15: google.bigtable.admin.v2.UndeleteTableMetadata.start_time:type_name -> google.protobuf.Timestamp
+	61, // 16: google.bigtable.admin.v2.UndeleteTableMetadata.end_time:type_name -> google.protobuf.Timestamp
+	54, // 17: google.bigtable.admin.v2.ModifyColumnFamiliesRequest.modifications:type_name -> google.bigtable.admin.v2.ModifyColumnFamiliesRequest.Modification
+	18, // 18: google.bigtable.admin.v2.CheckConsistencyRequest.standard_read_remote_writes:type_name -> google.bigtable.admin.v2.StandardReadRemoteWrites
+	19, // 19: google.bigtable.admin.v2.CheckConsistencyRequest.data_boost_read_local_writes:type_name -> google.bigtable.admin.v2.DataBoostReadLocalWrites
+	62, // 20: google.bigtable.admin.v2.SnapshotTableRequest.ttl:type_name -> google.protobuf.Duration
+	63, // 21: google.bigtable.admin.v2.ListSnapshotsResponse.snapshots:type_name -> google.bigtable.admin.v2.Snapshot
+	21, // 22: google.bigtable.admin.v2.SnapshotTableMetadata.original_request:type_name -> google.bigtable.admin.v2.SnapshotTableRequest
+	61, // 23: google.bigtable.admin.v2.SnapshotTableMetadata.request_time:type_name -> google.protobuf.Timestamp
+	61, // 24: google.bigtable.admin.v2.SnapshotTableMetadata.finish_time:type_name -> google.protobuf.Timestamp
+	4,  // 25: google.bigtable.admin.v2.CreateTableFromSnapshotMetadata.original_request:type_name -> google.bigtable.admin.v2.CreateTableFromSnapshotRequest
+	61, // 26: google.bigtable.admin.v2.CreateTableFromSnapshotMetadata.request_time:type_name -> google.protobuf.Timestamp
+	61, // 27: google.bigtable.admin.v2.CreateTableFromSnapshotMetadata.finish_time:type_name -> google.protobuf.Timestamp
+	64, // 28: google.bigtable.admin.v2.CreateBackupRequest.backup:type_name -> google.bigtable.admin.v2.Backup
+	61, // 29: google.bigtable.admin.v2.CreateBackupMetadata.start_time:type_name -> google.protobuf.Timestamp
+	61, // 30: google.bigtable.admin.v2.CreateBackupMetadata.end_time:type_name -> google.protobuf.Timestamp
+	64, // 31: google.bigtable.admin.v2.UpdateBackupRequest.backup:type_name -> google.bigtable.admin.v2.Backup
+	56, // 32: google.bigtable.admin.v2.UpdateBackupRequest.update_mask:type_name -> google.protobuf.FieldMask
+	64, // 33: google.bigtable.admin.v2.ListBackupsResponse.backups:type_name -> google.bigtable.admin.v2.Backup
+	61, // 34: google.bigtable.admin.v2.CopyBackupRequest.expire_time:type_name -> google.protobuf.Timestamp
+	58, // 35: google.bigtable.admin.v2.CopyBackupMetadata.source_backup_info:type_name -> google.bigtable.admin.v2.BackupInfo
+	59, // 36: google.bigtable.admin.v2.CopyBackupMetadata.progress:type_name -> google.bigtable.admin.v2.OperationProgress
+	65, // 37: google.bigtable.admin.v2.CreateAuthorizedViewRequest.authorized_view:type_name -> google.bigtable.admin.v2.AuthorizedView
+	37, // 38: google.bigtable.admin.v2.CreateAuthorizedViewMetadata.original_request:type_name -> google.bigtable.admin.v2.CreateAuthorizedViewRequest
+	61, // 39: google.bigtable.admin.v2.CreateAuthorizedViewMetadata.request_time:type_name -> google.protobuf.Timestamp
+	61, // 40: google.bigtable.admin.v2.CreateAuthorizedViewMetadata.finish_time:type_name -> google.protobuf.Timestamp
+	66, // 41: google.bigtable.admin.v2.ListAuthorizedViewsRequest.view:type_name -> google.bigtable.admin.v2.AuthorizedView.ResponseView
+	65, // 42: google.bigtable.admin.v2.ListAuthorizedViewsResponse.authorized_views:type_name -> google.bigtable.admin.v2.AuthorizedView
+	66, // 43: google.bigtable.admin.v2.GetAuthorizedViewRequest.view:type_name -> google.bigtable.admin.v2.AuthorizedView.ResponseView
+	65, // 44: google.bigtable.admin.v2.UpdateAuthorizedViewRequest.authorized_view:type_name -> google.bigtable.admin.v2.AuthorizedView
+	56, // 45: google.bigtable.admin.v2.UpdateAuthorizedViewRequest.update_mask:type_name -> google.protobuf.FieldMask
+	42, // 46: google.bigtable.admin.v2.UpdateAuthorizedViewMetadata.original_request:type_name -> google.bigtable.admin.v2.UpdateAuthorizedViewRequest
+	61, // 47: google.bigtable.admin.v2.UpdateAuthorizedViewMetadata.request_time:type_name -> google.protobuf.Timestamp
+	61, // 48: google.bigtable.admin.v2.UpdateAuthorizedViewMetadata.finish_time:type_name -> google.protobuf.Timestamp
+	67, // 49: google.bigtable.admin.v2.CreateSchemaBundleRequest.schema_bundle:type_name -> google.bigtable.admin.v2.SchemaBundle
+	61, // 50: google.bigtable.admin.v2.CreateSchemaBundleMetadata.start_time:type_name -> google.protobuf.Timestamp
+	61, // 51: google.bigtable.admin.v2.CreateSchemaBundleMetadata.end_time:type_name -> google.protobuf.Timestamp
+	67, // 52: google.bigtable.admin.v2.UpdateSchemaBundleRequest.schema_bundle:type_name -> google.bigtable.admin.v2.SchemaBundle
+	56, // 53: google.bigtable.admin.v2.UpdateSchemaBundleRequest.update_mask:type_name -> google.protobuf.FieldMask
+	61, // 54: google.bigtable.admin.v2.UpdateSchemaBundleMetadata.start_time:type_name -> google.protobuf.Timestamp
+	61, // 55: google.bigtable.admin.v2.UpdateSchemaBundleMetadata.end_time:type_name -> google.protobuf.Timestamp
+	67, // 56: google.bigtable.admin.v2.ListSchemaBundlesResponse.schema_bundles:type_name -> google.bigtable.admin.v2.SchemaBundle
+	68, // 57: google.bigtable.admin.v2.ModifyColumnFamiliesRequest.Modification.create:type_name -> google.bigtable.admin.v2.ColumnFamily
+	68, // 58: google.bigtable.admin.v2.ModifyColumnFamiliesRequest.Modification.update:type_name -> google.bigtable.admin.v2.ColumnFamily
+	56, // 59: google.bigtable.admin.v2.ModifyColumnFamiliesRequest.Modification.update_mask:type_name -> google.protobuf.FieldMask
+	3,  // 60: google.bigtable.admin.v2.BigtableTableAdmin.CreateTable:input_type -> google.bigtable.admin.v2.CreateTableRequest
+	4,  // 61: google.bigtable.admin.v2.BigtableTableAdmin.CreateTableFromSnapshot:input_type -> google.bigtable.admin.v2.CreateTableFromSnapshotRequest
+	6,  // 62: google.bigtable.admin.v2.BigtableTableAdmin.ListTables:input_type -> google.bigtable.admin.v2.ListTablesRequest
+	8,  // 63: google.bigtable.admin.v2.BigtableTableAdmin.GetTable:input_type -> google.bigtable.admin.v2.GetTableRequest
+	9,  // 64: google.bigtable.admin.v2.BigtableTableAdmin.UpdateTable:input_type -> google.bigtable.admin.v2.UpdateTableRequest
+	11, // 65: google.bigtable.admin.v2.BigtableTableAdmin.DeleteTable:input_type -> google.bigtable.admin.v2.DeleteTableRequest
+	12, // 66: google.bigtable.admin.v2.BigtableTableAdmin.UndeleteTable:input_type -> google.bigtable.admin.v2.UndeleteTableRequest
+	37, // 67: google.bigtable.admin.v2.BigtableTableAdmin.CreateAuthorizedView:input_type -> google.bigtable.admin.v2.CreateAuthorizedViewRequest
+	39, // 68: google.bigtable.admin.v2.BigtableTableAdmin.ListAuthorizedViews:input_type -> google.bigtable.admin.v2.ListAuthorizedViewsRequest
+	41, // 69: google.bigtable.admin.v2.BigtableTableAdmin.GetAuthorizedView:input_type -> google.bigtable.admin.v2.GetAuthorizedViewRequest
+	42, // 70: google.bigtable.admin.v2.BigtableTableAdmin.UpdateAuthorizedView:input_type -> google.bigtable.admin.v2.UpdateAuthorizedViewRequest
+	44, // 71: google.bigtable.admin.v2.BigtableTableAdmin.DeleteAuthorizedView:input_type -> google.bigtable.admin.v2.DeleteAuthorizedViewRequest
+	14, // 72: google.bigtable.admin.v2.BigtableTableAdmin.ModifyColumnFamilies:input_type -> google.bigtable.admin.v2.ModifyColumnFamiliesRequest
+	5,  // 73: google.bigtable.admin.v2.BigtableTableAdmin.DropRowRange:input_type -> google.bigtable.admin.v2.DropRowRangeRequest
+	15, // 74: google.bigtable.admin.v2.BigtableTableAdmin.GenerateConsistencyToken:input_type -> google.bigtable.admin.v2.GenerateConsistencyTokenRequest
+	17, // 75: google.bigtable.admin.v2.BigtableTableAdmin.CheckConsistency:input_type -> google.bigtable.admin.v2.CheckConsistencyRequest
+	21, // 76: google.bigtable.admin.v2.BigtableTableAdmin.SnapshotTable:input_type -> google.bigtable.admin.v2.SnapshotTableRequest
+	22, // 77: google.bigtable.admin.v2.BigtableTableAdmin.GetSnapshot:input_type -> google.bigtable.admin.v2.GetSnapshotRequest
+	23, // 78: google.bigtable.admin.v2.BigtableTableAdmin.ListSnapshots:input_type -> google.bigtable.admin.v2.ListSnapshotsRequest
+	25, // 79: google.bigtable.admin.v2.BigtableTableAdmin.DeleteSnapshot:input_type -> google.bigtable.admin.v2.DeleteSnapshotRequest
+	28, // 80: google.bigtable.admin.v2.BigtableTableAdmin.CreateBackup:input_type -> google.bigtable.admin.v2.CreateBackupRequest
+	31, // 81: google.bigtable.admin.v2.BigtableTableAdmin.GetBackup:input_type -> google.bigtable.admin.v2.GetBackupRequest
+	30, // 82: google.bigtable.admin.v2.BigtableTableAdmin.UpdateBackup:input_type -> google.bigtable.admin.v2.UpdateBackupRequest
+	32, // 83: google.bigtable.admin.v2.BigtableTableAdmin.DeleteBackup:input_type -> google.bigtable.admin.v2.DeleteBackupRequest
+	33, // 84: google.bigtable.admin.v2.BigtableTableAdmin.ListBackups:input_type -> google.bigtable.admin.v2.ListBackupsRequest
+	0,  // 85: google.bigtable.admin.v2.BigtableTableAdmin.RestoreTable:input_type -> google.bigtable.admin.v2.RestoreTableRequest
+	35, // 86: google.bigtable.admin.v2.BigtableTableAdmin.CopyBackup:input_type -> google.bigtable.admin.v2.CopyBackupRequest
+	69, // 87: google.bigtable.admin.v2.BigtableTableAdmin.GetIamPolicy:input_type -> google.iam.v1.GetIamPolicyRequest
+	70, // 88: google.bigtable.admin.v2.BigtableTableAdmin.SetIamPolicy:input_type -> google.iam.v1.SetIamPolicyRequest
+	71, // 89: google.bigtable.admin.v2.BigtableTableAdmin.TestIamPermissions:input_type -> google.iam.v1.TestIamPermissionsRequest
+	45, // 90: google.bigtable.admin.v2.BigtableTableAdmin.CreateSchemaBundle:input_type -> google.bigtable.admin.v2.CreateSchemaBundleRequest
+	47, // 91: google.bigtable.admin.v2.BigtableTableAdmin.UpdateSchemaBundle:input_type -> google.bigtable.admin.v2.UpdateSchemaBundleRequest
+	49, // 92: google.bigtable.admin.v2.BigtableTableAdmin.GetSchemaBundle:input_type -> google.bigtable.admin.v2.GetSchemaBundleRequest
+	50, // 93: google.bigtable.admin.v2.BigtableTableAdmin.ListSchemaBundles:input_type -> google.bigtable.admin.v2.ListSchemaBundlesRequest
+	52, // 94: google.bigtable.admin.v2.BigtableTableAdmin.DeleteSchemaBundle:input_type -> google.bigtable.admin.v2.DeleteSchemaBundleRequest
+	55, // 95: google.bigtable.admin.v2.BigtableTableAdmin.CreateTable:output_type -> google.bigtable.admin.v2.Table
+	72, // 96: google.bigtable.admin.v2.BigtableTableAdmin.CreateTableFromSnapshot:output_type -> google.longrunning.Operation
+	7,  // 97: google.bigtable.admin.v2.BigtableTableAdmin.ListTables:output_type -> google.bigtable.admin.v2.ListTablesResponse
+	55, // 98: google.bigtable.admin.v2.BigtableTableAdmin.GetTable:output_type -> google.bigtable.admin.v2.Table
+	72, // 99: google.bigtable.admin.v2.BigtableTableAdmin.UpdateTable:output_type -> google.longrunning.Operation
+	73, // 100: google.bigtable.admin.v2.BigtableTableAdmin.DeleteTable:output_type -> google.protobuf.Empty
+	72, // 101: google.bigtable.admin.v2.BigtableTableAdmin.UndeleteTable:output_type -> google.longrunning.Operation
+	72, // 102: google.bigtable.admin.v2.BigtableTableAdmin.CreateAuthorizedView:output_type -> google.longrunning.Operation
+	40, // 103: google.bigtable.admin.v2.BigtableTableAdmin.ListAuthorizedViews:output_type -> google.bigtable.admin.v2.ListAuthorizedViewsResponse
+	65, // 104: google.bigtable.admin.v2.BigtableTableAdmin.GetAuthorizedView:output_type -> google.bigtable.admin.v2.AuthorizedView
+	72, // 105: google.bigtable.admin.v2.BigtableTableAdmin.UpdateAuthorizedView:output_type -> google.longrunning.Operation
+	73, // 106: google.bigtable.admin.v2.BigtableTableAdmin.DeleteAuthorizedView:output_type -> google.protobuf.Empty
+	55, // 107: google.bigtable.admin.v2.BigtableTableAdmin.ModifyColumnFamilies:output_type -> google.bigtable.admin.v2.Table
+	73, // 108: google.bigtable.admin.v2.BigtableTableAdmin.DropRowRange:output_type -> google.protobuf.Empty
+	16, // 109: google.bigtable.admin.v2.BigtableTableAdmin.GenerateConsistencyToken:output_type -> google.bigtable.admin.v2.GenerateConsistencyTokenResponse
+	20, // 110: google.bigtable.admin.v2.BigtableTableAdmin.CheckConsistency:output_type -> google.bigtable.admin.v2.CheckConsistencyResponse
+	72, // 111: google.bigtable.admin.v2.BigtableTableAdmin.SnapshotTable:output_type -> google.longrunning.Operation
+	63, // 112: google.bigtable.admin.v2.BigtableTableAdmin.GetSnapshot:output_type -> google.bigtable.admin.v2.Snapshot
+	24, // 113: google.bigtable.admin.v2.BigtableTableAdmin.ListSnapshots:output_type -> google.bigtable.admin.v2.ListSnapshotsResponse
+	73, // 114: google.bigtable.admin.v2.BigtableTableAdmin.DeleteSnapshot:output_type -> google.protobuf.Empty
+	72, // 115: google.bigtable.admin.v2.BigtableTableAdmin.CreateBackup:output_type -> google.longrunning.Operation
+	64, // 116: google.bigtable.admin.v2.BigtableTableAdmin.GetBackup:output_type -> google.bigtable.admin.v2.Backup
+	64, // 117: google.bigtable.admin.v2.BigtableTableAdmin.UpdateBackup:output_type -> google.bigtable.admin.v2.Backup
+	73, // 118: google.bigtable.admin.v2.BigtableTableAdmin.DeleteBackup:output_type -> google.protobuf.Empty
+	34, // 119: google.bigtable.admin.v2.BigtableTableAdmin.ListBackups:output_type -> google.bigtable.admin.v2.ListBackupsResponse
+	72, // 120: google.bigtable.admin.v2.BigtableTableAdmin.RestoreTable:output_type -> google.longrunning.Operation
+	72, // 121: google.bigtable.admin.v2.BigtableTableAdmin.CopyBackup:output_type -> google.longrunning.Operation
+	74, // 122: google.bigtable.admin.v2.BigtableTableAdmin.GetIamPolicy:output_type -> google.iam.v1.Policy
+	74, // 123: google.bigtable.admin.v2.BigtableTableAdmin.SetIamPolicy:output_type -> google.iam.v1.Policy
+	75, // 124: google.bigtable.admin.v2.BigtableTableAdmin.TestIamPermissions:output_type -> google.iam.v1.TestIamPermissionsResponse
+	72, // 125: google.bigtable.admin.v2.BigtableTableAdmin.CreateSchemaBundle:output_type -> google.longrunning.Operation
+	72, // 126: google.bigtable.admin.v2.BigtableTableAdmin.UpdateSchemaBundle:output_type -> google.longrunning.Operation
+	67, // 127: google.bigtable.admin.v2.BigtableTableAdmin.GetSchemaBundle:output_type -> google.bigtable.admin.v2.SchemaBundle
+	51, // 128: google.bigtable.admin.v2.BigtableTableAdmin.ListSchemaBundles:output_type -> google.bigtable.admin.v2.ListSchemaBundlesResponse
+	73, // 129: google.bigtable.admin.v2.BigtableTableAdmin.DeleteSchemaBundle:output_type -> google.protobuf.Empty
+	95, // [95:130] is the sub-list for method output_type
+	60, // [60:95] is the sub-list for method input_type
+	60, // [60:60] is the sub-list for extension type_name
+	60, // [60:60] is the sub-list for extension extendee
+	0,  // [0:60] is the sub-list for field type_name
 }
 
 func init() { file_google_bigtable_admin_v2_bigtable_table_admin_proto_init() }

@@ -300,6 +300,41 @@ func NewUserListClient(ctx context.Context, opts ...option.ClientOption) (*UserL
 		client.CallOptions.UpdateUserList = append(client.CallOptions.UpdateUserList, gax.WithClientMetrics(metrics))
 		client.CallOptions.DeleteUserList = append(client.CallOptions.DeleteUserList, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "datamanager",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/datamanager/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "datamanager.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetUserList = append(client.CallOptions.GetUserList, gax.WithClientTracing(tracing))
+		client.CallOptions.ListUserLists = append(client.CallOptions.ListUserLists, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateUserList = append(client.CallOptions.CreateUserList, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateUserList = append(client.CallOptions.UpdateUserList, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteUserList = append(client.CallOptions.DeleteUserList, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "datamanager",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/datamanager/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "datamanager.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetUserList = append(client.CallOptions.GetUserList, gax.WithClientLogging(logging))
+		client.CallOptions.ListUserLists = append(client.CallOptions.ListUserLists, gax.WithClientLogging(logging))
+		client.CallOptions.CreateUserList = append(client.CallOptions.CreateUserList, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateUserList = append(client.CallOptions.UpdateUserList, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteUserList = append(client.CallOptions.DeleteUserList, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -368,11 +403,11 @@ func NewUserListRESTClient(ctx context.Context, opts ...option.ClientOption) (*U
 		return nil, err
 	}
 
-	callOpts := defaultUserListRESTCallOptions()
+	client := UserListClient{CallOptions: defaultUserListRESTCallOptions()}
 	c := &userListRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -389,14 +424,50 @@ func NewUserListRESTClient(ctx context.Context, opts ...option.ClientOption) (*U
 			}),
 		)
 
-		callOpts.GetUserList = append(callOpts.GetUserList, gax.WithClientMetrics(metrics))
-		callOpts.ListUserLists = append(callOpts.ListUserLists, gax.WithClientMetrics(metrics))
-		callOpts.CreateUserList = append(callOpts.CreateUserList, gax.WithClientMetrics(metrics))
-		callOpts.UpdateUserList = append(callOpts.UpdateUserList, gax.WithClientMetrics(metrics))
-		callOpts.DeleteUserList = append(callOpts.DeleteUserList, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetUserList = append(client.CallOptions.GetUserList, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListUserLists = append(client.CallOptions.ListUserLists, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateUserList = append(client.CallOptions.CreateUserList, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateUserList = append(client.CallOptions.UpdateUserList, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteUserList = append(client.CallOptions.DeleteUserList, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "datamanager",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/datamanager/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "datamanager.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetUserList = append(client.CallOptions.GetUserList, gax.WithClientTracing(tracing))
+		client.CallOptions.ListUserLists = append(client.CallOptions.ListUserLists, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateUserList = append(client.CallOptions.CreateUserList, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateUserList = append(client.CallOptions.UpdateUserList, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteUserList = append(client.CallOptions.DeleteUserList, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "datamanager",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/datamanager/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "datamanager.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetUserList = append(client.CallOptions.GetUserList, gax.WithClientLogging(logging))
+		client.CallOptions.ListUserLists = append(client.CallOptions.ListUserLists, gax.WithClientLogging(logging))
+		client.CallOptions.CreateUserList = append(client.CallOptions.CreateUserList, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateUserList = append(client.CallOptions.UpdateUserList, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteUserList = append(client.CallOptions.DeleteUserList, gax.WithClientLogging(logging))
 	}
 
-	return &UserListClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultUserListRESTClientOptions() []option.ClientOption {
@@ -441,9 +512,6 @@ func (c *userListGRPCClient) GetUserList(ctx context.Context, req *datamanagerpb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//datamanager.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.ads.datamanager.v1.UserListService/GetUserList")
 	}
@@ -465,9 +533,6 @@ func (c *userListGRPCClient) ListUserLists(ctx context.Context, req *datamanager
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//datamanager.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.ads.datamanager.v1.UserListService/ListUserLists")
 	}
@@ -517,9 +582,6 @@ func (c *userListGRPCClient) CreateUserList(ctx context.Context, req *datamanage
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//datamanager.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.ads.datamanager.v1.UserListService/CreateUserList")
 	}
@@ -562,9 +624,6 @@ func (c *userListGRPCClient) DeleteUserList(ctx context.Context, req *datamanage
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//datamanager.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.ads.datamanager.v1.UserListService/DeleteUserList")
 	}
@@ -597,6 +656,11 @@ func (c *userListRESTClient) GetUserList(ctx context.Context, req *datamanagerpb
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -610,9 +674,6 @@ func (c *userListRESTClient) GetUserList(ctx context.Context, req *datamanagerpb
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//datamanager.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.ads.datamanager.v1.UserListService/GetUserList")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=accountTypes/*/accounts/*/userLists/*}")
@@ -664,6 +725,11 @@ func (c *userListRESTClient) GetUserList(ctx context.Context, req *datamanagerpb
 //	established product link to the login-account. Format:
 //	accountTypes/{linkedAccountType}/accounts/{linkedAccountId}
 func (c *userListRESTClient) ListUserLists(ctx context.Context, req *datamanagerpb.ListUserListsRequest, opts ...gax.CallOption) *UserListIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.ads.datamanager.v1.UserListService/ListUserLists")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=accountTypes/*/accounts/*}/userLists")
+	}
+	opts = append((*c.CallOptions).ListUserLists[0:len((*c.CallOptions).ListUserLists):len((*c.CallOptions).ListUserLists)], opts...)
 	it := &UserListIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -679,6 +745,11 @@ func (c *userListRESTClient) ListUserLists(ctx context.Context, req *datamanager
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/userLists", req.GetParent())
@@ -698,7 +769,10 @@ func (c *userListRESTClient) ListUserLists(ctx context.Context, req *datamanager
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -708,6 +782,7 @@ func (c *userListRESTClient) ListUserLists(ctx context.Context, req *datamanager
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListUserLists")
@@ -770,6 +845,11 @@ func (c *userListRESTClient) CreateUserList(ctx context.Context, req *datamanage
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/userLists", req.GetParent())
 
 	params := url.Values{}
@@ -786,9 +866,6 @@ func (c *userListRESTClient) CreateUserList(ctx context.Context, req *datamanage
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//datamanager.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.ads.datamanager.v1.UserListService/CreateUserList")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=accountTypes/*/accounts/*}/userLists")
@@ -849,6 +926,11 @@ func (c *userListRESTClient) UpdateUserList(ctx context.Context, req *datamanage
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetUserList().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetUserList().GetName())
@@ -929,6 +1011,11 @@ func (c *userListRESTClient) DeleteUserList(ctx context.Context, req *datamanage
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -945,13 +1032,11 @@ func (c *userListRESTClient) DeleteUserList(ctx context.Context, req *datamanage
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//datamanager.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.ads.datamanager.v1.UserListService/DeleteUserList")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=accountTypes/*/accounts/*/userLists/*}")
 	}
+	opts = append((*c.CallOptions).DeleteUserList[0:len((*c.CallOptions).DeleteUserList):len((*c.CallOptions).DeleteUserList)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path

@@ -95,11 +95,11 @@ const (
 	// Encoded as a JSON-formatted `string` as described in RFC 7159. The
 	// following rules are applied when parsing JSON input:
 	//
-	//   - Whitespace characters are not preserved.
-	//   - If a JSON object has duplicate keys, only the first key is preserved.
-	//   - Members of a JSON object are not guaranteed to have their order
-	//     preserved.
-	//   - JSON array elements will have their order preserved.
+	// - Whitespace characters are not preserved.
+	// - If a JSON object has duplicate keys, only the first key is preserved.
+	// - Members of a JSON object are not guaranteed to have their order
+	//   preserved.
+	// - JSON array elements will have their order preserved.
 	TypeCode_JSON TypeCode = 11
 	// Encoded as a base64-encoded `string`, as described in RFC 4648,
 	// section 4.
@@ -475,9 +475,9 @@ var File_google_spanner_v1_type_proto protoreflect.FileDescriptor
 
 const file_google_spanner_v1_type_proto_rawDesc = "" +
 	"\n" +
-	"\x1cgoogle/spanner/v1/type.proto\x12\x11google.spanner.v1\x1a\x1fgoogle/api/field_behavior.proto\"\xb9\x02\n" +
-	"\x04Type\x124\n" +
-	"\x04code\x18\x01 \x01(\x0e2\x1b.google.spanner.v1.TypeCodeB\x03\xe0A\x02R\x04code\x12E\n" +
+	"\x1cgoogle/spanner/v1/type.proto\x12\x11google.spanner.v1\x1a\x1fgoogle/api/field_behavior.proto\"\xba\x02\n" +
+	"\x04Type\x125\n" +
+	"\x04code\x18\x01 \x01(\x0e2\x1b.google.spanner.v1.TypeCodeB\x04\xe2A\x01\x02R\x04code\x12E\n" +
 	"\x12array_element_type\x18\x02 \x01(\v2\x17.google.spanner.v1.TypeR\x10arrayElementType\x12>\n" +
 	"\vstruct_type\x18\x03 \x01(\v2\x1d.google.spanner.v1.StructTypeR\n" +
 	"structType\x12N\n" +

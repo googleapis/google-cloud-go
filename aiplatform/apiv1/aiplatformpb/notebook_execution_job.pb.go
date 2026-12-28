@@ -697,7 +697,7 @@ var File_google_cloud_aiplatform_v1_notebook_execution_job_proto protoreflect.Fi
 
 const file_google_cloud_aiplatform_v1_notebook_execution_job_proto_rawDesc = "" +
 	"\n" +
-	"7google/cloud/aiplatform/v1/notebook_execution_job.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a0google/cloud/aiplatform/v1/encryption_spec.proto\x1a*google/cloud/aiplatform/v1/job_state.proto\x1a2google/cloud/aiplatform/v1/machine_resources.proto\x1a-google/cloud/aiplatform/v1/network_spec.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\"\xca\x13\n" +
+	"7google/cloud/aiplatform/v1/notebook_execution_job.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a0google/cloud/aiplatform/v1/encryption_spec.proto\x1a*google/cloud/aiplatform/v1/job_state.proto\x1a2google/cloud/aiplatform/v1/machine_resources.proto\x1a-google/cloud/aiplatform/v1/network_spec.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\"\xcf\x13\n" +
 	"\x14NotebookExecutionJob\x12\x89\x01\n" +
 	"\x1adataform_repository_source\x18\x03 \x01(\v2I.google.cloud.aiplatform.v1.NotebookExecutionJob.DataformRepositorySourceH\x00R\x18dataformRepositorySource\x12t\n" +
 	"\x13gcs_notebook_source\x18\x04 \x01(\v2B.google.cloud.aiplatform.v1.NotebookExecutionJob.GcsNotebookSourceH\x00R\x11gcsNotebookSource\x12}\n" +
@@ -708,18 +708,18 @@ const file_google_cloud_aiplatform_v1_notebook_execution_job_proto_rawDesc = "" 
 	"\x0egcs_output_uri\x18\b \x01(\tH\x02R\fgcsOutputUri\x12'\n" +
 	"\x0eexecution_user\x18\t \x01(\tH\x03R\rexecutionUser\x12)\n" +
 	"\x0fservice_account\x18\x12 \x01(\tH\x03R\x0eserviceAccount\x12p\n" +
-	"\x11workbench_runtime\x18\x17 \x01(\v2A.google.cloud.aiplatform.v1.NotebookExecutionJob.WorkbenchRuntimeH\x04R\x10workbenchRuntime\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x03R\x04name\x12!\n" +
+	"\x11workbench_runtime\x18\x17 \x01(\v2A.google.cloud.aiplatform.v1.NotebookExecutionJob.WorkbenchRuntimeH\x04R\x10workbenchRuntime\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04name\x12!\n" +
 	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\x12F\n" +
 	"\x11execution_timeout\x18\x05 \x01(\v2\x19.google.protobuf.DurationR\x10executionTimeout\x12]\n" +
 	"\x16schedule_resource_name\x18\x06 \x01(\tB'\xfaA$\n" +
-	"\"aiplatform.googleapis.com/ScheduleR\x14scheduleResourceName\x12F\n" +
+	"\"aiplatform.googleapis.com/ScheduleR\x14scheduleResourceName\x12G\n" +
 	"\tjob_state\x18\n" +
-	" \x01(\x0e2$.google.cloud.aiplatform.v1.JobStateB\x03\xe0A\x03R\bjobState\x12/\n" +
-	"\x06status\x18\v \x01(\v2\x12.google.rpc.StatusB\x03\xe0A\x03R\x06status\x12@\n" +
-	"\vcreate_time\x18\f \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\r \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
+	" \x01(\x0e2$.google.cloud.aiplatform.v1.JobStateB\x04\xe2A\x01\x03R\bjobState\x120\n" +
+	"\x06status\x18\v \x01(\v2\x12.google.rpc.StatusB\x04\xe2A\x01\x03R\x06status\x12A\n" +
+	"\vcreate_time\x18\f \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\r \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
 	"updateTime\x12T\n" +
 	"\x06labels\x18\x13 \x03(\v2<.google.cloud.aiplatform.v1.NotebookExecutionJob.LabelsEntryR\x06labels\x12\x1f\n" +
 	"\vkernel_name\x18\x14 \x01(\tR\n" +

@@ -627,10 +627,97 @@ func NewInterceptClient(ctx context.Context, opts ...option.ClientOption) (*Inte
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "networksecurity",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/networksecurity/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "networksecurity.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListInterceptEndpointGroups = append(client.CallOptions.ListInterceptEndpointGroups, gax.WithClientTracing(tracing))
+		client.CallOptions.GetInterceptEndpointGroup = append(client.CallOptions.GetInterceptEndpointGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateInterceptEndpointGroup = append(client.CallOptions.CreateInterceptEndpointGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateInterceptEndpointGroup = append(client.CallOptions.UpdateInterceptEndpointGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteInterceptEndpointGroup = append(client.CallOptions.DeleteInterceptEndpointGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.ListInterceptEndpointGroupAssociations = append(client.CallOptions.ListInterceptEndpointGroupAssociations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetInterceptEndpointGroupAssociation = append(client.CallOptions.GetInterceptEndpointGroupAssociation, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateInterceptEndpointGroupAssociation = append(client.CallOptions.CreateInterceptEndpointGroupAssociation, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateInterceptEndpointGroupAssociation = append(client.CallOptions.UpdateInterceptEndpointGroupAssociation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteInterceptEndpointGroupAssociation = append(client.CallOptions.DeleteInterceptEndpointGroupAssociation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListInterceptDeploymentGroups = append(client.CallOptions.ListInterceptDeploymentGroups, gax.WithClientTracing(tracing))
+		client.CallOptions.GetInterceptDeploymentGroup = append(client.CallOptions.GetInterceptDeploymentGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateInterceptDeploymentGroup = append(client.CallOptions.CreateInterceptDeploymentGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateInterceptDeploymentGroup = append(client.CallOptions.UpdateInterceptDeploymentGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteInterceptDeploymentGroup = append(client.CallOptions.DeleteInterceptDeploymentGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.ListInterceptDeployments = append(client.CallOptions.ListInterceptDeployments, gax.WithClientTracing(tracing))
+		client.CallOptions.GetInterceptDeployment = append(client.CallOptions.GetInterceptDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateInterceptDeployment = append(client.CallOptions.CreateInterceptDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateInterceptDeployment = append(client.CallOptions.UpdateInterceptDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteInterceptDeployment = append(client.CallOptions.DeleteInterceptDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "networksecurity",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/networksecurity/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "networksecurity.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListInterceptEndpointGroups = append(client.CallOptions.ListInterceptEndpointGroups, gax.WithClientLogging(logging))
+		client.CallOptions.GetInterceptEndpointGroup = append(client.CallOptions.GetInterceptEndpointGroup, gax.WithClientLogging(logging))
+		client.CallOptions.CreateInterceptEndpointGroup = append(client.CallOptions.CreateInterceptEndpointGroup, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateInterceptEndpointGroup = append(client.CallOptions.UpdateInterceptEndpointGroup, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteInterceptEndpointGroup = append(client.CallOptions.DeleteInterceptEndpointGroup, gax.WithClientLogging(logging))
+		client.CallOptions.ListInterceptEndpointGroupAssociations = append(client.CallOptions.ListInterceptEndpointGroupAssociations, gax.WithClientLogging(logging))
+		client.CallOptions.GetInterceptEndpointGroupAssociation = append(client.CallOptions.GetInterceptEndpointGroupAssociation, gax.WithClientLogging(logging))
+		client.CallOptions.CreateInterceptEndpointGroupAssociation = append(client.CallOptions.CreateInterceptEndpointGroupAssociation, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateInterceptEndpointGroupAssociation = append(client.CallOptions.UpdateInterceptEndpointGroupAssociation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteInterceptEndpointGroupAssociation = append(client.CallOptions.DeleteInterceptEndpointGroupAssociation, gax.WithClientLogging(logging))
+		client.CallOptions.ListInterceptDeploymentGroups = append(client.CallOptions.ListInterceptDeploymentGroups, gax.WithClientLogging(logging))
+		client.CallOptions.GetInterceptDeploymentGroup = append(client.CallOptions.GetInterceptDeploymentGroup, gax.WithClientLogging(logging))
+		client.CallOptions.CreateInterceptDeploymentGroup = append(client.CallOptions.CreateInterceptDeploymentGroup, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateInterceptDeploymentGroup = append(client.CallOptions.UpdateInterceptDeploymentGroup, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteInterceptDeploymentGroup = append(client.CallOptions.DeleteInterceptDeploymentGroup, gax.WithClientLogging(logging))
+		client.CallOptions.ListInterceptDeployments = append(client.CallOptions.ListInterceptDeployments, gax.WithClientLogging(logging))
+		client.CallOptions.GetInterceptDeployment = append(client.CallOptions.GetInterceptDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.CreateInterceptDeployment = append(client.CallOptions.CreateInterceptDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateInterceptDeployment = append(client.CallOptions.UpdateInterceptDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteInterceptDeployment = append(client.CallOptions.DeleteInterceptDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -712,11 +799,11 @@ func NewInterceptRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 		return nil, err
 	}
 
-	callOpts := defaultInterceptRESTCallOptions()
+	client := InterceptClient{CallOptions: defaultInterceptRESTCallOptions()}
 	c := &interceptRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -733,40 +820,124 @@ func NewInterceptRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 			}),
 		)
 
-		callOpts.ListInterceptEndpointGroups = append(callOpts.ListInterceptEndpointGroups, gax.WithClientMetrics(metrics))
-		callOpts.GetInterceptEndpointGroup = append(callOpts.GetInterceptEndpointGroup, gax.WithClientMetrics(metrics))
-		callOpts.CreateInterceptEndpointGroup = append(callOpts.CreateInterceptEndpointGroup, gax.WithClientMetrics(metrics))
-		callOpts.UpdateInterceptEndpointGroup = append(callOpts.UpdateInterceptEndpointGroup, gax.WithClientMetrics(metrics))
-		callOpts.DeleteInterceptEndpointGroup = append(callOpts.DeleteInterceptEndpointGroup, gax.WithClientMetrics(metrics))
-		callOpts.ListInterceptEndpointGroupAssociations = append(callOpts.ListInterceptEndpointGroupAssociations, gax.WithClientMetrics(metrics))
-		callOpts.GetInterceptEndpointGroupAssociation = append(callOpts.GetInterceptEndpointGroupAssociation, gax.WithClientMetrics(metrics))
-		callOpts.CreateInterceptEndpointGroupAssociation = append(callOpts.CreateInterceptEndpointGroupAssociation, gax.WithClientMetrics(metrics))
-		callOpts.UpdateInterceptEndpointGroupAssociation = append(callOpts.UpdateInterceptEndpointGroupAssociation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteInterceptEndpointGroupAssociation = append(callOpts.DeleteInterceptEndpointGroupAssociation, gax.WithClientMetrics(metrics))
-		callOpts.ListInterceptDeploymentGroups = append(callOpts.ListInterceptDeploymentGroups, gax.WithClientMetrics(metrics))
-		callOpts.GetInterceptDeploymentGroup = append(callOpts.GetInterceptDeploymentGroup, gax.WithClientMetrics(metrics))
-		callOpts.CreateInterceptDeploymentGroup = append(callOpts.CreateInterceptDeploymentGroup, gax.WithClientMetrics(metrics))
-		callOpts.UpdateInterceptDeploymentGroup = append(callOpts.UpdateInterceptDeploymentGroup, gax.WithClientMetrics(metrics))
-		callOpts.DeleteInterceptDeploymentGroup = append(callOpts.DeleteInterceptDeploymentGroup, gax.WithClientMetrics(metrics))
-		callOpts.ListInterceptDeployments = append(callOpts.ListInterceptDeployments, gax.WithClientMetrics(metrics))
-		callOpts.GetInterceptDeployment = append(callOpts.GetInterceptDeployment, gax.WithClientMetrics(metrics))
-		callOpts.CreateInterceptDeployment = append(callOpts.CreateInterceptDeployment, gax.WithClientMetrics(metrics))
-		callOpts.UpdateInterceptDeployment = append(callOpts.UpdateInterceptDeployment, gax.WithClientMetrics(metrics))
-		callOpts.DeleteInterceptDeployment = append(callOpts.DeleteInterceptDeployment, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListInterceptEndpointGroups = append(client.CallOptions.ListInterceptEndpointGroups, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetInterceptEndpointGroup = append(client.CallOptions.GetInterceptEndpointGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateInterceptEndpointGroup = append(client.CallOptions.CreateInterceptEndpointGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateInterceptEndpointGroup = append(client.CallOptions.UpdateInterceptEndpointGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteInterceptEndpointGroup = append(client.CallOptions.DeleteInterceptEndpointGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListInterceptEndpointGroupAssociations = append(client.CallOptions.ListInterceptEndpointGroupAssociations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetInterceptEndpointGroupAssociation = append(client.CallOptions.GetInterceptEndpointGroupAssociation, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateInterceptEndpointGroupAssociation = append(client.CallOptions.CreateInterceptEndpointGroupAssociation, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateInterceptEndpointGroupAssociation = append(client.CallOptions.UpdateInterceptEndpointGroupAssociation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteInterceptEndpointGroupAssociation = append(client.CallOptions.DeleteInterceptEndpointGroupAssociation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListInterceptDeploymentGroups = append(client.CallOptions.ListInterceptDeploymentGroups, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetInterceptDeploymentGroup = append(client.CallOptions.GetInterceptDeploymentGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateInterceptDeploymentGroup = append(client.CallOptions.CreateInterceptDeploymentGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateInterceptDeploymentGroup = append(client.CallOptions.UpdateInterceptDeploymentGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteInterceptDeploymentGroup = append(client.CallOptions.DeleteInterceptDeploymentGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListInterceptDeployments = append(client.CallOptions.ListInterceptDeployments, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetInterceptDeployment = append(client.CallOptions.GetInterceptDeployment, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateInterceptDeployment = append(client.CallOptions.CreateInterceptDeployment, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateInterceptDeployment = append(client.CallOptions.UpdateInterceptDeployment, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteInterceptDeployment = append(client.CallOptions.DeleteInterceptDeployment, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "networksecurity",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/networksecurity/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "networksecurity.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListInterceptEndpointGroups = append(client.CallOptions.ListInterceptEndpointGroups, gax.WithClientTracing(tracing))
+		client.CallOptions.GetInterceptEndpointGroup = append(client.CallOptions.GetInterceptEndpointGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateInterceptEndpointGroup = append(client.CallOptions.CreateInterceptEndpointGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateInterceptEndpointGroup = append(client.CallOptions.UpdateInterceptEndpointGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteInterceptEndpointGroup = append(client.CallOptions.DeleteInterceptEndpointGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.ListInterceptEndpointGroupAssociations = append(client.CallOptions.ListInterceptEndpointGroupAssociations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetInterceptEndpointGroupAssociation = append(client.CallOptions.GetInterceptEndpointGroupAssociation, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateInterceptEndpointGroupAssociation = append(client.CallOptions.CreateInterceptEndpointGroupAssociation, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateInterceptEndpointGroupAssociation = append(client.CallOptions.UpdateInterceptEndpointGroupAssociation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteInterceptEndpointGroupAssociation = append(client.CallOptions.DeleteInterceptEndpointGroupAssociation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListInterceptDeploymentGroups = append(client.CallOptions.ListInterceptDeploymentGroups, gax.WithClientTracing(tracing))
+		client.CallOptions.GetInterceptDeploymentGroup = append(client.CallOptions.GetInterceptDeploymentGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateInterceptDeploymentGroup = append(client.CallOptions.CreateInterceptDeploymentGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateInterceptDeploymentGroup = append(client.CallOptions.UpdateInterceptDeploymentGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteInterceptDeploymentGroup = append(client.CallOptions.DeleteInterceptDeploymentGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.ListInterceptDeployments = append(client.CallOptions.ListInterceptDeployments, gax.WithClientTracing(tracing))
+		client.CallOptions.GetInterceptDeployment = append(client.CallOptions.GetInterceptDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateInterceptDeployment = append(client.CallOptions.CreateInterceptDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateInterceptDeployment = append(client.CallOptions.UpdateInterceptDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteInterceptDeployment = append(client.CallOptions.DeleteInterceptDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "networksecurity",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/networksecurity/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "networksecurity.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListInterceptEndpointGroups = append(client.CallOptions.ListInterceptEndpointGroups, gax.WithClientLogging(logging))
+		client.CallOptions.GetInterceptEndpointGroup = append(client.CallOptions.GetInterceptEndpointGroup, gax.WithClientLogging(logging))
+		client.CallOptions.CreateInterceptEndpointGroup = append(client.CallOptions.CreateInterceptEndpointGroup, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateInterceptEndpointGroup = append(client.CallOptions.UpdateInterceptEndpointGroup, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteInterceptEndpointGroup = append(client.CallOptions.DeleteInterceptEndpointGroup, gax.WithClientLogging(logging))
+		client.CallOptions.ListInterceptEndpointGroupAssociations = append(client.CallOptions.ListInterceptEndpointGroupAssociations, gax.WithClientLogging(logging))
+		client.CallOptions.GetInterceptEndpointGroupAssociation = append(client.CallOptions.GetInterceptEndpointGroupAssociation, gax.WithClientLogging(logging))
+		client.CallOptions.CreateInterceptEndpointGroupAssociation = append(client.CallOptions.CreateInterceptEndpointGroupAssociation, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateInterceptEndpointGroupAssociation = append(client.CallOptions.UpdateInterceptEndpointGroupAssociation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteInterceptEndpointGroupAssociation = append(client.CallOptions.DeleteInterceptEndpointGroupAssociation, gax.WithClientLogging(logging))
+		client.CallOptions.ListInterceptDeploymentGroups = append(client.CallOptions.ListInterceptDeploymentGroups, gax.WithClientLogging(logging))
+		client.CallOptions.GetInterceptDeploymentGroup = append(client.CallOptions.GetInterceptDeploymentGroup, gax.WithClientLogging(logging))
+		client.CallOptions.CreateInterceptDeploymentGroup = append(client.CallOptions.CreateInterceptDeploymentGroup, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateInterceptDeploymentGroup = append(client.CallOptions.UpdateInterceptDeploymentGroup, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteInterceptDeploymentGroup = append(client.CallOptions.DeleteInterceptDeploymentGroup, gax.WithClientLogging(logging))
+		client.CallOptions.ListInterceptDeployments = append(client.CallOptions.ListInterceptDeployments, gax.WithClientLogging(logging))
+		client.CallOptions.GetInterceptDeployment = append(client.CallOptions.GetInterceptDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.CreateInterceptDeployment = append(client.CallOptions.CreateInterceptDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateInterceptDeployment = append(client.CallOptions.UpdateInterceptDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteInterceptDeployment = append(client.CallOptions.DeleteInterceptDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -774,7 +945,8 @@ func NewInterceptRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 	}
 	c.LROClient = &opClient
 
-	return &InterceptClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultInterceptRESTClientOptions() []option.ClientOption {
@@ -819,9 +991,6 @@ func (c *interceptGRPCClient) ListInterceptEndpointGroups(ctx context.Context, r
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.Intercept/ListInterceptEndpointGroups")
 	}
@@ -871,9 +1040,6 @@ func (c *interceptGRPCClient) GetInterceptEndpointGroup(ctx context.Context, req
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.Intercept/GetInterceptEndpointGroup")
 	}
@@ -895,9 +1061,6 @@ func (c *interceptGRPCClient) CreateInterceptEndpointGroup(ctx context.Context, 
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.Intercept/CreateInterceptEndpointGroup")
 	}
@@ -952,9 +1115,6 @@ func (c *interceptGRPCClient) DeleteInterceptEndpointGroup(ctx context.Context, 
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.Intercept/DeleteInterceptEndpointGroup")
 	}
@@ -982,9 +1142,6 @@ func (c *interceptGRPCClient) ListInterceptEndpointGroupAssociations(ctx context
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.Intercept/ListInterceptEndpointGroupAssociations")
 	}
@@ -1034,9 +1191,6 @@ func (c *interceptGRPCClient) GetInterceptEndpointGroupAssociation(ctx context.C
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.Intercept/GetInterceptEndpointGroupAssociation")
 	}
@@ -1058,9 +1212,6 @@ func (c *interceptGRPCClient) CreateInterceptEndpointGroupAssociation(ctx contex
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.Intercept/CreateInterceptEndpointGroupAssociation")
 	}
@@ -1115,9 +1266,6 @@ func (c *interceptGRPCClient) DeleteInterceptEndpointGroupAssociation(ctx contex
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.Intercept/DeleteInterceptEndpointGroupAssociation")
 	}
@@ -1145,9 +1293,6 @@ func (c *interceptGRPCClient) ListInterceptDeploymentGroups(ctx context.Context,
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.Intercept/ListInterceptDeploymentGroups")
 	}
@@ -1197,9 +1342,6 @@ func (c *interceptGRPCClient) GetInterceptDeploymentGroup(ctx context.Context, r
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.Intercept/GetInterceptDeploymentGroup")
 	}
@@ -1221,9 +1363,6 @@ func (c *interceptGRPCClient) CreateInterceptDeploymentGroup(ctx context.Context
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.Intercept/CreateInterceptDeploymentGroup")
 	}
@@ -1278,9 +1417,6 @@ func (c *interceptGRPCClient) DeleteInterceptDeploymentGroup(ctx context.Context
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.Intercept/DeleteInterceptDeploymentGroup")
 	}
@@ -1308,9 +1444,6 @@ func (c *interceptGRPCClient) ListInterceptDeployments(ctx context.Context, req 
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.Intercept/ListInterceptDeployments")
 	}
@@ -1360,9 +1493,6 @@ func (c *interceptGRPCClient) GetInterceptDeployment(ctx context.Context, req *n
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.Intercept/GetInterceptDeployment")
 	}
@@ -1384,9 +1514,6 @@ func (c *interceptGRPCClient) CreateInterceptDeployment(ctx context.Context, req
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.Intercept/CreateInterceptDeployment")
 	}
@@ -1441,9 +1568,6 @@ func (c *interceptGRPCClient) DeleteInterceptDeployment(ctx context.Context, req
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.Intercept/DeleteInterceptDeployment")
 	}
@@ -1541,9 +1665,6 @@ func (c *interceptGRPCClient) GetIamPolicy(ctx context.Context, req *iampb.GetIa
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/GetIamPolicy")
 	}
@@ -1565,9 +1686,6 @@ func (c *interceptGRPCClient) SetIamPolicy(ctx context.Context, req *iampb.SetIa
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/SetIamPolicy")
 	}
@@ -1589,9 +1707,6 @@ func (c *interceptGRPCClient) TestIamPermissions(ctx context.Context, req *iampb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/TestIamPermissions")
 	}
@@ -1715,6 +1830,11 @@ func (c *interceptGRPCClient) ListOperations(ctx context.Context, req *longrunni
 // ListInterceptEndpointGroups lists endpoint groups in a given project and location.
 // See https://google.aip.dev/132 (at https://google.aip.dev/132).
 func (c *interceptRESTClient) ListInterceptEndpointGroups(ctx context.Context, req *networksecuritypb.ListInterceptEndpointGroupsRequest, opts ...gax.CallOption) *InterceptEndpointGroupIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.Intercept/ListInterceptEndpointGroups")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/interceptEndpointGroups")
+	}
+	opts = append((*c.CallOptions).ListInterceptEndpointGroups[0:len((*c.CallOptions).ListInterceptEndpointGroups):len((*c.CallOptions).ListInterceptEndpointGroups)], opts...)
 	it := &InterceptEndpointGroupIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1730,6 +1850,11 @@ func (c *interceptRESTClient) ListInterceptEndpointGroups(ctx context.Context, r
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/interceptEndpointGroups", req.GetParent())
@@ -1752,7 +1877,10 @@ func (c *interceptRESTClient) ListInterceptEndpointGroups(ctx context.Context, r
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1762,6 +1890,7 @@ func (c *interceptRESTClient) ListInterceptEndpointGroups(ctx context.Context, r
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListInterceptEndpointGroups")
@@ -1804,6 +1933,11 @@ func (c *interceptRESTClient) GetInterceptEndpointGroup(ctx context.Context, req
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -1817,9 +1951,6 @@ func (c *interceptRESTClient) GetInterceptEndpointGroup(ctx context.Context, req
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.Intercept/GetInterceptEndpointGroup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/interceptEndpointGroups/*}")
@@ -1869,6 +2000,11 @@ func (c *interceptRESTClient) CreateInterceptEndpointGroup(ctx context.Context, 
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/interceptEndpointGroups", req.GetParent())
 
 	params := url.Values{}
@@ -1886,13 +2022,11 @@ func (c *interceptRESTClient) CreateInterceptEndpointGroup(ctx context.Context, 
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.Intercept/CreateInterceptEndpointGroup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/interceptEndpointGroups")
 	}
+	opts = append((*c.CallOptions).CreateInterceptEndpointGroup[0:len((*c.CallOptions).CreateInterceptEndpointGroup):len((*c.CallOptions).CreateInterceptEndpointGroup)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1945,6 +2079,11 @@ func (c *interceptRESTClient) UpdateInterceptEndpointGroup(ctx context.Context, 
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetInterceptEndpointGroup().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetInterceptEndpointGroup().GetName())
 
 	params := url.Values{}
@@ -1972,6 +2111,7 @@ func (c *interceptRESTClient) UpdateInterceptEndpointGroup(ctx context.Context, 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.Intercept/UpdateInterceptEndpointGroup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{intercept_endpoint_group.name=projects/*/locations/*/interceptEndpointGroups/*}")
 	}
+	opts = append((*c.CallOptions).UpdateInterceptEndpointGroup[0:len((*c.CallOptions).UpdateInterceptEndpointGroup):len((*c.CallOptions).UpdateInterceptEndpointGroup)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2017,6 +2157,11 @@ func (c *interceptRESTClient) DeleteInterceptEndpointGroup(ctx context.Context, 
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2033,13 +2178,11 @@ func (c *interceptRESTClient) DeleteInterceptEndpointGroup(ctx context.Context, 
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.Intercept/DeleteInterceptEndpointGroup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/interceptEndpointGroups/*}")
 	}
+	opts = append((*c.CallOptions).DeleteInterceptEndpointGroup[0:len((*c.CallOptions).DeleteInterceptEndpointGroup):len((*c.CallOptions).DeleteInterceptEndpointGroup)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2081,6 +2224,11 @@ func (c *interceptRESTClient) DeleteInterceptEndpointGroup(ctx context.Context, 
 // ListInterceptEndpointGroupAssociations lists associations in a given project and location.
 // See https://google.aip.dev/132 (at https://google.aip.dev/132).
 func (c *interceptRESTClient) ListInterceptEndpointGroupAssociations(ctx context.Context, req *networksecuritypb.ListInterceptEndpointGroupAssociationsRequest, opts ...gax.CallOption) *InterceptEndpointGroupAssociationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.Intercept/ListInterceptEndpointGroupAssociations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/interceptEndpointGroupAssociations")
+	}
+	opts = append((*c.CallOptions).ListInterceptEndpointGroupAssociations[0:len((*c.CallOptions).ListInterceptEndpointGroupAssociations):len((*c.CallOptions).ListInterceptEndpointGroupAssociations)], opts...)
 	it := &InterceptEndpointGroupAssociationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2096,6 +2244,11 @@ func (c *interceptRESTClient) ListInterceptEndpointGroupAssociations(ctx context
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/interceptEndpointGroupAssociations", req.GetParent())
@@ -2118,7 +2271,10 @@ func (c *interceptRESTClient) ListInterceptEndpointGroupAssociations(ctx context
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2128,6 +2284,7 @@ func (c *interceptRESTClient) ListInterceptEndpointGroupAssociations(ctx context
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListInterceptEndpointGroupAssociations")
@@ -2170,6 +2327,11 @@ func (c *interceptRESTClient) GetInterceptEndpointGroupAssociation(ctx context.C
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2183,9 +2345,6 @@ func (c *interceptRESTClient) GetInterceptEndpointGroupAssociation(ctx context.C
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.Intercept/GetInterceptEndpointGroupAssociation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/interceptEndpointGroupAssociations/*}")
@@ -2235,6 +2394,11 @@ func (c *interceptRESTClient) CreateInterceptEndpointGroupAssociation(ctx contex
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/interceptEndpointGroupAssociations", req.GetParent())
 
 	params := url.Values{}
@@ -2254,13 +2418,11 @@ func (c *interceptRESTClient) CreateInterceptEndpointGroupAssociation(ctx contex
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.Intercept/CreateInterceptEndpointGroupAssociation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/interceptEndpointGroupAssociations")
 	}
+	opts = append((*c.CallOptions).CreateInterceptEndpointGroupAssociation[0:len((*c.CallOptions).CreateInterceptEndpointGroupAssociation):len((*c.CallOptions).CreateInterceptEndpointGroupAssociation)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2313,6 +2475,11 @@ func (c *interceptRESTClient) UpdateInterceptEndpointGroupAssociation(ctx contex
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetInterceptEndpointGroupAssociation().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetInterceptEndpointGroupAssociation().GetName())
 
 	params := url.Values{}
@@ -2340,6 +2507,7 @@ func (c *interceptRESTClient) UpdateInterceptEndpointGroupAssociation(ctx contex
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.Intercept/UpdateInterceptEndpointGroupAssociation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{intercept_endpoint_group_association.name=projects/*/locations/*/interceptEndpointGroupAssociations/*}")
 	}
+	opts = append((*c.CallOptions).UpdateInterceptEndpointGroupAssociation[0:len((*c.CallOptions).UpdateInterceptEndpointGroupAssociation):len((*c.CallOptions).UpdateInterceptEndpointGroupAssociation)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2385,6 +2553,11 @@ func (c *interceptRESTClient) DeleteInterceptEndpointGroupAssociation(ctx contex
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2401,13 +2574,11 @@ func (c *interceptRESTClient) DeleteInterceptEndpointGroupAssociation(ctx contex
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.Intercept/DeleteInterceptEndpointGroupAssociation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/interceptEndpointGroupAssociations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteInterceptEndpointGroupAssociation[0:len((*c.CallOptions).DeleteInterceptEndpointGroupAssociation):len((*c.CallOptions).DeleteInterceptEndpointGroupAssociation)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2449,6 +2620,11 @@ func (c *interceptRESTClient) DeleteInterceptEndpointGroupAssociation(ctx contex
 // ListInterceptDeploymentGroups lists deployment groups in a given project and location.
 // See https://google.aip.dev/132 (at https://google.aip.dev/132).
 func (c *interceptRESTClient) ListInterceptDeploymentGroups(ctx context.Context, req *networksecuritypb.ListInterceptDeploymentGroupsRequest, opts ...gax.CallOption) *InterceptDeploymentGroupIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.Intercept/ListInterceptDeploymentGroups")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/interceptDeploymentGroups")
+	}
+	opts = append((*c.CallOptions).ListInterceptDeploymentGroups[0:len((*c.CallOptions).ListInterceptDeploymentGroups):len((*c.CallOptions).ListInterceptDeploymentGroups)], opts...)
 	it := &InterceptDeploymentGroupIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2464,6 +2640,11 @@ func (c *interceptRESTClient) ListInterceptDeploymentGroups(ctx context.Context,
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/interceptDeploymentGroups", req.GetParent())
@@ -2486,7 +2667,10 @@ func (c *interceptRESTClient) ListInterceptDeploymentGroups(ctx context.Context,
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2496,6 +2680,7 @@ func (c *interceptRESTClient) ListInterceptDeploymentGroups(ctx context.Context,
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListInterceptDeploymentGroups")
@@ -2538,6 +2723,11 @@ func (c *interceptRESTClient) GetInterceptDeploymentGroup(ctx context.Context, r
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2551,9 +2741,6 @@ func (c *interceptRESTClient) GetInterceptDeploymentGroup(ctx context.Context, r
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.Intercept/GetInterceptDeploymentGroup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/interceptDeploymentGroups/*}")
@@ -2603,6 +2790,11 @@ func (c *interceptRESTClient) CreateInterceptDeploymentGroup(ctx context.Context
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/interceptDeploymentGroups", req.GetParent())
 
 	params := url.Values{}
@@ -2620,13 +2812,11 @@ func (c *interceptRESTClient) CreateInterceptDeploymentGroup(ctx context.Context
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.Intercept/CreateInterceptDeploymentGroup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/interceptDeploymentGroups")
 	}
+	opts = append((*c.CallOptions).CreateInterceptDeploymentGroup[0:len((*c.CallOptions).CreateInterceptDeploymentGroup):len((*c.CallOptions).CreateInterceptDeploymentGroup)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2679,6 +2869,11 @@ func (c *interceptRESTClient) UpdateInterceptDeploymentGroup(ctx context.Context
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetInterceptDeploymentGroup().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetInterceptDeploymentGroup().GetName())
 
 	params := url.Values{}
@@ -2706,6 +2901,7 @@ func (c *interceptRESTClient) UpdateInterceptDeploymentGroup(ctx context.Context
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.Intercept/UpdateInterceptDeploymentGroup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{intercept_deployment_group.name=projects/*/locations/*/interceptDeploymentGroups/*}")
 	}
+	opts = append((*c.CallOptions).UpdateInterceptDeploymentGroup[0:len((*c.CallOptions).UpdateInterceptDeploymentGroup):len((*c.CallOptions).UpdateInterceptDeploymentGroup)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2751,6 +2947,11 @@ func (c *interceptRESTClient) DeleteInterceptDeploymentGroup(ctx context.Context
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2767,13 +2968,11 @@ func (c *interceptRESTClient) DeleteInterceptDeploymentGroup(ctx context.Context
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.Intercept/DeleteInterceptDeploymentGroup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/interceptDeploymentGroups/*}")
 	}
+	opts = append((*c.CallOptions).DeleteInterceptDeploymentGroup[0:len((*c.CallOptions).DeleteInterceptDeploymentGroup):len((*c.CallOptions).DeleteInterceptDeploymentGroup)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2815,6 +3014,11 @@ func (c *interceptRESTClient) DeleteInterceptDeploymentGroup(ctx context.Context
 // ListInterceptDeployments lists deployments in a given project and location.
 // See https://google.aip.dev/132 (at https://google.aip.dev/132).
 func (c *interceptRESTClient) ListInterceptDeployments(ctx context.Context, req *networksecuritypb.ListInterceptDeploymentsRequest, opts ...gax.CallOption) *InterceptDeploymentIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.Intercept/ListInterceptDeployments")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/interceptDeployments")
+	}
+	opts = append((*c.CallOptions).ListInterceptDeployments[0:len((*c.CallOptions).ListInterceptDeployments):len((*c.CallOptions).ListInterceptDeployments)], opts...)
 	it := &InterceptDeploymentIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2830,6 +3034,11 @@ func (c *interceptRESTClient) ListInterceptDeployments(ctx context.Context, req 
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/interceptDeployments", req.GetParent())
@@ -2852,7 +3061,10 @@ func (c *interceptRESTClient) ListInterceptDeployments(ctx context.Context, req 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2862,6 +3074,7 @@ func (c *interceptRESTClient) ListInterceptDeployments(ctx context.Context, req 
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListInterceptDeployments")
@@ -2904,6 +3117,11 @@ func (c *interceptRESTClient) GetInterceptDeployment(ctx context.Context, req *n
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2917,9 +3135,6 @@ func (c *interceptRESTClient) GetInterceptDeployment(ctx context.Context, req *n
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.Intercept/GetInterceptDeployment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/interceptDeployments/*}")
@@ -2969,6 +3184,11 @@ func (c *interceptRESTClient) CreateInterceptDeployment(ctx context.Context, req
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/interceptDeployments", req.GetParent())
 
 	params := url.Values{}
@@ -2986,13 +3206,11 @@ func (c *interceptRESTClient) CreateInterceptDeployment(ctx context.Context, req
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.Intercept/CreateInterceptDeployment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/interceptDeployments")
 	}
+	opts = append((*c.CallOptions).CreateInterceptDeployment[0:len((*c.CallOptions).CreateInterceptDeployment):len((*c.CallOptions).CreateInterceptDeployment)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3045,6 +3263,11 @@ func (c *interceptRESTClient) UpdateInterceptDeployment(ctx context.Context, req
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetInterceptDeployment().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetInterceptDeployment().GetName())
 
 	params := url.Values{}
@@ -3072,6 +3295,7 @@ func (c *interceptRESTClient) UpdateInterceptDeployment(ctx context.Context, req
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.Intercept/UpdateInterceptDeployment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{intercept_deployment.name=projects/*/locations/*/interceptDeployments/*}")
 	}
+	opts = append((*c.CallOptions).UpdateInterceptDeployment[0:len((*c.CallOptions).UpdateInterceptDeployment):len((*c.CallOptions).UpdateInterceptDeployment)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3117,6 +3341,11 @@ func (c *interceptRESTClient) DeleteInterceptDeployment(ctx context.Context, req
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -3133,13 +3362,11 @@ func (c *interceptRESTClient) DeleteInterceptDeployment(ctx context.Context, req
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.Intercept/DeleteInterceptDeployment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/interceptDeployments/*}")
 	}
+	opts = append((*c.CallOptions).DeleteInterceptDeployment[0:len((*c.CallOptions).DeleteInterceptDeployment):len((*c.CallOptions).DeleteInterceptDeployment)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3182,6 +3409,11 @@ func (c *interceptRESTClient) DeleteInterceptDeployment(ctx context.Context, req
 func (c *interceptRESTClient) GetLocation(ctx context.Context, req *locationpb.GetLocationRequest, opts ...gax.CallOption) (*locationpb.Location, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -3249,6 +3481,11 @@ func (c *interceptRESTClient) GetLocation(ctx context.Context, req *locationpb.G
 // incorporated into the request path based on the specific service
 // implementation and version.
 func (c *interceptRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3264,6 +3501,11 @@ func (c *interceptRESTClient) ListLocations(ctx context.Context, req *locationpb
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/locations", req.GetName())
@@ -3283,7 +3525,10 @@ func (c *interceptRESTClient) ListLocations(ctx context.Context, req *locationpb
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3293,6 +3538,7 @@ func (c *interceptRESTClient) ListLocations(ctx context.Context, req *locationpb
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -3335,6 +3581,11 @@ func (c *interceptRESTClient) GetIamPolicy(ctx context.Context, req *iampb.GetIa
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:getIamPolicy", req.GetResource())
 
 	params := url.Values{}
@@ -3351,9 +3602,6 @@ func (c *interceptRESTClient) GetIamPolicy(ctx context.Context, req *iampb.GetIa
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/GetIamPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{resource=projects/*/locations/*/addressGroups/*}:getIamPolicy")
@@ -3405,6 +3653,11 @@ func (c *interceptRESTClient) SetIamPolicy(ctx context.Context, req *iampb.SetIa
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:setIamPolicy", req.GetResource())
 
 	params := url.Values{}
@@ -3418,9 +3671,6 @@ func (c *interceptRESTClient) SetIamPolicy(ctx context.Context, req *iampb.SetIa
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/SetIamPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{resource=projects/*/locations/*/addressGroups/*}:setIamPolicy")
@@ -3474,6 +3724,11 @@ func (c *interceptRESTClient) TestIamPermissions(ctx context.Context, req *iampb
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:testIamPermissions", req.GetResource())
 
 	params := url.Values{}
@@ -3487,9 +3742,6 @@ func (c *interceptRESTClient) TestIamPermissions(ctx context.Context, req *iampb
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/TestIamPermissions")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{resource=projects/*/locations/*/addressGroups/*}:testIamPermissions")
@@ -3537,6 +3789,11 @@ func (c *interceptRESTClient) CancelOperation(ctx context.Context, req *longrunn
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:cancel", req.GetName())
 
 	params := url.Values{}
@@ -3554,6 +3811,7 @@ func (c *interceptRESTClient) CancelOperation(ctx context.Context, req *longrunn
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3576,6 +3834,11 @@ func (c *interceptRESTClient) DeleteOperation(ctx context.Context, req *longrunn
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -3593,6 +3856,7 @@ func (c *interceptRESTClient) DeleteOperation(ctx context.Context, req *longrunn
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3613,6 +3877,11 @@ func (c *interceptRESTClient) DeleteOperation(ctx context.Context, req *longrunn
 func (c *interceptRESTClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -3665,6 +3934,11 @@ func (c *interceptRESTClient) GetOperation(ctx context.Context, req *longrunning
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *interceptRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3680,6 +3954,11 @@ func (c *interceptRESTClient) ListOperations(ctx context.Context, req *longrunni
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/operations", req.GetName())
@@ -3702,7 +3981,10 @@ func (c *interceptRESTClient) ListOperations(ctx context.Context, req *longrunni
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3712,6 +3994,7 @@ func (c *interceptRESTClient) ListOperations(ctx context.Context, req *longrunni
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

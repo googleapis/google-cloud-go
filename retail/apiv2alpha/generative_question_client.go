@@ -281,6 +281,45 @@ func NewGenerativeQuestionClient(ctx context.Context, opts ...option.ClientOptio
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "retail",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/retail/apiv2alpha",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "retail.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.UpdateGenerativeQuestionsFeatureConfig = append(client.CallOptions.UpdateGenerativeQuestionsFeatureConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetGenerativeQuestionsFeatureConfig = append(client.CallOptions.GetGenerativeQuestionsFeatureConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ListGenerativeQuestionConfigs = append(client.CallOptions.ListGenerativeQuestionConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateGenerativeQuestionConfig = append(client.CallOptions.UpdateGenerativeQuestionConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchUpdateGenerativeQuestionConfigs = append(client.CallOptions.BatchUpdateGenerativeQuestionConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "retail",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/retail/apiv2alpha",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "retail.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.UpdateGenerativeQuestionsFeatureConfig = append(client.CallOptions.UpdateGenerativeQuestionsFeatureConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetGenerativeQuestionsFeatureConfig = append(client.CallOptions.GetGenerativeQuestionsFeatureConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ListGenerativeQuestionConfigs = append(client.CallOptions.ListGenerativeQuestionConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateGenerativeQuestionConfig = append(client.CallOptions.UpdateGenerativeQuestionConfig, gax.WithClientLogging(logging))
+		client.CallOptions.BatchUpdateGenerativeQuestionConfigs = append(client.CallOptions.BatchUpdateGenerativeQuestionConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -349,11 +388,11 @@ func NewGenerativeQuestionRESTClient(ctx context.Context, opts ...option.ClientO
 		return nil, err
 	}
 
-	callOpts := defaultGenerativeQuestionRESTCallOptions()
+	client := GenerativeQuestionClient{CallOptions: defaultGenerativeQuestionRESTCallOptions()}
 	c := &generativeQuestionRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -370,16 +409,56 @@ func NewGenerativeQuestionRESTClient(ctx context.Context, opts ...option.ClientO
 			}),
 		)
 
-		callOpts.UpdateGenerativeQuestionsFeatureConfig = append(callOpts.UpdateGenerativeQuestionsFeatureConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetGenerativeQuestionsFeatureConfig = append(callOpts.GetGenerativeQuestionsFeatureConfig, gax.WithClientMetrics(metrics))
-		callOpts.ListGenerativeQuestionConfigs = append(callOpts.ListGenerativeQuestionConfigs, gax.WithClientMetrics(metrics))
-		callOpts.UpdateGenerativeQuestionConfig = append(callOpts.UpdateGenerativeQuestionConfig, gax.WithClientMetrics(metrics))
-		callOpts.BatchUpdateGenerativeQuestionConfigs = append(callOpts.BatchUpdateGenerativeQuestionConfigs, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateGenerativeQuestionsFeatureConfig = append(client.CallOptions.UpdateGenerativeQuestionsFeatureConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetGenerativeQuestionsFeatureConfig = append(client.CallOptions.GetGenerativeQuestionsFeatureConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListGenerativeQuestionConfigs = append(client.CallOptions.ListGenerativeQuestionConfigs, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateGenerativeQuestionConfig = append(client.CallOptions.UpdateGenerativeQuestionConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchUpdateGenerativeQuestionConfigs = append(client.CallOptions.BatchUpdateGenerativeQuestionConfigs, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "retail",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/retail/apiv2alpha",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "retail.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.UpdateGenerativeQuestionsFeatureConfig = append(client.CallOptions.UpdateGenerativeQuestionsFeatureConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetGenerativeQuestionsFeatureConfig = append(client.CallOptions.GetGenerativeQuestionsFeatureConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ListGenerativeQuestionConfigs = append(client.CallOptions.ListGenerativeQuestionConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateGenerativeQuestionConfig = append(client.CallOptions.UpdateGenerativeQuestionConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchUpdateGenerativeQuestionConfigs = append(client.CallOptions.BatchUpdateGenerativeQuestionConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "retail",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/retail/apiv2alpha",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "retail.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.UpdateGenerativeQuestionsFeatureConfig = append(client.CallOptions.UpdateGenerativeQuestionsFeatureConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetGenerativeQuestionsFeatureConfig = append(client.CallOptions.GetGenerativeQuestionsFeatureConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ListGenerativeQuestionConfigs = append(client.CallOptions.ListGenerativeQuestionConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateGenerativeQuestionConfig = append(client.CallOptions.UpdateGenerativeQuestionConfig, gax.WithClientLogging(logging))
+		client.CallOptions.BatchUpdateGenerativeQuestionConfigs = append(client.CallOptions.BatchUpdateGenerativeQuestionConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
-	return &GenerativeQuestionClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultGenerativeQuestionRESTClientOptions() []option.ClientOption {
@@ -445,9 +524,6 @@ func (c *generativeQuestionGRPCClient) GetGenerativeQuestionsFeatureConfig(ctx c
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//retail.googleapis.com/%v", req.GetCatalog()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2alpha.GenerativeQuestionService/GetGenerativeQuestionsFeatureConfig")
 	}
@@ -469,9 +545,6 @@ func (c *generativeQuestionGRPCClient) ListGenerativeQuestionConfigs(ctx context
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//retail.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2alpha.GenerativeQuestionService/ListGenerativeQuestionConfigs")
 	}
@@ -514,9 +587,6 @@ func (c *generativeQuestionGRPCClient) BatchUpdateGenerativeQuestionConfigs(ctx 
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//retail.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2alpha.GenerativeQuestionService/BatchUpdateGenerativeQuestionConfigs")
 	}
@@ -617,6 +687,11 @@ func (c *generativeQuestionRESTClient) UpdateGenerativeQuestionsFeatureConfig(ct
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetGenerativeQuestionsFeatureConfig().GetCatalog(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2alpha/%v/generativeQuestionFeature", req.GetGenerativeQuestionsFeatureConfig().GetCatalog())
 
 	params := url.Values{}
@@ -679,6 +754,11 @@ func (c *generativeQuestionRESTClient) GetGenerativeQuestionsFeatureConfig(ctx c
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetCatalog(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2alpha/%v/generativeQuestionFeature", req.GetCatalog())
 
 	params := url.Values{}
@@ -692,9 +772,6 @@ func (c *generativeQuestionRESTClient) GetGenerativeQuestionsFeatureConfig(ctx c
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//retail.googleapis.com/%v", req.GetCatalog()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2alpha.GenerativeQuestionService/GetGenerativeQuestionsFeatureConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2alpha/{catalog=projects/*/locations/*/catalogs/*}/generativeQuestionFeature")
@@ -736,6 +813,11 @@ func (c *generativeQuestionRESTClient) ListGenerativeQuestionConfigs(ctx context
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2alpha/%v/generativeQuestions", req.GetParent())
 
 	params := url.Values{}
@@ -749,9 +831,6 @@ func (c *generativeQuestionRESTClient) ListGenerativeQuestionConfigs(ctx context
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//retail.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2alpha.GenerativeQuestionService/ListGenerativeQuestionConfigs")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2alpha/{parent=projects/*/locations/*/catalogs/*}/generativeQuestions")
@@ -798,6 +877,11 @@ func (c *generativeQuestionRESTClient) UpdateGenerativeQuestionConfig(ctx contex
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetGenerativeQuestionConfig().GetCatalog(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v2alpha/%v/generativeQuestion", req.GetGenerativeQuestionConfig().GetCatalog())
@@ -867,6 +951,11 @@ func (c *generativeQuestionRESTClient) BatchUpdateGenerativeQuestionConfigs(ctx 
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2alpha/%v/generativeQuestion:batchUpdate", req.GetParent())
 
 	params := url.Values{}
@@ -880,9 +969,6 @@ func (c *generativeQuestionRESTClient) BatchUpdateGenerativeQuestionConfigs(ctx 
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//retail.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2alpha.GenerativeQuestionService/BatchUpdateGenerativeQuestionConfigs")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2alpha/{parent=projects/*/locations/*/catalogs/*}/generativeQuestion:batchUpdate")
@@ -922,6 +1008,11 @@ func (c *generativeQuestionRESTClient) BatchUpdateGenerativeQuestionConfigs(ctx 
 func (c *generativeQuestionRESTClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v2alpha/%v", req.GetName())
@@ -974,6 +1065,11 @@ func (c *generativeQuestionRESTClient) GetOperation(ctx context.Context, req *lo
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *generativeQuestionRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2alpha/{name=projects/*/locations/*/catalogs/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -989,6 +1085,11 @@ func (c *generativeQuestionRESTClient) ListOperations(ctx context.Context, req *
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v2alpha/%v/operations", req.GetName())
@@ -1011,7 +1112,10 @@ func (c *generativeQuestionRESTClient) ListOperations(ctx context.Context, req *
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1021,6 +1125,7 @@ func (c *generativeQuestionRESTClient) ListOperations(ctx context.Context, req *
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

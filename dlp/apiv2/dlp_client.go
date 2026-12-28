@@ -1731,6 +1731,151 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.ListContentPolicies = append(client.CallOptions.ListContentPolicies, gax.WithClientMetrics(metrics))
 		client.CallOptions.DeleteContentPolicy = append(client.CallOptions.DeleteContentPolicy, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "dlp",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/dlp/apiv2",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "dlp.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.InspectContent = append(client.CallOptions.InspectContent, gax.WithClientTracing(tracing))
+		client.CallOptions.RedactImage = append(client.CallOptions.RedactImage, gax.WithClientTracing(tracing))
+		client.CallOptions.DeidentifyContent = append(client.CallOptions.DeidentifyContent, gax.WithClientTracing(tracing))
+		client.CallOptions.ReidentifyContent = append(client.CallOptions.ReidentifyContent, gax.WithClientTracing(tracing))
+		client.CallOptions.ListInfoTypes = append(client.CallOptions.ListInfoTypes, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateInspectTemplate = append(client.CallOptions.CreateInspectTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateInspectTemplate = append(client.CallOptions.UpdateInspectTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.GetInspectTemplate = append(client.CallOptions.GetInspectTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.ListInspectTemplates = append(client.CallOptions.ListInspectTemplates, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteInspectTemplate = append(client.CallOptions.DeleteInspectTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDeidentifyTemplate = append(client.CallOptions.CreateDeidentifyTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDeidentifyTemplate = append(client.CallOptions.UpdateDeidentifyTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDeidentifyTemplate = append(client.CallOptions.GetDeidentifyTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDeidentifyTemplates = append(client.CallOptions.ListDeidentifyTemplates, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDeidentifyTemplate = append(client.CallOptions.DeleteDeidentifyTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateJobTrigger = append(client.CallOptions.CreateJobTrigger, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateJobTrigger = append(client.CallOptions.UpdateJobTrigger, gax.WithClientTracing(tracing))
+		client.CallOptions.HybridInspectJobTrigger = append(client.CallOptions.HybridInspectJobTrigger, gax.WithClientTracing(tracing))
+		client.CallOptions.GetJobTrigger = append(client.CallOptions.GetJobTrigger, gax.WithClientTracing(tracing))
+		client.CallOptions.ListJobTriggers = append(client.CallOptions.ListJobTriggers, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteJobTrigger = append(client.CallOptions.DeleteJobTrigger, gax.WithClientTracing(tracing))
+		client.CallOptions.ActivateJobTrigger = append(client.CallOptions.ActivateJobTrigger, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDiscoveryConfig = append(client.CallOptions.CreateDiscoveryConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDiscoveryConfig = append(client.CallOptions.UpdateDiscoveryConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDiscoveryConfig = append(client.CallOptions.GetDiscoveryConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDiscoveryConfigs = append(client.CallOptions.ListDiscoveryConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDiscoveryConfig = append(client.CallOptions.DeleteDiscoveryConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDlpJob = append(client.CallOptions.CreateDlpJob, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDlpJobs = append(client.CallOptions.ListDlpJobs, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDlpJob = append(client.CallOptions.GetDlpJob, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDlpJob = append(client.CallOptions.DeleteDlpJob, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelDlpJob = append(client.CallOptions.CancelDlpJob, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateStoredInfoType = append(client.CallOptions.CreateStoredInfoType, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateStoredInfoType = append(client.CallOptions.UpdateStoredInfoType, gax.WithClientTracing(tracing))
+		client.CallOptions.GetStoredInfoType = append(client.CallOptions.GetStoredInfoType, gax.WithClientTracing(tracing))
+		client.CallOptions.ListStoredInfoTypes = append(client.CallOptions.ListStoredInfoTypes, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteStoredInfoType = append(client.CallOptions.DeleteStoredInfoType, gax.WithClientTracing(tracing))
+		client.CallOptions.ListProjectDataProfiles = append(client.CallOptions.ListProjectDataProfiles, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTableDataProfiles = append(client.CallOptions.ListTableDataProfiles, gax.WithClientTracing(tracing))
+		client.CallOptions.ListColumnDataProfiles = append(client.CallOptions.ListColumnDataProfiles, gax.WithClientTracing(tracing))
+		client.CallOptions.GetProjectDataProfile = append(client.CallOptions.GetProjectDataProfile, gax.WithClientTracing(tracing))
+		client.CallOptions.ListFileStoreDataProfiles = append(client.CallOptions.ListFileStoreDataProfiles, gax.WithClientTracing(tracing))
+		client.CallOptions.GetFileStoreDataProfile = append(client.CallOptions.GetFileStoreDataProfile, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteFileStoreDataProfile = append(client.CallOptions.DeleteFileStoreDataProfile, gax.WithClientTracing(tracing))
+		client.CallOptions.GetTableDataProfile = append(client.CallOptions.GetTableDataProfile, gax.WithClientTracing(tracing))
+		client.CallOptions.GetColumnDataProfile = append(client.CallOptions.GetColumnDataProfile, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteTableDataProfile = append(client.CallOptions.DeleteTableDataProfile, gax.WithClientTracing(tracing))
+		client.CallOptions.HybridInspectDlpJob = append(client.CallOptions.HybridInspectDlpJob, gax.WithClientTracing(tracing))
+		client.CallOptions.FinishDlpJob = append(client.CallOptions.FinishDlpJob, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateConnection = append(client.CallOptions.CreateConnection, gax.WithClientTracing(tracing))
+		client.CallOptions.GetConnection = append(client.CallOptions.GetConnection, gax.WithClientTracing(tracing))
+		client.CallOptions.ListConnections = append(client.CallOptions.ListConnections, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchConnections = append(client.CallOptions.SearchConnections, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteConnection = append(client.CallOptions.DeleteConnection, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateConnection = append(client.CallOptions.UpdateConnection, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateContentPolicy = append(client.CallOptions.CreateContentPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateContentPolicy = append(client.CallOptions.UpdateContentPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.GetContentPolicy = append(client.CallOptions.GetContentPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.ListContentPolicies = append(client.CallOptions.ListContentPolicies, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteContentPolicy = append(client.CallOptions.DeleteContentPolicy, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "dlp",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/dlp/apiv2",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "dlp.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.InspectContent = append(client.CallOptions.InspectContent, gax.WithClientLogging(logging))
+		client.CallOptions.RedactImage = append(client.CallOptions.RedactImage, gax.WithClientLogging(logging))
+		client.CallOptions.DeidentifyContent = append(client.CallOptions.DeidentifyContent, gax.WithClientLogging(logging))
+		client.CallOptions.ReidentifyContent = append(client.CallOptions.ReidentifyContent, gax.WithClientLogging(logging))
+		client.CallOptions.ListInfoTypes = append(client.CallOptions.ListInfoTypes, gax.WithClientLogging(logging))
+		client.CallOptions.CreateInspectTemplate = append(client.CallOptions.CreateInspectTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateInspectTemplate = append(client.CallOptions.UpdateInspectTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.GetInspectTemplate = append(client.CallOptions.GetInspectTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.ListInspectTemplates = append(client.CallOptions.ListInspectTemplates, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteInspectTemplate = append(client.CallOptions.DeleteInspectTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDeidentifyTemplate = append(client.CallOptions.CreateDeidentifyTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDeidentifyTemplate = append(client.CallOptions.UpdateDeidentifyTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.GetDeidentifyTemplate = append(client.CallOptions.GetDeidentifyTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.ListDeidentifyTemplates = append(client.CallOptions.ListDeidentifyTemplates, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDeidentifyTemplate = append(client.CallOptions.DeleteDeidentifyTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.CreateJobTrigger = append(client.CallOptions.CreateJobTrigger, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateJobTrigger = append(client.CallOptions.UpdateJobTrigger, gax.WithClientLogging(logging))
+		client.CallOptions.HybridInspectJobTrigger = append(client.CallOptions.HybridInspectJobTrigger, gax.WithClientLogging(logging))
+		client.CallOptions.GetJobTrigger = append(client.CallOptions.GetJobTrigger, gax.WithClientLogging(logging))
+		client.CallOptions.ListJobTriggers = append(client.CallOptions.ListJobTriggers, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteJobTrigger = append(client.CallOptions.DeleteJobTrigger, gax.WithClientLogging(logging))
+		client.CallOptions.ActivateJobTrigger = append(client.CallOptions.ActivateJobTrigger, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDiscoveryConfig = append(client.CallOptions.CreateDiscoveryConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDiscoveryConfig = append(client.CallOptions.UpdateDiscoveryConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetDiscoveryConfig = append(client.CallOptions.GetDiscoveryConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ListDiscoveryConfigs = append(client.CallOptions.ListDiscoveryConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDiscoveryConfig = append(client.CallOptions.DeleteDiscoveryConfig, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDlpJob = append(client.CallOptions.CreateDlpJob, gax.WithClientLogging(logging))
+		client.CallOptions.ListDlpJobs = append(client.CallOptions.ListDlpJobs, gax.WithClientLogging(logging))
+		client.CallOptions.GetDlpJob = append(client.CallOptions.GetDlpJob, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDlpJob = append(client.CallOptions.DeleteDlpJob, gax.WithClientLogging(logging))
+		client.CallOptions.CancelDlpJob = append(client.CallOptions.CancelDlpJob, gax.WithClientLogging(logging))
+		client.CallOptions.CreateStoredInfoType = append(client.CallOptions.CreateStoredInfoType, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateStoredInfoType = append(client.CallOptions.UpdateStoredInfoType, gax.WithClientLogging(logging))
+		client.CallOptions.GetStoredInfoType = append(client.CallOptions.GetStoredInfoType, gax.WithClientLogging(logging))
+		client.CallOptions.ListStoredInfoTypes = append(client.CallOptions.ListStoredInfoTypes, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteStoredInfoType = append(client.CallOptions.DeleteStoredInfoType, gax.WithClientLogging(logging))
+		client.CallOptions.ListProjectDataProfiles = append(client.CallOptions.ListProjectDataProfiles, gax.WithClientLogging(logging))
+		client.CallOptions.ListTableDataProfiles = append(client.CallOptions.ListTableDataProfiles, gax.WithClientLogging(logging))
+		client.CallOptions.ListColumnDataProfiles = append(client.CallOptions.ListColumnDataProfiles, gax.WithClientLogging(logging))
+		client.CallOptions.GetProjectDataProfile = append(client.CallOptions.GetProjectDataProfile, gax.WithClientLogging(logging))
+		client.CallOptions.ListFileStoreDataProfiles = append(client.CallOptions.ListFileStoreDataProfiles, gax.WithClientLogging(logging))
+		client.CallOptions.GetFileStoreDataProfile = append(client.CallOptions.GetFileStoreDataProfile, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteFileStoreDataProfile = append(client.CallOptions.DeleteFileStoreDataProfile, gax.WithClientLogging(logging))
+		client.CallOptions.GetTableDataProfile = append(client.CallOptions.GetTableDataProfile, gax.WithClientLogging(logging))
+		client.CallOptions.GetColumnDataProfile = append(client.CallOptions.GetColumnDataProfile, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteTableDataProfile = append(client.CallOptions.DeleteTableDataProfile, gax.WithClientLogging(logging))
+		client.CallOptions.HybridInspectDlpJob = append(client.CallOptions.HybridInspectDlpJob, gax.WithClientLogging(logging))
+		client.CallOptions.FinishDlpJob = append(client.CallOptions.FinishDlpJob, gax.WithClientLogging(logging))
+		client.CallOptions.CreateConnection = append(client.CallOptions.CreateConnection, gax.WithClientLogging(logging))
+		client.CallOptions.GetConnection = append(client.CallOptions.GetConnection, gax.WithClientLogging(logging))
+		client.CallOptions.ListConnections = append(client.CallOptions.ListConnections, gax.WithClientLogging(logging))
+		client.CallOptions.SearchConnections = append(client.CallOptions.SearchConnections, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteConnection = append(client.CallOptions.DeleteConnection, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateConnection = append(client.CallOptions.UpdateConnection, gax.WithClientLogging(logging))
+		client.CallOptions.CreateContentPolicy = append(client.CallOptions.CreateContentPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateContentPolicy = append(client.CallOptions.UpdateContentPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.GetContentPolicy = append(client.CallOptions.GetContentPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.ListContentPolicies = append(client.CallOptions.ListContentPolicies, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteContentPolicy = append(client.CallOptions.DeleteContentPolicy, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -1803,11 +1948,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -1824,69 +1969,215 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.InspectContent = append(callOpts.InspectContent, gax.WithClientMetrics(metrics))
-		callOpts.RedactImage = append(callOpts.RedactImage, gax.WithClientMetrics(metrics))
-		callOpts.DeidentifyContent = append(callOpts.DeidentifyContent, gax.WithClientMetrics(metrics))
-		callOpts.ReidentifyContent = append(callOpts.ReidentifyContent, gax.WithClientMetrics(metrics))
-		callOpts.ListInfoTypes = append(callOpts.ListInfoTypes, gax.WithClientMetrics(metrics))
-		callOpts.CreateInspectTemplate = append(callOpts.CreateInspectTemplate, gax.WithClientMetrics(metrics))
-		callOpts.UpdateInspectTemplate = append(callOpts.UpdateInspectTemplate, gax.WithClientMetrics(metrics))
-		callOpts.GetInspectTemplate = append(callOpts.GetInspectTemplate, gax.WithClientMetrics(metrics))
-		callOpts.ListInspectTemplates = append(callOpts.ListInspectTemplates, gax.WithClientMetrics(metrics))
-		callOpts.DeleteInspectTemplate = append(callOpts.DeleteInspectTemplate, gax.WithClientMetrics(metrics))
-		callOpts.CreateDeidentifyTemplate = append(callOpts.CreateDeidentifyTemplate, gax.WithClientMetrics(metrics))
-		callOpts.UpdateDeidentifyTemplate = append(callOpts.UpdateDeidentifyTemplate, gax.WithClientMetrics(metrics))
-		callOpts.GetDeidentifyTemplate = append(callOpts.GetDeidentifyTemplate, gax.WithClientMetrics(metrics))
-		callOpts.ListDeidentifyTemplates = append(callOpts.ListDeidentifyTemplates, gax.WithClientMetrics(metrics))
-		callOpts.DeleteDeidentifyTemplate = append(callOpts.DeleteDeidentifyTemplate, gax.WithClientMetrics(metrics))
-		callOpts.CreateJobTrigger = append(callOpts.CreateJobTrigger, gax.WithClientMetrics(metrics))
-		callOpts.UpdateJobTrigger = append(callOpts.UpdateJobTrigger, gax.WithClientMetrics(metrics))
-		callOpts.HybridInspectJobTrigger = append(callOpts.HybridInspectJobTrigger, gax.WithClientMetrics(metrics))
-		callOpts.GetJobTrigger = append(callOpts.GetJobTrigger, gax.WithClientMetrics(metrics))
-		callOpts.ListJobTriggers = append(callOpts.ListJobTriggers, gax.WithClientMetrics(metrics))
-		callOpts.DeleteJobTrigger = append(callOpts.DeleteJobTrigger, gax.WithClientMetrics(metrics))
-		callOpts.ActivateJobTrigger = append(callOpts.ActivateJobTrigger, gax.WithClientMetrics(metrics))
-		callOpts.CreateDiscoveryConfig = append(callOpts.CreateDiscoveryConfig, gax.WithClientMetrics(metrics))
-		callOpts.UpdateDiscoveryConfig = append(callOpts.UpdateDiscoveryConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetDiscoveryConfig = append(callOpts.GetDiscoveryConfig, gax.WithClientMetrics(metrics))
-		callOpts.ListDiscoveryConfigs = append(callOpts.ListDiscoveryConfigs, gax.WithClientMetrics(metrics))
-		callOpts.DeleteDiscoveryConfig = append(callOpts.DeleteDiscoveryConfig, gax.WithClientMetrics(metrics))
-		callOpts.CreateDlpJob = append(callOpts.CreateDlpJob, gax.WithClientMetrics(metrics))
-		callOpts.ListDlpJobs = append(callOpts.ListDlpJobs, gax.WithClientMetrics(metrics))
-		callOpts.GetDlpJob = append(callOpts.GetDlpJob, gax.WithClientMetrics(metrics))
-		callOpts.DeleteDlpJob = append(callOpts.DeleteDlpJob, gax.WithClientMetrics(metrics))
-		callOpts.CancelDlpJob = append(callOpts.CancelDlpJob, gax.WithClientMetrics(metrics))
-		callOpts.CreateStoredInfoType = append(callOpts.CreateStoredInfoType, gax.WithClientMetrics(metrics))
-		callOpts.UpdateStoredInfoType = append(callOpts.UpdateStoredInfoType, gax.WithClientMetrics(metrics))
-		callOpts.GetStoredInfoType = append(callOpts.GetStoredInfoType, gax.WithClientMetrics(metrics))
-		callOpts.ListStoredInfoTypes = append(callOpts.ListStoredInfoTypes, gax.WithClientMetrics(metrics))
-		callOpts.DeleteStoredInfoType = append(callOpts.DeleteStoredInfoType, gax.WithClientMetrics(metrics))
-		callOpts.ListProjectDataProfiles = append(callOpts.ListProjectDataProfiles, gax.WithClientMetrics(metrics))
-		callOpts.ListTableDataProfiles = append(callOpts.ListTableDataProfiles, gax.WithClientMetrics(metrics))
-		callOpts.ListColumnDataProfiles = append(callOpts.ListColumnDataProfiles, gax.WithClientMetrics(metrics))
-		callOpts.GetProjectDataProfile = append(callOpts.GetProjectDataProfile, gax.WithClientMetrics(metrics))
-		callOpts.ListFileStoreDataProfiles = append(callOpts.ListFileStoreDataProfiles, gax.WithClientMetrics(metrics))
-		callOpts.GetFileStoreDataProfile = append(callOpts.GetFileStoreDataProfile, gax.WithClientMetrics(metrics))
-		callOpts.DeleteFileStoreDataProfile = append(callOpts.DeleteFileStoreDataProfile, gax.WithClientMetrics(metrics))
-		callOpts.GetTableDataProfile = append(callOpts.GetTableDataProfile, gax.WithClientMetrics(metrics))
-		callOpts.GetColumnDataProfile = append(callOpts.GetColumnDataProfile, gax.WithClientMetrics(metrics))
-		callOpts.DeleteTableDataProfile = append(callOpts.DeleteTableDataProfile, gax.WithClientMetrics(metrics))
-		callOpts.HybridInspectDlpJob = append(callOpts.HybridInspectDlpJob, gax.WithClientMetrics(metrics))
-		callOpts.FinishDlpJob = append(callOpts.FinishDlpJob, gax.WithClientMetrics(metrics))
-		callOpts.CreateConnection = append(callOpts.CreateConnection, gax.WithClientMetrics(metrics))
-		callOpts.GetConnection = append(callOpts.GetConnection, gax.WithClientMetrics(metrics))
-		callOpts.ListConnections = append(callOpts.ListConnections, gax.WithClientMetrics(metrics))
-		callOpts.SearchConnections = append(callOpts.SearchConnections, gax.WithClientMetrics(metrics))
-		callOpts.DeleteConnection = append(callOpts.DeleteConnection, gax.WithClientMetrics(metrics))
-		callOpts.UpdateConnection = append(callOpts.UpdateConnection, gax.WithClientMetrics(metrics))
-		callOpts.CreateContentPolicy = append(callOpts.CreateContentPolicy, gax.WithClientMetrics(metrics))
-		callOpts.UpdateContentPolicy = append(callOpts.UpdateContentPolicy, gax.WithClientMetrics(metrics))
-		callOpts.GetContentPolicy = append(callOpts.GetContentPolicy, gax.WithClientMetrics(metrics))
-		callOpts.ListContentPolicies = append(callOpts.ListContentPolicies, gax.WithClientMetrics(metrics))
-		callOpts.DeleteContentPolicy = append(callOpts.DeleteContentPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.InspectContent = append(client.CallOptions.InspectContent, gax.WithClientMetrics(metrics))
+		client.CallOptions.RedactImage = append(client.CallOptions.RedactImage, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeidentifyContent = append(client.CallOptions.DeidentifyContent, gax.WithClientMetrics(metrics))
+		client.CallOptions.ReidentifyContent = append(client.CallOptions.ReidentifyContent, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListInfoTypes = append(client.CallOptions.ListInfoTypes, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateInspectTemplate = append(client.CallOptions.CreateInspectTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateInspectTemplate = append(client.CallOptions.UpdateInspectTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetInspectTemplate = append(client.CallOptions.GetInspectTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListInspectTemplates = append(client.CallOptions.ListInspectTemplates, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteInspectTemplate = append(client.CallOptions.DeleteInspectTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateDeidentifyTemplate = append(client.CallOptions.CreateDeidentifyTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateDeidentifyTemplate = append(client.CallOptions.UpdateDeidentifyTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDeidentifyTemplate = append(client.CallOptions.GetDeidentifyTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDeidentifyTemplates = append(client.CallOptions.ListDeidentifyTemplates, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteDeidentifyTemplate = append(client.CallOptions.DeleteDeidentifyTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateJobTrigger = append(client.CallOptions.CreateJobTrigger, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateJobTrigger = append(client.CallOptions.UpdateJobTrigger, gax.WithClientMetrics(metrics))
+		client.CallOptions.HybridInspectJobTrigger = append(client.CallOptions.HybridInspectJobTrigger, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetJobTrigger = append(client.CallOptions.GetJobTrigger, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListJobTriggers = append(client.CallOptions.ListJobTriggers, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteJobTrigger = append(client.CallOptions.DeleteJobTrigger, gax.WithClientMetrics(metrics))
+		client.CallOptions.ActivateJobTrigger = append(client.CallOptions.ActivateJobTrigger, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateDiscoveryConfig = append(client.CallOptions.CreateDiscoveryConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateDiscoveryConfig = append(client.CallOptions.UpdateDiscoveryConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDiscoveryConfig = append(client.CallOptions.GetDiscoveryConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDiscoveryConfigs = append(client.CallOptions.ListDiscoveryConfigs, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteDiscoveryConfig = append(client.CallOptions.DeleteDiscoveryConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateDlpJob = append(client.CallOptions.CreateDlpJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDlpJobs = append(client.CallOptions.ListDlpJobs, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDlpJob = append(client.CallOptions.GetDlpJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteDlpJob = append(client.CallOptions.DeleteDlpJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelDlpJob = append(client.CallOptions.CancelDlpJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateStoredInfoType = append(client.CallOptions.CreateStoredInfoType, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateStoredInfoType = append(client.CallOptions.UpdateStoredInfoType, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetStoredInfoType = append(client.CallOptions.GetStoredInfoType, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListStoredInfoTypes = append(client.CallOptions.ListStoredInfoTypes, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteStoredInfoType = append(client.CallOptions.DeleteStoredInfoType, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListProjectDataProfiles = append(client.CallOptions.ListProjectDataProfiles, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListTableDataProfiles = append(client.CallOptions.ListTableDataProfiles, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListColumnDataProfiles = append(client.CallOptions.ListColumnDataProfiles, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetProjectDataProfile = append(client.CallOptions.GetProjectDataProfile, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListFileStoreDataProfiles = append(client.CallOptions.ListFileStoreDataProfiles, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetFileStoreDataProfile = append(client.CallOptions.GetFileStoreDataProfile, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteFileStoreDataProfile = append(client.CallOptions.DeleteFileStoreDataProfile, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetTableDataProfile = append(client.CallOptions.GetTableDataProfile, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetColumnDataProfile = append(client.CallOptions.GetColumnDataProfile, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteTableDataProfile = append(client.CallOptions.DeleteTableDataProfile, gax.WithClientMetrics(metrics))
+		client.CallOptions.HybridInspectDlpJob = append(client.CallOptions.HybridInspectDlpJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.FinishDlpJob = append(client.CallOptions.FinishDlpJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateConnection = append(client.CallOptions.CreateConnection, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetConnection = append(client.CallOptions.GetConnection, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListConnections = append(client.CallOptions.ListConnections, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchConnections = append(client.CallOptions.SearchConnections, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteConnection = append(client.CallOptions.DeleteConnection, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateConnection = append(client.CallOptions.UpdateConnection, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateContentPolicy = append(client.CallOptions.CreateContentPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateContentPolicy = append(client.CallOptions.UpdateContentPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetContentPolicy = append(client.CallOptions.GetContentPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListContentPolicies = append(client.CallOptions.ListContentPolicies, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteContentPolicy = append(client.CallOptions.DeleteContentPolicy, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "dlp",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/dlp/apiv2",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "dlp.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.InspectContent = append(client.CallOptions.InspectContent, gax.WithClientTracing(tracing))
+		client.CallOptions.RedactImage = append(client.CallOptions.RedactImage, gax.WithClientTracing(tracing))
+		client.CallOptions.DeidentifyContent = append(client.CallOptions.DeidentifyContent, gax.WithClientTracing(tracing))
+		client.CallOptions.ReidentifyContent = append(client.CallOptions.ReidentifyContent, gax.WithClientTracing(tracing))
+		client.CallOptions.ListInfoTypes = append(client.CallOptions.ListInfoTypes, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateInspectTemplate = append(client.CallOptions.CreateInspectTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateInspectTemplate = append(client.CallOptions.UpdateInspectTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.GetInspectTemplate = append(client.CallOptions.GetInspectTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.ListInspectTemplates = append(client.CallOptions.ListInspectTemplates, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteInspectTemplate = append(client.CallOptions.DeleteInspectTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDeidentifyTemplate = append(client.CallOptions.CreateDeidentifyTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDeidentifyTemplate = append(client.CallOptions.UpdateDeidentifyTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDeidentifyTemplate = append(client.CallOptions.GetDeidentifyTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDeidentifyTemplates = append(client.CallOptions.ListDeidentifyTemplates, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDeidentifyTemplate = append(client.CallOptions.DeleteDeidentifyTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateJobTrigger = append(client.CallOptions.CreateJobTrigger, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateJobTrigger = append(client.CallOptions.UpdateJobTrigger, gax.WithClientTracing(tracing))
+		client.CallOptions.HybridInspectJobTrigger = append(client.CallOptions.HybridInspectJobTrigger, gax.WithClientTracing(tracing))
+		client.CallOptions.GetJobTrigger = append(client.CallOptions.GetJobTrigger, gax.WithClientTracing(tracing))
+		client.CallOptions.ListJobTriggers = append(client.CallOptions.ListJobTriggers, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteJobTrigger = append(client.CallOptions.DeleteJobTrigger, gax.WithClientTracing(tracing))
+		client.CallOptions.ActivateJobTrigger = append(client.CallOptions.ActivateJobTrigger, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDiscoveryConfig = append(client.CallOptions.CreateDiscoveryConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDiscoveryConfig = append(client.CallOptions.UpdateDiscoveryConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDiscoveryConfig = append(client.CallOptions.GetDiscoveryConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDiscoveryConfigs = append(client.CallOptions.ListDiscoveryConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDiscoveryConfig = append(client.CallOptions.DeleteDiscoveryConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDlpJob = append(client.CallOptions.CreateDlpJob, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDlpJobs = append(client.CallOptions.ListDlpJobs, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDlpJob = append(client.CallOptions.GetDlpJob, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDlpJob = append(client.CallOptions.DeleteDlpJob, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelDlpJob = append(client.CallOptions.CancelDlpJob, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateStoredInfoType = append(client.CallOptions.CreateStoredInfoType, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateStoredInfoType = append(client.CallOptions.UpdateStoredInfoType, gax.WithClientTracing(tracing))
+		client.CallOptions.GetStoredInfoType = append(client.CallOptions.GetStoredInfoType, gax.WithClientTracing(tracing))
+		client.CallOptions.ListStoredInfoTypes = append(client.CallOptions.ListStoredInfoTypes, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteStoredInfoType = append(client.CallOptions.DeleteStoredInfoType, gax.WithClientTracing(tracing))
+		client.CallOptions.ListProjectDataProfiles = append(client.CallOptions.ListProjectDataProfiles, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTableDataProfiles = append(client.CallOptions.ListTableDataProfiles, gax.WithClientTracing(tracing))
+		client.CallOptions.ListColumnDataProfiles = append(client.CallOptions.ListColumnDataProfiles, gax.WithClientTracing(tracing))
+		client.CallOptions.GetProjectDataProfile = append(client.CallOptions.GetProjectDataProfile, gax.WithClientTracing(tracing))
+		client.CallOptions.ListFileStoreDataProfiles = append(client.CallOptions.ListFileStoreDataProfiles, gax.WithClientTracing(tracing))
+		client.CallOptions.GetFileStoreDataProfile = append(client.CallOptions.GetFileStoreDataProfile, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteFileStoreDataProfile = append(client.CallOptions.DeleteFileStoreDataProfile, gax.WithClientTracing(tracing))
+		client.CallOptions.GetTableDataProfile = append(client.CallOptions.GetTableDataProfile, gax.WithClientTracing(tracing))
+		client.CallOptions.GetColumnDataProfile = append(client.CallOptions.GetColumnDataProfile, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteTableDataProfile = append(client.CallOptions.DeleteTableDataProfile, gax.WithClientTracing(tracing))
+		client.CallOptions.HybridInspectDlpJob = append(client.CallOptions.HybridInspectDlpJob, gax.WithClientTracing(tracing))
+		client.CallOptions.FinishDlpJob = append(client.CallOptions.FinishDlpJob, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateConnection = append(client.CallOptions.CreateConnection, gax.WithClientTracing(tracing))
+		client.CallOptions.GetConnection = append(client.CallOptions.GetConnection, gax.WithClientTracing(tracing))
+		client.CallOptions.ListConnections = append(client.CallOptions.ListConnections, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchConnections = append(client.CallOptions.SearchConnections, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteConnection = append(client.CallOptions.DeleteConnection, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateConnection = append(client.CallOptions.UpdateConnection, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateContentPolicy = append(client.CallOptions.CreateContentPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateContentPolicy = append(client.CallOptions.UpdateContentPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.GetContentPolicy = append(client.CallOptions.GetContentPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.ListContentPolicies = append(client.CallOptions.ListContentPolicies, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteContentPolicy = append(client.CallOptions.DeleteContentPolicy, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "dlp",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/dlp/apiv2",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "dlp.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.InspectContent = append(client.CallOptions.InspectContent, gax.WithClientLogging(logging))
+		client.CallOptions.RedactImage = append(client.CallOptions.RedactImage, gax.WithClientLogging(logging))
+		client.CallOptions.DeidentifyContent = append(client.CallOptions.DeidentifyContent, gax.WithClientLogging(logging))
+		client.CallOptions.ReidentifyContent = append(client.CallOptions.ReidentifyContent, gax.WithClientLogging(logging))
+		client.CallOptions.ListInfoTypes = append(client.CallOptions.ListInfoTypes, gax.WithClientLogging(logging))
+		client.CallOptions.CreateInspectTemplate = append(client.CallOptions.CreateInspectTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateInspectTemplate = append(client.CallOptions.UpdateInspectTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.GetInspectTemplate = append(client.CallOptions.GetInspectTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.ListInspectTemplates = append(client.CallOptions.ListInspectTemplates, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteInspectTemplate = append(client.CallOptions.DeleteInspectTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDeidentifyTemplate = append(client.CallOptions.CreateDeidentifyTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDeidentifyTemplate = append(client.CallOptions.UpdateDeidentifyTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.GetDeidentifyTemplate = append(client.CallOptions.GetDeidentifyTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.ListDeidentifyTemplates = append(client.CallOptions.ListDeidentifyTemplates, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDeidentifyTemplate = append(client.CallOptions.DeleteDeidentifyTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.CreateJobTrigger = append(client.CallOptions.CreateJobTrigger, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateJobTrigger = append(client.CallOptions.UpdateJobTrigger, gax.WithClientLogging(logging))
+		client.CallOptions.HybridInspectJobTrigger = append(client.CallOptions.HybridInspectJobTrigger, gax.WithClientLogging(logging))
+		client.CallOptions.GetJobTrigger = append(client.CallOptions.GetJobTrigger, gax.WithClientLogging(logging))
+		client.CallOptions.ListJobTriggers = append(client.CallOptions.ListJobTriggers, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteJobTrigger = append(client.CallOptions.DeleteJobTrigger, gax.WithClientLogging(logging))
+		client.CallOptions.ActivateJobTrigger = append(client.CallOptions.ActivateJobTrigger, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDiscoveryConfig = append(client.CallOptions.CreateDiscoveryConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDiscoveryConfig = append(client.CallOptions.UpdateDiscoveryConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetDiscoveryConfig = append(client.CallOptions.GetDiscoveryConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ListDiscoveryConfigs = append(client.CallOptions.ListDiscoveryConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDiscoveryConfig = append(client.CallOptions.DeleteDiscoveryConfig, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDlpJob = append(client.CallOptions.CreateDlpJob, gax.WithClientLogging(logging))
+		client.CallOptions.ListDlpJobs = append(client.CallOptions.ListDlpJobs, gax.WithClientLogging(logging))
+		client.CallOptions.GetDlpJob = append(client.CallOptions.GetDlpJob, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDlpJob = append(client.CallOptions.DeleteDlpJob, gax.WithClientLogging(logging))
+		client.CallOptions.CancelDlpJob = append(client.CallOptions.CancelDlpJob, gax.WithClientLogging(logging))
+		client.CallOptions.CreateStoredInfoType = append(client.CallOptions.CreateStoredInfoType, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateStoredInfoType = append(client.CallOptions.UpdateStoredInfoType, gax.WithClientLogging(logging))
+		client.CallOptions.GetStoredInfoType = append(client.CallOptions.GetStoredInfoType, gax.WithClientLogging(logging))
+		client.CallOptions.ListStoredInfoTypes = append(client.CallOptions.ListStoredInfoTypes, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteStoredInfoType = append(client.CallOptions.DeleteStoredInfoType, gax.WithClientLogging(logging))
+		client.CallOptions.ListProjectDataProfiles = append(client.CallOptions.ListProjectDataProfiles, gax.WithClientLogging(logging))
+		client.CallOptions.ListTableDataProfiles = append(client.CallOptions.ListTableDataProfiles, gax.WithClientLogging(logging))
+		client.CallOptions.ListColumnDataProfiles = append(client.CallOptions.ListColumnDataProfiles, gax.WithClientLogging(logging))
+		client.CallOptions.GetProjectDataProfile = append(client.CallOptions.GetProjectDataProfile, gax.WithClientLogging(logging))
+		client.CallOptions.ListFileStoreDataProfiles = append(client.CallOptions.ListFileStoreDataProfiles, gax.WithClientLogging(logging))
+		client.CallOptions.GetFileStoreDataProfile = append(client.CallOptions.GetFileStoreDataProfile, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteFileStoreDataProfile = append(client.CallOptions.DeleteFileStoreDataProfile, gax.WithClientLogging(logging))
+		client.CallOptions.GetTableDataProfile = append(client.CallOptions.GetTableDataProfile, gax.WithClientLogging(logging))
+		client.CallOptions.GetColumnDataProfile = append(client.CallOptions.GetColumnDataProfile, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteTableDataProfile = append(client.CallOptions.DeleteTableDataProfile, gax.WithClientLogging(logging))
+		client.CallOptions.HybridInspectDlpJob = append(client.CallOptions.HybridInspectDlpJob, gax.WithClientLogging(logging))
+		client.CallOptions.FinishDlpJob = append(client.CallOptions.FinishDlpJob, gax.WithClientLogging(logging))
+		client.CallOptions.CreateConnection = append(client.CallOptions.CreateConnection, gax.WithClientLogging(logging))
+		client.CallOptions.GetConnection = append(client.CallOptions.GetConnection, gax.WithClientLogging(logging))
+		client.CallOptions.ListConnections = append(client.CallOptions.ListConnections, gax.WithClientLogging(logging))
+		client.CallOptions.SearchConnections = append(client.CallOptions.SearchConnections, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteConnection = append(client.CallOptions.DeleteConnection, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateConnection = append(client.CallOptions.UpdateConnection, gax.WithClientLogging(logging))
+		client.CallOptions.CreateContentPolicy = append(client.CallOptions.CreateContentPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateContentPolicy = append(client.CallOptions.UpdateContentPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.GetContentPolicy = append(client.CallOptions.GetContentPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.ListContentPolicies = append(client.CallOptions.ListContentPolicies, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteContentPolicy = append(client.CallOptions.DeleteContentPolicy, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -1931,9 +2222,6 @@ func (c *gRPCClient) InspectContent(ctx context.Context, req *dlppb.InspectConte
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/InspectContent")
 	}
@@ -1955,9 +2243,6 @@ func (c *gRPCClient) RedactImage(ctx context.Context, req *dlppb.RedactImageRequ
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/RedactImage")
 	}
@@ -1979,9 +2264,6 @@ func (c *gRPCClient) DeidentifyContent(ctx context.Context, req *dlppb.Deidentif
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/DeidentifyContent")
 	}
@@ -2003,9 +2285,6 @@ func (c *gRPCClient) ReidentifyContent(ctx context.Context, req *dlppb.Reidentif
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/ReidentifyContent")
 	}
@@ -2048,9 +2327,6 @@ func (c *gRPCClient) CreateInspectTemplate(ctx context.Context, req *dlppb.Creat
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/CreateInspectTemplate")
 	}
@@ -2072,9 +2348,6 @@ func (c *gRPCClient) UpdateInspectTemplate(ctx context.Context, req *dlppb.Updat
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/UpdateInspectTemplate")
 	}
@@ -2096,9 +2369,6 @@ func (c *gRPCClient) GetInspectTemplate(ctx context.Context, req *dlppb.GetInspe
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/GetInspectTemplate")
 	}
@@ -2120,9 +2390,6 @@ func (c *gRPCClient) ListInspectTemplates(ctx context.Context, req *dlppb.ListIn
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/ListInspectTemplates")
 	}
@@ -2172,9 +2439,6 @@ func (c *gRPCClient) DeleteInspectTemplate(ctx context.Context, req *dlppb.Delet
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/DeleteInspectTemplate")
 	}
@@ -2192,9 +2456,6 @@ func (c *gRPCClient) CreateDeidentifyTemplate(ctx context.Context, req *dlppb.Cr
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/CreateDeidentifyTemplate")
 	}
@@ -2216,9 +2477,6 @@ func (c *gRPCClient) UpdateDeidentifyTemplate(ctx context.Context, req *dlppb.Up
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/UpdateDeidentifyTemplate")
 	}
@@ -2240,9 +2498,6 @@ func (c *gRPCClient) GetDeidentifyTemplate(ctx context.Context, req *dlppb.GetDe
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/GetDeidentifyTemplate")
 	}
@@ -2264,9 +2519,6 @@ func (c *gRPCClient) ListDeidentifyTemplates(ctx context.Context, req *dlppb.Lis
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/ListDeidentifyTemplates")
 	}
@@ -2316,9 +2568,6 @@ func (c *gRPCClient) DeleteDeidentifyTemplate(ctx context.Context, req *dlppb.De
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/DeleteDeidentifyTemplate")
 	}
@@ -2336,9 +2585,6 @@ func (c *gRPCClient) CreateJobTrigger(ctx context.Context, req *dlppb.CreateJobT
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/CreateJobTrigger")
 	}
@@ -2360,9 +2606,6 @@ func (c *gRPCClient) UpdateJobTrigger(ctx context.Context, req *dlppb.UpdateJobT
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/UpdateJobTrigger")
 	}
@@ -2384,9 +2627,6 @@ func (c *gRPCClient) HybridInspectJobTrigger(ctx context.Context, req *dlppb.Hyb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/HybridInspectJobTrigger")
 	}
@@ -2408,9 +2648,6 @@ func (c *gRPCClient) GetJobTrigger(ctx context.Context, req *dlppb.GetJobTrigger
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/GetJobTrigger")
 	}
@@ -2432,9 +2669,6 @@ func (c *gRPCClient) ListJobTriggers(ctx context.Context, req *dlppb.ListJobTrig
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/ListJobTriggers")
 	}
@@ -2484,9 +2718,6 @@ func (c *gRPCClient) DeleteJobTrigger(ctx context.Context, req *dlppb.DeleteJobT
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/DeleteJobTrigger")
 	}
@@ -2504,9 +2735,6 @@ func (c *gRPCClient) ActivateJobTrigger(ctx context.Context, req *dlppb.Activate
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/ActivateJobTrigger")
 	}
@@ -2528,9 +2756,6 @@ func (c *gRPCClient) CreateDiscoveryConfig(ctx context.Context, req *dlppb.Creat
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/CreateDiscoveryConfig")
 	}
@@ -2552,9 +2777,6 @@ func (c *gRPCClient) UpdateDiscoveryConfig(ctx context.Context, req *dlppb.Updat
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/UpdateDiscoveryConfig")
 	}
@@ -2576,9 +2798,6 @@ func (c *gRPCClient) GetDiscoveryConfig(ctx context.Context, req *dlppb.GetDisco
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/GetDiscoveryConfig")
 	}
@@ -2600,9 +2819,6 @@ func (c *gRPCClient) ListDiscoveryConfigs(ctx context.Context, req *dlppb.ListDi
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/ListDiscoveryConfigs")
 	}
@@ -2652,9 +2868,6 @@ func (c *gRPCClient) DeleteDiscoveryConfig(ctx context.Context, req *dlppb.Delet
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/DeleteDiscoveryConfig")
 	}
@@ -2672,9 +2885,6 @@ func (c *gRPCClient) CreateDlpJob(ctx context.Context, req *dlppb.CreateDlpJobRe
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/CreateDlpJob")
 	}
@@ -2696,9 +2906,6 @@ func (c *gRPCClient) ListDlpJobs(ctx context.Context, req *dlppb.ListDlpJobsRequ
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/ListDlpJobs")
 	}
@@ -2748,9 +2955,6 @@ func (c *gRPCClient) GetDlpJob(ctx context.Context, req *dlppb.GetDlpJobRequest,
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/GetDlpJob")
 	}
@@ -2772,9 +2976,6 @@ func (c *gRPCClient) DeleteDlpJob(ctx context.Context, req *dlppb.DeleteDlpJobRe
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/DeleteDlpJob")
 	}
@@ -2792,9 +2993,6 @@ func (c *gRPCClient) CancelDlpJob(ctx context.Context, req *dlppb.CancelDlpJobRe
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/CancelDlpJob")
 	}
@@ -2812,9 +3010,6 @@ func (c *gRPCClient) CreateStoredInfoType(ctx context.Context, req *dlppb.Create
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/CreateStoredInfoType")
 	}
@@ -2836,9 +3031,6 @@ func (c *gRPCClient) UpdateStoredInfoType(ctx context.Context, req *dlppb.Update
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/UpdateStoredInfoType")
 	}
@@ -2860,9 +3052,6 @@ func (c *gRPCClient) GetStoredInfoType(ctx context.Context, req *dlppb.GetStored
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/GetStoredInfoType")
 	}
@@ -2884,9 +3073,6 @@ func (c *gRPCClient) ListStoredInfoTypes(ctx context.Context, req *dlppb.ListSto
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/ListStoredInfoTypes")
 	}
@@ -2936,9 +3122,6 @@ func (c *gRPCClient) DeleteStoredInfoType(ctx context.Context, req *dlppb.Delete
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/DeleteStoredInfoType")
 	}
@@ -2956,9 +3139,6 @@ func (c *gRPCClient) ListProjectDataProfiles(ctx context.Context, req *dlppb.Lis
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/ListProjectDataProfiles")
 	}
@@ -3008,9 +3188,6 @@ func (c *gRPCClient) ListTableDataProfiles(ctx context.Context, req *dlppb.ListT
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/ListTableDataProfiles")
 	}
@@ -3060,9 +3237,6 @@ func (c *gRPCClient) ListColumnDataProfiles(ctx context.Context, req *dlppb.List
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/ListColumnDataProfiles")
 	}
@@ -3112,9 +3286,6 @@ func (c *gRPCClient) GetProjectDataProfile(ctx context.Context, req *dlppb.GetPr
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/GetProjectDataProfile")
 	}
@@ -3136,9 +3307,6 @@ func (c *gRPCClient) ListFileStoreDataProfiles(ctx context.Context, req *dlppb.L
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/ListFileStoreDataProfiles")
 	}
@@ -3188,9 +3356,6 @@ func (c *gRPCClient) GetFileStoreDataProfile(ctx context.Context, req *dlppb.Get
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/GetFileStoreDataProfile")
 	}
@@ -3212,9 +3377,6 @@ func (c *gRPCClient) DeleteFileStoreDataProfile(ctx context.Context, req *dlppb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/DeleteFileStoreDataProfile")
 	}
@@ -3232,9 +3394,6 @@ func (c *gRPCClient) GetTableDataProfile(ctx context.Context, req *dlppb.GetTabl
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/GetTableDataProfile")
 	}
@@ -3256,9 +3415,6 @@ func (c *gRPCClient) GetColumnDataProfile(ctx context.Context, req *dlppb.GetCol
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/GetColumnDataProfile")
 	}
@@ -3280,9 +3436,6 @@ func (c *gRPCClient) DeleteTableDataProfile(ctx context.Context, req *dlppb.Dele
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/DeleteTableDataProfile")
 	}
@@ -3300,9 +3453,6 @@ func (c *gRPCClient) HybridInspectDlpJob(ctx context.Context, req *dlppb.HybridI
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/HybridInspectDlpJob")
 	}
@@ -3324,9 +3474,6 @@ func (c *gRPCClient) FinishDlpJob(ctx context.Context, req *dlppb.FinishDlpJobRe
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/FinishDlpJob")
 	}
@@ -3344,9 +3491,6 @@ func (c *gRPCClient) CreateConnection(ctx context.Context, req *dlppb.CreateConn
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/CreateConnection")
 	}
@@ -3368,9 +3512,6 @@ func (c *gRPCClient) GetConnection(ctx context.Context, req *dlppb.GetConnection
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/GetConnection")
 	}
@@ -3392,9 +3533,6 @@ func (c *gRPCClient) ListConnections(ctx context.Context, req *dlppb.ListConnect
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/ListConnections")
 	}
@@ -3444,9 +3582,6 @@ func (c *gRPCClient) SearchConnections(ctx context.Context, req *dlppb.SearchCon
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/SearchConnections")
 	}
@@ -3496,9 +3631,6 @@ func (c *gRPCClient) DeleteConnection(ctx context.Context, req *dlppb.DeleteConn
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/DeleteConnection")
 	}
@@ -3516,9 +3648,6 @@ func (c *gRPCClient) UpdateConnection(ctx context.Context, req *dlppb.UpdateConn
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/UpdateConnection")
 	}
@@ -3540,9 +3669,6 @@ func (c *gRPCClient) CreateContentPolicy(ctx context.Context, req *dlppb.CreateC
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/CreateContentPolicy")
 	}
@@ -3564,9 +3690,6 @@ func (c *gRPCClient) UpdateContentPolicy(ctx context.Context, req *dlppb.UpdateC
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/UpdateContentPolicy")
 	}
@@ -3588,9 +3711,6 @@ func (c *gRPCClient) GetContentPolicy(ctx context.Context, req *dlppb.GetContent
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/GetContentPolicy")
 	}
@@ -3612,9 +3732,6 @@ func (c *gRPCClient) ListContentPolicies(ctx context.Context, req *dlppb.ListCon
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/ListContentPolicies")
 	}
@@ -3664,9 +3781,6 @@ func (c *gRPCClient) DeleteContentPolicy(ctx context.Context, req *dlppb.DeleteC
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/DeleteContentPolicy")
 	}
@@ -3701,6 +3815,11 @@ func (c *restClient) InspectContent(ctx context.Context, req *dlppb.InspectConte
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v/content:inspect", req.GetParent())
 
 	params := url.Values{}
@@ -3714,9 +3833,6 @@ func (c *restClient) InspectContent(ctx context.Context, req *dlppb.InspectConte
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/InspectContent")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*}/content:inspect")
@@ -3775,6 +3891,11 @@ func (c *restClient) RedactImage(ctx context.Context, req *dlppb.RedactImageRequ
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v/image:redact", req.GetParent())
 
 	params := url.Values{}
@@ -3788,9 +3909,6 @@ func (c *restClient) RedactImage(ctx context.Context, req *dlppb.RedactImageRequ
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/RedactImage")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*}/image:redact")
@@ -3846,6 +3964,11 @@ func (c *restClient) DeidentifyContent(ctx context.Context, req *dlppb.Deidentif
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v/content:deidentify", req.GetParent())
 
 	params := url.Values{}
@@ -3859,9 +3982,6 @@ func (c *restClient) DeidentifyContent(ctx context.Context, req *dlppb.Deidentif
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/DeidentifyContent")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*}/content:deidentify")
@@ -3912,6 +4032,11 @@ func (c *restClient) ReidentifyContent(ctx context.Context, req *dlppb.Reidentif
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v/content:reidentify", req.GetParent())
 
 	params := url.Values{}
@@ -3925,9 +4050,6 @@ func (c *restClient) ReidentifyContent(ctx context.Context, req *dlppb.Reidentif
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/ReidentifyContent")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*}/content:reidentify")
@@ -4048,6 +4170,11 @@ func (c *restClient) CreateInspectTemplate(ctx context.Context, req *dlppb.Creat
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v/inspectTemplates", req.GetParent())
 
 	params := url.Values{}
@@ -4061,9 +4188,6 @@ func (c *restClient) CreateInspectTemplate(ctx context.Context, req *dlppb.Creat
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/CreateInspectTemplate")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*/locations/*}/inspectTemplates")
@@ -4114,6 +4238,11 @@ func (c *restClient) UpdateInspectTemplate(ctx context.Context, req *dlppb.Updat
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -4127,9 +4256,6 @@ func (c *restClient) UpdateInspectTemplate(ctx context.Context, req *dlppb.Updat
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/UpdateInspectTemplate")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/locations/*/inspectTemplates/*}")
@@ -4174,6 +4300,11 @@ func (c *restClient) GetInspectTemplate(ctx context.Context, req *dlppb.GetInspe
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -4187,9 +4318,6 @@ func (c *restClient) GetInspectTemplate(ctx context.Context, req *dlppb.GetInspe
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/GetInspectTemplate")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/locations/*/inspectTemplates/*}")
@@ -4230,6 +4358,11 @@ func (c *restClient) GetInspectTemplate(ctx context.Context, req *dlppb.GetInspe
 // https://docs.cloud.google.com/sensitive-data-protection/docs/creating-templates (at https://docs.cloud.google.com/sensitive-data-protection/docs/creating-templates)
 // to learn more.
 func (c *restClient) ListInspectTemplates(ctx context.Context, req *dlppb.ListInspectTemplatesRequest, opts ...gax.CallOption) *InspectTemplateIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/ListInspectTemplates")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*/locations/*}/inspectTemplates")
+	}
+	opts = append((*c.CallOptions).ListInspectTemplates[0:len((*c.CallOptions).ListInspectTemplates):len((*c.CallOptions).ListInspectTemplates)], opts...)
 	it := &InspectTemplateIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4245,6 +4378,11 @@ func (c *restClient) ListInspectTemplates(ctx context.Context, req *dlppb.ListIn
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v2/%v/inspectTemplates", req.GetParent())
@@ -4267,7 +4405,10 @@ func (c *restClient) ListInspectTemplates(ctx context.Context, req *dlppb.ListIn
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4277,6 +4418,7 @@ func (c *restClient) ListInspectTemplates(ctx context.Context, req *dlppb.ListIn
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListInspectTemplates")
@@ -4321,6 +4463,11 @@ func (c *restClient) DeleteInspectTemplate(ctx context.Context, req *dlppb.Delet
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -4334,13 +4481,11 @@ func (c *restClient) DeleteInspectTemplate(ctx context.Context, req *dlppb.Delet
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/DeleteInspectTemplate")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/locations/*/inspectTemplates/*}")
 	}
+	opts = append((*c.CallOptions).DeleteInspectTemplate[0:len((*c.CallOptions).DeleteInspectTemplate):len((*c.CallOptions).DeleteInspectTemplate)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -4373,6 +4518,11 @@ func (c *restClient) CreateDeidentifyTemplate(ctx context.Context, req *dlppb.Cr
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v/deidentifyTemplates", req.GetParent())
 
 	params := url.Values{}
@@ -4386,9 +4536,6 @@ func (c *restClient) CreateDeidentifyTemplate(ctx context.Context, req *dlppb.Cr
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/CreateDeidentifyTemplate")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=organizations/*}/deidentifyTemplates")
@@ -4439,6 +4586,11 @@ func (c *restClient) UpdateDeidentifyTemplate(ctx context.Context, req *dlppb.Up
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -4452,9 +4604,6 @@ func (c *restClient) UpdateDeidentifyTemplate(ctx context.Context, req *dlppb.Up
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/UpdateDeidentifyTemplate")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=organizations/*/deidentifyTemplates/*}")
@@ -4499,6 +4648,11 @@ func (c *restClient) GetDeidentifyTemplate(ctx context.Context, req *dlppb.GetDe
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -4512,9 +4666,6 @@ func (c *restClient) GetDeidentifyTemplate(ctx context.Context, req *dlppb.GetDe
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/GetDeidentifyTemplate")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=organizations/*/deidentifyTemplates/*}")
@@ -4555,6 +4706,11 @@ func (c *restClient) GetDeidentifyTemplate(ctx context.Context, req *dlppb.GetDe
 // https://docs.cloud.google.com/sensitive-data-protection/docs/creating-templates-deid (at https://docs.cloud.google.com/sensitive-data-protection/docs/creating-templates-deid)
 // to learn more.
 func (c *restClient) ListDeidentifyTemplates(ctx context.Context, req *dlppb.ListDeidentifyTemplatesRequest, opts ...gax.CallOption) *DeidentifyTemplateIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/ListDeidentifyTemplates")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=organizations/*}/deidentifyTemplates")
+	}
+	opts = append((*c.CallOptions).ListDeidentifyTemplates[0:len((*c.CallOptions).ListDeidentifyTemplates):len((*c.CallOptions).ListDeidentifyTemplates)], opts...)
 	it := &DeidentifyTemplateIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4570,6 +4726,11 @@ func (c *restClient) ListDeidentifyTemplates(ctx context.Context, req *dlppb.Lis
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v2/%v/deidentifyTemplates", req.GetParent())
@@ -4592,7 +4753,10 @@ func (c *restClient) ListDeidentifyTemplates(ctx context.Context, req *dlppb.Lis
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4602,6 +4766,7 @@ func (c *restClient) ListDeidentifyTemplates(ctx context.Context, req *dlppb.Lis
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDeidentifyTemplates")
@@ -4646,6 +4811,11 @@ func (c *restClient) DeleteDeidentifyTemplate(ctx context.Context, req *dlppb.De
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -4659,13 +4829,11 @@ func (c *restClient) DeleteDeidentifyTemplate(ctx context.Context, req *dlppb.De
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/DeleteDeidentifyTemplate")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=organizations/*/deidentifyTemplates/*}")
 	}
+	opts = append((*c.CallOptions).DeleteDeidentifyTemplate[0:len((*c.CallOptions).DeleteDeidentifyTemplate):len((*c.CallOptions).DeleteDeidentifyTemplate)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -4698,6 +4866,11 @@ func (c *restClient) CreateJobTrigger(ctx context.Context, req *dlppb.CreateJobT
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v/jobTriggers", req.GetParent())
 
 	params := url.Values{}
@@ -4711,9 +4884,6 @@ func (c *restClient) CreateJobTrigger(ctx context.Context, req *dlppb.CreateJobT
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/CreateJobTrigger")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*}/jobTriggers")
@@ -4764,6 +4934,11 @@ func (c *restClient) UpdateJobTrigger(ctx context.Context, req *dlppb.UpdateJobT
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -4777,9 +4952,6 @@ func (c *restClient) UpdateJobTrigger(ctx context.Context, req *dlppb.UpdateJobT
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/UpdateJobTrigger")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/jobTriggers/*}")
@@ -4829,6 +5001,11 @@ func (c *restClient) HybridInspectJobTrigger(ctx context.Context, req *dlppb.Hyb
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v:hybridInspect", req.GetName())
 
 	params := url.Values{}
@@ -4842,9 +5019,6 @@ func (c *restClient) HybridInspectJobTrigger(ctx context.Context, req *dlppb.Hyb
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/HybridInspectJobTrigger")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/locations/*/jobTriggers/*}:hybridInspect")
@@ -4889,6 +5063,11 @@ func (c *restClient) GetJobTrigger(ctx context.Context, req *dlppb.GetJobTrigger
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -4902,9 +5081,6 @@ func (c *restClient) GetJobTrigger(ctx context.Context, req *dlppb.GetJobTrigger
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/GetJobTrigger")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/jobTriggers/*}")
@@ -4945,6 +5121,11 @@ func (c *restClient) GetJobTrigger(ctx context.Context, req *dlppb.GetJobTrigger
 // https://docs.cloud.google.com/sensitive-data-protection/docs/creating-job-triggers (at https://docs.cloud.google.com/sensitive-data-protection/docs/creating-job-triggers)
 // to learn more.
 func (c *restClient) ListJobTriggers(ctx context.Context, req *dlppb.ListJobTriggersRequest, opts ...gax.CallOption) *JobTriggerIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/ListJobTriggers")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*}/jobTriggers")
+	}
+	opts = append((*c.CallOptions).ListJobTriggers[0:len((*c.CallOptions).ListJobTriggers):len((*c.CallOptions).ListJobTriggers)], opts...)
 	it := &JobTriggerIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4960,6 +5141,11 @@ func (c *restClient) ListJobTriggers(ctx context.Context, req *dlppb.ListJobTrig
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v2/%v/jobTriggers", req.GetParent())
@@ -4982,13 +5168,16 @@ func (c *restClient) ListJobTriggers(ctx context.Context, req *dlppb.ListJobTrig
 			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
 		}
 		if req.GetType() != 0 {
-			params.Add("type", fmt.Sprintf("%v", req.GetType()))
+			params.Add("type", fmt.Sprintf("%v", int32(req.GetType())))
 		}
 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4998,6 +5187,7 @@ func (c *restClient) ListJobTriggers(ctx context.Context, req *dlppb.ListJobTrig
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListJobTriggers")
@@ -5042,6 +5232,11 @@ func (c *restClient) DeleteJobTrigger(ctx context.Context, req *dlppb.DeleteJobT
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -5055,13 +5250,11 @@ func (c *restClient) DeleteJobTrigger(ctx context.Context, req *dlppb.DeleteJobT
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/DeleteJobTrigger")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/jobTriggers/*}")
 	}
+	opts = append((*c.CallOptions).DeleteJobTrigger[0:len((*c.CallOptions).DeleteJobTrigger):len((*c.CallOptions).DeleteJobTrigger)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -5091,6 +5284,11 @@ func (c *restClient) ActivateJobTrigger(ctx context.Context, req *dlppb.Activate
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v:activate", req.GetName())
 
 	params := url.Values{}
@@ -5104,9 +5302,6 @@ func (c *restClient) ActivateJobTrigger(ctx context.Context, req *dlppb.Activate
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/ActivateJobTrigger")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/jobTriggers/*}:activate")
@@ -5154,6 +5349,11 @@ func (c *restClient) CreateDiscoveryConfig(ctx context.Context, req *dlppb.Creat
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v/discoveryConfigs", req.GetParent())
 
 	params := url.Values{}
@@ -5167,9 +5367,6 @@ func (c *restClient) CreateDiscoveryConfig(ctx context.Context, req *dlppb.Creat
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/CreateDiscoveryConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*/locations/*}/discoveryConfigs")
@@ -5217,6 +5414,11 @@ func (c *restClient) UpdateDiscoveryConfig(ctx context.Context, req *dlppb.Updat
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -5230,9 +5432,6 @@ func (c *restClient) UpdateDiscoveryConfig(ctx context.Context, req *dlppb.Updat
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/UpdateDiscoveryConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/locations/*/discoveryConfigs/*}")
@@ -5274,6 +5473,11 @@ func (c *restClient) GetDiscoveryConfig(ctx context.Context, req *dlppb.GetDisco
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -5287,9 +5491,6 @@ func (c *restClient) GetDiscoveryConfig(ctx context.Context, req *dlppb.GetDisco
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/GetDiscoveryConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/locations/*/discoveryConfigs/*}")
@@ -5327,6 +5528,11 @@ func (c *restClient) GetDiscoveryConfig(ctx context.Context, req *dlppb.GetDisco
 
 // ListDiscoveryConfigs lists discovery configurations.
 func (c *restClient) ListDiscoveryConfigs(ctx context.Context, req *dlppb.ListDiscoveryConfigsRequest, opts ...gax.CallOption) *DiscoveryConfigIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/ListDiscoveryConfigs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*/locations/*}/discoveryConfigs")
+	}
+	opts = append((*c.CallOptions).ListDiscoveryConfigs[0:len((*c.CallOptions).ListDiscoveryConfigs):len((*c.CallOptions).ListDiscoveryConfigs)], opts...)
 	it := &DiscoveryConfigIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5342,6 +5548,11 @@ func (c *restClient) ListDiscoveryConfigs(ctx context.Context, req *dlppb.ListDi
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v2/%v/discoveryConfigs", req.GetParent())
@@ -5361,7 +5572,10 @@ func (c *restClient) ListDiscoveryConfigs(ctx context.Context, req *dlppb.ListDi
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5371,6 +5585,7 @@ func (c *restClient) ListDiscoveryConfigs(ctx context.Context, req *dlppb.ListDi
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDiscoveryConfigs")
@@ -5412,6 +5627,11 @@ func (c *restClient) DeleteDiscoveryConfig(ctx context.Context, req *dlppb.Delet
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -5425,13 +5645,11 @@ func (c *restClient) DeleteDiscoveryConfig(ctx context.Context, req *dlppb.Delet
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/DeleteDiscoveryConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/locations/*/discoveryConfigs/*}")
 	}
+	opts = append((*c.CallOptions).DeleteDiscoveryConfig[0:len((*c.CallOptions).DeleteDiscoveryConfig):len((*c.CallOptions).DeleteDiscoveryConfig)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -5469,6 +5687,11 @@ func (c *restClient) CreateDlpJob(ctx context.Context, req *dlppb.CreateDlpJobRe
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v/dlpJobs", req.GetParent())
 
 	params := url.Values{}
@@ -5482,9 +5705,6 @@ func (c *restClient) CreateDlpJob(ctx context.Context, req *dlppb.CreateDlpJobRe
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/CreateDlpJob")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*}/dlpJobs")
@@ -5527,6 +5747,11 @@ func (c *restClient) CreateDlpJob(ctx context.Context, req *dlppb.CreateDlpJobRe
 // https://docs.cloud.google.com/sensitive-data-protection/docs/compute-risk-analysis (at https://docs.cloud.google.com/sensitive-data-protection/docs/compute-risk-analysis)
 // to learn more.
 func (c *restClient) ListDlpJobs(ctx context.Context, req *dlppb.ListDlpJobsRequest, opts ...gax.CallOption) *DlpJobIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/ListDlpJobs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*}/dlpJobs")
+	}
+	opts = append((*c.CallOptions).ListDlpJobs[0:len((*c.CallOptions).ListDlpJobs):len((*c.CallOptions).ListDlpJobs)], opts...)
 	it := &DlpJobIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5542,6 +5767,11 @@ func (c *restClient) ListDlpJobs(ctx context.Context, req *dlppb.ListDlpJobsRequ
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v2/%v/dlpJobs", req.GetParent())
@@ -5564,13 +5794,16 @@ func (c *restClient) ListDlpJobs(ctx context.Context, req *dlppb.ListDlpJobsRequ
 			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
 		}
 		if req.GetType() != 0 {
-			params.Add("type", fmt.Sprintf("%v", req.GetType()))
+			params.Add("type", fmt.Sprintf("%v", int32(req.GetType())))
 		}
 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5580,6 +5813,7 @@ func (c *restClient) ListDlpJobs(ctx context.Context, req *dlppb.ListDlpJobsRequ
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDlpJobs")
@@ -5626,6 +5860,11 @@ func (c *restClient) GetDlpJob(ctx context.Context, req *dlppb.GetDlpJobRequest,
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -5639,9 +5878,6 @@ func (c *restClient) GetDlpJob(ctx context.Context, req *dlppb.GetDlpJobRequest,
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/GetDlpJob")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/dlpJobs/*}")
@@ -5690,6 +5926,11 @@ func (c *restClient) DeleteDlpJob(ctx context.Context, req *dlppb.DeleteDlpJobRe
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -5703,13 +5944,11 @@ func (c *restClient) DeleteDlpJob(ctx context.Context, req *dlppb.DeleteDlpJobRe
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/DeleteDlpJob")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/dlpJobs/*}")
 	}
+	opts = append((*c.CallOptions).DeleteDlpJob[0:len((*c.CallOptions).DeleteDlpJob):len((*c.CallOptions).DeleteDlpJob)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -5745,6 +5984,11 @@ func (c *restClient) CancelDlpJob(ctx context.Context, req *dlppb.CancelDlpJobRe
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v:cancel", req.GetName())
 
 	params := url.Values{}
@@ -5758,13 +6002,11 @@ func (c *restClient) CancelDlpJob(ctx context.Context, req *dlppb.CancelDlpJobRe
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/CancelDlpJob")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/dlpJobs/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelDlpJob[0:len((*c.CallOptions).CancelDlpJob):len((*c.CallOptions).CancelDlpJob)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -5796,6 +6038,11 @@ func (c *restClient) CreateStoredInfoType(ctx context.Context, req *dlppb.Create
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v/storedInfoTypes", req.GetParent())
 
 	params := url.Values{}
@@ -5809,9 +6056,6 @@ func (c *restClient) CreateStoredInfoType(ctx context.Context, req *dlppb.Create
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/CreateStoredInfoType")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=organizations/*}/storedInfoTypes")
@@ -5863,6 +6107,11 @@ func (c *restClient) UpdateStoredInfoType(ctx context.Context, req *dlppb.Update
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -5876,9 +6125,6 @@ func (c *restClient) UpdateStoredInfoType(ctx context.Context, req *dlppb.Update
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/UpdateStoredInfoType")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=organizations/*/storedInfoTypes/*}")
@@ -5923,6 +6169,11 @@ func (c *restClient) GetStoredInfoType(ctx context.Context, req *dlppb.GetStored
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -5936,9 +6187,6 @@ func (c *restClient) GetStoredInfoType(ctx context.Context, req *dlppb.GetStored
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/GetStoredInfoType")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=organizations/*/storedInfoTypes/*}")
@@ -5979,6 +6227,11 @@ func (c *restClient) GetStoredInfoType(ctx context.Context, req *dlppb.GetStored
 // https://docs.cloud.google.com/sensitive-data-protection/docs/creating-stored-infotypes (at https://docs.cloud.google.com/sensitive-data-protection/docs/creating-stored-infotypes)
 // to learn more.
 func (c *restClient) ListStoredInfoTypes(ctx context.Context, req *dlppb.ListStoredInfoTypesRequest, opts ...gax.CallOption) *StoredInfoTypeIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/ListStoredInfoTypes")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=organizations/*}/storedInfoTypes")
+	}
+	opts = append((*c.CallOptions).ListStoredInfoTypes[0:len((*c.CallOptions).ListStoredInfoTypes):len((*c.CallOptions).ListStoredInfoTypes)], opts...)
 	it := &StoredInfoTypeIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5994,6 +6247,11 @@ func (c *restClient) ListStoredInfoTypes(ctx context.Context, req *dlppb.ListSto
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v2/%v/storedInfoTypes", req.GetParent())
@@ -6016,7 +6274,10 @@ func (c *restClient) ListStoredInfoTypes(ctx context.Context, req *dlppb.ListSto
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -6026,6 +6287,7 @@ func (c *restClient) ListStoredInfoTypes(ctx context.Context, req *dlppb.ListSto
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListStoredInfoTypes")
@@ -6070,6 +6332,11 @@ func (c *restClient) DeleteStoredInfoType(ctx context.Context, req *dlppb.Delete
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -6083,13 +6350,11 @@ func (c *restClient) DeleteStoredInfoType(ctx context.Context, req *dlppb.Delete
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/DeleteStoredInfoType")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=organizations/*/storedInfoTypes/*}")
 	}
+	opts = append((*c.CallOptions).DeleteStoredInfoType[0:len((*c.CallOptions).DeleteStoredInfoType):len((*c.CallOptions).DeleteStoredInfoType)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -6108,6 +6373,11 @@ func (c *restClient) DeleteStoredInfoType(ctx context.Context, req *dlppb.Delete
 
 // ListProjectDataProfiles lists project data profiles for an organization.
 func (c *restClient) ListProjectDataProfiles(ctx context.Context, req *dlppb.ListProjectDataProfilesRequest, opts ...gax.CallOption) *ProjectDataProfileIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/ListProjectDataProfiles")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=organizations/*/locations/*}/projectDataProfiles")
+	}
+	opts = append((*c.CallOptions).ListProjectDataProfiles[0:len((*c.CallOptions).ListProjectDataProfiles):len((*c.CallOptions).ListProjectDataProfiles)], opts...)
 	it := &ProjectDataProfileIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6123,6 +6393,11 @@ func (c *restClient) ListProjectDataProfiles(ctx context.Context, req *dlppb.Lis
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v2/%v/projectDataProfiles", req.GetParent())
@@ -6145,7 +6420,10 @@ func (c *restClient) ListProjectDataProfiles(ctx context.Context, req *dlppb.Lis
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -6155,6 +6433,7 @@ func (c *restClient) ListProjectDataProfiles(ctx context.Context, req *dlppb.Lis
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListProjectDataProfiles")
@@ -6192,6 +6471,11 @@ func (c *restClient) ListProjectDataProfiles(ctx context.Context, req *dlppb.Lis
 
 // ListTableDataProfiles lists table data profiles for an organization.
 func (c *restClient) ListTableDataProfiles(ctx context.Context, req *dlppb.ListTableDataProfilesRequest, opts ...gax.CallOption) *TableDataProfileIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/ListTableDataProfiles")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=organizations/*/locations/*}/tableDataProfiles")
+	}
+	opts = append((*c.CallOptions).ListTableDataProfiles[0:len((*c.CallOptions).ListTableDataProfiles):len((*c.CallOptions).ListTableDataProfiles)], opts...)
 	it := &TableDataProfileIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6207,6 +6491,11 @@ func (c *restClient) ListTableDataProfiles(ctx context.Context, req *dlppb.ListT
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v2/%v/tableDataProfiles", req.GetParent())
@@ -6229,7 +6518,10 @@ func (c *restClient) ListTableDataProfiles(ctx context.Context, req *dlppb.ListT
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -6239,6 +6531,7 @@ func (c *restClient) ListTableDataProfiles(ctx context.Context, req *dlppb.ListT
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListTableDataProfiles")
@@ -6276,6 +6569,11 @@ func (c *restClient) ListTableDataProfiles(ctx context.Context, req *dlppb.ListT
 
 // ListColumnDataProfiles lists column data profiles for an organization.
 func (c *restClient) ListColumnDataProfiles(ctx context.Context, req *dlppb.ListColumnDataProfilesRequest, opts ...gax.CallOption) *ColumnDataProfileIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/ListColumnDataProfiles")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=organizations/*/locations/*}/columnDataProfiles")
+	}
+	opts = append((*c.CallOptions).ListColumnDataProfiles[0:len((*c.CallOptions).ListColumnDataProfiles):len((*c.CallOptions).ListColumnDataProfiles)], opts...)
 	it := &ColumnDataProfileIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6291,6 +6589,11 @@ func (c *restClient) ListColumnDataProfiles(ctx context.Context, req *dlppb.List
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v2/%v/columnDataProfiles", req.GetParent())
@@ -6313,7 +6616,10 @@ func (c *restClient) ListColumnDataProfiles(ctx context.Context, req *dlppb.List
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -6323,6 +6629,7 @@ func (c *restClient) ListColumnDataProfiles(ctx context.Context, req *dlppb.List
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListColumnDataProfiles")
@@ -6364,6 +6671,11 @@ func (c *restClient) GetProjectDataProfile(ctx context.Context, req *dlppb.GetPr
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -6377,9 +6689,6 @@ func (c *restClient) GetProjectDataProfile(ctx context.Context, req *dlppb.GetPr
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/GetProjectDataProfile")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=organizations/*/locations/*/projectDataProfiles/*}")
@@ -6417,6 +6726,11 @@ func (c *restClient) GetProjectDataProfile(ctx context.Context, req *dlppb.GetPr
 
 // ListFileStoreDataProfiles lists file store data profiles for an organization.
 func (c *restClient) ListFileStoreDataProfiles(ctx context.Context, req *dlppb.ListFileStoreDataProfilesRequest, opts ...gax.CallOption) *FileStoreDataProfileIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/ListFileStoreDataProfiles")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=organizations/*/locations/*}/fileStoreDataProfiles")
+	}
+	opts = append((*c.CallOptions).ListFileStoreDataProfiles[0:len((*c.CallOptions).ListFileStoreDataProfiles):len((*c.CallOptions).ListFileStoreDataProfiles)], opts...)
 	it := &FileStoreDataProfileIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6432,6 +6746,11 @@ func (c *restClient) ListFileStoreDataProfiles(ctx context.Context, req *dlppb.L
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v2/%v/fileStoreDataProfiles", req.GetParent())
@@ -6454,7 +6773,10 @@ func (c *restClient) ListFileStoreDataProfiles(ctx context.Context, req *dlppb.L
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -6464,6 +6786,7 @@ func (c *restClient) ListFileStoreDataProfiles(ctx context.Context, req *dlppb.L
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListFileStoreDataProfiles")
@@ -6505,6 +6828,11 @@ func (c *restClient) GetFileStoreDataProfile(ctx context.Context, req *dlppb.Get
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -6518,9 +6846,6 @@ func (c *restClient) GetFileStoreDataProfile(ctx context.Context, req *dlppb.Get
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/GetFileStoreDataProfile")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=organizations/*/locations/*/fileStoreDataProfiles/*}")
@@ -6563,6 +6888,11 @@ func (c *restClient) DeleteFileStoreDataProfile(ctx context.Context, req *dlppb.
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -6576,13 +6906,11 @@ func (c *restClient) DeleteFileStoreDataProfile(ctx context.Context, req *dlppb.
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/DeleteFileStoreDataProfile")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=organizations/*/locations/*/fileStoreDataProfiles/*}")
 	}
+	opts = append((*c.CallOptions).DeleteFileStoreDataProfile[0:len((*c.CallOptions).DeleteFileStoreDataProfile):len((*c.CallOptions).DeleteFileStoreDataProfile)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -6605,6 +6933,11 @@ func (c *restClient) GetTableDataProfile(ctx context.Context, req *dlppb.GetTabl
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -6618,9 +6951,6 @@ func (c *restClient) GetTableDataProfile(ctx context.Context, req *dlppb.GetTabl
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/GetTableDataProfile")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=organizations/*/locations/*/tableDataProfiles/*}")
@@ -6662,6 +6992,11 @@ func (c *restClient) GetColumnDataProfile(ctx context.Context, req *dlppb.GetCol
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -6675,9 +7010,6 @@ func (c *restClient) GetColumnDataProfile(ctx context.Context, req *dlppb.GetCol
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/GetColumnDataProfile")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=organizations/*/locations/*/columnDataProfiles/*}")
@@ -6720,6 +7052,11 @@ func (c *restClient) DeleteTableDataProfile(ctx context.Context, req *dlppb.Dele
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -6733,13 +7070,11 @@ func (c *restClient) DeleteTableDataProfile(ctx context.Context, req *dlppb.Dele
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/DeleteTableDataProfile")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=organizations/*/locations/*/tableDataProfiles/*}")
 	}
+	opts = append((*c.CallOptions).DeleteTableDataProfile[0:len((*c.CallOptions).DeleteTableDataProfile):len((*c.CallOptions).DeleteTableDataProfile)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -6770,6 +7105,11 @@ func (c *restClient) HybridInspectDlpJob(ctx context.Context, req *dlppb.HybridI
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v:hybridInspect", req.GetName())
 
 	params := url.Values{}
@@ -6783,9 +7123,6 @@ func (c *restClient) HybridInspectDlpJob(ctx context.Context, req *dlppb.HybridI
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/HybridInspectDlpJob")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/locations/*/dlpJobs/*}:hybridInspect")
@@ -6834,6 +7171,11 @@ func (c *restClient) FinishDlpJob(ctx context.Context, req *dlppb.FinishDlpJobRe
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v:finish", req.GetName())
 
 	params := url.Values{}
@@ -6847,13 +7189,11 @@ func (c *restClient) FinishDlpJob(ctx context.Context, req *dlppb.FinishDlpJobRe
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/FinishDlpJob")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/locations/*/dlpJobs/*}:finish")
 	}
+	opts = append((*c.CallOptions).FinishDlpJob[0:len((*c.CallOptions).FinishDlpJob):len((*c.CallOptions).FinishDlpJob)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -6882,6 +7222,11 @@ func (c *restClient) CreateConnection(ctx context.Context, req *dlppb.CreateConn
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v/connections", req.GetParent())
 
 	params := url.Values{}
@@ -6895,9 +7240,6 @@ func (c *restClient) CreateConnection(ctx context.Context, req *dlppb.CreateConn
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/CreateConnection")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*/locations/*}/connections")
@@ -6939,6 +7281,11 @@ func (c *restClient) GetConnection(ctx context.Context, req *dlppb.GetConnection
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -6952,9 +7299,6 @@ func (c *restClient) GetConnection(ctx context.Context, req *dlppb.GetConnection
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/GetConnection")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/locations/*/connections/*}")
@@ -6993,6 +7337,11 @@ func (c *restClient) GetConnection(ctx context.Context, req *dlppb.GetConnection
 // ListConnections lists Connections in a parent. Use SearchConnections to see all connections
 // within an organization.
 func (c *restClient) ListConnections(ctx context.Context, req *dlppb.ListConnectionsRequest, opts ...gax.CallOption) *ConnectionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/ListConnections")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*/locations/*}/connections")
+	}
+	opts = append((*c.CallOptions).ListConnections[0:len((*c.CallOptions).ListConnections):len((*c.CallOptions).ListConnections)], opts...)
 	it := &ConnectionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -7008,6 +7357,11 @@ func (c *restClient) ListConnections(ctx context.Context, req *dlppb.ListConnect
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v2/%v/connections", req.GetParent())
@@ -7027,7 +7381,10 @@ func (c *restClient) ListConnections(ctx context.Context, req *dlppb.ListConnect
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -7037,6 +7394,7 @@ func (c *restClient) ListConnections(ctx context.Context, req *dlppb.ListConnect
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListConnections")
@@ -7074,6 +7432,11 @@ func (c *restClient) ListConnections(ctx context.Context, req *dlppb.ListConnect
 
 // SearchConnections searches for Connections in a parent.
 func (c *restClient) SearchConnections(ctx context.Context, req *dlppb.SearchConnectionsRequest, opts ...gax.CallOption) *ConnectionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/SearchConnections")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*/locations/*}/connections:search")
+	}
+	opts = append((*c.CallOptions).SearchConnections[0:len((*c.CallOptions).SearchConnections):len((*c.CallOptions).SearchConnections)], opts...)
 	it := &ConnectionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -7089,6 +7452,11 @@ func (c *restClient) SearchConnections(ctx context.Context, req *dlppb.SearchCon
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v2/%v/connections:search", req.GetParent())
@@ -7108,7 +7476,10 @@ func (c *restClient) SearchConnections(ctx context.Context, req *dlppb.SearchCon
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -7118,6 +7489,7 @@ func (c *restClient) SearchConnections(ctx context.Context, req *dlppb.SearchCon
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SearchConnections")
@@ -7159,6 +7531,11 @@ func (c *restClient) DeleteConnection(ctx context.Context, req *dlppb.DeleteConn
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -7172,13 +7549,11 @@ func (c *restClient) DeleteConnection(ctx context.Context, req *dlppb.DeleteConn
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/DeleteConnection")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/locations/*/connections/*}")
 	}
+	opts = append((*c.CallOptions).DeleteConnection[0:len((*c.CallOptions).DeleteConnection):len((*c.CallOptions).DeleteConnection)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -7207,6 +7582,11 @@ func (c *restClient) UpdateConnection(ctx context.Context, req *dlppb.UpdateConn
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -7220,9 +7600,6 @@ func (c *restClient) UpdateConnection(ctx context.Context, req *dlppb.UpdateConn
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/UpdateConnection")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/locations/*/connections/*}")
@@ -7270,6 +7647,11 @@ func (c *restClient) CreateContentPolicy(ctx context.Context, req *dlppb.CreateC
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v/contentPolicies", req.GetParent())
 
 	params := url.Values{}
@@ -7283,9 +7665,6 @@ func (c *restClient) CreateContentPolicy(ctx context.Context, req *dlppb.CreateC
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/CreateContentPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*/locations/*}/contentPolicies")
@@ -7333,6 +7712,11 @@ func (c *restClient) UpdateContentPolicy(ctx context.Context, req *dlppb.UpdateC
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -7346,9 +7730,6 @@ func (c *restClient) UpdateContentPolicy(ctx context.Context, req *dlppb.UpdateC
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/UpdateContentPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/locations/*/contentPolicies/*}")
@@ -7390,6 +7771,11 @@ func (c *restClient) GetContentPolicy(ctx context.Context, req *dlppb.GetContent
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -7403,9 +7789,6 @@ func (c *restClient) GetContentPolicy(ctx context.Context, req *dlppb.GetContent
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/GetContentPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/locations/*/contentPolicies/*}")
@@ -7443,6 +7826,11 @@ func (c *restClient) GetContentPolicy(ctx context.Context, req *dlppb.GetContent
 
 // ListContentPolicies lists ContentPolicies in a parent.
 func (c *restClient) ListContentPolicies(ctx context.Context, req *dlppb.ListContentPoliciesRequest, opts ...gax.CallOption) *ContentPolicyIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/ListContentPolicies")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*/locations/*}/contentPolicies")
+	}
+	opts = append((*c.CallOptions).ListContentPolicies[0:len((*c.CallOptions).ListContentPolicies):len((*c.CallOptions).ListContentPolicies)], opts...)
 	it := &ContentPolicyIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -7460,6 +7848,11 @@ func (c *restClient) ListContentPolicies(ctx context.Context, req *dlppb.ListCon
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v2/%v/contentPolicies", req.GetParent())
 
 		params := url.Values{}
@@ -7474,7 +7867,10 @@ func (c *restClient) ListContentPolicies(ctx context.Context, req *dlppb.ListCon
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -7484,6 +7880,7 @@ func (c *restClient) ListContentPolicies(ctx context.Context, req *dlppb.ListCon
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListContentPolicies")
@@ -7525,6 +7922,11 @@ func (c *restClient) DeleteContentPolicy(ctx context.Context, req *dlppb.DeleteC
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -7538,13 +7940,11 @@ func (c *restClient) DeleteContentPolicy(ctx context.Context, req *dlppb.DeleteC
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dlp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.privacy.dlp.v2.DlpService/DeleteContentPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/locations/*/contentPolicies/*}")
 	}
+	opts = append((*c.CallOptions).DeleteContentPolicy[0:len((*c.CallOptions).DeleteContentPolicy):len((*c.CallOptions).DeleteContentPolicy)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path

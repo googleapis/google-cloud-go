@@ -161,7 +161,7 @@ func TestCancelDoesNotLeak(t *testing.T) {
 	const contents = "hello world"
 	mt := mockTransport{}
 
-	client, err := NewClient(ctx, option.WithHTTPClient(&http.Client{Transport: &mt}))
+	client, err := NewClient(ctx, option.WithHTTPClient(&http.Client{Transport: &mt, CheckRedirect: TestCheckRedirectFn}))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -181,7 +181,7 @@ func TestCloseDoesNotLeak(t *testing.T) {
 	const contents = "hello world"
 	mt := mockTransport{}
 
-	client, err := NewClient(ctx, option.WithHTTPClient(&http.Client{Transport: &mt}))
+	client, err := NewClient(ctx, option.WithHTTPClient(&http.Client{Transport: &mt, CheckRedirect: TestCheckRedirectFn}))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -226,5 +226,13 @@ func TestWriterWriteAfterClose(t *testing.T) {
 	_, err := w.Write([]byte("hello"))
 	if err == nil || err.Error() != "storage: Writer is closed" {
 		t.Fatalf("expected Writer is closed error, got: %v", err)
+	}
+}
+
+func TestWriterAbortUnimplemented(t *testing.T) {
+	w := &Writer{}
+
+	if err := w.Abort(); !errors.Is(err, errMethodNotSupported) {
+		t.Errorf("Abort: got %v, want %v", err, errMethodNotSupported)
 	}
 }

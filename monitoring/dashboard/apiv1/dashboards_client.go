@@ -314,6 +314,41 @@ func NewDashboardsClient(ctx context.Context, opts ...option.ClientOption) (*Das
 		client.CallOptions.DeleteDashboard = append(client.CallOptions.DeleteDashboard, gax.WithClientMetrics(metrics))
 		client.CallOptions.UpdateDashboard = append(client.CallOptions.UpdateDashboard, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "monitoring",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/monitoring/dashboard/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "monitoring.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateDashboard = append(client.CallOptions.CreateDashboard, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDashboards = append(client.CallOptions.ListDashboards, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDashboard = append(client.CallOptions.GetDashboard, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDashboard = append(client.CallOptions.DeleteDashboard, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDashboard = append(client.CallOptions.UpdateDashboard, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "monitoring",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/monitoring/dashboard/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "monitoring.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateDashboard = append(client.CallOptions.CreateDashboard, gax.WithClientLogging(logging))
+		client.CallOptions.ListDashboards = append(client.CallOptions.ListDashboards, gax.WithClientLogging(logging))
+		client.CallOptions.GetDashboard = append(client.CallOptions.GetDashboard, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDashboard = append(client.CallOptions.DeleteDashboard, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDashboard = append(client.CallOptions.UpdateDashboard, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -383,11 +418,11 @@ func NewDashboardsRESTClient(ctx context.Context, opts ...option.ClientOption) (
 		return nil, err
 	}
 
-	callOpts := defaultDashboardsRESTCallOptions()
+	client := DashboardsClient{CallOptions: defaultDashboardsRESTCallOptions()}
 	c := &dashboardsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -404,14 +439,50 @@ func NewDashboardsRESTClient(ctx context.Context, opts ...option.ClientOption) (
 			}),
 		)
 
-		callOpts.CreateDashboard = append(callOpts.CreateDashboard, gax.WithClientMetrics(metrics))
-		callOpts.ListDashboards = append(callOpts.ListDashboards, gax.WithClientMetrics(metrics))
-		callOpts.GetDashboard = append(callOpts.GetDashboard, gax.WithClientMetrics(metrics))
-		callOpts.DeleteDashboard = append(callOpts.DeleteDashboard, gax.WithClientMetrics(metrics))
-		callOpts.UpdateDashboard = append(callOpts.UpdateDashboard, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateDashboard = append(client.CallOptions.CreateDashboard, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDashboards = append(client.CallOptions.ListDashboards, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDashboard = append(client.CallOptions.GetDashboard, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteDashboard = append(client.CallOptions.DeleteDashboard, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateDashboard = append(client.CallOptions.UpdateDashboard, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "monitoring",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/monitoring/dashboard/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "monitoring.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateDashboard = append(client.CallOptions.CreateDashboard, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDashboards = append(client.CallOptions.ListDashboards, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDashboard = append(client.CallOptions.GetDashboard, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDashboard = append(client.CallOptions.DeleteDashboard, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDashboard = append(client.CallOptions.UpdateDashboard, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "monitoring",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/monitoring/dashboard/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "monitoring.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateDashboard = append(client.CallOptions.CreateDashboard, gax.WithClientLogging(logging))
+		client.CallOptions.ListDashboards = append(client.CallOptions.ListDashboards, gax.WithClientLogging(logging))
+		client.CallOptions.GetDashboard = append(client.CallOptions.GetDashboard, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDashboard = append(client.CallOptions.DeleteDashboard, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDashboard = append(client.CallOptions.UpdateDashboard, gax.WithClientLogging(logging))
 	}
 
-	return &DashboardsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultDashboardsRESTClientOptions() []option.ClientOption {
@@ -456,9 +527,6 @@ func (c *dashboardsGRPCClient) CreateDashboard(ctx context.Context, req *dashboa
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//monitoring.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.monitoring.dashboard.v1.DashboardsService/CreateDashboard")
 	}
@@ -480,9 +548,6 @@ func (c *dashboardsGRPCClient) ListDashboards(ctx context.Context, req *dashboar
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//monitoring.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.monitoring.dashboard.v1.DashboardsService/ListDashboards")
 	}
@@ -532,9 +597,6 @@ func (c *dashboardsGRPCClient) GetDashboard(ctx context.Context, req *dashboardp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//monitoring.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.monitoring.dashboard.v1.DashboardsService/GetDashboard")
 	}
@@ -556,9 +618,6 @@ func (c *dashboardsGRPCClient) DeleteDashboard(ctx context.Context, req *dashboa
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//monitoring.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.monitoring.dashboard.v1.DashboardsService/DeleteDashboard")
 	}
@@ -610,6 +669,11 @@ func (c *dashboardsRESTClient) CreateDashboard(ctx context.Context, req *dashboa
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/dashboards", req.GetParent())
 
 	params := url.Values{}
@@ -626,9 +690,6 @@ func (c *dashboardsRESTClient) CreateDashboard(ctx context.Context, req *dashboa
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//monitoring.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.monitoring.dashboard.v1.DashboardsService/CreateDashboard")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*}/dashboards")
@@ -670,6 +731,11 @@ func (c *dashboardsRESTClient) CreateDashboard(ctx context.Context, req *dashboa
 // on the specified project. For more information, see
 // Cloud Identity and Access Management (at https://cloud.google.com/iam).
 func (c *dashboardsRESTClient) ListDashboards(ctx context.Context, req *dashboardpb.ListDashboardsRequest, opts ...gax.CallOption) *DashboardIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.monitoring.dashboard.v1.DashboardsService/ListDashboards")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*}/dashboards")
+	}
+	opts = append((*c.CallOptions).ListDashboards[0:len((*c.CallOptions).ListDashboards):len((*c.CallOptions).ListDashboards)], opts...)
 	it := &DashboardIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -687,6 +753,11 @@ func (c *dashboardsRESTClient) ListDashboards(ctx context.Context, req *dashboar
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/dashboards", req.GetParent())
 
 		params := url.Values{}
@@ -701,7 +772,10 @@ func (c *dashboardsRESTClient) ListDashboards(ctx context.Context, req *dashboar
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -711,6 +785,7 @@ func (c *dashboardsRESTClient) ListDashboards(ctx context.Context, req *dashboar
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDashboards")
@@ -756,6 +831,11 @@ func (c *dashboardsRESTClient) GetDashboard(ctx context.Context, req *dashboardp
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -769,9 +849,6 @@ func (c *dashboardsRESTClient) GetDashboard(ctx context.Context, req *dashboardp
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//monitoring.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.monitoring.dashboard.v1.DashboardsService/GetDashboard")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/dashboards/*}")
@@ -817,6 +894,11 @@ func (c *dashboardsRESTClient) DeleteDashboard(ctx context.Context, req *dashboa
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -830,13 +912,11 @@ func (c *dashboardsRESTClient) DeleteDashboard(ctx context.Context, req *dashboa
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//monitoring.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.monitoring.dashboard.v1.DashboardsService/DeleteDashboard")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/dashboards/*}")
 	}
+	opts = append((*c.CallOptions).DeleteDashboard[0:len((*c.CallOptions).DeleteDashboard):len((*c.CallOptions).DeleteDashboard)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -868,6 +948,11 @@ func (c *dashboardsRESTClient) UpdateDashboard(ctx context.Context, req *dashboa
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetDashboard().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetDashboard().GetName())

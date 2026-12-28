@@ -244,6 +244,43 @@ func NewLicenseManagementClient(ctx context.Context, opts ...option.ClientOption
 		client.CallOptions.EnumerateLicensedUsers = append(client.CallOptions.EnumerateLicensedUsers, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "cloudcommerceconsumerprocurement",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/commerce/consumer/procurement/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "cloudcommerceconsumerprocurement.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetLicensePool = append(client.CallOptions.GetLicensePool, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateLicensePool = append(client.CallOptions.UpdateLicensePool, gax.WithClientTracing(tracing))
+		client.CallOptions.Assign = append(client.CallOptions.Assign, gax.WithClientTracing(tracing))
+		client.CallOptions.Unassign = append(client.CallOptions.Unassign, gax.WithClientTracing(tracing))
+		client.CallOptions.EnumerateLicensedUsers = append(client.CallOptions.EnumerateLicensedUsers, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "cloudcommerceconsumerprocurement",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/commerce/consumer/procurement/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "cloudcommerceconsumerprocurement.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetLicensePool = append(client.CallOptions.GetLicensePool, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateLicensePool = append(client.CallOptions.UpdateLicensePool, gax.WithClientLogging(logging))
+		client.CallOptions.Assign = append(client.CallOptions.Assign, gax.WithClientLogging(logging))
+		client.CallOptions.Unassign = append(client.CallOptions.Unassign, gax.WithClientLogging(logging))
+		client.CallOptions.EnumerateLicensedUsers = append(client.CallOptions.EnumerateLicensedUsers, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -312,11 +349,11 @@ func NewLicenseManagementRESTClient(ctx context.Context, opts ...option.ClientOp
 		return nil, err
 	}
 
-	callOpts := defaultLicenseManagementRESTCallOptions()
+	client := LicenseManagementClient{CallOptions: defaultLicenseManagementRESTCallOptions()}
 	c := &licenseManagementRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -333,15 +370,53 @@ func NewLicenseManagementRESTClient(ctx context.Context, opts ...option.ClientOp
 			}),
 		)
 
-		callOpts.GetLicensePool = append(callOpts.GetLicensePool, gax.WithClientMetrics(metrics))
-		callOpts.UpdateLicensePool = append(callOpts.UpdateLicensePool, gax.WithClientMetrics(metrics))
-		callOpts.Assign = append(callOpts.Assign, gax.WithClientMetrics(metrics))
-		callOpts.Unassign = append(callOpts.Unassign, gax.WithClientMetrics(metrics))
-		callOpts.EnumerateLicensedUsers = append(callOpts.EnumerateLicensedUsers, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLicensePool = append(client.CallOptions.GetLicensePool, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateLicensePool = append(client.CallOptions.UpdateLicensePool, gax.WithClientMetrics(metrics))
+		client.CallOptions.Assign = append(client.CallOptions.Assign, gax.WithClientMetrics(metrics))
+		client.CallOptions.Unassign = append(client.CallOptions.Unassign, gax.WithClientMetrics(metrics))
+		client.CallOptions.EnumerateLicensedUsers = append(client.CallOptions.EnumerateLicensedUsers, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "cloudcommerceconsumerprocurement",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/commerce/consumer/procurement/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "cloudcommerceconsumerprocurement.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetLicensePool = append(client.CallOptions.GetLicensePool, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateLicensePool = append(client.CallOptions.UpdateLicensePool, gax.WithClientTracing(tracing))
+		client.CallOptions.Assign = append(client.CallOptions.Assign, gax.WithClientTracing(tracing))
+		client.CallOptions.Unassign = append(client.CallOptions.Unassign, gax.WithClientTracing(tracing))
+		client.CallOptions.EnumerateLicensedUsers = append(client.CallOptions.EnumerateLicensedUsers, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "cloudcommerceconsumerprocurement",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/commerce/consumer/procurement/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "cloudcommerceconsumerprocurement.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetLicensePool = append(client.CallOptions.GetLicensePool, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateLicensePool = append(client.CallOptions.UpdateLicensePool, gax.WithClientLogging(logging))
+		client.CallOptions.Assign = append(client.CallOptions.Assign, gax.WithClientLogging(logging))
+		client.CallOptions.Unassign = append(client.CallOptions.Unassign, gax.WithClientLogging(logging))
+		client.CallOptions.EnumerateLicensedUsers = append(client.CallOptions.EnumerateLicensedUsers, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
 	}
 
-	return &LicenseManagementClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultLicenseManagementRESTClientOptions() []option.ClientOption {
@@ -541,6 +616,11 @@ func (c *licenseManagementRESTClient) GetLicensePool(ctx context.Context, req *p
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -600,6 +680,11 @@ func (c *licenseManagementRESTClient) UpdateLicensePool(ctx context.Context, req
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetLicensePool().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetLicensePool().GetName())
@@ -669,6 +754,11 @@ func (c *licenseManagementRESTClient) Assign(ctx context.Context, req *procureme
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:assign", req.GetParent())
 
 	params := url.Values{}
@@ -729,6 +819,11 @@ func (c *licenseManagementRESTClient) Unassign(ctx context.Context, req *procure
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:unassign", req.GetParent())
 
 	params := url.Values{}
@@ -779,6 +874,11 @@ func (c *licenseManagementRESTClient) Unassign(ctx context.Context, req *procure
 
 // EnumerateLicensedUsers enumerates all users assigned a license.
 func (c *licenseManagementRESTClient) EnumerateLicensedUsers(ctx context.Context, req *procurementpb.EnumerateLicensedUsersRequest, opts ...gax.CallOption) *LicensedUserIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerce.consumer.procurement.v1.LicenseManagementService/EnumerateLicensedUsers")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=billingAccounts/*/orders/*/licensePool}:enumerateLicensedUsers")
+	}
+	opts = append((*c.CallOptions).EnumerateLicensedUsers[0:len((*c.CallOptions).EnumerateLicensedUsers):len((*c.CallOptions).EnumerateLicensedUsers)], opts...)
 	it := &LicensedUserIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -796,6 +896,11 @@ func (c *licenseManagementRESTClient) EnumerateLicensedUsers(ctx context.Context
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v:enumerateLicensedUsers", req.GetParent())
 
 		params := url.Values{}
@@ -810,7 +915,10 @@ func (c *licenseManagementRESTClient) EnumerateLicensedUsers(ctx context.Context
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -820,6 +928,7 @@ func (c *licenseManagementRESTClient) EnumerateLicensedUsers(ctx context.Context
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "EnumerateLicensedUsers")
@@ -859,6 +968,11 @@ func (c *licenseManagementRESTClient) EnumerateLicensedUsers(ctx context.Context
 func (c *licenseManagementRESTClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())

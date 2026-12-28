@@ -48,25 +48,25 @@ type PredictRequest struct {
 	//
 	// We currently support three placements with the following IDs by default:
 	//
-	//   - `shopping_cart`: Predicts items frequently bought together with one or
-	//     more catalog items in the same shopping session. Commonly displayed after
-	//     `add-to-cart` events, on product detail pages, or on the shopping cart
-	//     page.
+	// * `shopping_cart`: Predicts items frequently bought together with one or
+	//   more catalog items in the same shopping session. Commonly displayed after
+	//   `add-to-cart` events, on product detail pages, or on the shopping cart
+	//   page.
 	//
-	//   - `home_page`: Predicts the next product that a user will most likely
-	//     engage with or purchase based on the shopping or viewing history of the
-	//     specified `userId` or `visitorId`. For example - Recommendations for you.
+	// * `home_page`: Predicts the next product that a user will most likely
+	//   engage with or purchase based on the shopping or viewing history of the
+	//   specified `userId` or `visitorId`. For example - Recommendations for you.
 	//
-	//   - `product_detail`: Predicts the next product that a user will most likely
-	//     engage with or purchase. The prediction is based on the shopping or
-	//     viewing history of the specified `userId` or `visitorId` and its
-	//     relevance to a specified `CatalogItem`. Typically used on product detail
-	//     pages. For example - More items like this.
+	// * `product_detail`: Predicts the next product that a user will most likely
+	//   engage with or purchase. The prediction is based on the shopping or
+	//   viewing history of the specified `userId` or `visitorId` and its
+	//   relevance to a specified `CatalogItem`. Typically used on product detail
+	//   pages. For example - More items like this.
 	//
-	//   - `recently_viewed_default`: Returns up to 75 items recently viewed by the
-	//     specified `userId` or `visitorId`, most recent ones first. Returns
-	//     nothing if neither of them has viewed any items yet. For example -
-	//     Recently viewed.
+	// * `recently_viewed_default`: Returns up to 75 items recently viewed by the
+	//   specified `userId` or `visitorId`, most recent ones first. Returns
+	//   nothing if neither of them has viewed any items yet. For example -
+	//   Recently viewed.
 	//
 	// The full list of available placements can be seen at
 	// https://console.cloud.google.com/recommendation/datafeeds/default_catalog/dashboard
@@ -85,21 +85,21 @@ type PredictRequest struct {
 	// Optional. Filter for restricting prediction results. Accepts values for
 	// tags and the `filterOutOfStockItems` flag.
 	//
-	//   - Tag expressions. Restricts predictions to items that match all of the
-	//     specified tags. Boolean operators `OR` and `NOT` are supported if the
-	//     expression is enclosed in parentheses, and must be separated from the
-	//     tag values by a space. `-"tagA"` is also supported and is equivalent to
-	//     `NOT "tagA"`. Tag values must be double quoted UTF-8 encoded strings
-	//     with a size limit of 1 KiB.
+	//  * Tag expressions. Restricts predictions to items that match all of the
+	//    specified tags. Boolean operators `OR` and `NOT` are supported if the
+	//    expression is enclosed in parentheses, and must be separated from the
+	//    tag values by a space. `-"tagA"` is also supported and is equivalent to
+	//    `NOT "tagA"`. Tag values must be double quoted UTF-8 encoded strings
+	//    with a size limit of 1 KiB.
 	//
-	//   - filterOutOfStockItems. Restricts predictions to items that do not have a
-	//     stockState value of OUT_OF_STOCK.
+	//  * filterOutOfStockItems. Restricts predictions to items that do not have a
+	//    stockState value of OUT_OF_STOCK.
 	//
 	// Examples:
 	//
-	//   - tag=("Red" OR "Blue") tag="New-Arrival" tag=(NOT "promotional")
-	//   - filterOutOfStockItems  tag=(-"promotional")
-	//   - filterOutOfStockItems
+	//  * tag=("Red" OR "Blue") tag="New-Arrival" tag=(NOT "promotional")
+	//  * filterOutOfStockItems  tag=(-"promotional")
+	//  * filterOutOfStockItems
 	Filter string `protobuf:"bytes,3,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Optional. Use dryRun mode for this prediction query. If set to true, a
 	// dummy model will be used that returns arbitrary catalog items.
@@ -110,23 +110,23 @@ type PredictRequest struct {
 	//
 	// Allowed values:
 	//
-	//   - `returnCatalogItem`: Boolean. If set to true, the associated catalogItem
-	//     object will be returned in the
-	//     `PredictResponse.PredictionResult.itemMetadata` object in the method
-	//     response.
-	//   - `returnItemScore`: Boolean. If set to true, the prediction 'score'
-	//     corresponding to each returned item will be set in the `metadata`
-	//     field in the prediction response. The given 'score' indicates the
-	//     probability of an item being clicked/purchased given the user's context
-	//     and history.
+	// * `returnCatalogItem`: Boolean. If set to true, the associated catalogItem
+	//    object will be returned in the
+	//   `PredictResponse.PredictionResult.itemMetadata` object in the method
+	//    response.
+	// * `returnItemScore`: Boolean. If set to true, the prediction 'score'
+	//    corresponding to each returned item will be set in the `metadata`
+	//    field in the prediction response. The given 'score' indicates the
+	//    probability of an item being clicked/purchased given the user's context
+	//    and history.
 	Params map[string]*structpb.Value `protobuf:"bytes,6,rep,name=params,proto3" json:"params,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Optional. The labels for the predict request.
 	//
-	//   - Label keys can contain lowercase letters, digits and hyphens, must start
-	//     with a letter, and must end with a letter or digit.
-	//   - Non-zero label values can contain lowercase letters, digits and hyphens,
-	//     must start with a letter, and must end with a letter or digit.
-	//   - No more than 64 labels can be associated with a given request.
+	//  * Label keys can contain lowercase letters, digits and hyphens, must start
+	//    with a letter, and must end with a letter or digit.
+	//  * Non-zero label values can contain lowercase letters, digits and hyphens,
+	//    must start with a letter, and must end with a letter or digit.
+	//  * No more than 64 labels can be associated with a given request.
 	//
 	// See https://goo.gl/xmQnxf for more information on and examples of labels.
 	Labels        map[string]string `protobuf:"bytes,9,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
@@ -324,10 +324,10 @@ type PredictResponse_PredictionResult struct {
 	//
 	// Possible values:
 	//
-	//   - `catalogItem`: JSON representation of the catalogItem. Will be set if
-	//     `returnCatalogItem` is set to true in `PredictRequest.params`.
-	//   - `score`: Prediction score in double value. Will be set if
-	//     `returnItemScore` is set to true in `PredictRequest.params`.
+	// * `catalogItem`: JSON representation of the catalogItem. Will be set if
+	//   `returnCatalogItem` is set to true in `PredictRequest.params`.
+	// * `score`: Prediction score in double value. Will be set if
+	//   `returnItemScore` is set to true in `PredictRequest.params`.
 	ItemMetadata  map[string]*structpb.Value `protobuf:"bytes,2,rep,name=item_metadata,json=itemMetadata,proto3" json:"item_metadata,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -381,19 +381,19 @@ var File_google_cloud_recommendationengine_v1beta1_prediction_service_proto prot
 
 const file_google_cloud_recommendationengine_v1beta1_prediction_service_proto_rawDesc = "" +
 	"\n" +
-	"Bgoogle/cloud/recommendationengine/v1beta1/prediction_service.proto\x12)google.cloud.recommendationengine.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a:google/cloud/recommendationengine/v1beta1/user_event.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x17google/api/client.proto\"\x8c\x05\n" +
-	"\x0ePredictRequest\x12I\n" +
-	"\x04name\x18\x01 \x01(\tB5\xe0A\x02\xfaA/\n" +
-	"-recommendationengine.googleapis.com/PlacementR\x04name\x12X\n" +
+	"Bgoogle/cloud/recommendationengine/v1beta1/prediction_service.proto\x12)google.cloud.recommendationengine.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a:google/cloud/recommendationengine/v1beta1/user_event.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x17google/api/client.proto\"\x94\x05\n" +
+	"\x0ePredictRequest\x12J\n" +
+	"\x04name\x18\x01 \x01(\tB6\xe2A\x01\x02\xfaA/\n" +
+	"-recommendationengine.googleapis.com/PlacementR\x04name\x12Y\n" +
 	"\n" +
-	"user_event\x18\x02 \x01(\v24.google.cloud.recommendationengine.v1beta1.UserEventB\x03\xe0A\x02R\tuserEvent\x12 \n" +
-	"\tpage_size\x18\a \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"user_event\x18\x02 \x01(\v24.google.cloud.recommendationengine.v1beta1.UserEventB\x04\xe2A\x01\x02R\tuserEvent\x12!\n" +
+	"\tpage_size\x18\a \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\b \x01(\tB\x03\xe0A\x01R\tpageToken\x12\x1b\n" +
-	"\x06filter\x18\x03 \x01(\tB\x03\xe0A\x01R\x06filter\x12\x1c\n" +
-	"\adry_run\x18\x04 \x01(\bB\x03\xe0A\x01R\x06dryRun\x12b\n" +
-	"\x06params\x18\x06 \x03(\v2E.google.cloud.recommendationengine.v1beta1.PredictRequest.ParamsEntryB\x03\xe0A\x01R\x06params\x12b\n" +
-	"\x06labels\x18\t \x03(\v2E.google.cloud.recommendationengine.v1beta1.PredictRequest.LabelsEntryB\x03\xe0A\x01R\x06labels\x1aQ\n" +
+	"page_token\x18\b \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12\x1c\n" +
+	"\x06filter\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\x06filter\x12\x1d\n" +
+	"\adry_run\x18\x04 \x01(\bB\x04\xe2A\x01\x01R\x06dryRun\x12c\n" +
+	"\x06params\x18\x06 \x03(\v2E.google.cloud.recommendationengine.v1beta1.PredictRequest.ParamsEntryB\x04\xe2A\x01\x01R\x06params\x12c\n" +
+	"\x06labels\x18\t \x03(\v2E.google.cloud.recommendationengine.v1beta1.PredictRequest.LabelsEntryB\x04\xe2A\x01\x01R\x06labels\x1aQ\n" +
 	"\vParamsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12,\n" +
 	"\x05value\x18\x02 \x01(\v2\x16.google.protobuf.ValueR\x05value:\x028\x01\x1a9\n" +

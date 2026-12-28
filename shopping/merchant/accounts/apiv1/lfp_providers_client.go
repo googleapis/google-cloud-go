@@ -250,6 +250,35 @@ func NewLfpProvidersClient(ctx context.Context, opts ...option.ClientOption) (*L
 		client.CallOptions.FindLfpProviders = append(client.CallOptions.FindLfpProviders, gax.WithClientMetrics(metrics))
 		client.CallOptions.LinkLfpProvider = append(client.CallOptions.LinkLfpProvider, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "merchantapi",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shopping/merchant/accounts/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "merchantapi.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.FindLfpProviders = append(client.CallOptions.FindLfpProviders, gax.WithClientTracing(tracing))
+		client.CallOptions.LinkLfpProvider = append(client.CallOptions.LinkLfpProvider, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "merchantapi",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shopping/merchant/accounts/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "merchantapi.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.FindLfpProviders = append(client.CallOptions.FindLfpProviders, gax.WithClientLogging(logging))
+		client.CallOptions.LinkLfpProvider = append(client.CallOptions.LinkLfpProvider, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -321,11 +350,11 @@ func NewLfpProvidersRESTClient(ctx context.Context, opts ...option.ClientOption)
 		return nil, err
 	}
 
-	callOpts := defaultLfpProvidersRESTCallOptions()
+	client := LfpProvidersClient{CallOptions: defaultLfpProvidersRESTCallOptions()}
 	c := &lfpProvidersRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -342,11 +371,41 @@ func NewLfpProvidersRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.FindLfpProviders = append(callOpts.FindLfpProviders, gax.WithClientMetrics(metrics))
-		callOpts.LinkLfpProvider = append(callOpts.LinkLfpProvider, gax.WithClientMetrics(metrics))
+		client.CallOptions.FindLfpProviders = append(client.CallOptions.FindLfpProviders, gax.WithClientMetrics(metrics))
+		client.CallOptions.LinkLfpProvider = append(client.CallOptions.LinkLfpProvider, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "merchantapi",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shopping/merchant/accounts/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "merchantapi.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.FindLfpProviders = append(client.CallOptions.FindLfpProviders, gax.WithClientTracing(tracing))
+		client.CallOptions.LinkLfpProvider = append(client.CallOptions.LinkLfpProvider, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "merchantapi",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shopping/merchant/accounts/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "merchantapi.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.FindLfpProviders = append(client.CallOptions.FindLfpProviders, gax.WithClientLogging(logging))
+		client.CallOptions.LinkLfpProvider = append(client.CallOptions.LinkLfpProvider, gax.WithClientLogging(logging))
 	}
 
-	return &LfpProvidersClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultLfpProvidersRESTClientOptions() []option.ClientOption {
@@ -391,9 +450,6 @@ func (c *lfpProvidersGRPCClient) FindLfpProviders(ctx context.Context, req *acco
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//merchantapi.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.accounts.v1.LfpProvidersService/FindLfpProviders")
 	}
@@ -443,9 +499,6 @@ func (c *lfpProvidersGRPCClient) LinkLfpProvider(ctx context.Context, req *accou
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//merchantapi.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.accounts.v1.LfpProvidersService/LinkLfpProvider")
 	}
@@ -464,6 +517,11 @@ func (c *lfpProvidersGRPCClient) LinkLfpProvider(ctx context.Context, req *accou
 
 // FindLfpProviders find the LFP provider candidates in a given country.
 func (c *lfpProvidersRESTClient) FindLfpProviders(ctx context.Context, req *accountspb.FindLfpProvidersRequest, opts ...gax.CallOption) *LfpProviderIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.accounts.v1.LfpProvidersService/FindLfpProviders")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/accounts/v1/{parent=accounts/*/omnichannelSettings/*}/lfpProviders:find")
+	}
+	opts = append((*c.CallOptions).FindLfpProviders[0:len((*c.CallOptions).FindLfpProviders):len((*c.CallOptions).FindLfpProviders)], opts...)
 	it := &LfpProviderIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -481,6 +539,11 @@ func (c *lfpProvidersRESTClient) FindLfpProviders(ctx context.Context, req *acco
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/accounts/v1/%v/lfpProviders:find", req.GetParent())
 
 		params := url.Values{}
@@ -495,7 +558,10 @@ func (c *lfpProvidersRESTClient) FindLfpProviders(ctx context.Context, req *acco
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -505,6 +571,7 @@ func (c *lfpProvidersRESTClient) FindLfpProviders(ctx context.Context, req *acco
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "FindLfpProviders")
@@ -552,6 +619,11 @@ func (c *lfpProvidersRESTClient) LinkLfpProvider(ctx context.Context, req *accou
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/accounts/v1/%v:linkLfpProvider", req.GetName())
 
 	params := url.Values{}
@@ -565,9 +637,6 @@ func (c *lfpProvidersRESTClient) LinkLfpProvider(ctx context.Context, req *accou
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//merchantapi.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.accounts.v1.LfpProvidersService/LinkLfpProvider")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/accounts/v1/{name=accounts/*/omnichannelSettings/*/lfpProviders/*}:linkLfpProvider")

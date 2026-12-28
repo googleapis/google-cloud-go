@@ -181,7 +181,6 @@ func defaultGenerativeRESTCallOptions() *GenerativeCallOptions {
 			}),
 		},
 		StreamGenerateContent: []gax.CallOption{
-			gax.WithTimeout(600000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnHTTPCodes(gax.Backoff{
 					Initial:    1000 * time.Millisecond,
@@ -453,6 +452,53 @@ func NewGenerativeClient(ctx context.Context, opts ...option.ClientOption) (*Gen
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "generativelanguage",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/ai/generativelanguage/apiv1beta",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "generativelanguage.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GenerateContent = append(client.CallOptions.GenerateContent, gax.WithClientTracing(tracing))
+		client.CallOptions.GenerateAnswer = append(client.CallOptions.GenerateAnswer, gax.WithClientTracing(tracing))
+		client.CallOptions.StreamGenerateContent = append(client.CallOptions.StreamGenerateContent, gax.WithClientTracing(tracing))
+		client.CallOptions.EmbedContent = append(client.CallOptions.EmbedContent, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchEmbedContents = append(client.CallOptions.BatchEmbedContents, gax.WithClientTracing(tracing))
+		client.CallOptions.CountTokens = append(client.CallOptions.CountTokens, gax.WithClientTracing(tracing))
+		client.CallOptions.BidiGenerateContent = append(client.CallOptions.BidiGenerateContent, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "generativelanguage",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/ai/generativelanguage/apiv1beta",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "generativelanguage.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GenerateContent = append(client.CallOptions.GenerateContent, gax.WithClientLogging(logging))
+		client.CallOptions.GenerateAnswer = append(client.CallOptions.GenerateAnswer, gax.WithClientLogging(logging))
+		client.CallOptions.StreamGenerateContent = append(client.CallOptions.StreamGenerateContent, gax.WithClientLogging(logging))
+		client.CallOptions.EmbedContent = append(client.CallOptions.EmbedContent, gax.WithClientLogging(logging))
+		client.CallOptions.BatchEmbedContents = append(client.CallOptions.BatchEmbedContents, gax.WithClientLogging(logging))
+		client.CallOptions.CountTokens = append(client.CallOptions.CountTokens, gax.WithClientLogging(logging))
+		client.CallOptions.BidiGenerateContent = append(client.CallOptions.BidiGenerateContent, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -522,11 +568,11 @@ func NewGenerativeRESTClient(ctx context.Context, opts ...option.ClientOption) (
 		return nil, err
 	}
 
-	callOpts := defaultGenerativeRESTCallOptions()
+	client := GenerativeClient{CallOptions: defaultGenerativeRESTCallOptions()}
 	c := &generativeRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -543,20 +589,68 @@ func NewGenerativeRESTClient(ctx context.Context, opts ...option.ClientOption) (
 			}),
 		)
 
-		callOpts.GenerateContent = append(callOpts.GenerateContent, gax.WithClientMetrics(metrics))
-		callOpts.GenerateAnswer = append(callOpts.GenerateAnswer, gax.WithClientMetrics(metrics))
-		callOpts.StreamGenerateContent = append(callOpts.StreamGenerateContent, gax.WithClientMetrics(metrics))
-		callOpts.EmbedContent = append(callOpts.EmbedContent, gax.WithClientMetrics(metrics))
-		callOpts.BatchEmbedContents = append(callOpts.BatchEmbedContents, gax.WithClientMetrics(metrics))
-		callOpts.CountTokens = append(callOpts.CountTokens, gax.WithClientMetrics(metrics))
-		callOpts.BidiGenerateContent = append(callOpts.BidiGenerateContent, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GenerateContent = append(client.CallOptions.GenerateContent, gax.WithClientMetrics(metrics))
+		client.CallOptions.GenerateAnswer = append(client.CallOptions.GenerateAnswer, gax.WithClientMetrics(metrics))
+		client.CallOptions.StreamGenerateContent = append(client.CallOptions.StreamGenerateContent, gax.WithClientMetrics(metrics))
+		client.CallOptions.EmbedContent = append(client.CallOptions.EmbedContent, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchEmbedContents = append(client.CallOptions.BatchEmbedContents, gax.WithClientMetrics(metrics))
+		client.CallOptions.CountTokens = append(client.CallOptions.CountTokens, gax.WithClientMetrics(metrics))
+		client.CallOptions.BidiGenerateContent = append(client.CallOptions.BidiGenerateContent, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "generativelanguage",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/ai/generativelanguage/apiv1beta",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "generativelanguage.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GenerateContent = append(client.CallOptions.GenerateContent, gax.WithClientTracing(tracing))
+		client.CallOptions.GenerateAnswer = append(client.CallOptions.GenerateAnswer, gax.WithClientTracing(tracing))
+		client.CallOptions.StreamGenerateContent = append(client.CallOptions.StreamGenerateContent, gax.WithClientTracing(tracing))
+		client.CallOptions.EmbedContent = append(client.CallOptions.EmbedContent, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchEmbedContents = append(client.CallOptions.BatchEmbedContents, gax.WithClientTracing(tracing))
+		client.CallOptions.CountTokens = append(client.CallOptions.CountTokens, gax.WithClientTracing(tracing))
+		client.CallOptions.BidiGenerateContent = append(client.CallOptions.BidiGenerateContent, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "generativelanguage",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/ai/generativelanguage/apiv1beta",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "generativelanguage.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GenerateContent = append(client.CallOptions.GenerateContent, gax.WithClientLogging(logging))
+		client.CallOptions.GenerateAnswer = append(client.CallOptions.GenerateAnswer, gax.WithClientLogging(logging))
+		client.CallOptions.StreamGenerateContent = append(client.CallOptions.StreamGenerateContent, gax.WithClientLogging(logging))
+		client.CallOptions.EmbedContent = append(client.CallOptions.EmbedContent, gax.WithClientLogging(logging))
+		client.CallOptions.BatchEmbedContents = append(client.CallOptions.BatchEmbedContents, gax.WithClientLogging(logging))
+		client.CallOptions.CountTokens = append(client.CallOptions.CountTokens, gax.WithClientLogging(logging))
+		client.CallOptions.BidiGenerateContent = append(client.CallOptions.BidiGenerateContent, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
-	return &GenerativeClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultGenerativeRESTClientOptions() []option.ClientOption {
@@ -601,9 +695,6 @@ func (c *generativeGRPCClient) GenerateContent(ctx context.Context, req *generat
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//generativelanguage.googleapis.com/%v", req.GetModel()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.ai.generativelanguage.v1beta.GenerativeService/GenerateContent")
 	}
@@ -625,9 +716,6 @@ func (c *generativeGRPCClient) GenerateAnswer(ctx context.Context, req *generati
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//generativelanguage.googleapis.com/%v", req.GetModel()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.ai.generativelanguage.v1beta.GenerativeService/GenerateAnswer")
 	}
@@ -649,9 +737,6 @@ func (c *generativeGRPCClient) StreamGenerateContent(ctx context.Context, req *g
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//generativelanguage.googleapis.com/%v", req.GetModel()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.ai.generativelanguage.v1beta.GenerativeService/StreamGenerateContent")
 	}
@@ -675,9 +760,6 @@ func (c *generativeGRPCClient) EmbedContent(ctx context.Context, req *generative
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//generativelanguage.googleapis.com/%v", req.GetModel()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.ai.generativelanguage.v1beta.GenerativeService/EmbedContent")
 	}
@@ -699,9 +781,6 @@ func (c *generativeGRPCClient) BatchEmbedContents(ctx context.Context, req *gene
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//generativelanguage.googleapis.com/%v", req.GetModel()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.ai.generativelanguage.v1beta.GenerativeService/BatchEmbedContents")
 	}
@@ -723,9 +802,6 @@ func (c *generativeGRPCClient) CountTokens(ctx context.Context, req *generativel
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//generativelanguage.googleapis.com/%v", req.GetModel()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.ai.generativelanguage.v1beta.GenerativeService/CountTokens")
 	}
@@ -884,6 +960,11 @@ func (c *generativeRESTClient) GenerateContent(ctx context.Context, req *generat
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetModel(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v:generateContent", req.GetModel())
 
 	params := url.Values{}
@@ -897,9 +978,6 @@ func (c *generativeRESTClient) GenerateContent(ctx context.Context, req *generat
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//generativelanguage.googleapis.com/%v", req.GetModel()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.ai.generativelanguage.v1beta.GenerativeService/GenerateContent")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{model=models/*}:generateContent")
@@ -948,6 +1026,11 @@ func (c *generativeRESTClient) GenerateAnswer(ctx context.Context, req *generati
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetModel(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v:generateAnswer", req.GetModel())
 
 	params := url.Values{}
@@ -961,9 +1044,6 @@ func (c *generativeRESTClient) GenerateAnswer(ctx context.Context, req *generati
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//generativelanguage.googleapis.com/%v", req.GetModel()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.ai.generativelanguage.v1beta.GenerativeService/GenerateAnswer")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{model=models/*}:generateAnswer")
@@ -1013,6 +1093,11 @@ func (c *generativeRESTClient) StreamGenerateContent(ctx context.Context, req *g
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetModel(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v:streamGenerateContent", req.GetModel())
 
 	params := url.Values{}
@@ -1026,13 +1111,11 @@ func (c *generativeRESTClient) StreamGenerateContent(ctx context.Context, req *g
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//generativelanguage.googleapis.com/%v", req.GetModel()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.ai.generativelanguage.v1beta.GenerativeService/StreamGenerateContent")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{model=models/*}:streamGenerateContent")
 	}
+	opts = append((*c.CallOptions).StreamGenerateContent[0:len((*c.CallOptions).StreamGenerateContent):len((*c.CallOptions).StreamGenerateContent)], opts...)
 	var streamClient *streamGenerateContentRESTStreamClient
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
@@ -1124,6 +1207,11 @@ func (c *generativeRESTClient) EmbedContent(ctx context.Context, req *generative
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetModel(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v:embedContent", req.GetModel())
 
 	params := url.Values{}
@@ -1137,9 +1225,6 @@ func (c *generativeRESTClient) EmbedContent(ctx context.Context, req *generative
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//generativelanguage.googleapis.com/%v", req.GetModel()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.ai.generativelanguage.v1beta.GenerativeService/EmbedContent")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{model=models/*}:embedContent")
@@ -1189,6 +1274,11 @@ func (c *generativeRESTClient) BatchEmbedContents(ctx context.Context, req *gene
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetModel(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v:batchEmbedContents", req.GetModel())
 
 	params := url.Values{}
@@ -1202,9 +1292,6 @@ func (c *generativeRESTClient) BatchEmbedContents(ctx context.Context, req *gene
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//generativelanguage.googleapis.com/%v", req.GetModel()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.ai.generativelanguage.v1beta.GenerativeService/BatchEmbedContents")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{model=models/*}:batchEmbedContents")
@@ -1254,6 +1341,11 @@ func (c *generativeRESTClient) CountTokens(ctx context.Context, req *generativel
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetModel(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v:countTokens", req.GetModel())
 
 	params := url.Values{}
@@ -1267,9 +1359,6 @@ func (c *generativeRESTClient) CountTokens(ctx context.Context, req *generativel
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//generativelanguage.googleapis.com/%v", req.GetModel()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.ai.generativelanguage.v1beta.GenerativeService/CountTokens")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{model=models/*}:countTokens")
@@ -1319,6 +1408,11 @@ func (c *generativeRESTClient) CancelOperation(ctx context.Context, req *longrun
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v:cancel", req.GetName())
 
 	params := url.Values{}
@@ -1336,6 +1430,7 @@ func (c *generativeRESTClient) CancelOperation(ctx context.Context, req *longrun
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=batches/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1358,6 +1453,11 @@ func (c *generativeRESTClient) DeleteOperation(ctx context.Context, req *longrun
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -1375,6 +1475,7 @@ func (c *generativeRESTClient) DeleteOperation(ctx context.Context, req *longrun
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=batches/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1395,6 +1496,11 @@ func (c *generativeRESTClient) DeleteOperation(ctx context.Context, req *longrun
 func (c *generativeRESTClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
@@ -1447,6 +1553,11 @@ func (c *generativeRESTClient) GetOperation(ctx context.Context, req *longrunnin
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *generativeRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=tunedModels/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1462,6 +1573,11 @@ func (c *generativeRESTClient) ListOperations(ctx context.Context, req *longrunn
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta/%v/operations", req.GetName())
@@ -1484,7 +1600,10 @@ func (c *generativeRESTClient) ListOperations(ctx context.Context, req *longrunn
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1494,6 +1613,7 @@ func (c *generativeRESTClient) ListOperations(ctx context.Context, req *longrunn
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

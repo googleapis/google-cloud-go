@@ -54,6 +54,10 @@ func getVersionClient() string {
 func DefaultAuthScopes() []string {
 	return []string{
 		"https://www.googleapis.com/auth/cloud-platform",
+		"https://www.googleapis.com/auth/cloud_search.query",
+		"https://www.googleapis.com/auth/discoveryengine.assist.readwrite",
+		"https://www.googleapis.com/auth/discoveryengine.readwrite",
+		"https://www.googleapis.com/auth/discoveryengine.serving.readwrite",
 	}
 }
 
@@ -88,6 +92,7 @@ func executeStreamingHTTPRequest(ctx context.Context, client *http.Client, req *
 	}
 	logger.DebugContext(ctx, "api response", "serviceName", serviceName, "rpcName", rpc, "response", internallog.HTTPResponse(resp, nil))
 	if err = googleapi.CheckResponse(resp); err != nil {
+		resp.Body.Close()
 		return nil, err
 	}
 	return resp, nil

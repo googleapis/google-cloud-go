@@ -1549,18 +1549,18 @@ type LocalInventory struct {
 	// This field needs to pass all below criteria, otherwise an INVALID_ARGUMENT
 	// error is returned:
 	//
-	//   - At most 30 attributes are allowed.
-	//   - The key must be a UTF-8 encoded string with a length limit of 32
-	//     characters.
-	//   - The key must match the pattern: `[a-zA-Z0-9][a-zA-Z0-9_]*`. For example,
-	//     key0LikeThis or KEY_1_LIKE_THIS.
-	//   - The attribute values must be of the same type (text or number).
-	//   - Only 1 value is allowed for each attribute.
-	//   - For text values, the length limit is 256 UTF-8 characters.
-	//   - The attribute does not support search. The `searchable` field should be
-	//     unset or set to false.
-	//   - The max summed total bytes of custom attribute keys and values per
-	//     product is 5MiB.
+	// * At most 30 attributes are allowed.
+	// * The key must be a UTF-8 encoded string with a length limit of 32
+	//   characters.
+	// * The key must match the pattern: `[a-zA-Z0-9][a-zA-Z0-9_]*`. For example,
+	//   key0LikeThis or KEY_1_LIKE_THIS.
+	// * The attribute values must be of the same type (text or number).
+	// * Only 1 value is allowed for each attribute.
+	// * For text values, the length limit is 256 UTF-8 characters.
+	// * The attribute does not support search. The `searchable` field should be
+	//   unset or set to false.
+	// * The max summed total bytes of custom attribute keys and values per
+	//   product is 5MiB.
 	Attributes map[string]*CustomAttribute `protobuf:"bytes,3,rep,name=attributes,proto3" json:"attributes,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Optional. Supported fulfillment types. Valid fulfillment type values
 	// include commonly used types (such as pickup in store and same day
@@ -1943,11 +1943,10 @@ type Rule_BoostAction struct {
 	//
 	// * To boost products with product ID "product_1" or "product_2", and
 	// color
-	//
-	//	"Red" or "Blue":<br>
-	//	*(id: ANY("product_1", "product_2"))<br>*
-	//	*AND<br>*
-	//	*(colorFamilies: ANY("Red", "Blue"))<br>*
+	//   "Red" or "Blue":<br>
+	//   *(id: ANY("product_1", "product_2"))<br>*
+	//   *AND<br>*
+	//   *(colorFamilies: ANY("Red", "Blue"))<br>*
 	ProductsFilter string `protobuf:"bytes,2,opt,name=products_filter,json=productsFilter,proto3" json:"products_filter,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
@@ -2021,16 +2020,13 @@ type Rule_FilterAction struct {
 	// * Filter syntax is identical to
 	// [SearchRequest.filter][google.cloud.retail.v2.SearchRequest.filter]. For
 	// more
-	//
-	//	information, see [Filter](/retail/docs/filter-and-order#filter).
-	//
+	//   information, see [Filter](/retail/docs/filter-and-order#filter).
 	// * To filter products with product ID "product_1" or "product_2", and
 	// color
-	//
-	//	"Red" or "Blue":<br>
-	//	*(id: ANY("product_1", "product_2"))<br>*
-	//	*AND<br>*
-	//	*(colorFamilies: ANY("Red", "Blue"))<br>*
+	//   "Red" or "Blue":<br>
+	//   *(id: ANY("product_1", "product_2"))<br>*
+	//   *AND<br>*
+	//   *(colorFamilies: ANY("Red", "Blue"))<br>*
 	Filter        string `protobuf:"bytes,1,opt,name=filter,proto3" json:"filter,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2843,7 +2839,7 @@ const file_google_cloud_retail_v2_common_proto_rawDesc = "" +
 	"\tTimeRange\x129\n" +
 	"\n" +
 	"start_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\tstartTime\x125\n" +
-	"\bend_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\aendTime\"\xc3\x11\n" +
+	"\bend_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\aendTime\"\xc5\x11\n" +
 	"\x04Rule\x12M\n" +
 	"\fboost_action\x18\x02 \x01(\v2(.google.cloud.retail.v2.Rule.BoostActionH\x00R\vboostAction\x12V\n" +
 	"\x0fredirect_action\x18\x03 \x01(\v2+.google.cloud.retail.v2.Rule.RedirectActionH\x00R\x0eredirectAction\x12i\n" +
@@ -2857,8 +2853,8 @@ const file_google_cloud_retail_v2_common_proto_rawDesc = "" +
 	"\x19force_return_facet_action\x18\f \x01(\v23.google.cloud.retail.v2.Rule.ForceReturnFacetActionH\x00R\x16forceReturnFacetAction\x12`\n" +
 	"\x13remove_facet_action\x18\r \x01(\v2..google.cloud.retail.v2.Rule.RemoveFacetActionH\x00R\x11removeFacetAction\x12G\n" +
 	"\n" +
-	"pin_action\x18\x0e \x01(\v2&.google.cloud.retail.v2.Rule.PinActionH\x00R\tpinAction\x12D\n" +
-	"\tcondition\x18\x01 \x01(\v2!.google.cloud.retail.v2.ConditionB\x03\xe0A\x02R\tcondition\x1aL\n" +
+	"pin_action\x18\x0e \x01(\v2&.google.cloud.retail.v2.Rule.PinActionH\x00R\tpinAction\x12E\n" +
+	"\tcondition\x18\x01 \x01(\v2!.google.cloud.retail.v2.ConditionB\x04\xe2A\x01\x02R\tcondition\x1aL\n" +
 	"\vBoostAction\x12\x14\n" +
 	"\x05boost\x18\x01 \x01(\x02R\x05boost\x12'\n" +
 	"\x0fproducts_filter\x18\x02 \x01(\tR\x0eproductsFilter\x1a&\n" +
@@ -2891,9 +2887,9 @@ const file_google_cloud_retail_v2_common_proto_rawDesc = "" +
 	"\x0eattribute_name\x18\x01 \x01(\tR\rattributeName\x12\x1a\n" +
 	"\bposition\x18\x02 \x01(\x05R\bposition\x1a<\n" +
 	"\x11RemoveFacetAction\x12'\n" +
-	"\x0fattribute_names\x18\x01 \x03(\tR\x0eattributeNames\x1a\x98\x01\n" +
-	"\tPinAction\x12P\n" +
-	"\apin_map\x18\x01 \x03(\v22.google.cloud.retail.v2.Rule.PinAction.PinMapEntryB\x03\xe0A\x02R\x06pinMap\x1a9\n" +
+	"\x0fattribute_names\x18\x01 \x03(\tR\x0eattributeNames\x1a\x99\x01\n" +
+	"\tPinAction\x12Q\n" +
+	"\apin_map\x18\x01 \x03(\v22.google.cloud.retail.v2.Rule.PinAction.PinMapEntryB\x04\xe2A\x01\x02R\x06pinMap\x1a9\n" +
 	"\vPinMapEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\x03R\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\b\n" +
@@ -2917,9 +2913,9 @@ const file_google_cloud_retail_v2_common_proto_rawDesc = "" +
 	"_indexable\"B\n" +
 	"\x0fFulfillmentInfo\x12\x12\n" +
 	"\x04type\x18\x01 \x01(\tR\x04type\x12\x1b\n" +
-	"\tplace_ids\x18\x02 \x03(\tR\bplaceIds\"L\n" +
-	"\x05Image\x12\x15\n" +
-	"\x03uri\x18\x01 \x01(\tB\x03\xe0A\x02R\x03uri\x12\x16\n" +
+	"\tplace_ids\x18\x02 \x03(\tR\bplaceIds\"M\n" +
+	"\x05Image\x12\x16\n" +
+	"\x03uri\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x03uri\x12\x16\n" +
 	"\x06height\x18\x02 \x01(\x05R\x06height\x12\x14\n" +
 	"\x05width\x18\x03 \x01(\x05R\x05width\"\xae\x01\n" +
 	"\bInterval\x12\x1a\n" +
@@ -2928,15 +2924,15 @@ const file_google_cloud_retail_v2_common_proto_rawDesc = "" +
 	"\amaximum\x18\x03 \x01(\x01H\x01R\amaximum\x12-\n" +
 	"\x11exclusive_maximum\x18\x04 \x01(\x01H\x01R\x10exclusiveMaximumB\x05\n" +
 	"\x03minB\x05\n" +
-	"\x03max\"\xfb\x03\n" +
+	"\x03max\"\xfc\x03\n" +
 	"\tPriceInfo\x12#\n" +
 	"\rcurrency_code\x18\x01 \x01(\tR\fcurrencyCode\x12\x14\n" +
 	"\x05price\x18\x02 \x01(\x02R\x05price\x12%\n" +
 	"\x0eoriginal_price\x18\x03 \x01(\x02R\roriginalPrice\x12\x12\n" +
 	"\x04cost\x18\x04 \x01(\x02R\x04cost\x12L\n" +
 	"\x14price_effective_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\x12priceEffectiveTime\x12F\n" +
-	"\x11price_expire_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\x0fpriceExpireTime\x12R\n" +
-	"\vprice_range\x18\a \x01(\v2,.google.cloud.retail.v2.PriceInfo.PriceRangeB\x03\xe0A\x03R\n" +
+	"\x11price_expire_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\x0fpriceExpireTime\x12S\n" +
+	"\vprice_range\x18\a \x01(\v2,.google.cloud.retail.v2.PriceInfo.PriceRangeB\x04\xe2A\x01\x03R\n" +
 	"priceRange\x1a\x8d\x01\n" +
 	"\n" +
 	"PriceRange\x126\n" +
@@ -2952,15 +2948,15 @@ const file_google_cloud_retail_v2_common_proto_rawDesc = "" +
 	"ip_address\x18\x02 \x01(\tR\tipAddress\x12\x1d\n" +
 	"\n" +
 	"user_agent\x18\x03 \x01(\tR\tuserAgent\x12.\n" +
-	"\x13direct_user_request\x18\x04 \x01(\bR\x11directUserRequest\"\xee\x02\n" +
-	"\x0eLocalInventory\x12\x1e\n" +
-	"\bplace_id\x18\x01 \x01(\tB\x03\xe0A\x01R\aplaceId\x12E\n" +
+	"\x13direct_user_request\x18\x04 \x01(\bR\x11directUserRequest\"\xf2\x02\n" +
+	"\x0eLocalInventory\x12\x1f\n" +
+	"\bplace_id\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\aplaceId\x12F\n" +
 	"\n" +
-	"price_info\x18\x02 \x01(\v2!.google.cloud.retail.v2.PriceInfoB\x03\xe0A\x01R\tpriceInfo\x12[\n" +
+	"price_info\x18\x02 \x01(\v2!.google.cloud.retail.v2.PriceInfoB\x04\xe2A\x01\x01R\tpriceInfo\x12\\\n" +
 	"\n" +
-	"attributes\x18\x03 \x03(\v26.google.cloud.retail.v2.LocalInventory.AttributesEntryB\x03\xe0A\x01R\n" +
-	"attributes\x120\n" +
-	"\x11fulfillment_types\x18\x04 \x03(\tB\x03\xe0A\x01R\x10fulfillmentTypes\x1af\n" +
+	"attributes\x18\x03 \x03(\v26.google.cloud.retail.v2.LocalInventory.AttributesEntryB\x04\xe2A\x01\x01R\n" +
+	"attributes\x121\n" +
+	"\x11fulfillment_types\x18\x04 \x03(\tB\x04\xe2A\x01\x01R\x10fulfillmentTypes\x1af\n" +
 	"\x0fAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12=\n" +
 	"\x05value\x18\x02 \x01(\v2'.google.cloud.retail.v2.CustomAttributeR\x05value:\x028\x01\"\xff\x03\n" +

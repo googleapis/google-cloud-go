@@ -189,6 +189,33 @@ func NewFlexTemplatesClient(ctx context.Context, opts ...option.ClientOption) (*
 
 		client.CallOptions.LaunchFlexTemplate = append(client.CallOptions.LaunchFlexTemplate, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "dataflow",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/dataflow/apiv1beta3",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "dataflow.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.LaunchFlexTemplate = append(client.CallOptions.LaunchFlexTemplate, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "dataflow",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/dataflow/apiv1beta3",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "dataflow.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.LaunchFlexTemplate = append(client.CallOptions.LaunchFlexTemplate, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -257,11 +284,11 @@ func NewFlexTemplatesRESTClient(ctx context.Context, opts ...option.ClientOption
 		return nil, err
 	}
 
-	callOpts := defaultFlexTemplatesRESTCallOptions()
+	client := FlexTemplatesClient{CallOptions: defaultFlexTemplatesRESTCallOptions()}
 	c := &flexTemplatesRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -278,10 +305,38 @@ func NewFlexTemplatesRESTClient(ctx context.Context, opts ...option.ClientOption
 			}),
 		)
 
-		callOpts.LaunchFlexTemplate = append(callOpts.LaunchFlexTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.LaunchFlexTemplate = append(client.CallOptions.LaunchFlexTemplate, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "dataflow",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/dataflow/apiv1beta3",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "dataflow.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.LaunchFlexTemplate = append(client.CallOptions.LaunchFlexTemplate, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "dataflow",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/dataflow/apiv1beta3",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "dataflow.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.LaunchFlexTemplate = append(client.CallOptions.LaunchFlexTemplate, gax.WithClientLogging(logging))
 	}
 
-	return &FlexTemplatesClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultFlexTemplatesRESTClientOptions() []option.ClientOption {
@@ -352,6 +407,12 @@ func (c *flexTemplatesRESTClient) LaunchFlexTemplate(ctx context.Context, req *d
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetProjectId(),
+		req.GetLocation(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1b3/projects/%v/locations/%v/flexTemplates:launch", req.GetProjectId(), req.GetLocation())

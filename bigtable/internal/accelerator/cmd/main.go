@@ -14,17 +14,18 @@
 
 // Binary accelerator runs the in-process gRPC proxy daemon: it listens on a
 // Unix domain socket, accepts standard google.bigtable.v2.Bigtable RPCs, and
-// forwards each one through an Channel that rides the Jetstream
+// forwards each one through a Channel that rides the Jetstream
 // session transport.
 //
-// One daemon serves one (project, instance, appProfile) tuple. Cross-language
-// clients spawn the binary, wait for the UDS to become connectable, then talk
-// standard Bigtable V2 protos over it.
+// One daemon serves one GCP project (and optionally a pinned instance /
+// appProfile). Cross-language clients spawn the binary, wait for the UDS to
+// become connectable, then talk standard Bigtable V2 protos over it.
 package main
 
 import (
 	"context"
 	"flag"
+	"fmt"
 	"log"
 	"os"
 	"os/signal"
@@ -32,8 +33,10 @@ import (
 	"syscall"
 	"time"
 
+	"cloud.google.com/go/auth"
+	"cloud.google.com/go/auth/credentials"
 	"cloud.google.com/go/bigtable/internal/accelerator"
-	"golang.org/x/oauth2/google"
+	metrics "cloud.google.com/go/bigtable/internal/metrics"
 	"google.golang.org/api/option"
 )
 
@@ -45,8 +48,11 @@ const identityResolveTimeout = 15 * time.Second
 func main() {
 	udsPath := flag.String("uds-path", "", "path to unix domain socket (required)")
 	project := flag.String("project", "", "GCP project ID (required)")
-	instance := flag.String("instance", "", "Bigtable instance ID (required)")
-	appProfile := flag.String("app-profile", "", "Bigtable app profile (optional)")
+	instance := flag.String("instance", "", "Bigtable instance ID (optional; resolved per RPC when omitted)")
+	appProfile := flag.String("app-profile", "", "Bigtable app profile (optional; resolved per RPC when omitted)")
+	// Fallback flag defaults to true so the daemon handles session_load < 1 and
+	// falls back whenever session backend returns unimplemented.
+	fallback := flag.Bool("fallback", true, "fall back to the classic bigtable.Client when session_load < 1 or whenever session backend returns unimplemented")
 	// Endpoint overrides. When empty, NewChannel falls back to the
 	// default Bigtable data-plane endpoint (bigtable.googleapis.com:443). The
 	// spawning client supplies these when it targets a non-default endpoint or a
@@ -66,9 +72,6 @@ func main() {
 	}
 	if *project == "" {
 		log.Fatal("Missing required flag: --project")
-	}
-	if *instance == "" {
-		log.Fatal("Missing required flag: --instance")
 	}
 
 	// Only forward overrides that were actually set; leaving them unset lets
@@ -100,21 +103,21 @@ func main() {
 
 	// Resolve ADC once, using the effective scopes the channel will dial with,
 	// then hand the resolved credentials to both the channel (via
-	// WithCredentials) and the identity resolver below. This avoids a second
-	// FindDefaultCredentials lookup in identity resolution and guarantees the
+	// WithAuthCredentials) and the identity resolver below. This avoids a
+	// second DetectDefault lookup in identity resolution and guarantees the
 	// published principal matches the credentials the channel actually dials.
 	effectiveScopes := scopes
 	if len(effectiveScopes) == 0 {
 		effectiveScopes = []string{accelerator.DataScope}
 	}
-	creds, err := google.FindDefaultCredentials(ctx, effectiveScopes...)
+	creds, err := resolveCredentials(ctx, credentials.DetectDefault, effectiveScopes)
 	if err != nil {
-		log.Fatalf("failed to resolve credentials: %v", err)
+		log.Fatal(err)
 	}
 	// Appended last so it overrides the channel's default credential resolution;
 	// the dial can no longer re-resolve to a different principal than the one we
 	// publish in identity.json.
-	opts = append(opts, option.WithCredentials(creds))
+	opts = append(opts, option.WithAuthCredentials(creds))
 
 	// Pass the composed user agent as the CSM client_name so client-side
 	// metrics are attributed to both the calling client library and the daemon
@@ -124,7 +127,20 @@ func main() {
 	if err != nil {
 		log.Fatalf("failed to construct accelerator channel: %v", err)
 	}
-	srv := accelerator.NewServer(*udsPath, channel)
+
+	// Build the server with either a bare session channel or a FallbackChannel.
+	// The FallbackChannel dials its own bigtable.Client (classic path) with the
+	// same opts so both paths share credentials and endpoint.
+	var srv *accelerator.Server
+	if *fallback {
+		fc, err := accelerator.NewFallbackChannel(ctx, channel, *project, *instance, *appProfile, opts...)
+		if err != nil {
+			log.Fatalf("failed to construct classic fallback channel: %v", err)
+		}
+		srv = accelerator.NewServer(*udsPath, fc)
+	} else {
+		srv = accelerator.NewServer(*udsPath, channel)
+	}
 	log.Printf("Starting accelerator daemon on UDS=%s project=%s instance=%s app-profile=%q data-endpoint=%q universe-domain=%q scopes=%q quota-project=%q user-agent=%q",
 		*udsPath, *project, *instance, *appProfile, *dataEndpoint, *universeDomain, *scopesFlag, *quotaProject, accelerator.ComposeUserAgent(*userAgent))
 
@@ -134,15 +150,15 @@ func main() {
 	// resolution is bound by a timeout so a hung metadata server can't stall
 	// startup.
 	identityCtx, cancelIdentity := context.WithTimeout(ctx, identityResolveTimeout)
-	principal, err := principalFromCreds(identityCtx, creds)
+	principal, credType, err := identityFromCreds(identityCtx, creds)
 	if err != nil {
-		log.Printf("warning: principal resolution failed: %v", err)
+		log.Printf("warning: identity resolution failed: %v", err)
 	}
 	cancelIdentity()
 	// Record effectiveScopes (not the raw override), so identity.json reflects
 	// the scope the daemon actually dials with rather than an empty list when no
 	// --scopes flag was passed.
-	if err := writeIdentity(*udsPath, principal, effectiveScopes); err != nil {
+	if err := writeIdentity(*udsPath, principal, credType, effectiveScopes); err != nil {
 		log.Printf("warning: failed to write identity document: %v", err)
 	}
 
@@ -163,6 +179,34 @@ func main() {
 	case s := <-sigCh:
 		log.Printf("accelerator: received %s, shutting down...", s)
 	}
+}
+
+// resolveCredentials detects Application Default Credentials with the given
+// scopes (using self-signed JWTs when applicable, matching EnableJwtWithScope)
+// and verifies that they belong to the Google Default Universe. Fails closed if
+// universe-domain resolution errors, times out, or returns a non-GDU domain.
+func resolveCredentials(
+	ctx context.Context,
+	detect func(*credentials.DetectOptions) (*auth.Credentials, error),
+	scopes []string,
+) (*auth.Credentials, error) {
+	creds, err := detect(&credentials.DetectOptions{
+		Scopes:           scopes,
+		UseSelfSignedJWT: true,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("failed to resolve credentials: %w", err)
+	}
+	udCtx, cancel := context.WithTimeout(ctx, identityResolveTimeout)
+	defer cancel()
+	ud, err := creds.UniverseDomain(udCtx)
+	if err != nil {
+		return nil, fmt.Errorf("accelerator: failed to resolve credentials universe domain: %w", err)
+	}
+	if ud != metrics.DefaultUniverseDomain {
+		return nil, fmt.Errorf("accelerator: not supported for non-default universe domain %q", ud)
+	}
+	return creds, nil
 }
 
 // splitScopes parses a comma-separated scopes flag into a trimmed, non-empty

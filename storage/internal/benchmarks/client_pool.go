@@ -22,7 +22,6 @@ import (
 	"time"
 
 	"cloud.google.com/go/storage"
-	"cloud.google.com/go/storage/experimental"
 	"golang.org/x/net/http2"
 	"google.golang.org/api/option"
 	htransport "google.golang.org/api/transport/http"
@@ -224,7 +223,12 @@ func initializeHTTPClient(ctx context.Context, config clientConfig) (*storage.Cl
 			return nil, err
 		}
 
-		opts = append(opts, option.WithHTTPClient(&http.Client{Transport: trans}))
+		opts = append(opts, option.WithHTTPClient(&http.Client{
+			Transport: trans,
+			CheckRedirect: func(req *http.Request, via []*http.Request) error {
+				return http.ErrUseLastResponse
+			},
+		}))
 	}
 
 	if config.useJSON {
@@ -251,7 +255,7 @@ func initializeGRPCClient(ctx context.Context, config clientConfig) (*storage.Cl
 		opts = append(opts, option.WithGRPCDialOption(grpc.WithReadBufferSize(config.readBufferSize)))
 	}
 	if config.useGRPCBidiReads {
-		opts = append(opts, experimental.WithGRPCBidiReads())
+		opts = append(opts, storage.WithGRPCBidiReads())
 	}
 
 	client, err := storage.NewGRPCClient(ctx, opts...)

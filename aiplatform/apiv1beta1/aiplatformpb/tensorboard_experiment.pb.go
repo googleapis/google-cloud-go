@@ -67,10 +67,10 @@ type TensorboardExperiment struct {
 	// System reserved label keys are prefixed with `aiplatform.googleapis.com/`
 	// and are immutable. The following system labels exist for each Dataset:
 	//
-	//   - `aiplatform.googleapis.com/dataset_metadata_schema`: output only. Its
-	//     value is the
-	//     [metadata_schema's][google.cloud.aiplatform.v1beta1.Dataset.metadata_schema_uri]
-	//     title.
+	// * `aiplatform.googleapis.com/dataset_metadata_schema`: output only. Its
+	//    value is the
+	//    [metadata_schema's][google.cloud.aiplatform.v1beta1.Dataset.metadata_schema_uri]
+	//    title.
 	Labels map[string]string `protobuf:"bytes,6,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Used to perform consistent read-modify-write updates. If not set, a blind
 	// "overwrite" update happens.
@@ -172,18 +172,18 @@ var File_google_cloud_aiplatform_v1beta1_tensorboard_experiment_proto protorefle
 
 const file_google_cloud_aiplatform_v1beta1_tensorboard_experiment_proto_rawDesc = "" +
 	"\n" +
-	"<google/cloud/aiplatform/v1beta1/tensorboard_experiment.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd6\x04\n" +
-	"\x15TensorboardExperiment\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x03R\x04name\x12!\n" +
+	"<google/cloud/aiplatform/v1beta1/tensorboard_experiment.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xda\x04\n" +
+	"\x15TensorboardExperiment\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04name\x12!\n" +
 	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\x12 \n" +
-	"\vdescription\x18\x03 \x01(\tR\vdescription\x12@\n" +
-	"\vcreate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
+	"\vdescription\x18\x03 \x01(\tR\vdescription\x12A\n" +
+	"\vcreate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
 	"updateTime\x12Z\n" +
 	"\x06labels\x18\x06 \x03(\v2B.google.cloud.aiplatform.v1beta1.TensorboardExperiment.LabelsEntryR\x06labels\x12\x12\n" +
-	"\x04etag\x18\a \x01(\tR\x04etag\x12\x1b\n" +
-	"\x06source\x18\b \x01(\tB\x03\xe0A\x05R\x06source\x1a9\n" +
+	"\x04etag\x18\a \x01(\tR\x04etag\x12\x1c\n" +
+	"\x06source\x18\b \x01(\tB\x04\xe2A\x01\x05R\x06source\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\x92\x01\xeaA\x8e\x01\n" +

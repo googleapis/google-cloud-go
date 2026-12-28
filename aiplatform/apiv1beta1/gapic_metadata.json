@@ -752,6 +752,11 @@
                 "EvaluateInstances"
               ]
             },
+            "GenerateInstanceRubrics": {
+              "methods": [
+                "GenerateInstanceRubrics"
+              ]
+            },
             "GetIamPolicy": {
               "methods": [
                 "GetIamPolicy"
@@ -815,6 +820,11 @@
             "EvaluateInstances": {
               "methods": [
                 "EvaluateInstances"
+              ]
+            },
+            "GenerateInstanceRubrics": {
+              "methods": [
+                "GenerateInstanceRubrics"
               ]
             },
             "GetIamPolicy": {
@@ -5729,6 +5739,190 @@
         }
       }
     },
+    "OnlineEvaluatorService": {
+      "clients": {
+        "grpc": {
+          "libraryClient": "OnlineEvaluatorClient",
+          "rpcs": {
+            "ActivateOnlineEvaluator": {
+              "methods": [
+                "ActivateOnlineEvaluator"
+              ]
+            },
+            "CancelOperation": {
+              "methods": [
+                "CancelOperation"
+              ]
+            },
+            "CreateOnlineEvaluator": {
+              "methods": [
+                "CreateOnlineEvaluator"
+              ]
+            },
+            "DeleteOnlineEvaluator": {
+              "methods": [
+                "DeleteOnlineEvaluator"
+              ]
+            },
+            "DeleteOperation": {
+              "methods": [
+                "DeleteOperation"
+              ]
+            },
+            "GetIamPolicy": {
+              "methods": [
+                "GetIamPolicy"
+              ]
+            },
+            "GetLocation": {
+              "methods": [
+                "GetLocation"
+              ]
+            },
+            "GetOnlineEvaluator": {
+              "methods": [
+                "GetOnlineEvaluator"
+              ]
+            },
+            "GetOperation": {
+              "methods": [
+                "GetOperation"
+              ]
+            },
+            "ListLocations": {
+              "methods": [
+                "ListLocations"
+              ]
+            },
+            "ListOnlineEvaluators": {
+              "methods": [
+                "ListOnlineEvaluators"
+              ]
+            },
+            "ListOperations": {
+              "methods": [
+                "ListOperations"
+              ]
+            },
+            "SetIamPolicy": {
+              "methods": [
+                "SetIamPolicy"
+              ]
+            },
+            "SuspendOnlineEvaluator": {
+              "methods": [
+                "SuspendOnlineEvaluator"
+              ]
+            },
+            "TestIamPermissions": {
+              "methods": [
+                "TestIamPermissions"
+              ]
+            },
+            "UpdateOnlineEvaluator": {
+              "methods": [
+                "UpdateOnlineEvaluator"
+              ]
+            },
+            "WaitOperation": {
+              "methods": [
+                "WaitOperation"
+              ]
+            }
+          }
+        },
+        "rest": {
+          "libraryClient": "OnlineEvaluatorClient",
+          "rpcs": {
+            "ActivateOnlineEvaluator": {
+              "methods": [
+                "ActivateOnlineEvaluator"
+              ]
+            },
+            "CancelOperation": {
+              "methods": [
+                "CancelOperation"
+              ]
+            },
+            "CreateOnlineEvaluator": {
+              "methods": [
+                "CreateOnlineEvaluator"
+              ]
+            },
+            "DeleteOnlineEvaluator": {
+              "methods": [
+                "DeleteOnlineEvaluator"
+              ]
+            },
+            "DeleteOperation": {
+              "methods": [
+                "DeleteOperation"
+              ]
+            },
+            "GetIamPolicy": {
+              "methods": [
+                "GetIamPolicy"
+              ]
+            },
+            "GetLocation": {
+              "methods": [
+                "GetLocation"
+              ]
+            },
+            "GetOnlineEvaluator": {
+              "methods": [
+                "GetOnlineEvaluator"
+              ]
+            },
+            "GetOperation": {
+              "methods": [
+                "GetOperation"
+              ]
+            },
+            "ListLocations": {
+              "methods": [
+                "ListLocations"
+              ]
+            },
+            "ListOnlineEvaluators": {
+              "methods": [
+                "ListOnlineEvaluators"
+              ]
+            },
+            "ListOperations": {
+              "methods": [
+                "ListOperations"
+              ]
+            },
+            "SetIamPolicy": {
+              "methods": [
+                "SetIamPolicy"
+              ]
+            },
+            "SuspendOnlineEvaluator": {
+              "methods": [
+                "SuspendOnlineEvaluator"
+              ]
+            },
+            "TestIamPermissions": {
+              "methods": [
+                "TestIamPermissions"
+              ]
+            },
+            "UpdateOnlineEvaluator": {
+              "methods": [
+                "UpdateOnlineEvaluator"
+              ]
+            },
+            "WaitOperation": {
+              "methods": [
+                "WaitOperation"
+              ]
+            }
+          }
+        }
+      }
+    },
     "PersistentResourceService": {
       "clients": {
         "grpc": {
@@ -6421,6 +6615,11 @@
                 "AsyncQueryReasoningEngine"
               ]
             },
+            "CancelAsyncQueryReasoningEngine": {
+              "methods": [
+                "CancelAsyncQueryReasoningEngine"
+              ]
+            },
             "CancelOperation": {
               "methods": [
                 "CancelOperation"
@@ -6491,6 +6690,11 @@
                 "AsyncQueryReasoningEngine"
               ]
             },
+            "CancelAsyncQueryReasoningEngine": {
+              "methods": [
+                "CancelAsyncQueryReasoningEngine"
+              ]
+            },
             "CancelOperation": {
               "methods": [
                 "CancelOperation"
@@ -6539,6 +6743,150 @@
             "StreamQueryReasoningEngine": {
               "methods": [
                 "StreamQueryReasoningEngine"
+              ]
+            },
+            "TestIamPermissions": {
+              "methods": [
+                "TestIamPermissions"
+              ]
+            },
+            "WaitOperation": {
+              "methods": [
+                "WaitOperation"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "ReasoningEngineRuntimeRevisionService": {
+      "clients": {
+        "grpc": {
+          "libraryClient": "ReasoningEngineRuntimeRevisionClient",
+          "rpcs": {
+            "CancelOperation": {
+              "methods": [
+                "CancelOperation"
+              ]
+            },
+            "DeleteOperation": {
+              "methods": [
+                "DeleteOperation"
+              ]
+            },
+            "DeleteReasoningEngineRuntimeRevision": {
+              "methods": [
+                "DeleteReasoningEngineRuntimeRevision"
+              ]
+            },
+            "GetIamPolicy": {
+              "methods": [
+                "GetIamPolicy"
+              ]
+            },
+            "GetLocation": {
+              "methods": [
+                "GetLocation"
+              ]
+            },
+            "GetOperation": {
+              "methods": [
+                "GetOperation"
+              ]
+            },
+            "GetReasoningEngineRuntimeRevision": {
+              "methods": [
+                "GetReasoningEngineRuntimeRevision"
+              ]
+            },
+            "ListLocations": {
+              "methods": [
+                "ListLocations"
+              ]
+            },
+            "ListOperations": {
+              "methods": [
+                "ListOperations"
+              ]
+            },
+            "ListReasoningEngineRuntimeRevisions": {
+              "methods": [
+                "ListReasoningEngineRuntimeRevisions"
+              ]
+            },
+            "SetIamPolicy": {
+              "methods": [
+                "SetIamPolicy"
+              ]
+            },
+            "TestIamPermissions": {
+              "methods": [
+                "TestIamPermissions"
+              ]
+            },
+            "WaitOperation": {
+              "methods": [
+                "WaitOperation"
+              ]
+            }
+          }
+        },
+        "rest": {
+          "libraryClient": "ReasoningEngineRuntimeRevisionClient",
+          "rpcs": {
+            "CancelOperation": {
+              "methods": [
+                "CancelOperation"
+              ]
+            },
+            "DeleteOperation": {
+              "methods": [
+                "DeleteOperation"
+              ]
+            },
+            "DeleteReasoningEngineRuntimeRevision": {
+              "methods": [
+                "DeleteReasoningEngineRuntimeRevision"
+              ]
+            },
+            "GetIamPolicy": {
+              "methods": [
+                "GetIamPolicy"
+              ]
+            },
+            "GetLocation": {
+              "methods": [
+                "GetLocation"
+              ]
+            },
+            "GetOperation": {
+              "methods": [
+                "GetOperation"
+              ]
+            },
+            "GetReasoningEngineRuntimeRevision": {
+              "methods": [
+                "GetReasoningEngineRuntimeRevision"
+              ]
+            },
+            "ListLocations": {
+              "methods": [
+                "ListLocations"
+              ]
+            },
+            "ListOperations": {
+              "methods": [
+                "ListOperations"
+              ]
+            },
+            "ListReasoningEngineRuntimeRevisions": {
+              "methods": [
+                "ListReasoningEngineRuntimeRevisions"
+              ]
+            },
+            "SetIamPolicy": {
+              "methods": [
+                "SetIamPolicy"
               ]
             },
             "TestIamPermissions": {

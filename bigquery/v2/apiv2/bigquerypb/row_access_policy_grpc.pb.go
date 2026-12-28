@@ -65,9 +65,9 @@ type RowAccessPolicyServiceClient interface {
 	//
 	// Requires the following IAM permission(s) on the table:
 	//
-	//   - `bigquery.rowAccessPolicies.create`
-	//   - `bigquery.rowAccessPolicies.setIamPolicy`
-	//   - `bigquery.tables.getData`
+	//  - `bigquery.rowAccessPolicies.create`
+	//  - `bigquery.rowAccessPolicies.setIamPolicy`
+	//  - `bigquery.tables.getData`
 	CreateRowAccessPolicy(ctx context.Context, in *CreateRowAccessPolicyRequest, opts ...grpc.CallOption) (*RowAccessPolicy, error)
 	// Updates a row access policy.
 	//
@@ -75,9 +75,9 @@ type RowAccessPolicyServiceClient interface {
 	//
 	// Requires the following IAM permission(s) on the table:
 	//
-	//   - `bigquery.rowAccessPolicies.update`
-	//   - `bigquery.rowAccessPolicies.setIamPolicy`
-	//   - `bigquery.tables.getData`
+	//  - `bigquery.rowAccessPolicies.update`
+	//  - `bigquery.rowAccessPolicies.setIamPolicy`
+	//  - `bigquery.tables.getData`
 	UpdateRowAccessPolicy(ctx context.Context, in *UpdateRowAccessPolicyRequest, opts ...grpc.CallOption) (*RowAccessPolicy, error)
 	// Deletes a row access policy.
 	//
@@ -85,8 +85,8 @@ type RowAccessPolicyServiceClient interface {
 	//
 	// Requires the following IAM permission(s) on the table:
 	//
-	//   - `bigquery.rowAccessPolicies.delete`
-	//   - `bigquery.rowAccessPolicies.setIamPolicy`
+	//  - `bigquery.rowAccessPolicies.delete`
+	//  - `bigquery.rowAccessPolicies.setIamPolicy`
 	DeleteRowAccessPolicy(ctx context.Context, in *DeleteRowAccessPolicyRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	// Deletes provided row access policies.
 	//
@@ -94,8 +94,8 @@ type RowAccessPolicyServiceClient interface {
 	//
 	// Requires the following IAM permission(s) on the table:
 	//
-	//   - `bigquery.rowAccessPolicies.delete`
-	//   - `bigquery.rowAccessPolicies.setIamPolicy`
+	//  - `bigquery.rowAccessPolicies.delete`
+	//  - `bigquery.rowAccessPolicies.setIamPolicy`
 	BatchDeleteRowAccessPolicies(ctx context.Context, in *BatchDeleteRowAccessPoliciesRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 }
 
@@ -183,9 +183,9 @@ type RowAccessPolicyServiceServer interface {
 	//
 	// Requires the following IAM permission(s) on the table:
 	//
-	//   - `bigquery.rowAccessPolicies.create`
-	//   - `bigquery.rowAccessPolicies.setIamPolicy`
-	//   - `bigquery.tables.getData`
+	//  - `bigquery.rowAccessPolicies.create`
+	//  - `bigquery.rowAccessPolicies.setIamPolicy`
+	//  - `bigquery.tables.getData`
 	CreateRowAccessPolicy(context.Context, *CreateRowAccessPolicyRequest) (*RowAccessPolicy, error)
 	// Updates a row access policy.
 	//
@@ -193,9 +193,9 @@ type RowAccessPolicyServiceServer interface {
 	//
 	// Requires the following IAM permission(s) on the table:
 	//
-	//   - `bigquery.rowAccessPolicies.update`
-	//   - `bigquery.rowAccessPolicies.setIamPolicy`
-	//   - `bigquery.tables.getData`
+	//  - `bigquery.rowAccessPolicies.update`
+	//  - `bigquery.rowAccessPolicies.setIamPolicy`
+	//  - `bigquery.tables.getData`
 	UpdateRowAccessPolicy(context.Context, *UpdateRowAccessPolicyRequest) (*RowAccessPolicy, error)
 	// Deletes a row access policy.
 	//
@@ -203,8 +203,8 @@ type RowAccessPolicyServiceServer interface {
 	//
 	// Requires the following IAM permission(s) on the table:
 	//
-	//   - `bigquery.rowAccessPolicies.delete`
-	//   - `bigquery.rowAccessPolicies.setIamPolicy`
+	//  - `bigquery.rowAccessPolicies.delete`
+	//  - `bigquery.rowAccessPolicies.setIamPolicy`
 	DeleteRowAccessPolicy(context.Context, *DeleteRowAccessPolicyRequest) (*emptypb.Empty, error)
 	// Deletes provided row access policies.
 	//
@@ -212,8 +212,8 @@ type RowAccessPolicyServiceServer interface {
 	//
 	// Requires the following IAM permission(s) on the table:
 	//
-	//   - `bigquery.rowAccessPolicies.delete`
-	//   - `bigquery.rowAccessPolicies.setIamPolicy`
+	//  - `bigquery.rowAccessPolicies.delete`
+	//  - `bigquery.rowAccessPolicies.setIamPolicy`
 	BatchDeleteRowAccessPolicies(context.Context, *BatchDeleteRowAccessPoliciesRequest) (*emptypb.Empty, error)
 }
 

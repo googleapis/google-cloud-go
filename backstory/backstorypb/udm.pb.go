@@ -13855,7 +13855,7 @@ type WmiPersistenceItem struct {
 	// The number of properties in the WMI object.
 	PropertyCount int64 `protobuf:"varint,5,opt,name=property_count,json=propertyCount,proto3" json:"property_count,omitempty"`
 	// The relative path to the WMI object (e.g.,
-	// Win32_StartupCommand.Command=”').
+	// Win32_StartupCommand.Command=''').
 	RelPath string `protobuf:"bytes,6,opt,name=rel_path,json=relPath,proto3" json:"rel_path,omitempty"`
 	// The top-level class in the WMI inheritance hierarchy (e.g., CMI_Setting).
 	Dynasty string `protobuf:"bytes,7,opt,name=dynasty,proto3" json:"dynasty,omitempty"`

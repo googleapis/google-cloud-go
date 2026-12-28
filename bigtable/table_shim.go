@@ -16,10 +16,13 @@ package bigtable
 
 import (
 	"context"
+	"errors"
+	"fmt"
 
 	btpb "cloud.google.com/go/bigtable/apiv2/bigtablepb"
 	"cloud.google.com/go/bigtable/internal/session"
 	btransport "cloud.google.com/go/bigtable/internal/transport"
+	"google.golang.org/protobuf/proto"
 )
 
 // TableShim implements TableAPI by routing between a classic gRPC
@@ -28,24 +31,25 @@ import (
 // Diverter's SessionLoad ratio. TableShim owns the proto ↔
 // bigtable.Row conversion so the session package can stay proto-native.
 //
-// Methods with no session equivalent (SampleRowKeys, ApplyBulk,
-// ApplyReadModifyWrite) always delegate to classic. ReadRows delegates
-// to classic for the general multi-row case; the single-key shape
-// (arg is a RowList of length 1 — what SingleRow(k) returns) routes
-// through the session ReadRow path since it is semantically identical
-// to Table.ReadRow. Conditional mutations always route to classic —
-// session vRPC does not support the CheckAndMutateRow shape today.
+// Methods with no session equivalent (SampleRowKeys, ApplyBulk) always
+// delegate to classic. ReadRows delegates to classic for the general
+// multi-row case; the single-key shape (see singleRowKey) is served by
+// the session ReadRow vRPC since it is semantically identical to
+// Table.ReadRow. Apply routes non-conditional mutations to the session
+// MutateRow vRPC and conditional mutations to the session
+// CheckAndMutateRow vRPC. ApplyReadModifyWrite routes to the session
+// ReadModifyWriteRow vRPC.
 //
-// ReadRow, single-key ReadRows, and Apply route their session call
-// through session.InterceptUnimplemented: a codes.Unimplemented
-// response falls back to classic, and after enough consecutive
-// Unimplementeds the interceptor's sticky breaker gates useSession()
-// so future calls skip session entirely.
+// ReadRow, single-key ReadRows, Apply, and ApplyReadModifyWrite pass
+// their session call's error to session.UnimplementedBreaker.ShouldFallback:
+// a codes.Unimplemented response falls back to classic, and after enough
+// consecutive Unimplementeds the breaker's sticky trip gates
+// useSessionForMethod so future calls skip session entirely.
 type TableShim struct {
-	classic       TableAPI
-	session       session.TableAPI
-	diverter      *btransport.Diverter
-	unimplemented *session.UnimplementedErrorInterceptor
+	classic  TableAPI
+	session  session.TableAPI
+	diverter *btransport.Diverter
+	breaker  *session.UnimplementedBreaker
 }
 
 // NewTableShim wraps a classic TableAPI + a proto-native session API
@@ -53,111 +57,167 @@ type TableShim struct {
 // in which case the shim behaves like classic-only.
 func NewTableShim(classic TableAPI, sessionAPI session.TableAPI, diverter *btransport.Diverter) TableAPI {
 	return &TableShim{
-		classic:       classic,
-		session:       sessionAPI,
-		diverter:      diverter,
-		unimplemented: session.NewUnimplementedErrorInterceptor(session.DefaultUnimplementedThreshold),
+		classic:  classic,
+		session:  sessionAPI,
+		diverter: diverter,
+		breaker:  session.NewUnimplementedBreaker(session.DefaultUnimplementedThreshold),
 	}
 }
 
 // ReadRow implements TableAPI. Routes through the session path when
-// the diverter allows and the session API is available; otherwise
-// delegates to classic. On the session path, translates
-// (row, opts) → SessionReadRowRequest, then translates the response
-// back via protoRowToRow. WithFullReadStats callbacks fire from here.
+// the diverter allows, no classic-only ReadOption (non-positive LimitRows
+// or WithFullReadStats) is present, and the session API is available;
+// otherwise delegates to classic.
 func (t *TableShim) ReadRow(ctx context.Context, row string, opts ...ReadOption) (Row, error) {
-	if !t.useSession() {
+	if deferToClassicForReadOpts(opts) || !t.useSessionForMethod(btransport.ScopeMethodReadRow) {
 		return t.classic.ReadRow(ctx, row, opts...)
 	}
-	// Parse opts using the classic settings shape so filter + full-read
-	// stats callback plumbing stays in one place.
+	r, err := t.readRowSession(ctx, row, opts...)
+	if t.breaker.ShouldFallback(err) {
+		return t.classic.ReadRow(ctx, row, opts...)
+	}
+	return r, err
+}
+
+// readRowSession runs the single-row read on the session data plane.
+// Shared by ReadRow and single-key ReadRows so both build the same
+// request. It does not fall back on its own: the two callers fall back
+// to different classic methods, so each asks the breaker itself.
+func (t *TableShim) readRowSession(ctx context.Context, row string, opts ...ReadOption) (Row, error) {
+	// Parse opts using the classic settings shape to extract the filter.
 	tmpReq := &btpb.ReadRowsRequest{}
 	settings := makeReadSettings(tmpReq, 0)
 	for _, opt := range opts {
 		opt.set(&settings)
 	}
-	req := &btpb.SessionReadRowRequest{
+	resp, err := t.session.ReadRow(ctx, &btpb.SessionReadRowRequest{
 		Key:    []byte(row),
 		Filter: tmpReq.Filter,
+	})
+	if err != nil {
+		return nil, err
 	}
-	return session.InterceptUnimplemented(t.unimplemented,
-		func() (Row, error) {
-			resp, err := t.session.ReadRow(ctx, req)
-			if err != nil {
-				return nil, err
-			}
-			if resp.GetStats() != nil && settings.fullReadStatsFunc != nil {
-				stats := makeFullReadStats(resp.GetStats())
-				settings.fullReadStatsFunc(&stats)
-			}
-			return protoRowToRow(resp.GetRow()), nil
-		},
-		func() (Row, error) {
-			return t.classic.ReadRow(ctx, row, opts...)
-		},
-	)
+	return protoRowToRow(resp.GetRow()), nil
 }
 
-// Apply implements TableAPI. Non-conditional mutations may route
-// through the session path (subject to the diverter); conditional
-// mutations always go to classic — CheckAndMutateRow has no session
-// equivalent. Nil mutations also route to classic so the classic
-// client's nil-handling error surfaces exactly as it always has,
-// rather than panicking here on m.ops.
+// Apply implements TableAPI. Both non-conditional mutations (MutateRow)
+// and conditional mutations (CheckAndMutateRow) may route through the
+// session path (subject to the diverter). Nil mutations route to
+// classic so the classic client's nil-handling error surfaces as-is.
 func (t *TableShim) Apply(ctx context.Context, row string, m *Mutation, opts ...ApplyOption) error {
-	if m == nil || m.isConditional {
+	if m == nil {
 		return t.classic.Apply(ctx, row, m, opts...)
 	}
-	if !t.useSession() {
+	scope := btransport.ScopeMethodMutateRow
+	if m.isConditional {
+		scope = btransport.ScopeMethodCheckAndMutateRow
+	}
+	if !t.useSessionForMethod(scope) {
 		return t.classic.Apply(ctx, row, m, opts...)
+	}
+	if m.isConditional {
+		return t.checkAndMutateRowSession(ctx, row, m, opts...)
 	}
 	req := &btpb.SessionMutateRowRequest{
 		Key:       []byte(row),
 		Mutations: m.ops,
 	}
-	// Apply returns only an error; use struct{} to satisfy the
-	// interceptor's generic value slot without a stand-in response.
-	_, err := session.InterceptUnimplemented(t.unimplemented,
-		func() (struct{}, error) {
-			_, e := t.session.MutateRow(ctx, req)
-			return struct{}{}, e
-		},
-		func() (struct{}, error) {
-			return struct{}{}, t.classic.Apply(ctx, row, m, opts...)
-		},
-	)
+	_, err := t.session.MutateRow(ctx, req)
+	if errors.Is(err, session.ErrWriteNotSupported) {
+		// Client-local capability rejection (e.g. materialized view) did not
+		// reach the server and must not reset consecutive Unimplemented strikes.
+		return fmt.Errorf("bigtable: %w", err)
+	}
+	if t.breaker.ShouldFallback(err) {
+		return t.classic.Apply(ctx, row, m, opts...)
+	}
+	if err == nil {
+		applyOptionsAfter(opts, &btpb.MutateRowResponse{})
+	}
 	return err
 }
 
-// ReadRows delegates to classic for the general multi-row case. When
-// arg describes a single row — a RowList of exactly one key (the shape
-// SingleRow(k) returns and what Table.readRowClassic issues under the
-// hood), or a closed range [k,k], or a RowRangeList of one such range —
-// the call is a ReadRow in disguise, so it dispatches through
-// TableShim.ReadRow. Sharing that entry point means one implementation
-// of session-vs-classic routing, filter / full-read-stats plumbing, and
-// the Unimplemented → classic fallback covers both surfaces.
-//
-// LimitRows(<1) is left to classic so ownership of its no-dial
-// short-circuit (LimitRows(0) returns nil, negative → errNegativeRowLimit)
-// stays in the ReadRows body it was designed for.
-func (t *TableShim) ReadRows(ctx context.Context, arg RowSet, f func(Row) bool, opts ...ReadOption) error {
-	if key, ok := singleRowKey(arg); ok && !deferToClassicForLimit(opts) {
-		row, err := t.ReadRow(ctx, key, opts...)
-		if err != nil {
-			return err
-		}
-		if row != nil {
-			// Row is nil for row-not-found (protoRowToRow collapses
-			// empty responses to nil) — mirror classic ReadRows, which
-			// does not invoke f on absent keys. f's bool return is
-			// meaningful for multi-row streams; with at most one row
-			// there is no next iteration to gate, so we discard it.
-			f(row)
-		}
-		return nil
+// checkAndMutateRowSession executes a conditional mutation over the session
+// CheckAndMutateRow vRPC, falling back to classic on codes.Unimplemented and
+// running ApplyOption callbacks on success.
+func (t *TableShim) checkAndMutateRowSession(ctx context.Context, row string, m *Mutation, opts ...ApplyOption) error {
+	req := &btpb.SessionCheckAndMutateRowRequest{
+		Key: []byte(row),
 	}
-	return t.classic.ReadRows(ctx, arg, f, opts...)
+	if m.cond != nil {
+		req.PredicateFilter = m.cond.proto()
+	}
+	if m.mtrue != nil {
+		if m.mtrue.isConditional {
+			return errors.New("bigtable: conditional mutations cannot be nested")
+		}
+		req.TrueMutations = m.mtrue.ops
+	}
+	if m.mfalse != nil {
+		if m.mfalse.isConditional {
+			return errors.New("bigtable: conditional mutations cannot be nested")
+		}
+		req.FalseMutations = m.mfalse.ops
+	}
+	resp, err := t.session.CheckAndMutateRow(ctx, req)
+	if errors.Is(err, session.ErrWriteNotSupported) {
+		// Client-local capability rejection (e.g. materialized view) did not
+		// reach the server and must not reset consecutive Unimplemented strikes.
+		return fmt.Errorf("bigtable: %w", err)
+	}
+	if t.breaker.ShouldFallback(err) {
+		return t.classic.Apply(ctx, row, m, opts...)
+	}
+	if err == nil {
+		applyOptionsAfter(opts, &btpb.CheckAndMutateRowResponse{
+			PredicateMatched: resp.GetPredicateMatched(),
+		})
+	}
+	return err
+}
+
+func applyOptionsAfter(opts []ApplyOption, res proto.Message) {
+	for _, o := range opts {
+		o.after(res)
+	}
+}
+
+// ReadRows sends a single-key read through the session data plane and
+// everything else to classic. See singleRowKey for which shapes count.
+//
+// Every classic branch here calls classic.ReadRows, never
+// classic.ReadRow. The two are not interchangeable: ReadRow buffers the
+// stream into one return value, so it loses rows that already arrived
+// when the stream later fails, and keeps only the last row if the
+// server sends several. ReadRows hands each row to f as it arrives and
+// returns the error afterwards, which is what callers expect. Routing
+// the classic side through ReadRow is what broke the conformance suite.
+//
+// LimitRows(<1) and WithFullReadStats are left to classic: non-positive
+// limits keep ReadRows' no-dial short-circuit (0 returns nil; negative
+// returns errNegativeRowLimit), and SessionReadRowRequest has no
+// request_stats_view field so the session path cannot return full read stats.
+func (t *TableShim) ReadRows(ctx context.Context, arg RowSet, f func(Row) bool, opts ...ReadOption) error {
+	key, ok := singleRowKey(arg)
+	if !ok || deferToClassicForReadOpts(opts) || !t.useSessionForMethod(btransport.ScopeMethodReadRow) {
+		return t.classic.ReadRows(ctx, arg, f, opts...)
+	}
+	row, err := t.readRowSession(ctx, key, opts...)
+	if t.breaker.ShouldFallback(err) {
+		return t.classic.ReadRows(ctx, arg, f, opts...)
+	}
+	if err != nil {
+		return err
+	}
+	if row != nil {
+		// Row is nil for row-not-found (protoRowToRow collapses
+		// empty responses to nil) — mirror classic ReadRows, which
+		// does not invoke f on absent keys. f's bool return is
+		// meaningful for multi-row streams; with at most one row
+		// there is no next iteration to gate, so we discard it.
+		f(row)
+	}
+	return nil
 }
 
 // singleRowKey reports whether arg addresses exactly one row and returns
@@ -200,22 +260,27 @@ func singleRowRangeKey(r RowRange) (string, bool) {
 	return "", false
 }
 
-// deferToClassicForLimit reports whether opts contain a LimitRows
-// whose limit is < 1 — the shapes the single-row session dispatch
-// MUST leave to classic. Only the last LimitRows in opts wins
-// (matching classic ReadRows' loop behavior), so scan back-to-front
-// and stop at the first hit.
+// deferToClassicForReadOpts reports whether opts require classic ReadRows:
 //
-// The guard matters: without it a LimitRows(0) that classic would
-// short-circuit into "no dial, return nil" would instead fire a
-// session ReadRow and deliver a row through the callback, and a
-// LimitRows(<0) that classic would reject with errNegativeRowLimit
-// would silently succeed. Leaving both cases to classic preserves
-// their existing user-visible semantics on the diverted path.
-func deferToClassicForLimit(opts []ReadOption) bool {
+//   - A trailing LimitRows(<1), which classic short-circuits without dialing
+//     (0 returns nil; negative returns errNegativeRowLimit). Only the last
+//     LimitRows option wins, matching classic ReadRows.
+//   - WithFullReadStats, because SessionReadRowRequest has no
+//     request_stats_view field and servers do not populate
+//     SessionReadRowResponse.stats.
+func deferToClassicForReadOpts(opts []ReadOption) bool {
+	seenLimit := false
 	for i := len(opts) - 1; i >= 0; i-- {
-		if lr, ok := opts[i].(limitRows); ok {
-			return lr.limit < 1
+		switch opt := opts[i].(type) {
+		case limitRows:
+			if !seenLimit {
+				seenLimit = true
+				if opt.limit < 1 {
+					return true
+				}
+			}
+		case withFullReadStats:
+			return true
 		}
 	}
 	return false
@@ -231,19 +296,46 @@ func (t *TableShim) ApplyBulk(ctx context.Context, rowKeys []string, muts []*Mut
 	return t.classic.ApplyBulk(ctx, rowKeys, muts, opts...)
 }
 
-// ApplyReadModifyWrite delegates to classic.
+// ApplyReadModifyWrite implements TableAPI. Routes ReadModifyWrite
+// operations over the session ReadModifyWriteRow vRPC when the diverter
+// allows, or delegates to classic.
 func (t *TableShim) ApplyReadModifyWrite(ctx context.Context, row string, m *ReadModifyWrite) (Row, error) {
-	return t.classic.ApplyReadModifyWrite(ctx, row, m)
+	if m == nil || !t.useSessionForMethod(btransport.ScopeMethodReadModifyWriteRow) {
+		return t.classic.ApplyReadModifyWrite(ctx, row, m)
+	}
+	resp, err := t.session.ReadModifyWriteRow(ctx, &btpb.SessionReadModifyWriteRowRequest{
+		Key:   []byte(row),
+		Rules: m.ops,
+	})
+	if errors.Is(err, session.ErrWriteNotSupported) {
+		// Client-local capability rejection (e.g. materialized view) did not
+		// reach the server and must not reset consecutive Unimplemented strikes.
+		return nil, fmt.Errorf("bigtable: %w", err)
+	}
+	if t.breaker.ShouldFallback(err) {
+		return t.classic.ApplyReadModifyWrite(ctx, row, m)
+	}
+	if err != nil {
+		return nil, err
+	}
+	if resp.GetRow() == nil {
+		return nil, errors.New("unable to apply ReadModifyWrite: res.Row=nil")
+	}
+	r := make(Row)
+	for _, fam := range resp.GetRow().GetFamilies() {
+		decodeFamilyProto(r, row, fam)
+	}
+	return r, nil
 }
 
-// useSession returns true when session + diverter are configured, the
-// interceptor's Unimplemented breaker hasn't tripped, and the diverter
-// says this call should go over session.
-func (t *TableShim) useSession() bool {
+// useSessionForMethod returns true when session + diverter are configured,
+// the Unimplemented breaker hasn't tripped, and the diverter says this
+// method's call should go over session.
+func (t *TableShim) useSessionForMethod(method string) bool {
 	return t.session != nil &&
 		t.diverter != nil &&
-		!t.unimplemented.Bypass() &&
-		t.diverter.UseSession()
+		!t.breaker.Bypass() &&
+		t.diverter.UseSessionForMethod(method)
 }
 
 // protoRowToRow converts a proto Row (the wire shape returned by a

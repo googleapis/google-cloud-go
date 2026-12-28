@@ -121,12 +121,16 @@ func shouldUseS2A(clientCertSource cert.Provider, opts *Options) bool {
 	if opts.DefaultMTLSEndpoint == "" || opts.Endpoint != "" {
 		return false
 	}
+	// If non-GDU universe lacks a templated mTLS endpoint, skip S2A.
+	if !opts.isUniverseDomainGDU() && !opts.supportsNonGDUMTLS() {
+		return false
+	}
 	// If custom HTTP client is provided, skip S2A.
 	if opts.Client != nil {
 		return false
 	}
 	// If directPath is enabled, skip S2A.
-	return !opts.EnableDirectPath && !opts.EnableDirectPathXds
+	return !opts.EnableDirectPath && !opts.EnableDirectPathXds && !opts.EnableDirectPathXdsOverInterconnect
 }
 
 func isGoogleS2AEnabled() bool {

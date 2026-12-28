@@ -106,7 +106,7 @@ func TestError_Temporary(t *testing.T) {
 func TestToken_MetadataString(t *testing.T) {
 	cases := []struct {
 		name     string
-		metadata map[string]interface{}
+		metadata map[string]any
 		want     string
 	}{
 		{
@@ -115,14 +115,14 @@ func TestToken_MetadataString(t *testing.T) {
 		},
 		{
 			name: "not string",
-			metadata: map[string]interface{}{
+			metadata: map[string]any{
 				"my.key": 123,
 			},
 			want: "",
 		},
 		{
 			name: "string",
-			metadata: map[string]interface{}{
+			metadata: map[string]any{
 				"my.key": "my.value",
 			},
 			want: "my.value",
@@ -407,7 +407,7 @@ func TestNew2LOTokenProvider_AssertionPayload(t *testing.T) {
 			PrivateKey:   fakePrivateKey,
 			PrivateKeyID: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
 			TokenURL:     ts.URL,
-			PrivateClaims: map[string]interface{}{
+			PrivateClaims: map[string]any{
 				"private0": "claim0",
 				"private1": "claim1",
 			},
@@ -454,11 +454,11 @@ func TestNew2LOTokenProvider_AssertionPayload(t *testing.T) {
 				t.Errorf("payload subject = %q; want %q", got, want)
 			}
 			if len(opts.PrivateClaims) > 0 {
-				var got interface{}
+				var got any
 				if err := json.Unmarshal(gotjson, &got); err != nil {
 					t.Errorf("failed to parse payload; err = %q", err)
 				}
-				m := got.(map[string]interface{})
+				m := got.(map[string]any)
 				for v, k := range opts.PrivateClaims {
 					if !cmp.Equal(m[v], k) {
 						t.Errorf("payload private claims key = %q: got %#v; want %#v", v, m[v], k)
@@ -719,5 +719,51 @@ func TestComputeTokenProvider_FullyExpiredBlockingRefresh(t *testing.T) {
 	}
 	if tok2.Value != "2" {
 		t.Errorf("got %q, want %q", tok2.Value, "2")
+	}
+}
+
+func TestCachedTokenProvider_BlockingRefreshHonorsExpireEarly(t *testing.T) {
+	tests := []struct {
+		name        string
+		expireEarly time.Duration
+		lifetime    time.Duration
+		wantCalls   int
+	}{
+		{
+			name:        "window larger than default",
+			expireEarly: 10 * time.Minute,
+			lifetime:    5 * time.Minute,
+			wantCalls:   2,
+		},
+		{
+			name:        "window smaller than default",
+			expireEarly: 1 * time.Minute,
+			lifetime:    3 * time.Minute,
+			wantCalls:   1,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			now := time.Now()
+			timeNow = func() time.Time { return now }
+			defer func() { timeNow = time.Now }()
+			ctp := &controllableTokenProvider{
+				tok: &Token{Value: "token", Expiry: now.Add(tt.lifetime)},
+			}
+			tp := NewCachedTokenProvider(ctp, &CachedTokenProviderOptions{
+				ExpireEarly:         tt.expireEarly,
+				DisableAsyncRefresh: true,
+			})
+			for range 2 {
+				if _, err := tp.Token(context.Background()); err != nil {
+					t.Fatal(err)
+				}
+			}
+			// The token is refreshed again only if it is inside the
+			// configured early refresh window.
+			if got := ctp.getCount(); got != tt.wantCalls {
+				t.Errorf("got %d calls to the underlying provider, want %d", got, tt.wantCalls)
+			}
+		})
 	}
 }

@@ -17,6 +17,7 @@ package internal
 import (
 	"context"
 	"log"
+	"maps"
 	"math/rand"
 	"sync"
 	"sync/atomic"
@@ -72,10 +73,15 @@ func pollingInterval(cfg *bigtablepb.ClientConfiguration) time.Duration {
 	return interval
 }
 
-// validityDuration returns PollingConfiguration.ValidityDuration, or the
-// default when the field is absent. Capped at maxValidityDuration to avoid
-// time.Duration overflow when adding to time.Now().
+// validityDuration returns PollingConfiguration.ValidityDuration,
+// maxValidityDuration when StopPolling is set (no further polls will refresh
+// the lease, so the config remains valid indefinitely), or the default when
+// the field is absent. Capped at maxValidityDuration to avoid time.Duration
+// overflow when adding to time.Now().
 func validityDuration(cfg *bigtablepb.ClientConfiguration) time.Duration {
+	if cfg.GetStopPolling() {
+		return maxValidityDuration
+	}
 	var d time.Duration
 	if vd := cfg.GetPollingConfiguration().GetValidityDuration(); vd != nil {
 		d = vd.AsDuration()
@@ -107,9 +113,10 @@ func maxRPCRetryCount(cfg *bigtablepb.ClientConfiguration) int {
 // seq is the manager's monotonically-increasing configuration sequence
 // number (m.configSeq) at the moment of the fire. It is bumped each time
 // the polled configuration genuinely changes and on the validity-window
-// fallback to default. addListener and poll() both serialize their fires
-// through m.mu, so a listener observes seq values in strictly increasing
-// order and no explicit listener-side guard is required.
+// fallback to default. pollingLoop is the sole caller of poll(), and
+// addListener / notifyListeners serialize all fires through m.notifyMu
+// (without holding m.mu across callbacks), so a listener observes seq values
+// in strictly increasing order by construction.
 //
 // newConfig is a fresh proto.Clone of the manager's currentConfig, safe
 // for the listener to store or mutate without racing subsequent polls.
@@ -141,10 +148,21 @@ type ClientConfigurationManager struct {
 	// returned before Close() returns, but not that listeners haven't already
 	// fired in the interim — closed closes that window.
 	closed atomic.Bool
-	// pollsWG tracks in-flight poll() invocations spawned by Start() and
-	// pollingLoop(). Close() waits on it so callers can rely on no listener
-	// callbacks firing after Close() returns.
+	// pollsWG tracks the pollingLoop() goroutine spawned by Start(). Close()
+	// waits on it so callers can rely on no poll() or listener callbacks
+	// firing after Close() returns.
 	pollsWG sync.WaitGroup
+
+	// notifyMu serializes listener delivery across addListener and
+	// notifyListeners so callbacks never interleave or observe out-of-order
+	// configSeq values (pollingLoop is the sole caller of poll(), so polls
+	// themselves never overlap). It is held while invoking listener callbacks;
+	// callbacks must not synchronously re-enter manager methods that acquire
+	// notifyMu (e.g. addListener / Add*Listener / poll) or they will deadlock.
+	// Unregister thunks and read-only methods (Snapshot, getConfig) only
+	// acquire mu and remain safe to call from callbacks.
+	// Lock order: notifyMu -> mu.
+	notifyMu sync.Mutex
 
 	mu sync.RWMutex
 	// currentConfig is the manager's authoritative view of the client config.
@@ -227,16 +245,11 @@ func (m *ClientConfigurationManager) Start(ctx context.Context) {
 	btopt.Debugf(m.logger, "bigtable: starting client configuration manager for instance %q, app profile %q", m.instanceName, m.appProfileID)
 	m.ctx, m.cancel = context.WithCancel(ctx)
 
-	// Eager initial poll, scoped to m.ctx so Close()'s cancel reaches it too.
+	// Run the eager initial poll sequentially at the start of pollingLoop
+	// (pre-registered on pollsWG before returning so Close() immediately
+	// waits for it) so pollingLoop is the sole caller of poll() and the
+	// initial poll can never race a periodic poll.
 	m.pollsWG.Add(1)
-	go func() {
-		defer m.pollsWG.Done()
-		pollCtx, cancel := context.WithTimeout(m.ctx, pollDeadline)
-		defer cancel()
-		m.poll(pollCtx)
-	}()
-
-	// Start background polling
 	go m.pollingLoop()
 }
 
@@ -325,32 +338,36 @@ func (m *ClientConfigurationManager) Snapshot() ConfigSnapshot {
 
 // addListener adds a listener for configuration changes.
 //
-// The registration-time fire happens under m.mu, so it is serialized
-// with poll()'s fan-out: poll() cannot snapshot the listener map (and
-// therefore cannot fire this listener with a newer seq) while we are
-// delivering the initial (cfg, seq) here. That guarantees the listener
-// observes seq values in strictly increasing order without any per-
-// listener wrapping.
+// The registration-time fire happens under m.notifyMu (with m.mu already
+// released), serializing it with poll()'s fan-out in notifyListeners so a
+// concurrent poll cannot interleave or deliver a newer seq before the initial
+// (cfg, seq) delivery completes.
 //
-// As a consequence, the listener callback runs under m.mu. Listeners
-// must not call back into the manager (e.g. getConfig, or any other
-// method that takes m.mu) from within the callback or they will
-// deadlock. The wrappers AddSessionPoolListener / AddSessionLoadListener
-// and their downstream consumers stay self-contained, so the invariant
-// holds today.
+// Reentrancy hazard: because listener callbacks execute while m.notifyMu is
+// held (and Go's sync.Mutex is not reentrant), callbacks must NOT synchronously
+// call addListener / Add*Listener (or any other method that acquires
+// m.notifyMu) on this manager or they will deadlock. Unregistering and
+// read-only methods (e.g. Snapshot, getConfig) only acquire m.mu and are safe.
+// The wrappers AddSessionPoolListener, AddChannelPoolConfigListener, and
+// AddSessionDiversionListener and their downstream consumers stay
+// self-contained and never re-enter the manager, so this invariant holds.
 func (m *ClientConfigurationManager) addListener(listener configListener) func() {
-	m.mu.Lock()
-	defer m.mu.Unlock()
+	m.notifyMu.Lock()
+	defer m.notifyMu.Unlock()
 
+	m.mu.Lock()
 	id := m.nextListenerID
 	m.nextListenerID++
 	if m.listeners == nil {
 		m.listeners = make(map[int]configListener)
 	}
 	m.listeners[id] = listener
+	cfgClone := proto.Clone(m.currentConfig).(*bigtablepb.ClientConfiguration)
+	seq := m.configSeq
+	m.mu.Unlock()
 
 	btopt.Debugf(m.logger, "bigtable: adding configuration listener (id: %d)", id)
-	listener(proto.Clone(m.currentConfig).(*bigtablepb.ClientConfiguration), m.configSeq)
+	listener(cfgClone, seq)
 
 	return func() {
 		m.mu.Lock()
@@ -374,7 +391,6 @@ func (m *ClientConfigurationManager) addListener(listener configListener) func()
 // not just the size bounds the old Go-struct wrapper happened to copy.
 func (m *ClientConfigurationManager) AddSessionPoolListener(listener func(*bigtablepb.SessionClientConfiguration_SessionPoolConfiguration)) func() {
 	var (
-		diffMu  sync.Mutex
 		hasPrev bool
 		prev    *bigtablepb.SessionClientConfiguration_SessionPoolConfiguration
 	)
@@ -383,15 +399,47 @@ func (m *ClientConfigurationManager) AddSessionPoolListener(listener func(*bigta
 		if sp == nil {
 			sp = defaultClientConfig.GetSessionConfiguration().GetSessionPoolConfiguration()
 		}
-		diffMu.Lock()
 		if hasPrev && proto.Equal(prev, sp) {
-			diffMu.Unlock()
 			return
 		}
 		hasPrev = true
 		prev = sp
-		diffMu.Unlock()
 		listener(sp)
+	})
+}
+
+// AddChannelPoolConfigListener registers a callback that receives the
+// server-driven ChannelPoolConfiguration (min/max server count,
+// per-server session count, mode) on every configuration update from a
+// successful poll — plus an immediate fire at registration with the
+// current config (whatever bootstrapped) so consumers don't need to
+// seed themselves. Returns an unregister thunk.
+//
+// Sibling of AddSessionPoolListener. Same shape: proto diff filters
+// no-op updates so a listener that only cares about the channel-pool
+// tuple doesn't get spurious wakes from unrelated SessionConfiguration
+// edits. Monotonic ordering is guaranteed by sequential pollingLoop +
+// notifyMu serialization.
+//
+// nil ChannelConfiguration on the wire falls back to a clone of the
+// default from defaultClientConfig — matches the SessionPool listener's
+// behavior and mirrors the sizer bootstrap in NewSessionPoolImpl.
+func (m *ClientConfigurationManager) AddChannelPoolConfigListener(listener func(*bigtablepb.SessionClientConfiguration_ChannelPoolConfiguration)) func() {
+	var (
+		hasPrev bool
+		prev    *bigtablepb.SessionClientConfiguration_ChannelPoolConfiguration
+	)
+	return m.addListener(func(cfg *bigtablepb.ClientConfiguration, _ int64) {
+		cp := cfg.GetSessionConfiguration().GetChannelConfiguration()
+		if cp == nil {
+			cp = proto.Clone(defaultClientConfig.GetSessionConfiguration().GetChannelConfiguration()).(*bigtablepb.SessionClientConfiguration_ChannelPoolConfiguration)
+		}
+		if hasPrev && proto.Equal(prev, cp) {
+			return
+		}
+		hasPrev = true
+		prev = cp
+		listener(cp)
 	})
 }
 
@@ -399,50 +447,59 @@ func (m *ClientConfigurationManager) AddSessionPoolListener(listener func(*bigta
 // ClientConfiguration proto also carries a TelemetryConfiguration message
 // (see google/bigtable/v2/session.proto) that we currently ignore. Once the
 // telemetry surface stabilizes, add an AddTelemetryConfigurationListener
-// sibling of AddSessionPoolListener / AddSessionLoadListener and route the
+// sibling of AddSessionPoolListener / AddSessionDiversionListener and route the
 // server-supplied value through it. Raised by mutianf on PR #19986.
 
-// AddSessionLoadListener registers a callback that receives the server-driven
-// SessionLoad value (0.0 = all-classic, 1.0 = all-session) on every
-// configuration update from a successful poll. Returns an unregister thunk.
+// AddSessionDiversionListener registers a callback that receives the
+// server-driven SessionClientConfiguration whenever effective session diversion
+// loads across served method scopes (resolved via resolveScopeSessionLoads)
+// change on a successful poll. Returns an unregister thunk.
 //
 // Unlike AddSessionPoolListener, this skips the immediate registration-time
-// fire that would otherwise deliver the default config (seq=0). Callers rely
-// on the bootstrap value they passed to NewDiverter remaining in effect until
-// the control plane actually responds — firing with seq=0's default
-// SessionLoad=0 would silently clobber that bootstrap.
-//
-// Subsequent fires are filtered by per-listener load diff: if the polled
-// SessionLoad equals the value last delivered to this listener, the inner
-// callback is skipped so SessionLoad reassignment doesn't ripple to the
-// Diverter on polls where only unrelated fields (e.g., PollingInterval)
-// changed.
-func (m *ClientConfigurationManager) AddSessionLoadListener(listener func(load float64)) func() {
+// fire (seq=0) so the Diverter's bootstrap configuration remains in effect
+// until the control plane responds.
+func (m *ClientConfigurationManager) AddSessionDiversionListener(listener func(*bigtablepb.SessionClientConfiguration)) func() {
 	var (
-		diffMu  sync.Mutex
-		hasPrev bool
-		prev    float64
+		hasPrev   bool
+		prevLoads map[string]float64
 	)
 	return m.addListener(func(cfg *bigtablepb.ClientConfiguration, seq int64) {
 		if seq == 0 {
 			return
 		}
-		load := float64(cfg.GetSessionConfiguration().GetSessionLoad())
-		diffMu.Lock()
-		if hasPrev && prev == load {
-			diffMu.Unlock()
+		sc := cfg.GetSessionConfiguration()
+		loads := resolveScopeSessionLoads(sc)
+		if hasPrev && maps.Equal(prevLoads, loads) {
 			return
 		}
 		hasPrev = true
-		prev = load
-		diffMu.Unlock()
-		listener(load)
+		prevLoads = loads
+		listener(sc)
 	})
 }
 
-// pollingLoop continuously polls the Bigtable control plane at the configured interval.
-// It enforces a minimum interval (minPollingInterval) to protect the control plane from DDoSes.
+// isSessionLoadZero reports whether sc diverts zero traffic across all served
+// method scopes using the shared resolveScopeSessionLoads rule.
+func isSessionLoadZero(sc *bigtablepb.SessionClientConfiguration) bool {
+	for _, load := range resolveScopeSessionLoads(sc) {
+		if load > 0 {
+			return false
+		}
+	}
+	return true
+}
+
+// pollingLoop runs the eager initial poll sequentially, then continuously polls
+// the Bigtable control plane at the configured interval. It is the sole caller
+// of poll() and enforces a minimum interval (minPollingInterval) to protect
+// the control plane from DDoSes.
 func (m *ClientConfigurationManager) pollingLoop() {
+	defer m.pollsWG.Done()
+
+	pollCtx, cancel := context.WithTimeout(m.ctx, pollDeadline)
+	m.poll(pollCtx)
+	cancel()
+
 	for {
 		m.mu.RLock()
 		cfg := m.currentConfig
@@ -459,13 +516,9 @@ func (m *ClientConfigurationManager) pollingLoop() {
 		case <-m.ctx.Done():
 			return
 		case <-time.After(interval):
-			// Track each poll with pollsWG so Close() can wait for in-flight
-			// polls (and their listener callbacks) to finish before returning.
-			m.pollsWG.Add(1)
 			pollCtx, pollCancel := context.WithTimeout(m.ctx, pollDeadline)
 			m.poll(pollCtx)
 			pollCancel()
-			m.pollsWG.Done()
 		}
 	}
 }
@@ -517,9 +570,11 @@ func (m *ClientConfigurationManager) poll(ctx context.Context) {
 	pollStart := time.Now()
 	resp, err := m.fetchClientConfiguration(ctx)
 
-	// Caller cancelled (typically Close()). Don't trigger fallback-to-default
-	// or fire any listeners — pools they target are about to be torn down.
-	if ctx.Err() != nil {
+	// Manager shutting down (Close() or parent ctx cancelled). Don't trigger
+	// fallback-to-default or fire any listeners — pools they target are about
+	// to be torn down. Per-poll pollDeadline timeouts on ctx still proceed to
+	// record the failure and enforce validUntil lease expiry.
+	if (m.ctx != nil && m.ctx.Err() != nil) || m.isClosed() {
 		return
 	}
 
@@ -558,10 +613,8 @@ func (m *ClientConfigurationManager) poll(ctx context.Context) {
 
 		// Suppress listener fires after Close() has begun teardown — the
 		// SessionPools they target may already be Close'd.
-		if listeners != nil && !m.isClosed() {
-			for _, l := range listeners {
-				l(proto.Clone(cfgToNotify).(*bigtablepb.ClientConfiguration), seq)
-			}
+		if listeners != nil {
+			m.notifyListeners(listeners, cfgToNotify, seq)
 		}
 		return
 	}
@@ -574,7 +627,7 @@ func (m *ClientConfigurationManager) poll(ctx context.Context) {
 	// session_load, channel/session pool sizing, and LB options at zero.
 	if resp.GetSessionConfiguration() == nil {
 		recordDebugTag(tagClientConfigSessionConfigurationNull)
-	} else if resp.GetSessionConfiguration().GetSessionLoad() == 0 {
+	} else if isSessionLoadZero(resp.GetSessionConfiguration()) {
 		// Distinct from the null case: server sent a populated
 		// SessionClientConfiguration but explicitly set session_load=0
 		// (route 0% through session, 100% through classic). Legitimate
@@ -588,6 +641,8 @@ func (m *ClientConfigurationManager) poll(ctx context.Context) {
 	// Always refresh the validity window — the server's reply re-affirms
 	// the current config, so we shouldn't later fall back to default just
 	// because the prior ValidityDuration elapsed during a no-op poll.
+	// When StopPolling is set, validityDuration returns maxValidityDuration
+	// (effectively infinite) so the config stays valid without further polls.
 	m.validUntil = time.Now().Add(validityDuration(resp))
 	// Capture the raw response for configz + poll-history observability.
 	// Clone so subsequent server-side mutations cannot reach debug readers
@@ -633,12 +688,32 @@ func (m *ClientConfigurationManager) poll(ctx context.Context) {
 	cfgToNotify := m.currentConfig
 	m.mu.Unlock()
 
-	// Suppress listener fires after Close() has begun teardown — the
-	// SessionPools they target may already be Close'd.
+	m.notifyListeners(listeners, cfgToNotify, seq)
+}
+
+// notifyListeners fans out (cfg, seq) to listeners under m.notifyMu.
+//
+// Because pollingLoop is the sole caller of poll() (making polls sequential)
+// and m.notifyMu serializes addListener() with notifyListeners() (while m.mu
+// is NOT held), callbacks cannot interleave and listeners observe strictly
+// monotonic configSeq values without needing sequence checks.
+//
+// Reentrancy hazard: because m.notifyMu is held while invoking each listener,
+// callbacks must NOT synchronously call addListener / Add*Listener (or any
+// other method acquiring m.notifyMu) on this manager or they will deadlock.
+// Unregister thunks and read-only methods (Snapshot, getConfig) only acquire
+// m.mu and are safe. All registered listeners and their downstream consumers
+// stay self-contained and do not call back into ClientConfigurationManager.
+func (m *ClientConfigurationManager) notifyListeners(listeners []configListener, cfg *bigtablepb.ClientConfiguration, seq int64) {
+	if m.isClosed() {
+		return
+	}
+	m.notifyMu.Lock()
+	defer m.notifyMu.Unlock()
 	if m.isClosed() {
 		return
 	}
 	for _, l := range listeners {
-		l(proto.Clone(cfgToNotify).(*bigtablepb.ClientConfiguration), seq)
+		l(proto.Clone(cfg).(*bigtablepb.ClientConfiguration), seq)
 	}
 }

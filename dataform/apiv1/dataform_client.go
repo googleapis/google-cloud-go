@@ -78,6 +78,7 @@ type CallOptions struct {
 	ListWorkspaces                     []gax.CallOption
 	GetWorkspace                       []gax.CallOption
 	CreateWorkspace                    []gax.CallOption
+	CreateWorkspaceLongRunning         []gax.CallOption
 	DeleteWorkspace                    []gax.CallOption
 	InstallNpmPackages                 []gax.CallOption
 	PullGitCommits                     []gax.CallOption
@@ -104,6 +105,7 @@ type CallOptions struct {
 	ListCompilationResults             []gax.CallOption
 	GetCompilationResult               []gax.CallOption
 	CreateCompilationResult            []gax.CallOption
+	CreateCompilationResultLongRunning []gax.CallOption
 	QueryCompilationResultActions      []gax.CallOption
 	ListWorkflowConfigs                []gax.CallOption
 	GetWorkflowConfig                  []gax.CallOption
@@ -176,6 +178,7 @@ func defaultCallOptions() *CallOptions {
 		ListWorkspaces:                     []gax.CallOption{},
 		GetWorkspace:                       []gax.CallOption{},
 		CreateWorkspace:                    []gax.CallOption{},
+		CreateWorkspaceLongRunning:         []gax.CallOption{},
 		DeleteWorkspace:                    []gax.CallOption{},
 		InstallNpmPackages:                 []gax.CallOption{},
 		PullGitCommits:                     []gax.CallOption{},
@@ -202,6 +205,7 @@ func defaultCallOptions() *CallOptions {
 		ListCompilationResults:             []gax.CallOption{},
 		GetCompilationResult:               []gax.CallOption{},
 		CreateCompilationResult:            []gax.CallOption{},
+		CreateCompilationResultLongRunning: []gax.CallOption{},
 		QueryCompilationResultActions:      []gax.CallOption{},
 		ListWorkflowConfigs:                []gax.CallOption{},
 		GetWorkflowConfig:                  []gax.CallOption{},
@@ -260,6 +264,7 @@ func defaultRESTCallOptions() *CallOptions {
 		ListWorkspaces:                     []gax.CallOption{},
 		GetWorkspace:                       []gax.CallOption{},
 		CreateWorkspace:                    []gax.CallOption{},
+		CreateWorkspaceLongRunning:         []gax.CallOption{},
 		DeleteWorkspace:                    []gax.CallOption{},
 		InstallNpmPackages:                 []gax.CallOption{},
 		PullGitCommits:                     []gax.CallOption{},
@@ -286,6 +291,7 @@ func defaultRESTCallOptions() *CallOptions {
 		ListCompilationResults:             []gax.CallOption{},
 		GetCompilationResult:               []gax.CallOption{},
 		CreateCompilationResult:            []gax.CallOption{},
+		CreateCompilationResultLongRunning: []gax.CallOption{},
 		QueryCompilationResultActions:      []gax.CallOption{},
 		ListWorkflowConfigs:                []gax.CallOption{},
 		GetWorkflowConfig:                  []gax.CallOption{},
@@ -351,6 +357,8 @@ type internalClient interface {
 	ListWorkspaces(context.Context, *dataformpb.ListWorkspacesRequest, ...gax.CallOption) *WorkspaceIterator
 	GetWorkspace(context.Context, *dataformpb.GetWorkspaceRequest, ...gax.CallOption) (*dataformpb.Workspace, error)
 	CreateWorkspace(context.Context, *dataformpb.CreateWorkspaceRequest, ...gax.CallOption) (*dataformpb.Workspace, error)
+	CreateWorkspaceLongRunning(context.Context, *dataformpb.CreateWorkspaceRequest, ...gax.CallOption) (*CreateWorkspaceLongRunningOperation, error)
+	CreateWorkspaceLongRunningOperation(name string) *CreateWorkspaceLongRunningOperation
 	DeleteWorkspace(context.Context, *dataformpb.DeleteWorkspaceRequest, ...gax.CallOption) error
 	InstallNpmPackages(context.Context, *dataformpb.InstallNpmPackagesRequest, ...gax.CallOption) (*dataformpb.InstallNpmPackagesResponse, error)
 	PullGitCommits(context.Context, *dataformpb.PullGitCommitsRequest, ...gax.CallOption) (*dataformpb.PullGitCommitsResponse, error)
@@ -377,6 +385,8 @@ type internalClient interface {
 	ListCompilationResults(context.Context, *dataformpb.ListCompilationResultsRequest, ...gax.CallOption) *CompilationResultIterator
 	GetCompilationResult(context.Context, *dataformpb.GetCompilationResultRequest, ...gax.CallOption) (*dataformpb.CompilationResult, error)
 	CreateCompilationResult(context.Context, *dataformpb.CreateCompilationResultRequest, ...gax.CallOption) (*dataformpb.CompilationResult, error)
+	CreateCompilationResultLongRunning(context.Context, *dataformpb.CreateCompilationResultRequest, ...gax.CallOption) (*CreateCompilationResultLongRunningOperation, error)
+	CreateCompilationResultLongRunningOperation(name string) *CreateCompilationResultLongRunningOperation
 	QueryCompilationResultActions(context.Context, *dataformpb.QueryCompilationResultActionsRequest, ...gax.CallOption) *CompilationResultActionIterator
 	ListWorkflowConfigs(context.Context, *dataformpb.ListWorkflowConfigsRequest, ...gax.CallOption) *WorkflowConfigIterator
 	GetWorkflowConfig(context.Context, *dataformpb.GetWorkflowConfigRequest, ...gax.CallOption) (*dataformpb.WorkflowConfig, error)
@@ -634,6 +644,17 @@ func (c *Client) CreateWorkspace(ctx context.Context, req *dataformpb.CreateWork
 	return c.internalClient.CreateWorkspace(ctx, req, opts...)
 }
 
+// CreateWorkspaceLongRunning creates a new Workspace in a given Repository asynchronously.
+func (c *Client) CreateWorkspaceLongRunning(ctx context.Context, req *dataformpb.CreateWorkspaceRequest, opts ...gax.CallOption) (*CreateWorkspaceLongRunningOperation, error) {
+	return c.internalClient.CreateWorkspaceLongRunning(ctx, req, opts...)
+}
+
+// CreateWorkspaceLongRunningOperation returns a new CreateWorkspaceLongRunningOperation from a given name.
+// The name must be that of a previously created CreateWorkspaceLongRunningOperation, possibly from a different process.
+func (c *Client) CreateWorkspaceLongRunningOperation(name string) *CreateWorkspaceLongRunningOperation {
+	return c.internalClient.CreateWorkspaceLongRunningOperation(name)
+}
+
 // DeleteWorkspace deletes a single Workspace.
 func (c *Client) DeleteWorkspace(ctx context.Context, req *dataformpb.DeleteWorkspaceRequest, opts ...gax.CallOption) error {
 	return c.internalClient.DeleteWorkspace(ctx, req, opts...)
@@ -768,6 +789,18 @@ func (c *Client) GetCompilationResult(ctx context.Context, req *dataformpb.GetCo
 // CreateCompilationResult creates a new CompilationResult in a given project and location.
 func (c *Client) CreateCompilationResult(ctx context.Context, req *dataformpb.CreateCompilationResultRequest, opts ...gax.CallOption) (*dataformpb.CompilationResult, error) {
 	return c.internalClient.CreateCompilationResult(ctx, req, opts...)
+}
+
+// CreateCompilationResultLongRunning creates a new CompilationResult in a given project and location
+// asynchronously.
+func (c *Client) CreateCompilationResultLongRunning(ctx context.Context, req *dataformpb.CreateCompilationResultRequest, opts ...gax.CallOption) (*CreateCompilationResultLongRunningOperation, error) {
+	return c.internalClient.CreateCompilationResultLongRunning(ctx, req, opts...)
+}
+
+// CreateCompilationResultLongRunningOperation returns a new CreateCompilationResultLongRunningOperation from a given name.
+// The name must be that of a previously created CreateCompilationResultLongRunningOperation, possibly from a different process.
+func (c *Client) CreateCompilationResultLongRunningOperation(name string) *CreateCompilationResultLongRunningOperation {
+	return c.internalClient.CreateCompilationResultLongRunningOperation(name)
 }
 
 // QueryCompilationResultActions returns CompilationResultActions in a given CompilationResult.
@@ -1031,6 +1064,7 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.ListWorkspaces = append(client.CallOptions.ListWorkspaces, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetWorkspace = append(client.CallOptions.GetWorkspace, gax.WithClientMetrics(metrics))
 		client.CallOptions.CreateWorkspace = append(client.CallOptions.CreateWorkspace, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateWorkspaceLongRunning = append(client.CallOptions.CreateWorkspaceLongRunning, gax.WithClientMetrics(metrics))
 		client.CallOptions.DeleteWorkspace = append(client.CallOptions.DeleteWorkspace, gax.WithClientMetrics(metrics))
 		client.CallOptions.InstallNpmPackages = append(client.CallOptions.InstallNpmPackages, gax.WithClientMetrics(metrics))
 		client.CallOptions.PullGitCommits = append(client.CallOptions.PullGitCommits, gax.WithClientMetrics(metrics))
@@ -1057,6 +1091,7 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.ListCompilationResults = append(client.CallOptions.ListCompilationResults, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetCompilationResult = append(client.CallOptions.GetCompilationResult, gax.WithClientMetrics(metrics))
 		client.CallOptions.CreateCompilationResult = append(client.CallOptions.CreateCompilationResult, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateCompilationResultLongRunning = append(client.CallOptions.CreateCompilationResultLongRunning, gax.WithClientMetrics(metrics))
 		client.CallOptions.QueryCompilationResultActions = append(client.CallOptions.QueryCompilationResultActions, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListWorkflowConfigs = append(client.CallOptions.ListWorkflowConfigs, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetWorkflowConfig = append(client.CallOptions.GetWorkflowConfig, gax.WithClientMetrics(metrics))
@@ -1081,10 +1116,201 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "dataform",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/dataform/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "dataform.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetTeamFolder = append(client.CallOptions.GetTeamFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateTeamFolder = append(client.CallOptions.CreateTeamFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateTeamFolder = append(client.CallOptions.UpdateTeamFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteTeamFolder = append(client.CallOptions.DeleteTeamFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteTeamFolderTree = append(client.CallOptions.DeleteTeamFolderTree, gax.WithClientTracing(tracing))
+		client.CallOptions.QueryTeamFolderContents = append(client.CallOptions.QueryTeamFolderContents, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchTeamFolders = append(client.CallOptions.SearchTeamFolders, gax.WithClientTracing(tracing))
+		client.CallOptions.GetFolder = append(client.CallOptions.GetFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateFolder = append(client.CallOptions.CreateFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateFolder = append(client.CallOptions.UpdateFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteFolder = append(client.CallOptions.DeleteFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteFolderTree = append(client.CallOptions.DeleteFolderTree, gax.WithClientTracing(tracing))
+		client.CallOptions.QueryFolderContents = append(client.CallOptions.QueryFolderContents, gax.WithClientTracing(tracing))
+		client.CallOptions.QueryUserRootContents = append(client.CallOptions.QueryUserRootContents, gax.WithClientTracing(tracing))
+		client.CallOptions.MoveFolder = append(client.CallOptions.MoveFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.ListRepositories = append(client.CallOptions.ListRepositories, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRepository = append(client.CallOptions.GetRepository, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateRepository = append(client.CallOptions.CreateRepository, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateRepository = append(client.CallOptions.UpdateRepository, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteRepository = append(client.CallOptions.DeleteRepository, gax.WithClientTracing(tracing))
+		client.CallOptions.MoveRepository = append(client.CallOptions.MoveRepository, gax.WithClientTracing(tracing))
+		client.CallOptions.CommitRepositoryChanges = append(client.CallOptions.CommitRepositoryChanges, gax.WithClientTracing(tracing))
+		client.CallOptions.ReadRepositoryFile = append(client.CallOptions.ReadRepositoryFile, gax.WithClientTracing(tracing))
+		client.CallOptions.QueryRepositoryDirectoryContents = append(client.CallOptions.QueryRepositoryDirectoryContents, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchRepositoryHistory = append(client.CallOptions.FetchRepositoryHistory, gax.WithClientTracing(tracing))
+		client.CallOptions.ComputeRepositoryAccessTokenStatus = append(client.CallOptions.ComputeRepositoryAccessTokenStatus, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchRemoteBranches = append(client.CallOptions.FetchRemoteBranches, gax.WithClientTracing(tracing))
+		client.CallOptions.ListWorkspaces = append(client.CallOptions.ListWorkspaces, gax.WithClientTracing(tracing))
+		client.CallOptions.GetWorkspace = append(client.CallOptions.GetWorkspace, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateWorkspace = append(client.CallOptions.CreateWorkspace, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateWorkspaceLongRunning = append(client.CallOptions.CreateWorkspaceLongRunning, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteWorkspace = append(client.CallOptions.DeleteWorkspace, gax.WithClientTracing(tracing))
+		client.CallOptions.InstallNpmPackages = append(client.CallOptions.InstallNpmPackages, gax.WithClientTracing(tracing))
+		client.CallOptions.PullGitCommits = append(client.CallOptions.PullGitCommits, gax.WithClientTracing(tracing))
+		client.CallOptions.PushGitCommits = append(client.CallOptions.PushGitCommits, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchFileGitStatuses = append(client.CallOptions.FetchFileGitStatuses, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchGitAheadBehind = append(client.CallOptions.FetchGitAheadBehind, gax.WithClientTracing(tracing))
+		client.CallOptions.CommitWorkspaceChanges = append(client.CallOptions.CommitWorkspaceChanges, gax.WithClientTracing(tracing))
+		client.CallOptions.ResetWorkspaceChanges = append(client.CallOptions.ResetWorkspaceChanges, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchFileDiff = append(client.CallOptions.FetchFileDiff, gax.WithClientTracing(tracing))
+		client.CallOptions.QueryDirectoryContents = append(client.CallOptions.QueryDirectoryContents, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchFiles = append(client.CallOptions.SearchFiles, gax.WithClientTracing(tracing))
+		client.CallOptions.MakeDirectory = append(client.CallOptions.MakeDirectory, gax.WithClientTracing(tracing))
+		client.CallOptions.RemoveDirectory = append(client.CallOptions.RemoveDirectory, gax.WithClientTracing(tracing))
+		client.CallOptions.MoveDirectory = append(client.CallOptions.MoveDirectory, gax.WithClientTracing(tracing))
+		client.CallOptions.ReadFile = append(client.CallOptions.ReadFile, gax.WithClientTracing(tracing))
+		client.CallOptions.RemoveFile = append(client.CallOptions.RemoveFile, gax.WithClientTracing(tracing))
+		client.CallOptions.MoveFile = append(client.CallOptions.MoveFile, gax.WithClientTracing(tracing))
+		client.CallOptions.WriteFile = append(client.CallOptions.WriteFile, gax.WithClientTracing(tracing))
+		client.CallOptions.ListReleaseConfigs = append(client.CallOptions.ListReleaseConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.GetReleaseConfig = append(client.CallOptions.GetReleaseConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateReleaseConfig = append(client.CallOptions.CreateReleaseConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateReleaseConfig = append(client.CallOptions.UpdateReleaseConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteReleaseConfig = append(client.CallOptions.DeleteReleaseConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCompilationResults = append(client.CallOptions.ListCompilationResults, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCompilationResult = append(client.CallOptions.GetCompilationResult, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateCompilationResult = append(client.CallOptions.CreateCompilationResult, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateCompilationResultLongRunning = append(client.CallOptions.CreateCompilationResultLongRunning, gax.WithClientTracing(tracing))
+		client.CallOptions.QueryCompilationResultActions = append(client.CallOptions.QueryCompilationResultActions, gax.WithClientTracing(tracing))
+		client.CallOptions.ListWorkflowConfigs = append(client.CallOptions.ListWorkflowConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.GetWorkflowConfig = append(client.CallOptions.GetWorkflowConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateWorkflowConfig = append(client.CallOptions.CreateWorkflowConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateWorkflowConfig = append(client.CallOptions.UpdateWorkflowConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteWorkflowConfig = append(client.CallOptions.DeleteWorkflowConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ListWorkflowInvocations = append(client.CallOptions.ListWorkflowInvocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetWorkflowInvocation = append(client.CallOptions.GetWorkflowInvocation, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateWorkflowInvocation = append(client.CallOptions.CreateWorkflowInvocation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteWorkflowInvocation = append(client.CallOptions.DeleteWorkflowInvocation, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelWorkflowInvocation = append(client.CallOptions.CancelWorkflowInvocation, gax.WithClientTracing(tracing))
+		client.CallOptions.QueryWorkflowInvocationActions = append(client.CallOptions.QueryWorkflowInvocationActions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetConfig = append(client.CallOptions.GetConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateConfig = append(client.CallOptions.UpdateConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "dataform",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/dataform/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "dataform.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetTeamFolder = append(client.CallOptions.GetTeamFolder, gax.WithClientLogging(logging))
+		client.CallOptions.CreateTeamFolder = append(client.CallOptions.CreateTeamFolder, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateTeamFolder = append(client.CallOptions.UpdateTeamFolder, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteTeamFolder = append(client.CallOptions.DeleteTeamFolder, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteTeamFolderTree = append(client.CallOptions.DeleteTeamFolderTree, gax.WithClientLogging(logging))
+		client.CallOptions.QueryTeamFolderContents = append(client.CallOptions.QueryTeamFolderContents, gax.WithClientLogging(logging))
+		client.CallOptions.SearchTeamFolders = append(client.CallOptions.SearchTeamFolders, gax.WithClientLogging(logging))
+		client.CallOptions.GetFolder = append(client.CallOptions.GetFolder, gax.WithClientLogging(logging))
+		client.CallOptions.CreateFolder = append(client.CallOptions.CreateFolder, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateFolder = append(client.CallOptions.UpdateFolder, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteFolder = append(client.CallOptions.DeleteFolder, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteFolderTree = append(client.CallOptions.DeleteFolderTree, gax.WithClientLogging(logging))
+		client.CallOptions.QueryFolderContents = append(client.CallOptions.QueryFolderContents, gax.WithClientLogging(logging))
+		client.CallOptions.QueryUserRootContents = append(client.CallOptions.QueryUserRootContents, gax.WithClientLogging(logging))
+		client.CallOptions.MoveFolder = append(client.CallOptions.MoveFolder, gax.WithClientLogging(logging))
+		client.CallOptions.ListRepositories = append(client.CallOptions.ListRepositories, gax.WithClientLogging(logging))
+		client.CallOptions.GetRepository = append(client.CallOptions.GetRepository, gax.WithClientLogging(logging))
+		client.CallOptions.CreateRepository = append(client.CallOptions.CreateRepository, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateRepository = append(client.CallOptions.UpdateRepository, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteRepository = append(client.CallOptions.DeleteRepository, gax.WithClientLogging(logging))
+		client.CallOptions.MoveRepository = append(client.CallOptions.MoveRepository, gax.WithClientLogging(logging))
+		client.CallOptions.CommitRepositoryChanges = append(client.CallOptions.CommitRepositoryChanges, gax.WithClientLogging(logging))
+		client.CallOptions.ReadRepositoryFile = append(client.CallOptions.ReadRepositoryFile, gax.WithClientLogging(logging))
+		client.CallOptions.QueryRepositoryDirectoryContents = append(client.CallOptions.QueryRepositoryDirectoryContents, gax.WithClientLogging(logging))
+		client.CallOptions.FetchRepositoryHistory = append(client.CallOptions.FetchRepositoryHistory, gax.WithClientLogging(logging))
+		client.CallOptions.ComputeRepositoryAccessTokenStatus = append(client.CallOptions.ComputeRepositoryAccessTokenStatus, gax.WithClientLogging(logging))
+		client.CallOptions.FetchRemoteBranches = append(client.CallOptions.FetchRemoteBranches, gax.WithClientLogging(logging))
+		client.CallOptions.ListWorkspaces = append(client.CallOptions.ListWorkspaces, gax.WithClientLogging(logging))
+		client.CallOptions.GetWorkspace = append(client.CallOptions.GetWorkspace, gax.WithClientLogging(logging))
+		client.CallOptions.CreateWorkspace = append(client.CallOptions.CreateWorkspace, gax.WithClientLogging(logging))
+		client.CallOptions.CreateWorkspaceLongRunning = append(client.CallOptions.CreateWorkspaceLongRunning, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteWorkspace = append(client.CallOptions.DeleteWorkspace, gax.WithClientLogging(logging))
+		client.CallOptions.InstallNpmPackages = append(client.CallOptions.InstallNpmPackages, gax.WithClientLogging(logging))
+		client.CallOptions.PullGitCommits = append(client.CallOptions.PullGitCommits, gax.WithClientLogging(logging))
+		client.CallOptions.PushGitCommits = append(client.CallOptions.PushGitCommits, gax.WithClientLogging(logging))
+		client.CallOptions.FetchFileGitStatuses = append(client.CallOptions.FetchFileGitStatuses, gax.WithClientLogging(logging))
+		client.CallOptions.FetchGitAheadBehind = append(client.CallOptions.FetchGitAheadBehind, gax.WithClientLogging(logging))
+		client.CallOptions.CommitWorkspaceChanges = append(client.CallOptions.CommitWorkspaceChanges, gax.WithClientLogging(logging))
+		client.CallOptions.ResetWorkspaceChanges = append(client.CallOptions.ResetWorkspaceChanges, gax.WithClientLogging(logging))
+		client.CallOptions.FetchFileDiff = append(client.CallOptions.FetchFileDiff, gax.WithClientLogging(logging))
+		client.CallOptions.QueryDirectoryContents = append(client.CallOptions.QueryDirectoryContents, gax.WithClientLogging(logging))
+		client.CallOptions.SearchFiles = append(client.CallOptions.SearchFiles, gax.WithClientLogging(logging))
+		client.CallOptions.MakeDirectory = append(client.CallOptions.MakeDirectory, gax.WithClientLogging(logging))
+		client.CallOptions.RemoveDirectory = append(client.CallOptions.RemoveDirectory, gax.WithClientLogging(logging))
+		client.CallOptions.MoveDirectory = append(client.CallOptions.MoveDirectory, gax.WithClientLogging(logging))
+		client.CallOptions.ReadFile = append(client.CallOptions.ReadFile, gax.WithClientLogging(logging))
+		client.CallOptions.RemoveFile = append(client.CallOptions.RemoveFile, gax.WithClientLogging(logging))
+		client.CallOptions.MoveFile = append(client.CallOptions.MoveFile, gax.WithClientLogging(logging))
+		client.CallOptions.WriteFile = append(client.CallOptions.WriteFile, gax.WithClientLogging(logging))
+		client.CallOptions.ListReleaseConfigs = append(client.CallOptions.ListReleaseConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.GetReleaseConfig = append(client.CallOptions.GetReleaseConfig, gax.WithClientLogging(logging))
+		client.CallOptions.CreateReleaseConfig = append(client.CallOptions.CreateReleaseConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateReleaseConfig = append(client.CallOptions.UpdateReleaseConfig, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteReleaseConfig = append(client.CallOptions.DeleteReleaseConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ListCompilationResults = append(client.CallOptions.ListCompilationResults, gax.WithClientLogging(logging))
+		client.CallOptions.GetCompilationResult = append(client.CallOptions.GetCompilationResult, gax.WithClientLogging(logging))
+		client.CallOptions.CreateCompilationResult = append(client.CallOptions.CreateCompilationResult, gax.WithClientLogging(logging))
+		client.CallOptions.CreateCompilationResultLongRunning = append(client.CallOptions.CreateCompilationResultLongRunning, gax.WithClientLogging(logging))
+		client.CallOptions.QueryCompilationResultActions = append(client.CallOptions.QueryCompilationResultActions, gax.WithClientLogging(logging))
+		client.CallOptions.ListWorkflowConfigs = append(client.CallOptions.ListWorkflowConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.GetWorkflowConfig = append(client.CallOptions.GetWorkflowConfig, gax.WithClientLogging(logging))
+		client.CallOptions.CreateWorkflowConfig = append(client.CallOptions.CreateWorkflowConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateWorkflowConfig = append(client.CallOptions.UpdateWorkflowConfig, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteWorkflowConfig = append(client.CallOptions.DeleteWorkflowConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ListWorkflowInvocations = append(client.CallOptions.ListWorkflowInvocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetWorkflowInvocation = append(client.CallOptions.GetWorkflowInvocation, gax.WithClientLogging(logging))
+		client.CallOptions.CreateWorkflowInvocation = append(client.CallOptions.CreateWorkflowInvocation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteWorkflowInvocation = append(client.CallOptions.DeleteWorkflowInvocation, gax.WithClientLogging(logging))
+		client.CallOptions.CancelWorkflowInvocation = append(client.CallOptions.CancelWorkflowInvocation, gax.WithClientLogging(logging))
+		client.CallOptions.QueryWorkflowInvocationActions = append(client.CallOptions.QueryWorkflowInvocationActions, gax.WithClientLogging(logging))
+		client.CallOptions.GetConfig = append(client.CallOptions.GetConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateConfig = append(client.CallOptions.UpdateConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -1166,11 +1392,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -1187,90 +1413,280 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.GetTeamFolder = append(callOpts.GetTeamFolder, gax.WithClientMetrics(metrics))
-		callOpts.CreateTeamFolder = append(callOpts.CreateTeamFolder, gax.WithClientMetrics(metrics))
-		callOpts.UpdateTeamFolder = append(callOpts.UpdateTeamFolder, gax.WithClientMetrics(metrics))
-		callOpts.DeleteTeamFolder = append(callOpts.DeleteTeamFolder, gax.WithClientMetrics(metrics))
-		callOpts.DeleteTeamFolderTree = append(callOpts.DeleteTeamFolderTree, gax.WithClientMetrics(metrics))
-		callOpts.QueryTeamFolderContents = append(callOpts.QueryTeamFolderContents, gax.WithClientMetrics(metrics))
-		callOpts.SearchTeamFolders = append(callOpts.SearchTeamFolders, gax.WithClientMetrics(metrics))
-		callOpts.GetFolder = append(callOpts.GetFolder, gax.WithClientMetrics(metrics))
-		callOpts.CreateFolder = append(callOpts.CreateFolder, gax.WithClientMetrics(metrics))
-		callOpts.UpdateFolder = append(callOpts.UpdateFolder, gax.WithClientMetrics(metrics))
-		callOpts.DeleteFolder = append(callOpts.DeleteFolder, gax.WithClientMetrics(metrics))
-		callOpts.DeleteFolderTree = append(callOpts.DeleteFolderTree, gax.WithClientMetrics(metrics))
-		callOpts.QueryFolderContents = append(callOpts.QueryFolderContents, gax.WithClientMetrics(metrics))
-		callOpts.QueryUserRootContents = append(callOpts.QueryUserRootContents, gax.WithClientMetrics(metrics))
-		callOpts.MoveFolder = append(callOpts.MoveFolder, gax.WithClientMetrics(metrics))
-		callOpts.ListRepositories = append(callOpts.ListRepositories, gax.WithClientMetrics(metrics))
-		callOpts.GetRepository = append(callOpts.GetRepository, gax.WithClientMetrics(metrics))
-		callOpts.CreateRepository = append(callOpts.CreateRepository, gax.WithClientMetrics(metrics))
-		callOpts.UpdateRepository = append(callOpts.UpdateRepository, gax.WithClientMetrics(metrics))
-		callOpts.DeleteRepository = append(callOpts.DeleteRepository, gax.WithClientMetrics(metrics))
-		callOpts.MoveRepository = append(callOpts.MoveRepository, gax.WithClientMetrics(metrics))
-		callOpts.CommitRepositoryChanges = append(callOpts.CommitRepositoryChanges, gax.WithClientMetrics(metrics))
-		callOpts.ReadRepositoryFile = append(callOpts.ReadRepositoryFile, gax.WithClientMetrics(metrics))
-		callOpts.QueryRepositoryDirectoryContents = append(callOpts.QueryRepositoryDirectoryContents, gax.WithClientMetrics(metrics))
-		callOpts.FetchRepositoryHistory = append(callOpts.FetchRepositoryHistory, gax.WithClientMetrics(metrics))
-		callOpts.ComputeRepositoryAccessTokenStatus = append(callOpts.ComputeRepositoryAccessTokenStatus, gax.WithClientMetrics(metrics))
-		callOpts.FetchRemoteBranches = append(callOpts.FetchRemoteBranches, gax.WithClientMetrics(metrics))
-		callOpts.ListWorkspaces = append(callOpts.ListWorkspaces, gax.WithClientMetrics(metrics))
-		callOpts.GetWorkspace = append(callOpts.GetWorkspace, gax.WithClientMetrics(metrics))
-		callOpts.CreateWorkspace = append(callOpts.CreateWorkspace, gax.WithClientMetrics(metrics))
-		callOpts.DeleteWorkspace = append(callOpts.DeleteWorkspace, gax.WithClientMetrics(metrics))
-		callOpts.InstallNpmPackages = append(callOpts.InstallNpmPackages, gax.WithClientMetrics(metrics))
-		callOpts.PullGitCommits = append(callOpts.PullGitCommits, gax.WithClientMetrics(metrics))
-		callOpts.PushGitCommits = append(callOpts.PushGitCommits, gax.WithClientMetrics(metrics))
-		callOpts.FetchFileGitStatuses = append(callOpts.FetchFileGitStatuses, gax.WithClientMetrics(metrics))
-		callOpts.FetchGitAheadBehind = append(callOpts.FetchGitAheadBehind, gax.WithClientMetrics(metrics))
-		callOpts.CommitWorkspaceChanges = append(callOpts.CommitWorkspaceChanges, gax.WithClientMetrics(metrics))
-		callOpts.ResetWorkspaceChanges = append(callOpts.ResetWorkspaceChanges, gax.WithClientMetrics(metrics))
-		callOpts.FetchFileDiff = append(callOpts.FetchFileDiff, gax.WithClientMetrics(metrics))
-		callOpts.QueryDirectoryContents = append(callOpts.QueryDirectoryContents, gax.WithClientMetrics(metrics))
-		callOpts.SearchFiles = append(callOpts.SearchFiles, gax.WithClientMetrics(metrics))
-		callOpts.MakeDirectory = append(callOpts.MakeDirectory, gax.WithClientMetrics(metrics))
-		callOpts.RemoveDirectory = append(callOpts.RemoveDirectory, gax.WithClientMetrics(metrics))
-		callOpts.MoveDirectory = append(callOpts.MoveDirectory, gax.WithClientMetrics(metrics))
-		callOpts.ReadFile = append(callOpts.ReadFile, gax.WithClientMetrics(metrics))
-		callOpts.RemoveFile = append(callOpts.RemoveFile, gax.WithClientMetrics(metrics))
-		callOpts.MoveFile = append(callOpts.MoveFile, gax.WithClientMetrics(metrics))
-		callOpts.WriteFile = append(callOpts.WriteFile, gax.WithClientMetrics(metrics))
-		callOpts.ListReleaseConfigs = append(callOpts.ListReleaseConfigs, gax.WithClientMetrics(metrics))
-		callOpts.GetReleaseConfig = append(callOpts.GetReleaseConfig, gax.WithClientMetrics(metrics))
-		callOpts.CreateReleaseConfig = append(callOpts.CreateReleaseConfig, gax.WithClientMetrics(metrics))
-		callOpts.UpdateReleaseConfig = append(callOpts.UpdateReleaseConfig, gax.WithClientMetrics(metrics))
-		callOpts.DeleteReleaseConfig = append(callOpts.DeleteReleaseConfig, gax.WithClientMetrics(metrics))
-		callOpts.ListCompilationResults = append(callOpts.ListCompilationResults, gax.WithClientMetrics(metrics))
-		callOpts.GetCompilationResult = append(callOpts.GetCompilationResult, gax.WithClientMetrics(metrics))
-		callOpts.CreateCompilationResult = append(callOpts.CreateCompilationResult, gax.WithClientMetrics(metrics))
-		callOpts.QueryCompilationResultActions = append(callOpts.QueryCompilationResultActions, gax.WithClientMetrics(metrics))
-		callOpts.ListWorkflowConfigs = append(callOpts.ListWorkflowConfigs, gax.WithClientMetrics(metrics))
-		callOpts.GetWorkflowConfig = append(callOpts.GetWorkflowConfig, gax.WithClientMetrics(metrics))
-		callOpts.CreateWorkflowConfig = append(callOpts.CreateWorkflowConfig, gax.WithClientMetrics(metrics))
-		callOpts.UpdateWorkflowConfig = append(callOpts.UpdateWorkflowConfig, gax.WithClientMetrics(metrics))
-		callOpts.DeleteWorkflowConfig = append(callOpts.DeleteWorkflowConfig, gax.WithClientMetrics(metrics))
-		callOpts.ListWorkflowInvocations = append(callOpts.ListWorkflowInvocations, gax.WithClientMetrics(metrics))
-		callOpts.GetWorkflowInvocation = append(callOpts.GetWorkflowInvocation, gax.WithClientMetrics(metrics))
-		callOpts.CreateWorkflowInvocation = append(callOpts.CreateWorkflowInvocation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteWorkflowInvocation = append(callOpts.DeleteWorkflowInvocation, gax.WithClientMetrics(metrics))
-		callOpts.CancelWorkflowInvocation = append(callOpts.CancelWorkflowInvocation, gax.WithClientMetrics(metrics))
-		callOpts.QueryWorkflowInvocationActions = append(callOpts.QueryWorkflowInvocationActions, gax.WithClientMetrics(metrics))
-		callOpts.GetConfig = append(callOpts.GetConfig, gax.WithClientMetrics(metrics))
-		callOpts.UpdateConfig = append(callOpts.UpdateConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetTeamFolder = append(client.CallOptions.GetTeamFolder, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateTeamFolder = append(client.CallOptions.CreateTeamFolder, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateTeamFolder = append(client.CallOptions.UpdateTeamFolder, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteTeamFolder = append(client.CallOptions.DeleteTeamFolder, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteTeamFolderTree = append(client.CallOptions.DeleteTeamFolderTree, gax.WithClientMetrics(metrics))
+		client.CallOptions.QueryTeamFolderContents = append(client.CallOptions.QueryTeamFolderContents, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchTeamFolders = append(client.CallOptions.SearchTeamFolders, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetFolder = append(client.CallOptions.GetFolder, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateFolder = append(client.CallOptions.CreateFolder, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateFolder = append(client.CallOptions.UpdateFolder, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteFolder = append(client.CallOptions.DeleteFolder, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteFolderTree = append(client.CallOptions.DeleteFolderTree, gax.WithClientMetrics(metrics))
+		client.CallOptions.QueryFolderContents = append(client.CallOptions.QueryFolderContents, gax.WithClientMetrics(metrics))
+		client.CallOptions.QueryUserRootContents = append(client.CallOptions.QueryUserRootContents, gax.WithClientMetrics(metrics))
+		client.CallOptions.MoveFolder = append(client.CallOptions.MoveFolder, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListRepositories = append(client.CallOptions.ListRepositories, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetRepository = append(client.CallOptions.GetRepository, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateRepository = append(client.CallOptions.CreateRepository, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateRepository = append(client.CallOptions.UpdateRepository, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteRepository = append(client.CallOptions.DeleteRepository, gax.WithClientMetrics(metrics))
+		client.CallOptions.MoveRepository = append(client.CallOptions.MoveRepository, gax.WithClientMetrics(metrics))
+		client.CallOptions.CommitRepositoryChanges = append(client.CallOptions.CommitRepositoryChanges, gax.WithClientMetrics(metrics))
+		client.CallOptions.ReadRepositoryFile = append(client.CallOptions.ReadRepositoryFile, gax.WithClientMetrics(metrics))
+		client.CallOptions.QueryRepositoryDirectoryContents = append(client.CallOptions.QueryRepositoryDirectoryContents, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchRepositoryHistory = append(client.CallOptions.FetchRepositoryHistory, gax.WithClientMetrics(metrics))
+		client.CallOptions.ComputeRepositoryAccessTokenStatus = append(client.CallOptions.ComputeRepositoryAccessTokenStatus, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchRemoteBranches = append(client.CallOptions.FetchRemoteBranches, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListWorkspaces = append(client.CallOptions.ListWorkspaces, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetWorkspace = append(client.CallOptions.GetWorkspace, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateWorkspace = append(client.CallOptions.CreateWorkspace, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateWorkspaceLongRunning = append(client.CallOptions.CreateWorkspaceLongRunning, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteWorkspace = append(client.CallOptions.DeleteWorkspace, gax.WithClientMetrics(metrics))
+		client.CallOptions.InstallNpmPackages = append(client.CallOptions.InstallNpmPackages, gax.WithClientMetrics(metrics))
+		client.CallOptions.PullGitCommits = append(client.CallOptions.PullGitCommits, gax.WithClientMetrics(metrics))
+		client.CallOptions.PushGitCommits = append(client.CallOptions.PushGitCommits, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchFileGitStatuses = append(client.CallOptions.FetchFileGitStatuses, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchGitAheadBehind = append(client.CallOptions.FetchGitAheadBehind, gax.WithClientMetrics(metrics))
+		client.CallOptions.CommitWorkspaceChanges = append(client.CallOptions.CommitWorkspaceChanges, gax.WithClientMetrics(metrics))
+		client.CallOptions.ResetWorkspaceChanges = append(client.CallOptions.ResetWorkspaceChanges, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchFileDiff = append(client.CallOptions.FetchFileDiff, gax.WithClientMetrics(metrics))
+		client.CallOptions.QueryDirectoryContents = append(client.CallOptions.QueryDirectoryContents, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchFiles = append(client.CallOptions.SearchFiles, gax.WithClientMetrics(metrics))
+		client.CallOptions.MakeDirectory = append(client.CallOptions.MakeDirectory, gax.WithClientMetrics(metrics))
+		client.CallOptions.RemoveDirectory = append(client.CallOptions.RemoveDirectory, gax.WithClientMetrics(metrics))
+		client.CallOptions.MoveDirectory = append(client.CallOptions.MoveDirectory, gax.WithClientMetrics(metrics))
+		client.CallOptions.ReadFile = append(client.CallOptions.ReadFile, gax.WithClientMetrics(metrics))
+		client.CallOptions.RemoveFile = append(client.CallOptions.RemoveFile, gax.WithClientMetrics(metrics))
+		client.CallOptions.MoveFile = append(client.CallOptions.MoveFile, gax.WithClientMetrics(metrics))
+		client.CallOptions.WriteFile = append(client.CallOptions.WriteFile, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListReleaseConfigs = append(client.CallOptions.ListReleaseConfigs, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetReleaseConfig = append(client.CallOptions.GetReleaseConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateReleaseConfig = append(client.CallOptions.CreateReleaseConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateReleaseConfig = append(client.CallOptions.UpdateReleaseConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteReleaseConfig = append(client.CallOptions.DeleteReleaseConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListCompilationResults = append(client.CallOptions.ListCompilationResults, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetCompilationResult = append(client.CallOptions.GetCompilationResult, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateCompilationResult = append(client.CallOptions.CreateCompilationResult, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateCompilationResultLongRunning = append(client.CallOptions.CreateCompilationResultLongRunning, gax.WithClientMetrics(metrics))
+		client.CallOptions.QueryCompilationResultActions = append(client.CallOptions.QueryCompilationResultActions, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListWorkflowConfigs = append(client.CallOptions.ListWorkflowConfigs, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetWorkflowConfig = append(client.CallOptions.GetWorkflowConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateWorkflowConfig = append(client.CallOptions.CreateWorkflowConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateWorkflowConfig = append(client.CallOptions.UpdateWorkflowConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteWorkflowConfig = append(client.CallOptions.DeleteWorkflowConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListWorkflowInvocations = append(client.CallOptions.ListWorkflowInvocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetWorkflowInvocation = append(client.CallOptions.GetWorkflowInvocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateWorkflowInvocation = append(client.CallOptions.CreateWorkflowInvocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteWorkflowInvocation = append(client.CallOptions.DeleteWorkflowInvocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelWorkflowInvocation = append(client.CallOptions.CancelWorkflowInvocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.QueryWorkflowInvocationActions = append(client.CallOptions.QueryWorkflowInvocationActions, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetConfig = append(client.CallOptions.GetConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateConfig = append(client.CallOptions.UpdateConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "dataform",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/dataform/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "dataform.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetTeamFolder = append(client.CallOptions.GetTeamFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateTeamFolder = append(client.CallOptions.CreateTeamFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateTeamFolder = append(client.CallOptions.UpdateTeamFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteTeamFolder = append(client.CallOptions.DeleteTeamFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteTeamFolderTree = append(client.CallOptions.DeleteTeamFolderTree, gax.WithClientTracing(tracing))
+		client.CallOptions.QueryTeamFolderContents = append(client.CallOptions.QueryTeamFolderContents, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchTeamFolders = append(client.CallOptions.SearchTeamFolders, gax.WithClientTracing(tracing))
+		client.CallOptions.GetFolder = append(client.CallOptions.GetFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateFolder = append(client.CallOptions.CreateFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateFolder = append(client.CallOptions.UpdateFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteFolder = append(client.CallOptions.DeleteFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteFolderTree = append(client.CallOptions.DeleteFolderTree, gax.WithClientTracing(tracing))
+		client.CallOptions.QueryFolderContents = append(client.CallOptions.QueryFolderContents, gax.WithClientTracing(tracing))
+		client.CallOptions.QueryUserRootContents = append(client.CallOptions.QueryUserRootContents, gax.WithClientTracing(tracing))
+		client.CallOptions.MoveFolder = append(client.CallOptions.MoveFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.ListRepositories = append(client.CallOptions.ListRepositories, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRepository = append(client.CallOptions.GetRepository, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateRepository = append(client.CallOptions.CreateRepository, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateRepository = append(client.CallOptions.UpdateRepository, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteRepository = append(client.CallOptions.DeleteRepository, gax.WithClientTracing(tracing))
+		client.CallOptions.MoveRepository = append(client.CallOptions.MoveRepository, gax.WithClientTracing(tracing))
+		client.CallOptions.CommitRepositoryChanges = append(client.CallOptions.CommitRepositoryChanges, gax.WithClientTracing(tracing))
+		client.CallOptions.ReadRepositoryFile = append(client.CallOptions.ReadRepositoryFile, gax.WithClientTracing(tracing))
+		client.CallOptions.QueryRepositoryDirectoryContents = append(client.CallOptions.QueryRepositoryDirectoryContents, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchRepositoryHistory = append(client.CallOptions.FetchRepositoryHistory, gax.WithClientTracing(tracing))
+		client.CallOptions.ComputeRepositoryAccessTokenStatus = append(client.CallOptions.ComputeRepositoryAccessTokenStatus, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchRemoteBranches = append(client.CallOptions.FetchRemoteBranches, gax.WithClientTracing(tracing))
+		client.CallOptions.ListWorkspaces = append(client.CallOptions.ListWorkspaces, gax.WithClientTracing(tracing))
+		client.CallOptions.GetWorkspace = append(client.CallOptions.GetWorkspace, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateWorkspace = append(client.CallOptions.CreateWorkspace, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateWorkspaceLongRunning = append(client.CallOptions.CreateWorkspaceLongRunning, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteWorkspace = append(client.CallOptions.DeleteWorkspace, gax.WithClientTracing(tracing))
+		client.CallOptions.InstallNpmPackages = append(client.CallOptions.InstallNpmPackages, gax.WithClientTracing(tracing))
+		client.CallOptions.PullGitCommits = append(client.CallOptions.PullGitCommits, gax.WithClientTracing(tracing))
+		client.CallOptions.PushGitCommits = append(client.CallOptions.PushGitCommits, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchFileGitStatuses = append(client.CallOptions.FetchFileGitStatuses, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchGitAheadBehind = append(client.CallOptions.FetchGitAheadBehind, gax.WithClientTracing(tracing))
+		client.CallOptions.CommitWorkspaceChanges = append(client.CallOptions.CommitWorkspaceChanges, gax.WithClientTracing(tracing))
+		client.CallOptions.ResetWorkspaceChanges = append(client.CallOptions.ResetWorkspaceChanges, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchFileDiff = append(client.CallOptions.FetchFileDiff, gax.WithClientTracing(tracing))
+		client.CallOptions.QueryDirectoryContents = append(client.CallOptions.QueryDirectoryContents, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchFiles = append(client.CallOptions.SearchFiles, gax.WithClientTracing(tracing))
+		client.CallOptions.MakeDirectory = append(client.CallOptions.MakeDirectory, gax.WithClientTracing(tracing))
+		client.CallOptions.RemoveDirectory = append(client.CallOptions.RemoveDirectory, gax.WithClientTracing(tracing))
+		client.CallOptions.MoveDirectory = append(client.CallOptions.MoveDirectory, gax.WithClientTracing(tracing))
+		client.CallOptions.ReadFile = append(client.CallOptions.ReadFile, gax.WithClientTracing(tracing))
+		client.CallOptions.RemoveFile = append(client.CallOptions.RemoveFile, gax.WithClientTracing(tracing))
+		client.CallOptions.MoveFile = append(client.CallOptions.MoveFile, gax.WithClientTracing(tracing))
+		client.CallOptions.WriteFile = append(client.CallOptions.WriteFile, gax.WithClientTracing(tracing))
+		client.CallOptions.ListReleaseConfigs = append(client.CallOptions.ListReleaseConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.GetReleaseConfig = append(client.CallOptions.GetReleaseConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateReleaseConfig = append(client.CallOptions.CreateReleaseConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateReleaseConfig = append(client.CallOptions.UpdateReleaseConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteReleaseConfig = append(client.CallOptions.DeleteReleaseConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCompilationResults = append(client.CallOptions.ListCompilationResults, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCompilationResult = append(client.CallOptions.GetCompilationResult, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateCompilationResult = append(client.CallOptions.CreateCompilationResult, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateCompilationResultLongRunning = append(client.CallOptions.CreateCompilationResultLongRunning, gax.WithClientTracing(tracing))
+		client.CallOptions.QueryCompilationResultActions = append(client.CallOptions.QueryCompilationResultActions, gax.WithClientTracing(tracing))
+		client.CallOptions.ListWorkflowConfigs = append(client.CallOptions.ListWorkflowConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.GetWorkflowConfig = append(client.CallOptions.GetWorkflowConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateWorkflowConfig = append(client.CallOptions.CreateWorkflowConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateWorkflowConfig = append(client.CallOptions.UpdateWorkflowConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteWorkflowConfig = append(client.CallOptions.DeleteWorkflowConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ListWorkflowInvocations = append(client.CallOptions.ListWorkflowInvocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetWorkflowInvocation = append(client.CallOptions.GetWorkflowInvocation, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateWorkflowInvocation = append(client.CallOptions.CreateWorkflowInvocation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteWorkflowInvocation = append(client.CallOptions.DeleteWorkflowInvocation, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelWorkflowInvocation = append(client.CallOptions.CancelWorkflowInvocation, gax.WithClientTracing(tracing))
+		client.CallOptions.QueryWorkflowInvocationActions = append(client.CallOptions.QueryWorkflowInvocationActions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetConfig = append(client.CallOptions.GetConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateConfig = append(client.CallOptions.UpdateConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "dataform",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/dataform/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "dataform.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetTeamFolder = append(client.CallOptions.GetTeamFolder, gax.WithClientLogging(logging))
+		client.CallOptions.CreateTeamFolder = append(client.CallOptions.CreateTeamFolder, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateTeamFolder = append(client.CallOptions.UpdateTeamFolder, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteTeamFolder = append(client.CallOptions.DeleteTeamFolder, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteTeamFolderTree = append(client.CallOptions.DeleteTeamFolderTree, gax.WithClientLogging(logging))
+		client.CallOptions.QueryTeamFolderContents = append(client.CallOptions.QueryTeamFolderContents, gax.WithClientLogging(logging))
+		client.CallOptions.SearchTeamFolders = append(client.CallOptions.SearchTeamFolders, gax.WithClientLogging(logging))
+		client.CallOptions.GetFolder = append(client.CallOptions.GetFolder, gax.WithClientLogging(logging))
+		client.CallOptions.CreateFolder = append(client.CallOptions.CreateFolder, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateFolder = append(client.CallOptions.UpdateFolder, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteFolder = append(client.CallOptions.DeleteFolder, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteFolderTree = append(client.CallOptions.DeleteFolderTree, gax.WithClientLogging(logging))
+		client.CallOptions.QueryFolderContents = append(client.CallOptions.QueryFolderContents, gax.WithClientLogging(logging))
+		client.CallOptions.QueryUserRootContents = append(client.CallOptions.QueryUserRootContents, gax.WithClientLogging(logging))
+		client.CallOptions.MoveFolder = append(client.CallOptions.MoveFolder, gax.WithClientLogging(logging))
+		client.CallOptions.ListRepositories = append(client.CallOptions.ListRepositories, gax.WithClientLogging(logging))
+		client.CallOptions.GetRepository = append(client.CallOptions.GetRepository, gax.WithClientLogging(logging))
+		client.CallOptions.CreateRepository = append(client.CallOptions.CreateRepository, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateRepository = append(client.CallOptions.UpdateRepository, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteRepository = append(client.CallOptions.DeleteRepository, gax.WithClientLogging(logging))
+		client.CallOptions.MoveRepository = append(client.CallOptions.MoveRepository, gax.WithClientLogging(logging))
+		client.CallOptions.CommitRepositoryChanges = append(client.CallOptions.CommitRepositoryChanges, gax.WithClientLogging(logging))
+		client.CallOptions.ReadRepositoryFile = append(client.CallOptions.ReadRepositoryFile, gax.WithClientLogging(logging))
+		client.CallOptions.QueryRepositoryDirectoryContents = append(client.CallOptions.QueryRepositoryDirectoryContents, gax.WithClientLogging(logging))
+		client.CallOptions.FetchRepositoryHistory = append(client.CallOptions.FetchRepositoryHistory, gax.WithClientLogging(logging))
+		client.CallOptions.ComputeRepositoryAccessTokenStatus = append(client.CallOptions.ComputeRepositoryAccessTokenStatus, gax.WithClientLogging(logging))
+		client.CallOptions.FetchRemoteBranches = append(client.CallOptions.FetchRemoteBranches, gax.WithClientLogging(logging))
+		client.CallOptions.ListWorkspaces = append(client.CallOptions.ListWorkspaces, gax.WithClientLogging(logging))
+		client.CallOptions.GetWorkspace = append(client.CallOptions.GetWorkspace, gax.WithClientLogging(logging))
+		client.CallOptions.CreateWorkspace = append(client.CallOptions.CreateWorkspace, gax.WithClientLogging(logging))
+		client.CallOptions.CreateWorkspaceLongRunning = append(client.CallOptions.CreateWorkspaceLongRunning, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteWorkspace = append(client.CallOptions.DeleteWorkspace, gax.WithClientLogging(logging))
+		client.CallOptions.InstallNpmPackages = append(client.CallOptions.InstallNpmPackages, gax.WithClientLogging(logging))
+		client.CallOptions.PullGitCommits = append(client.CallOptions.PullGitCommits, gax.WithClientLogging(logging))
+		client.CallOptions.PushGitCommits = append(client.CallOptions.PushGitCommits, gax.WithClientLogging(logging))
+		client.CallOptions.FetchFileGitStatuses = append(client.CallOptions.FetchFileGitStatuses, gax.WithClientLogging(logging))
+		client.CallOptions.FetchGitAheadBehind = append(client.CallOptions.FetchGitAheadBehind, gax.WithClientLogging(logging))
+		client.CallOptions.CommitWorkspaceChanges = append(client.CallOptions.CommitWorkspaceChanges, gax.WithClientLogging(logging))
+		client.CallOptions.ResetWorkspaceChanges = append(client.CallOptions.ResetWorkspaceChanges, gax.WithClientLogging(logging))
+		client.CallOptions.FetchFileDiff = append(client.CallOptions.FetchFileDiff, gax.WithClientLogging(logging))
+		client.CallOptions.QueryDirectoryContents = append(client.CallOptions.QueryDirectoryContents, gax.WithClientLogging(logging))
+		client.CallOptions.SearchFiles = append(client.CallOptions.SearchFiles, gax.WithClientLogging(logging))
+		client.CallOptions.MakeDirectory = append(client.CallOptions.MakeDirectory, gax.WithClientLogging(logging))
+		client.CallOptions.RemoveDirectory = append(client.CallOptions.RemoveDirectory, gax.WithClientLogging(logging))
+		client.CallOptions.MoveDirectory = append(client.CallOptions.MoveDirectory, gax.WithClientLogging(logging))
+		client.CallOptions.ReadFile = append(client.CallOptions.ReadFile, gax.WithClientLogging(logging))
+		client.CallOptions.RemoveFile = append(client.CallOptions.RemoveFile, gax.WithClientLogging(logging))
+		client.CallOptions.MoveFile = append(client.CallOptions.MoveFile, gax.WithClientLogging(logging))
+		client.CallOptions.WriteFile = append(client.CallOptions.WriteFile, gax.WithClientLogging(logging))
+		client.CallOptions.ListReleaseConfigs = append(client.CallOptions.ListReleaseConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.GetReleaseConfig = append(client.CallOptions.GetReleaseConfig, gax.WithClientLogging(logging))
+		client.CallOptions.CreateReleaseConfig = append(client.CallOptions.CreateReleaseConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateReleaseConfig = append(client.CallOptions.UpdateReleaseConfig, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteReleaseConfig = append(client.CallOptions.DeleteReleaseConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ListCompilationResults = append(client.CallOptions.ListCompilationResults, gax.WithClientLogging(logging))
+		client.CallOptions.GetCompilationResult = append(client.CallOptions.GetCompilationResult, gax.WithClientLogging(logging))
+		client.CallOptions.CreateCompilationResult = append(client.CallOptions.CreateCompilationResult, gax.WithClientLogging(logging))
+		client.CallOptions.CreateCompilationResultLongRunning = append(client.CallOptions.CreateCompilationResultLongRunning, gax.WithClientLogging(logging))
+		client.CallOptions.QueryCompilationResultActions = append(client.CallOptions.QueryCompilationResultActions, gax.WithClientLogging(logging))
+		client.CallOptions.ListWorkflowConfigs = append(client.CallOptions.ListWorkflowConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.GetWorkflowConfig = append(client.CallOptions.GetWorkflowConfig, gax.WithClientLogging(logging))
+		client.CallOptions.CreateWorkflowConfig = append(client.CallOptions.CreateWorkflowConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateWorkflowConfig = append(client.CallOptions.UpdateWorkflowConfig, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteWorkflowConfig = append(client.CallOptions.DeleteWorkflowConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ListWorkflowInvocations = append(client.CallOptions.ListWorkflowInvocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetWorkflowInvocation = append(client.CallOptions.GetWorkflowInvocation, gax.WithClientLogging(logging))
+		client.CallOptions.CreateWorkflowInvocation = append(client.CallOptions.CreateWorkflowInvocation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteWorkflowInvocation = append(client.CallOptions.DeleteWorkflowInvocation, gax.WithClientLogging(logging))
+		client.CallOptions.CancelWorkflowInvocation = append(client.CallOptions.CancelWorkflowInvocation, gax.WithClientLogging(logging))
+		client.CallOptions.QueryWorkflowInvocationActions = append(client.CallOptions.QueryWorkflowInvocationActions, gax.WithClientLogging(logging))
+		client.CallOptions.GetConfig = append(client.CallOptions.GetConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateConfig = append(client.CallOptions.UpdateConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -1278,7 +1694,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	}
 	c.LROClient = &opClient
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -1323,9 +1740,6 @@ func (c *gRPCClient) GetTeamFolder(ctx context.Context, req *dataformpb.GetTeamF
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/GetTeamFolder")
 	}
@@ -1347,9 +1761,6 @@ func (c *gRPCClient) CreateTeamFolder(ctx context.Context, req *dataformpb.Creat
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/CreateTeamFolder")
 	}
@@ -1392,9 +1803,6 @@ func (c *gRPCClient) DeleteTeamFolder(ctx context.Context, req *dataformpb.Delet
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/DeleteTeamFolder")
 	}
@@ -1412,9 +1820,6 @@ func (c *gRPCClient) DeleteTeamFolderTree(ctx context.Context, req *dataformpb.D
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/DeleteTeamFolderTree")
 	}
@@ -1442,9 +1847,6 @@ func (c *gRPCClient) QueryTeamFolderContents(ctx context.Context, req *dataformp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetTeamFolder()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/QueryTeamFolderContents")
 	}
@@ -1494,9 +1896,6 @@ func (c *gRPCClient) SearchTeamFolders(ctx context.Context, req *dataformpb.Sear
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetLocation()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/SearchTeamFolders")
 	}
@@ -1546,9 +1945,6 @@ func (c *gRPCClient) GetFolder(ctx context.Context, req *dataformpb.GetFolderReq
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/GetFolder")
 	}
@@ -1570,9 +1966,6 @@ func (c *gRPCClient) CreateFolder(ctx context.Context, req *dataformpb.CreateFol
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/CreateFolder")
 	}
@@ -1615,9 +2008,6 @@ func (c *gRPCClient) DeleteFolder(ctx context.Context, req *dataformpb.DeleteFol
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/DeleteFolder")
 	}
@@ -1635,9 +2025,6 @@ func (c *gRPCClient) DeleteFolderTree(ctx context.Context, req *dataformpb.Delet
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/DeleteFolderTree")
 	}
@@ -1665,9 +2052,6 @@ func (c *gRPCClient) QueryFolderContents(ctx context.Context, req *dataformpb.Qu
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetFolder()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/QueryFolderContents")
 	}
@@ -1717,9 +2101,6 @@ func (c *gRPCClient) QueryUserRootContents(ctx context.Context, req *dataformpb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetLocation()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/QueryUserRootContents")
 	}
@@ -1769,9 +2150,6 @@ func (c *gRPCClient) MoveFolder(ctx context.Context, req *dataformpb.MoveFolderR
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/MoveFolder")
 	}
@@ -1799,9 +2177,6 @@ func (c *gRPCClient) ListRepositories(ctx context.Context, req *dataformpb.ListR
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/ListRepositories")
 	}
@@ -1851,9 +2226,6 @@ func (c *gRPCClient) GetRepository(ctx context.Context, req *dataformpb.GetRepos
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/GetRepository")
 	}
@@ -1875,9 +2247,6 @@ func (c *gRPCClient) CreateRepository(ctx context.Context, req *dataformpb.Creat
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/CreateRepository")
 	}
@@ -1920,9 +2289,6 @@ func (c *gRPCClient) DeleteRepository(ctx context.Context, req *dataformpb.Delet
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/DeleteRepository")
 	}
@@ -1940,9 +2306,6 @@ func (c *gRPCClient) MoveRepository(ctx context.Context, req *dataformpb.MoveRep
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/MoveRepository")
 	}
@@ -1970,9 +2333,6 @@ func (c *gRPCClient) CommitRepositoryChanges(ctx context.Context, req *dataformp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/CommitRepositoryChanges")
 	}
@@ -1994,9 +2354,6 @@ func (c *gRPCClient) ReadRepositoryFile(ctx context.Context, req *dataformpb.Rea
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/ReadRepositoryFile")
 	}
@@ -2018,9 +2375,6 @@ func (c *gRPCClient) QueryRepositoryDirectoryContents(ctx context.Context, req *
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/QueryRepositoryDirectoryContents")
 	}
@@ -2070,9 +2424,6 @@ func (c *gRPCClient) FetchRepositoryHistory(ctx context.Context, req *dataformpb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/FetchRepositoryHistory")
 	}
@@ -2122,9 +2473,6 @@ func (c *gRPCClient) ComputeRepositoryAccessTokenStatus(ctx context.Context, req
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/ComputeRepositoryAccessTokenStatus")
 	}
@@ -2146,9 +2494,6 @@ func (c *gRPCClient) FetchRemoteBranches(ctx context.Context, req *dataformpb.Fe
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/FetchRemoteBranches")
 	}
@@ -2170,9 +2515,6 @@ func (c *gRPCClient) ListWorkspaces(ctx context.Context, req *dataformpb.ListWor
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/ListWorkspaces")
 	}
@@ -2222,9 +2564,6 @@ func (c *gRPCClient) GetWorkspace(ctx context.Context, req *dataformpb.GetWorksp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/GetWorkspace")
 	}
@@ -2246,9 +2585,6 @@ func (c *gRPCClient) CreateWorkspace(ctx context.Context, req *dataformpb.Create
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/CreateWorkspace")
 	}
@@ -2265,14 +2601,38 @@ func (c *gRPCClient) CreateWorkspace(ctx context.Context, req *dataformpb.Create
 	return resp, nil
 }
 
+func (c *gRPCClient) CreateWorkspaceLongRunning(ctx context.Context, req *dataformpb.CreateWorkspaceRequest, opts ...gax.CallOption) (*CreateWorkspaceLongRunningOperation, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/CreateWorkspaceLongRunning")
+	}
+	opts = append((*c.CallOptions).CreateWorkspaceLongRunning[0:len((*c.CallOptions).CreateWorkspaceLongRunning):len((*c.CallOptions).CreateWorkspaceLongRunning)], opts...)
+	var resp *longrunningpb.Operation
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.CreateWorkspaceLongRunning, req, settings.GRPC, c.logger, "CreateWorkspaceLongRunning")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*dataform.CreateWorkspaceLongRunningOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &CreateWorkspaceLongRunningOperation{
+		lro: lro,
+	}, nil
+}
+
 func (c *gRPCClient) DeleteWorkspace(ctx context.Context, req *dataformpb.DeleteWorkspaceRequest, opts ...gax.CallOption) error {
 	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/DeleteWorkspace")
 	}
@@ -2290,9 +2650,6 @@ func (c *gRPCClient) InstallNpmPackages(ctx context.Context, req *dataformpb.Ins
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetWorkspace()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/InstallNpmPackages")
 	}
@@ -2314,9 +2671,6 @@ func (c *gRPCClient) PullGitCommits(ctx context.Context, req *dataformpb.PullGit
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/PullGitCommits")
 	}
@@ -2338,9 +2692,6 @@ func (c *gRPCClient) PushGitCommits(ctx context.Context, req *dataformpb.PushGit
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/PushGitCommits")
 	}
@@ -2362,9 +2713,6 @@ func (c *gRPCClient) FetchFileGitStatuses(ctx context.Context, req *dataformpb.F
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/FetchFileGitStatuses")
 	}
@@ -2386,9 +2734,6 @@ func (c *gRPCClient) FetchGitAheadBehind(ctx context.Context, req *dataformpb.Fe
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/FetchGitAheadBehind")
 	}
@@ -2410,9 +2755,6 @@ func (c *gRPCClient) CommitWorkspaceChanges(ctx context.Context, req *dataformpb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/CommitWorkspaceChanges")
 	}
@@ -2434,9 +2776,6 @@ func (c *gRPCClient) ResetWorkspaceChanges(ctx context.Context, req *dataformpb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/ResetWorkspaceChanges")
 	}
@@ -2458,9 +2797,6 @@ func (c *gRPCClient) FetchFileDiff(ctx context.Context, req *dataformpb.FetchFil
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetWorkspace()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/FetchFileDiff")
 	}
@@ -2482,9 +2818,6 @@ func (c *gRPCClient) QueryDirectoryContents(ctx context.Context, req *dataformpb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetWorkspace()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/QueryDirectoryContents")
 	}
@@ -2534,9 +2867,6 @@ func (c *gRPCClient) SearchFiles(ctx context.Context, req *dataformpb.SearchFile
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetWorkspace()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/SearchFiles")
 	}
@@ -2586,9 +2916,6 @@ func (c *gRPCClient) MakeDirectory(ctx context.Context, req *dataformpb.MakeDire
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetWorkspace()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/MakeDirectory")
 	}
@@ -2610,9 +2937,6 @@ func (c *gRPCClient) RemoveDirectory(ctx context.Context, req *dataformpb.Remove
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetWorkspace()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/RemoveDirectory")
 	}
@@ -2634,9 +2958,6 @@ func (c *gRPCClient) MoveDirectory(ctx context.Context, req *dataformpb.MoveDire
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetWorkspace()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/MoveDirectory")
 	}
@@ -2658,9 +2979,6 @@ func (c *gRPCClient) ReadFile(ctx context.Context, req *dataformpb.ReadFileReque
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetWorkspace()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/ReadFile")
 	}
@@ -2682,9 +3000,6 @@ func (c *gRPCClient) RemoveFile(ctx context.Context, req *dataformpb.RemoveFileR
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetWorkspace()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/RemoveFile")
 	}
@@ -2706,9 +3021,6 @@ func (c *gRPCClient) MoveFile(ctx context.Context, req *dataformpb.MoveFileReque
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetWorkspace()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/MoveFile")
 	}
@@ -2730,9 +3042,6 @@ func (c *gRPCClient) WriteFile(ctx context.Context, req *dataformpb.WriteFileReq
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetWorkspace()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/WriteFile")
 	}
@@ -2754,9 +3063,6 @@ func (c *gRPCClient) ListReleaseConfigs(ctx context.Context, req *dataformpb.Lis
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/ListReleaseConfigs")
 	}
@@ -2806,9 +3112,6 @@ func (c *gRPCClient) GetReleaseConfig(ctx context.Context, req *dataformpb.GetRe
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/GetReleaseConfig")
 	}
@@ -2830,9 +3133,6 @@ func (c *gRPCClient) CreateReleaseConfig(ctx context.Context, req *dataformpb.Cr
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/CreateReleaseConfig")
 	}
@@ -2875,9 +3175,6 @@ func (c *gRPCClient) DeleteReleaseConfig(ctx context.Context, req *dataformpb.De
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/DeleteReleaseConfig")
 	}
@@ -2895,9 +3192,6 @@ func (c *gRPCClient) ListCompilationResults(ctx context.Context, req *dataformpb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/ListCompilationResults")
 	}
@@ -2947,9 +3241,6 @@ func (c *gRPCClient) GetCompilationResult(ctx context.Context, req *dataformpb.G
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/GetCompilationResult")
 	}
@@ -2971,9 +3262,6 @@ func (c *gRPCClient) CreateCompilationResult(ctx context.Context, req *dataformp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/CreateCompilationResult")
 	}
@@ -2990,14 +3278,38 @@ func (c *gRPCClient) CreateCompilationResult(ctx context.Context, req *dataformp
 	return resp, nil
 }
 
+func (c *gRPCClient) CreateCompilationResultLongRunning(ctx context.Context, req *dataformpb.CreateCompilationResultRequest, opts ...gax.CallOption) (*CreateCompilationResultLongRunningOperation, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/CreateCompilationResultLongRunning")
+	}
+	opts = append((*c.CallOptions).CreateCompilationResultLongRunning[0:len((*c.CallOptions).CreateCompilationResultLongRunning):len((*c.CallOptions).CreateCompilationResultLongRunning)], opts...)
+	var resp *longrunningpb.Operation
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.CreateCompilationResultLongRunning, req, settings.GRPC, c.logger, "CreateCompilationResultLongRunning")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*dataform.CreateCompilationResultLongRunningOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &CreateCompilationResultLongRunningOperation{
+		lro: lro,
+	}, nil
+}
+
 func (c *gRPCClient) QueryCompilationResultActions(ctx context.Context, req *dataformpb.QueryCompilationResultActionsRequest, opts ...gax.CallOption) *CompilationResultActionIterator {
 	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/QueryCompilationResultActions")
 	}
@@ -3047,9 +3359,6 @@ func (c *gRPCClient) ListWorkflowConfigs(ctx context.Context, req *dataformpb.Li
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/ListWorkflowConfigs")
 	}
@@ -3099,9 +3408,6 @@ func (c *gRPCClient) GetWorkflowConfig(ctx context.Context, req *dataformpb.GetW
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/GetWorkflowConfig")
 	}
@@ -3123,9 +3429,6 @@ func (c *gRPCClient) CreateWorkflowConfig(ctx context.Context, req *dataformpb.C
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/CreateWorkflowConfig")
 	}
@@ -3168,9 +3471,6 @@ func (c *gRPCClient) DeleteWorkflowConfig(ctx context.Context, req *dataformpb.D
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/DeleteWorkflowConfig")
 	}
@@ -3188,9 +3488,6 @@ func (c *gRPCClient) ListWorkflowInvocations(ctx context.Context, req *dataformp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/ListWorkflowInvocations")
 	}
@@ -3240,9 +3537,6 @@ func (c *gRPCClient) GetWorkflowInvocation(ctx context.Context, req *dataformpb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/GetWorkflowInvocation")
 	}
@@ -3264,9 +3558,6 @@ func (c *gRPCClient) CreateWorkflowInvocation(ctx context.Context, req *dataform
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/CreateWorkflowInvocation")
 	}
@@ -3288,9 +3579,6 @@ func (c *gRPCClient) DeleteWorkflowInvocation(ctx context.Context, req *dataform
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/DeleteWorkflowInvocation")
 	}
@@ -3308,9 +3596,6 @@ func (c *gRPCClient) CancelWorkflowInvocation(ctx context.Context, req *dataform
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/CancelWorkflowInvocation")
 	}
@@ -3332,9 +3617,6 @@ func (c *gRPCClient) QueryWorkflowInvocationActions(ctx context.Context, req *da
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/QueryWorkflowInvocationActions")
 	}
@@ -3384,9 +3666,6 @@ func (c *gRPCClient) GetConfig(ctx context.Context, req *dataformpb.GetConfigReq
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/GetConfig")
 	}
@@ -3429,9 +3708,6 @@ func (c *gRPCClient) GetIamPolicy(ctx context.Context, req *iampb.GetIamPolicyRe
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/GetIamPolicy")
 	}
@@ -3453,9 +3729,6 @@ func (c *gRPCClient) SetIamPolicy(ctx context.Context, req *iampb.SetIamPolicyRe
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/SetIamPolicy")
 	}
@@ -3477,9 +3750,6 @@ func (c *gRPCClient) TestIamPermissions(ctx context.Context, req *iampb.TestIamP
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/TestIamPermissions")
 	}
@@ -3676,6 +3946,11 @@ func (c *restClient) GetTeamFolder(ctx context.Context, req *dataformpb.GetTeamF
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -3689,9 +3964,6 @@ func (c *restClient) GetTeamFolder(ctx context.Context, req *dataformpb.GetTeamF
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/GetTeamFolder")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/teamFolders/*}")
@@ -3740,6 +4012,11 @@ func (c *restClient) CreateTeamFolder(ctx context.Context, req *dataformpb.Creat
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/teamFolders", req.GetParent())
 
 	params := url.Values{}
@@ -3753,9 +4030,6 @@ func (c *restClient) CreateTeamFolder(ctx context.Context, req *dataformpb.Creat
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/CreateTeamFolder")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/teamFolders")
@@ -3802,6 +4076,11 @@ func (c *restClient) UpdateTeamFolder(ctx context.Context, req *dataformpb.Updat
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetTeamFolder().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetTeamFolder().GetName())
@@ -3865,6 +4144,11 @@ func (c *restClient) DeleteTeamFolder(ctx context.Context, req *dataformpb.Delet
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -3878,13 +4162,11 @@ func (c *restClient) DeleteTeamFolder(ctx context.Context, req *dataformpb.Delet
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/DeleteTeamFolder")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/teamFolders/*}")
 	}
+	opts = append((*c.CallOptions).DeleteTeamFolder[0:len((*c.CallOptions).DeleteTeamFolder):len((*c.CallOptions).DeleteTeamFolder)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3914,6 +4196,11 @@ func (c *restClient) DeleteTeamFolderTree(ctx context.Context, req *dataformpb.D
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:deleteTree", req.GetName())
 
 	params := url.Values{}
@@ -3927,13 +4214,11 @@ func (c *restClient) DeleteTeamFolderTree(ctx context.Context, req *dataformpb.D
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/DeleteTeamFolderTree")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/teamFolders/*}:deleteTree")
 	}
+	opts = append((*c.CallOptions).DeleteTeamFolderTree[0:len((*c.CallOptions).DeleteTeamFolderTree):len((*c.CallOptions).DeleteTeamFolderTree)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3974,6 +4259,11 @@ func (c *restClient) DeleteTeamFolderTree(ctx context.Context, req *dataformpb.D
 
 // QueryTeamFolderContents returns the contents of a given TeamFolder.
 func (c *restClient) QueryTeamFolderContents(ctx context.Context, req *dataformpb.QueryTeamFolderContentsRequest, opts ...gax.CallOption) *QueryTeamFolderContentsResponse_TeamFolderContentsEntryIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/QueryTeamFolderContents")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{team_folder=projects/*/locations/*/teamFolders/*}:queryContents")
+	}
+	opts = append((*c.CallOptions).QueryTeamFolderContents[0:len((*c.CallOptions).QueryTeamFolderContents):len((*c.CallOptions).QueryTeamFolderContents)], opts...)
 	it := &QueryTeamFolderContentsResponse_TeamFolderContentsEntryIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3989,6 +4279,11 @@ func (c *restClient) QueryTeamFolderContents(ctx context.Context, req *dataformp
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetTeamFolder(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v:queryContents", req.GetTeamFolder())
@@ -4011,7 +4306,10 @@ func (c *restClient) QueryTeamFolderContents(ctx context.Context, req *dataformp
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "team_folder", url.QueryEscape(req.GetTeamFolder()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4021,6 +4319,7 @@ func (c *restClient) QueryTeamFolderContents(ctx context.Context, req *dataformp
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "QueryTeamFolderContents")
@@ -4059,6 +4358,11 @@ func (c *restClient) QueryTeamFolderContents(ctx context.Context, req *dataformp
 // SearchTeamFolders returns all TeamFolders in a given location that the caller has access to
 // and match the provided filter.
 func (c *restClient) SearchTeamFolders(ctx context.Context, req *dataformpb.SearchTeamFoldersRequest, opts ...gax.CallOption) *SearchTeamFoldersResponse_TeamFolderSearchResultIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/SearchTeamFolders")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{location=projects/*/locations/*}/teamFolders:search")
+	}
+	opts = append((*c.CallOptions).SearchTeamFolders[0:len((*c.CallOptions).SearchTeamFolders):len((*c.CallOptions).SearchTeamFolders)], opts...)
 	it := &SearchTeamFoldersResponse_TeamFolderSearchResultIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4074,6 +4378,11 @@ func (c *restClient) SearchTeamFolders(ctx context.Context, req *dataformpb.Sear
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetLocation(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/teamFolders:search", req.GetLocation())
@@ -4096,7 +4405,10 @@ func (c *restClient) SearchTeamFolders(ctx context.Context, req *dataformpb.Sear
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "location", url.QueryEscape(req.GetLocation()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4106,6 +4418,7 @@ func (c *restClient) SearchTeamFolders(ctx context.Context, req *dataformpb.Sear
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SearchTeamFolders")
@@ -4147,6 +4460,11 @@ func (c *restClient) GetFolder(ctx context.Context, req *dataformpb.GetFolderReq
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -4160,9 +4478,6 @@ func (c *restClient) GetFolder(ctx context.Context, req *dataformpb.GetFolderReq
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/GetFolder")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/folders/*}")
@@ -4211,6 +4526,11 @@ func (c *restClient) CreateFolder(ctx context.Context, req *dataformpb.CreateFol
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/folders", req.GetParent())
 
 	params := url.Values{}
@@ -4224,9 +4544,6 @@ func (c *restClient) CreateFolder(ctx context.Context, req *dataformpb.CreateFol
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/CreateFolder")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/folders")
@@ -4273,6 +4590,11 @@ func (c *restClient) UpdateFolder(ctx context.Context, req *dataformpb.UpdateFol
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetFolder().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetFolder().GetName())
@@ -4336,6 +4658,11 @@ func (c *restClient) DeleteFolder(ctx context.Context, req *dataformpb.DeleteFol
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -4349,13 +4676,11 @@ func (c *restClient) DeleteFolder(ctx context.Context, req *dataformpb.DeleteFol
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/DeleteFolder")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/folders/*}")
 	}
+	opts = append((*c.CallOptions).DeleteFolder[0:len((*c.CallOptions).DeleteFolder):len((*c.CallOptions).DeleteFolder)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -4385,6 +4710,11 @@ func (c *restClient) DeleteFolderTree(ctx context.Context, req *dataformpb.Delet
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:deleteTree", req.GetName())
 
 	params := url.Values{}
@@ -4398,13 +4728,11 @@ func (c *restClient) DeleteFolderTree(ctx context.Context, req *dataformpb.Delet
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/DeleteFolderTree")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/folders/*}:deleteTree")
 	}
+	opts = append((*c.CallOptions).DeleteFolderTree[0:len((*c.CallOptions).DeleteFolderTree):len((*c.CallOptions).DeleteFolderTree)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4445,6 +4773,11 @@ func (c *restClient) DeleteFolderTree(ctx context.Context, req *dataformpb.Delet
 
 // QueryFolderContents returns the contents of a given Folder.
 func (c *restClient) QueryFolderContents(ctx context.Context, req *dataformpb.QueryFolderContentsRequest, opts ...gax.CallOption) *QueryFolderContentsResponse_FolderContentsEntryIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/QueryFolderContents")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{folder=projects/*/locations/*/folders/*}:queryFolderContents")
+	}
+	opts = append((*c.CallOptions).QueryFolderContents[0:len((*c.CallOptions).QueryFolderContents):len((*c.CallOptions).QueryFolderContents)], opts...)
 	it := &QueryFolderContentsResponse_FolderContentsEntryIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4460,6 +4793,11 @@ func (c *restClient) QueryFolderContents(ctx context.Context, req *dataformpb.Qu
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetFolder(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v:queryFolderContents", req.GetFolder())
@@ -4482,7 +4820,10 @@ func (c *restClient) QueryFolderContents(ctx context.Context, req *dataformpb.Qu
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "folder", url.QueryEscape(req.GetFolder()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4492,6 +4833,7 @@ func (c *restClient) QueryFolderContents(ctx context.Context, req *dataformpb.Qu
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "QueryFolderContents")
@@ -4531,6 +4873,11 @@ func (c *restClient) QueryFolderContents(ctx context.Context, req *dataformpb.Qu
 // The root folder contains all resources that are created by the user and not
 // contained in any other folder.
 func (c *restClient) QueryUserRootContents(ctx context.Context, req *dataformpb.QueryUserRootContentsRequest, opts ...gax.CallOption) *QueryUserRootContentsResponse_RootContentsEntryIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/QueryUserRootContents")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{location=projects/*/locations/*}:queryUserRootContents")
+	}
+	opts = append((*c.CallOptions).QueryUserRootContents[0:len((*c.CallOptions).QueryUserRootContents):len((*c.CallOptions).QueryUserRootContents)], opts...)
 	it := &QueryUserRootContentsResponse_RootContentsEntryIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4546,6 +4893,11 @@ func (c *restClient) QueryUserRootContents(ctx context.Context, req *dataformpb.
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetLocation(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v:queryUserRootContents", req.GetLocation())
@@ -4568,7 +4920,10 @@ func (c *restClient) QueryUserRootContents(ctx context.Context, req *dataformpb.
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "location", url.QueryEscape(req.GetLocation()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4578,6 +4933,7 @@ func (c *restClient) QueryUserRootContents(ctx context.Context, req *dataformpb.
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "QueryUserRootContents")
@@ -4625,6 +4981,11 @@ func (c *restClient) MoveFolder(ctx context.Context, req *dataformpb.MoveFolderR
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:move", req.GetName())
 
 	params := url.Values{}
@@ -4638,13 +4999,11 @@ func (c *restClient) MoveFolder(ctx context.Context, req *dataformpb.MoveFolderR
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/MoveFolder")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/folders/*}:move")
 	}
+	opts = append((*c.CallOptions).MoveFolder[0:len((*c.CallOptions).MoveFolder):len((*c.CallOptions).MoveFolder)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4688,6 +5047,11 @@ func (c *restClient) MoveFolder(ctx context.Context, req *dataformpb.MoveFolderR
 // Note: This method can return repositories not shown in the Dataform
 // UI (at https://console.cloud.google.com/bigquery/dataform).
 func (c *restClient) ListRepositories(ctx context.Context, req *dataformpb.ListRepositoriesRequest, opts ...gax.CallOption) *RepositoryIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/ListRepositories")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/repositories")
+	}
+	opts = append((*c.CallOptions).ListRepositories[0:len((*c.CallOptions).ListRepositories):len((*c.CallOptions).ListRepositories)], opts...)
 	it := &RepositoryIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4703,6 +5067,11 @@ func (c *restClient) ListRepositories(ctx context.Context, req *dataformpb.ListR
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/repositories", req.GetParent())
@@ -4725,7 +5094,10 @@ func (c *restClient) ListRepositories(ctx context.Context, req *dataformpb.ListR
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4735,6 +5107,7 @@ func (c *restClient) ListRepositories(ctx context.Context, req *dataformpb.ListR
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListRepositories")
@@ -4776,6 +5149,11 @@ func (c *restClient) GetRepository(ctx context.Context, req *dataformpb.GetRepos
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -4789,9 +5167,6 @@ func (c *restClient) GetRepository(ctx context.Context, req *dataformpb.GetRepos
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/GetRepository")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/repositories/*}")
@@ -4840,6 +5215,11 @@ func (c *restClient) CreateRepository(ctx context.Context, req *dataformpb.Creat
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/repositories", req.GetParent())
 
 	params := url.Values{}
@@ -4854,9 +5234,6 @@ func (c *restClient) CreateRepository(ctx context.Context, req *dataformpb.Creat
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/CreateRepository")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/repositories")
@@ -4908,6 +5285,11 @@ func (c *restClient) UpdateRepository(ctx context.Context, req *dataformpb.Updat
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetRepository().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetRepository().GetName())
@@ -4971,6 +5353,11 @@ func (c *restClient) DeleteRepository(ctx context.Context, req *dataformpb.Delet
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -4987,13 +5374,11 @@ func (c *restClient) DeleteRepository(ctx context.Context, req *dataformpb.Delet
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/DeleteRepository")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/repositories/*}")
 	}
+	opts = append((*c.CallOptions).DeleteRepository[0:len((*c.CallOptions).DeleteRepository):len((*c.CallOptions).DeleteRepository)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -5022,6 +5407,11 @@ func (c *restClient) MoveRepository(ctx context.Context, req *dataformpb.MoveRep
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:move", req.GetName())
 
 	params := url.Values{}
@@ -5035,13 +5425,11 @@ func (c *restClient) MoveRepository(ctx context.Context, req *dataformpb.MoveRep
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/MoveRepository")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/repositories/*}:move")
 	}
+	opts = append((*c.CallOptions).MoveRepository[0:len((*c.CallOptions).MoveRepository):len((*c.CallOptions).MoveRepository)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5093,6 +5481,11 @@ func (c *restClient) CommitRepositoryChanges(ctx context.Context, req *dataformp
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:commit", req.GetName())
 
 	params := url.Values{}
@@ -5106,9 +5499,6 @@ func (c *restClient) CommitRepositoryChanges(ctx context.Context, req *dataformp
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/CommitRepositoryChanges")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/repositories/*}:commit")
@@ -5151,6 +5541,11 @@ func (c *restClient) ReadRepositoryFile(ctx context.Context, req *dataformpb.Rea
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:readFile", req.GetName())
 
 	params := url.Values{}
@@ -5168,9 +5563,6 @@ func (c *restClient) ReadRepositoryFile(ctx context.Context, req *dataformpb.Rea
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/ReadRepositoryFile")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/repositories/*}:readFile")
@@ -5209,6 +5601,11 @@ func (c *restClient) ReadRepositoryFile(ctx context.Context, req *dataformpb.Rea
 // QueryRepositoryDirectoryContents returns the contents of a given Repository directory. The Repository must
 // not have a value for git_remote_settings.url.
 func (c *restClient) QueryRepositoryDirectoryContents(ctx context.Context, req *dataformpb.QueryRepositoryDirectoryContentsRequest, opts ...gax.CallOption) *DirectoryEntryIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/QueryRepositoryDirectoryContents")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/repositories/*}:queryDirectoryContents")
+	}
+	opts = append((*c.CallOptions).QueryRepositoryDirectoryContents[0:len((*c.CallOptions).QueryRepositoryDirectoryContents):len((*c.CallOptions).QueryRepositoryDirectoryContents)], opts...)
 	it := &DirectoryEntryIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5224,6 +5621,11 @@ func (c *restClient) QueryRepositoryDirectoryContents(ctx context.Context, req *
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v:queryDirectoryContents", req.GetName())
@@ -5246,7 +5648,10 @@ func (c *restClient) QueryRepositoryDirectoryContents(ctx context.Context, req *
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5256,6 +5661,7 @@ func (c *restClient) QueryRepositoryDirectoryContents(ctx context.Context, req *
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "QueryRepositoryDirectoryContents")
@@ -5294,6 +5700,11 @@ func (c *restClient) QueryRepositoryDirectoryContents(ctx context.Context, req *
 // FetchRepositoryHistory fetches a Repository’s history of commits.  The Repository must not have a
 // value for git_remote_settings.url.
 func (c *restClient) FetchRepositoryHistory(ctx context.Context, req *dataformpb.FetchRepositoryHistoryRequest, opts ...gax.CallOption) *CommitLogEntryIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/FetchRepositoryHistory")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/repositories/*}:fetchHistory")
+	}
+	opts = append((*c.CallOptions).FetchRepositoryHistory[0:len((*c.CallOptions).FetchRepositoryHistory):len((*c.CallOptions).FetchRepositoryHistory)], opts...)
 	it := &CommitLogEntryIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5311,6 +5722,11 @@ func (c *restClient) FetchRepositoryHistory(ctx context.Context, req *dataformpb
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v:fetchHistory", req.GetName())
 
 		params := url.Values{}
@@ -5325,7 +5741,10 @@ func (c *restClient) FetchRepositoryHistory(ctx context.Context, req *dataformpb
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5335,6 +5754,7 @@ func (c *restClient) FetchRepositoryHistory(ctx context.Context, req *dataformpb
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "FetchRepositoryHistory")
@@ -5376,6 +5796,11 @@ func (c *restClient) ComputeRepositoryAccessTokenStatus(ctx context.Context, req
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:computeAccessTokenStatus", req.GetName())
 
 	params := url.Values{}
@@ -5389,9 +5814,6 @@ func (c *restClient) ComputeRepositoryAccessTokenStatus(ctx context.Context, req
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/ComputeRepositoryAccessTokenStatus")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/repositories/*}:computeAccessTokenStatus")
@@ -5433,6 +5855,11 @@ func (c *restClient) FetchRemoteBranches(ctx context.Context, req *dataformpb.Fe
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:fetchRemoteBranches", req.GetName())
 
 	params := url.Values{}
@@ -5446,9 +5873,6 @@ func (c *restClient) FetchRemoteBranches(ctx context.Context, req *dataformpb.Fe
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/FetchRemoteBranches")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/repositories/*}:fetchRemoteBranches")
@@ -5486,6 +5910,11 @@ func (c *restClient) FetchRemoteBranches(ctx context.Context, req *dataformpb.Fe
 
 // ListWorkspaces lists Workspaces in a given Repository.
 func (c *restClient) ListWorkspaces(ctx context.Context, req *dataformpb.ListWorkspacesRequest, opts ...gax.CallOption) *WorkspaceIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/ListWorkspaces")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/repositories/*}/workspaces")
+	}
+	opts = append((*c.CallOptions).ListWorkspaces[0:len((*c.CallOptions).ListWorkspaces):len((*c.CallOptions).ListWorkspaces)], opts...)
 	it := &WorkspaceIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5501,6 +5930,11 @@ func (c *restClient) ListWorkspaces(ctx context.Context, req *dataformpb.ListWor
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/workspaces", req.GetParent())
@@ -5523,7 +5957,10 @@ func (c *restClient) ListWorkspaces(ctx context.Context, req *dataformpb.ListWor
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5533,6 +5970,7 @@ func (c *restClient) ListWorkspaces(ctx context.Context, req *dataformpb.ListWor
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListWorkspaces")
@@ -5574,6 +6012,11 @@ func (c *restClient) GetWorkspace(ctx context.Context, req *dataformpb.GetWorksp
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -5587,9 +6030,6 @@ func (c *restClient) GetWorkspace(ctx context.Context, req *dataformpb.GetWorksp
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/GetWorkspace")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/repositories/*/workspaces/*}")
@@ -5638,6 +6078,11 @@ func (c *restClient) CreateWorkspace(ctx context.Context, req *dataformpb.Create
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/workspaces", req.GetParent())
 
 	params := url.Values{}
@@ -5652,9 +6097,6 @@ func (c *restClient) CreateWorkspace(ctx context.Context, req *dataformpb.Create
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/CreateWorkspace")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/repositories/*}/workspaces")
@@ -5690,10 +6132,90 @@ func (c *restClient) CreateWorkspace(ctx context.Context, req *dataformpb.Create
 	return resp, nil
 }
 
+// CreateWorkspaceLongRunning creates a new Workspace in a given Repository asynchronously.
+func (c *restClient) CreateWorkspaceLongRunning(ctx context.Context, req *dataformpb.CreateWorkspaceRequest, opts ...gax.CallOption) (*CreateWorkspaceLongRunningOperation, error) {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	body := req.GetWorkspace()
+	jsonReq, err := m.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v/workspaces:createLongRunning", req.GetParent())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	params.Add("workspaceId", fmt.Sprintf("%v", req.GetWorkspaceId()))
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/CreateWorkspaceLongRunning")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/repositories/*}/workspaces:createLongRunning")
+	}
+	opts = append((*c.CallOptions).CreateWorkspaceLongRunning[0:len((*c.CallOptions).CreateWorkspaceLongRunning):len((*c.CallOptions).CreateWorkspaceLongRunning)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &longrunningpb.Operation{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("POST", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "CreateWorkspaceLongRunning")
+		if err != nil {
+			return err
+		}
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+
+	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*dataform.CreateWorkspaceLongRunningOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &CreateWorkspaceLongRunningOperation{
+		lro:      lro,
+		pollPath: override,
+	}, nil
+}
+
 // DeleteWorkspace deletes a single Workspace.
 func (c *restClient) DeleteWorkspace(ctx context.Context, req *dataformpb.DeleteWorkspaceRequest, opts ...gax.CallOption) error {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -5709,13 +6231,11 @@ func (c *restClient) DeleteWorkspace(ctx context.Context, req *dataformpb.Delete
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/DeleteWorkspace")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/repositories/*/workspaces/*}")
 	}
+	opts = append((*c.CallOptions).DeleteWorkspace[0:len((*c.CallOptions).DeleteWorkspace):len((*c.CallOptions).DeleteWorkspace)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -5744,6 +6264,11 @@ func (c *restClient) InstallNpmPackages(ctx context.Context, req *dataformpb.Ins
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetWorkspace(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:installNpmPackages", req.GetWorkspace())
 
 	params := url.Values{}
@@ -5757,9 +6282,6 @@ func (c *restClient) InstallNpmPackages(ctx context.Context, req *dataformpb.Ins
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetWorkspace()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/InstallNpmPackages")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{workspace=projects/*/locations/*/repositories/*/workspaces/*}:installNpmPackages")
@@ -5807,6 +6329,11 @@ func (c *restClient) PullGitCommits(ctx context.Context, req *dataformpb.PullGit
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:pull", req.GetName())
 
 	params := url.Values{}
@@ -5820,9 +6347,6 @@ func (c *restClient) PullGitCommits(ctx context.Context, req *dataformpb.PullGit
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/PullGitCommits")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/repositories/*/workspaces/*}:pull")
@@ -5870,6 +6394,11 @@ func (c *restClient) PushGitCommits(ctx context.Context, req *dataformpb.PushGit
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:push", req.GetName())
 
 	params := url.Values{}
@@ -5883,9 +6412,6 @@ func (c *restClient) PushGitCommits(ctx context.Context, req *dataformpb.PushGit
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/PushGitCommits")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/repositories/*/workspaces/*}:push")
@@ -5927,6 +6453,11 @@ func (c *restClient) FetchFileGitStatuses(ctx context.Context, req *dataformpb.F
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:fetchFileGitStatuses", req.GetName())
 
 	params := url.Values{}
@@ -5940,9 +6471,6 @@ func (c *restClient) FetchFileGitStatuses(ctx context.Context, req *dataformpb.F
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/FetchFileGitStatuses")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/repositories/*/workspaces/*}:fetchFileGitStatuses")
@@ -5984,6 +6512,11 @@ func (c *restClient) FetchGitAheadBehind(ctx context.Context, req *dataformpb.Fe
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:fetchGitAheadBehind", req.GetName())
 
 	params := url.Values{}
@@ -6000,9 +6533,6 @@ func (c *restClient) FetchGitAheadBehind(ctx context.Context, req *dataformpb.Fe
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/FetchGitAheadBehind")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/repositories/*/workspaces/*}:fetchGitAheadBehind")
@@ -6050,6 +6580,11 @@ func (c *restClient) CommitWorkspaceChanges(ctx context.Context, req *dataformpb
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:commit", req.GetName())
 
 	params := url.Values{}
@@ -6063,9 +6598,6 @@ func (c *restClient) CommitWorkspaceChanges(ctx context.Context, req *dataformpb
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/CommitWorkspaceChanges")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/repositories/*/workspaces/*}:commit")
@@ -6113,6 +6645,11 @@ func (c *restClient) ResetWorkspaceChanges(ctx context.Context, req *dataformpb.
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:reset", req.GetName())
 
 	params := url.Values{}
@@ -6126,9 +6663,6 @@ func (c *restClient) ResetWorkspaceChanges(ctx context.Context, req *dataformpb.
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/ResetWorkspaceChanges")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/repositories/*/workspaces/*}:reset")
@@ -6170,6 +6704,11 @@ func (c *restClient) FetchFileDiff(ctx context.Context, req *dataformpb.FetchFil
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetWorkspace(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:fetchFileDiff", req.GetWorkspace())
 
 	params := url.Values{}
@@ -6184,9 +6723,6 @@ func (c *restClient) FetchFileDiff(ctx context.Context, req *dataformpb.FetchFil
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetWorkspace()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/FetchFileDiff")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{workspace=projects/*/locations/*/repositories/*/workspaces/*}:fetchFileDiff")
@@ -6224,6 +6760,11 @@ func (c *restClient) FetchFileDiff(ctx context.Context, req *dataformpb.FetchFil
 
 // QueryDirectoryContents returns the contents of a given Workspace directory.
 func (c *restClient) QueryDirectoryContents(ctx context.Context, req *dataformpb.QueryDirectoryContentsRequest, opts ...gax.CallOption) *DirectoryEntryIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/QueryDirectoryContents")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{workspace=projects/*/locations/*/repositories/*/workspaces/*}:queryDirectoryContents")
+	}
+	opts = append((*c.CallOptions).QueryDirectoryContents[0:len((*c.CallOptions).QueryDirectoryContents):len((*c.CallOptions).QueryDirectoryContents)], opts...)
 	it := &DirectoryEntryIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6241,6 +6782,11 @@ func (c *restClient) QueryDirectoryContents(ctx context.Context, req *dataformpb
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetWorkspace(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v:queryDirectoryContents", req.GetWorkspace())
 
 		params := url.Values{}
@@ -6255,13 +6801,16 @@ func (c *restClient) QueryDirectoryContents(ctx context.Context, req *dataformpb
 			params.Add("path", fmt.Sprintf("%v", req.GetPath()))
 		}
 		if req.GetView() != 0 {
-			params.Add("view", fmt.Sprintf("%v", req.GetView()))
+			params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 		}
 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "workspace", url.QueryEscape(req.GetWorkspace()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -6271,6 +6820,7 @@ func (c *restClient) QueryDirectoryContents(ctx context.Context, req *dataformpb
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "QueryDirectoryContents")
@@ -6308,6 +6858,11 @@ func (c *restClient) QueryDirectoryContents(ctx context.Context, req *dataformpb
 
 // SearchFiles finds the contents of a given Workspace directory by filter.
 func (c *restClient) SearchFiles(ctx context.Context, req *dataformpb.SearchFilesRequest, opts ...gax.CallOption) *SearchResultIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/SearchFiles")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{workspace=projects/*/locations/*/repositories/*/workspaces/*}:searchFiles")
+	}
+	opts = append((*c.CallOptions).SearchFiles[0:len((*c.CallOptions).SearchFiles):len((*c.CallOptions).SearchFiles)], opts...)
 	it := &SearchResultIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6323,6 +6878,11 @@ func (c *restClient) SearchFiles(ctx context.Context, req *dataformpb.SearchFile
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetWorkspace(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v:searchFiles", req.GetWorkspace())
@@ -6342,7 +6902,10 @@ func (c *restClient) SearchFiles(ctx context.Context, req *dataformpb.SearchFile
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "workspace", url.QueryEscape(req.GetWorkspace()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -6352,6 +6915,7 @@ func (c *restClient) SearchFiles(ctx context.Context, req *dataformpb.SearchFile
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SearchFiles")
@@ -6399,6 +6963,11 @@ func (c *restClient) MakeDirectory(ctx context.Context, req *dataformpb.MakeDire
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetWorkspace(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:makeDirectory", req.GetWorkspace())
 
 	params := url.Values{}
@@ -6412,9 +6981,6 @@ func (c *restClient) MakeDirectory(ctx context.Context, req *dataformpb.MakeDire
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetWorkspace()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/MakeDirectory")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{workspace=projects/*/locations/*/repositories/*/workspaces/*}:makeDirectory")
@@ -6462,6 +7028,11 @@ func (c *restClient) RemoveDirectory(ctx context.Context, req *dataformpb.Remove
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetWorkspace(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:removeDirectory", req.GetWorkspace())
 
 	params := url.Values{}
@@ -6475,9 +7046,6 @@ func (c *restClient) RemoveDirectory(ctx context.Context, req *dataformpb.Remove
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetWorkspace()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/RemoveDirectory")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{workspace=projects/*/locations/*/repositories/*/workspaces/*}:removeDirectory")
@@ -6526,6 +7094,11 @@ func (c *restClient) MoveDirectory(ctx context.Context, req *dataformpb.MoveDire
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetWorkspace(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:moveDirectory", req.GetWorkspace())
 
 	params := url.Values{}
@@ -6539,9 +7112,6 @@ func (c *restClient) MoveDirectory(ctx context.Context, req *dataformpb.MoveDire
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetWorkspace()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/MoveDirectory")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{workspace=projects/*/locations/*/repositories/*/workspaces/*}:moveDirectory")
@@ -6583,6 +7153,11 @@ func (c *restClient) ReadFile(ctx context.Context, req *dataformpb.ReadFileReque
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetWorkspace(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:readFile", req.GetWorkspace())
 
 	params := url.Values{}
@@ -6600,9 +7175,6 @@ func (c *restClient) ReadFile(ctx context.Context, req *dataformpb.ReadFileReque
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetWorkspace()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/ReadFile")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{workspace=projects/*/locations/*/repositories/*/workspaces/*}:readFile")
@@ -6650,6 +7222,11 @@ func (c *restClient) RemoveFile(ctx context.Context, req *dataformpb.RemoveFileR
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetWorkspace(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:removeFile", req.GetWorkspace())
 
 	params := url.Values{}
@@ -6663,9 +7240,6 @@ func (c *restClient) RemoveFile(ctx context.Context, req *dataformpb.RemoveFileR
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetWorkspace()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/RemoveFile")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{workspace=projects/*/locations/*/repositories/*/workspaces/*}:removeFile")
@@ -6713,6 +7287,11 @@ func (c *restClient) MoveFile(ctx context.Context, req *dataformpb.MoveFileReque
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetWorkspace(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:moveFile", req.GetWorkspace())
 
 	params := url.Values{}
@@ -6726,9 +7305,6 @@ func (c *restClient) MoveFile(ctx context.Context, req *dataformpb.MoveFileReque
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetWorkspace()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/MoveFile")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{workspace=projects/*/locations/*/repositories/*/workspaces/*}:moveFile")
@@ -6776,6 +7352,11 @@ func (c *restClient) WriteFile(ctx context.Context, req *dataformpb.WriteFileReq
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetWorkspace(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:writeFile", req.GetWorkspace())
 
 	params := url.Values{}
@@ -6789,9 +7370,6 @@ func (c *restClient) WriteFile(ctx context.Context, req *dataformpb.WriteFileReq
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetWorkspace()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/WriteFile")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{workspace=projects/*/locations/*/repositories/*/workspaces/*}:writeFile")
@@ -6829,6 +7407,11 @@ func (c *restClient) WriteFile(ctx context.Context, req *dataformpb.WriteFileReq
 
 // ListReleaseConfigs lists ReleaseConfigs in a given Repository.
 func (c *restClient) ListReleaseConfigs(ctx context.Context, req *dataformpb.ListReleaseConfigsRequest, opts ...gax.CallOption) *ReleaseConfigIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/ListReleaseConfigs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/repositories/*}/releaseConfigs")
+	}
+	opts = append((*c.CallOptions).ListReleaseConfigs[0:len((*c.CallOptions).ListReleaseConfigs):len((*c.CallOptions).ListReleaseConfigs)], opts...)
 	it := &ReleaseConfigIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6846,6 +7429,11 @@ func (c *restClient) ListReleaseConfigs(ctx context.Context, req *dataformpb.Lis
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/releaseConfigs", req.GetParent())
 
 		params := url.Values{}
@@ -6860,7 +7448,10 @@ func (c *restClient) ListReleaseConfigs(ctx context.Context, req *dataformpb.Lis
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -6870,6 +7461,7 @@ func (c *restClient) ListReleaseConfigs(ctx context.Context, req *dataformpb.Lis
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListReleaseConfigs")
@@ -6911,6 +7503,11 @@ func (c *restClient) GetReleaseConfig(ctx context.Context, req *dataformpb.GetRe
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -6924,9 +7521,6 @@ func (c *restClient) GetReleaseConfig(ctx context.Context, req *dataformpb.GetRe
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/GetReleaseConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/repositories/*/releaseConfigs/*}")
@@ -6975,6 +7569,11 @@ func (c *restClient) CreateReleaseConfig(ctx context.Context, req *dataformpb.Cr
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/releaseConfigs", req.GetParent())
 
 	params := url.Values{}
@@ -6989,9 +7588,6 @@ func (c *restClient) CreateReleaseConfig(ctx context.Context, req *dataformpb.Cr
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/CreateReleaseConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/repositories/*}/releaseConfigs")
@@ -7043,6 +7639,11 @@ func (c *restClient) UpdateReleaseConfig(ctx context.Context, req *dataformpb.Up
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetReleaseConfig().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetReleaseConfig().GetName())
@@ -7106,6 +7707,11 @@ func (c *restClient) DeleteReleaseConfig(ctx context.Context, req *dataformpb.De
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -7119,13 +7725,11 @@ func (c *restClient) DeleteReleaseConfig(ctx context.Context, req *dataformpb.De
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/DeleteReleaseConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/repositories/*/releaseConfigs/*}")
 	}
+	opts = append((*c.CallOptions).DeleteReleaseConfig[0:len((*c.CallOptions).DeleteReleaseConfig):len((*c.CallOptions).DeleteReleaseConfig)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -7144,6 +7748,11 @@ func (c *restClient) DeleteReleaseConfig(ctx context.Context, req *dataformpb.De
 
 // ListCompilationResults lists CompilationResults in a given Repository.
 func (c *restClient) ListCompilationResults(ctx context.Context, req *dataformpb.ListCompilationResultsRequest, opts ...gax.CallOption) *CompilationResultIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/ListCompilationResults")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/repositories/*}/compilationResults")
+	}
+	opts = append((*c.CallOptions).ListCompilationResults[0:len((*c.CallOptions).ListCompilationResults):len((*c.CallOptions).ListCompilationResults)], opts...)
 	it := &CompilationResultIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -7159,6 +7768,11 @@ func (c *restClient) ListCompilationResults(ctx context.Context, req *dataformpb
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/compilationResults", req.GetParent())
@@ -7181,7 +7795,10 @@ func (c *restClient) ListCompilationResults(ctx context.Context, req *dataformpb
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -7191,6 +7808,7 @@ func (c *restClient) ListCompilationResults(ctx context.Context, req *dataformpb
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListCompilationResults")
@@ -7232,6 +7850,11 @@ func (c *restClient) GetCompilationResult(ctx context.Context, req *dataformpb.G
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -7245,9 +7868,6 @@ func (c *restClient) GetCompilationResult(ctx context.Context, req *dataformpb.G
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/GetCompilationResult")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/repositories/*/compilationResults/*}")
@@ -7296,6 +7916,11 @@ func (c *restClient) CreateCompilationResult(ctx context.Context, req *dataformp
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/compilationResults", req.GetParent())
 
 	params := url.Values{}
@@ -7309,9 +7934,6 @@ func (c *restClient) CreateCompilationResult(ctx context.Context, req *dataformp
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/CreateCompilationResult")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/repositories/*}/compilationResults")
@@ -7347,8 +7969,88 @@ func (c *restClient) CreateCompilationResult(ctx context.Context, req *dataformp
 	return resp, nil
 }
 
+// CreateCompilationResultLongRunning creates a new CompilationResult in a given project and location
+// asynchronously.
+func (c *restClient) CreateCompilationResultLongRunning(ctx context.Context, req *dataformpb.CreateCompilationResultRequest, opts ...gax.CallOption) (*CreateCompilationResultLongRunningOperation, error) {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	body := req.GetCompilationResult()
+	jsonReq, err := m.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v/compilationResults:createLongRunning", req.GetParent())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/CreateCompilationResultLongRunning")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/repositories/*}/compilationResults:createLongRunning")
+	}
+	opts = append((*c.CallOptions).CreateCompilationResultLongRunning[0:len((*c.CallOptions).CreateCompilationResultLongRunning):len((*c.CallOptions).CreateCompilationResultLongRunning)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &longrunningpb.Operation{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("POST", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "CreateCompilationResultLongRunning")
+		if err != nil {
+			return err
+		}
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+
+	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*dataform.CreateCompilationResultLongRunningOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &CreateCompilationResultLongRunningOperation{
+		lro:      lro,
+		pollPath: override,
+	}, nil
+}
+
 // QueryCompilationResultActions returns CompilationResultActions in a given CompilationResult.
 func (c *restClient) QueryCompilationResultActions(ctx context.Context, req *dataformpb.QueryCompilationResultActionsRequest, opts ...gax.CallOption) *CompilationResultActionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/QueryCompilationResultActions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/repositories/*/compilationResults/*}:query")
+	}
+	opts = append((*c.CallOptions).QueryCompilationResultActions[0:len((*c.CallOptions).QueryCompilationResultActions):len((*c.CallOptions).QueryCompilationResultActions)], opts...)
 	it := &CompilationResultActionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -7364,6 +8066,11 @@ func (c *restClient) QueryCompilationResultActions(ctx context.Context, req *dat
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v:query", req.GetName())
@@ -7383,7 +8090,10 @@ func (c *restClient) QueryCompilationResultActions(ctx context.Context, req *dat
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -7393,6 +8103,7 @@ func (c *restClient) QueryCompilationResultActions(ctx context.Context, req *dat
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "QueryCompilationResultActions")
@@ -7430,6 +8141,11 @@ func (c *restClient) QueryCompilationResultActions(ctx context.Context, req *dat
 
 // ListWorkflowConfigs lists WorkflowConfigs in a given Repository.
 func (c *restClient) ListWorkflowConfigs(ctx context.Context, req *dataformpb.ListWorkflowConfigsRequest, opts ...gax.CallOption) *WorkflowConfigIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/ListWorkflowConfigs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/repositories/*}/workflowConfigs")
+	}
+	opts = append((*c.CallOptions).ListWorkflowConfigs[0:len((*c.CallOptions).ListWorkflowConfigs):len((*c.CallOptions).ListWorkflowConfigs)], opts...)
 	it := &WorkflowConfigIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -7447,6 +8163,11 @@ func (c *restClient) ListWorkflowConfigs(ctx context.Context, req *dataformpb.Li
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/workflowConfigs", req.GetParent())
 
 		params := url.Values{}
@@ -7461,7 +8182,10 @@ func (c *restClient) ListWorkflowConfigs(ctx context.Context, req *dataformpb.Li
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -7471,6 +8195,7 @@ func (c *restClient) ListWorkflowConfigs(ctx context.Context, req *dataformpb.Li
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListWorkflowConfigs")
@@ -7512,6 +8237,11 @@ func (c *restClient) GetWorkflowConfig(ctx context.Context, req *dataformpb.GetW
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -7525,9 +8255,6 @@ func (c *restClient) GetWorkflowConfig(ctx context.Context, req *dataformpb.GetW
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/GetWorkflowConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/repositories/*/workflowConfigs/*}")
@@ -7576,6 +8303,11 @@ func (c *restClient) CreateWorkflowConfig(ctx context.Context, req *dataformpb.C
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/workflowConfigs", req.GetParent())
 
 	params := url.Values{}
@@ -7590,9 +8322,6 @@ func (c *restClient) CreateWorkflowConfig(ctx context.Context, req *dataformpb.C
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/CreateWorkflowConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/repositories/*}/workflowConfigs")
@@ -7644,6 +8373,11 @@ func (c *restClient) UpdateWorkflowConfig(ctx context.Context, req *dataformpb.U
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetWorkflowConfig().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetWorkflowConfig().GetName())
@@ -7707,6 +8441,11 @@ func (c *restClient) DeleteWorkflowConfig(ctx context.Context, req *dataformpb.D
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -7720,13 +8459,11 @@ func (c *restClient) DeleteWorkflowConfig(ctx context.Context, req *dataformpb.D
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/DeleteWorkflowConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/repositories/*/workflowConfigs/*}")
 	}
+	opts = append((*c.CallOptions).DeleteWorkflowConfig[0:len((*c.CallOptions).DeleteWorkflowConfig):len((*c.CallOptions).DeleteWorkflowConfig)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -7745,6 +8482,11 @@ func (c *restClient) DeleteWorkflowConfig(ctx context.Context, req *dataformpb.D
 
 // ListWorkflowInvocations lists WorkflowInvocations in a given Repository.
 func (c *restClient) ListWorkflowInvocations(ctx context.Context, req *dataformpb.ListWorkflowInvocationsRequest, opts ...gax.CallOption) *WorkflowInvocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/ListWorkflowInvocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/repositories/*}/workflowInvocations")
+	}
+	opts = append((*c.CallOptions).ListWorkflowInvocations[0:len((*c.CallOptions).ListWorkflowInvocations):len((*c.CallOptions).ListWorkflowInvocations)], opts...)
 	it := &WorkflowInvocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -7760,6 +8502,11 @@ func (c *restClient) ListWorkflowInvocations(ctx context.Context, req *dataformp
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/workflowInvocations", req.GetParent())
@@ -7782,7 +8529,10 @@ func (c *restClient) ListWorkflowInvocations(ctx context.Context, req *dataformp
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -7792,6 +8542,7 @@ func (c *restClient) ListWorkflowInvocations(ctx context.Context, req *dataformp
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListWorkflowInvocations")
@@ -7833,6 +8584,11 @@ func (c *restClient) GetWorkflowInvocation(ctx context.Context, req *dataformpb.
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -7846,9 +8602,6 @@ func (c *restClient) GetWorkflowInvocation(ctx context.Context, req *dataformpb.
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/GetWorkflowInvocation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/repositories/*/workflowInvocations/*}")
@@ -7897,6 +8650,11 @@ func (c *restClient) CreateWorkflowInvocation(ctx context.Context, req *dataform
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/workflowInvocations", req.GetParent())
 
 	params := url.Values{}
@@ -7910,9 +8668,6 @@ func (c *restClient) CreateWorkflowInvocation(ctx context.Context, req *dataform
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/CreateWorkflowInvocation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/repositories/*}/workflowInvocations")
@@ -7954,6 +8709,11 @@ func (c *restClient) DeleteWorkflowInvocation(ctx context.Context, req *dataform
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -7967,13 +8727,11 @@ func (c *restClient) DeleteWorkflowInvocation(ctx context.Context, req *dataform
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/DeleteWorkflowInvocation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/repositories/*/workflowInvocations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteWorkflowInvocation[0:len((*c.CallOptions).DeleteWorkflowInvocation):len((*c.CallOptions).DeleteWorkflowInvocation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -8002,6 +8760,11 @@ func (c *restClient) CancelWorkflowInvocation(ctx context.Context, req *dataform
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:cancel", req.GetName())
 
 	params := url.Values{}
@@ -8015,9 +8778,6 @@ func (c *restClient) CancelWorkflowInvocation(ctx context.Context, req *dataform
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/CancelWorkflowInvocation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/repositories/*/workflowInvocations/*}:cancel")
@@ -8055,6 +8815,11 @@ func (c *restClient) CancelWorkflowInvocation(ctx context.Context, req *dataform
 
 // QueryWorkflowInvocationActions returns WorkflowInvocationActions in a given WorkflowInvocation.
 func (c *restClient) QueryWorkflowInvocationActions(ctx context.Context, req *dataformpb.QueryWorkflowInvocationActionsRequest, opts ...gax.CallOption) *WorkflowInvocationActionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/QueryWorkflowInvocationActions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/repositories/*/workflowInvocations/*}:query")
+	}
+	opts = append((*c.CallOptions).QueryWorkflowInvocationActions[0:len((*c.CallOptions).QueryWorkflowInvocationActions):len((*c.CallOptions).QueryWorkflowInvocationActions)], opts...)
 	it := &WorkflowInvocationActionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -8072,6 +8837,11 @@ func (c *restClient) QueryWorkflowInvocationActions(ctx context.Context, req *da
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v:query", req.GetName())
 
 		params := url.Values{}
@@ -8086,7 +8856,10 @@ func (c *restClient) QueryWorkflowInvocationActions(ctx context.Context, req *da
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -8096,6 +8869,7 @@ func (c *restClient) QueryWorkflowInvocationActions(ctx context.Context, req *da
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "QueryWorkflowInvocationActions")
@@ -8137,6 +8911,11 @@ func (c *restClient) GetConfig(ctx context.Context, req *dataformpb.GetConfigReq
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -8150,9 +8929,6 @@ func (c *restClient) GetConfig(ctx context.Context, req *dataformpb.GetConfigReq
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/GetConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/config}")
@@ -8204,6 +8980,11 @@ func (c *restClient) UpdateConfig(ctx context.Context, req *dataformpb.UpdateCon
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetConfig().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetConfig().GetName())
@@ -8269,6 +9050,11 @@ func (c *restClient) GetIamPolicy(ctx context.Context, req *iampb.GetIamPolicyRe
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:getIamPolicy", req.GetResource())
 
 	params := url.Values{}
@@ -8285,9 +9071,6 @@ func (c *restClient) GetIamPolicy(ctx context.Context, req *iampb.GetIamPolicyRe
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/GetIamPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{resource=projects/*/locations/*/repositories/*}:getIamPolicy")
@@ -8338,6 +9121,11 @@ func (c *restClient) SetIamPolicy(ctx context.Context, req *iampb.SetIamPolicyRe
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:setIamPolicy", req.GetResource())
 
 	params := url.Values{}
@@ -8351,9 +9139,6 @@ func (c *restClient) SetIamPolicy(ctx context.Context, req *iampb.SetIamPolicyRe
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/SetIamPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{resource=projects/*/locations/*/repositories/*}:setIamPolicy")
@@ -8407,6 +9192,11 @@ func (c *restClient) TestIamPermissions(ctx context.Context, req *iampb.TestIamP
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:testIamPermissions", req.GetResource())
 
 	params := url.Values{}
@@ -8420,9 +9210,6 @@ func (c *restClient) TestIamPermissions(ctx context.Context, req *iampb.TestIamP
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dataform.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1.Dataform/TestIamPermissions")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{resource=projects/*/locations/*/repositories/*}:testIamPermissions")
@@ -8462,6 +9249,11 @@ func (c *restClient) TestIamPermissions(ctx context.Context, req *iampb.TestIamP
 func (c *restClient) GetLocation(ctx context.Context, req *locationpb.GetLocationRequest, opts ...gax.CallOption) (*locationpb.Location, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -8529,6 +9321,11 @@ func (c *restClient) GetLocation(ctx context.Context, req *locationpb.GetLocatio
 // incorporated into the request path based on the specific service
 // implementation and version.
 func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -8544,6 +9341,11 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/locations", req.GetName())
@@ -8563,7 +9365,10 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -8573,6 +9378,7 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -8620,6 +9426,11 @@ func (c *restClient) CancelOperation(ctx context.Context, req *longrunningpb.Can
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:cancel", req.GetName())
 
 	params := url.Values{}
@@ -8637,6 +9448,7 @@ func (c *restClient) CancelOperation(ctx context.Context, req *longrunningpb.Can
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -8659,6 +9471,11 @@ func (c *restClient) DeleteOperation(ctx context.Context, req *longrunningpb.Del
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -8676,6 +9493,7 @@ func (c *restClient) DeleteOperation(ctx context.Context, req *longrunningpb.Del
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -8696,6 +9514,11 @@ func (c *restClient) DeleteOperation(ctx context.Context, req *longrunningpb.Del
 func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -8748,6 +9571,11 @@ func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOpe
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -8763,6 +9591,11 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/operations", req.GetName())
@@ -8785,7 +9618,10 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -8795,6 +9631,7 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")
@@ -8828,6 +9665,42 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 	it.pageInfo.Token = req.GetPageToken()
 
 	return it
+}
+
+// CreateCompilationResultLongRunningOperation returns a new CreateCompilationResultLongRunningOperation from a given name.
+// The name must be that of a previously created CreateCompilationResultLongRunningOperation, possibly from a different process.
+func (c *gRPCClient) CreateCompilationResultLongRunningOperation(name string) *CreateCompilationResultLongRunningOperation {
+	return &CreateCompilationResultLongRunningOperation{
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*dataform.CreateCompilationResultLongRunningOperation"),
+	}
+}
+
+// CreateCompilationResultLongRunningOperation returns a new CreateCompilationResultLongRunningOperation from a given name.
+// The name must be that of a previously created CreateCompilationResultLongRunningOperation, possibly from a different process.
+func (c *restClient) CreateCompilationResultLongRunningOperation(name string) *CreateCompilationResultLongRunningOperation {
+	override := fmt.Sprintf("/v1/%s", name)
+	return &CreateCompilationResultLongRunningOperation{
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*dataform.CreateCompilationResultLongRunningOperation"),
+		pollPath: override,
+	}
+}
+
+// CreateWorkspaceLongRunningOperation returns a new CreateWorkspaceLongRunningOperation from a given name.
+// The name must be that of a previously created CreateWorkspaceLongRunningOperation, possibly from a different process.
+func (c *gRPCClient) CreateWorkspaceLongRunningOperation(name string) *CreateWorkspaceLongRunningOperation {
+	return &CreateWorkspaceLongRunningOperation{
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*dataform.CreateWorkspaceLongRunningOperation"),
+	}
+}
+
+// CreateWorkspaceLongRunningOperation returns a new CreateWorkspaceLongRunningOperation from a given name.
+// The name must be that of a previously created CreateWorkspaceLongRunningOperation, possibly from a different process.
+func (c *restClient) CreateWorkspaceLongRunningOperation(name string) *CreateWorkspaceLongRunningOperation {
+	override := fmt.Sprintf("/v1/%s", name)
+	return &CreateWorkspaceLongRunningOperation{
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*dataform.CreateWorkspaceLongRunningOperation"),
+		pollPath: override,
+	}
 }
 
 // DeleteFolderTreeOperation returns a new DeleteFolderTreeOperation from a given name.

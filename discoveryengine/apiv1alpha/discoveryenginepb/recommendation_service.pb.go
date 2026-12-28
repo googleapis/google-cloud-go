@@ -81,18 +81,19 @@ type RecommendRequest struct {
 	// characters. Currently, only filter expressions on the `filter_tags`
 	// attribute is supported.
 	//
+	//
 	// Examples:
 	//
-	//   - `(filter_tags: ANY("Red", "Blue") OR filter_tags: ANY("Hot", "Cold"))`
-	//   - `(filter_tags: ANY("Red", "Blue")) AND NOT (filter_tags: ANY("Green"))`
+	//  * `(filter_tags: ANY("Red", "Blue") OR filter_tags: ANY("Hot", "Cold"))`
+	//  * `(filter_tags: ANY("Red", "Blue")) AND NOT (filter_tags: ANY("Green"))`
 	//
 	// If `attributeFilteringSyntax` is set to true under the `params` field, then
 	// attribute-based expressions are expected instead of the above described
 	// tag-based syntax. Examples:
 	//
-	//   - (launguage: ANY("en", "es")) AND NOT (categories: ANY("Movie"))
-	//   - (available: true) AND
-	//     (launguage: ANY("en", "es")) OR (categories: ANY("Movie"))
+	//  * (launguage: ANY("en", "es")) AND NOT (categories: ANY("Movie"))
+	//  * (available: true) AND
+	//    (launguage: ANY("en", "es")) OR (categories: ANY("Movie"))
 	//
 	// If your filter blocks all results, the API returns generic
 	// (unfiltered) popular Documents. If you only want results strictly matching
@@ -113,46 +114,44 @@ type RecommendRequest struct {
 	//
 	// Allowed values:
 	//
-	//   - `returnDocument`: Boolean. If set to `true`, the associated Document
-	//     object is returned in
-	//     [RecommendResponse.RecommendationResult.document][google.cloud.discoveryengine.v1alpha.RecommendResponse.RecommendationResult.document].
-	//   - `returnScore`: Boolean. If set to true, the recommendation score
-	//     corresponding to each returned Document is set in
-	//     [RecommendResponse.RecommendationResult.metadata][google.cloud.discoveryengine.v1alpha.RecommendResponse.RecommendationResult.metadata].
-	//     The given score indicates the probability of a Document conversion given
-	//     the user's context and history.
-	//   - `strictFiltering`: Boolean. True by default. If set to `false`, the
-	//
+	// * `returnDocument`: Boolean. If set to `true`, the associated Document
+	//    object is returned in
+	//    [RecommendResponse.RecommendationResult.document][google.cloud.discoveryengine.v1alpha.RecommendResponse.RecommendationResult.document].
+	// * `returnScore`: Boolean. If set to true, the recommendation score
+	//    corresponding to each returned Document is set in
+	//    [RecommendResponse.RecommendationResult.metadata][google.cloud.discoveryengine.v1alpha.RecommendResponse.RecommendationResult.metadata].
+	//    The given score indicates the probability of a Document conversion given
+	//    the user's context and history.
+	// * `strictFiltering`: Boolean. True by default. If set to `false`, the
 	// service
-	//
-	//	returns generic (unfiltered) popular Documents instead of empty if
-	//	your filter blocks all recommendation results.
-	//   - `diversityLevel`: String. Default empty. If set to be non-empty, then
-	//     it needs to be one of:
-	//   - `no-diversity`
-	//   - `low-diversity`
-	//   - `medium-diversity`
-	//   - `high-diversity`
-	//   - `auto-diversity`
-	//     This gives request-level control and adjusts recommendation results
-	//     based on Document category.
-	//   - `attributeFilteringSyntax`: Boolean. False by default. If set to true,
-	//     the `filter` field is interpreted according to the new,
-	//     attribute-based syntax.
+	//    returns generic (unfiltered) popular Documents instead of empty if
+	//    your filter blocks all recommendation results.
+	// * `diversityLevel`: String. Default empty. If set to be non-empty, then
+	//    it needs to be one of:
+	//     *  `no-diversity`
+	//     *  `low-diversity`
+	//     *  `medium-diversity`
+	//     *  `high-diversity`
+	//     *  `auto-diversity`
+	//    This gives request-level control and adjusts recommendation results
+	//    based on Document category.
+	// * `attributeFilteringSyntax`: Boolean. False by default. If set to true,
+	//    the `filter` field is interpreted according to the new,
+	//    attribute-based syntax.
 	Params map[string]*structpb.Value `protobuf:"bytes,6,rep,name=params,proto3" json:"params,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// The user labels applied to a resource must meet the following requirements:
 	//
-	//   - Each resource can have multiple labels, up to a maximum of 64.
-	//   - Each label must be a key-value pair.
-	//   - Keys have a minimum length of 1 character and a maximum length of 63
-	//     characters and cannot be empty. Values can be empty and have a maximum
-	//     length of 63 characters.
-	//   - Keys and values can contain only lowercase letters, numeric characters,
-	//     underscores, and dashes. All characters must use UTF-8 encoding, and
-	//     international characters are allowed.
-	//   - The key portion of a label must be unique. However, you can use the same
-	//     key with multiple resources.
-	//   - Keys must start with a lowercase letter or international character.
+	// * Each resource can have multiple labels, up to a maximum of 64.
+	// * Each label must be a key-value pair.
+	// * Keys have a minimum length of 1 character and a maximum length of 63
+	//   characters and cannot be empty. Values can be empty and have a maximum
+	//   length of 63 characters.
+	// * Keys and values can contain only lowercase letters, numeric characters,
+	//   underscores, and dashes. All characters must use UTF-8 encoding, and
+	//   international characters are allowed.
+	// * The key portion of a label must be unique. However, you can use the same
+	//   key with multiple resources.
+	// * Keys must start with a lowercase letter or international character.
 	//
 	// See [Requirements for
 	// labels](https://cloud.google.com/resource-manager/docs/creating-managing-labels#requirements)
@@ -334,9 +333,9 @@ type RecommendResponse_RecommendationResult struct {
 	//
 	// Possible values:
 	//
-	//   - `score`: Recommendation score in double value. Is set if
-	//     `returnScore` is set to true in
-	//     [RecommendRequest.params][google.cloud.discoveryengine.v1alpha.RecommendRequest.params].
+	// * `score`: Recommendation score in double value. Is set if
+	//   `returnScore` is set to true in
+	//   [RecommendRequest.params][google.cloud.discoveryengine.v1alpha.RecommendRequest.params].
 	Metadata      map[string]*structpb.Value `protobuf:"bytes,3,rep,name=metadata,proto3" json:"metadata,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -397,12 +396,12 @@ var File_google_cloud_discoveryengine_v1alpha_recommendation_service_proto proto
 
 const file_google_cloud_discoveryengine_v1alpha_recommendation_service_proto_rawDesc = "" +
 	"\n" +
-	"Agoogle/cloud/discoveryengine/v1alpha/recommendation_service.proto\x12$google.cloud.discoveryengine.v1alpha\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a3google/cloud/discoveryengine/v1alpha/document.proto\x1a5google/cloud/discoveryengine/v1alpha/user_event.proto\x1a\x1cgoogle/protobuf/struct.proto\"\xf5\x04\n" +
-	"\x10RecommendRequest\x12[\n" +
-	"\x0eserving_config\x18\x01 \x01(\tB4\xe0A\x02\xfaA.\n" +
-	",discoveryengine.googleapis.com/ServingConfigR\rservingConfig\x12S\n" +
+	"Agoogle/cloud/discoveryengine/v1alpha/recommendation_service.proto\x12$google.cloud.discoveryengine.v1alpha\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a3google/cloud/discoveryengine/v1alpha/document.proto\x1a5google/cloud/discoveryengine/v1alpha/user_event.proto\x1a\x1cgoogle/protobuf/struct.proto\"\xf7\x04\n" +
+	"\x10RecommendRequest\x12\\\n" +
+	"\x0eserving_config\x18\x01 \x01(\tB5\xe2A\x01\x02\xfaA.\n" +
+	",discoveryengine.googleapis.com/ServingConfigR\rservingConfig\x12T\n" +
 	"\n" +
-	"user_event\x18\x02 \x01(\v2/.google.cloud.discoveryengine.v1alpha.UserEventB\x03\xe0A\x02R\tuserEvent\x12\x1b\n" +
+	"user_event\x18\x02 \x01(\v2/.google.cloud.discoveryengine.v1alpha.UserEventB\x04\xe2A\x01\x02R\tuserEvent\x12\x1b\n" +
 	"\tpage_size\x18\x03 \x01(\x05R\bpageSize\x12\x16\n" +
 	"\x06filter\x18\x04 \x01(\tR\x06filter\x12#\n" +
 	"\rvalidate_only\x18\x05 \x01(\bR\fvalidateOnly\x12Z\n" +

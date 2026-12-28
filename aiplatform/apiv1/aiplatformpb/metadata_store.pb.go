@@ -238,21 +238,21 @@ var File_google_cloud_aiplatform_v1_metadata_store_proto protoreflect.FileDescri
 
 const file_google_cloud_aiplatform_v1_metadata_store_proto_rawDesc = "" +
 	"\n" +
-	"/google/cloud/aiplatform/v1/metadata_store.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a0google/cloud/aiplatform/v1/encryption_spec.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xfa\x05\n" +
-	"\rMetadataStore\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x03R\x04name\x12@\n" +
-	"\vcreate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
+	"/google/cloud/aiplatform/v1/metadata_store.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a0google/cloud/aiplatform/v1/encryption_spec.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x80\x06\n" +
+	"\rMetadataStore\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04name\x12A\n" +
+	"\vcreate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
 	"updateTime\x12S\n" +
 	"\x0fencryption_spec\x18\x05 \x01(\v2*.google.cloud.aiplatform.v1.EncryptionSpecR\x0eencryptionSpec\x12 \n" +
-	"\vdescription\x18\x06 \x01(\tR\vdescription\x12W\n" +
-	"\x05state\x18\a \x01(\v2<.google.cloud.aiplatform.v1.MetadataStore.MetadataStoreStateB\x03\xe0A\x03R\x05state\x12f\n" +
-	"\x0fdataplex_config\x18\b \x01(\v28.google.cloud.aiplatform.v1.MetadataStore.DataplexConfigB\x03\xe0A\x01R\x0edataplexConfig\x1aJ\n" +
+	"\vdescription\x18\x06 \x01(\tR\vdescription\x12X\n" +
+	"\x05state\x18\a \x01(\v2<.google.cloud.aiplatform.v1.MetadataStore.MetadataStoreStateB\x04\xe2A\x01\x03R\x05state\x12g\n" +
+	"\x0fdataplex_config\x18\b \x01(\v28.google.cloud.aiplatform.v1.MetadataStore.DataplexConfigB\x04\xe2A\x01\x01R\x0edataplexConfig\x1aJ\n" +
 	"\x12MetadataStoreState\x124\n" +
-	"\x16disk_utilization_bytes\x18\x01 \x01(\x03R\x14diskUtilizationBytes\x1aQ\n" +
-	"\x0eDataplexConfig\x12?\n" +
-	"\x19enabled_pipelines_lineage\x18\x01 \x01(\bB\x03\xe0A\x01R\x17enabledPipelinesLineage:u\xeaAr\n" +
+	"\x16disk_utilization_bytes\x18\x01 \x01(\x03R\x14diskUtilizationBytes\x1aR\n" +
+	"\x0eDataplexConfig\x12@\n" +
+	"\x19enabled_pipelines_lineage\x18\x01 \x01(\bB\x04\xe2A\x01\x01R\x17enabledPipelinesLineage:u\xeaAr\n" +
 	"'aiplatform.googleapis.com/MetadataStore\x12Gprojects/{project}/locations/{location}/metadataStores/{metadata_store}B\xcb\x01\n" +
 	"\x1ecom.google.cloud.aiplatform.v1B\rMetadataProtoP\x01Z>cloud.google.com/go/aiplatform/apiv1/aiplatformpb;aiplatformpb\xaa\x02\x1aGoogle.Cloud.AIPlatform.V1\xca\x02\x1aGoogle\\Cloud\\AIPlatform\\V1\xea\x02\x1dGoogle::Cloud::AIPlatform::V1b\x06proto3"
 

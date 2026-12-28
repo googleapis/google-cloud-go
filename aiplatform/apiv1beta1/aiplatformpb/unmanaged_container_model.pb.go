@@ -108,11 +108,11 @@ var File_google_cloud_aiplatform_v1beta1_unmanaged_container_model_proto protore
 
 const file_google_cloud_aiplatform_v1beta1_unmanaged_container_model_proto_rawDesc = "" +
 	"\n" +
-	"?google/cloud/aiplatform/v1beta1/unmanaged_container_model.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a+google/cloud/aiplatform/v1beta1/model.proto\"\xfa\x01\n" +
+	"?google/cloud/aiplatform/v1beta1/unmanaged_container_model.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a+google/cloud/aiplatform/v1beta1/model.proto\"\xfb\x01\n" +
 	"\x17UnmanagedContainerModel\x12!\n" +
 	"\fartifact_uri\x18\x01 \x01(\tR\vartifactUri\x12[\n" +
-	"\x10predict_schemata\x18\x02 \x01(\v20.google.cloud.aiplatform.v1beta1.PredictSchemataR\x0fpredictSchemata\x12_\n" +
-	"\x0econtainer_spec\x18\x03 \x01(\v23.google.cloud.aiplatform.v1beta1.ModelContainerSpecB\x03\xe0A\x04R\rcontainerSpecB\xf3\x01\n" +
+	"\x10predict_schemata\x18\x02 \x01(\v20.google.cloud.aiplatform.v1beta1.PredictSchemataR\x0fpredictSchemata\x12`\n" +
+	"\x0econtainer_spec\x18\x03 \x01(\v23.google.cloud.aiplatform.v1beta1.ModelContainerSpecB\x04\xe2A\x01\x04R\rcontainerSpecB\xf3\x01\n" +
 	"#com.google.cloud.aiplatform.v1beta1B\x1cUnmanagedContainerModelProtoP\x01ZCcloud.google.com/go/aiplatform/apiv1beta1/aiplatformpb;aiplatformpb\xaa\x02\x1fGoogle.Cloud.AIPlatform.V1Beta1\xca\x02\x1fGoogle\\Cloud\\AIPlatform\\V1beta1\xea\x02\"Google::Cloud::AIPlatform::V1beta1b\x06proto3"
 
 var (

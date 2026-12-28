@@ -159,6 +159,27 @@ func TestApplyStorageOpt(t *testing.T) {
 				grpcDirectPathEnforced: true,
 			},
 		},
+		{
+			desc: "set gRPC keepalive",
+			opts: []option.ClientOption{experimental.WithGRPCKeepalive(experimental.GRPCKeepaliveConfig{
+				Time:    30 * time.Second,
+				Timeout: 20 * time.Second,
+			})},
+			want: storageConfig{
+				grpcKeepalive: &experimental.GRPCKeepaliveConfig{
+					Time:    30 * time.Second,
+					Timeout: 20 * time.Second,
+				},
+			},
+		},
+		{
+			desc: "gRPC keepalive is unset by default",
+			opts: []option.ClientOption{WithGRPCBidiReads()},
+			want: storageConfig{
+				grpcBidiReads: true,
+				grpcKeepalive: nil,
+			},
+		},
 	} {
 		t.Run(test.desc, func(t *testing.T) {
 			var got storageConfig
@@ -247,5 +268,20 @@ func TestGetDynamicReadReqIncreaseRateFromEnv(t *testing.T) {
 				t.Errorf("getDynamicReadReqIncreaseRateFromEnv() = %v, want %v", got, tt.want)
 			}
 		})
+	}
+}
+
+func TestSetBufferPool(t *testing.T) {
+	pool := &struct{ experimental.BufferPool }{}
+	want := storageConfig{
+		bufferPool: pool,
+	}
+	var got storageConfig
+	opt := experimental.WithBufferPool(pool)
+	if storageOpt, ok := opt.(storageClientOption); ok {
+		storageOpt.ApplyStorageOpt(&got)
+	}
+	if got.bufferPool != want.bufferPool {
+		t.Errorf("TestSetBufferPool: bufferPool want=%v, got=%v", want.bufferPool, got.bufferPool)
 	}
 }

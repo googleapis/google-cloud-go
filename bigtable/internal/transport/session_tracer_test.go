@@ -16,6 +16,8 @@ package internal
 
 import (
 	"context"
+	"fmt"
+	"io"
 	"testing"
 	"time"
 
@@ -150,6 +152,41 @@ func TestSessionTracer_MetricsRoundTrip(t *testing.T) {
 		}
 	})
 
+	t.Run("RecordCloseStatusLabel", func(t *testing.T) {
+		cases := []struct {
+			name       string
+			streamErr  error
+			wantStatus string
+		}{
+			{"NilErr", nil, "OK"},
+			{"CleanEOF", io.EOF, "OK"},
+			{"WrappedEOF", fmt.Errorf("stream ended: %w", io.EOF), "OK"},
+			{"Unavailable", status.Error(codes.Unavailable, "boom"), "Unavailable"},
+			{"Canceled", status.Error(codes.Canceled, "bye"), "Canceled"},
+		}
+		for _, tc := range cases {
+			t.Run(tc.name, func(t *testing.T) {
+				pool := "close-status-" + tc.name
+				tr := newSessionTracer(SessionTypeTable)
+				tr.setPoolName(pool)
+				tr.recordClose(context.Background(), nil, "GoAway", tc.streamErr, true, false)
+
+				rm := &metricdata.ResourceMetrics{}
+				if err := reader.Collect(context.Background(), rm); err != nil {
+					t.Fatalf("Collect: %v", err)
+				}
+				h := requireHistogram(t, rm, "session.durations")
+				got, ok := statusForPool(h.DataPoints, pool)
+				if !ok {
+					t.Fatalf("no data point for pool %q in session.durations", pool)
+				}
+				if got != tc.wantStatus {
+					t.Errorf("status label = %q, want %q", got, tc.wantStatus)
+				}
+			})
+		}
+	})
+
 	t.Run("SampleUptimeSkipsZeroStart", func(t *testing.T) {
 		// A tracer with startTime zero'd out (not what newSessionTracer
 		// produces, but defensive) must not emit — the histogram would
@@ -214,6 +251,82 @@ func TestSessionTracer_MetricsRoundTrip(t *testing.T) {
 		if c := countForPool(h.DataPoints, "overhead-pool"); c != 1 {
 			t.Errorf("count for overhead-pool = %d, want 1 (zero/negative overheads must be dropped)", c)
 		}
+	})
+
+	t.Run("RecordTransportOverheadCacheAndZeroAllocs", func(t *testing.T) {
+		tr := newSessionTracer(SessionTypeTable)
+		tr.setPoolName("cache-overhead-pool")
+		pi := &spb.PeerInfo{
+			TransportType:              spb.PeerInfo_TRANSPORT_TYPE_SESSION_DIRECT_ACCESS,
+			ApplicationFrontendSubzone: "us-east4-a",
+		}
+		ctx := context.Background()
+
+		// Exercise pre-handshake (nil peerInfo) then post-handshake across methods.
+		tr.recordTransportOverhead(ctx, nil, "ReadRow", 1*time.Millisecond)
+		for _, method := range []string{"ReadRow", "MutateRow", "CheckAndMutateRow", "ReadModifyWriteRow"} {
+			tr.recordTransportOverhead(ctx, pi, method, 2*time.Millisecond)
+		}
+
+		// Verify attributes recorded accurately for both nil and populated peerInfo.
+		rm := &metricdata.ResourceMetrics{}
+		if err := reader.Collect(ctx, rm); err != nil {
+			t.Fatalf("Collect: %v", err)
+		}
+		h := requireHistogram(t, rm, "transport_latencies")
+		var sawPreHandshake, sawPostHandshakeRead, sawPostHandshakeMutate bool
+		for _, dp := range h.DataPoints {
+			poolVal, ok := dp.Attributes.Value(attribute.Key("session_name"))
+			if !ok || poolVal.AsString() != "cache-overhead-pool" {
+				continue
+			}
+			tt, _ := dp.Attributes.Value(attribute.Key("transport_type"))
+			afe, _ := dp.Attributes.Value(attribute.Key("afe_location"))
+			meth, _ := dp.Attributes.Value(attribute.Key("method"))
+			if tt.AsString() == "unknown" && afe.AsString() == "" && meth.AsString() == "ReadRow" {
+				sawPreHandshake = true
+			}
+			if tt.AsString() == "session_directpath" && afe.AsString() == "us-east4-a" && meth.AsString() == "ReadRow" {
+				sawPostHandshakeRead = true
+			}
+			if tt.AsString() == "session_directpath" && afe.AsString() == "us-east4-a" && meth.AsString() == "MutateRow" {
+				sawPostHandshakeMutate = true
+			}
+		}
+		if !sawPreHandshake || !sawPostHandshakeRead || !sawPostHandshakeMutate {
+			t.Errorf("missing expected transport_latencies datapoints: pre=%v read=%v mutate=%v",
+				sawPreHandshake, sawPostHandshakeRead, sawPostHandshakeMutate)
+		}
+
+		// Steady-state recording must do zero allocations.
+		allocs := testing.AllocsPerRun(100, func() {
+			tr.recordTransportOverhead(ctx, pi, "ReadRow", 2*time.Millisecond)
+		})
+		if allocs != 0 {
+			t.Errorf("recordTransportOverhead steady-state allocs = %v, want 0", allocs)
+		}
+
+		// Verify cache size stays bounded under high-cardinality method names.
+		for i := 0; i < maxTransportAttrCacheEntries+20; i++ {
+			tr.recordTransportOverhead(ctx, pi, fmt.Sprintf("Method%d", i), time.Millisecond)
+		}
+		if got := tr.transportAttrOpts.len(); got != maxTransportAttrCacheEntries {
+			t.Errorf("transportAttrCache size = %d, want %d", got, maxTransportAttrCacheEntries)
+		}
+		// Verify overflow misses never take an exclusive write lock (which
+		// would block concurrent readers under RLock).
+		tr.transportAttrOpts.mu.RLock()
+		done := make(chan struct{})
+		go func() {
+			defer close(done)
+			_ = tr.transportOverheadRecordOpts("session_directpath", "us-east4-a", "OverflowMethod")
+		}()
+		select {
+		case <-done:
+		case <-time.After(2 * time.Second):
+			t.Error("overflow miss blocked waiting for exclusive write lock while reader held RLock")
+		}
+		tr.transportAttrOpts.mu.RUnlock()
 	})
 }
 
@@ -378,4 +491,30 @@ func countForPool(dps []metricdata.HistogramDataPoint[float64], pool string) uin
 		}
 	}
 	return 0
+}
+
+func BenchmarkSessionTracer_RecordTransportOverhead(b *testing.B) {
+	reader := sdkmetric.NewManualReader()
+	provider := sdkmetric.NewMeterProvider(sdkmetric.WithReader(reader))
+	if err := InitializeSessionMetrics(provider); err != nil {
+		b.Fatalf("InitializeSessionMetrics: %v", err)
+	}
+	tr := newSessionTracer(SessionTypeTable)
+	tr.setPoolName("bench-table-READ")
+	pi := &spb.PeerInfo{
+		TransportType:              spb.PeerInfo_TRANSPORT_TYPE_SESSION_DIRECT_ACCESS,
+		ApplicationFrontendSubzone: "us-east4-a",
+	}
+	ctx := context.Background()
+
+	// Warm up histogram + attribute cache.
+	for i := 0; i < 4; i++ {
+		tr.recordTransportOverhead(ctx, pi, "ReadRow", 2*time.Millisecond)
+	}
+
+	b.ReportAllocs()
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		tr.recordTransportOverhead(ctx, pi, "ReadRow", 2*time.Millisecond)
+	}
 }

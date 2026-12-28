@@ -96,11 +96,11 @@ var File_google_cloud_aiplatform_v1_deployed_model_ref_proto protoreflect.FileDe
 
 const file_google_cloud_aiplatform_v1_deployed_model_ref_proto_rawDesc = "" +
 	"\n" +
-	"3google/cloud/aiplatform/v1/deployed_model_ref.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\"\x8b\x01\n" +
-	"\x10DeployedModelRef\x12F\n" +
-	"\bendpoint\x18\x01 \x01(\tB*\xe0A\x05\xfaA$\n" +
-	"\"aiplatform.googleapis.com/EndpointR\bendpoint\x12/\n" +
-	"\x11deployed_model_id\x18\x02 \x01(\tB\x03\xe0A\x05R\x0fdeployedModelIdB\xd4\x01\n" +
+	"3google/cloud/aiplatform/v1/deployed_model_ref.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\"\x8d\x01\n" +
+	"\x10DeployedModelRef\x12G\n" +
+	"\bendpoint\x18\x01 \x01(\tB+\xe2A\x01\x05\xfaA$\n" +
+	"\"aiplatform.googleapis.com/EndpointR\bendpoint\x120\n" +
+	"\x11deployed_model_id\x18\x02 \x01(\tB\x04\xe2A\x01\x05R\x0fdeployedModelIdB\xd4\x01\n" +
 	"\x1ecom.google.cloud.aiplatform.v1B\x16DeployedModelNameProtoP\x01Z>cloud.google.com/go/aiplatform/apiv1/aiplatformpb;aiplatformpb\xaa\x02\x1aGoogle.Cloud.AIPlatform.V1\xca\x02\x1aGoogle\\Cloud\\AIPlatform\\V1\xea\x02\x1dGoogle::Cloud::AIPlatform::V1b\x06proto3"
 
 var (

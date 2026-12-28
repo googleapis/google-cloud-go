@@ -617,42 +617,42 @@ var File_google_cloud_aiplatform_v1_feature_online_store_proto protoreflect.File
 
 const file_google_cloud_aiplatform_v1_feature_online_store_proto_rawDesc = "" +
 	"\n" +
-	"5google/cloud/aiplatform/v1/feature_online_store.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a0google/cloud/aiplatform/v1/encryption_spec.proto\x1a3google/cloud/aiplatform/v1/service_networking.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x88\x10\n" +
+	"5google/cloud/aiplatform/v1/feature_online_store.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a0google/cloud/aiplatform/v1/encryption_spec.proto\x1a3google/cloud/aiplatform/v1/service_networking.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x9c\x10\n" +
 	"\x12FeatureOnlineStore\x12U\n" +
 	"\bbigtable\x18\b \x01(\v27.google.cloud.aiplatform.v1.FeatureOnlineStore.BigtableH\x00R\bbigtable\x12X\n" +
-	"\toptimized\x18\f \x01(\v28.google.cloud.aiplatform.v1.FeatureOnlineStore.OptimizedH\x00R\toptimized\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12@\n" +
-	"\vcreate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12\x17\n" +
-	"\x04etag\x18\x05 \x01(\tB\x03\xe0A\x01R\x04etag\x12W\n" +
-	"\x06labels\x18\x06 \x03(\v2:.google.cloud.aiplatform.v1.FeatureOnlineStore.LabelsEntryB\x03\xe0A\x01R\x06labels\x12O\n" +
-	"\x05state\x18\a \x01(\x0e24.google.cloud.aiplatform.v1.FeatureOnlineStore.StateB\x03\xe0A\x03R\x05state\x12\x8a\x01\n" +
+	"\toptimized\x18\f \x01(\v28.google.cloud.aiplatform.v1.FeatureOnlineStore.OptimizedH\x00R\toptimized\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12A\n" +
+	"\vcreate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12\x18\n" +
+	"\x04etag\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\x04etag\x12X\n" +
+	"\x06labels\x18\x06 \x03(\v2:.google.cloud.aiplatform.v1.FeatureOnlineStore.LabelsEntryB\x04\xe2A\x01\x01R\x06labels\x12P\n" +
+	"\x05state\x18\a \x01(\x0e24.google.cloud.aiplatform.v1.FeatureOnlineStore.StateB\x04\xe2A\x01\x03R\x05state\x12\x8b\x01\n" +
 	"\x1adedicated_serving_endpoint\x18\n" +
-	" \x01(\v2G.google.cloud.aiplatform.v1.FeatureOnlineStore.DedicatedServingEndpointB\x03\xe0A\x01R\x18dedicatedServingEndpoint\x12X\n" +
-	"\x0fencryption_spec\x18\r \x01(\v2*.google.cloud.aiplatform.v1.EncryptionSpecB\x03\xe0A\x01R\x0eencryptionSpec\x12(\n" +
-	"\rsatisfies_pzs\x18\x0f \x01(\bB\x03\xe0A\x03R\fsatisfiesPzs\x12(\n" +
-	"\rsatisfies_pzi\x18\x10 \x01(\bB\x03\xe0A\x03R\fsatisfiesPzi\x1a\xf1\x04\n" +
-	"\bBigtable\x12k\n" +
-	"\fauto_scaling\x18\x01 \x01(\v2C.google.cloud.aiplatform.v1.FeatureOnlineStore.Bigtable.AutoScalingB\x03\xe0A\x02R\vautoScaling\x12F\n" +
-	"\x1denable_direct_bigtable_access\x18\x03 \x01(\bB\x03\xe0A\x01R\x1aenableDirectBigtableAccess\x12z\n" +
-	"\x11bigtable_metadata\x18\x04 \x01(\v2H.google.cloud.aiplatform.v1.FeatureOnlineStore.Bigtable.BigtableMetadataB\x03\xe0A\x03R\x10bigtableMetadata\x12\x17\n" +
-	"\x04zone\x18\x05 \x01(\tB\x03\xe0A\x01R\x04zone\x1a\x9e\x01\n" +
-	"\vAutoScaling\x12)\n" +
-	"\x0emin_node_count\x18\x01 \x01(\x05B\x03\xe0A\x02R\fminNodeCount\x12)\n" +
-	"\x0emax_node_count\x18\x02 \x01(\x05B\x03\xe0A\x02R\fmaxNodeCount\x129\n" +
-	"\x16cpu_utilization_target\x18\x03 \x01(\x05B\x03\xe0A\x01R\x14cpuUtilizationTarget\x1az\n" +
+	" \x01(\v2G.google.cloud.aiplatform.v1.FeatureOnlineStore.DedicatedServingEndpointB\x04\xe2A\x01\x01R\x18dedicatedServingEndpoint\x12Y\n" +
+	"\x0fencryption_spec\x18\r \x01(\v2*.google.cloud.aiplatform.v1.EncryptionSpecB\x04\xe2A\x01\x01R\x0eencryptionSpec\x12)\n" +
+	"\rsatisfies_pzs\x18\x0f \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzs\x12)\n" +
+	"\rsatisfies_pzi\x18\x10 \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzi\x1a\xf8\x04\n" +
+	"\bBigtable\x12l\n" +
+	"\fauto_scaling\x18\x01 \x01(\v2C.google.cloud.aiplatform.v1.FeatureOnlineStore.Bigtable.AutoScalingB\x04\xe2A\x01\x02R\vautoScaling\x12G\n" +
+	"\x1denable_direct_bigtable_access\x18\x03 \x01(\bB\x04\xe2A\x01\x01R\x1aenableDirectBigtableAccess\x12{\n" +
+	"\x11bigtable_metadata\x18\x04 \x01(\v2H.google.cloud.aiplatform.v1.FeatureOnlineStore.Bigtable.BigtableMetadataB\x04\xe2A\x01\x03R\x10bigtableMetadata\x12\x18\n" +
+	"\x04zone\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\x04zone\x1a\xa1\x01\n" +
+	"\vAutoScaling\x12*\n" +
+	"\x0emin_node_count\x18\x01 \x01(\x05B\x04\xe2A\x01\x02R\fminNodeCount\x12*\n" +
+	"\x0emax_node_count\x18\x02 \x01(\x05B\x04\xe2A\x01\x02R\fmaxNodeCount\x12:\n" +
+	"\x16cpu_utilization_target\x18\x03 \x01(\x05B\x04\xe2A\x01\x01R\x14cpuUtilizationTarget\x1az\n" +
 	"\x10BigtableMetadata\x12*\n" +
 	"\x11tenant_project_id\x18\x01 \x01(\tR\x0ftenantProjectId\x12\x1f\n" +
 	"\vinstance_id\x18\x02 \x01(\tR\n" +
 	"instanceId\x12\x19\n" +
 	"\btable_id\x18\x03 \x01(\tR\atableId\x1a\v\n" +
-	"\tOptimized\x1a\x96\x02\n" +
-	"\x18DedicatedServingEndpoint\x12B\n" +
-	"\x1bpublic_endpoint_domain_name\x18\x02 \x01(\tB\x03\xe0A\x03R\x18publicEndpointDomainName\x12\x81\x01\n" +
-	"\x1eprivate_service_connect_config\x18\x03 \x01(\v27.google.cloud.aiplatform.v1.PrivateServiceConnectConfigB\x03\xe0A\x01R\x1bprivateServiceConnectConfig\x122\n" +
-	"\x12service_attachment\x18\x04 \x01(\tB\x03\xe0A\x03R\x11serviceAttachment\x1a9\n" +
+	"\tOptimized\x1a\x99\x02\n" +
+	"\x18DedicatedServingEndpoint\x12C\n" +
+	"\x1bpublic_endpoint_domain_name\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\x18publicEndpointDomainName\x12\x82\x01\n" +
+	"\x1eprivate_service_connect_config\x18\x03 \x01(\v27.google.cloud.aiplatform.v1.PrivateServiceConnectConfigB\x04\xe2A\x01\x01R\x1bprivateServiceConnectConfig\x123\n" +
+	"\x12service_attachment\x18\x04 \x01(\tB\x04\xe2A\x01\x03R\x11serviceAttachment\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"8\n" +

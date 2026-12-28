@@ -216,6 +216,33 @@ func NewTextSuggestionsClient(ctx context.Context, opts ...option.ClientOption) 
 
 		client.CallOptions.GenerateProductTextSuggestions = append(client.CallOptions.GenerateProductTextSuggestions, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "merchantapi",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shopping/merchant/productstudio/apiv1alpha",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "merchantapi.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GenerateProductTextSuggestions = append(client.CallOptions.GenerateProductTextSuggestions, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "merchantapi",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shopping/merchant/productstudio/apiv1alpha",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "merchantapi.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GenerateProductTextSuggestions = append(client.CallOptions.GenerateProductTextSuggestions, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -285,11 +312,11 @@ func NewTextSuggestionsRESTClient(ctx context.Context, opts ...option.ClientOpti
 		return nil, err
 	}
 
-	callOpts := defaultTextSuggestionsRESTCallOptions()
+	client := TextSuggestionsClient{CallOptions: defaultTextSuggestionsRESTCallOptions()}
 	c := &textSuggestionsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -306,10 +333,38 @@ func NewTextSuggestionsRESTClient(ctx context.Context, opts ...option.ClientOpti
 			}),
 		)
 
-		callOpts.GenerateProductTextSuggestions = append(callOpts.GenerateProductTextSuggestions, gax.WithClientMetrics(metrics))
+		client.CallOptions.GenerateProductTextSuggestions = append(client.CallOptions.GenerateProductTextSuggestions, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "merchantapi",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shopping/merchant/productstudio/apiv1alpha",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "merchantapi.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GenerateProductTextSuggestions = append(client.CallOptions.GenerateProductTextSuggestions, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "merchantapi",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shopping/merchant/productstudio/apiv1alpha",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "merchantapi.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GenerateProductTextSuggestions = append(client.CallOptions.GenerateProductTextSuggestions, gax.WithClientLogging(logging))
 	}
 
-	return &TextSuggestionsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultTextSuggestionsRESTClientOptions() []option.ClientOption {
@@ -383,6 +438,11 @@ func (c *textSuggestionsRESTClient) GenerateProductTextSuggestions(ctx context.C
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/productstudio/v1alpha/%v:generateProductTextSuggestions", req.GetName())

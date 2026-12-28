@@ -133,10 +133,10 @@ type Dataset struct {
 	// System reserved label keys are prefixed with "aiplatform.googleapis.com/"
 	// and are immutable. Following system labels exist for each Dataset:
 	//
-	//   - "aiplatform.googleapis.com/dataset_metadata_schema": output only, its
-	//     value is the
-	//     [metadata_schema's][google.cloud.aiplatform.v1.Dataset.metadata_schema_uri]
-	//     title.
+	// * "aiplatform.googleapis.com/dataset_metadata_schema": output only, its
+	//   value is the
+	//   [metadata_schema's][google.cloud.aiplatform.v1.Dataset.metadata_schema_uri]
+	//   title.
 	Labels map[string]string `protobuf:"bytes,7,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// All SavedQueries belong to the Dataset will be returned in List/Get
 	// Dataset response. The annotation_specs field
@@ -800,38 +800,38 @@ var File_google_cloud_aiplatform_v1_dataset_proto protoreflect.FileDescriptor
 
 const file_google_cloud_aiplatform_v1_dataset_proto_rawDesc = "" +
 	"\n" +
-	"(google/cloud/aiplatform/v1/dataset.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a0google/cloud/aiplatform/v1/encryption_spec.proto\x1a#google/cloud/aiplatform/v1/io.proto\x1a,google/cloud/aiplatform/v1/saved_query.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x86\b\n" +
-	"\aDataset\x12@\n" +
-	"\x04name\x18\x01 \x01(\tB,\xe0A\x03\xe0A\b\xfaA#\n" +
-	"!aiplatform.googleapis.com/DatasetR\x04name\x12&\n" +
-	"\fdisplay_name\x18\x02 \x01(\tB\x03\xe0A\x02R\vdisplayName\x12 \n" +
-	"\vdescription\x18\x10 \x01(\tR\vdescription\x123\n" +
-	"\x13metadata_schema_uri\x18\x03 \x01(\tB\x03\xe0A\x02R\x11metadataSchemaUri\x127\n" +
-	"\bmetadata\x18\b \x01(\v2\x16.google.protobuf.ValueB\x03\xe0A\x02R\bmetadata\x12+\n" +
+	"(google/cloud/aiplatform/v1/dataset.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a0google/cloud/aiplatform/v1/encryption_spec.proto\x1a#google/cloud/aiplatform/v1/io.proto\x1a,google/cloud/aiplatform/v1/saved_query.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x8f\b\n" +
+	"\aDataset\x12?\n" +
+	"\x04name\x18\x01 \x01(\tB+\xe2A\x02\x03\b\xfaA#\n" +
+	"!aiplatform.googleapis.com/DatasetR\x04name\x12'\n" +
+	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\vdisplayName\x12 \n" +
+	"\vdescription\x18\x10 \x01(\tR\vdescription\x124\n" +
+	"\x13metadata_schema_uri\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\x11metadataSchemaUri\x128\n" +
+	"\bmetadata\x18\b \x01(\v2\x16.google.protobuf.ValueB\x04\xe2A\x01\x02R\bmetadata\x12,\n" +
 	"\x0fdata_item_count\x18\n" +
-	" \x01(\x03B\x03\xe0A\x03R\rdataItemCount\x12@\n" +
-	"\vcreate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
+	" \x01(\x03B\x04\xe2A\x01\x03R\rdataItemCount\x12A\n" +
+	"\vcreate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
 	"updateTime\x12\x12\n" +
 	"\x04etag\x18\x06 \x01(\tR\x04etag\x12G\n" +
 	"\x06labels\x18\a \x03(\v2/.google.cloud.aiplatform.v1.Dataset.LabelsEntryR\x06labels\x12K\n" +
 	"\rsaved_queries\x18\t \x03(\v2&.google.cloud.aiplatform.v1.SavedQueryR\fsavedQueries\x12S\n" +
-	"\x0fencryption_spec\x18\v \x01(\v2*.google.cloud.aiplatform.v1.EncryptionSpecR\x0eencryptionSpec\x120\n" +
-	"\x11metadata_artifact\x18\x11 \x01(\tB\x03\xe0A\x03R\x10metadataArtifact\x12,\n" +
-	"\x0fmodel_reference\x18\x12 \x01(\tB\x03\xe0A\x01R\x0emodelReference\x12(\n" +
-	"\rsatisfies_pzs\x18\x13 \x01(\bB\x03\xe0A\x03R\fsatisfiesPzs\x12(\n" +
-	"\rsatisfies_pzi\x18\x14 \x01(\bB\x03\xe0A\x03R\fsatisfiesPzi\x1a9\n" +
+	"\x0fencryption_spec\x18\v \x01(\v2*.google.cloud.aiplatform.v1.EncryptionSpecR\x0eencryptionSpec\x121\n" +
+	"\x11metadata_artifact\x18\x11 \x01(\tB\x04\xe2A\x01\x03R\x10metadataArtifact\x12-\n" +
+	"\x0fmodel_reference\x18\x12 \x01(\tB\x04\xe2A\x01\x01R\x0emodelReference\x12)\n" +
+	"\rsatisfies_pzs\x18\x13 \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzs\x12)\n" +
+	"\rsatisfies_pzi\x18\x14 \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzi\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:b\xeaA_\n" +
-	"!aiplatform.googleapis.com/Dataset\x12:projects/{project}/locations/{location}/datasets/{dataset}\"\xfa\x03\n" +
+	"!aiplatform.googleapis.com/Dataset\x12:projects/{project}/locations/{location}/datasets/{dataset}\"\xfb\x03\n" +
 	"\x10ImportDataConfig\x12F\n" +
 	"\n" +
 	"gcs_source\x18\x01 \x01(\v2%.google.cloud.aiplatform.v1.GcsSourceH\x00R\tgcsSource\x12j\n" +
 	"\x10data_item_labels\x18\x02 \x03(\v2@.google.cloud.aiplatform.v1.ImportDataConfig.DataItemLabelsEntryR\x0edataItemLabels\x12o\n" +
-	"\x11annotation_labels\x18\x03 \x03(\v2B.google.cloud.aiplatform.v1.ImportDataConfig.AnnotationLabelsEntryR\x10annotationLabels\x12/\n" +
-	"\x11import_schema_uri\x18\x04 \x01(\tB\x03\xe0A\x02R\x0fimportSchemaUri\x1aA\n" +
+	"\x11annotation_labels\x18\x03 \x03(\v2B.google.cloud.aiplatform.v1.ImportDataConfig.AnnotationLabelsEntryR\x10annotationLabels\x120\n" +
+	"\x11import_schema_uri\x18\x04 \x01(\tB\x04\xe2A\x01\x02R\x0fimportSchemaUri\x1aA\n" +
 	"\x13DataItemLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1aC\n" +
@@ -856,11 +856,11 @@ const file_google_cloud_aiplatform_v1_dataset_proto_rawDesc = "" +
 	"\x13ExportFractionSplit\x12+\n" +
 	"\x11training_fraction\x18\x01 \x01(\x01R\x10trainingFraction\x12/\n" +
 	"\x13validation_fraction\x18\x02 \x01(\x01R\x12validationFraction\x12#\n" +
-	"\rtest_fraction\x18\x03 \x01(\x01R\ftestFraction\"\x99\x01\n" +
-	"\x11ExportFilterSplit\x12,\n" +
-	"\x0ftraining_filter\x18\x01 \x01(\tB\x03\xe0A\x02R\x0etrainingFilter\x120\n" +
-	"\x11validation_filter\x18\x02 \x01(\tB\x03\xe0A\x02R\x10validationFilter\x12$\n" +
-	"\vtest_filter\x18\x03 \x01(\tB\x03\xe0A\x02R\n" +
+	"\rtest_fraction\x18\x03 \x01(\x01R\ftestFraction\"\x9c\x01\n" +
+	"\x11ExportFilterSplit\x12-\n" +
+	"\x0ftraining_filter\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x0etrainingFilter\x121\n" +
+	"\x11validation_filter\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x10validationFilter\x12%\n" +
+	"\vtest_filter\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\n" +
 	"testFilterB\xca\x01\n" +
 	"\x1ecom.google.cloud.aiplatform.v1B\fDatasetProtoP\x01Z>cloud.google.com/go/aiplatform/apiv1/aiplatformpb;aiplatformpb\xaa\x02\x1aGoogle.Cloud.AIPlatform.V1\xca\x02\x1aGoogle\\Cloud\\AIPlatform\\V1\xea\x02\x1dGoogle::Cloud::AIPlatform::V1b\x06proto3"
 

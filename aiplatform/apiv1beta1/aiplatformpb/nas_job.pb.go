@@ -1065,87 +1065,87 @@ var File_google_cloud_aiplatform_v1beta1_nas_job_proto protoreflect.FileDescript
 
 const file_google_cloud_aiplatform_v1beta1_nas_job_proto_rawDesc = "" +
 	"\n" +
-	"-google/cloud/aiplatform/v1beta1/nas_job.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a0google/cloud/aiplatform/v1beta1/custom_job.proto\x1a5google/cloud/aiplatform/v1beta1/encryption_spec.proto\x1a/google/cloud/aiplatform/v1beta1/job_state.proto\x1a+google/cloud/aiplatform/v1beta1/study.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\"\xd4\b\n" +
-	"\x06NasJob\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x03R\x04name\x12&\n" +
-	"\fdisplay_name\x18\x02 \x01(\tB\x03\xe0A\x02R\vdisplayName\x12R\n" +
-	"\fnas_job_spec\x18\x04 \x01(\v2+.google.cloud.aiplatform.v1beta1.NasJobSpecB\x03\xe0A\x02R\n" +
-	"nasJobSpec\x12X\n" +
-	"\x0enas_job_output\x18\x05 \x01(\v2-.google.cloud.aiplatform.v1beta1.NasJobOutputB\x03\xe0A\x03R\fnasJobOutput\x12D\n" +
-	"\x05state\x18\x06 \x01(\x0e2).google.cloud.aiplatform.v1beta1.JobStateB\x03\xe0A\x03R\x05state\x12@\n" +
-	"\vcreate_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12>\n" +
+	"-google/cloud/aiplatform/v1beta1/nas_job.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a0google/cloud/aiplatform/v1beta1/custom_job.proto\x1a5google/cloud/aiplatform/v1beta1/encryption_spec.proto\x1a/google/cloud/aiplatform/v1beta1/job_state.proto\x1a+google/cloud/aiplatform/v1beta1/study.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\"\xe1\b\n" +
+	"\x06NasJob\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04name\x12'\n" +
+	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\vdisplayName\x12S\n" +
+	"\fnas_job_spec\x18\x04 \x01(\v2+.google.cloud.aiplatform.v1beta1.NasJobSpecB\x04\xe2A\x01\x02R\n" +
+	"nasJobSpec\x12Y\n" +
+	"\x0enas_job_output\x18\x05 \x01(\v2-.google.cloud.aiplatform.v1beta1.NasJobOutputB\x04\xe2A\x01\x03R\fnasJobOutput\x12E\n" +
+	"\x05state\x18\x06 \x01(\x0e2).google.cloud.aiplatform.v1beta1.JobStateB\x04\xe2A\x01\x03R\x05state\x12A\n" +
+	"\vcreate_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12?\n" +
 	"\n" +
-	"start_time\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tstartTime\x12:\n" +
-	"\bend_time\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\aendTime\x12@\n" +
+	"start_time\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\tstartTime\x12;\n" +
+	"\bend_time\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\aendTime\x12A\n" +
 	"\vupdate_time\x18\n" +
-	" \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12-\n" +
-	"\x05error\x18\v \x01(\v2\x12.google.rpc.StatusB\x03\xe0A\x03R\x05error\x12K\n" +
+	" \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12.\n" +
+	"\x05error\x18\v \x01(\v2\x12.google.rpc.StatusB\x04\xe2A\x01\x03R\x05error\x12K\n" +
 	"\x06labels\x18\f \x03(\v23.google.cloud.aiplatform.v1beta1.NasJob.LabelsEntryR\x06labels\x12X\n" +
-	"\x0fencryption_spec\x18\r \x01(\v2/.google.cloud.aiplatform.v1beta1.EncryptionSpecR\x0eencryptionSpec\x12N\n" +
-	" enable_restricted_image_training\x18\x0e \x01(\bB\x05\xe0A\x01\x18\x01R\x1denableRestrictedImageTraining\x12(\n" +
-	"\rsatisfies_pzs\x18\x0f \x01(\bB\x03\xe0A\x03R\fsatisfiesPzs\x12(\n" +
-	"\rsatisfies_pzi\x18\x10 \x01(\bB\x03\xe0A\x03R\fsatisfiesPzi\x1a9\n" +
+	"\x0fencryption_spec\x18\r \x01(\v2/.google.cloud.aiplatform.v1beta1.EncryptionSpecR\x0eencryptionSpec\x12O\n" +
+	" enable_restricted_image_training\x18\x0e \x01(\bB\x06\xe2A\x01\x01\x18\x01R\x1denableRestrictedImageTraining\x12)\n" +
+	"\rsatisfies_pzs\x18\x0f \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzs\x12)\n" +
+	"\rsatisfies_pzi\x18\x10 \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzi\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:`\xeaA]\n" +
-	" aiplatform.googleapis.com/NasJob\x129projects/{project}/locations/{location}/nasJobs/{nas_job}\"\xf2\x02\n" +
-	"\x0eNasTrialDetail\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x03R\x04name\x12\x1e\n" +
+	" aiplatform.googleapis.com/NasJob\x129projects/{project}/locations/{location}/nasJobs/{nas_job}\"\xf3\x02\n" +
+	"\x0eNasTrialDetail\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04name\x12\x1e\n" +
 	"\n" +
 	"parameters\x18\x02 \x01(\tR\n" +
 	"parameters\x12L\n" +
 	"\fsearch_trial\x18\x03 \x01(\v2).google.cloud.aiplatform.v1beta1.NasTrialR\vsearchTrial\x12J\n" +
 	"\vtrain_trial\x18\x04 \x01(\v2).google.cloud.aiplatform.v1beta1.NasTrialR\n" +
 	"trainTrial:\x8c\x01\xeaA\x88\x01\n" +
-	"(aiplatform.googleapis.com/NasTrialDetail\x12\\projects/{project}/locations/{location}/nasJobs/{nas_job}/nasTrialDetails/{nas_trial_detail}\"\xdc\f\n" +
+	"(aiplatform.googleapis.com/NasTrialDetail\x12\\projects/{project}/locations/{location}/nasJobs/{nas_job}/nasTrialDetails/{nas_trial_detail}\"\xe5\f\n" +
 	"\n" +
 	"NasJobSpec\x12\x82\x01\n" +
 	"\x1amulti_trial_algorithm_spec\x18\x02 \x01(\v2C.google.cloud.aiplatform.v1beta1.NasJobSpec.MultiTrialAlgorithmSpecH\x00R\x17multiTrialAlgorithmSpec\x12)\n" +
 	"\x11resume_nas_job_id\x18\x03 \x01(\tR\x0eresumeNasJobId\x12*\n" +
-	"\x11search_space_spec\x18\x01 \x01(\tR\x0fsearchSpaceSpec\x1a\xdb\n" +
+	"\x11search_space_spec\x18\x01 \x01(\tR\x0fsearchSpaceSpec\x1a\xe4\n" +
 	"\n" +
 	"\x17MultiTrialAlgorithmSpec\x12\x8b\x01\n" +
 	"\x15multi_trial_algorithm\x18\x01 \x01(\x0e2W.google.cloud.aiplatform.v1beta1.NasJobSpec.MultiTrialAlgorithmSpec.MultiTrialAlgorithmR\x13multiTrialAlgorithm\x12f\n" +
-	"\x06metric\x18\x02 \x01(\v2N.google.cloud.aiplatform.v1beta1.NasJobSpec.MultiTrialAlgorithmSpec.MetricSpecR\x06metric\x12\x84\x01\n" +
-	"\x11search_trial_spec\x18\x03 \x01(\v2S.google.cloud.aiplatform.v1beta1.NasJobSpec.MultiTrialAlgorithmSpec.SearchTrialSpecB\x03\xe0A\x02R\x0fsearchTrialSpec\x12|\n" +
-	"\x10train_trial_spec\x18\x04 \x01(\v2R.google.cloud.aiplatform.v1beta1.NasJobSpec.MultiTrialAlgorithmSpec.TrainTrialSpecR\x0etrainTrialSpec\x1a\xe3\x01\n" +
+	"\x06metric\x18\x02 \x01(\v2N.google.cloud.aiplatform.v1beta1.NasJobSpec.MultiTrialAlgorithmSpec.MetricSpecR\x06metric\x12\x85\x01\n" +
+	"\x11search_trial_spec\x18\x03 \x01(\v2S.google.cloud.aiplatform.v1beta1.NasJobSpec.MultiTrialAlgorithmSpec.SearchTrialSpecB\x04\xe2A\x01\x02R\x0fsearchTrialSpec\x12|\n" +
+	"\x10train_trial_spec\x18\x04 \x01(\v2R.google.cloud.aiplatform.v1beta1.NasJobSpec.MultiTrialAlgorithmSpec.TrainTrialSpecR\x0etrainTrialSpec\x1a\xe5\x01\n" +
 	"\n" +
-	"MetricSpec\x12 \n" +
-	"\tmetric_id\x18\x01 \x01(\tB\x03\xe0A\x02R\bmetricId\x12p\n" +
-	"\x04goal\x18\x02 \x01(\x0e2W.google.cloud.aiplatform.v1beta1.NasJobSpec.MultiTrialAlgorithmSpec.MetricSpec.GoalTypeB\x03\xe0A\x02R\x04goal\"A\n" +
+	"MetricSpec\x12!\n" +
+	"\tmetric_id\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\bmetricId\x12q\n" +
+	"\x04goal\x18\x02 \x01(\x0e2W.google.cloud.aiplatform.v1beta1.NasJobSpec.MultiTrialAlgorithmSpec.MetricSpec.GoalTypeB\x04\xe2A\x01\x02R\x04goal\"A\n" +
 	"\bGoalType\x12\x19\n" +
 	"\x15GOAL_TYPE_UNSPECIFIED\x10\x00\x12\f\n" +
 	"\bMAXIMIZE\x10\x01\x12\f\n" +
-	"\bMINIMIZE\x10\x02\x1a\x99\x02\n" +
-	"\x0fSearchTrialSpec\x12f\n" +
-	"\x15search_trial_job_spec\x18\x01 \x01(\v2..google.cloud.aiplatform.v1beta1.CustomJobSpecB\x03\xe0A\x02R\x12searchTrialJobSpec\x12+\n" +
-	"\x0fmax_trial_count\x18\x02 \x01(\x05B\x03\xe0A\x02R\rmaxTrialCount\x12<\n" +
-	"\x18max_parallel_trial_count\x18\x03 \x01(\x05B\x03\xe0A\x02R\x15maxParallelTrialCount\x123\n" +
-	"\x16max_failed_trial_count\x18\x04 \x01(\x05R\x13maxFailedTrialCount\x1a\xd7\x01\n" +
-	"\x0eTrainTrialSpec\x12d\n" +
-	"\x14train_trial_job_spec\x18\x01 \x01(\v2..google.cloud.aiplatform.v1beta1.CustomJobSpecB\x03\xe0A\x02R\x11trainTrialJobSpec\x12<\n" +
-	"\x18max_parallel_trial_count\x18\x02 \x01(\x05B\x03\xe0A\x02R\x15maxParallelTrialCount\x12!\n" +
-	"\tfrequency\x18\x03 \x01(\x05B\x03\xe0A\x02R\tfrequency\"i\n" +
+	"\bMINIMIZE\x10\x02\x1a\x9c\x02\n" +
+	"\x0fSearchTrialSpec\x12g\n" +
+	"\x15search_trial_job_spec\x18\x01 \x01(\v2..google.cloud.aiplatform.v1beta1.CustomJobSpecB\x04\xe2A\x01\x02R\x12searchTrialJobSpec\x12,\n" +
+	"\x0fmax_trial_count\x18\x02 \x01(\x05B\x04\xe2A\x01\x02R\rmaxTrialCount\x12=\n" +
+	"\x18max_parallel_trial_count\x18\x03 \x01(\x05B\x04\xe2A\x01\x02R\x15maxParallelTrialCount\x123\n" +
+	"\x16max_failed_trial_count\x18\x04 \x01(\x05R\x13maxFailedTrialCount\x1a\xda\x01\n" +
+	"\x0eTrainTrialSpec\x12e\n" +
+	"\x14train_trial_job_spec\x18\x01 \x01(\v2..google.cloud.aiplatform.v1beta1.CustomJobSpecB\x04\xe2A\x01\x02R\x11trainTrialJobSpec\x12=\n" +
+	"\x18max_parallel_trial_count\x18\x02 \x01(\x05B\x04\xe2A\x01\x02R\x15maxParallelTrialCount\x12\"\n" +
+	"\tfrequency\x18\x03 \x01(\x05B\x04\xe2A\x01\x02R\tfrequency\"i\n" +
 	"\x13MultiTrialAlgorithm\x12%\n" +
 	"!MULTI_TRIAL_ALGORITHM_UNSPECIFIED\x10\x00\x12\x1a\n" +
 	"\x16REINFORCEMENT_LEARNING\x10\x01\x12\x0f\n" +
 	"\vGRID_SEARCH\x10\x02B\x14\n" +
-	"\x12nas_algorithm_spec\"\xd7\x02\n" +
-	"\fNasJobOutput\x12}\n" +
-	"\x16multi_trial_job_output\x18\x01 \x01(\v2A.google.cloud.aiplatform.v1beta1.NasJobOutput.MultiTrialJobOutputB\x03\xe0A\x03H\x00R\x13multiTrialJobOutput\x1a\xbd\x01\n" +
-	"\x13MultiTrialJobOutput\x12S\n" +
-	"\rsearch_trials\x18\x01 \x03(\v2).google.cloud.aiplatform.v1beta1.NasTrialB\x03\xe0A\x03R\fsearchTrials\x12Q\n" +
-	"\ftrain_trials\x18\x02 \x03(\v2).google.cloud.aiplatform.v1beta1.NasTrialB\x03\xe0A\x03R\vtrainTrialsB\b\n" +
-	"\x06output\"\xaf\x03\n" +
-	"\bNasTrial\x12\x13\n" +
-	"\x02id\x18\x01 \x01(\tB\x03\xe0A\x03R\x02id\x12J\n" +
-	"\x05state\x18\x02 \x01(\x0e2/.google.cloud.aiplatform.v1beta1.NasTrial.StateB\x03\xe0A\x03R\x05state\x12^\n" +
-	"\x11final_measurement\x18\x03 \x01(\v2,.google.cloud.aiplatform.v1beta1.MeasurementB\x03\xe0A\x03R\x10finalMeasurement\x12>\n" +
+	"\x12nas_algorithm_spec\"\xda\x02\n" +
+	"\fNasJobOutput\x12~\n" +
+	"\x16multi_trial_job_output\x18\x01 \x01(\v2A.google.cloud.aiplatform.v1beta1.NasJobOutput.MultiTrialJobOutputB\x04\xe2A\x01\x03H\x00R\x13multiTrialJobOutput\x1a\xbf\x01\n" +
+	"\x13MultiTrialJobOutput\x12T\n" +
+	"\rsearch_trials\x18\x01 \x03(\v2).google.cloud.aiplatform.v1beta1.NasTrialB\x04\xe2A\x01\x03R\fsearchTrials\x12R\n" +
+	"\ftrain_trials\x18\x02 \x03(\v2).google.cloud.aiplatform.v1beta1.NasTrialB\x04\xe2A\x01\x03R\vtrainTrialsB\b\n" +
+	"\x06output\"\xb4\x03\n" +
+	"\bNasTrial\x12\x14\n" +
+	"\x02id\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x02id\x12K\n" +
+	"\x05state\x18\x02 \x01(\x0e2/.google.cloud.aiplatform.v1beta1.NasTrial.StateB\x04\xe2A\x01\x03R\x05state\x12_\n" +
+	"\x11final_measurement\x18\x03 \x01(\v2,.google.cloud.aiplatform.v1beta1.MeasurementB\x04\xe2A\x01\x03R\x10finalMeasurement\x12?\n" +
 	"\n" +
-	"start_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tstartTime\x12:\n" +
-	"\bend_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\aendTime\"f\n" +
+	"start_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\tstartTime\x12;\n" +
+	"\bend_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\aendTime\"f\n" +
 	"\x05State\x12\x15\n" +
 	"\x11STATE_UNSPECIFIED\x10\x00\x12\r\n" +
 	"\tREQUESTED\x10\x01\x12\n" +

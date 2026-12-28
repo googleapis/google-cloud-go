@@ -391,10 +391,53 @@ func NewPrincipalAccessBoundaryPoliciesClient(ctx context.Context, opts ...optio
 		client.CallOptions.SearchPrincipalAccessBoundaryPolicyBindings = append(client.CallOptions.SearchPrincipalAccessBoundaryPolicyBindings, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "iam",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/iam/apiv3",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "iam.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreatePrincipalAccessBoundaryPolicy = append(client.CallOptions.CreatePrincipalAccessBoundaryPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPrincipalAccessBoundaryPolicy = append(client.CallOptions.GetPrincipalAccessBoundaryPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdatePrincipalAccessBoundaryPolicy = append(client.CallOptions.UpdatePrincipalAccessBoundaryPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.DeletePrincipalAccessBoundaryPolicy = append(client.CallOptions.DeletePrincipalAccessBoundaryPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPrincipalAccessBoundaryPolicies = append(client.CallOptions.ListPrincipalAccessBoundaryPolicies, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchPrincipalAccessBoundaryPolicyBindings = append(client.CallOptions.SearchPrincipalAccessBoundaryPolicyBindings, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "iam",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/iam/apiv3",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "iam.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreatePrincipalAccessBoundaryPolicy = append(client.CallOptions.CreatePrincipalAccessBoundaryPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.GetPrincipalAccessBoundaryPolicy = append(client.CallOptions.GetPrincipalAccessBoundaryPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.UpdatePrincipalAccessBoundaryPolicy = append(client.CallOptions.UpdatePrincipalAccessBoundaryPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.DeletePrincipalAccessBoundaryPolicy = append(client.CallOptions.DeletePrincipalAccessBoundaryPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.ListPrincipalAccessBoundaryPolicies = append(client.CallOptions.ListPrincipalAccessBoundaryPolicies, gax.WithClientLogging(logging))
+		client.CallOptions.SearchPrincipalAccessBoundaryPolicyBindings = append(client.CallOptions.SearchPrincipalAccessBoundaryPolicyBindings, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -476,11 +519,11 @@ func NewPrincipalAccessBoundaryPoliciesRESTClient(ctx context.Context, opts ...o
 		return nil, err
 	}
 
-	callOpts := defaultPrincipalAccessBoundaryPoliciesRESTCallOptions()
+	client := PrincipalAccessBoundaryPoliciesClient{CallOptions: defaultPrincipalAccessBoundaryPoliciesRESTCallOptions()}
 	c := &principalAccessBoundaryPoliciesRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -497,18 +540,58 @@ func NewPrincipalAccessBoundaryPoliciesRESTClient(ctx context.Context, opts ...o
 			}),
 		)
 
-		callOpts.CreatePrincipalAccessBoundaryPolicy = append(callOpts.CreatePrincipalAccessBoundaryPolicy, gax.WithClientMetrics(metrics))
-		callOpts.GetPrincipalAccessBoundaryPolicy = append(callOpts.GetPrincipalAccessBoundaryPolicy, gax.WithClientMetrics(metrics))
-		callOpts.UpdatePrincipalAccessBoundaryPolicy = append(callOpts.UpdatePrincipalAccessBoundaryPolicy, gax.WithClientMetrics(metrics))
-		callOpts.DeletePrincipalAccessBoundaryPolicy = append(callOpts.DeletePrincipalAccessBoundaryPolicy, gax.WithClientMetrics(metrics))
-		callOpts.ListPrincipalAccessBoundaryPolicies = append(callOpts.ListPrincipalAccessBoundaryPolicies, gax.WithClientMetrics(metrics))
-		callOpts.SearchPrincipalAccessBoundaryPolicyBindings = append(callOpts.SearchPrincipalAccessBoundaryPolicyBindings, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreatePrincipalAccessBoundaryPolicy = append(client.CallOptions.CreatePrincipalAccessBoundaryPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetPrincipalAccessBoundaryPolicy = append(client.CallOptions.GetPrincipalAccessBoundaryPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdatePrincipalAccessBoundaryPolicy = append(client.CallOptions.UpdatePrincipalAccessBoundaryPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeletePrincipalAccessBoundaryPolicy = append(client.CallOptions.DeletePrincipalAccessBoundaryPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListPrincipalAccessBoundaryPolicies = append(client.CallOptions.ListPrincipalAccessBoundaryPolicies, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchPrincipalAccessBoundaryPolicyBindings = append(client.CallOptions.SearchPrincipalAccessBoundaryPolicyBindings, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "iam",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/iam/apiv3",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "iam.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreatePrincipalAccessBoundaryPolicy = append(client.CallOptions.CreatePrincipalAccessBoundaryPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPrincipalAccessBoundaryPolicy = append(client.CallOptions.GetPrincipalAccessBoundaryPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdatePrincipalAccessBoundaryPolicy = append(client.CallOptions.UpdatePrincipalAccessBoundaryPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.DeletePrincipalAccessBoundaryPolicy = append(client.CallOptions.DeletePrincipalAccessBoundaryPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPrincipalAccessBoundaryPolicies = append(client.CallOptions.ListPrincipalAccessBoundaryPolicies, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchPrincipalAccessBoundaryPolicyBindings = append(client.CallOptions.SearchPrincipalAccessBoundaryPolicyBindings, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "iam",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/iam/apiv3",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "iam.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreatePrincipalAccessBoundaryPolicy = append(client.CallOptions.CreatePrincipalAccessBoundaryPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.GetPrincipalAccessBoundaryPolicy = append(client.CallOptions.GetPrincipalAccessBoundaryPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.UpdatePrincipalAccessBoundaryPolicy = append(client.CallOptions.UpdatePrincipalAccessBoundaryPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.DeletePrincipalAccessBoundaryPolicy = append(client.CallOptions.DeletePrincipalAccessBoundaryPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.ListPrincipalAccessBoundaryPolicies = append(client.CallOptions.ListPrincipalAccessBoundaryPolicies, gax.WithClientLogging(logging))
+		client.CallOptions.SearchPrincipalAccessBoundaryPolicyBindings = append(client.CallOptions.SearchPrincipalAccessBoundaryPolicyBindings, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -516,7 +599,8 @@ func NewPrincipalAccessBoundaryPoliciesRESTClient(ctx context.Context, opts ...o
 	}
 	c.LROClient = &opClient
 
-	return &PrincipalAccessBoundaryPoliciesClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultPrincipalAccessBoundaryPoliciesRESTClientOptions() []option.ClientOption {
@@ -561,9 +645,6 @@ func (c *principalAccessBoundaryPoliciesGRPCClient) CreatePrincipalAccessBoundar
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v3.PrincipalAccessBoundaryPolicies/CreatePrincipalAccessBoundaryPolicy")
 	}
@@ -591,9 +672,6 @@ func (c *principalAccessBoundaryPoliciesGRPCClient) GetPrincipalAccessBoundaryPo
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v3.PrincipalAccessBoundaryPolicies/GetPrincipalAccessBoundaryPolicy")
 	}
@@ -642,9 +720,6 @@ func (c *principalAccessBoundaryPoliciesGRPCClient) DeletePrincipalAccessBoundar
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v3.PrincipalAccessBoundaryPolicies/DeletePrincipalAccessBoundaryPolicy")
 	}
@@ -672,9 +747,6 @@ func (c *principalAccessBoundaryPoliciesGRPCClient) ListPrincipalAccessBoundaryP
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v3.PrincipalAccessBoundaryPolicies/ListPrincipalAccessBoundaryPolicies")
 	}
@@ -724,9 +796,6 @@ func (c *principalAccessBoundaryPoliciesGRPCClient) SearchPrincipalAccessBoundar
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v3.PrincipalAccessBoundaryPolicies/SearchPrincipalAccessBoundaryPolicyBindings")
 	}
@@ -806,6 +875,11 @@ func (c *principalAccessBoundaryPoliciesRESTClient) CreatePrincipalAccessBoundar
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v/principalAccessBoundaryPolicies", req.GetParent())
 
 	params := url.Values{}
@@ -823,13 +897,11 @@ func (c *principalAccessBoundaryPoliciesRESTClient) CreatePrincipalAccessBoundar
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v3.PrincipalAccessBoundaryPolicies/CreatePrincipalAccessBoundaryPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{parent=organizations/*/locations/*}/principalAccessBoundaryPolicies")
 	}
+	opts = append((*c.CallOptions).CreatePrincipalAccessBoundaryPolicy[0:len((*c.CallOptions).CreatePrincipalAccessBoundaryPolicy):len((*c.CallOptions).CreatePrincipalAccessBoundaryPolicy)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -874,6 +946,11 @@ func (c *principalAccessBoundaryPoliciesRESTClient) GetPrincipalAccessBoundaryPo
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v", req.GetName())
 
 	params := url.Values{}
@@ -887,9 +964,6 @@ func (c *principalAccessBoundaryPoliciesRESTClient) GetPrincipalAccessBoundaryPo
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v3.PrincipalAccessBoundaryPolicies/GetPrincipalAccessBoundaryPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{name=organizations/*/locations/*/principalAccessBoundaryPolicies/*}")
@@ -938,6 +1012,11 @@ func (c *principalAccessBoundaryPoliciesRESTClient) UpdatePrincipalAccessBoundar
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetPrincipalAccessBoundaryPolicy().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v", req.GetPrincipalAccessBoundaryPolicy().GetName())
 
 	params := url.Values{}
@@ -965,6 +1044,7 @@ func (c *principalAccessBoundaryPoliciesRESTClient) UpdatePrincipalAccessBoundar
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v3.PrincipalAccessBoundaryPolicies/UpdatePrincipalAccessBoundaryPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{principal_access_boundary_policy.name=organizations/*/locations/*/principalAccessBoundaryPolicies/*}")
 	}
+	opts = append((*c.CallOptions).UpdatePrincipalAccessBoundaryPolicy[0:len((*c.CallOptions).UpdatePrincipalAccessBoundaryPolicy):len((*c.CallOptions).UpdatePrincipalAccessBoundaryPolicy)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1009,6 +1089,11 @@ func (c *principalAccessBoundaryPoliciesRESTClient) DeletePrincipalAccessBoundar
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v", req.GetName())
 
 	params := url.Values{}
@@ -1031,13 +1116,11 @@ func (c *principalAccessBoundaryPoliciesRESTClient) DeletePrincipalAccessBoundar
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v3.PrincipalAccessBoundaryPolicies/DeletePrincipalAccessBoundaryPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{name=organizations/*/locations/*/principalAccessBoundaryPolicies/*}")
 	}
+	opts = append((*c.CallOptions).DeletePrincipalAccessBoundaryPolicy[0:len((*c.CallOptions).DeletePrincipalAccessBoundaryPolicy):len((*c.CallOptions).DeletePrincipalAccessBoundaryPolicy)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1078,6 +1161,11 @@ func (c *principalAccessBoundaryPoliciesRESTClient) DeletePrincipalAccessBoundar
 
 // ListPrincipalAccessBoundaryPolicies lists principal access boundary policies.
 func (c *principalAccessBoundaryPoliciesRESTClient) ListPrincipalAccessBoundaryPolicies(ctx context.Context, req *iampb.ListPrincipalAccessBoundaryPoliciesRequest, opts ...gax.CallOption) *PrincipalAccessBoundaryPolicyIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v3.PrincipalAccessBoundaryPolicies/ListPrincipalAccessBoundaryPolicies")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{parent=organizations/*/locations/*}/principalAccessBoundaryPolicies")
+	}
+	opts = append((*c.CallOptions).ListPrincipalAccessBoundaryPolicies[0:len((*c.CallOptions).ListPrincipalAccessBoundaryPolicies):len((*c.CallOptions).ListPrincipalAccessBoundaryPolicies)], opts...)
 	it := &PrincipalAccessBoundaryPolicyIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1095,6 +1183,11 @@ func (c *principalAccessBoundaryPoliciesRESTClient) ListPrincipalAccessBoundaryP
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v3/%v/principalAccessBoundaryPolicies", req.GetParent())
 
 		params := url.Values{}
@@ -1109,7 +1202,10 @@ func (c *principalAccessBoundaryPoliciesRESTClient) ListPrincipalAccessBoundaryP
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1119,6 +1215,7 @@ func (c *principalAccessBoundaryPoliciesRESTClient) ListPrincipalAccessBoundaryP
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListPrincipalAccessBoundaryPolicies")
@@ -1157,6 +1254,11 @@ func (c *principalAccessBoundaryPoliciesRESTClient) ListPrincipalAccessBoundaryP
 // SearchPrincipalAccessBoundaryPolicyBindings returns all policy bindings that bind a specific policy if a user has
 // searchPolicyBindings permission on that policy.
 func (c *principalAccessBoundaryPoliciesRESTClient) SearchPrincipalAccessBoundaryPolicyBindings(ctx context.Context, req *iampb.SearchPrincipalAccessBoundaryPolicyBindingsRequest, opts ...gax.CallOption) *PolicyBindingIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v3.PrincipalAccessBoundaryPolicies/SearchPrincipalAccessBoundaryPolicyBindings")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{name=organizations/*/locations/*/principalAccessBoundaryPolicies/*}:searchPolicyBindings")
+	}
+	opts = append((*c.CallOptions).SearchPrincipalAccessBoundaryPolicyBindings[0:len((*c.CallOptions).SearchPrincipalAccessBoundaryPolicyBindings):len((*c.CallOptions).SearchPrincipalAccessBoundaryPolicyBindings)], opts...)
 	it := &PolicyBindingIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1174,6 +1276,11 @@ func (c *principalAccessBoundaryPoliciesRESTClient) SearchPrincipalAccessBoundar
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v3/%v:searchPolicyBindings", req.GetName())
 
 		params := url.Values{}
@@ -1188,7 +1295,10 @@ func (c *principalAccessBoundaryPoliciesRESTClient) SearchPrincipalAccessBoundar
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1198,6 +1308,7 @@ func (c *principalAccessBoundaryPoliciesRESTClient) SearchPrincipalAccessBoundar
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SearchPrincipalAccessBoundaryPolicyBindings")
@@ -1237,6 +1348,11 @@ func (c *principalAccessBoundaryPoliciesRESTClient) SearchPrincipalAccessBoundar
 func (c *principalAccessBoundaryPoliciesRESTClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v", req.GetName())

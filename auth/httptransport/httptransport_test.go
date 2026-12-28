@@ -16,8 +16,10 @@ package httptransport
 
 import (
 	"context"
+	"crypto/tls"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 
@@ -441,6 +443,159 @@ func TestNewClient_HandlesNonTransportAsDefaultTransport(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewClient() = %v", err)
 	}
+}
+
+func TestNewClient_DisablesRedirects(t *testing.T) {
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/redirected" {
+			w.WriteHeader(http.StatusOK)
+			return
+		}
+		http.Redirect(w, r, "/redirected", http.StatusFound)
+	}))
+	defer ts.Close()
+
+	client, err := NewClient(&Options{
+		Credentials: auth.NewCredentials(&auth.CredentialsOptions{
+			TokenProvider: staticTP("fakeToken"),
+		}),
+	})
+	if err != nil {
+		t.Fatalf("NewClient() = %v", err)
+	}
+
+	resp, err := client.Get(ts.URL)
+	if err != nil {
+		t.Fatalf("client.Get() = %v, want nil", err)
+	}
+	resp.Body.Close()
+
+	if resp.StatusCode != http.StatusFound {
+		t.Errorf("got status %d, want %d", resp.StatusCode, http.StatusFound)
+	}
+	if got, want := resp.Header.Get("Location"), "/redirected"; got != want {
+		t.Errorf("got Location %q, want %q", got, want)
+	}
+	if resp.Request.URL.Path == "/redirected" {
+		t.Error("client unexpectedly followed redirect by default")
+	}
+
+	// Callers can still opt in to following redirects by overriding CheckRedirect.
+	client.CheckRedirect = nil
+	resp, err = client.Get(ts.URL)
+	if err != nil {
+		t.Fatalf("client.Get() after overriding CheckRedirect = %v, want nil", err)
+	}
+	resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		t.Errorf("got status %d, want %d", resp.StatusCode, http.StatusOK)
+	}
+	if got, want := resp.Request.URL.Path, "/redirected"; got != want {
+		t.Errorf("got request path %q, want %q", got, want)
+	}
+}
+
+func TestNewClient_UniverseDomainEnvVar(t *testing.T) {
+	fakeCertProvider := func(*tls.CertificateRequestInfo) (*tls.Certificate, error) {
+		return nil, nil
+	}
+
+	t.Run("non-GDU env var disables default client cert and snapshots authTransport universe", func(t *testing.T) {
+		t.Setenv(internal.UniverseDomainEnvVar, "example.com")
+		t.Setenv("GOOGLE_API_USE_CLIENT_CERTIFICATE", "")
+		os.Unsetenv("GOOGLE_API_USE_CLIENT_CERTIFICATE")
+		t.Setenv("GOOGLE_API_USE_MTLS_ENDPOINT", "")
+
+		opts := &Options{
+			DisableTelemetry:   true,
+			ClientCertProvider: fakeCertProvider,
+			Credentials: auth.NewCredentials(&auth.CredentialsOptions{
+				TokenProvider:          staticTP("fakeToken"),
+				UniverseDomainProvider: internal.StaticCredentialsProperty("example.com"),
+			}),
+		}
+		client, err := NewClient(opts)
+		if err != nil {
+			t.Fatalf("NewClient() = %v, want nil", err)
+		}
+		if opts.ClientCertProvider != nil {
+			t.Errorf("opts.ClientCertProvider = non-nil, want nil for non-GDU env var")
+		}
+		at, ok := client.Transport.(*authTransport)
+		if !ok {
+			t.Fatalf("client.Transport = %T, want *authTransport", client.Transport)
+		}
+		if got, want := at.clientUniverseDomain, "example.com"; got != want {
+			t.Errorf("authTransport.clientUniverseDomain = %q, want %q", got, want)
+		}
+		ht, ok := at.base.(*headerTransport)
+		if !ok {
+			t.Fatalf("authTransport.base = %T, want *headerTransport", at.base)
+		}
+		baseTransport, ok := ht.base.(*http.Transport)
+		if !ok {
+			t.Fatalf("headerTransport.base = %T, want *http.Transport", ht.base)
+		}
+		if baseTransport.TLSClientConfig != nil && baseTransport.TLSClientConfig.GetClientCertificate != nil {
+			t.Error("baseTransport.TLSClientConfig.GetClientCertificate unexpectedly set for non-GDU env var")
+		}
+	})
+
+	t.Run("non-GDU env var rejects forced mTLS on hardcoded GDU endpoint", func(t *testing.T) {
+		t.Setenv(internal.UniverseDomainEnvVar, "example.com")
+		t.Setenv("GOOGLE_API_USE_CLIENT_CERTIFICATE", "false")
+		t.Setenv("GOOGLE_API_USE_MTLS_ENDPOINT", "always")
+
+		_, err := NewClient(&Options{
+			DisableTelemetry: true,
+			Credentials: auth.NewCredentials(&auth.CredentialsOptions{
+				TokenProvider:          staticTP("fakeToken"),
+				UniverseDomainProvider: internal.StaticCredentialsProperty("example.com"),
+			}),
+			InternalOptions: &InternalOptions{
+				DefaultEndpointTemplate: "https://storage.UNIVERSE_DOMAIN/",
+				DefaultMTLSEndpoint:     "https://storage.mtls.googleapis.com/",
+			},
+		})
+		if err == nil {
+			t.Fatal("NewClient() = _, nil, want mTLS non-GDU error")
+		}
+		if !strings.Contains(err.Error(), "mTLS is not supported in any universe other than googleapis.com") {
+			t.Errorf("NewClient() err = %q, want mTLS non-GDU error", err.Error())
+		}
+	})
+
+	t.Run("explicit UniverseDomain overrides env var", func(t *testing.T) {
+		t.Setenv(internal.UniverseDomainEnvVar, "example.com")
+		t.Setenv("GOOGLE_API_USE_CLIENT_CERTIFICATE", "")
+		os.Unsetenv("GOOGLE_API_USE_CLIENT_CERTIFICATE")
+		t.Setenv("GOOGLE_API_USE_MTLS_ENDPOINT", "")
+
+		opts := &Options{
+			DisableTelemetry:   true,
+			UniverseDomain:     internal.DefaultUniverseDomain,
+			ClientCertProvider: fakeCertProvider,
+			Credentials: auth.NewCredentials(&auth.CredentialsOptions{
+				TokenProvider:          staticTP("fakeToken"),
+				UniverseDomainProvider: internal.StaticCredentialsProperty(internal.DefaultUniverseDomain),
+			}),
+		}
+		client, err := NewClient(opts)
+		if err != nil {
+			t.Fatalf("NewClient() = %v, want nil", err)
+		}
+		if opts.ClientCertProvider == nil {
+			t.Error("opts.ClientCertProvider = nil, want preserved for explicit GDU override")
+		}
+		at, ok := client.Transport.(*authTransport)
+		if !ok {
+			t.Fatalf("client.Transport = %T, want *authTransport", client.Transport)
+		}
+		if got, want := at.clientUniverseDomain, internal.DefaultUniverseDomain; got != want {
+			t.Errorf("authTransport.clientUniverseDomain = %q, want %q", got, want)
+		}
+	})
 }
 
 type staticTP string

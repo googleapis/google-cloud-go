@@ -367,11 +367,9 @@ type DeployedModel struct {
 	//
 	// The resource name may contain version id or version alias to specify the
 	// version.
-	//
-	//	Example: `projects/{project}/locations/{location}/models/{model}@2`
-	//	            or
-	//	          `projects/{project}/locations/{location}/models/{model}@golden`
-	//
+	//  Example: `projects/{project}/locations/{location}/models/{model}@2`
+	//              or
+	//            `projects/{project}/locations/{location}/models/{model}@golden`
 	// if no version is specified, the default version will be deployed.
 	Model string `protobuf:"bytes,2,opt,name=model,proto3" json:"model,omitempty"`
 	// Output only. The version ID of the model that is deployed.
@@ -1251,34 +1249,34 @@ var File_google_cloud_aiplatform_v1_endpoint_proto protoreflect.FileDescriptor
 
 const file_google_cloud_aiplatform_v1_endpoint_proto_rawDesc = "" +
 	"\n" +
-	")google/cloud/aiplatform/v1/endpoint.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a0google/cloud/aiplatform/v1/encryption_spec.proto\x1a,google/cloud/aiplatform/v1/explanation.proto\x1a#google/cloud/aiplatform/v1/io.proto\x1a2google/cloud/aiplatform/v1/machine_resources.proto\x1a3google/cloud/aiplatform/v1/service_networking.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xbe\x0f\n" +
-	"\bEndpoint\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x03R\x04name\x12&\n" +
-	"\fdisplay_name\x18\x02 \x01(\tB\x03\xe0A\x02R\vdisplayName\x12 \n" +
-	"\vdescription\x18\x03 \x01(\tR\vdescription\x12W\n" +
-	"\x0fdeployed_models\x18\x04 \x03(\v2).google.cloud.aiplatform.v1.DeployedModelB\x03\xe0A\x03R\x0edeployedModels\x12[\n" +
+	")google/cloud/aiplatform/v1/endpoint.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a0google/cloud/aiplatform/v1/encryption_spec.proto\x1a,google/cloud/aiplatform/v1/explanation.proto\x1a#google/cloud/aiplatform/v1/io.proto\x1a2google/cloud/aiplatform/v1/machine_resources.proto\x1a3google/cloud/aiplatform/v1/service_networking.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xca\x0f\n" +
+	"\bEndpoint\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04name\x12'\n" +
+	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\vdisplayName\x12 \n" +
+	"\vdescription\x18\x03 \x01(\tR\vdescription\x12X\n" +
+	"\x0fdeployed_models\x18\x04 \x03(\v2).google.cloud.aiplatform.v1.DeployedModelB\x04\xe2A\x01\x03R\x0edeployedModels\x12[\n" +
 	"\rtraffic_split\x18\x05 \x03(\v26.google.cloud.aiplatform.v1.Endpoint.TrafficSplitEntryR\ftrafficSplit\x12\x12\n" +
 	"\x04etag\x18\x06 \x01(\tR\x04etag\x12H\n" +
-	"\x06labels\x18\a \x03(\v20.google.cloud.aiplatform.v1.Endpoint.LabelsEntryR\x06labels\x12@\n" +
-	"\vcreate_time\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
+	"\x06labels\x18\a \x03(\v20.google.cloud.aiplatform.v1.Endpoint.LabelsEntryR\x06labels\x12A\n" +
+	"\vcreate_time\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
 	"updateTime\x12S\n" +
 	"\x0fencryption_spec\x18\n" +
-	" \x01(\v2*.google.cloud.aiplatform.v1.EncryptionSpecR\x0eencryptionSpec\x12@\n" +
-	"\anetwork\x18\r \x01(\tB&\xe0A\x01\xfaA \n" +
+	" \x01(\v2*.google.cloud.aiplatform.v1.EncryptionSpecR\x0eencryptionSpec\x12A\n" +
+	"\anetwork\x18\r \x01(\tB'\xe2A\x01\x01\xfaA \n" +
 	"\x1ecompute.googleapis.com/NetworkR\anetwork\x12G\n" +
-	"\x1eenable_private_service_connect\x18\x11 \x01(\bB\x02\x18\x01R\x1benablePrivateServiceConnect\x12\x81\x01\n" +
-	"\x1eprivate_service_connect_config\x18\x15 \x01(\v27.google.cloud.aiplatform.v1.PrivateServiceConnectConfigB\x03\xe0A\x01R\x1bprivateServiceConnectConfig\x12\x85\x01\n" +
-	"\x1fmodel_deployment_monitoring_job\x18\x0e \x01(\tB>\xe0A\x03\xfaA8\n" +
+	"\x1eenable_private_service_connect\x18\x11 \x01(\bB\x02\x18\x01R\x1benablePrivateServiceConnect\x12\x82\x01\n" +
+	"\x1eprivate_service_connect_config\x18\x15 \x01(\v27.google.cloud.aiplatform.v1.PrivateServiceConnectConfigB\x04\xe2A\x01\x01R\x1bprivateServiceConnectConfig\x12\x86\x01\n" +
+	"\x1fmodel_deployment_monitoring_job\x18\x0e \x01(\tB?\xe2A\x01\x03\xfaA8\n" +
 	"6aiplatform.googleapis.com/ModelDeploymentMonitoringJobR\x1cmodelDeploymentMonitoringJob\x12\x95\x01\n" +
 	"'predict_request_response_logging_config\x18\x12 \x01(\v2?.google.cloud.aiplatform.v1.PredictRequestResponseLoggingConfigR#predictRequestResponseLoggingConfig\x12<\n" +
-	"\x1adedicated_endpoint_enabled\x18\x18 \x01(\bR\x18dedicatedEndpointEnabled\x129\n" +
-	"\x16dedicated_endpoint_dns\x18\x19 \x01(\tB\x03\xe0A\x03R\x14dedicatedEndpointDns\x12l\n" +
-	"\x18client_connection_config\x18\x17 \x01(\v22.google.cloud.aiplatform.v1.ClientConnectionConfigR\x16clientConnectionConfig\x12(\n" +
-	"\rsatisfies_pzs\x18\x1b \x01(\bB\x03\xe0A\x03R\fsatisfiesPzs\x12(\n" +
-	"\rsatisfies_pzi\x18\x1c \x01(\bB\x03\xe0A\x03R\fsatisfiesPzi\x12\x82\x01\n" +
-	"\x1fgen_ai_advanced_features_config\x18\x1d \x01(\v27.google.cloud.aiplatform.v1.GenAiAdvancedFeaturesConfigB\x03\xe0A\x01R\x1bgenAiAdvancedFeaturesConfig\x12?\n" +
+	"\x1adedicated_endpoint_enabled\x18\x18 \x01(\bR\x18dedicatedEndpointEnabled\x12:\n" +
+	"\x16dedicated_endpoint_dns\x18\x19 \x01(\tB\x04\xe2A\x01\x03R\x14dedicatedEndpointDns\x12l\n" +
+	"\x18client_connection_config\x18\x17 \x01(\v22.google.cloud.aiplatform.v1.ClientConnectionConfigR\x16clientConnectionConfig\x12)\n" +
+	"\rsatisfies_pzs\x18\x1b \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzs\x12)\n" +
+	"\rsatisfies_pzi\x18\x1c \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzi\x12\x83\x01\n" +
+	"\x1fgen_ai_advanced_features_config\x18\x1d \x01(\v27.google.cloud.aiplatform.v1.GenAiAdvancedFeaturesConfigB\x04\xe2A\x01\x01R\x1bgenAiAdvancedFeaturesConfig\x12?\n" +
 	"\x1cprivate_model_server_enabled\x18\x1e \x01(\bR\x19privateModelServerEnabled\x1a?\n" +
 	"\x11TrafficSplitEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
@@ -1286,43 +1284,43 @@ const file_google_cloud_aiplatform_v1_endpoint_proto_rawDesc = "" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\xb5\x01\xeaA\xb1\x01\n" +
-	"\"aiplatform.googleapis.com/Endpoint\x12<projects/{project}/locations/{location}/endpoints/{endpoint}\x12Mprojects/{project}/locations/{location}/publishers/{publisher}/models/{model}\"\xe7\f\n" +
+	"\"aiplatform.googleapis.com/Endpoint\x12<projects/{project}/locations/{location}/endpoints/{endpoint}\x12Mprojects/{project}/locations/{location}/publishers/{publisher}/models/{model}\"\xf0\f\n" +
 	"\rDeployedModel\x12a\n" +
 	"\x13dedicated_resources\x18\a \x01(\v2..google.cloud.aiplatform.v1.DedicatedResourcesH\x00R\x12dedicatedResources\x12a\n" +
 	"\x13automatic_resources\x18\b \x01(\v2..google.cloud.aiplatform.v1.AutomaticResourcesH\x00R\x12automaticResources\x12b\n" +
 	"\x10shared_resources\x18\x11 \x01(\tB5\xfaA2\n" +
-	"0aiplatform.googleapis.com/DeploymentResourcePoolH\x00R\x0fsharedResources\x12\x13\n" +
-	"\x02id\x18\x01 \x01(\tB\x03\xe0A\x05R\x02id\x12:\n" +
+	"0aiplatform.googleapis.com/DeploymentResourcePoolH\x00R\x0fsharedResources\x12\x14\n" +
+	"\x02id\x18\x01 \x01(\tB\x04\xe2A\x01\x05R\x02id\x12:\n" +
 	"\x05model\x18\x02 \x01(\tB$\xfaA!\n" +
-	"\x1faiplatform.googleapis.com/ModelR\x05model\x12-\n" +
-	"\x10model_version_id\x18\x12 \x01(\tB\x03\xe0A\x03R\x0emodelVersionId\x12!\n" +
-	"\fdisplay_name\x18\x03 \x01(\tR\vdisplayName\x12@\n" +
-	"\vcreate_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
+	"\x1faiplatform.googleapis.com/ModelR\x05model\x12.\n" +
+	"\x10model_version_id\x18\x12 \x01(\tB\x04\xe2A\x01\x03R\x0emodelVersionId\x12!\n" +
+	"\fdisplay_name\x18\x03 \x01(\tR\vdisplayName\x12A\n" +
+	"\vcreate_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
 	"createTime\x12V\n" +
 	"\x10explanation_spec\x18\t \x01(\v2+.google.cloud.aiplatform.v1.ExplanationSpecR\x0fexplanationSpec\x121\n" +
 	"\x14disable_explanations\x18\x13 \x01(\bR\x13disableExplanations\x12'\n" +
 	"\x0fservice_account\x18\v \x01(\tR\x0eserviceAccount\x12:\n" +
 	"\x19disable_container_logging\x18\x0f \x01(\bR\x17disableContainerLogging\x122\n" +
-	"\x15enable_access_logging\x18\r \x01(\bR\x13enableAccessLogging\x12^\n" +
-	"\x11private_endpoints\x18\x0e \x01(\v2,.google.cloud.aiplatform.v1.PrivateEndpointsB\x03\xe0A\x03R\x10privateEndpoints\x12l\n" +
-	"\x18faster_deployment_config\x18\x17 \x01(\v22.google.cloud.aiplatform.v1.FasterDeploymentConfigR\x16fasterDeploymentConfig\x12M\n" +
-	"\x06status\x18\x1a \x01(\v20.google.cloud.aiplatform.v1.DeployedModel.StatusB\x03\xe0A\x03R\x06status\x12`\n" +
+	"\x15enable_access_logging\x18\r \x01(\bR\x13enableAccessLogging\x12_\n" +
+	"\x11private_endpoints\x18\x0e \x01(\v2,.google.cloud.aiplatform.v1.PrivateEndpointsB\x04\xe2A\x01\x03R\x10privateEndpoints\x12l\n" +
+	"\x18faster_deployment_config\x18\x17 \x01(\v22.google.cloud.aiplatform.v1.FasterDeploymentConfigR\x16fasterDeploymentConfig\x12N\n" +
+	"\x06status\x18\x1a \x01(\v20.google.cloud.aiplatform.v1.DeployedModel.StatusB\x04\xe2A\x01\x03R\x06status\x12`\n" +
 	"\rsystem_labels\x18\x1c \x03(\v2;.google.cloud.aiplatform.v1.DeployedModel.SystemLabelsEntryR\fsystemLabels\x12#\n" +
-	"\rcheckpoint_id\x18\x1d \x01(\tR\fcheckpointId\x12t\n" +
-	"\x19speculative_decoding_spec\x18\x1e \x01(\v23.google.cloud.aiplatform.v1.SpeculativeDecodingSpecB\x03\xe0A\x01R\x17speculativeDecodingSpec\x1a\xaf\x01\n" +
-	"\x06Status\x12\x1d\n" +
-	"\amessage\x18\x01 \x01(\tB\x03\xe0A\x03R\amessage\x12I\n" +
-	"\x10last_update_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\x0elastUpdateTime\x12;\n" +
-	"\x17available_replica_count\x18\x03 \x01(\x05B\x03\xe0A\x03R\x15availableReplicaCount\x1a?\n" +
+	"\rcheckpoint_id\x18\x1d \x01(\tR\fcheckpointId\x12u\n" +
+	"\x19speculative_decoding_spec\x18\x1e \x01(\v23.google.cloud.aiplatform.v1.SpeculativeDecodingSpecB\x04\xe2A\x01\x01R\x17speculativeDecodingSpec\x1a\xb2\x01\n" +
+	"\x06Status\x12\x1e\n" +
+	"\amessage\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\amessage\x12J\n" +
+	"\x10last_update_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\x0elastUpdateTime\x12<\n" +
+	"\x17available_replica_count\x18\x03 \x01(\x05B\x04\xe2A\x01\x03R\x15availableReplicaCount\x1a?\n" +
 	"\x11SystemLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x16\n" +
-	"\x14prediction_resources\"\xd1\x01\n" +
-	"\x10PrivateEndpoints\x12-\n" +
-	"\x10predict_http_uri\x18\x01 \x01(\tB\x03\xe0A\x03R\x0epredictHttpUri\x12-\n" +
-	"\x10explain_http_uri\x18\x02 \x01(\tB\x03\xe0A\x03R\x0eexplainHttpUri\x12+\n" +
-	"\x0fhealth_http_uri\x18\x03 \x01(\tB\x03\xe0A\x03R\rhealthHttpUri\x122\n" +
-	"\x12service_attachment\x18\x04 \x01(\tB\x03\xe0A\x03R\x11serviceAttachment\"\xc8\x01\n" +
+	"\x14prediction_resources\"\xd5\x01\n" +
+	"\x10PrivateEndpoints\x12.\n" +
+	"\x10predict_http_uri\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x0epredictHttpUri\x12.\n" +
+	"\x10explain_http_uri\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\x0eexplainHttpUri\x12,\n" +
+	"\x0fhealth_http_uri\x18\x03 \x01(\tB\x04\xe2A\x01\x03R\rhealthHttpUri\x123\n" +
+	"\x12service_attachment\x18\x04 \x01(\tB\x04\xe2A\x01\x03R\x11serviceAttachment\"\xc8\x01\n" +
 	"#PredictRequestResponseLoggingConfig\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12#\n" +
 	"\rsampling_rate\x18\x02 \x01(\x01R\fsamplingRate\x12b\n" +
@@ -1336,13 +1334,13 @@ const file_google_cloud_aiplatform_v1_endpoint_proto_rawDesc = "" +
 	"rag_config\x18\x01 \x01(\v2A.google.cloud.aiplatform.v1.GenAiAdvancedFeaturesConfig.RagConfigR\tragConfig\x1a*\n" +
 	"\tRagConfig\x12\x1d\n" +
 	"\n" +
-	"enable_rag\x18\x01 \x01(\bR\tenableRag\"\xf1\x03\n" +
+	"enable_rag\x18\x01 \x01(\bR\tenableRag\"\xf2\x03\n" +
 	"\x17SpeculativeDecodingSpec\x12\x83\x01\n" +
 	"\x17draft_model_speculation\x18\x02 \x01(\v2I.google.cloud.aiplatform.v1.SpeculativeDecodingSpec.DraftModelSpeculationH\x00R\x15draftModelSpeculation\x12s\n" +
 	"\x11ngram_speculation\x18\x03 \x01(\v2D.google.cloud.aiplatform.v1.SpeculativeDecodingSpec.NgramSpeculationH\x00R\x10ngramSpeculation\x126\n" +
-	"\x17speculative_token_count\x18\x01 \x01(\x05R\x15speculativeTokenCount\x1aa\n" +
-	"\x15DraftModelSpeculation\x12H\n" +
-	"\vdraft_model\x18\x01 \x01(\tB'\xe0A\x02\xfaA!\n" +
+	"\x17speculative_token_count\x18\x01 \x01(\x05R\x15speculativeTokenCount\x1ab\n" +
+	"\x15DraftModelSpeculation\x12I\n" +
+	"\vdraft_model\x18\x01 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
 	"\x1faiplatform.googleapis.com/ModelR\n" +
 	"draftModel\x1a1\n" +
 	"\x10NgramSpeculation\x12\x1d\n" +

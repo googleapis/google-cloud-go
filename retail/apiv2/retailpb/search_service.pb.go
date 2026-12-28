@@ -689,72 +689,54 @@ type SearchRequest struct {
 	//
 	// Supported keys are:
 	//
-	//   - colorFamilies
-	//   - price
-	//   - originalPrice
-	//   - discount
-	//   - variantId
-	//   - inventory(place_id,price)
-	//   - inventory(place_id,original_price)
-	//   - inventory(place_id,attributes.key), where key is any key in the
-	//     [Product.local_inventories.attributes][google.cloud.retail.v2.LocalInventory.attributes]
-	//     map.
-	//   - attributes.key, where key is any key in the
-	//     [Product.attributes][google.cloud.retail.v2.Product.attributes] map.
-	//   - pickupInStore.id, where id is any
-	//
+	// * colorFamilies
+	// * price
+	// * originalPrice
+	// * discount
+	// * variantId
+	// * inventory(place_id,price)
+	// * inventory(place_id,original_price)
+	// * inventory(place_id,attributes.key), where key is any key in the
+	//   [Product.local_inventories.attributes][google.cloud.retail.v2.LocalInventory.attributes]
+	//   map.
+	// * attributes.key, where key is any key in the
+	//   [Product.attributes][google.cloud.retail.v2.Product.attributes] map.
+	// * pickupInStore.id, where id is any
 	// [FulfillmentInfo.place_ids][google.cloud.retail.v2.FulfillmentInfo.place_ids]
 	// for [FulfillmentInfo.type][google.cloud.retail.v2.FulfillmentInfo.type]
-	//
-	//	"pickup-in-store".
-	//
+	//   "pickup-in-store".
 	// * shipToStore.id, where id is any
 	// [FulfillmentInfo.place_ids][google.cloud.retail.v2.FulfillmentInfo.place_ids]
 	// for [FulfillmentInfo.type][google.cloud.retail.v2.FulfillmentInfo.type]
-	//
-	//	"ship-to-store".
-	//
+	//   "ship-to-store".
 	// * sameDayDelivery.id, where id is any
 	// [FulfillmentInfo.place_ids][google.cloud.retail.v2.FulfillmentInfo.place_ids]
 	// for [FulfillmentInfo.type][google.cloud.retail.v2.FulfillmentInfo.type]
-	//
-	//	"same-day-delivery".
-	//
+	//   "same-day-delivery".
 	// * nextDayDelivery.id, where id is any
 	// [FulfillmentInfo.place_ids][google.cloud.retail.v2.FulfillmentInfo.place_ids]
 	// for [FulfillmentInfo.type][google.cloud.retail.v2.FulfillmentInfo.type]
-	//
-	//	"next-day-delivery".
-	//
+	//   "next-day-delivery".
 	// * customFulfillment1.id, where id is any
 	// [FulfillmentInfo.place_ids][google.cloud.retail.v2.FulfillmentInfo.place_ids]
 	// for [FulfillmentInfo.type][google.cloud.retail.v2.FulfillmentInfo.type]
-	//
-	//	"custom-type-1".
-	//
+	//   "custom-type-1".
 	// * customFulfillment2.id, where id is any
 	// [FulfillmentInfo.place_ids][google.cloud.retail.v2.FulfillmentInfo.place_ids]
 	// for [FulfillmentInfo.type][google.cloud.retail.v2.FulfillmentInfo.type]
-	//
-	//	"custom-type-2".
-	//
+	//   "custom-type-2".
 	// * customFulfillment3.id, where id is any
 	// [FulfillmentInfo.place_ids][google.cloud.retail.v2.FulfillmentInfo.place_ids]
 	// for [FulfillmentInfo.type][google.cloud.retail.v2.FulfillmentInfo.type]
-	//
-	//	"custom-type-3".
-	//
+	//   "custom-type-3".
 	// * customFulfillment4.id, where id is any
 	// [FulfillmentInfo.place_ids][google.cloud.retail.v2.FulfillmentInfo.place_ids]
 	// for [FulfillmentInfo.type][google.cloud.retail.v2.FulfillmentInfo.type]
-	//
-	//	"custom-type-4".
-	//
+	//   "custom-type-4".
 	// * customFulfillment5.id, where id is any
 	// [FulfillmentInfo.place_ids][google.cloud.retail.v2.FulfillmentInfo.place_ids]
 	// for [FulfillmentInfo.type][google.cloud.retail.v2.FulfillmentInfo.type]
-	//
-	//	"custom-type-5".
+	//   "custom-type-5".
 	//
 	// If this field is set to an invalid value other than these, an
 	// INVALID_ARGUMENT error is returned.
@@ -788,17 +770,17 @@ type SearchRequest struct {
 	PersonalizationSpec *SearchRequest_PersonalizationSpec `protobuf:"bytes,32,opt,name=personalization_spec,json=personalizationSpec,proto3" json:"personalization_spec,omitempty"`
 	// The labels applied to a resource must meet the following requirements:
 	//
-	//   - Each resource can have multiple labels, up to a maximum of 64.
-	//   - Each label must be a key-value pair.
-	//   - Keys have a minimum length of 1 character and a maximum length of 63
-	//     characters and cannot be empty. Values can be empty and have a maximum
-	//     length of 63 characters.
-	//   - Keys and values can contain only lowercase letters, numeric characters,
-	//     underscores, and dashes. All characters must use UTF-8 encoding, and
-	//     international characters are allowed.
-	//   - The key portion of a label must be unique. However, you can use the same
-	//     key with multiple resources.
-	//   - Keys must start with a lowercase letter or international character.
+	// * Each resource can have multiple labels, up to a maximum of 64.
+	// * Each label must be a key-value pair.
+	// * Keys have a minimum length of 1 character and a maximum length of 63
+	//   characters and cannot be empty. Values can be empty and have a maximum
+	//   length of 63 characters.
+	// * Keys and values can contain only lowercase letters, numeric characters,
+	//   underscores, and dashes. All characters must use UTF-8 encoding, and
+	//   international characters are allowed.
+	// * The key portion of a label must be unique. However, you can use the same
+	//   key with multiple resources.
+	// * Keys must start with a lowercase letter or international character.
 	//
 	// For more information, see [Requirements for
 	// labels](https://cloud.google.com/resource-manager/docs/creating-managing-labels#requirements)
@@ -844,20 +826,19 @@ type SearchRequest struct {
 	// * Duplcate keys are not allowed within a single query.
 	//
 	// Example:
-	//
-	//	user_attributes: [
-	//	 { key: "pets"
-	//	   value {
-	//	     values: "dog"
-	//	     values: "cat"
-	//	   }
-	//	 },
-	//	 { key: "state"
-	//	   value {
-	//	     values: "CA"
-	//	   }
-	//	 }
-	//	]
+	//    user_attributes: [
+	//     { key: "pets"
+	//       value {
+	//         values: "dog"
+	//         values: "cat"
+	//       }
+	//     },
+	//     { key: "state"
+	//       value {
+	//         values: "CA"
+	//       }
+	//     }
+	//    ]
 	UserAttributes map[string]*StringList `protobuf:"bytes,47,rep,name=user_attributes,json=userAttributes,proto3" json:"user_attributes,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
@@ -1908,38 +1889,38 @@ type SearchRequest_FacetSpec_FacetKey struct {
 	// is not specified:
 	//
 	// * textual_field =
-	//   - "brands"
-	//   - "categories"
-	//   - "genders"
-	//   - "ageGroups"
-	//   - "availability"
-	//   - "colorFamilies"
-	//   - "colors"
-	//   - "sizes"
-	//   - "materials"
-	//   - "patterns"
-	//   - "conditions"
-	//   - "attributes.key"
-	//   - "pickupInStore"
-	//   - "shipToStore"
-	//   - "sameDayDelivery"
-	//   - "nextDayDelivery"
-	//   - "customFulfillment1"
-	//   - "customFulfillment2"
-	//   - "customFulfillment3"
-	//   - "customFulfillment4"
-	//   - "customFulfillment5"
-	//   - "inventory(place_id,attributes.key)"
+	//     * "brands"
+	//     * "categories"
+	//     * "genders"
+	//     * "ageGroups"
+	//     * "availability"
+	//     * "colorFamilies"
+	//     * "colors"
+	//     * "sizes"
+	//     * "materials"
+	//     * "patterns"
+	//     * "conditions"
+	//     * "attributes.key"
+	//     * "pickupInStore"
+	//     * "shipToStore"
+	//     * "sameDayDelivery"
+	//     * "nextDayDelivery"
+	//     * "customFulfillment1"
+	//     * "customFulfillment2"
+	//     * "customFulfillment3"
+	//     * "customFulfillment4"
+	//     * "customFulfillment5"
+	//     * "inventory(place_id,attributes.key)"
 	//
 	// * numerical_field =
-	//   - "price"
-	//   - "discount"
-	//   - "rating"
-	//   - "ratingCount"
-	//   - "attributes.key"
-	//   - "inventory(place_id,price)"
-	//   - "inventory(place_id,original_price)"
-	//   - "inventory(place_id,attributes.key)"
+	//     * "price"
+	//     * "discount"
+	//     * "rating"
+	//     * "ratingCount"
+	//     * "attributes.key"
+	//     * "inventory(place_id,price)"
+	//     * "inventory(place_id,original_price)"
+	//     * "inventory(place_id,attributes.key)"
 	Key string `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
 	// Set only if values should be bucketized into intervals. Must be set
 	// for facets with numerical values. Must not be set for facet with text
@@ -2008,8 +1989,7 @@ type SearchRequest_FacetSpec_FacetKey struct {
 	// * "value desc", which means order by
 	// [SearchResponse.Facet.values.value][google.cloud.retail.v2.SearchResponse.Facet.FacetValue.value]
 	// descending.
-	//
-	//	Only applies to textual facets.
+	//   Only applies to textual facets.
 	//
 	// If not set, textual values are sorted in [natural
 	// order](https://en.wikipedia.org/wiki/Natural_sort_order); numerical
@@ -2154,10 +2134,9 @@ type SearchRequest_BoostSpec_ConditionBoostSpec struct {
 	//
 	// * To boost products with product ID "product_1" or "product_2", and
 	// color
-	//
-	//	"Red" or "Blue":
-	//	  * (id: ANY("product_1", "product_2")) AND (colorFamilies:
-	//	  ANY("Red","Blue"))
+	//   "Red" or "Blue":
+	//     * (id: ANY("product_1", "product_2")) AND (colorFamilies:
+	//     ANY("Red","Blue"))
 	Condition string `protobuf:"bytes,1,opt,name=condition,proto3" json:"condition,omitempty"`
 	// Strength of the condition boost, which should be in [-1, 1]. Negative
 	// boost means demotion. Default is 0.0.
@@ -2433,14 +2412,14 @@ type SearchResponse_SearchResult struct {
 	// there are two variants with colors "red" and "blue", the rollup values
 	// are
 	//
-	//	{ key: "colorFamilies"
-	//	  value {
-	//	    list_value {
-	//	      values { string_value: "red" }
-	//	      values { string_value: "blue" }
-	//	     }
-	//	  }
-	//	}
+	//     { key: "colorFamilies"
+	//       value {
+	//         list_value {
+	//           values { string_value: "red" }
+	//           values { string_value: "blue" }
+	//          }
+	//       }
+	//     }
 	//
 	// For [FulfillmentInfo][google.cloud.retail.v2.FulfillmentInfo], the rollup
 	// values is a double value with type
@@ -3123,14 +3102,14 @@ const file_google_cloud_retail_v2_search_service_proto_rawDesc = "" +
 	"\x17product_attribute_value\x18\x01 \x01(\v2-.google.cloud.retail.v2.ProductAttributeValueH\x00R\x15productAttributeValue\x12p\n" +
 	"\x1aproduct_attribute_interval\x18\x02 \x01(\v20.google.cloud.retail.v2.ProductAttributeIntervalH\x00R\x18productAttributeInterval\x12:\n" +
 	"\x19representative_product_id\x18\x03 \x01(\tR\x17representativeProductIdB\x13\n" +
-	"\x11product_attribute\"\xde\"\n" +
-	"\rSearchRequest\x12!\n" +
-	"\tplacement\x18\x01 \x01(\tB\x03\xe0A\x02R\tplacement\x129\n" +
+	"\x11product_attribute\"\xe8\"\n" +
+	"\rSearchRequest\x12\"\n" +
+	"\tplacement\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\tplacement\x129\n" +
 	"\x06branch\x18\x02 \x01(\tB!\xfaA\x1e\n" +
 	"\x1cretail.googleapis.com/BranchR\x06branch\x12\x14\n" +
-	"\x05query\x18\x03 \x01(\tR\x05query\x12\"\n" +
+	"\x05query\x18\x03 \x01(\tR\x05query\x12#\n" +
 	"\n" +
-	"visitor_id\x18\x04 \x01(\tB\x03\xe0A\x02R\tvisitorId\x12=\n" +
+	"visitor_id\x18\x04 \x01(\tB\x04\xe2A\x01\x02R\tvisitorId\x12=\n" +
 	"\tuser_info\x18\x05 \x01(\v2 .google.cloud.retail.v2.UserInfoR\buserInfo\x12\x1b\n" +
 	"\tpage_size\x18\a \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
@@ -3153,21 +3132,21 @@ const file_google_cloud_retail_v2_search_service_proto_rawDesc = "" +
 	"\x14personalization_spec\x18  \x01(\v29.google.cloud.retail.v2.SearchRequest.PersonalizationSpecR\x13personalizationSpec\x12I\n" +
 	"\x06labels\x18\" \x03(\v21.google.cloud.retail.v2.SearchRequest.LabelsEntryR\x06labels\x12r\n" +
 	"\x15spell_correction_spec\x18# \x01(\v29.google.cloud.retail.v2.SearchRequest.SpellCorrectionSpecH\x00R\x13spellCorrectionSpec\x88\x01\x01\x12\x16\n" +
-	"\x06entity\x18& \x01(\tR\x06entity\x12\x81\x01\n" +
-	"\x1aconversational_search_spec\x18( \x01(\v2>.google.cloud.retail.v2.SearchRequest.ConversationalSearchSpecB\x03\xe0A\x01R\x18conversationalSearchSpec\x12o\n" +
-	"\x14tile_navigation_spec\x18) \x01(\v28.google.cloud.retail.v2.SearchRequest.TileNavigationSpecB\x03\xe0A\x01R\x12tileNavigationSpec\x12(\n" +
-	"\rlanguage_code\x18+ \x01(\tB\x03\xe0A\x01R\flanguageCode\x12$\n" +
-	"\vregion_code\x18, \x01(\tB\x03\xe0A\x01R\n" +
-	"regionCode\x12\x1e\n" +
-	"\bplace_id\x18. \x01(\tB\x03\xe0A\x01R\aplaceId\x12g\n" +
-	"\x0fuser_attributes\x18/ \x03(\v29.google.cloud.retail.v2.SearchRequest.UserAttributesEntryB\x03\xe0A\x01R\x0euserAttributes\x1a\xb2\x04\n" +
-	"\tFacetSpec\x12Z\n" +
-	"\tfacet_key\x18\x01 \x01(\v28.google.cloud.retail.v2.SearchRequest.FacetSpec.FacetKeyB\x03\xe0A\x02R\bfacetKey\x12\x14\n" +
+	"\x06entity\x18& \x01(\tR\x06entity\x12\x82\x01\n" +
+	"\x1aconversational_search_spec\x18( \x01(\v2>.google.cloud.retail.v2.SearchRequest.ConversationalSearchSpecB\x04\xe2A\x01\x01R\x18conversationalSearchSpec\x12p\n" +
+	"\x14tile_navigation_spec\x18) \x01(\v28.google.cloud.retail.v2.SearchRequest.TileNavigationSpecB\x04\xe2A\x01\x01R\x12tileNavigationSpec\x12)\n" +
+	"\rlanguage_code\x18+ \x01(\tB\x04\xe2A\x01\x01R\flanguageCode\x12%\n" +
+	"\vregion_code\x18, \x01(\tB\x04\xe2A\x01\x01R\n" +
+	"regionCode\x12\x1f\n" +
+	"\bplace_id\x18. \x01(\tB\x04\xe2A\x01\x01R\aplaceId\x12h\n" +
+	"\x0fuser_attributes\x18/ \x03(\v29.google.cloud.retail.v2.SearchRequest.UserAttributesEntryB\x04\xe2A\x01\x01R\x0euserAttributes\x1a\xb4\x04\n" +
+	"\tFacetSpec\x12[\n" +
+	"\tfacet_key\x18\x01 \x01(\v28.google.cloud.retail.v2.SearchRequest.FacetSpec.FacetKeyB\x04\xe2A\x01\x02R\bfacetKey\x12\x14\n" +
 	"\x05limit\x18\x02 \x01(\x05R\x05limit\x120\n" +
 	"\x14excluded_filter_keys\x18\x03 \x03(\tR\x12excludedFilterKeys\x126\n" +
-	"\x17enable_dynamic_position\x18\x04 \x01(\bR\x15enableDynamicPosition\x1a\xc8\x02\n" +
-	"\bFacetKey\x12\x15\n" +
-	"\x03key\x18\x01 \x01(\tB\x03\xe0A\x02R\x03key\x12>\n" +
+	"\x17enable_dynamic_position\x18\x04 \x01(\bR\x15enableDynamicPosition\x1a\xc9\x02\n" +
+	"\bFacetKey\x12\x16\n" +
+	"\x03key\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x03key\x12>\n" +
 	"\tintervals\x18\x02 \x03(\v2 .google.cloud.retail.v2.IntervalR\tintervals\x12+\n" +
 	"\x11restricted_values\x18\x03 \x03(\tR\x10restrictedValues\x12\x1a\n" +
 	"\bprefixes\x18\b \x03(\tR\bprefixes\x12\x1a\n" +

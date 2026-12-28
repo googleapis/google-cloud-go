@@ -212,6 +212,86 @@ func TestDocCreate(t *testing.T) {
 	}
 }
 
+func TestDocEmbeddedNilPointer(t *testing.T) {
+	type Profile struct {
+		Age int
+	}
+	type User struct {
+		*Profile
+		Name string
+	}
+
+	ctx := context.Background()
+	c, srv, cleanup := newMock(t)
+	defer cleanup()
+
+	doc := c.Collection("C").Doc("d")
+	user := User{Name: "Alice"}
+
+	// Set without merge omits fields of nil embedded pointer without panicking.
+	srv.addRPC(&pb.CommitRequest{
+		Database: "projects/projectID/databases/(default)",
+		Writes: []*pb.Write{
+			{
+				Operation: &pb.Write_Update{
+					Update: &pb.Document{
+						Name:   "projects/projectID/databases/(default)/documents/C/d",
+						Fields: map[string]*pb.Value{"Name": strval("Alice")},
+					},
+				},
+			},
+		},
+	}, commitResponseForSet)
+	if _, err := doc.Set(ctx, user); err != nil {
+		t.Fatalf("Set with nil embedded pointer: %v", err)
+	}
+
+	// Set with Merge targeting a field on a nil embedded pointer returns an error without panicking.
+	if _, err := doc.Set(ctx, user, Merge([]string{"Age"})); err == nil {
+		t.Errorf("Set with Merge on nil embedded pointer field: got nil, want error")
+	}
+
+	// Set with Merge targeting a non-embedded field succeeds when embedded pointer is nil.
+	srv.addRPC(&pb.CommitRequest{
+		Database: "projects/projectID/databases/(default)",
+		Writes: []*pb.Write{
+			{
+				Operation: &pb.Write_Update{
+					Update: &pb.Document{
+						Name:   "projects/projectID/databases/(default)/documents/C/d",
+						Fields: map[string]*pb.Value{"Name": strval("Alice")},
+					},
+				},
+				UpdateMask: &pb.DocumentMask{FieldPaths: []string{"Name"}},
+			},
+		},
+	}, commitResponseForSet)
+	if _, err := doc.Set(ctx, user, Merge([]string{"Name"})); err != nil {
+		t.Fatalf("Set with Merge on present field: %v", err)
+	}
+
+	// Create omits fields of nil embedded pointer without panicking.
+	srv.addRPC(&pb.CommitRequest{
+		Database: "projects/projectID/databases/(default)",
+		Writes: []*pb.Write{
+			{
+				Operation: &pb.Write_Update{
+					Update: &pb.Document{
+						Name:   "projects/projectID/databases/(default)/documents/C/d",
+						Fields: map[string]*pb.Value{"Name": strval("Alice")},
+					},
+				},
+				CurrentDocument: &pb.Precondition{
+					ConditionType: &pb.Precondition_Exists{Exists: false},
+				},
+			},
+		},
+	}, commitResponseForSet)
+	if _, err := doc.Create(ctx, user); err != nil {
+		t.Fatalf("Create with nil embedded pointer: %v", err)
+	}
+}
+
 func TestDocDelete(t *testing.T) {
 	ctx := context.Background()
 	c, srv, cleanup := newMock(t)

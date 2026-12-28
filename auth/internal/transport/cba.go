@@ -51,6 +51,8 @@ const (
 	mtlsMDSKey  = "/run/google-mds-mtls/client.key"
 )
 
+var errUniverseNotSupportedMTLS = errors.New("mTLS is not supported in any universe other than googleapis.com")
+
 // Type represents the type of transport used.
 type Type int
 
@@ -65,24 +67,26 @@ const (
 // transport packages in order to avoid cyclic deps. It correlates 1:1 with
 // fields on httptransport.Options and grpctransport.Options.
 type Options struct {
-	Endpoint                string
-	DefaultEndpointTemplate string
-	DefaultMTLSEndpoint     string
-	ClientCertProvider      cert.Provider
-	Client                  *http.Client
-	UniverseDomain          string
-	EnableDirectPath        bool
-	EnableDirectPathXds     bool
-	Logger                  *slog.Logger
+	Endpoint                            string
+	DefaultEndpointTemplate             string
+	DefaultMTLSEndpoint                 string
+	ClientCertProvider                  cert.Provider
+	Client                              *http.Client
+	UniverseDomain                      string
+	EnableDirectPath                    bool
+	EnableDirectPathXds                 bool
+	EnableDirectPathXdsOverInterconnect bool
+	Logger                              *slog.Logger
 }
 
 // getUniverseDomain returns the default service domain for a given Cloud
-// universe.
+// universe, falling back to GOOGLE_CLOUD_UNIVERSE_DOMAIN and then
+// internal.DefaultUniverseDomain.
 func (o *Options) getUniverseDomain() string {
-	if o.UniverseDomain == "" {
-		return internal.DefaultUniverseDomain
+	if o == nil {
+		return ResolveUniverseDomain("")
 	}
-	return o.UniverseDomain
+	return ResolveUniverseDomain(o.UniverseDomain)
 }
 
 // isUniverseDomainGDU returns true if the universe domain is the default Google
@@ -109,6 +113,10 @@ func (o *Options) defaultMTLSEndpoint() string {
 		return ""
 	}
 	return strings.Replace(o.DefaultMTLSEndpoint, universeDomainPlaceholder, o.getUniverseDomain(), 1)
+}
+
+func (o *Options) supportsNonGDUMTLS() bool {
+	return strings.Contains(o.DefaultMTLSEndpoint, universeDomainPlaceholder)
 }
 
 // mergedEndpoint merges a user-provided Endpoint of format host[:port] with the
@@ -330,6 +338,9 @@ func getEndpoint(opts *Options, clientCertSource cert.Provider) (string, error) 
 	if opts.Endpoint == "" {
 		mtlsMode := getMTLSMode()
 		if mtlsMode == mTLSModeAlways || (clientCertSource != nil && mtlsMode == mTLSModeAuto) {
+			if !opts.isUniverseDomainGDU() && !opts.supportsNonGDUMTLS() {
+				return "", errUniverseNotSupportedMTLS
+			}
 			return opts.defaultMTLSEndpoint(), nil
 		}
 		return opts.defaultEndpoint(), nil

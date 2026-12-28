@@ -73,12 +73,13 @@ type JobServiceClient interface {
 	// This API has two different kinds of endpoint URIs, as this method supports
 	// a variety of use cases.
 	//
-	//   - The *Metadata* URI is used for most interactions, as it accepts the job
-	//     configuration directly.
-	//   - The *Upload* URI is ONLY for the case when you're sending both a load job
-	//     configuration and a data stream together.  In this case, the Upload URI
-	//     accepts the job configuration and the data as two distinct multipart MIME
-	//     parts.
+	// * The *Metadata* URI is used for most interactions, as it accepts the job
+	//   configuration directly.
+	// * The *Upload* URI is ONLY for the case when you're sending both a load job
+	//   configuration and a data stream together.  In this case, the Upload URI
+	//   accepts the job configuration and the data as two distinct multipart MIME
+	//   parts.
+	//
 	//
 	// # IAM Permissions
 	//
@@ -86,12 +87,12 @@ type JobServiceClient interface {
 	//
 	// Additional permissions are required depending on the job type:
 	//
-	//   - **Load, Export, and Copy jobs**: Generally require data-level
-	//     permissions such as `bigquery.tables.export` or access to external
-	//     storage.
-	//   - **Query jobs**: Permissions are dependent on the SQL statement.
-	//     Complex queries (DDL, DCL) may require additional permissions to
-	//     create reservations, modify IAM policies, or update project settings.
+	// - **Load, Export, and Copy jobs**: Generally require data-level
+	//   permissions such as `bigquery.tables.export` or access to external
+	//   storage.
+	// - **Query jobs**: Permissions are dependent on the SQL statement.
+	//   Complex queries (DDL, DCL) may require additional permissions to
+	//   create reservations, modify IAM policies, or update project settings.
 	InsertJob(ctx context.Context, in *InsertJobRequest, opts ...grpc.CallOption) (*Job, error)
 	// Requests the deletion of the metadata of a job. This call returns when the
 	// job's metadata is deleted.
@@ -113,10 +114,10 @@ type JobServiceClient interface {
 	//
 	// Additional access is granted based on the following permissions:
 	//
-	//   - Users with the `bigquery.jobs.listAll` permission can list all jobs with
-	//     all metadata.
-	//   - Users with the `bigquery.jobs.list` permission can list all jobs, but
-	//     with redacted information for jobs they did not create.
+	// - Users with the `bigquery.jobs.listAll` permission can list all jobs with
+	//   all metadata.
+	// - Users with the `bigquery.jobs.list` permission can list all jobs, but
+	//   with redacted information for jobs they did not create.
 	ListJobs(ctx context.Context, in *ListJobsRequest, opts ...grpc.CallOption) (*JobList, error)
 	// RPC to get the results of a query job.
 	//
@@ -124,14 +125,14 @@ type JobServiceClient interface {
 	//
 	// Requires the following IAM permission(s) to use this method:
 	//
-	//   - `bigquery.jobs.get` on the job.
-	//   - `bigquery.tables.getData` on the destination table.
+	//  - `bigquery.jobs.get` on the job.
+	//  - `bigquery.tables.getData` on the destination table.
 	//
 	// If the user matches the creator of the job, the following IAM permission(s)
 	// are required instead:
 	//
-	//   - `bigquery.jobs.create` on the project.
-	//   - `bigquery.tables.getData` on the destination table.
+	//  - `bigquery.jobs.create` on the project.
+	//  - `bigquery.tables.getData` on the destination table.
 	GetQueryResults(ctx context.Context, in *GetQueryResultsRequest, opts ...grpc.CallOption) (*GetQueryResultsResponse, error)
 	// Runs a BigQuery SQL query synchronously and returns query results if the
 	// query completes within a specified timeout.
@@ -247,12 +248,13 @@ type JobServiceServer interface {
 	// This API has two different kinds of endpoint URIs, as this method supports
 	// a variety of use cases.
 	//
-	//   - The *Metadata* URI is used for most interactions, as it accepts the job
-	//     configuration directly.
-	//   - The *Upload* URI is ONLY for the case when you're sending both a load job
-	//     configuration and a data stream together.  In this case, the Upload URI
-	//     accepts the job configuration and the data as two distinct multipart MIME
-	//     parts.
+	// * The *Metadata* URI is used for most interactions, as it accepts the job
+	//   configuration directly.
+	// * The *Upload* URI is ONLY for the case when you're sending both a load job
+	//   configuration and a data stream together.  In this case, the Upload URI
+	//   accepts the job configuration and the data as two distinct multipart MIME
+	//   parts.
+	//
 	//
 	// # IAM Permissions
 	//
@@ -260,12 +262,12 @@ type JobServiceServer interface {
 	//
 	// Additional permissions are required depending on the job type:
 	//
-	//   - **Load, Export, and Copy jobs**: Generally require data-level
-	//     permissions such as `bigquery.tables.export` or access to external
-	//     storage.
-	//   - **Query jobs**: Permissions are dependent on the SQL statement.
-	//     Complex queries (DDL, DCL) may require additional permissions to
-	//     create reservations, modify IAM policies, or update project settings.
+	// - **Load, Export, and Copy jobs**: Generally require data-level
+	//   permissions such as `bigquery.tables.export` or access to external
+	//   storage.
+	// - **Query jobs**: Permissions are dependent on the SQL statement.
+	//   Complex queries (DDL, DCL) may require additional permissions to
+	//   create reservations, modify IAM policies, or update project settings.
 	InsertJob(context.Context, *InsertJobRequest) (*Job, error)
 	// Requests the deletion of the metadata of a job. This call returns when the
 	// job's metadata is deleted.
@@ -287,10 +289,10 @@ type JobServiceServer interface {
 	//
 	// Additional access is granted based on the following permissions:
 	//
-	//   - Users with the `bigquery.jobs.listAll` permission can list all jobs with
-	//     all metadata.
-	//   - Users with the `bigquery.jobs.list` permission can list all jobs, but
-	//     with redacted information for jobs they did not create.
+	// - Users with the `bigquery.jobs.listAll` permission can list all jobs with
+	//   all metadata.
+	// - Users with the `bigquery.jobs.list` permission can list all jobs, but
+	//   with redacted information for jobs they did not create.
 	ListJobs(context.Context, *ListJobsRequest) (*JobList, error)
 	// RPC to get the results of a query job.
 	//
@@ -298,14 +300,14 @@ type JobServiceServer interface {
 	//
 	// Requires the following IAM permission(s) to use this method:
 	//
-	//   - `bigquery.jobs.get` on the job.
-	//   - `bigquery.tables.getData` on the destination table.
+	//  - `bigquery.jobs.get` on the job.
+	//  - `bigquery.tables.getData` on the destination table.
 	//
 	// If the user matches the creator of the job, the following IAM permission(s)
 	// are required instead:
 	//
-	//   - `bigquery.jobs.create` on the project.
-	//   - `bigquery.tables.getData` on the destination table.
+	//  - `bigquery.jobs.create` on the project.
+	//  - `bigquery.tables.getData` on the destination table.
 	GetQueryResults(context.Context, *GetQueryResultsRequest) (*GetQueryResultsResponse, error)
 	// Runs a BigQuery SQL query synchronously and returns query results if the
 	// query completes within a specified timeout.

@@ -392,6 +392,43 @@ func NewNotificationsApiClient(ctx context.Context, opts ...option.ClientOption)
 		client.CallOptions.ListNotificationSubscriptions = append(client.CallOptions.ListNotificationSubscriptions, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetNotificationSubscriptionHealthMetrics = append(client.CallOptions.GetNotificationSubscriptionHealthMetrics, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "merchantapi",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shopping/merchant/notifications/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "merchantapi.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetNotificationSubscription = append(client.CallOptions.GetNotificationSubscription, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateNotificationSubscription = append(client.CallOptions.CreateNotificationSubscription, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateNotificationSubscription = append(client.CallOptions.UpdateNotificationSubscription, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteNotificationSubscription = append(client.CallOptions.DeleteNotificationSubscription, gax.WithClientTracing(tracing))
+		client.CallOptions.ListNotificationSubscriptions = append(client.CallOptions.ListNotificationSubscriptions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetNotificationSubscriptionHealthMetrics = append(client.CallOptions.GetNotificationSubscriptionHealthMetrics, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "merchantapi",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shopping/merchant/notifications/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "merchantapi.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetNotificationSubscription = append(client.CallOptions.GetNotificationSubscription, gax.WithClientLogging(logging))
+		client.CallOptions.CreateNotificationSubscription = append(client.CallOptions.CreateNotificationSubscription, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateNotificationSubscription = append(client.CallOptions.UpdateNotificationSubscription, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteNotificationSubscription = append(client.CallOptions.DeleteNotificationSubscription, gax.WithClientLogging(logging))
+		client.CallOptions.ListNotificationSubscriptions = append(client.CallOptions.ListNotificationSubscriptions, gax.WithClientLogging(logging))
+		client.CallOptions.GetNotificationSubscriptionHealthMetrics = append(client.CallOptions.GetNotificationSubscriptionHealthMetrics, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -460,11 +497,11 @@ func NewNotificationsApiRESTClient(ctx context.Context, opts ...option.ClientOpt
 		return nil, err
 	}
 
-	callOpts := defaultNotificationsApiRESTCallOptions()
+	client := NotificationsApiClient{CallOptions: defaultNotificationsApiRESTCallOptions()}
 	c := &notificationsApiRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -481,15 +518,53 @@ func NewNotificationsApiRESTClient(ctx context.Context, opts ...option.ClientOpt
 			}),
 		)
 
-		callOpts.GetNotificationSubscription = append(callOpts.GetNotificationSubscription, gax.WithClientMetrics(metrics))
-		callOpts.CreateNotificationSubscription = append(callOpts.CreateNotificationSubscription, gax.WithClientMetrics(metrics))
-		callOpts.UpdateNotificationSubscription = append(callOpts.UpdateNotificationSubscription, gax.WithClientMetrics(metrics))
-		callOpts.DeleteNotificationSubscription = append(callOpts.DeleteNotificationSubscription, gax.WithClientMetrics(metrics))
-		callOpts.ListNotificationSubscriptions = append(callOpts.ListNotificationSubscriptions, gax.WithClientMetrics(metrics))
-		callOpts.GetNotificationSubscriptionHealthMetrics = append(callOpts.GetNotificationSubscriptionHealthMetrics, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetNotificationSubscription = append(client.CallOptions.GetNotificationSubscription, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateNotificationSubscription = append(client.CallOptions.CreateNotificationSubscription, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateNotificationSubscription = append(client.CallOptions.UpdateNotificationSubscription, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteNotificationSubscription = append(client.CallOptions.DeleteNotificationSubscription, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListNotificationSubscriptions = append(client.CallOptions.ListNotificationSubscriptions, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetNotificationSubscriptionHealthMetrics = append(client.CallOptions.GetNotificationSubscriptionHealthMetrics, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "merchantapi",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shopping/merchant/notifications/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "merchantapi.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetNotificationSubscription = append(client.CallOptions.GetNotificationSubscription, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateNotificationSubscription = append(client.CallOptions.CreateNotificationSubscription, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateNotificationSubscription = append(client.CallOptions.UpdateNotificationSubscription, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteNotificationSubscription = append(client.CallOptions.DeleteNotificationSubscription, gax.WithClientTracing(tracing))
+		client.CallOptions.ListNotificationSubscriptions = append(client.CallOptions.ListNotificationSubscriptions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetNotificationSubscriptionHealthMetrics = append(client.CallOptions.GetNotificationSubscriptionHealthMetrics, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "merchantapi",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shopping/merchant/notifications/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "merchantapi.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetNotificationSubscription = append(client.CallOptions.GetNotificationSubscription, gax.WithClientLogging(logging))
+		client.CallOptions.CreateNotificationSubscription = append(client.CallOptions.CreateNotificationSubscription, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateNotificationSubscription = append(client.CallOptions.UpdateNotificationSubscription, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteNotificationSubscription = append(client.CallOptions.DeleteNotificationSubscription, gax.WithClientLogging(logging))
+		client.CallOptions.ListNotificationSubscriptions = append(client.CallOptions.ListNotificationSubscriptions, gax.WithClientLogging(logging))
+		client.CallOptions.GetNotificationSubscriptionHealthMetrics = append(client.CallOptions.GetNotificationSubscriptionHealthMetrics, gax.WithClientLogging(logging))
 	}
 
-	return &NotificationsApiClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultNotificationsApiRESTClientOptions() []option.ClientOption {
@@ -534,9 +609,6 @@ func (c *notificationsApiGRPCClient) GetNotificationSubscription(ctx context.Con
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//merchantapi.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.notifications.v1.NotificationsApiService/GetNotificationSubscription")
 	}
@@ -558,9 +630,6 @@ func (c *notificationsApiGRPCClient) CreateNotificationSubscription(ctx context.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//merchantapi.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.notifications.v1.NotificationsApiService/CreateNotificationSubscription")
 	}
@@ -603,9 +672,6 @@ func (c *notificationsApiGRPCClient) DeleteNotificationSubscription(ctx context.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//merchantapi.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.notifications.v1.NotificationsApiService/DeleteNotificationSubscription")
 	}
@@ -623,9 +689,6 @@ func (c *notificationsApiGRPCClient) ListNotificationSubscriptions(ctx context.C
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//merchantapi.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.notifications.v1.NotificationsApiService/ListNotificationSubscriptions")
 	}
@@ -675,9 +738,6 @@ func (c *notificationsApiGRPCClient) GetNotificationSubscriptionHealthMetrics(ct
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//merchantapi.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.notifications.v1.NotificationsApiService/GetNotificationSubscriptionHealthMetrics")
 	}
@@ -700,6 +760,11 @@ func (c *notificationsApiRESTClient) GetNotificationSubscription(ctx context.Con
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/notifications/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -713,9 +778,6 @@ func (c *notificationsApiRESTClient) GetNotificationSubscription(ctx context.Con
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//merchantapi.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.notifications.v1.NotificationsApiService/GetNotificationSubscription")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/notifications/v1/{name=accounts/*/notificationsubscriptions/*}")
@@ -786,6 +848,11 @@ func (c *notificationsApiRESTClient) CreateNotificationSubscription(ctx context.
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/notifications/v1/%v/notificationsubscriptions", req.GetParent())
 
 	params := url.Values{}
@@ -799,9 +866,6 @@ func (c *notificationsApiRESTClient) CreateNotificationSubscription(ctx context.
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//merchantapi.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.notifications.v1.NotificationsApiService/CreateNotificationSubscription")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/notifications/v1/{parent=accounts/*}/notificationsubscriptions")
@@ -848,6 +912,11 @@ func (c *notificationsApiRESTClient) UpdateNotificationSubscription(ctx context.
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetNotificationSubscription().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/notifications/v1/%v", req.GetNotificationSubscription().GetName())
@@ -911,6 +980,11 @@ func (c *notificationsApiRESTClient) DeleteNotificationSubscription(ctx context.
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/notifications/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -924,13 +998,11 @@ func (c *notificationsApiRESTClient) DeleteNotificationSubscription(ctx context.
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//merchantapi.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.notifications.v1.NotificationsApiService/DeleteNotificationSubscription")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/notifications/v1/{name=accounts/*/notificationsubscriptions/*}")
 	}
+	opts = append((*c.CallOptions).DeleteNotificationSubscription[0:len((*c.CallOptions).DeleteNotificationSubscription):len((*c.CallOptions).DeleteNotificationSubscription)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -949,6 +1021,11 @@ func (c *notificationsApiRESTClient) DeleteNotificationSubscription(ctx context.
 
 // ListNotificationSubscriptions gets all the notification subscriptions for a merchant.
 func (c *notificationsApiRESTClient) ListNotificationSubscriptions(ctx context.Context, req *notificationspb.ListNotificationSubscriptionsRequest, opts ...gax.CallOption) *NotificationSubscriptionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.notifications.v1.NotificationsApiService/ListNotificationSubscriptions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/notifications/v1/{parent=accounts/*}/notificationsubscriptions")
+	}
+	opts = append((*c.CallOptions).ListNotificationSubscriptions[0:len((*c.CallOptions).ListNotificationSubscriptions):len((*c.CallOptions).ListNotificationSubscriptions)], opts...)
 	it := &NotificationSubscriptionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -966,6 +1043,11 @@ func (c *notificationsApiRESTClient) ListNotificationSubscriptions(ctx context.C
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/notifications/v1/%v/notificationsubscriptions", req.GetParent())
 
 		params := url.Values{}
@@ -980,7 +1062,10 @@ func (c *notificationsApiRESTClient) ListNotificationSubscriptions(ctx context.C
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -990,6 +1075,7 @@ func (c *notificationsApiRESTClient) ListNotificationSubscriptions(ctx context.C
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListNotificationSubscriptions")
@@ -1033,6 +1119,11 @@ func (c *notificationsApiRESTClient) GetNotificationSubscriptionHealthMetrics(ct
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/notifications/v1/%v:getHealth", req.GetName())
 
 	params := url.Values{}
@@ -1046,9 +1137,6 @@ func (c *notificationsApiRESTClient) GetNotificationSubscriptionHealthMetrics(ct
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//merchantapi.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.notifications.v1.NotificationsApiService/GetNotificationSubscriptionHealthMetrics")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/notifications/v1/{name=accounts/*/notificationsubscriptions/*}:getHealth")

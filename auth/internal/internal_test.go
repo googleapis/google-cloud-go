@@ -17,7 +17,9 @@ package internal
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
+	"net/http/httptest"
 	"reflect"
 	"testing"
 
@@ -57,6 +59,38 @@ func TestComputeUniverseDomainProvider(t *testing.T) {
 			want:    "example.com",
 			wantErr: nil,
 		},
+		{
+			name: "test wrapped error 404",
+			getFunc: func(context.Context, *metadata.Client) (string, error) {
+				return "", fmt.Errorf("wrapped: %w", notDefinedError)
+			},
+			want:    DefaultUniverseDomain,
+			wantErr: nil,
+		},
+		{
+			name: "test valid with trailing newline",
+			getFunc: func(context.Context, *metadata.Client) (string, error) {
+				return "example.com\n", nil
+			},
+			want:    "example.com",
+			wantErr: nil,
+		},
+		{
+			name: "test empty defaults to GDU",
+			getFunc: func(context.Context, *metadata.Client) (string, error) {
+				return "", nil
+			},
+			want:    DefaultUniverseDomain,
+			wantErr: nil,
+		},
+		{
+			name: "test whitespace defaults to GDU",
+			getFunc: func(context.Context, *metadata.Client) (string, error) {
+				return "  \n", nil
+			},
+			want:    DefaultUniverseDomain,
+			wantErr: nil,
+		},
 	}
 
 	oldGet := httpGetMetadataUniverseDomain
@@ -75,6 +109,41 @@ func TestComputeUniverseDomainProvider(t *testing.T) {
 				t.Errorf("got %v; want %v", got, tc.want)
 			}
 		})
+	}
+}
+
+func TestComputeUniverseDomainProvider_CachingAndRetry(t *testing.T) {
+	oldGet := httpGetMetadataUniverseDomain
+	t.Cleanup(func() {
+		httpGetMetadataUniverseDomain = oldGet
+	})
+
+	transientErr := errors.New("transient mds error")
+	calls := 0
+	httpGetMetadataUniverseDomain = func(context.Context, *metadata.Client) (string, error) {
+		calls++
+		if calls == 1 {
+			return "", transientErr
+		}
+		return "example.com\n", nil
+	}
+
+	c := &ComputeUniverseDomainProvider{}
+
+	// First call fails and must not poison subsequent lookups.
+	if got, err := c.GetProperty(context.Background()); !errors.Is(err, transientErr) || got != "" {
+		t.Fatalf("first GetProperty() = (%q, %v), want (\"\", %v)", got, err, transientErr)
+	}
+	// Second call succeeds and caches the result.
+	if got, err := c.GetProperty(context.Background()); err != nil || got != "example.com" {
+		t.Fatalf("second GetProperty() = (%q, %v), want (%q, nil)", got, err, "example.com")
+	}
+	// Third call hits the cache without invoking MDS again.
+	if got, err := c.GetProperty(context.Background()); err != nil || got != "example.com" {
+		t.Fatalf("third GetProperty() = (%q, %v), want (%q, nil)", got, err, "example.com")
+	}
+	if calls != 2 {
+		t.Errorf("httpGetMetadataUniverseDomain calls = %d, want 2", calls)
 	}
 }
 
@@ -104,6 +173,9 @@ func TestDefaultClient(t *testing.T) {
 	if got.Transport == http.DefaultTransport {
 		t.Errorf("DefaultClient() = %v, expected a clone of http.DefaultTransport", got)
 	}
+	if got.CheckRedirect == nil || got.CheckRedirect(nil, nil) != http.ErrUseLastResponse {
+		t.Errorf("DefaultClient().CheckRedirect did not return http.ErrUseLastResponse")
+	}
 
 	cloneTransport := &http.Transport{}
 	http.DefaultTransport = &fakeClonableTransport{clone: cloneTransport}
@@ -111,12 +183,44 @@ func TestDefaultClient(t *testing.T) {
 	if got.Transport != cloneTransport {
 		t.Errorf("DefaultClient() = %v, want %v", got, cloneTransport)
 	}
+	if got.CheckRedirect == nil || got.CheckRedirect(nil, nil) != http.ErrUseLastResponse {
+		t.Errorf("DefaultClient().CheckRedirect did not return http.ErrUseLastResponse")
+	}
 
 	fakeTransport := &fakeTransport{}
 	http.DefaultTransport = fakeTransport
 	got = DefaultClient()
 	if got.Transport != fakeTransport {
 		t.Errorf("DefaultClient() = %v, want %v", got, fakeTransport)
+	}
+	if got.CheckRedirect == nil || got.CheckRedirect(nil, nil) != http.ErrUseLastResponse {
+		t.Errorf("DefaultClient().CheckRedirect did not return http.ErrUseLastResponse")
+	}
+}
+
+func TestDefaultClient_DisablesRedirects(t *testing.T) {
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/redirected" {
+			t.Error("client unexpectedly followed redirect")
+			w.WriteHeader(http.StatusOK)
+			return
+		}
+		http.Redirect(w, r, "/redirected", http.StatusFound)
+	}))
+	defer ts.Close()
+
+	client := DefaultClient()
+	resp, err := client.Get(ts.URL)
+	if err != nil {
+		t.Fatalf("client.Get() = %v, want nil", err)
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusFound {
+		t.Errorf("got status %d, want %d", resp.StatusCode, http.StatusFound)
+	}
+	if got, want := resp.Header.Get("Location"), "/redirected"; got != want {
+		t.Errorf("got Location %q, want %q", got, want)
 	}
 }
 

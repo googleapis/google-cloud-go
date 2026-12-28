@@ -95,6 +95,7 @@ type AgentCallOptions struct {
 	ListAppVersions          []gax.CallOption
 	GetAppVersion            []gax.CallOption
 	CreateAppVersion         []gax.CallOption
+	UpdateAppVersion         []gax.CallOption
 	DeleteAppVersion         []gax.CallOption
 	RestoreAppVersion        []gax.CallOption
 	GenerateAppResource      []gax.CallOption
@@ -711,6 +712,19 @@ func defaultAgentCallOptions() *AgentCallOptions {
 			}),
 		},
 		CreateAppVersion: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnCodes([]codes.Code{
+					codes.DeadlineExceeded,
+					codes.Unavailable,
+				}, gax.Backoff{
+					Initial:    100 * time.Millisecond,
+					Max:        60000 * time.Millisecond,
+					Multiplier: 1.30,
+				})
+			}),
+		},
+		UpdateAppVersion: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnCodes([]codes.Code{
@@ -1351,6 +1365,18 @@ func defaultAgentRESTCallOptions() *AgentCallOptions {
 					http.StatusServiceUnavailable)
 			}),
 		},
+		UpdateAppVersion: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnHTTPCodes(gax.Backoff{
+					Initial:    100 * time.Millisecond,
+					Max:        60000 * time.Millisecond,
+					Multiplier: 1.30,
+				},
+					http.StatusGatewayTimeout,
+					http.StatusServiceUnavailable)
+			}),
+		},
 		DeleteAppVersion: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
@@ -1476,6 +1502,7 @@ type internalAgentClient interface {
 	ListAppVersions(context.Context, *cespb.ListAppVersionsRequest, ...gax.CallOption) *AppVersionIterator
 	GetAppVersion(context.Context, *cespb.GetAppVersionRequest, ...gax.CallOption) (*cespb.AppVersion, error)
 	CreateAppVersion(context.Context, *cespb.CreateAppVersionRequest, ...gax.CallOption) (*cespb.AppVersion, error)
+	UpdateAppVersion(context.Context, *cespb.UpdateAppVersionRequest, ...gax.CallOption) (*cespb.AppVersion, error)
 	DeleteAppVersion(context.Context, *cespb.DeleteAppVersionRequest, ...gax.CallOption) error
 	RestoreAppVersion(context.Context, *cespb.RestoreAppVersionRequest, ...gax.CallOption) (*RestoreAppVersionOperation, error)
 	RestoreAppVersionOperation(name string) *RestoreAppVersionOperation
@@ -1792,6 +1819,11 @@ func (c *AgentClient) CreateAppVersion(ctx context.Context, req *cespb.CreateApp
 	return c.internalClient.CreateAppVersion(ctx, req, opts...)
 }
 
+// UpdateAppVersion updates the specified app version.
+func (c *AgentClient) UpdateAppVersion(ctx context.Context, req *cespb.UpdateAppVersionRequest, opts ...gax.CallOption) (*cespb.AppVersion, error) {
+	return c.internalClient.UpdateAppVersion(ctx, req, opts...)
+}
+
 // DeleteAppVersion deletes the specified app version.
 func (c *AgentClient) DeleteAppVersion(ctx context.Context, req *cespb.DeleteAppVersionRequest, opts ...gax.CallOption) error {
 	return c.internalClient.DeleteAppVersion(ctx, req, opts...)
@@ -2002,6 +2034,7 @@ func NewAgentClient(ctx context.Context, opts ...option.ClientOption) (*AgentCli
 		client.CallOptions.ListAppVersions = append(client.CallOptions.ListAppVersions, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetAppVersion = append(client.CallOptions.GetAppVersion, gax.WithClientMetrics(metrics))
 		client.CallOptions.CreateAppVersion = append(client.CallOptions.CreateAppVersion, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateAppVersion = append(client.CallOptions.UpdateAppVersion, gax.WithClientMetrics(metrics))
 		client.CallOptions.DeleteAppVersion = append(client.CallOptions.DeleteAppVersion, gax.WithClientMetrics(metrics))
 		client.CallOptions.RestoreAppVersion = append(client.CallOptions.RestoreAppVersion, gax.WithClientMetrics(metrics))
 		client.CallOptions.GenerateAppResource = append(client.CallOptions.GenerateAppResource, gax.WithClientMetrics(metrics))
@@ -2014,10 +2047,155 @@ func NewAgentClient(ctx context.Context, opts ...option.ClientOption) (*AgentCli
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "ces",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/ces/apiv1beta",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "ces.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListApps = append(client.CallOptions.ListApps, gax.WithClientTracing(tracing))
+		client.CallOptions.GetApp = append(client.CallOptions.GetApp, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateApp = append(client.CallOptions.CreateApp, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateApp = append(client.CallOptions.UpdateApp, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteApp = append(client.CallOptions.DeleteApp, gax.WithClientTracing(tracing))
+		client.CallOptions.ExportApp = append(client.CallOptions.ExportApp, gax.WithClientTracing(tracing))
+		client.CallOptions.ImportApp = append(client.CallOptions.ImportApp, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSecuritySettings = append(client.CallOptions.GetSecuritySettings, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSecuritySettings = append(client.CallOptions.UpdateSecuritySettings, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAgents = append(client.CallOptions.ListAgents, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAgent = append(client.CallOptions.GetAgent, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAgent = append(client.CallOptions.CreateAgent, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAgent = append(client.CallOptions.UpdateAgent, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAgent = append(client.CallOptions.DeleteAgent, gax.WithClientTracing(tracing))
+		client.CallOptions.ListExamples = append(client.CallOptions.ListExamples, gax.WithClientTracing(tracing))
+		client.CallOptions.GetExample = append(client.CallOptions.GetExample, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateExample = append(client.CallOptions.CreateExample, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateExample = append(client.CallOptions.UpdateExample, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteExample = append(client.CallOptions.DeleteExample, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTools = append(client.CallOptions.ListTools, gax.WithClientTracing(tracing))
+		client.CallOptions.GetTool = append(client.CallOptions.GetTool, gax.WithClientTracing(tracing))
+		client.CallOptions.ListConversations = append(client.CallOptions.ListConversations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetConversation = append(client.CallOptions.GetConversation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteConversation = append(client.CallOptions.DeleteConversation, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchDeleteConversations = append(client.CallOptions.BatchDeleteConversations, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateTool = append(client.CallOptions.CreateTool, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateTool = append(client.CallOptions.UpdateTool, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteTool = append(client.CallOptions.DeleteTool, gax.WithClientTracing(tracing))
+		client.CallOptions.ListGuardrails = append(client.CallOptions.ListGuardrails, gax.WithClientTracing(tracing))
+		client.CallOptions.GetGuardrail = append(client.CallOptions.GetGuardrail, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateGuardrail = append(client.CallOptions.CreateGuardrail, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateGuardrail = append(client.CallOptions.UpdateGuardrail, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteGuardrail = append(client.CallOptions.DeleteGuardrail, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDeployments = append(client.CallOptions.ListDeployments, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDeployment = append(client.CallOptions.GetDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDeployment = append(client.CallOptions.CreateDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDeployment = append(client.CallOptions.UpdateDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDeployment = append(client.CallOptions.DeleteDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.ListToolsets = append(client.CallOptions.ListToolsets, gax.WithClientTracing(tracing))
+		client.CallOptions.GetToolset = append(client.CallOptions.GetToolset, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateToolset = append(client.CallOptions.CreateToolset, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateToolset = append(client.CallOptions.UpdateToolset, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteToolset = append(client.CallOptions.DeleteToolset, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAppVersions = append(client.CallOptions.ListAppVersions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAppVersion = append(client.CallOptions.GetAppVersion, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAppVersion = append(client.CallOptions.CreateAppVersion, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAppVersion = append(client.CallOptions.UpdateAppVersion, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAppVersion = append(client.CallOptions.DeleteAppVersion, gax.WithClientTracing(tracing))
+		client.CallOptions.RestoreAppVersion = append(client.CallOptions.RestoreAppVersion, gax.WithClientTracing(tracing))
+		client.CallOptions.GenerateAppResource = append(client.CallOptions.GenerateAppResource, gax.WithClientTracing(tracing))
+		client.CallOptions.ListChangelogs = append(client.CallOptions.ListChangelogs, gax.WithClientTracing(tracing))
+		client.CallOptions.GetChangelog = append(client.CallOptions.GetChangelog, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "ces",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/ces/apiv1beta",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "ces.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListApps = append(client.CallOptions.ListApps, gax.WithClientLogging(logging))
+		client.CallOptions.GetApp = append(client.CallOptions.GetApp, gax.WithClientLogging(logging))
+		client.CallOptions.CreateApp = append(client.CallOptions.CreateApp, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateApp = append(client.CallOptions.UpdateApp, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteApp = append(client.CallOptions.DeleteApp, gax.WithClientLogging(logging))
+		client.CallOptions.ExportApp = append(client.CallOptions.ExportApp, gax.WithClientLogging(logging))
+		client.CallOptions.ImportApp = append(client.CallOptions.ImportApp, gax.WithClientLogging(logging))
+		client.CallOptions.GetSecuritySettings = append(client.CallOptions.GetSecuritySettings, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSecuritySettings = append(client.CallOptions.UpdateSecuritySettings, gax.WithClientLogging(logging))
+		client.CallOptions.ListAgents = append(client.CallOptions.ListAgents, gax.WithClientLogging(logging))
+		client.CallOptions.GetAgent = append(client.CallOptions.GetAgent, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAgent = append(client.CallOptions.CreateAgent, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAgent = append(client.CallOptions.UpdateAgent, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAgent = append(client.CallOptions.DeleteAgent, gax.WithClientLogging(logging))
+		client.CallOptions.ListExamples = append(client.CallOptions.ListExamples, gax.WithClientLogging(logging))
+		client.CallOptions.GetExample = append(client.CallOptions.GetExample, gax.WithClientLogging(logging))
+		client.CallOptions.CreateExample = append(client.CallOptions.CreateExample, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateExample = append(client.CallOptions.UpdateExample, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteExample = append(client.CallOptions.DeleteExample, gax.WithClientLogging(logging))
+		client.CallOptions.ListTools = append(client.CallOptions.ListTools, gax.WithClientLogging(logging))
+		client.CallOptions.GetTool = append(client.CallOptions.GetTool, gax.WithClientLogging(logging))
+		client.CallOptions.ListConversations = append(client.CallOptions.ListConversations, gax.WithClientLogging(logging))
+		client.CallOptions.GetConversation = append(client.CallOptions.GetConversation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteConversation = append(client.CallOptions.DeleteConversation, gax.WithClientLogging(logging))
+		client.CallOptions.BatchDeleteConversations = append(client.CallOptions.BatchDeleteConversations, gax.WithClientLogging(logging))
+		client.CallOptions.CreateTool = append(client.CallOptions.CreateTool, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateTool = append(client.CallOptions.UpdateTool, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteTool = append(client.CallOptions.DeleteTool, gax.WithClientLogging(logging))
+		client.CallOptions.ListGuardrails = append(client.CallOptions.ListGuardrails, gax.WithClientLogging(logging))
+		client.CallOptions.GetGuardrail = append(client.CallOptions.GetGuardrail, gax.WithClientLogging(logging))
+		client.CallOptions.CreateGuardrail = append(client.CallOptions.CreateGuardrail, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateGuardrail = append(client.CallOptions.UpdateGuardrail, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteGuardrail = append(client.CallOptions.DeleteGuardrail, gax.WithClientLogging(logging))
+		client.CallOptions.ListDeployments = append(client.CallOptions.ListDeployments, gax.WithClientLogging(logging))
+		client.CallOptions.GetDeployment = append(client.CallOptions.GetDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDeployment = append(client.CallOptions.CreateDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDeployment = append(client.CallOptions.UpdateDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDeployment = append(client.CallOptions.DeleteDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.ListToolsets = append(client.CallOptions.ListToolsets, gax.WithClientLogging(logging))
+		client.CallOptions.GetToolset = append(client.CallOptions.GetToolset, gax.WithClientLogging(logging))
+		client.CallOptions.CreateToolset = append(client.CallOptions.CreateToolset, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateToolset = append(client.CallOptions.UpdateToolset, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteToolset = append(client.CallOptions.DeleteToolset, gax.WithClientLogging(logging))
+		client.CallOptions.ListAppVersions = append(client.CallOptions.ListAppVersions, gax.WithClientLogging(logging))
+		client.CallOptions.GetAppVersion = append(client.CallOptions.GetAppVersion, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAppVersion = append(client.CallOptions.CreateAppVersion, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAppVersion = append(client.CallOptions.UpdateAppVersion, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAppVersion = append(client.CallOptions.DeleteAppVersion, gax.WithClientLogging(logging))
+		client.CallOptions.RestoreAppVersion = append(client.CallOptions.RestoreAppVersion, gax.WithClientLogging(logging))
+		client.CallOptions.GenerateAppResource = append(client.CallOptions.GenerateAppResource, gax.WithClientLogging(logging))
+		client.CallOptions.ListChangelogs = append(client.CallOptions.ListChangelogs, gax.WithClientLogging(logging))
+		client.CallOptions.GetChangelog = append(client.CallOptions.GetChangelog, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -2099,11 +2277,11 @@ func NewAgentRESTClient(ctx context.Context, opts ...option.ClientOption) (*Agen
 		return nil, err
 	}
 
-	callOpts := defaultAgentRESTCallOptions()
+	client := AgentClient{CallOptions: defaultAgentRESTCallOptions()}
 	c := &agentRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -2120,68 +2298,211 @@ func NewAgentRESTClient(ctx context.Context, opts ...option.ClientOption) (*Agen
 			}),
 		)
 
-		callOpts.ListApps = append(callOpts.ListApps, gax.WithClientMetrics(metrics))
-		callOpts.GetApp = append(callOpts.GetApp, gax.WithClientMetrics(metrics))
-		callOpts.CreateApp = append(callOpts.CreateApp, gax.WithClientMetrics(metrics))
-		callOpts.UpdateApp = append(callOpts.UpdateApp, gax.WithClientMetrics(metrics))
-		callOpts.DeleteApp = append(callOpts.DeleteApp, gax.WithClientMetrics(metrics))
-		callOpts.ExportApp = append(callOpts.ExportApp, gax.WithClientMetrics(metrics))
-		callOpts.ImportApp = append(callOpts.ImportApp, gax.WithClientMetrics(metrics))
-		callOpts.GetSecuritySettings = append(callOpts.GetSecuritySettings, gax.WithClientMetrics(metrics))
-		callOpts.UpdateSecuritySettings = append(callOpts.UpdateSecuritySettings, gax.WithClientMetrics(metrics))
-		callOpts.ListAgents = append(callOpts.ListAgents, gax.WithClientMetrics(metrics))
-		callOpts.GetAgent = append(callOpts.GetAgent, gax.WithClientMetrics(metrics))
-		callOpts.CreateAgent = append(callOpts.CreateAgent, gax.WithClientMetrics(metrics))
-		callOpts.UpdateAgent = append(callOpts.UpdateAgent, gax.WithClientMetrics(metrics))
-		callOpts.DeleteAgent = append(callOpts.DeleteAgent, gax.WithClientMetrics(metrics))
-		callOpts.ListExamples = append(callOpts.ListExamples, gax.WithClientMetrics(metrics))
-		callOpts.GetExample = append(callOpts.GetExample, gax.WithClientMetrics(metrics))
-		callOpts.CreateExample = append(callOpts.CreateExample, gax.WithClientMetrics(metrics))
-		callOpts.UpdateExample = append(callOpts.UpdateExample, gax.WithClientMetrics(metrics))
-		callOpts.DeleteExample = append(callOpts.DeleteExample, gax.WithClientMetrics(metrics))
-		callOpts.ListTools = append(callOpts.ListTools, gax.WithClientMetrics(metrics))
-		callOpts.GetTool = append(callOpts.GetTool, gax.WithClientMetrics(metrics))
-		callOpts.ListConversations = append(callOpts.ListConversations, gax.WithClientMetrics(metrics))
-		callOpts.GetConversation = append(callOpts.GetConversation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteConversation = append(callOpts.DeleteConversation, gax.WithClientMetrics(metrics))
-		callOpts.BatchDeleteConversations = append(callOpts.BatchDeleteConversations, gax.WithClientMetrics(metrics))
-		callOpts.CreateTool = append(callOpts.CreateTool, gax.WithClientMetrics(metrics))
-		callOpts.UpdateTool = append(callOpts.UpdateTool, gax.WithClientMetrics(metrics))
-		callOpts.DeleteTool = append(callOpts.DeleteTool, gax.WithClientMetrics(metrics))
-		callOpts.ListGuardrails = append(callOpts.ListGuardrails, gax.WithClientMetrics(metrics))
-		callOpts.GetGuardrail = append(callOpts.GetGuardrail, gax.WithClientMetrics(metrics))
-		callOpts.CreateGuardrail = append(callOpts.CreateGuardrail, gax.WithClientMetrics(metrics))
-		callOpts.UpdateGuardrail = append(callOpts.UpdateGuardrail, gax.WithClientMetrics(metrics))
-		callOpts.DeleteGuardrail = append(callOpts.DeleteGuardrail, gax.WithClientMetrics(metrics))
-		callOpts.ListDeployments = append(callOpts.ListDeployments, gax.WithClientMetrics(metrics))
-		callOpts.GetDeployment = append(callOpts.GetDeployment, gax.WithClientMetrics(metrics))
-		callOpts.CreateDeployment = append(callOpts.CreateDeployment, gax.WithClientMetrics(metrics))
-		callOpts.UpdateDeployment = append(callOpts.UpdateDeployment, gax.WithClientMetrics(metrics))
-		callOpts.DeleteDeployment = append(callOpts.DeleteDeployment, gax.WithClientMetrics(metrics))
-		callOpts.ListToolsets = append(callOpts.ListToolsets, gax.WithClientMetrics(metrics))
-		callOpts.GetToolset = append(callOpts.GetToolset, gax.WithClientMetrics(metrics))
-		callOpts.CreateToolset = append(callOpts.CreateToolset, gax.WithClientMetrics(metrics))
-		callOpts.UpdateToolset = append(callOpts.UpdateToolset, gax.WithClientMetrics(metrics))
-		callOpts.DeleteToolset = append(callOpts.DeleteToolset, gax.WithClientMetrics(metrics))
-		callOpts.ListAppVersions = append(callOpts.ListAppVersions, gax.WithClientMetrics(metrics))
-		callOpts.GetAppVersion = append(callOpts.GetAppVersion, gax.WithClientMetrics(metrics))
-		callOpts.CreateAppVersion = append(callOpts.CreateAppVersion, gax.WithClientMetrics(metrics))
-		callOpts.DeleteAppVersion = append(callOpts.DeleteAppVersion, gax.WithClientMetrics(metrics))
-		callOpts.RestoreAppVersion = append(callOpts.RestoreAppVersion, gax.WithClientMetrics(metrics))
-		callOpts.GenerateAppResource = append(callOpts.GenerateAppResource, gax.WithClientMetrics(metrics))
-		callOpts.ListChangelogs = append(callOpts.ListChangelogs, gax.WithClientMetrics(metrics))
-		callOpts.GetChangelog = append(callOpts.GetChangelog, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListApps = append(client.CallOptions.ListApps, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetApp = append(client.CallOptions.GetApp, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateApp = append(client.CallOptions.CreateApp, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateApp = append(client.CallOptions.UpdateApp, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteApp = append(client.CallOptions.DeleteApp, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExportApp = append(client.CallOptions.ExportApp, gax.WithClientMetrics(metrics))
+		client.CallOptions.ImportApp = append(client.CallOptions.ImportApp, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSecuritySettings = append(client.CallOptions.GetSecuritySettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSecuritySettings = append(client.CallOptions.UpdateSecuritySettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAgents = append(client.CallOptions.ListAgents, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAgent = append(client.CallOptions.GetAgent, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateAgent = append(client.CallOptions.CreateAgent, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateAgent = append(client.CallOptions.UpdateAgent, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteAgent = append(client.CallOptions.DeleteAgent, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListExamples = append(client.CallOptions.ListExamples, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetExample = append(client.CallOptions.GetExample, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateExample = append(client.CallOptions.CreateExample, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateExample = append(client.CallOptions.UpdateExample, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteExample = append(client.CallOptions.DeleteExample, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListTools = append(client.CallOptions.ListTools, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetTool = append(client.CallOptions.GetTool, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListConversations = append(client.CallOptions.ListConversations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetConversation = append(client.CallOptions.GetConversation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteConversation = append(client.CallOptions.DeleteConversation, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchDeleteConversations = append(client.CallOptions.BatchDeleteConversations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateTool = append(client.CallOptions.CreateTool, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateTool = append(client.CallOptions.UpdateTool, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteTool = append(client.CallOptions.DeleteTool, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListGuardrails = append(client.CallOptions.ListGuardrails, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetGuardrail = append(client.CallOptions.GetGuardrail, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateGuardrail = append(client.CallOptions.CreateGuardrail, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateGuardrail = append(client.CallOptions.UpdateGuardrail, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteGuardrail = append(client.CallOptions.DeleteGuardrail, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDeployments = append(client.CallOptions.ListDeployments, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDeployment = append(client.CallOptions.GetDeployment, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateDeployment = append(client.CallOptions.CreateDeployment, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateDeployment = append(client.CallOptions.UpdateDeployment, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteDeployment = append(client.CallOptions.DeleteDeployment, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListToolsets = append(client.CallOptions.ListToolsets, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetToolset = append(client.CallOptions.GetToolset, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateToolset = append(client.CallOptions.CreateToolset, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateToolset = append(client.CallOptions.UpdateToolset, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteToolset = append(client.CallOptions.DeleteToolset, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAppVersions = append(client.CallOptions.ListAppVersions, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAppVersion = append(client.CallOptions.GetAppVersion, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateAppVersion = append(client.CallOptions.CreateAppVersion, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateAppVersion = append(client.CallOptions.UpdateAppVersion, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteAppVersion = append(client.CallOptions.DeleteAppVersion, gax.WithClientMetrics(metrics))
+		client.CallOptions.RestoreAppVersion = append(client.CallOptions.RestoreAppVersion, gax.WithClientMetrics(metrics))
+		client.CallOptions.GenerateAppResource = append(client.CallOptions.GenerateAppResource, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListChangelogs = append(client.CallOptions.ListChangelogs, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetChangelog = append(client.CallOptions.GetChangelog, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "ces",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/ces/apiv1beta",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "ces.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListApps = append(client.CallOptions.ListApps, gax.WithClientTracing(tracing))
+		client.CallOptions.GetApp = append(client.CallOptions.GetApp, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateApp = append(client.CallOptions.CreateApp, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateApp = append(client.CallOptions.UpdateApp, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteApp = append(client.CallOptions.DeleteApp, gax.WithClientTracing(tracing))
+		client.CallOptions.ExportApp = append(client.CallOptions.ExportApp, gax.WithClientTracing(tracing))
+		client.CallOptions.ImportApp = append(client.CallOptions.ImportApp, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSecuritySettings = append(client.CallOptions.GetSecuritySettings, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSecuritySettings = append(client.CallOptions.UpdateSecuritySettings, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAgents = append(client.CallOptions.ListAgents, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAgent = append(client.CallOptions.GetAgent, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAgent = append(client.CallOptions.CreateAgent, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAgent = append(client.CallOptions.UpdateAgent, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAgent = append(client.CallOptions.DeleteAgent, gax.WithClientTracing(tracing))
+		client.CallOptions.ListExamples = append(client.CallOptions.ListExamples, gax.WithClientTracing(tracing))
+		client.CallOptions.GetExample = append(client.CallOptions.GetExample, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateExample = append(client.CallOptions.CreateExample, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateExample = append(client.CallOptions.UpdateExample, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteExample = append(client.CallOptions.DeleteExample, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTools = append(client.CallOptions.ListTools, gax.WithClientTracing(tracing))
+		client.CallOptions.GetTool = append(client.CallOptions.GetTool, gax.WithClientTracing(tracing))
+		client.CallOptions.ListConversations = append(client.CallOptions.ListConversations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetConversation = append(client.CallOptions.GetConversation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteConversation = append(client.CallOptions.DeleteConversation, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchDeleteConversations = append(client.CallOptions.BatchDeleteConversations, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateTool = append(client.CallOptions.CreateTool, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateTool = append(client.CallOptions.UpdateTool, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteTool = append(client.CallOptions.DeleteTool, gax.WithClientTracing(tracing))
+		client.CallOptions.ListGuardrails = append(client.CallOptions.ListGuardrails, gax.WithClientTracing(tracing))
+		client.CallOptions.GetGuardrail = append(client.CallOptions.GetGuardrail, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateGuardrail = append(client.CallOptions.CreateGuardrail, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateGuardrail = append(client.CallOptions.UpdateGuardrail, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteGuardrail = append(client.CallOptions.DeleteGuardrail, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDeployments = append(client.CallOptions.ListDeployments, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDeployment = append(client.CallOptions.GetDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDeployment = append(client.CallOptions.CreateDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDeployment = append(client.CallOptions.UpdateDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDeployment = append(client.CallOptions.DeleteDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.ListToolsets = append(client.CallOptions.ListToolsets, gax.WithClientTracing(tracing))
+		client.CallOptions.GetToolset = append(client.CallOptions.GetToolset, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateToolset = append(client.CallOptions.CreateToolset, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateToolset = append(client.CallOptions.UpdateToolset, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteToolset = append(client.CallOptions.DeleteToolset, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAppVersions = append(client.CallOptions.ListAppVersions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAppVersion = append(client.CallOptions.GetAppVersion, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAppVersion = append(client.CallOptions.CreateAppVersion, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAppVersion = append(client.CallOptions.UpdateAppVersion, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAppVersion = append(client.CallOptions.DeleteAppVersion, gax.WithClientTracing(tracing))
+		client.CallOptions.RestoreAppVersion = append(client.CallOptions.RestoreAppVersion, gax.WithClientTracing(tracing))
+		client.CallOptions.GenerateAppResource = append(client.CallOptions.GenerateAppResource, gax.WithClientTracing(tracing))
+		client.CallOptions.ListChangelogs = append(client.CallOptions.ListChangelogs, gax.WithClientTracing(tracing))
+		client.CallOptions.GetChangelog = append(client.CallOptions.GetChangelog, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "ces",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/ces/apiv1beta",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "ces.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListApps = append(client.CallOptions.ListApps, gax.WithClientLogging(logging))
+		client.CallOptions.GetApp = append(client.CallOptions.GetApp, gax.WithClientLogging(logging))
+		client.CallOptions.CreateApp = append(client.CallOptions.CreateApp, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateApp = append(client.CallOptions.UpdateApp, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteApp = append(client.CallOptions.DeleteApp, gax.WithClientLogging(logging))
+		client.CallOptions.ExportApp = append(client.CallOptions.ExportApp, gax.WithClientLogging(logging))
+		client.CallOptions.ImportApp = append(client.CallOptions.ImportApp, gax.WithClientLogging(logging))
+		client.CallOptions.GetSecuritySettings = append(client.CallOptions.GetSecuritySettings, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSecuritySettings = append(client.CallOptions.UpdateSecuritySettings, gax.WithClientLogging(logging))
+		client.CallOptions.ListAgents = append(client.CallOptions.ListAgents, gax.WithClientLogging(logging))
+		client.CallOptions.GetAgent = append(client.CallOptions.GetAgent, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAgent = append(client.CallOptions.CreateAgent, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAgent = append(client.CallOptions.UpdateAgent, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAgent = append(client.CallOptions.DeleteAgent, gax.WithClientLogging(logging))
+		client.CallOptions.ListExamples = append(client.CallOptions.ListExamples, gax.WithClientLogging(logging))
+		client.CallOptions.GetExample = append(client.CallOptions.GetExample, gax.WithClientLogging(logging))
+		client.CallOptions.CreateExample = append(client.CallOptions.CreateExample, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateExample = append(client.CallOptions.UpdateExample, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteExample = append(client.CallOptions.DeleteExample, gax.WithClientLogging(logging))
+		client.CallOptions.ListTools = append(client.CallOptions.ListTools, gax.WithClientLogging(logging))
+		client.CallOptions.GetTool = append(client.CallOptions.GetTool, gax.WithClientLogging(logging))
+		client.CallOptions.ListConversations = append(client.CallOptions.ListConversations, gax.WithClientLogging(logging))
+		client.CallOptions.GetConversation = append(client.CallOptions.GetConversation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteConversation = append(client.CallOptions.DeleteConversation, gax.WithClientLogging(logging))
+		client.CallOptions.BatchDeleteConversations = append(client.CallOptions.BatchDeleteConversations, gax.WithClientLogging(logging))
+		client.CallOptions.CreateTool = append(client.CallOptions.CreateTool, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateTool = append(client.CallOptions.UpdateTool, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteTool = append(client.CallOptions.DeleteTool, gax.WithClientLogging(logging))
+		client.CallOptions.ListGuardrails = append(client.CallOptions.ListGuardrails, gax.WithClientLogging(logging))
+		client.CallOptions.GetGuardrail = append(client.CallOptions.GetGuardrail, gax.WithClientLogging(logging))
+		client.CallOptions.CreateGuardrail = append(client.CallOptions.CreateGuardrail, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateGuardrail = append(client.CallOptions.UpdateGuardrail, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteGuardrail = append(client.CallOptions.DeleteGuardrail, gax.WithClientLogging(logging))
+		client.CallOptions.ListDeployments = append(client.CallOptions.ListDeployments, gax.WithClientLogging(logging))
+		client.CallOptions.GetDeployment = append(client.CallOptions.GetDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDeployment = append(client.CallOptions.CreateDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDeployment = append(client.CallOptions.UpdateDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDeployment = append(client.CallOptions.DeleteDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.ListToolsets = append(client.CallOptions.ListToolsets, gax.WithClientLogging(logging))
+		client.CallOptions.GetToolset = append(client.CallOptions.GetToolset, gax.WithClientLogging(logging))
+		client.CallOptions.CreateToolset = append(client.CallOptions.CreateToolset, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateToolset = append(client.CallOptions.UpdateToolset, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteToolset = append(client.CallOptions.DeleteToolset, gax.WithClientLogging(logging))
+		client.CallOptions.ListAppVersions = append(client.CallOptions.ListAppVersions, gax.WithClientLogging(logging))
+		client.CallOptions.GetAppVersion = append(client.CallOptions.GetAppVersion, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAppVersion = append(client.CallOptions.CreateAppVersion, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAppVersion = append(client.CallOptions.UpdateAppVersion, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAppVersion = append(client.CallOptions.DeleteAppVersion, gax.WithClientLogging(logging))
+		client.CallOptions.RestoreAppVersion = append(client.CallOptions.RestoreAppVersion, gax.WithClientLogging(logging))
+		client.CallOptions.GenerateAppResource = append(client.CallOptions.GenerateAppResource, gax.WithClientLogging(logging))
+		client.CallOptions.ListChangelogs = append(client.CallOptions.ListChangelogs, gax.WithClientLogging(logging))
+		client.CallOptions.GetChangelog = append(client.CallOptions.GetChangelog, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -2189,7 +2510,8 @@ func NewAgentRESTClient(ctx context.Context, opts ...option.ClientOption) (*Agen
 	}
 	c.LROClient = &opClient
 
-	return &AgentClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultAgentRESTClientOptions() []option.ClientOption {
@@ -2234,9 +2556,6 @@ func (c *agentGRPCClient) ListApps(ctx context.Context, req *cespb.ListAppsReque
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/ListApps")
 	}
@@ -2286,9 +2605,6 @@ func (c *agentGRPCClient) GetApp(ctx context.Context, req *cespb.GetAppRequest, 
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/GetApp")
 	}
@@ -2310,9 +2626,6 @@ func (c *agentGRPCClient) CreateApp(ctx context.Context, req *cespb.CreateAppReq
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/CreateApp")
 	}
@@ -2361,9 +2674,6 @@ func (c *agentGRPCClient) DeleteApp(ctx context.Context, req *cespb.DeleteAppReq
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/DeleteApp")
 	}
@@ -2391,9 +2701,6 @@ func (c *agentGRPCClient) ExportApp(ctx context.Context, req *cespb.ExportAppReq
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/ExportApp")
 	}
@@ -2421,9 +2728,6 @@ func (c *agentGRPCClient) ImportApp(ctx context.Context, req *cespb.ImportAppReq
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/ImportApp")
 	}
@@ -2451,9 +2755,6 @@ func (c *agentGRPCClient) GetSecuritySettings(ctx context.Context, req *cespb.Ge
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/GetSecuritySettings")
 	}
@@ -2496,9 +2797,6 @@ func (c *agentGRPCClient) ListAgents(ctx context.Context, req *cespb.ListAgentsR
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/ListAgents")
 	}
@@ -2548,9 +2846,6 @@ func (c *agentGRPCClient) GetAgent(ctx context.Context, req *cespb.GetAgentReque
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/GetAgent")
 	}
@@ -2572,9 +2867,6 @@ func (c *agentGRPCClient) CreateAgent(ctx context.Context, req *cespb.CreateAgen
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/CreateAgent")
 	}
@@ -2617,9 +2909,6 @@ func (c *agentGRPCClient) DeleteAgent(ctx context.Context, req *cespb.DeleteAgen
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/DeleteAgent")
 	}
@@ -2637,9 +2926,6 @@ func (c *agentGRPCClient) ListExamples(ctx context.Context, req *cespb.ListExamp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/ListExamples")
 	}
@@ -2689,9 +2975,6 @@ func (c *agentGRPCClient) GetExample(ctx context.Context, req *cespb.GetExampleR
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/GetExample")
 	}
@@ -2713,9 +2996,6 @@ func (c *agentGRPCClient) CreateExample(ctx context.Context, req *cespb.CreateEx
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/CreateExample")
 	}
@@ -2758,9 +3038,6 @@ func (c *agentGRPCClient) DeleteExample(ctx context.Context, req *cespb.DeleteEx
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/DeleteExample")
 	}
@@ -2778,9 +3055,6 @@ func (c *agentGRPCClient) ListTools(ctx context.Context, req *cespb.ListToolsReq
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/ListTools")
 	}
@@ -2830,9 +3104,6 @@ func (c *agentGRPCClient) GetTool(ctx context.Context, req *cespb.GetToolRequest
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/GetTool")
 	}
@@ -2854,9 +3125,6 @@ func (c *agentGRPCClient) ListConversations(ctx context.Context, req *cespb.List
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/ListConversations")
 	}
@@ -2906,9 +3174,6 @@ func (c *agentGRPCClient) GetConversation(ctx context.Context, req *cespb.GetCon
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/GetConversation")
 	}
@@ -2930,9 +3195,6 @@ func (c *agentGRPCClient) DeleteConversation(ctx context.Context, req *cespb.Del
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/DeleteConversation")
 	}
@@ -2950,9 +3212,6 @@ func (c *agentGRPCClient) BatchDeleteConversations(ctx context.Context, req *ces
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/BatchDeleteConversations")
 	}
@@ -2980,9 +3239,6 @@ func (c *agentGRPCClient) CreateTool(ctx context.Context, req *cespb.CreateToolR
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/CreateTool")
 	}
@@ -3025,9 +3281,6 @@ func (c *agentGRPCClient) DeleteTool(ctx context.Context, req *cespb.DeleteToolR
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/DeleteTool")
 	}
@@ -3045,9 +3298,6 @@ func (c *agentGRPCClient) ListGuardrails(ctx context.Context, req *cespb.ListGua
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/ListGuardrails")
 	}
@@ -3097,9 +3347,6 @@ func (c *agentGRPCClient) GetGuardrail(ctx context.Context, req *cespb.GetGuardr
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/GetGuardrail")
 	}
@@ -3121,9 +3368,6 @@ func (c *agentGRPCClient) CreateGuardrail(ctx context.Context, req *cespb.Create
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/CreateGuardrail")
 	}
@@ -3166,9 +3410,6 @@ func (c *agentGRPCClient) DeleteGuardrail(ctx context.Context, req *cespb.Delete
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/DeleteGuardrail")
 	}
@@ -3186,9 +3427,6 @@ func (c *agentGRPCClient) ListDeployments(ctx context.Context, req *cespb.ListDe
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/ListDeployments")
 	}
@@ -3238,9 +3476,6 @@ func (c *agentGRPCClient) GetDeployment(ctx context.Context, req *cespb.GetDeplo
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/GetDeployment")
 	}
@@ -3262,9 +3497,6 @@ func (c *agentGRPCClient) CreateDeployment(ctx context.Context, req *cespb.Creat
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/CreateDeployment")
 	}
@@ -3307,9 +3539,6 @@ func (c *agentGRPCClient) DeleteDeployment(ctx context.Context, req *cespb.Delet
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/DeleteDeployment")
 	}
@@ -3327,9 +3556,6 @@ func (c *agentGRPCClient) ListToolsets(ctx context.Context, req *cespb.ListTools
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/ListToolsets")
 	}
@@ -3379,9 +3605,6 @@ func (c *agentGRPCClient) GetToolset(ctx context.Context, req *cespb.GetToolsetR
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/GetToolset")
 	}
@@ -3403,9 +3626,6 @@ func (c *agentGRPCClient) CreateToolset(ctx context.Context, req *cespb.CreateTo
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/CreateToolset")
 	}
@@ -3448,9 +3668,6 @@ func (c *agentGRPCClient) DeleteToolset(ctx context.Context, req *cespb.DeleteTo
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/DeleteToolset")
 	}
@@ -3468,9 +3685,6 @@ func (c *agentGRPCClient) ListAppVersions(ctx context.Context, req *cespb.ListAp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/ListAppVersions")
 	}
@@ -3520,9 +3734,6 @@ func (c *agentGRPCClient) GetAppVersion(ctx context.Context, req *cespb.GetAppVe
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/GetAppVersion")
 	}
@@ -3544,9 +3755,6 @@ func (c *agentGRPCClient) CreateAppVersion(ctx context.Context, req *cespb.Creat
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/CreateAppVersion")
 	}
@@ -3563,14 +3771,32 @@ func (c *agentGRPCClient) CreateAppVersion(ctx context.Context, req *cespb.Creat
 	return resp, nil
 }
 
+func (c *agentGRPCClient) UpdateAppVersion(ctx context.Context, req *cespb.UpdateAppVersionRequest, opts ...gax.CallOption) (*cespb.AppVersion, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "app_version.name", url.QueryEscape(req.GetAppVersion().GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/UpdateAppVersion")
+	}
+	opts = append((*c.CallOptions).UpdateAppVersion[0:len((*c.CallOptions).UpdateAppVersion):len((*c.CallOptions).UpdateAppVersion)], opts...)
+	var resp *cespb.AppVersion
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.agentClient.UpdateAppVersion, req, settings.GRPC, c.logger, "UpdateAppVersion")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
 func (c *agentGRPCClient) DeleteAppVersion(ctx context.Context, req *cespb.DeleteAppVersionRequest, opts ...gax.CallOption) error {
 	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/DeleteAppVersion")
 	}
@@ -3588,9 +3814,6 @@ func (c *agentGRPCClient) RestoreAppVersion(ctx context.Context, req *cespb.Rest
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/RestoreAppVersion")
 	}
@@ -3618,9 +3841,6 @@ func (c *agentGRPCClient) GenerateAppResource(ctx context.Context, req *cespb.Ge
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/GenerateAppResource")
 	}
@@ -3648,9 +3868,6 @@ func (c *agentGRPCClient) ListChangelogs(ctx context.Context, req *cespb.ListCha
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/ListChangelogs")
 	}
@@ -3700,9 +3917,6 @@ func (c *agentGRPCClient) GetChangelog(ctx context.Context, req *cespb.GetChange
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/GetChangelog")
 	}
@@ -3895,6 +4109,11 @@ func (c *agentGRPCClient) ListOperations(ctx context.Context, req *longrunningpb
 
 // ListApps lists apps in the given project and location.
 func (c *agentRESTClient) ListApps(ctx context.Context, req *cespb.ListAppsRequest, opts ...gax.CallOption) *AppIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/ListApps")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*}/apps")
+	}
+	opts = append((*c.CallOptions).ListApps[0:len((*c.CallOptions).ListApps):len((*c.CallOptions).ListApps)], opts...)
 	it := &AppIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3910,6 +4129,11 @@ func (c *agentRESTClient) ListApps(ctx context.Context, req *cespb.ListAppsReque
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta/%v/apps", req.GetParent())
@@ -3932,7 +4156,10 @@ func (c *agentRESTClient) ListApps(ctx context.Context, req *cespb.ListAppsReque
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3942,6 +4169,7 @@ func (c *agentRESTClient) ListApps(ctx context.Context, req *cespb.ListAppsReque
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListApps")
@@ -3983,6 +4211,11 @@ func (c *agentRESTClient) GetApp(ctx context.Context, req *cespb.GetAppRequest, 
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -3996,9 +4229,6 @@ func (c *agentRESTClient) GetApp(ctx context.Context, req *cespb.GetAppRequest, 
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/GetApp")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/apps/*}")
@@ -4047,6 +4277,11 @@ func (c *agentRESTClient) CreateApp(ctx context.Context, req *cespb.CreateAppReq
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v/apps", req.GetParent())
 
 	params := url.Values{}
@@ -4063,13 +4298,11 @@ func (c *agentRESTClient) CreateApp(ctx context.Context, req *cespb.CreateAppReq
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/CreateApp")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*}/apps")
 	}
+	opts = append((*c.CallOptions).CreateApp[0:len((*c.CallOptions).CreateApp):len((*c.CallOptions).CreateApp)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4119,6 +4352,11 @@ func (c *agentRESTClient) UpdateApp(ctx context.Context, req *cespb.UpdateAppReq
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetApp().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetApp().GetName())
@@ -4182,6 +4420,11 @@ func (c *agentRESTClient) DeleteApp(ctx context.Context, req *cespb.DeleteAppReq
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -4198,13 +4441,11 @@ func (c *agentRESTClient) DeleteApp(ctx context.Context, req *cespb.DeleteAppReq
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/DeleteApp")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/apps/*}")
 	}
+	opts = append((*c.CallOptions).DeleteApp[0:len((*c.CallOptions).DeleteApp):len((*c.CallOptions).DeleteApp)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4255,6 +4496,11 @@ func (c *agentRESTClient) ExportApp(ctx context.Context, req *cespb.ExportAppReq
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v:exportApp", req.GetName())
 
 	params := url.Values{}
@@ -4268,13 +4514,11 @@ func (c *agentRESTClient) ExportApp(ctx context.Context, req *cespb.ExportAppReq
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/ExportApp")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/apps/*}:exportApp")
 	}
+	opts = append((*c.CallOptions).ExportApp[0:len((*c.CallOptions).ExportApp):len((*c.CallOptions).ExportApp)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4325,6 +4569,11 @@ func (c *agentRESTClient) ImportApp(ctx context.Context, req *cespb.ImportAppReq
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v/apps:importApp", req.GetParent())
 
 	params := url.Values{}
@@ -4338,13 +4587,11 @@ func (c *agentRESTClient) ImportApp(ctx context.Context, req *cespb.ImportAppReq
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/ImportApp")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*}/apps:importApp")
 	}
+	opts = append((*c.CallOptions).ImportApp[0:len((*c.CallOptions).ImportApp):len((*c.CallOptions).ImportApp)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4389,6 +4636,11 @@ func (c *agentRESTClient) GetSecuritySettings(ctx context.Context, req *cespb.Ge
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -4402,9 +4654,6 @@ func (c *agentRESTClient) GetSecuritySettings(ctx context.Context, req *cespb.Ge
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/GetSecuritySettings")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/securitySettings}")
@@ -4451,6 +4700,11 @@ func (c *agentRESTClient) UpdateSecuritySettings(ctx context.Context, req *cespb
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetSecuritySettings().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetSecuritySettings().GetName())
@@ -4510,6 +4764,11 @@ func (c *agentRESTClient) UpdateSecuritySettings(ctx context.Context, req *cespb
 
 // ListAgents lists agents in the given app.
 func (c *agentRESTClient) ListAgents(ctx context.Context, req *cespb.ListAgentsRequest, opts ...gax.CallOption) *AgentIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/ListAgents")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/apps/*}/agents")
+	}
+	opts = append((*c.CallOptions).ListAgents[0:len((*c.CallOptions).ListAgents):len((*c.CallOptions).ListAgents)], opts...)
 	it := &AgentIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4525,6 +4784,11 @@ func (c *agentRESTClient) ListAgents(ctx context.Context, req *cespb.ListAgentsR
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta/%v/agents", req.GetParent())
@@ -4547,7 +4811,10 @@ func (c *agentRESTClient) ListAgents(ctx context.Context, req *cespb.ListAgentsR
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4557,6 +4824,7 @@ func (c *agentRESTClient) ListAgents(ctx context.Context, req *cespb.ListAgentsR
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAgents")
@@ -4598,6 +4866,11 @@ func (c *agentRESTClient) GetAgent(ctx context.Context, req *cespb.GetAgentReque
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -4611,9 +4884,6 @@ func (c *agentRESTClient) GetAgent(ctx context.Context, req *cespb.GetAgentReque
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/GetAgent")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/apps/*/agents/*}")
@@ -4662,6 +4932,11 @@ func (c *agentRESTClient) CreateAgent(ctx context.Context, req *cespb.CreateAgen
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v/agents", req.GetParent())
 
 	params := url.Values{}
@@ -4678,9 +4953,6 @@ func (c *agentRESTClient) CreateAgent(ctx context.Context, req *cespb.CreateAgen
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/CreateAgent")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/apps/*}/agents")
@@ -4727,6 +4999,11 @@ func (c *agentRESTClient) UpdateAgent(ctx context.Context, req *cespb.UpdateAgen
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetAgent().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetAgent().GetName())
@@ -4790,6 +5067,11 @@ func (c *agentRESTClient) DeleteAgent(ctx context.Context, req *cespb.DeleteAgen
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -4809,13 +5091,11 @@ func (c *agentRESTClient) DeleteAgent(ctx context.Context, req *cespb.DeleteAgen
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/DeleteAgent")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/apps/*/agents/*}")
 	}
+	opts = append((*c.CallOptions).DeleteAgent[0:len((*c.CallOptions).DeleteAgent):len((*c.CallOptions).DeleteAgent)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -4834,6 +5114,11 @@ func (c *agentRESTClient) DeleteAgent(ctx context.Context, req *cespb.DeleteAgen
 
 // ListExamples lists examples in the given app.
 func (c *agentRESTClient) ListExamples(ctx context.Context, req *cespb.ListExamplesRequest, opts ...gax.CallOption) *ExampleIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/ListExamples")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/apps/*}/examples")
+	}
+	opts = append((*c.CallOptions).ListExamples[0:len((*c.CallOptions).ListExamples):len((*c.CallOptions).ListExamples)], opts...)
 	it := &ExampleIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4849,6 +5134,11 @@ func (c *agentRESTClient) ListExamples(ctx context.Context, req *cespb.ListExamp
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta/%v/examples", req.GetParent())
@@ -4871,7 +5161,10 @@ func (c *agentRESTClient) ListExamples(ctx context.Context, req *cespb.ListExamp
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4881,6 +5174,7 @@ func (c *agentRESTClient) ListExamples(ctx context.Context, req *cespb.ListExamp
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListExamples")
@@ -4922,6 +5216,11 @@ func (c *agentRESTClient) GetExample(ctx context.Context, req *cespb.GetExampleR
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -4935,9 +5234,6 @@ func (c *agentRESTClient) GetExample(ctx context.Context, req *cespb.GetExampleR
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/GetExample")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/apps/*/examples/*}")
@@ -4986,6 +5282,11 @@ func (c *agentRESTClient) CreateExample(ctx context.Context, req *cespb.CreateEx
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v/examples", req.GetParent())
 
 	params := url.Values{}
@@ -5002,9 +5303,6 @@ func (c *agentRESTClient) CreateExample(ctx context.Context, req *cespb.CreateEx
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/CreateExample")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/apps/*}/examples")
@@ -5051,6 +5349,11 @@ func (c *agentRESTClient) UpdateExample(ctx context.Context, req *cespb.UpdateEx
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetExample().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetExample().GetName())
@@ -5114,6 +5417,11 @@ func (c *agentRESTClient) DeleteExample(ctx context.Context, req *cespb.DeleteEx
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -5130,13 +5438,11 @@ func (c *agentRESTClient) DeleteExample(ctx context.Context, req *cespb.DeleteEx
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/DeleteExample")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/apps/*/examples/*}")
 	}
+	opts = append((*c.CallOptions).DeleteExample[0:len((*c.CallOptions).DeleteExample):len((*c.CallOptions).DeleteExample)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -5155,6 +5461,11 @@ func (c *agentRESTClient) DeleteExample(ctx context.Context, req *cespb.DeleteEx
 
 // ListTools lists tools in the given app.
 func (c *agentRESTClient) ListTools(ctx context.Context, req *cespb.ListToolsRequest, opts ...gax.CallOption) *ToolIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/ListTools")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/apps/*}/tools")
+	}
+	opts = append((*c.CallOptions).ListTools[0:len((*c.CallOptions).ListTools):len((*c.CallOptions).ListTools)], opts...)
 	it := &ToolIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5170,6 +5481,11 @@ func (c *agentRESTClient) ListTools(ctx context.Context, req *cespb.ListToolsReq
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta/%v/tools", req.GetParent())
@@ -5192,7 +5508,10 @@ func (c *agentRESTClient) ListTools(ctx context.Context, req *cespb.ListToolsReq
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5202,6 +5521,7 @@ func (c *agentRESTClient) ListTools(ctx context.Context, req *cespb.ListToolsReq
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListTools")
@@ -5243,6 +5563,11 @@ func (c *agentRESTClient) GetTool(ctx context.Context, req *cespb.GetToolRequest
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -5256,9 +5581,6 @@ func (c *agentRESTClient) GetTool(ctx context.Context, req *cespb.GetToolRequest
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/GetTool")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/apps/*/tools/*}")
@@ -5296,6 +5618,11 @@ func (c *agentRESTClient) GetTool(ctx context.Context, req *cespb.GetToolRequest
 
 // ListConversations lists conversations in the given app.
 func (c *agentRESTClient) ListConversations(ctx context.Context, req *cespb.ListConversationsRequest, opts ...gax.CallOption) *ConversationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/ListConversations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/apps/*}/conversations")
+	}
+	opts = append((*c.CallOptions).ListConversations[0:len((*c.CallOptions).ListConversations):len((*c.CallOptions).ListConversations)], opts...)
 	it := &ConversationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5313,6 +5640,11 @@ func (c *agentRESTClient) ListConversations(ctx context.Context, req *cespb.List
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1beta/%v/conversations", req.GetParent())
 
 		params := url.Values{}
@@ -5327,18 +5659,21 @@ func (c *agentRESTClient) ListConversations(ctx context.Context, req *cespb.List
 			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
 		}
 		if req.GetSource() != 0 {
-			params.Add("source", fmt.Sprintf("%v", req.GetSource()))
+			params.Add("source", fmt.Sprintf("%v", int32(req.GetSource())))
 		}
 		if items := req.GetSources(); len(items) > 0 {
 			for _, item := range items {
-				params.Add("sources", fmt.Sprintf("%v", item))
+				params.Add("sources", fmt.Sprintf("%v", int32(item)))
 			}
 		}
 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5348,6 +5683,7 @@ func (c *agentRESTClient) ListConversations(ctx context.Context, req *cespb.List
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListConversations")
@@ -5389,12 +5725,17 @@ func (c *agentRESTClient) GetConversation(ctx context.Context, req *cespb.GetCon
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
 	params.Add("$alt", "json;enum-encoding=int")
 	if req.GetSource() != 0 {
-		params.Add("source", fmt.Sprintf("%v", req.GetSource()))
+		params.Add("source", fmt.Sprintf("%v", int32(req.GetSource())))
 	}
 
 	baseUrl.RawQuery = params.Encode()
@@ -5405,9 +5746,6 @@ func (c *agentRESTClient) GetConversation(ctx context.Context, req *cespb.GetCon
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/GetConversation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/apps/*/conversations/*}")
@@ -5449,12 +5787,17 @@ func (c *agentRESTClient) DeleteConversation(ctx context.Context, req *cespb.Del
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
 	params.Add("$alt", "json;enum-encoding=int")
 	if req.GetSource() != 0 {
-		params.Add("source", fmt.Sprintf("%v", req.GetSource()))
+		params.Add("source", fmt.Sprintf("%v", int32(req.GetSource())))
 	}
 
 	baseUrl.RawQuery = params.Encode()
@@ -5465,13 +5808,11 @@ func (c *agentRESTClient) DeleteConversation(ctx context.Context, req *cespb.Del
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/DeleteConversation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/apps/*/conversations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteConversation[0:len((*c.CallOptions).DeleteConversation):len((*c.CallOptions).DeleteConversation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -5500,6 +5841,11 @@ func (c *agentRESTClient) BatchDeleteConversations(ctx context.Context, req *ces
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v/conversations:batchDelete", req.GetParent())
 
 	params := url.Values{}
@@ -5513,13 +5859,11 @@ func (c *agentRESTClient) BatchDeleteConversations(ctx context.Context, req *ces
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/BatchDeleteConversations")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/apps/*}/conversations:batchDelete")
 	}
+	opts = append((*c.CallOptions).BatchDeleteConversations[0:len((*c.CallOptions).BatchDeleteConversations):len((*c.CallOptions).BatchDeleteConversations)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5571,6 +5915,11 @@ func (c *agentRESTClient) CreateTool(ctx context.Context, req *cespb.CreateToolR
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v/tools", req.GetParent())
 
 	params := url.Values{}
@@ -5587,9 +5936,6 @@ func (c *agentRESTClient) CreateTool(ctx context.Context, req *cespb.CreateToolR
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/CreateTool")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/apps/*}/tools")
@@ -5636,6 +5982,11 @@ func (c *agentRESTClient) UpdateTool(ctx context.Context, req *cespb.UpdateToolR
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetTool().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetTool().GetName())
@@ -5699,6 +6050,11 @@ func (c *agentRESTClient) DeleteTool(ctx context.Context, req *cespb.DeleteToolR
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -5718,13 +6074,11 @@ func (c *agentRESTClient) DeleteTool(ctx context.Context, req *cespb.DeleteToolR
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/DeleteTool")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/apps/*/tools/*}")
 	}
+	opts = append((*c.CallOptions).DeleteTool[0:len((*c.CallOptions).DeleteTool):len((*c.CallOptions).DeleteTool)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -5743,6 +6097,11 @@ func (c *agentRESTClient) DeleteTool(ctx context.Context, req *cespb.DeleteToolR
 
 // ListGuardrails lists guardrails in the given app.
 func (c *agentRESTClient) ListGuardrails(ctx context.Context, req *cespb.ListGuardrailsRequest, opts ...gax.CallOption) *GuardrailIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/ListGuardrails")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/apps/*}/guardrails")
+	}
+	opts = append((*c.CallOptions).ListGuardrails[0:len((*c.CallOptions).ListGuardrails):len((*c.CallOptions).ListGuardrails)], opts...)
 	it := &GuardrailIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5758,6 +6117,11 @@ func (c *agentRESTClient) ListGuardrails(ctx context.Context, req *cespb.ListGua
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta/%v/guardrails", req.GetParent())
@@ -5780,7 +6144,10 @@ func (c *agentRESTClient) ListGuardrails(ctx context.Context, req *cespb.ListGua
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5790,6 +6157,7 @@ func (c *agentRESTClient) ListGuardrails(ctx context.Context, req *cespb.ListGua
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListGuardrails")
@@ -5831,6 +6199,11 @@ func (c *agentRESTClient) GetGuardrail(ctx context.Context, req *cespb.GetGuardr
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -5844,9 +6217,6 @@ func (c *agentRESTClient) GetGuardrail(ctx context.Context, req *cespb.GetGuardr
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/GetGuardrail")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/apps/*/guardrails/*}")
@@ -5895,6 +6265,11 @@ func (c *agentRESTClient) CreateGuardrail(ctx context.Context, req *cespb.Create
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v/guardrails", req.GetParent())
 
 	params := url.Values{}
@@ -5911,9 +6286,6 @@ func (c *agentRESTClient) CreateGuardrail(ctx context.Context, req *cespb.Create
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/CreateGuardrail")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/apps/*}/guardrails")
@@ -5960,6 +6332,11 @@ func (c *agentRESTClient) UpdateGuardrail(ctx context.Context, req *cespb.Update
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetGuardrail().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetGuardrail().GetName())
@@ -6023,6 +6400,11 @@ func (c *agentRESTClient) DeleteGuardrail(ctx context.Context, req *cespb.Delete
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -6042,13 +6424,11 @@ func (c *agentRESTClient) DeleteGuardrail(ctx context.Context, req *cespb.Delete
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/DeleteGuardrail")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/apps/*/guardrails/*}")
 	}
+	opts = append((*c.CallOptions).DeleteGuardrail[0:len((*c.CallOptions).DeleteGuardrail):len((*c.CallOptions).DeleteGuardrail)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -6067,6 +6447,11 @@ func (c *agentRESTClient) DeleteGuardrail(ctx context.Context, req *cespb.Delete
 
 // ListDeployments lists deployments in the given app.
 func (c *agentRESTClient) ListDeployments(ctx context.Context, req *cespb.ListDeploymentsRequest, opts ...gax.CallOption) *DeploymentIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/ListDeployments")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/apps/*}/deployments")
+	}
+	opts = append((*c.CallOptions).ListDeployments[0:len((*c.CallOptions).ListDeployments):len((*c.CallOptions).ListDeployments)], opts...)
 	it := &DeploymentIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6082,6 +6467,11 @@ func (c *agentRESTClient) ListDeployments(ctx context.Context, req *cespb.ListDe
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta/%v/deployments", req.GetParent())
@@ -6101,7 +6491,10 @@ func (c *agentRESTClient) ListDeployments(ctx context.Context, req *cespb.ListDe
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -6111,6 +6504,7 @@ func (c *agentRESTClient) ListDeployments(ctx context.Context, req *cespb.ListDe
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDeployments")
@@ -6152,6 +6546,11 @@ func (c *agentRESTClient) GetDeployment(ctx context.Context, req *cespb.GetDeplo
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -6165,9 +6564,6 @@ func (c *agentRESTClient) GetDeployment(ctx context.Context, req *cespb.GetDeplo
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/GetDeployment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/apps/*/deployments/*}")
@@ -6216,6 +6612,11 @@ func (c *agentRESTClient) CreateDeployment(ctx context.Context, req *cespb.Creat
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v/deployments", req.GetParent())
 
 	params := url.Values{}
@@ -6232,9 +6633,6 @@ func (c *agentRESTClient) CreateDeployment(ctx context.Context, req *cespb.Creat
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/CreateDeployment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/apps/*}/deployments")
@@ -6281,6 +6679,11 @@ func (c *agentRESTClient) UpdateDeployment(ctx context.Context, req *cespb.Updat
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetDeployment().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetDeployment().GetName())
@@ -6344,6 +6747,11 @@ func (c *agentRESTClient) DeleteDeployment(ctx context.Context, req *cespb.Delet
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -6360,13 +6768,11 @@ func (c *agentRESTClient) DeleteDeployment(ctx context.Context, req *cespb.Delet
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/DeleteDeployment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/apps/*/deployments/*}")
 	}
+	opts = append((*c.CallOptions).DeleteDeployment[0:len((*c.CallOptions).DeleteDeployment):len((*c.CallOptions).DeleteDeployment)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -6385,6 +6791,11 @@ func (c *agentRESTClient) DeleteDeployment(ctx context.Context, req *cespb.Delet
 
 // ListToolsets lists toolsets in the given app.
 func (c *agentRESTClient) ListToolsets(ctx context.Context, req *cespb.ListToolsetsRequest, opts ...gax.CallOption) *ToolsetIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/ListToolsets")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/apps/*}/toolsets")
+	}
+	opts = append((*c.CallOptions).ListToolsets[0:len((*c.CallOptions).ListToolsets):len((*c.CallOptions).ListToolsets)], opts...)
 	it := &ToolsetIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6400,6 +6811,11 @@ func (c *agentRESTClient) ListToolsets(ctx context.Context, req *cespb.ListTools
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta/%v/toolsets", req.GetParent())
@@ -6422,7 +6838,10 @@ func (c *agentRESTClient) ListToolsets(ctx context.Context, req *cespb.ListTools
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -6432,6 +6851,7 @@ func (c *agentRESTClient) ListToolsets(ctx context.Context, req *cespb.ListTools
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListToolsets")
@@ -6473,6 +6893,11 @@ func (c *agentRESTClient) GetToolset(ctx context.Context, req *cespb.GetToolsetR
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -6486,9 +6911,6 @@ func (c *agentRESTClient) GetToolset(ctx context.Context, req *cespb.GetToolsetR
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/GetToolset")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/apps/*/toolsets/*}")
@@ -6537,6 +6959,11 @@ func (c *agentRESTClient) CreateToolset(ctx context.Context, req *cespb.CreateTo
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v/toolsets", req.GetParent())
 
 	params := url.Values{}
@@ -6553,9 +6980,6 @@ func (c *agentRESTClient) CreateToolset(ctx context.Context, req *cespb.CreateTo
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/CreateToolset")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/apps/*}/toolsets")
@@ -6602,6 +7026,11 @@ func (c *agentRESTClient) UpdateToolset(ctx context.Context, req *cespb.UpdateTo
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetToolset().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetToolset().GetName())
@@ -6665,6 +7094,11 @@ func (c *agentRESTClient) DeleteToolset(ctx context.Context, req *cespb.DeleteTo
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -6684,13 +7118,11 @@ func (c *agentRESTClient) DeleteToolset(ctx context.Context, req *cespb.DeleteTo
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/DeleteToolset")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/apps/*/toolsets/*}")
 	}
+	opts = append((*c.CallOptions).DeleteToolset[0:len((*c.CallOptions).DeleteToolset):len((*c.CallOptions).DeleteToolset)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -6709,6 +7141,11 @@ func (c *agentRESTClient) DeleteToolset(ctx context.Context, req *cespb.DeleteTo
 
 // ListAppVersions lists all app versions in the given app.
 func (c *agentRESTClient) ListAppVersions(ctx context.Context, req *cespb.ListAppVersionsRequest, opts ...gax.CallOption) *AppVersionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/ListAppVersions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/apps/*}/versions")
+	}
+	opts = append((*c.CallOptions).ListAppVersions[0:len((*c.CallOptions).ListAppVersions):len((*c.CallOptions).ListAppVersions)], opts...)
 	it := &AppVersionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6724,6 +7161,11 @@ func (c *agentRESTClient) ListAppVersions(ctx context.Context, req *cespb.ListAp
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta/%v/versions", req.GetParent())
@@ -6746,7 +7188,10 @@ func (c *agentRESTClient) ListAppVersions(ctx context.Context, req *cespb.ListAp
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -6756,6 +7201,7 @@ func (c *agentRESTClient) ListAppVersions(ctx context.Context, req *cespb.ListAp
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAppVersions")
@@ -6797,6 +7243,11 @@ func (c *agentRESTClient) GetAppVersion(ctx context.Context, req *cespb.GetAppVe
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -6810,9 +7261,6 @@ func (c *agentRESTClient) GetAppVersion(ctx context.Context, req *cespb.GetAppVe
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/GetAppVersion")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/apps/*/versions/*}")
@@ -6861,6 +7309,11 @@ func (c *agentRESTClient) CreateAppVersion(ctx context.Context, req *cespb.Creat
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v/versions", req.GetParent())
 
 	params := url.Values{}
@@ -6877,9 +7330,6 @@ func (c *agentRESTClient) CreateAppVersion(ctx context.Context, req *cespb.Creat
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/CreateAppVersion")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/apps/*}/versions")
@@ -6915,10 +7365,88 @@ func (c *agentRESTClient) CreateAppVersion(ctx context.Context, req *cespb.Creat
 	return resp, nil
 }
 
+// UpdateAppVersion updates the specified app version.
+func (c *agentRESTClient) UpdateAppVersion(ctx context.Context, req *cespb.UpdateAppVersionRequest, opts ...gax.CallOption) (*cespb.AppVersion, error) {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	body := req.GetAppVersion()
+	jsonReq, err := m.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetAppVersion().GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetAppVersion().GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	if req.GetUpdateMask() != nil {
+		field, err := protojson.Marshal(req.GetUpdateMask())
+		if err != nil {
+			return nil, err
+		}
+		params.Add("updateMask", string(field[1:len(field)-1]))
+	}
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "app_version.name", url.QueryEscape(req.GetAppVersion().GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/UpdateAppVersion")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{app_version.name=projects/*/locations/*/apps/*/versions/*}")
+	}
+	opts = append((*c.CallOptions).UpdateAppVersion[0:len((*c.CallOptions).UpdateAppVersion):len((*c.CallOptions).UpdateAppVersion)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &cespb.AppVersion{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("PATCH", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "UpdateAppVersion")
+		if err != nil {
+			return err
+		}
+
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+	return resp, nil
+}
+
 // DeleteAppVersion deletes the specified app version.
 func (c *agentRESTClient) DeleteAppVersion(ctx context.Context, req *cespb.DeleteAppVersionRequest, opts ...gax.CallOption) error {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
@@ -6937,13 +7465,11 @@ func (c *agentRESTClient) DeleteAppVersion(ctx context.Context, req *cespb.Delet
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/DeleteAppVersion")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/apps/*/versions/*}")
 	}
+	opts = append((*c.CallOptions).DeleteAppVersion[0:len((*c.CallOptions).DeleteAppVersion):len((*c.CallOptions).DeleteAppVersion)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -6974,6 +7500,11 @@ func (c *agentRESTClient) RestoreAppVersion(ctx context.Context, req *cespb.Rest
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v:restore", req.GetName())
 
 	params := url.Values{}
@@ -6987,13 +7518,11 @@ func (c *agentRESTClient) RestoreAppVersion(ctx context.Context, req *cespb.Rest
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/RestoreAppVersion")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/apps/*/versions/*}:restore")
 	}
+	opts = append((*c.CallOptions).RestoreAppVersion[0:len((*c.CallOptions).RestoreAppVersion):len((*c.CallOptions).RestoreAppVersion)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -7044,6 +7573,11 @@ func (c *agentRESTClient) GenerateAppResource(ctx context.Context, req *cespb.Ge
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v:generateAppResource", req.GetParent())
 
 	params := url.Values{}
@@ -7057,13 +7591,11 @@ func (c *agentRESTClient) GenerateAppResource(ctx context.Context, req *cespb.Ge
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/GenerateAppResource")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/apps/*}:generateAppResource")
 	}
+	opts = append((*c.CallOptions).GenerateAppResource[0:len((*c.CallOptions).GenerateAppResource):len((*c.CallOptions).GenerateAppResource)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -7104,6 +7636,11 @@ func (c *agentRESTClient) GenerateAppResource(ctx context.Context, req *cespb.Ge
 
 // ListChangelogs lists the changelogs of the specified app.
 func (c *agentRESTClient) ListChangelogs(ctx context.Context, req *cespb.ListChangelogsRequest, opts ...gax.CallOption) *ChangelogIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/ListChangelogs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/apps/*}/changelogs")
+	}
+	opts = append((*c.CallOptions).ListChangelogs[0:len((*c.CallOptions).ListChangelogs):len((*c.CallOptions).ListChangelogs)], opts...)
 	it := &ChangelogIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -7119,6 +7656,11 @@ func (c *agentRESTClient) ListChangelogs(ctx context.Context, req *cespb.ListCha
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta/%v/changelogs", req.GetParent())
@@ -7141,7 +7683,10 @@ func (c *agentRESTClient) ListChangelogs(ctx context.Context, req *cespb.ListCha
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -7151,6 +7696,7 @@ func (c *agentRESTClient) ListChangelogs(ctx context.Context, req *cespb.ListCha
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListChangelogs")
@@ -7192,6 +7738,11 @@ func (c *agentRESTClient) GetChangelog(ctx context.Context, req *cespb.GetChange
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -7205,9 +7756,6 @@ func (c *agentRESTClient) GetChangelog(ctx context.Context, req *cespb.GetChange
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//ces.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.AgentService/GetChangelog")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/apps/*/changelogs/*}")
@@ -7247,6 +7795,11 @@ func (c *agentRESTClient) GetChangelog(ctx context.Context, req *cespb.GetChange
 func (c *agentRESTClient) GetLocation(ctx context.Context, req *locationpb.GetLocationRequest, opts ...gax.CallOption) (*locationpb.Location, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
@@ -7314,6 +7867,11 @@ func (c *agentRESTClient) GetLocation(ctx context.Context, req *locationpb.GetLo
 // incorporated into the request path based on the specific service
 // implementation and version.
 func (c *agentRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -7329,6 +7887,11 @@ func (c *agentRESTClient) ListLocations(ctx context.Context, req *locationpb.Lis
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta/%v/locations", req.GetName())
@@ -7348,7 +7911,10 @@ func (c *agentRESTClient) ListLocations(ctx context.Context, req *locationpb.Lis
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -7358,6 +7924,7 @@ func (c *agentRESTClient) ListLocations(ctx context.Context, req *locationpb.Lis
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -7405,6 +7972,11 @@ func (c *agentRESTClient) CancelOperation(ctx context.Context, req *longrunningp
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v:cancel", req.GetName())
 
 	params := url.Values{}
@@ -7422,6 +7994,7 @@ func (c *agentRESTClient) CancelOperation(ctx context.Context, req *longrunningp
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -7444,6 +8017,11 @@ func (c *agentRESTClient) DeleteOperation(ctx context.Context, req *longrunningp
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -7461,6 +8039,7 @@ func (c *agentRESTClient) DeleteOperation(ctx context.Context, req *longrunningp
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -7481,6 +8060,11 @@ func (c *agentRESTClient) DeleteOperation(ctx context.Context, req *longrunningp
 func (c *agentRESTClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
@@ -7533,6 +8117,11 @@ func (c *agentRESTClient) GetOperation(ctx context.Context, req *longrunningpb.G
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *agentRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -7548,6 +8137,11 @@ func (c *agentRESTClient) ListOperations(ctx context.Context, req *longrunningpb
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta/%v/operations", req.GetName())
@@ -7570,7 +8164,10 @@ func (c *agentRESTClient) ListOperations(ctx context.Context, req *longrunningpb
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -7580,6 +8177,7 @@ func (c *agentRESTClient) ListOperations(ctx context.Context, req *longrunningpb
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

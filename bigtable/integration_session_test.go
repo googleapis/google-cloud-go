@@ -16,16 +16,24 @@ package bigtable
 
 import (
 	"context"
+	"encoding/base64"
 	"errors"
 	"fmt"
+	"slices"
+	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
 	btpb "cloud.google.com/go/bigtable/apiv2/bigtablepb"
+	btransport "cloud.google.com/go/bigtable/internal/transport"
+	"google.golang.org/api/option"
 	"google.golang.org/genproto/googleapis/rpc/errdetails"
 	rpcstatus "google.golang.org/genproto/googleapis/rpc/status"
+	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/durationpb"
@@ -98,6 +106,89 @@ func TestIntegration_SessionVRpc_Apply(t *testing.T) {
 	}
 	if tr.GetMutateRow() == nil {
 		t.Errorf("captured TableRequest was not MutateRow shape: %T", tr.Payload)
+	}
+}
+
+// TestIntegration_SessionVRpc_CheckAndMutateRow exercises conditional Apply
+// end-to-end through the vRPC session path and asserts a CheckAndMutateRow
+// TableRequest reached the wire and GetCondMutationResult reports matched=true.
+func TestIntegration_SessionVRpc_CheckAndMutateRow(t *testing.T) {
+	h := newSessionTestHarness(t)
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	tbl := h.client.OpenTable("test-table")
+	mtrue := NewMutation()
+	mtrue.Set("fam1", "col1", Timestamp(1000), []byte("v"))
+	cond := NewCondMutation(PassAllFilter(), mtrue, nil)
+
+	var matched bool
+	if err := tbl.Apply(ctx, "test-row", cond, GetCondMutationResult(&matched)); err != nil {
+		t.Fatalf("Apply(conditional): %v", err)
+	}
+	if !matched {
+		t.Errorf("GetCondMutationResult matched = false, want true")
+	}
+
+	vrpcs := waitForVRpcs(t, h.server, 1, 2*time.Second)
+	if len(vrpcs) != 1 {
+		t.Errorf("server saw %d vRPCs, want exactly 1", len(vrpcs))
+	}
+	var tr btpb.TableRequest
+	if err := proto.Unmarshal(vrpcs[0].req.Payload, &tr); err != nil {
+		t.Fatalf("decode captured TableRequest: %v", err)
+	}
+	if tr.GetCheckAndMutateRow() == nil {
+		t.Errorf("captured TableRequest was not CheckAndMutateRow shape: %T", tr.Payload)
+	}
+	openReqs := h.server.getOpenTableRequests()
+	if len(openReqs) == 0 {
+		t.Fatalf("expected at least 1 OpenTableRequest")
+	}
+	if got := openReqs[len(openReqs)-1].GetPermission(); got != btpb.OpenTableRequest_PERMISSION_READ_WRITE {
+		t.Errorf("OpenTable permission = %v, want PERMISSION_READ_WRITE", got)
+	}
+}
+
+// TestIntegration_SessionVRpc_ReadModifyWriteRow exercises ApplyReadModifyWrite
+// end-to-end through the vRPC session path and asserts a ReadModifyWriteRow
+// TableRequest reached the wire and the updated row is decoded.
+func TestIntegration_SessionVRpc_ReadModifyWriteRow(t *testing.T) {
+	h := newSessionTestHarness(t)
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	tbl := h.client.OpenTable("test-table")
+	rmw := NewReadModifyWrite()
+	rmw.AppendValue("fam1", "col1", []byte("-suffix"))
+
+	row, err := tbl.ApplyReadModifyWrite(ctx, "test-row", rmw)
+	if err != nil {
+		t.Fatalf("ApplyReadModifyWrite: %v", err)
+	}
+	if row.Key() != "test-row" || len(row["fam1"]) == 0 || string(row["fam1"][0].Value) != "rmw-value" {
+		t.Errorf("ApplyReadModifyWrite row = %+v, want fam1:col1=rmw-value", row)
+	}
+
+	vrpcs := waitForVRpcs(t, h.server, 1, 2*time.Second)
+	if len(vrpcs) != 1 {
+		t.Errorf("server saw %d vRPCs, want exactly 1", len(vrpcs))
+	}
+	var tr btpb.TableRequest
+	if err := proto.Unmarshal(vrpcs[0].req.Payload, &tr); err != nil {
+		t.Fatalf("decode captured TableRequest: %v", err)
+	}
+	if tr.GetReadModifyWriteRow() == nil {
+		t.Errorf("captured TableRequest was not ReadModifyWriteRow shape: %T", tr.Payload)
+	}
+	openReqs := h.server.getOpenTableRequests()
+	if len(openReqs) == 0 {
+		t.Fatalf("expected at least 1 OpenTableRequest")
+	}
+	if got := openReqs[len(openReqs)-1].GetPermission(); got != btpb.OpenTableRequest_PERMISSION_READ_WRITE {
+		t.Errorf("OpenTable permission = %v, want PERMISSION_READ_WRITE", got)
 	}
 }
 
@@ -474,10 +565,12 @@ func TestIntegration_SessionVRpc_DeadlineExceeded(t *testing.T) {
 	h := newSessionTestHarness(t)
 	// Every reply frame is delayed 500ms → any ctx with a sub-500ms budget
 	// times out mid-flight, exercising the mid-flight ctx-done path
-	// (session_vrpc.go tags this StateTransportFailure).
+	// (session_vrpc.go tags this StateTransportFailure). Keep the caller
+	// budget (50ms) well below defaultHeartbeatInterval (100ms) so the
+	// caller's ctx deadline fires before the missed-heartbeat watchdog.
 	h.server.setResponseDelay(500 * time.Millisecond)
 
-	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
+	ctx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
 	defer cancel()
 
 	_, err := h.client.OpenTable("test-table").ReadRow(ctx, "test-row")
@@ -688,5 +781,256 @@ func TestIntegration_SessionVRpc_ClientCloseSendsCloseSession(t *testing.T) {
 	if got := fakeSrv.closeSessionCount(); got < 1 {
 		t.Errorf("closeSessionCount = %d after Close, want >= 1 (sessions must send CloseSession on shutdown, opened=%d)",
 			got, sessionsBeforeClose)
+	}
+}
+
+// TestIntegration_SessionVRpc_PerScopeDiversion exercises end-to-end
+// GetClientConfiguration -> Diverter -> TableShim routing with
+// PerScopeDiversion configured for the "method" scope.
+func TestIntegration_SessionVRpc_PerScopeDiversion(t *testing.T) {
+	divCfg := &btpb.SessionDiversionConfiguration{
+		DiversionStrategy: &btpb.SessionDiversionConfiguration_PerScopeDiversion_{
+			PerScopeDiversion: &btpb.SessionDiversionConfiguration_PerScopeDiversion{
+				ScopeDiversions: map[string]*btpb.SessionScopeDiversionConfiguration{
+					"method:Bigtable.ReadRow":            {SessionLoad: 1.0},
+					"method:Bigtable.MutateRow":          {SessionLoad: 0.0},
+					"method:Bigtable.CheckAndMutateRow":  {SessionLoad: 1.0},
+					"method:Bigtable.ReadModifyWriteRow": {SessionLoad: 0.0},
+				},
+			},
+		},
+	}
+	h := newSessionTestHarness(t, withFakeSetup(func(s *fakeBigtableServer) {
+		s.setSessionDiversionConfiguration(divCfg)
+	}))
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	tbl := h.client.Open("test-table")
+
+	// 1. ReadRow (load 1.0) -> succeeds on session path
+	if _, err := tbl.ReadRow(ctx, "row-1"); err != nil {
+		t.Fatalf("ReadRow (load=1.0) failed: %v", err)
+	}
+
+	// 2. Conditional Apply / CheckAndMutateRow (load 1.0) -> succeeds on session path
+	mut := NewMutation()
+	mut.Set("fam", "col", 1000, []byte("val"))
+	condMut := NewCondMutation(PassAllFilter(), mut, nil)
+	if err := tbl.Apply(ctx, "row-1", condMut); err != nil {
+		t.Fatalf("Apply(conditional, load=1.0) failed: %v", err)
+	}
+
+	// 3. Non-conditional Apply / MutateRow (load 0.0) -> routes to classic
+	// (which fakeBigtableServer leaves Unimplemented).
+	err := tbl.Apply(ctx, "row-1", mut)
+	if status.Code(err) != codes.Unimplemented {
+		t.Errorf("Apply(non-conditional, load=0.0) err = %v, want codes.Unimplemented from classic server", err)
+	}
+
+	// 4. ApplyReadModifyWrite / ReadModifyWriteRow (load 0.0) -> routes to classic
+	rmw := NewReadModifyWrite()
+	rmw.AppendValue("fam", "col", []byte("x"))
+	_, err = tbl.ApplyReadModifyWrite(ctx, "row-1", rmw)
+	if status.Code(err) != codes.Unimplemented {
+		t.Errorf("ApplyReadModifyWrite (load=0.0) err = %v, want codes.Unimplemented from classic server", err)
+	}
+
+	// Verify that only the 2 session-enabled vRPCs (ReadRow, CheckAndMutateRow)
+	// reached the fake server's session stream.
+	captured := h.server.snapshotVRpcs()
+	if len(captured) != 2 {
+		t.Fatalf("captured vRPC count = %d, want 2 (ReadRow, CheckAndMutateRow)", len(captured))
+	}
+}
+
+var classicDataMethods = map[string]bool{
+	btpb.Bigtable_ReadRows_FullMethodName:           true,
+	btpb.Bigtable_MutateRow_FullMethodName:          true,
+	btpb.Bigtable_MutateRows_FullMethodName:         true,
+	btpb.Bigtable_CheckAndMutateRow_FullMethodName:  true,
+	btpb.Bigtable_ReadModifyWriteRow_FullMethodName: true,
+}
+
+type sessionWireRecorder struct {
+	virtualRPCs atomic.Int64
+
+	mu            sync.Mutex
+	classicRPCs   []string
+	observedTypes []btpb.PeerInfo_TransportType
+}
+
+func (r *sessionWireRecorder) recordClassic(method string) {
+	if !classicDataMethods[method] {
+		return
+	}
+	r.mu.Lock()
+	r.classicRPCs = append(r.classicRPCs, method)
+	r.mu.Unlock()
+}
+
+func (r *sessionWireRecorder) recordPeerInfo(md metadata.MD) {
+	for _, encoded := range md.Get("bigtable-peer-info") {
+		raw, err := base64.RawURLEncoding.DecodeString(strings.TrimRight(encoded, "="))
+		if err != nil {
+			continue
+		}
+		var pi btpb.PeerInfo
+		if err := proto.Unmarshal(raw, &pi); err != nil {
+			continue
+		}
+		r.mu.Lock()
+		r.observedTypes = append(r.observedTypes, pi.GetTransportType())
+		r.mu.Unlock()
+	}
+}
+
+func (r *sessionWireRecorder) unaryInterceptor(ctx context.Context, method string, req, reply any, cc *grpc.ClientConn, invoker grpc.UnaryInvoker, opts ...grpc.CallOption) error {
+	r.recordClassic(method)
+	return invoker(ctx, method, req, reply, cc, opts...)
+}
+
+func (r *sessionWireRecorder) streamInterceptor(ctx context.Context, desc *grpc.StreamDesc, cc *grpc.ClientConn, method string, streamer grpc.Streamer, opts ...grpc.CallOption) (grpc.ClientStream, error) {
+	r.recordClassic(method)
+	cs, err := streamer(ctx, desc, cc, method, opts...)
+	if err != nil || method != btpb.Bigtable_OpenTable_FullMethodName {
+		return cs, err
+	}
+	return &sessionRecordingStream{ClientStream: cs, rec: r}, nil
+}
+
+func (r *sessionWireRecorder) snapshot() (virtualRPCs int64, classic []string, types []btpb.PeerInfo_TransportType) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.virtualRPCs.Load(), slices.Clone(r.classicRPCs), slices.Clone(r.observedTypes)
+}
+
+type sessionRecordingStream struct {
+	grpc.ClientStream
+	rec        *sessionWireRecorder
+	headerOnce sync.Once
+}
+
+func (s *sessionRecordingStream) SendMsg(m any) error {
+	if req, ok := m.(*btpb.SessionRequest); ok && req.GetVirtualRpc() != nil {
+		s.rec.virtualRPCs.Add(1)
+	}
+	return s.ClientStream.SendMsg(m)
+}
+
+func (s *sessionRecordingStream) Header() (metadata.MD, error) {
+	md, err := s.ClientStream.Header()
+	if err == nil {
+		s.headerOnce.Do(func() { s.rec.recordPeerInfo(md) })
+	}
+	return md, err
+}
+
+// TestIntegration_Session_ReadAndWrite verifies against a live Cloud Bigtable
+// instance that Apply and ReadRow execute as SessionRequest.VirtualRpc frames
+// over OpenTable without falling back to classic RPCs, and that the session
+// stream reports an expected bigtable-peer-info TransportType.
+//
+// Mirrors Java's SessionIT. Runs only against prod when
+// -it.expected-protocol=SESSION is set, and sets CBT_FORCE_SESSION=true for the
+// test client so full session routing is requested programmatically.
+func TestIntegration_Session_ReadAndWrite(t *testing.T) {
+	if testing.Short() {
+		t.Skip("integration test skipped in -short mode")
+	}
+	if integrationConfig.ExpectedProtocol != "SESSION" {
+		t.Skip("requires -it.expected-protocol=SESSION")
+	}
+
+	testEnv, _, _, _, tableName, envCleanup, err := setupIntegration(context.Background(), t)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(envCleanup)
+
+	cfg := testEnv.Config()
+	if !cfg.UseProd {
+		t.Skip("session routing integration test requires prod, not the emulator")
+	}
+
+	rec := &sessionWireRecorder{}
+	clientOpts := slices.Clone(cfg.ClientOpts)
+	if cfg.DataEndpoint != "" {
+		clientOpts = append(clientOpts, option.WithEndpoint(cfg.DataEndpoint))
+	}
+	clientOpts = append(clientOpts,
+		option.WithGRPCDialOption(grpc.WithChainUnaryInterceptor(rec.unaryInterceptor)),
+		option.WithGRPCDialOption(grpc.WithChainStreamInterceptor(rec.streamInterceptor)),
+	)
+
+	t.Setenv("CBT_FORCE_SESSION", "true")
+	client, err := NewClientWithConfig(context.Background(), cfg.Project, cfg.Instance, ClientConfig{
+		MetricsProvider: NoopMetricsProvider{},
+	}, clientOpts...)
+	if err != nil {
+		t.Fatalf("NewClientWithConfig: %v", err)
+	}
+	t.Cleanup(func() { _ = client.Close() })
+
+	// Wait for the initial GetClientConfiguration poll to activate full session
+	// diversion for MutateRow and ReadRow (the diverter starts at 0.0).
+	deadline := time.Now().Add(10 * time.Second)
+	for client.diverter.SessionLoadForMethod(btransport.ScopeMethodMutateRow) < 1 ||
+		client.diverter.SessionLoadForMethod(btransport.ScopeMethodReadRow) < 1 {
+		if time.Now().After(deadline) {
+			t.Fatalf("timed out waiting for full session routing (scopeLoads=%v)", client.diverter.ScopeSessionLoads())
+		}
+		time.Sleep(25 * time.Millisecond)
+	}
+
+	tbl := client.Open(tableName)
+	rowKey := fmt.Sprintf("session-it-rw-%d", time.Now().UnixNano())
+	t.Cleanup(func() {
+		del := NewMutation()
+		del.DeleteRow()
+		cleanCtx, cleanCancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cleanCancel()
+		_ = tbl.Apply(cleanCtx, rowKey, del)
+	})
+
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+
+	mut := NewMutation()
+	mut.Set("cf", "q", 1000, []byte("value"))
+	if err := tbl.Apply(ctx, rowKey, mut); err != nil {
+		t.Fatalf("Apply: %v", err)
+	}
+
+	row, err := tbl.ReadRow(ctx, rowKey)
+	if err != nil {
+		t.Fatalf("ReadRow: %v", err)
+	}
+	if cells := row["cf"]; len(cells) == 0 || string(cells[0].Value) != "value" {
+		t.Fatalf("ReadRow(%q) = %+v, want cf:q=%q", rowKey, row, "value")
+	}
+
+	virtualRPCs, classicRPCs, observedTypes := rec.snapshot()
+	if len(classicRPCs) > 0 {
+		t.Errorf("expected Apply and ReadRow to use session VirtualRpcs without classic fallback, got classic RPCs: %v", classicRPCs)
+	}
+	if virtualRPCs < 2 {
+		t.Errorf("virtualRPC count = %d, want >= 2 (Apply + ReadRow)", virtualRPCs)
+	}
+	if slices.Contains(observedTypes, btpb.PeerInfo_TRANSPORT_TYPE_SESSION_UNKNOWN) {
+		t.Errorf("observed unexpected TRANSPORT_TYPE_SESSION_UNKNOWN in %v", observedTypes)
+	}
+	if cfg.AttemptDirectPath || cfg.DirectPathIPV4Only {
+		if !slices.Contains(observedTypes, btpb.PeerInfo_TRANSPORT_TYPE_SESSION_DIRECT_ACCESS) {
+			t.Errorf("expected TRANSPORT_TYPE_SESSION_DIRECT_ACCESS under DirectPath, got %v", observedTypes)
+		}
+	} else {
+		hasSessionTransport := slices.ContainsFunc(observedTypes, func(tt btpb.PeerInfo_TransportType) bool {
+			return strings.HasPrefix(tt.String(), "TRANSPORT_TYPE_SESSION_")
+		})
+		if !hasSessionTransport {
+			t.Errorf("expected a TRANSPORT_TYPE_SESSION_* transport type, got %v", observedTypes)
+		}
 	}
 }

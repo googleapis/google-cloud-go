@@ -35,11 +35,33 @@ import (
 const _ = grpc.SupportPackageIsVersion7
 
 const (
-	SessionController_CreateSession_FullMethodName    = "/google.cloud.dataproc.v1.SessionController/CreateSession"
-	SessionController_GetSession_FullMethodName       = "/google.cloud.dataproc.v1.SessionController/GetSession"
-	SessionController_ListSessions_FullMethodName     = "/google.cloud.dataproc.v1.SessionController/ListSessions"
-	SessionController_TerminateSession_FullMethodName = "/google.cloud.dataproc.v1.SessionController/TerminateSession"
-	SessionController_DeleteSession_FullMethodName    = "/google.cloud.dataproc.v1.SessionController/DeleteSession"
+	SessionController_CreateSession_FullMethodName                                       = "/google.cloud.dataproc.v1.SessionController/CreateSession"
+	SessionController_GetSession_FullMethodName                                          = "/google.cloud.dataproc.v1.SessionController/GetSession"
+	SessionController_ListSessions_FullMethodName                                        = "/google.cloud.dataproc.v1.SessionController/ListSessions"
+	SessionController_TerminateSession_FullMethodName                                    = "/google.cloud.dataproc.v1.SessionController/TerminateSession"
+	SessionController_DeleteSession_FullMethodName                                       = "/google.cloud.dataproc.v1.SessionController/DeleteSession"
+	SessionController_SearchSessionSparkApplications_FullMethodName                      = "/google.cloud.dataproc.v1.SessionController/SearchSessionSparkApplications"
+	SessionController_AccessSessionSparkApplication_FullMethodName                       = "/google.cloud.dataproc.v1.SessionController/AccessSessionSparkApplication"
+	SessionController_SearchSessionSparkApplicationJobs_FullMethodName                   = "/google.cloud.dataproc.v1.SessionController/SearchSessionSparkApplicationJobs"
+	SessionController_AccessSessionSparkApplicationJob_FullMethodName                    = "/google.cloud.dataproc.v1.SessionController/AccessSessionSparkApplicationJob"
+	SessionController_SearchSessionSparkApplicationStages_FullMethodName                 = "/google.cloud.dataproc.v1.SessionController/SearchSessionSparkApplicationStages"
+	SessionController_SearchSessionSparkApplicationStageAttempts_FullMethodName          = "/google.cloud.dataproc.v1.SessionController/SearchSessionSparkApplicationStageAttempts"
+	SessionController_AccessSessionSparkApplicationStageAttempt_FullMethodName           = "/google.cloud.dataproc.v1.SessionController/AccessSessionSparkApplicationStageAttempt"
+	SessionController_SearchSessionSparkApplicationStageAttemptTasks_FullMethodName      = "/google.cloud.dataproc.v1.SessionController/SearchSessionSparkApplicationStageAttemptTasks"
+	SessionController_SearchSessionSparkApplicationExecutors_FullMethodName              = "/google.cloud.dataproc.v1.SessionController/SearchSessionSparkApplicationExecutors"
+	SessionController_SearchSessionSparkApplicationExecutorStageSummary_FullMethodName   = "/google.cloud.dataproc.v1.SessionController/SearchSessionSparkApplicationExecutorStageSummary"
+	SessionController_SearchSessionSparkApplicationSqlQueries_FullMethodName             = "/google.cloud.dataproc.v1.SessionController/SearchSessionSparkApplicationSqlQueries"
+	SessionController_AccessSessionSparkApplicationSqlQuery_FullMethodName               = "/google.cloud.dataproc.v1.SessionController/AccessSessionSparkApplicationSqlQuery"
+	SessionController_AccessSessionSparkApplicationSqlSparkPlanGraph_FullMethodName      = "/google.cloud.dataproc.v1.SessionController/AccessSessionSparkApplicationSqlSparkPlanGraph"
+	SessionController_AccessSessionSparkApplicationStageRddOperationGraph_FullMethodName = "/google.cloud.dataproc.v1.SessionController/AccessSessionSparkApplicationStageRddOperationGraph"
+	SessionController_AccessSessionSparkApplicationEnvironmentInfo_FullMethodName        = "/google.cloud.dataproc.v1.SessionController/AccessSessionSparkApplicationEnvironmentInfo"
+	SessionController_SummarizeSessionSparkApplicationJobs_FullMethodName                = "/google.cloud.dataproc.v1.SessionController/SummarizeSessionSparkApplicationJobs"
+	SessionController_SummarizeSessionSparkApplicationStages_FullMethodName              = "/google.cloud.dataproc.v1.SessionController/SummarizeSessionSparkApplicationStages"
+	SessionController_SummarizeSessionSparkApplicationStageAttemptTasks_FullMethodName   = "/google.cloud.dataproc.v1.SessionController/SummarizeSessionSparkApplicationStageAttemptTasks"
+	SessionController_SummarizeSessionSparkApplicationExecutors_FullMethodName           = "/google.cloud.dataproc.v1.SessionController/SummarizeSessionSparkApplicationExecutors"
+	SessionController_SearchSessionSparkApplicationNativeSqlQueries_FullMethodName       = "/google.cloud.dataproc.v1.SessionController/SearchSessionSparkApplicationNativeSqlQueries"
+	SessionController_AccessSessionSparkApplicationNativeSqlQuery_FullMethodName         = "/google.cloud.dataproc.v1.SessionController/AccessSessionSparkApplicationNativeSqlQuery"
+	SessionController_AccessSessionSparkApplicationNativeBuildInfo_FullMethodName        = "/google.cloud.dataproc.v1.SessionController/AccessSessionSparkApplicationNativeBuildInfo"
 )
 
 // SessionControllerClient is the client API for SessionController service.
@@ -57,6 +79,58 @@ type SessionControllerClient interface {
 	// Deletes the interactive session resource. If the session is not in terminal
 	// state, it is terminated, and then deleted.
 	DeleteSession(ctx context.Context, in *DeleteSessionRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
+	// Obtain high level information and list of Spark Applications corresponding
+	// to a session
+	SearchSessionSparkApplications(ctx context.Context, in *SearchSessionSparkApplicationsRequest, opts ...grpc.CallOption) (*SearchSessionSparkApplicationsResponse, error)
+	// Obtain high level information corresponding to a single Spark Application.
+	AccessSessionSparkApplication(ctx context.Context, in *AccessSessionSparkApplicationRequest, opts ...grpc.CallOption) (*AccessSessionSparkApplicationResponse, error)
+	// Obtain list of spark jobs corresponding to a Spark Application.
+	SearchSessionSparkApplicationJobs(ctx context.Context, in *SearchSessionSparkApplicationJobsRequest, opts ...grpc.CallOption) (*SearchSessionSparkApplicationJobsResponse, error)
+	// Obtain data corresponding to a spark job for a Spark Application.
+	AccessSessionSparkApplicationJob(ctx context.Context, in *AccessSessionSparkApplicationJobRequest, opts ...grpc.CallOption) (*AccessSessionSparkApplicationJobResponse, error)
+	// Obtain data corresponding to stages for a Spark Application.
+	SearchSessionSparkApplicationStages(ctx context.Context, in *SearchSessionSparkApplicationStagesRequest, opts ...grpc.CallOption) (*SearchSessionSparkApplicationStagesResponse, error)
+	// Obtain data corresponding to a spark stage attempts for a Spark
+	// Application.
+	SearchSessionSparkApplicationStageAttempts(ctx context.Context, in *SearchSessionSparkApplicationStageAttemptsRequest, opts ...grpc.CallOption) (*SearchSessionSparkApplicationStageAttemptsResponse, error)
+	// Obtain data corresponding to a spark stage attempt for a Spark Application.
+	AccessSessionSparkApplicationStageAttempt(ctx context.Context, in *AccessSessionSparkApplicationStageAttemptRequest, opts ...grpc.CallOption) (*AccessSessionSparkApplicationStageAttemptResponse, error)
+	// Obtain data corresponding to tasks for a spark stage attempt for a Spark
+	// Application.
+	SearchSessionSparkApplicationStageAttemptTasks(ctx context.Context, in *SearchSessionSparkApplicationStageAttemptTasksRequest, opts ...grpc.CallOption) (*SearchSessionSparkApplicationStageAttemptTasksResponse, error)
+	// Obtain data corresponding to executors for a Spark Application.
+	SearchSessionSparkApplicationExecutors(ctx context.Context, in *SearchSessionSparkApplicationExecutorsRequest, opts ...grpc.CallOption) (*SearchSessionSparkApplicationExecutorsResponse, error)
+	// Obtain executor summary with respect to a spark stage attempt.
+	SearchSessionSparkApplicationExecutorStageSummary(ctx context.Context, in *SearchSessionSparkApplicationExecutorStageSummaryRequest, opts ...grpc.CallOption) (*SearchSessionSparkApplicationExecutorStageSummaryResponse, error)
+	// Obtain data corresponding to SQL Queries for a Spark Application.
+	SearchSessionSparkApplicationSqlQueries(ctx context.Context, in *SearchSessionSparkApplicationSqlQueriesRequest, opts ...grpc.CallOption) (*SearchSessionSparkApplicationSqlQueriesResponse, error)
+	// Obtain data corresponding to a particular SQL Query for a Spark
+	// Application.
+	AccessSessionSparkApplicationSqlQuery(ctx context.Context, in *AccessSessionSparkApplicationSqlQueryRequest, opts ...grpc.CallOption) (*AccessSessionSparkApplicationSqlQueryResponse, error)
+	// Obtain Spark Plan Graph for a Spark Application SQL execution. Limits
+	// the number of clusters returned as part of the graph to 10000.
+	AccessSessionSparkApplicationSqlSparkPlanGraph(ctx context.Context, in *AccessSessionSparkApplicationSqlSparkPlanGraphRequest, opts ...grpc.CallOption) (*AccessSessionSparkApplicationSqlSparkPlanGraphResponse, error)
+	// Obtain RDD operation graph for a Spark Application Stage. Limits
+	// the number of clusters returned as part of the graph to 10000.
+	AccessSessionSparkApplicationStageRddOperationGraph(ctx context.Context, in *AccessSessionSparkApplicationStageRddOperationGraphRequest, opts ...grpc.CallOption) (*AccessSessionSparkApplicationStageRddOperationGraphResponse, error)
+	// Obtain environment details for a Spark Application
+	AccessSessionSparkApplicationEnvironmentInfo(ctx context.Context, in *AccessSessionSparkApplicationEnvironmentInfoRequest, opts ...grpc.CallOption) (*AccessSessionSparkApplicationEnvironmentInfoResponse, error)
+	// Obtain summary of Jobs for a Spark Application
+	SummarizeSessionSparkApplicationJobs(ctx context.Context, in *SummarizeSessionSparkApplicationJobsRequest, opts ...grpc.CallOption) (*SummarizeSessionSparkApplicationJobsResponse, error)
+	// Obtain summary of Stages for a Spark Application
+	SummarizeSessionSparkApplicationStages(ctx context.Context, in *SummarizeSessionSparkApplicationStagesRequest, opts ...grpc.CallOption) (*SummarizeSessionSparkApplicationStagesResponse, error)
+	// Obtain summary of Tasks for a Spark Application Stage Attempt
+	SummarizeSessionSparkApplicationStageAttemptTasks(ctx context.Context, in *SummarizeSessionSparkApplicationStageAttemptTasksRequest, opts ...grpc.CallOption) (*SummarizeSessionSparkApplicationStageAttemptTasksResponse, error)
+	// Obtain summary of Executor Summary for a Spark Application
+	SummarizeSessionSparkApplicationExecutors(ctx context.Context, in *SummarizeSessionSparkApplicationExecutorsRequest, opts ...grpc.CallOption) (*SummarizeSessionSparkApplicationExecutorsResponse, error)
+	// Obtain data corresponding to Native SQL Queries for a Spark Application.
+	SearchSessionSparkApplicationNativeSqlQueries(ctx context.Context, in *SearchSessionSparkApplicationNativeSqlQueriesRequest, opts ...grpc.CallOption) (*SearchSessionSparkApplicationNativeSqlQueriesResponse, error)
+	// Obtain data corresponding to a particular Native SQL Query for a Spark
+	// Application.
+	AccessSessionSparkApplicationNativeSqlQuery(ctx context.Context, in *AccessSessionSparkApplicationNativeSqlQueryRequest, opts ...grpc.CallOption) (*AccessSessionSparkApplicationNativeSqlQueryResponse, error)
+	// Obtain data corresponding to Native Build Information for a Spark
+	// Application.
+	AccessSessionSparkApplicationNativeBuildInfo(ctx context.Context, in *AccessSessionSparkApplicationNativeBuildInfoRequest, opts ...grpc.CallOption) (*AccessSessionSparkApplicationNativeBuildInfoResponse, error)
 }
 
 type sessionControllerClient struct {
@@ -112,6 +186,204 @@ func (c *sessionControllerClient) DeleteSession(ctx context.Context, in *DeleteS
 	return out, nil
 }
 
+func (c *sessionControllerClient) SearchSessionSparkApplications(ctx context.Context, in *SearchSessionSparkApplicationsRequest, opts ...grpc.CallOption) (*SearchSessionSparkApplicationsResponse, error) {
+	out := new(SearchSessionSparkApplicationsResponse)
+	err := c.cc.Invoke(ctx, SessionController_SearchSessionSparkApplications_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *sessionControllerClient) AccessSessionSparkApplication(ctx context.Context, in *AccessSessionSparkApplicationRequest, opts ...grpc.CallOption) (*AccessSessionSparkApplicationResponse, error) {
+	out := new(AccessSessionSparkApplicationResponse)
+	err := c.cc.Invoke(ctx, SessionController_AccessSessionSparkApplication_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *sessionControllerClient) SearchSessionSparkApplicationJobs(ctx context.Context, in *SearchSessionSparkApplicationJobsRequest, opts ...grpc.CallOption) (*SearchSessionSparkApplicationJobsResponse, error) {
+	out := new(SearchSessionSparkApplicationJobsResponse)
+	err := c.cc.Invoke(ctx, SessionController_SearchSessionSparkApplicationJobs_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *sessionControllerClient) AccessSessionSparkApplicationJob(ctx context.Context, in *AccessSessionSparkApplicationJobRequest, opts ...grpc.CallOption) (*AccessSessionSparkApplicationJobResponse, error) {
+	out := new(AccessSessionSparkApplicationJobResponse)
+	err := c.cc.Invoke(ctx, SessionController_AccessSessionSparkApplicationJob_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *sessionControllerClient) SearchSessionSparkApplicationStages(ctx context.Context, in *SearchSessionSparkApplicationStagesRequest, opts ...grpc.CallOption) (*SearchSessionSparkApplicationStagesResponse, error) {
+	out := new(SearchSessionSparkApplicationStagesResponse)
+	err := c.cc.Invoke(ctx, SessionController_SearchSessionSparkApplicationStages_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *sessionControllerClient) SearchSessionSparkApplicationStageAttempts(ctx context.Context, in *SearchSessionSparkApplicationStageAttemptsRequest, opts ...grpc.CallOption) (*SearchSessionSparkApplicationStageAttemptsResponse, error) {
+	out := new(SearchSessionSparkApplicationStageAttemptsResponse)
+	err := c.cc.Invoke(ctx, SessionController_SearchSessionSparkApplicationStageAttempts_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *sessionControllerClient) AccessSessionSparkApplicationStageAttempt(ctx context.Context, in *AccessSessionSparkApplicationStageAttemptRequest, opts ...grpc.CallOption) (*AccessSessionSparkApplicationStageAttemptResponse, error) {
+	out := new(AccessSessionSparkApplicationStageAttemptResponse)
+	err := c.cc.Invoke(ctx, SessionController_AccessSessionSparkApplicationStageAttempt_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *sessionControllerClient) SearchSessionSparkApplicationStageAttemptTasks(ctx context.Context, in *SearchSessionSparkApplicationStageAttemptTasksRequest, opts ...grpc.CallOption) (*SearchSessionSparkApplicationStageAttemptTasksResponse, error) {
+	out := new(SearchSessionSparkApplicationStageAttemptTasksResponse)
+	err := c.cc.Invoke(ctx, SessionController_SearchSessionSparkApplicationStageAttemptTasks_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *sessionControllerClient) SearchSessionSparkApplicationExecutors(ctx context.Context, in *SearchSessionSparkApplicationExecutorsRequest, opts ...grpc.CallOption) (*SearchSessionSparkApplicationExecutorsResponse, error) {
+	out := new(SearchSessionSparkApplicationExecutorsResponse)
+	err := c.cc.Invoke(ctx, SessionController_SearchSessionSparkApplicationExecutors_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *sessionControllerClient) SearchSessionSparkApplicationExecutorStageSummary(ctx context.Context, in *SearchSessionSparkApplicationExecutorStageSummaryRequest, opts ...grpc.CallOption) (*SearchSessionSparkApplicationExecutorStageSummaryResponse, error) {
+	out := new(SearchSessionSparkApplicationExecutorStageSummaryResponse)
+	err := c.cc.Invoke(ctx, SessionController_SearchSessionSparkApplicationExecutorStageSummary_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *sessionControllerClient) SearchSessionSparkApplicationSqlQueries(ctx context.Context, in *SearchSessionSparkApplicationSqlQueriesRequest, opts ...grpc.CallOption) (*SearchSessionSparkApplicationSqlQueriesResponse, error) {
+	out := new(SearchSessionSparkApplicationSqlQueriesResponse)
+	err := c.cc.Invoke(ctx, SessionController_SearchSessionSparkApplicationSqlQueries_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *sessionControllerClient) AccessSessionSparkApplicationSqlQuery(ctx context.Context, in *AccessSessionSparkApplicationSqlQueryRequest, opts ...grpc.CallOption) (*AccessSessionSparkApplicationSqlQueryResponse, error) {
+	out := new(AccessSessionSparkApplicationSqlQueryResponse)
+	err := c.cc.Invoke(ctx, SessionController_AccessSessionSparkApplicationSqlQuery_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *sessionControllerClient) AccessSessionSparkApplicationSqlSparkPlanGraph(ctx context.Context, in *AccessSessionSparkApplicationSqlSparkPlanGraphRequest, opts ...grpc.CallOption) (*AccessSessionSparkApplicationSqlSparkPlanGraphResponse, error) {
+	out := new(AccessSessionSparkApplicationSqlSparkPlanGraphResponse)
+	err := c.cc.Invoke(ctx, SessionController_AccessSessionSparkApplicationSqlSparkPlanGraph_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *sessionControllerClient) AccessSessionSparkApplicationStageRddOperationGraph(ctx context.Context, in *AccessSessionSparkApplicationStageRddOperationGraphRequest, opts ...grpc.CallOption) (*AccessSessionSparkApplicationStageRddOperationGraphResponse, error) {
+	out := new(AccessSessionSparkApplicationStageRddOperationGraphResponse)
+	err := c.cc.Invoke(ctx, SessionController_AccessSessionSparkApplicationStageRddOperationGraph_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *sessionControllerClient) AccessSessionSparkApplicationEnvironmentInfo(ctx context.Context, in *AccessSessionSparkApplicationEnvironmentInfoRequest, opts ...grpc.CallOption) (*AccessSessionSparkApplicationEnvironmentInfoResponse, error) {
+	out := new(AccessSessionSparkApplicationEnvironmentInfoResponse)
+	err := c.cc.Invoke(ctx, SessionController_AccessSessionSparkApplicationEnvironmentInfo_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *sessionControllerClient) SummarizeSessionSparkApplicationJobs(ctx context.Context, in *SummarizeSessionSparkApplicationJobsRequest, opts ...grpc.CallOption) (*SummarizeSessionSparkApplicationJobsResponse, error) {
+	out := new(SummarizeSessionSparkApplicationJobsResponse)
+	err := c.cc.Invoke(ctx, SessionController_SummarizeSessionSparkApplicationJobs_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *sessionControllerClient) SummarizeSessionSparkApplicationStages(ctx context.Context, in *SummarizeSessionSparkApplicationStagesRequest, opts ...grpc.CallOption) (*SummarizeSessionSparkApplicationStagesResponse, error) {
+	out := new(SummarizeSessionSparkApplicationStagesResponse)
+	err := c.cc.Invoke(ctx, SessionController_SummarizeSessionSparkApplicationStages_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *sessionControllerClient) SummarizeSessionSparkApplicationStageAttemptTasks(ctx context.Context, in *SummarizeSessionSparkApplicationStageAttemptTasksRequest, opts ...grpc.CallOption) (*SummarizeSessionSparkApplicationStageAttemptTasksResponse, error) {
+	out := new(SummarizeSessionSparkApplicationStageAttemptTasksResponse)
+	err := c.cc.Invoke(ctx, SessionController_SummarizeSessionSparkApplicationStageAttemptTasks_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *sessionControllerClient) SummarizeSessionSparkApplicationExecutors(ctx context.Context, in *SummarizeSessionSparkApplicationExecutorsRequest, opts ...grpc.CallOption) (*SummarizeSessionSparkApplicationExecutorsResponse, error) {
+	out := new(SummarizeSessionSparkApplicationExecutorsResponse)
+	err := c.cc.Invoke(ctx, SessionController_SummarizeSessionSparkApplicationExecutors_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *sessionControllerClient) SearchSessionSparkApplicationNativeSqlQueries(ctx context.Context, in *SearchSessionSparkApplicationNativeSqlQueriesRequest, opts ...grpc.CallOption) (*SearchSessionSparkApplicationNativeSqlQueriesResponse, error) {
+	out := new(SearchSessionSparkApplicationNativeSqlQueriesResponse)
+	err := c.cc.Invoke(ctx, SessionController_SearchSessionSparkApplicationNativeSqlQueries_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *sessionControllerClient) AccessSessionSparkApplicationNativeSqlQuery(ctx context.Context, in *AccessSessionSparkApplicationNativeSqlQueryRequest, opts ...grpc.CallOption) (*AccessSessionSparkApplicationNativeSqlQueryResponse, error) {
+	out := new(AccessSessionSparkApplicationNativeSqlQueryResponse)
+	err := c.cc.Invoke(ctx, SessionController_AccessSessionSparkApplicationNativeSqlQuery_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *sessionControllerClient) AccessSessionSparkApplicationNativeBuildInfo(ctx context.Context, in *AccessSessionSparkApplicationNativeBuildInfoRequest, opts ...grpc.CallOption) (*AccessSessionSparkApplicationNativeBuildInfoResponse, error) {
+	out := new(AccessSessionSparkApplicationNativeBuildInfoResponse)
+	err := c.cc.Invoke(ctx, SessionController_AccessSessionSparkApplicationNativeBuildInfo_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // SessionControllerServer is the server API for SessionController service.
 // All implementations should embed UnimplementedSessionControllerServer
 // for forward compatibility
@@ -127,6 +399,58 @@ type SessionControllerServer interface {
 	// Deletes the interactive session resource. If the session is not in terminal
 	// state, it is terminated, and then deleted.
 	DeleteSession(context.Context, *DeleteSessionRequest) (*longrunningpb.Operation, error)
+	// Obtain high level information and list of Spark Applications corresponding
+	// to a session
+	SearchSessionSparkApplications(context.Context, *SearchSessionSparkApplicationsRequest) (*SearchSessionSparkApplicationsResponse, error)
+	// Obtain high level information corresponding to a single Spark Application.
+	AccessSessionSparkApplication(context.Context, *AccessSessionSparkApplicationRequest) (*AccessSessionSparkApplicationResponse, error)
+	// Obtain list of spark jobs corresponding to a Spark Application.
+	SearchSessionSparkApplicationJobs(context.Context, *SearchSessionSparkApplicationJobsRequest) (*SearchSessionSparkApplicationJobsResponse, error)
+	// Obtain data corresponding to a spark job for a Spark Application.
+	AccessSessionSparkApplicationJob(context.Context, *AccessSessionSparkApplicationJobRequest) (*AccessSessionSparkApplicationJobResponse, error)
+	// Obtain data corresponding to stages for a Spark Application.
+	SearchSessionSparkApplicationStages(context.Context, *SearchSessionSparkApplicationStagesRequest) (*SearchSessionSparkApplicationStagesResponse, error)
+	// Obtain data corresponding to a spark stage attempts for a Spark
+	// Application.
+	SearchSessionSparkApplicationStageAttempts(context.Context, *SearchSessionSparkApplicationStageAttemptsRequest) (*SearchSessionSparkApplicationStageAttemptsResponse, error)
+	// Obtain data corresponding to a spark stage attempt for a Spark Application.
+	AccessSessionSparkApplicationStageAttempt(context.Context, *AccessSessionSparkApplicationStageAttemptRequest) (*AccessSessionSparkApplicationStageAttemptResponse, error)
+	// Obtain data corresponding to tasks for a spark stage attempt for a Spark
+	// Application.
+	SearchSessionSparkApplicationStageAttemptTasks(context.Context, *SearchSessionSparkApplicationStageAttemptTasksRequest) (*SearchSessionSparkApplicationStageAttemptTasksResponse, error)
+	// Obtain data corresponding to executors for a Spark Application.
+	SearchSessionSparkApplicationExecutors(context.Context, *SearchSessionSparkApplicationExecutorsRequest) (*SearchSessionSparkApplicationExecutorsResponse, error)
+	// Obtain executor summary with respect to a spark stage attempt.
+	SearchSessionSparkApplicationExecutorStageSummary(context.Context, *SearchSessionSparkApplicationExecutorStageSummaryRequest) (*SearchSessionSparkApplicationExecutorStageSummaryResponse, error)
+	// Obtain data corresponding to SQL Queries for a Spark Application.
+	SearchSessionSparkApplicationSqlQueries(context.Context, *SearchSessionSparkApplicationSqlQueriesRequest) (*SearchSessionSparkApplicationSqlQueriesResponse, error)
+	// Obtain data corresponding to a particular SQL Query for a Spark
+	// Application.
+	AccessSessionSparkApplicationSqlQuery(context.Context, *AccessSessionSparkApplicationSqlQueryRequest) (*AccessSessionSparkApplicationSqlQueryResponse, error)
+	// Obtain Spark Plan Graph for a Spark Application SQL execution. Limits
+	// the number of clusters returned as part of the graph to 10000.
+	AccessSessionSparkApplicationSqlSparkPlanGraph(context.Context, *AccessSessionSparkApplicationSqlSparkPlanGraphRequest) (*AccessSessionSparkApplicationSqlSparkPlanGraphResponse, error)
+	// Obtain RDD operation graph for a Spark Application Stage. Limits
+	// the number of clusters returned as part of the graph to 10000.
+	AccessSessionSparkApplicationStageRddOperationGraph(context.Context, *AccessSessionSparkApplicationStageRddOperationGraphRequest) (*AccessSessionSparkApplicationStageRddOperationGraphResponse, error)
+	// Obtain environment details for a Spark Application
+	AccessSessionSparkApplicationEnvironmentInfo(context.Context, *AccessSessionSparkApplicationEnvironmentInfoRequest) (*AccessSessionSparkApplicationEnvironmentInfoResponse, error)
+	// Obtain summary of Jobs for a Spark Application
+	SummarizeSessionSparkApplicationJobs(context.Context, *SummarizeSessionSparkApplicationJobsRequest) (*SummarizeSessionSparkApplicationJobsResponse, error)
+	// Obtain summary of Stages for a Spark Application
+	SummarizeSessionSparkApplicationStages(context.Context, *SummarizeSessionSparkApplicationStagesRequest) (*SummarizeSessionSparkApplicationStagesResponse, error)
+	// Obtain summary of Tasks for a Spark Application Stage Attempt
+	SummarizeSessionSparkApplicationStageAttemptTasks(context.Context, *SummarizeSessionSparkApplicationStageAttemptTasksRequest) (*SummarizeSessionSparkApplicationStageAttemptTasksResponse, error)
+	// Obtain summary of Executor Summary for a Spark Application
+	SummarizeSessionSparkApplicationExecutors(context.Context, *SummarizeSessionSparkApplicationExecutorsRequest) (*SummarizeSessionSparkApplicationExecutorsResponse, error)
+	// Obtain data corresponding to Native SQL Queries for a Spark Application.
+	SearchSessionSparkApplicationNativeSqlQueries(context.Context, *SearchSessionSparkApplicationNativeSqlQueriesRequest) (*SearchSessionSparkApplicationNativeSqlQueriesResponse, error)
+	// Obtain data corresponding to a particular Native SQL Query for a Spark
+	// Application.
+	AccessSessionSparkApplicationNativeSqlQuery(context.Context, *AccessSessionSparkApplicationNativeSqlQueryRequest) (*AccessSessionSparkApplicationNativeSqlQueryResponse, error)
+	// Obtain data corresponding to Native Build Information for a Spark
+	// Application.
+	AccessSessionSparkApplicationNativeBuildInfo(context.Context, *AccessSessionSparkApplicationNativeBuildInfoRequest) (*AccessSessionSparkApplicationNativeBuildInfoResponse, error)
 }
 
 // UnimplementedSessionControllerServer should be embedded to have forward compatible implementations.
@@ -147,6 +471,72 @@ func (UnimplementedSessionControllerServer) TerminateSession(context.Context, *T
 }
 func (UnimplementedSessionControllerServer) DeleteSession(context.Context, *DeleteSessionRequest) (*longrunningpb.Operation, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method DeleteSession not implemented")
+}
+func (UnimplementedSessionControllerServer) SearchSessionSparkApplications(context.Context, *SearchSessionSparkApplicationsRequest) (*SearchSessionSparkApplicationsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SearchSessionSparkApplications not implemented")
+}
+func (UnimplementedSessionControllerServer) AccessSessionSparkApplication(context.Context, *AccessSessionSparkApplicationRequest) (*AccessSessionSparkApplicationResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method AccessSessionSparkApplication not implemented")
+}
+func (UnimplementedSessionControllerServer) SearchSessionSparkApplicationJobs(context.Context, *SearchSessionSparkApplicationJobsRequest) (*SearchSessionSparkApplicationJobsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SearchSessionSparkApplicationJobs not implemented")
+}
+func (UnimplementedSessionControllerServer) AccessSessionSparkApplicationJob(context.Context, *AccessSessionSparkApplicationJobRequest) (*AccessSessionSparkApplicationJobResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method AccessSessionSparkApplicationJob not implemented")
+}
+func (UnimplementedSessionControllerServer) SearchSessionSparkApplicationStages(context.Context, *SearchSessionSparkApplicationStagesRequest) (*SearchSessionSparkApplicationStagesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SearchSessionSparkApplicationStages not implemented")
+}
+func (UnimplementedSessionControllerServer) SearchSessionSparkApplicationStageAttempts(context.Context, *SearchSessionSparkApplicationStageAttemptsRequest) (*SearchSessionSparkApplicationStageAttemptsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SearchSessionSparkApplicationStageAttempts not implemented")
+}
+func (UnimplementedSessionControllerServer) AccessSessionSparkApplicationStageAttempt(context.Context, *AccessSessionSparkApplicationStageAttemptRequest) (*AccessSessionSparkApplicationStageAttemptResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method AccessSessionSparkApplicationStageAttempt not implemented")
+}
+func (UnimplementedSessionControllerServer) SearchSessionSparkApplicationStageAttemptTasks(context.Context, *SearchSessionSparkApplicationStageAttemptTasksRequest) (*SearchSessionSparkApplicationStageAttemptTasksResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SearchSessionSparkApplicationStageAttemptTasks not implemented")
+}
+func (UnimplementedSessionControllerServer) SearchSessionSparkApplicationExecutors(context.Context, *SearchSessionSparkApplicationExecutorsRequest) (*SearchSessionSparkApplicationExecutorsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SearchSessionSparkApplicationExecutors not implemented")
+}
+func (UnimplementedSessionControllerServer) SearchSessionSparkApplicationExecutorStageSummary(context.Context, *SearchSessionSparkApplicationExecutorStageSummaryRequest) (*SearchSessionSparkApplicationExecutorStageSummaryResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SearchSessionSparkApplicationExecutorStageSummary not implemented")
+}
+func (UnimplementedSessionControllerServer) SearchSessionSparkApplicationSqlQueries(context.Context, *SearchSessionSparkApplicationSqlQueriesRequest) (*SearchSessionSparkApplicationSqlQueriesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SearchSessionSparkApplicationSqlQueries not implemented")
+}
+func (UnimplementedSessionControllerServer) AccessSessionSparkApplicationSqlQuery(context.Context, *AccessSessionSparkApplicationSqlQueryRequest) (*AccessSessionSparkApplicationSqlQueryResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method AccessSessionSparkApplicationSqlQuery not implemented")
+}
+func (UnimplementedSessionControllerServer) AccessSessionSparkApplicationSqlSparkPlanGraph(context.Context, *AccessSessionSparkApplicationSqlSparkPlanGraphRequest) (*AccessSessionSparkApplicationSqlSparkPlanGraphResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method AccessSessionSparkApplicationSqlSparkPlanGraph not implemented")
+}
+func (UnimplementedSessionControllerServer) AccessSessionSparkApplicationStageRddOperationGraph(context.Context, *AccessSessionSparkApplicationStageRddOperationGraphRequest) (*AccessSessionSparkApplicationStageRddOperationGraphResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method AccessSessionSparkApplicationStageRddOperationGraph not implemented")
+}
+func (UnimplementedSessionControllerServer) AccessSessionSparkApplicationEnvironmentInfo(context.Context, *AccessSessionSparkApplicationEnvironmentInfoRequest) (*AccessSessionSparkApplicationEnvironmentInfoResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method AccessSessionSparkApplicationEnvironmentInfo not implemented")
+}
+func (UnimplementedSessionControllerServer) SummarizeSessionSparkApplicationJobs(context.Context, *SummarizeSessionSparkApplicationJobsRequest) (*SummarizeSessionSparkApplicationJobsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SummarizeSessionSparkApplicationJobs not implemented")
+}
+func (UnimplementedSessionControllerServer) SummarizeSessionSparkApplicationStages(context.Context, *SummarizeSessionSparkApplicationStagesRequest) (*SummarizeSessionSparkApplicationStagesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SummarizeSessionSparkApplicationStages not implemented")
+}
+func (UnimplementedSessionControllerServer) SummarizeSessionSparkApplicationStageAttemptTasks(context.Context, *SummarizeSessionSparkApplicationStageAttemptTasksRequest) (*SummarizeSessionSparkApplicationStageAttemptTasksResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SummarizeSessionSparkApplicationStageAttemptTasks not implemented")
+}
+func (UnimplementedSessionControllerServer) SummarizeSessionSparkApplicationExecutors(context.Context, *SummarizeSessionSparkApplicationExecutorsRequest) (*SummarizeSessionSparkApplicationExecutorsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SummarizeSessionSparkApplicationExecutors not implemented")
+}
+func (UnimplementedSessionControllerServer) SearchSessionSparkApplicationNativeSqlQueries(context.Context, *SearchSessionSparkApplicationNativeSqlQueriesRequest) (*SearchSessionSparkApplicationNativeSqlQueriesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SearchSessionSparkApplicationNativeSqlQueries not implemented")
+}
+func (UnimplementedSessionControllerServer) AccessSessionSparkApplicationNativeSqlQuery(context.Context, *AccessSessionSparkApplicationNativeSqlQueryRequest) (*AccessSessionSparkApplicationNativeSqlQueryResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method AccessSessionSparkApplicationNativeSqlQuery not implemented")
+}
+func (UnimplementedSessionControllerServer) AccessSessionSparkApplicationNativeBuildInfo(context.Context, *AccessSessionSparkApplicationNativeBuildInfoRequest) (*AccessSessionSparkApplicationNativeBuildInfoResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method AccessSessionSparkApplicationNativeBuildInfo not implemented")
 }
 
 // UnsafeSessionControllerServer may be embedded to opt out of forward compatibility for this service.
@@ -250,6 +640,402 @@ func _SessionController_DeleteSession_Handler(srv interface{}, ctx context.Conte
 	return interceptor(ctx, in, info, handler)
 }
 
+func _SessionController_SearchSessionSparkApplications_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SearchSessionSparkApplicationsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SessionControllerServer).SearchSessionSparkApplications(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SessionController_SearchSessionSparkApplications_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SessionControllerServer).SearchSessionSparkApplications(ctx, req.(*SearchSessionSparkApplicationsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SessionController_AccessSessionSparkApplication_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AccessSessionSparkApplicationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SessionControllerServer).AccessSessionSparkApplication(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SessionController_AccessSessionSparkApplication_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SessionControllerServer).AccessSessionSparkApplication(ctx, req.(*AccessSessionSparkApplicationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SessionController_SearchSessionSparkApplicationJobs_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SearchSessionSparkApplicationJobsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SessionControllerServer).SearchSessionSparkApplicationJobs(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SessionController_SearchSessionSparkApplicationJobs_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SessionControllerServer).SearchSessionSparkApplicationJobs(ctx, req.(*SearchSessionSparkApplicationJobsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SessionController_AccessSessionSparkApplicationJob_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AccessSessionSparkApplicationJobRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SessionControllerServer).AccessSessionSparkApplicationJob(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SessionController_AccessSessionSparkApplicationJob_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SessionControllerServer).AccessSessionSparkApplicationJob(ctx, req.(*AccessSessionSparkApplicationJobRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SessionController_SearchSessionSparkApplicationStages_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SearchSessionSparkApplicationStagesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SessionControllerServer).SearchSessionSparkApplicationStages(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SessionController_SearchSessionSparkApplicationStages_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SessionControllerServer).SearchSessionSparkApplicationStages(ctx, req.(*SearchSessionSparkApplicationStagesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SessionController_SearchSessionSparkApplicationStageAttempts_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SearchSessionSparkApplicationStageAttemptsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SessionControllerServer).SearchSessionSparkApplicationStageAttempts(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SessionController_SearchSessionSparkApplicationStageAttempts_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SessionControllerServer).SearchSessionSparkApplicationStageAttempts(ctx, req.(*SearchSessionSparkApplicationStageAttemptsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SessionController_AccessSessionSparkApplicationStageAttempt_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AccessSessionSparkApplicationStageAttemptRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SessionControllerServer).AccessSessionSparkApplicationStageAttempt(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SessionController_AccessSessionSparkApplicationStageAttempt_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SessionControllerServer).AccessSessionSparkApplicationStageAttempt(ctx, req.(*AccessSessionSparkApplicationStageAttemptRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SessionController_SearchSessionSparkApplicationStageAttemptTasks_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SearchSessionSparkApplicationStageAttemptTasksRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SessionControllerServer).SearchSessionSparkApplicationStageAttemptTasks(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SessionController_SearchSessionSparkApplicationStageAttemptTasks_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SessionControllerServer).SearchSessionSparkApplicationStageAttemptTasks(ctx, req.(*SearchSessionSparkApplicationStageAttemptTasksRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SessionController_SearchSessionSparkApplicationExecutors_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SearchSessionSparkApplicationExecutorsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SessionControllerServer).SearchSessionSparkApplicationExecutors(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SessionController_SearchSessionSparkApplicationExecutors_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SessionControllerServer).SearchSessionSparkApplicationExecutors(ctx, req.(*SearchSessionSparkApplicationExecutorsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SessionController_SearchSessionSparkApplicationExecutorStageSummary_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SearchSessionSparkApplicationExecutorStageSummaryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SessionControllerServer).SearchSessionSparkApplicationExecutorStageSummary(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SessionController_SearchSessionSparkApplicationExecutorStageSummary_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SessionControllerServer).SearchSessionSparkApplicationExecutorStageSummary(ctx, req.(*SearchSessionSparkApplicationExecutorStageSummaryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SessionController_SearchSessionSparkApplicationSqlQueries_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SearchSessionSparkApplicationSqlQueriesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SessionControllerServer).SearchSessionSparkApplicationSqlQueries(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SessionController_SearchSessionSparkApplicationSqlQueries_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SessionControllerServer).SearchSessionSparkApplicationSqlQueries(ctx, req.(*SearchSessionSparkApplicationSqlQueriesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SessionController_AccessSessionSparkApplicationSqlQuery_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AccessSessionSparkApplicationSqlQueryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SessionControllerServer).AccessSessionSparkApplicationSqlQuery(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SessionController_AccessSessionSparkApplicationSqlQuery_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SessionControllerServer).AccessSessionSparkApplicationSqlQuery(ctx, req.(*AccessSessionSparkApplicationSqlQueryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SessionController_AccessSessionSparkApplicationSqlSparkPlanGraph_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AccessSessionSparkApplicationSqlSparkPlanGraphRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SessionControllerServer).AccessSessionSparkApplicationSqlSparkPlanGraph(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SessionController_AccessSessionSparkApplicationSqlSparkPlanGraph_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SessionControllerServer).AccessSessionSparkApplicationSqlSparkPlanGraph(ctx, req.(*AccessSessionSparkApplicationSqlSparkPlanGraphRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SessionController_AccessSessionSparkApplicationStageRddOperationGraph_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AccessSessionSparkApplicationStageRddOperationGraphRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SessionControllerServer).AccessSessionSparkApplicationStageRddOperationGraph(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SessionController_AccessSessionSparkApplicationStageRddOperationGraph_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SessionControllerServer).AccessSessionSparkApplicationStageRddOperationGraph(ctx, req.(*AccessSessionSparkApplicationStageRddOperationGraphRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SessionController_AccessSessionSparkApplicationEnvironmentInfo_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AccessSessionSparkApplicationEnvironmentInfoRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SessionControllerServer).AccessSessionSparkApplicationEnvironmentInfo(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SessionController_AccessSessionSparkApplicationEnvironmentInfo_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SessionControllerServer).AccessSessionSparkApplicationEnvironmentInfo(ctx, req.(*AccessSessionSparkApplicationEnvironmentInfoRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SessionController_SummarizeSessionSparkApplicationJobs_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SummarizeSessionSparkApplicationJobsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SessionControllerServer).SummarizeSessionSparkApplicationJobs(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SessionController_SummarizeSessionSparkApplicationJobs_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SessionControllerServer).SummarizeSessionSparkApplicationJobs(ctx, req.(*SummarizeSessionSparkApplicationJobsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SessionController_SummarizeSessionSparkApplicationStages_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SummarizeSessionSparkApplicationStagesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SessionControllerServer).SummarizeSessionSparkApplicationStages(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SessionController_SummarizeSessionSparkApplicationStages_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SessionControllerServer).SummarizeSessionSparkApplicationStages(ctx, req.(*SummarizeSessionSparkApplicationStagesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SessionController_SummarizeSessionSparkApplicationStageAttemptTasks_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SummarizeSessionSparkApplicationStageAttemptTasksRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SessionControllerServer).SummarizeSessionSparkApplicationStageAttemptTasks(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SessionController_SummarizeSessionSparkApplicationStageAttemptTasks_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SessionControllerServer).SummarizeSessionSparkApplicationStageAttemptTasks(ctx, req.(*SummarizeSessionSparkApplicationStageAttemptTasksRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SessionController_SummarizeSessionSparkApplicationExecutors_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SummarizeSessionSparkApplicationExecutorsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SessionControllerServer).SummarizeSessionSparkApplicationExecutors(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SessionController_SummarizeSessionSparkApplicationExecutors_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SessionControllerServer).SummarizeSessionSparkApplicationExecutors(ctx, req.(*SummarizeSessionSparkApplicationExecutorsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SessionController_SearchSessionSparkApplicationNativeSqlQueries_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SearchSessionSparkApplicationNativeSqlQueriesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SessionControllerServer).SearchSessionSparkApplicationNativeSqlQueries(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SessionController_SearchSessionSparkApplicationNativeSqlQueries_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SessionControllerServer).SearchSessionSparkApplicationNativeSqlQueries(ctx, req.(*SearchSessionSparkApplicationNativeSqlQueriesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SessionController_AccessSessionSparkApplicationNativeSqlQuery_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AccessSessionSparkApplicationNativeSqlQueryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SessionControllerServer).AccessSessionSparkApplicationNativeSqlQuery(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SessionController_AccessSessionSparkApplicationNativeSqlQuery_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SessionControllerServer).AccessSessionSparkApplicationNativeSqlQuery(ctx, req.(*AccessSessionSparkApplicationNativeSqlQueryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SessionController_AccessSessionSparkApplicationNativeBuildInfo_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AccessSessionSparkApplicationNativeBuildInfoRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SessionControllerServer).AccessSessionSparkApplicationNativeBuildInfo(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SessionController_AccessSessionSparkApplicationNativeBuildInfo_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SessionControllerServer).AccessSessionSparkApplicationNativeBuildInfo(ctx, req.(*AccessSessionSparkApplicationNativeBuildInfoRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // SessionController_ServiceDesc is the grpc.ServiceDesc for SessionController service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -276,6 +1062,94 @@ var SessionController_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "DeleteSession",
 			Handler:    _SessionController_DeleteSession_Handler,
+		},
+		{
+			MethodName: "SearchSessionSparkApplications",
+			Handler:    _SessionController_SearchSessionSparkApplications_Handler,
+		},
+		{
+			MethodName: "AccessSessionSparkApplication",
+			Handler:    _SessionController_AccessSessionSparkApplication_Handler,
+		},
+		{
+			MethodName: "SearchSessionSparkApplicationJobs",
+			Handler:    _SessionController_SearchSessionSparkApplicationJobs_Handler,
+		},
+		{
+			MethodName: "AccessSessionSparkApplicationJob",
+			Handler:    _SessionController_AccessSessionSparkApplicationJob_Handler,
+		},
+		{
+			MethodName: "SearchSessionSparkApplicationStages",
+			Handler:    _SessionController_SearchSessionSparkApplicationStages_Handler,
+		},
+		{
+			MethodName: "SearchSessionSparkApplicationStageAttempts",
+			Handler:    _SessionController_SearchSessionSparkApplicationStageAttempts_Handler,
+		},
+		{
+			MethodName: "AccessSessionSparkApplicationStageAttempt",
+			Handler:    _SessionController_AccessSessionSparkApplicationStageAttempt_Handler,
+		},
+		{
+			MethodName: "SearchSessionSparkApplicationStageAttemptTasks",
+			Handler:    _SessionController_SearchSessionSparkApplicationStageAttemptTasks_Handler,
+		},
+		{
+			MethodName: "SearchSessionSparkApplicationExecutors",
+			Handler:    _SessionController_SearchSessionSparkApplicationExecutors_Handler,
+		},
+		{
+			MethodName: "SearchSessionSparkApplicationExecutorStageSummary",
+			Handler:    _SessionController_SearchSessionSparkApplicationExecutorStageSummary_Handler,
+		},
+		{
+			MethodName: "SearchSessionSparkApplicationSqlQueries",
+			Handler:    _SessionController_SearchSessionSparkApplicationSqlQueries_Handler,
+		},
+		{
+			MethodName: "AccessSessionSparkApplicationSqlQuery",
+			Handler:    _SessionController_AccessSessionSparkApplicationSqlQuery_Handler,
+		},
+		{
+			MethodName: "AccessSessionSparkApplicationSqlSparkPlanGraph",
+			Handler:    _SessionController_AccessSessionSparkApplicationSqlSparkPlanGraph_Handler,
+		},
+		{
+			MethodName: "AccessSessionSparkApplicationStageRddOperationGraph",
+			Handler:    _SessionController_AccessSessionSparkApplicationStageRddOperationGraph_Handler,
+		},
+		{
+			MethodName: "AccessSessionSparkApplicationEnvironmentInfo",
+			Handler:    _SessionController_AccessSessionSparkApplicationEnvironmentInfo_Handler,
+		},
+		{
+			MethodName: "SummarizeSessionSparkApplicationJobs",
+			Handler:    _SessionController_SummarizeSessionSparkApplicationJobs_Handler,
+		},
+		{
+			MethodName: "SummarizeSessionSparkApplicationStages",
+			Handler:    _SessionController_SummarizeSessionSparkApplicationStages_Handler,
+		},
+		{
+			MethodName: "SummarizeSessionSparkApplicationStageAttemptTasks",
+			Handler:    _SessionController_SummarizeSessionSparkApplicationStageAttemptTasks_Handler,
+		},
+		{
+			MethodName: "SummarizeSessionSparkApplicationExecutors",
+			Handler:    _SessionController_SummarizeSessionSparkApplicationExecutors_Handler,
+		},
+		{
+			MethodName: "SearchSessionSparkApplicationNativeSqlQueries",
+			Handler:    _SessionController_SearchSessionSparkApplicationNativeSqlQueries_Handler,
+		},
+		{
+			MethodName: "AccessSessionSparkApplicationNativeSqlQuery",
+			Handler:    _SessionController_AccessSessionSparkApplicationNativeSqlQuery_Handler,
+		},
+		{
+			MethodName: "AccessSessionSparkApplicationNativeBuildInfo",
+			Handler:    _SessionController_AccessSessionSparkApplicationNativeBuildInfo_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

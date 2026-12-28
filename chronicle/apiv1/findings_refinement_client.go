@@ -492,6 +492,57 @@ func NewFindingsRefinementClient(ctx context.Context, opts ...option.ClientOptio
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "chronicle",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/chronicle/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "chronicle.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetFindingsRefinement = append(client.CallOptions.GetFindingsRefinement, gax.WithClientTracing(tracing))
+		client.CallOptions.ListFindingsRefinements = append(client.CallOptions.ListFindingsRefinements, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateFindingsRefinement = append(client.CallOptions.CreateFindingsRefinement, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateFindingsRefinement = append(client.CallOptions.UpdateFindingsRefinement, gax.WithClientTracing(tracing))
+		client.CallOptions.GetFindingsRefinementDeployment = append(client.CallOptions.GetFindingsRefinementDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateFindingsRefinementDeployment = append(client.CallOptions.UpdateFindingsRefinementDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAllFindingsRefinementDeployments = append(client.CallOptions.ListAllFindingsRefinementDeployments, gax.WithClientTracing(tracing))
+		client.CallOptions.ComputeFindingsRefinementActivity = append(client.CallOptions.ComputeFindingsRefinementActivity, gax.WithClientTracing(tracing))
+		client.CallOptions.ComputeAllFindingsRefinementActivities = append(client.CallOptions.ComputeAllFindingsRefinementActivities, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "chronicle",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/chronicle/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "chronicle.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetFindingsRefinement = append(client.CallOptions.GetFindingsRefinement, gax.WithClientLogging(logging))
+		client.CallOptions.ListFindingsRefinements = append(client.CallOptions.ListFindingsRefinements, gax.WithClientLogging(logging))
+		client.CallOptions.CreateFindingsRefinement = append(client.CallOptions.CreateFindingsRefinement, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateFindingsRefinement = append(client.CallOptions.UpdateFindingsRefinement, gax.WithClientLogging(logging))
+		client.CallOptions.GetFindingsRefinementDeployment = append(client.CallOptions.GetFindingsRefinementDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateFindingsRefinementDeployment = append(client.CallOptions.UpdateFindingsRefinementDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.ListAllFindingsRefinementDeployments = append(client.CallOptions.ListAllFindingsRefinementDeployments, gax.WithClientLogging(logging))
+		client.CallOptions.ComputeFindingsRefinementActivity = append(client.CallOptions.ComputeFindingsRefinementActivity, gax.WithClientLogging(logging))
+		client.CallOptions.ComputeAllFindingsRefinementActivities = append(client.CallOptions.ComputeAllFindingsRefinementActivities, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -562,11 +613,11 @@ func NewFindingsRefinementRESTClient(ctx context.Context, opts ...option.ClientO
 		return nil, err
 	}
 
-	callOpts := defaultFindingsRefinementRESTCallOptions()
+	client := FindingsRefinementClient{CallOptions: defaultFindingsRefinementRESTCallOptions()}
 	c := &findingsRefinementRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -583,22 +634,74 @@ func NewFindingsRefinementRESTClient(ctx context.Context, opts ...option.ClientO
 			}),
 		)
 
-		callOpts.GetFindingsRefinement = append(callOpts.GetFindingsRefinement, gax.WithClientMetrics(metrics))
-		callOpts.ListFindingsRefinements = append(callOpts.ListFindingsRefinements, gax.WithClientMetrics(metrics))
-		callOpts.CreateFindingsRefinement = append(callOpts.CreateFindingsRefinement, gax.WithClientMetrics(metrics))
-		callOpts.UpdateFindingsRefinement = append(callOpts.UpdateFindingsRefinement, gax.WithClientMetrics(metrics))
-		callOpts.GetFindingsRefinementDeployment = append(callOpts.GetFindingsRefinementDeployment, gax.WithClientMetrics(metrics))
-		callOpts.UpdateFindingsRefinementDeployment = append(callOpts.UpdateFindingsRefinementDeployment, gax.WithClientMetrics(metrics))
-		callOpts.ListAllFindingsRefinementDeployments = append(callOpts.ListAllFindingsRefinementDeployments, gax.WithClientMetrics(metrics))
-		callOpts.ComputeFindingsRefinementActivity = append(callOpts.ComputeFindingsRefinementActivity, gax.WithClientMetrics(metrics))
-		callOpts.ComputeAllFindingsRefinementActivities = append(callOpts.ComputeAllFindingsRefinementActivities, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetFindingsRefinement = append(client.CallOptions.GetFindingsRefinement, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListFindingsRefinements = append(client.CallOptions.ListFindingsRefinements, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateFindingsRefinement = append(client.CallOptions.CreateFindingsRefinement, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateFindingsRefinement = append(client.CallOptions.UpdateFindingsRefinement, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetFindingsRefinementDeployment = append(client.CallOptions.GetFindingsRefinementDeployment, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateFindingsRefinementDeployment = append(client.CallOptions.UpdateFindingsRefinementDeployment, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAllFindingsRefinementDeployments = append(client.CallOptions.ListAllFindingsRefinementDeployments, gax.WithClientMetrics(metrics))
+		client.CallOptions.ComputeFindingsRefinementActivity = append(client.CallOptions.ComputeFindingsRefinementActivity, gax.WithClientMetrics(metrics))
+		client.CallOptions.ComputeAllFindingsRefinementActivities = append(client.CallOptions.ComputeAllFindingsRefinementActivities, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "chronicle",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/chronicle/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "chronicle.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetFindingsRefinement = append(client.CallOptions.GetFindingsRefinement, gax.WithClientTracing(tracing))
+		client.CallOptions.ListFindingsRefinements = append(client.CallOptions.ListFindingsRefinements, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateFindingsRefinement = append(client.CallOptions.CreateFindingsRefinement, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateFindingsRefinement = append(client.CallOptions.UpdateFindingsRefinement, gax.WithClientTracing(tracing))
+		client.CallOptions.GetFindingsRefinementDeployment = append(client.CallOptions.GetFindingsRefinementDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateFindingsRefinementDeployment = append(client.CallOptions.UpdateFindingsRefinementDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAllFindingsRefinementDeployments = append(client.CallOptions.ListAllFindingsRefinementDeployments, gax.WithClientTracing(tracing))
+		client.CallOptions.ComputeFindingsRefinementActivity = append(client.CallOptions.ComputeFindingsRefinementActivity, gax.WithClientTracing(tracing))
+		client.CallOptions.ComputeAllFindingsRefinementActivities = append(client.CallOptions.ComputeAllFindingsRefinementActivities, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "chronicle",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/chronicle/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "chronicle.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetFindingsRefinement = append(client.CallOptions.GetFindingsRefinement, gax.WithClientLogging(logging))
+		client.CallOptions.ListFindingsRefinements = append(client.CallOptions.ListFindingsRefinements, gax.WithClientLogging(logging))
+		client.CallOptions.CreateFindingsRefinement = append(client.CallOptions.CreateFindingsRefinement, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateFindingsRefinement = append(client.CallOptions.UpdateFindingsRefinement, gax.WithClientLogging(logging))
+		client.CallOptions.GetFindingsRefinementDeployment = append(client.CallOptions.GetFindingsRefinementDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateFindingsRefinementDeployment = append(client.CallOptions.UpdateFindingsRefinementDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.ListAllFindingsRefinementDeployments = append(client.CallOptions.ListAllFindingsRefinementDeployments, gax.WithClientLogging(logging))
+		client.CallOptions.ComputeFindingsRefinementActivity = append(client.CallOptions.ComputeFindingsRefinementActivity, gax.WithClientLogging(logging))
+		client.CallOptions.ComputeAllFindingsRefinementActivities = append(client.CallOptions.ComputeAllFindingsRefinementActivities, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
-	return &FindingsRefinementClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultFindingsRefinementRESTClientOptions() []option.ClientOption {
@@ -643,9 +746,6 @@ func (c *findingsRefinementGRPCClient) GetFindingsRefinement(ctx context.Context
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//chronicle.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.chronicle.v1.FindingsRefinementService/GetFindingsRefinement")
 	}
@@ -667,9 +767,6 @@ func (c *findingsRefinementGRPCClient) ListFindingsRefinements(ctx context.Conte
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//chronicle.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.chronicle.v1.FindingsRefinementService/ListFindingsRefinements")
 	}
@@ -719,9 +816,6 @@ func (c *findingsRefinementGRPCClient) CreateFindingsRefinement(ctx context.Cont
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//chronicle.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.chronicle.v1.FindingsRefinementService/CreateFindingsRefinement")
 	}
@@ -764,9 +858,6 @@ func (c *findingsRefinementGRPCClient) GetFindingsRefinementDeployment(ctx conte
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//chronicle.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.chronicle.v1.FindingsRefinementService/GetFindingsRefinementDeployment")
 	}
@@ -809,9 +900,6 @@ func (c *findingsRefinementGRPCClient) ListAllFindingsRefinementDeployments(ctx 
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//chronicle.googleapis.com/%v", req.GetInstance()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.chronicle.v1.FindingsRefinementService/ListAllFindingsRefinementDeployments")
 	}
@@ -861,9 +949,6 @@ func (c *findingsRefinementGRPCClient) ComputeFindingsRefinementActivity(ctx con
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//chronicle.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.chronicle.v1.FindingsRefinementService/ComputeFindingsRefinementActivity")
 	}
@@ -885,9 +970,6 @@ func (c *findingsRefinementGRPCClient) ComputeAllFindingsRefinementActivities(ct
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//chronicle.googleapis.com/%v", req.GetInstance()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.chronicle.v1.FindingsRefinementService/ComputeAllFindingsRefinementActivities")
 	}
@@ -1014,6 +1096,11 @@ func (c *findingsRefinementRESTClient) GetFindingsRefinement(ctx context.Context
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -1027,9 +1114,6 @@ func (c *findingsRefinementRESTClient) GetFindingsRefinement(ctx context.Context
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//chronicle.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.chronicle.v1.FindingsRefinementService/GetFindingsRefinement")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/instances/*/findingsRefinements/*}")
@@ -1067,6 +1151,11 @@ func (c *findingsRefinementRESTClient) GetFindingsRefinement(ctx context.Context
 
 // ListFindingsRefinements lists a collection of findings refinements.
 func (c *findingsRefinementRESTClient) ListFindingsRefinements(ctx context.Context, req *chroniclepb.ListFindingsRefinementsRequest, opts ...gax.CallOption) *FindingsRefinementIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.chronicle.v1.FindingsRefinementService/ListFindingsRefinements")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/instances/*}/findingsRefinements")
+	}
+	opts = append((*c.CallOptions).ListFindingsRefinements[0:len((*c.CallOptions).ListFindingsRefinements):len((*c.CallOptions).ListFindingsRefinements)], opts...)
 	it := &FindingsRefinementIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1084,6 +1173,11 @@ func (c *findingsRefinementRESTClient) ListFindingsRefinements(ctx context.Conte
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/findingsRefinements", req.GetParent())
 
 		params := url.Values{}
@@ -1098,7 +1192,10 @@ func (c *findingsRefinementRESTClient) ListFindingsRefinements(ctx context.Conte
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1108,6 +1205,7 @@ func (c *findingsRefinementRESTClient) ListFindingsRefinements(ctx context.Conte
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListFindingsRefinements")
@@ -1156,6 +1254,11 @@ func (c *findingsRefinementRESTClient) CreateFindingsRefinement(ctx context.Cont
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/findingsRefinements", req.GetParent())
 
 	params := url.Values{}
@@ -1169,9 +1272,6 @@ func (c *findingsRefinementRESTClient) CreateFindingsRefinement(ctx context.Cont
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//chronicle.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.chronicle.v1.FindingsRefinementService/CreateFindingsRefinement")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/instances/*}/findingsRefinements")
@@ -1218,6 +1318,11 @@ func (c *findingsRefinementRESTClient) UpdateFindingsRefinement(ctx context.Cont
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetFindingsRefinement().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetFindingsRefinement().GetName())
@@ -1281,6 +1386,11 @@ func (c *findingsRefinementRESTClient) GetFindingsRefinementDeployment(ctx conte
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -1294,9 +1404,6 @@ func (c *findingsRefinementRESTClient) GetFindingsRefinementDeployment(ctx conte
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//chronicle.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.chronicle.v1.FindingsRefinementService/GetFindingsRefinementDeployment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/instances/*/findingsRefinements/*/deployment}")
@@ -1343,6 +1450,11 @@ func (c *findingsRefinementRESTClient) UpdateFindingsRefinementDeployment(ctx co
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetFindingsRefinementDeployment().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetFindingsRefinementDeployment().GetName())
@@ -1402,6 +1514,11 @@ func (c *findingsRefinementRESTClient) UpdateFindingsRefinementDeployment(ctx co
 
 // ListAllFindingsRefinementDeployments lists all findings refinement deployments.
 func (c *findingsRefinementRESTClient) ListAllFindingsRefinementDeployments(ctx context.Context, req *chroniclepb.ListAllFindingsRefinementDeploymentsRequest, opts ...gax.CallOption) *FindingsRefinementDeploymentIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.chronicle.v1.FindingsRefinementService/ListAllFindingsRefinementDeployments")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{instance=projects/*/locations/*/instances/*}:listAllFindingsRefinementDeployments")
+	}
+	opts = append((*c.CallOptions).ListAllFindingsRefinementDeployments[0:len((*c.CallOptions).ListAllFindingsRefinementDeployments):len((*c.CallOptions).ListAllFindingsRefinementDeployments)], opts...)
 	it := &FindingsRefinementDeploymentIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1417,6 +1534,11 @@ func (c *findingsRefinementRESTClient) ListAllFindingsRefinementDeployments(ctx 
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetInstance(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v:listAllFindingsRefinementDeployments", req.GetInstance())
@@ -1436,7 +1558,10 @@ func (c *findingsRefinementRESTClient) ListAllFindingsRefinementDeployments(ctx 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "instance", url.QueryEscape(req.GetInstance()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1446,6 +1571,7 @@ func (c *findingsRefinementRESTClient) ListAllFindingsRefinementDeployments(ctx 
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAllFindingsRefinementDeployments")
@@ -1493,6 +1619,11 @@ func (c *findingsRefinementRESTClient) ComputeFindingsRefinementActivity(ctx con
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:computeFindingsRefinementActivity", req.GetName())
 
 	params := url.Values{}
@@ -1506,9 +1637,6 @@ func (c *findingsRefinementRESTClient) ComputeFindingsRefinementActivity(ctx con
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//chronicle.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.chronicle.v1.FindingsRefinementService/ComputeFindingsRefinementActivity")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/instances/*/findingsRefinements/*}:computeFindingsRefinementActivity")
@@ -1556,6 +1684,11 @@ func (c *findingsRefinementRESTClient) ComputeAllFindingsRefinementActivities(ct
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetInstance(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:computeAllFindingsRefinementActivities", req.GetInstance())
 
 	params := url.Values{}
@@ -1569,9 +1702,6 @@ func (c *findingsRefinementRESTClient) ComputeAllFindingsRefinementActivities(ct
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//chronicle.googleapis.com/%v", req.GetInstance()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.chronicle.v1.FindingsRefinementService/ComputeAllFindingsRefinementActivities")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{instance=projects/*/locations/*/instances/*}:computeAllFindingsRefinementActivities")
@@ -1619,6 +1749,11 @@ func (c *findingsRefinementRESTClient) CancelOperation(ctx context.Context, req 
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:cancel", req.GetName())
 
 	params := url.Values{}
@@ -1636,6 +1771,7 @@ func (c *findingsRefinementRESTClient) CancelOperation(ctx context.Context, req 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/instances/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1658,6 +1794,11 @@ func (c *findingsRefinementRESTClient) DeleteOperation(ctx context.Context, req 
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -1675,6 +1816,7 @@ func (c *findingsRefinementRESTClient) DeleteOperation(ctx context.Context, req 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/instances/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1695,6 +1837,11 @@ func (c *findingsRefinementRESTClient) DeleteOperation(ctx context.Context, req 
 func (c *findingsRefinementRESTClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -1747,6 +1894,11 @@ func (c *findingsRefinementRESTClient) GetOperation(ctx context.Context, req *lo
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *findingsRefinementRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/instances/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1762,6 +1914,11 @@ func (c *findingsRefinementRESTClient) ListOperations(ctx context.Context, req *
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/operations", req.GetName())
@@ -1784,7 +1941,10 @@ func (c *findingsRefinementRESTClient) ListOperations(ctx context.Context, req *
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1794,6 +1954,7 @@ func (c *findingsRefinementRESTClient) ListOperations(ctx context.Context, req *
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

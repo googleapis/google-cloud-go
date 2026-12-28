@@ -985,37 +985,37 @@ var File_google_cloud_aiplatform_v1beta1_model_deployment_monitoring_job_proto p
 
 const file_google_cloud_aiplatform_v1beta1_model_deployment_monitoring_job_proto_rawDesc = "" +
 	"\n" +
-	"Egoogle/cloud/aiplatform/v1beta1/model_deployment_monitoring_job.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a5google/cloud/aiplatform/v1beta1/encryption_spec.proto\x1a>google/cloud/aiplatform/v1beta1/feature_monitoring_stats.proto\x1a(google/cloud/aiplatform/v1beta1/io.proto\x1a/google/cloud/aiplatform/v1beta1/job_state.proto\x1a6google/cloud/aiplatform/v1beta1/model_monitoring.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\"\x9e\x15\n" +
-	"\x1cModelDeploymentMonitoringJob\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x03R\x04name\x12&\n" +
-	"\fdisplay_name\x18\x02 \x01(\tB\x03\xe0A\x02R\vdisplayName\x12F\n" +
-	"\bendpoint\x18\x03 \x01(\tB*\xe0A\x02\xfaA$\n" +
-	"\"aiplatform.googleapis.com/EndpointR\bendpoint\x12D\n" +
-	"\x05state\x18\x04 \x01(\x0e2).google.cloud.aiplatform.v1beta1.JobStateB\x03\xe0A\x03R\x05state\x12\x81\x01\n" +
-	"\x0eschedule_state\x18\x05 \x01(\x0e2U.google.cloud.aiplatform.v1beta1.ModelDeploymentMonitoringJob.MonitoringScheduleStateB\x03\xe0A\x03R\rscheduleState\x12\xb2\x01\n" +
-	"#latest_monitoring_pipeline_metadata\x18\x19 \x01(\v2^.google.cloud.aiplatform.v1beta1.ModelDeploymentMonitoringJob.LatestMonitoringPipelineMetadataB\x03\xe0A\x03R latestMonitoringPipelineMetadata\x12\xb0\x01\n" +
-	"-model_deployment_monitoring_objective_configs\x18\x06 \x03(\v2I.google.cloud.aiplatform.v1beta1.ModelDeploymentMonitoringObjectiveConfigB\x03\xe0A\x02R)modelDeploymentMonitoringObjectiveConfigs\x12\xab\x01\n" +
-	"+model_deployment_monitoring_schedule_config\x18\a \x01(\v2H.google.cloud.aiplatform.v1beta1.ModelDeploymentMonitoringScheduleConfigB\x03\xe0A\x02R'modelDeploymentMonitoringScheduleConfig\x12r\n" +
-	"\x19logging_sampling_strategy\x18\b \x01(\v21.google.cloud.aiplatform.v1beta1.SamplingStrategyB\x03\xe0A\x02R\x17loggingSamplingStrategy\x12~\n" +
+	"Egoogle/cloud/aiplatform/v1beta1/model_deployment_monitoring_job.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a5google/cloud/aiplatform/v1beta1/encryption_spec.proto\x1a>google/cloud/aiplatform/v1beta1/feature_monitoring_stats.proto\x1a(google/cloud/aiplatform/v1beta1/io.proto\x1a/google/cloud/aiplatform/v1beta1/job_state.proto\x1a6google/cloud/aiplatform/v1beta1/model_monitoring.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\"\xae\x15\n" +
+	"\x1cModelDeploymentMonitoringJob\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04name\x12'\n" +
+	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\vdisplayName\x12G\n" +
+	"\bendpoint\x18\x03 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
+	"\"aiplatform.googleapis.com/EndpointR\bendpoint\x12E\n" +
+	"\x05state\x18\x04 \x01(\x0e2).google.cloud.aiplatform.v1beta1.JobStateB\x04\xe2A\x01\x03R\x05state\x12\x82\x01\n" +
+	"\x0eschedule_state\x18\x05 \x01(\x0e2U.google.cloud.aiplatform.v1beta1.ModelDeploymentMonitoringJob.MonitoringScheduleStateB\x04\xe2A\x01\x03R\rscheduleState\x12\xb3\x01\n" +
+	"#latest_monitoring_pipeline_metadata\x18\x19 \x01(\v2^.google.cloud.aiplatform.v1beta1.ModelDeploymentMonitoringJob.LatestMonitoringPipelineMetadataB\x04\xe2A\x01\x03R latestMonitoringPipelineMetadata\x12\xb1\x01\n" +
+	"-model_deployment_monitoring_objective_configs\x18\x06 \x03(\v2I.google.cloud.aiplatform.v1beta1.ModelDeploymentMonitoringObjectiveConfigB\x04\xe2A\x01\x02R)modelDeploymentMonitoringObjectiveConfigs\x12\xac\x01\n" +
+	"+model_deployment_monitoring_schedule_config\x18\a \x01(\v2H.google.cloud.aiplatform.v1beta1.ModelDeploymentMonitoringScheduleConfigB\x04\xe2A\x01\x02R'modelDeploymentMonitoringScheduleConfig\x12s\n" +
+	"\x19logging_sampling_strategy\x18\b \x01(\v21.google.cloud.aiplatform.v1beta1.SamplingStrategyB\x04\xe2A\x01\x02R\x17loggingSamplingStrategy\x12~\n" +
 	"\x1dmodel_monitoring_alert_config\x18\x0f \x01(\v2;.google.cloud.aiplatform.v1beta1.ModelMonitoringAlertConfigR\x1amodelMonitoringAlertConfig\x12=\n" +
 	"\x1bpredict_instance_schema_uri\x18\t \x01(\tR\x18predictInstanceSchemaUri\x12N\n" +
 	"\x17sample_predict_instance\x18\x13 \x01(\v2\x16.google.protobuf.ValueR\x15samplePredictInstance\x12?\n" +
-	"\x1canalysis_instance_schema_uri\x18\x10 \x01(\tR\x19analysisInstanceSchemaUri\x12u\n" +
+	"\x1canalysis_instance_schema_uri\x18\x10 \x01(\tR\x19analysisInstanceSchemaUri\x12v\n" +
 	"\x0fbigquery_tables\x18\n" +
-	" \x03(\v2G.google.cloud.aiplatform.v1beta1.ModelDeploymentMonitoringBigQueryTableB\x03\xe0A\x03R\x0ebigqueryTables\x122\n" +
+	" \x03(\v2G.google.cloud.aiplatform.v1beta1.ModelDeploymentMonitoringBigQueryTableB\x04\xe2A\x01\x03R\x0ebigqueryTables\x122\n" +
 	"\alog_ttl\x18\x11 \x01(\v2\x19.google.protobuf.DurationR\x06logTtl\x12a\n" +
-	"\x06labels\x18\v \x03(\v2I.google.cloud.aiplatform.v1beta1.ModelDeploymentMonitoringJob.LabelsEntryR\x06labels\x12@\n" +
-	"\vcreate_time\x18\f \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\r \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12M\n" +
-	"\x12next_schedule_time\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\x10nextScheduleTime\x12t\n" +
+	"\x06labels\x18\v \x03(\v2I.google.cloud.aiplatform.v1beta1.ModelDeploymentMonitoringJob.LabelsEntryR\x06labels\x12A\n" +
+	"\vcreate_time\x18\f \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\r \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12N\n" +
+	"\x12next_schedule_time\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\x10nextScheduleTime\x12t\n" +
 	"\x1estats_anomalies_base_directory\x18\x14 \x01(\v2/.google.cloud.aiplatform.v1beta1.GcsDestinationR\x1bstatsAnomaliesBaseDirectory\x12X\n" +
 	"\x0fencryption_spec\x18\x15 \x01(\v2/.google.cloud.aiplatform.v1beta1.EncryptionSpecR\x0eencryptionSpec\x12E\n" +
-	"\x1fenable_monitoring_pipeline_logs\x18\x16 \x01(\bR\x1cenableMonitoringPipelineLogs\x12-\n" +
-	"\x05error\x18\x17 \x01(\v2\x12.google.rpc.StatusB\x03\xe0A\x03R\x05error\x12(\n" +
-	"\rsatisfies_pzs\x18\x1a \x01(\bB\x03\xe0A\x03R\fsatisfiesPzs\x12(\n" +
-	"\rsatisfies_pzi\x18\x1b \x01(\bB\x03\xe0A\x03R\fsatisfiesPzi\x1a\x85\x01\n" +
+	"\x1fenable_monitoring_pipeline_logs\x18\x16 \x01(\bR\x1cenableMonitoringPipelineLogs\x12.\n" +
+	"\x05error\x18\x17 \x01(\v2\x12.google.rpc.StatusB\x04\xe2A\x01\x03R\x05error\x12)\n" +
+	"\rsatisfies_pzs\x18\x1a \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzs\x12)\n" +
+	"\rsatisfies_pzi\x18\x1b \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzi\x1a\x85\x01\n" +
 	" LatestMonitoringPipelineMetadata\x125\n" +
 	"\brun_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\arunTime\x12*\n" +
 	"\x06status\x18\x02 \x01(\v2\x12.google.rpc.StatusR\x06status\x1a9\n" +
@@ -1027,13 +1027,13 @@ const file_google_cloud_aiplatform_v1beta1_model_deployment_monitoring_job_proto
 	"\aPENDING\x10\x01\x12\v\n" +
 	"\aOFFLINE\x10\x02\x12\v\n" +
 	"\aRUNNING\x10\x03:\xa5\x01\xeaA\xa1\x01\n" +
-	"6aiplatform.googleapis.com/ModelDeploymentMonitoringJob\x12gprojects/{project}/locations/{location}/modelDeploymentMonitoringJobs/{model_deployment_monitoring_job}\"\x94\x04\n" +
+	"6aiplatform.googleapis.com/ModelDeploymentMonitoringJob\x12gprojects/{project}/locations/{location}/modelDeploymentMonitoringJobs/{model_deployment_monitoring_job}\"\x95\x04\n" +
 	"&ModelDeploymentMonitoringBigQueryTable\x12p\n" +
 	"\n" +
 	"log_source\x18\x01 \x01(\x0e2Q.google.cloud.aiplatform.v1beta1.ModelDeploymentMonitoringBigQueryTable.LogSourceR\tlogSource\x12j\n" +
 	"\blog_type\x18\x02 \x01(\x0e2O.google.cloud.aiplatform.v1beta1.ModelDeploymentMonitoringBigQueryTable.LogTypeR\alogType\x12.\n" +
-	"\x13bigquery_table_path\x18\x03 \x01(\tR\x11bigqueryTablePath\x12Y\n" +
-	"'request_response_logging_schema_version\x18\x04 \x01(\tB\x03\xe0A\x03R#requestResponseLoggingSchemaVersion\"B\n" +
+	"\x13bigquery_table_path\x18\x03 \x01(\tR\x11bigqueryTablePath\x12Z\n" +
+	"'request_response_logging_schema_version\x18\x04 \x01(\tB\x04\xe2A\x01\x03R#requestResponseLoggingSchemaVersion\"B\n" +
 	"\tLogSource\x12\x1a\n" +
 	"\x16LOG_SOURCE_UNSPECIFIED\x10\x00\x12\f\n" +
 	"\bTRAINING\x10\x01\x12\v\n" +
@@ -1044,9 +1044,9 @@ const file_google_cloud_aiplatform_v1beta1_model_deployment_monitoring_job_proto
 	"\aEXPLAIN\x10\x02\"\xc2\x01\n" +
 	"(ModelDeploymentMonitoringObjectiveConfig\x12*\n" +
 	"\x11deployed_model_id\x18\x01 \x01(\tR\x0fdeployedModelId\x12j\n" +
-	"\x10objective_config\x18\x02 \x01(\v2?.google.cloud.aiplatform.v1beta1.ModelMonitoringObjectiveConfigR\x0fobjectiveConfig\"\xb6\x01\n" +
-	"'ModelDeploymentMonitoringScheduleConfig\x12I\n" +
-	"\x10monitor_interval\x18\x01 \x01(\v2\x19.google.protobuf.DurationB\x03\xe0A\x02R\x0fmonitorInterval\x12@\n" +
+	"\x10objective_config\x18\x02 \x01(\v2?.google.cloud.aiplatform.v1beta1.ModelMonitoringObjectiveConfigR\x0fobjectiveConfig\"\xb7\x01\n" +
+	"'ModelDeploymentMonitoringScheduleConfig\x12J\n" +
+	"\x10monitor_interval\x18\x01 \x01(\v2\x19.google.protobuf.DurationB\x04\xe2A\x01\x02R\x0fmonitorInterval\x12@\n" +
 	"\x0emonitor_window\x18\x02 \x01(\v2\x19.google.protobuf.DurationR\rmonitorWindow\"\xbd\x05\n" +
 	"\x1dModelMonitoringStatsAnomalies\x12e\n" +
 	"\tobjective\x18\x01 \x01(\x0e2G.google.cloud.aiplatform.v1beta1.ModelDeploymentMonitoringObjectiveTypeR\tobjective\x12*\n" +

@@ -55,6 +55,7 @@ type ServerTlsPolicy struct {
 	UpdateTime *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=update_time,json=updateTime,proto3" json:"update_time,omitempty"`
 	// Set of label tags associated with the resource.
 	Labels map[string]string `protobuf:"bytes,5,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	//
 	// Determines if server allows plaintext connections. If set to true, server
 	// allows plain text connections. By default, it is set to false. This setting
 	// is not exclusive of other encryption modes. For example, if `allow_open`
@@ -65,10 +66,12 @@ type ServerTlsPolicy struct {
 	// Consider using it if you wish to upgrade in place your deployment to TLS
 	// while having mixed TLS and non-TLS traffic reaching port :80.
 	AllowOpen bool `protobuf:"varint,6,opt,name=allow_open,json=allowOpen,proto3" json:"allow_open,omitempty"`
+	//
 	// Defines a mechanism to provision server identity (public and private keys).
 	// Cannot be combined with `allow_open` as a permissive mode that allows both
 	// plain text and TLS is not supported.
 	ServerCertificate *CertificateProvider `protobuf:"bytes,7,opt,name=server_certificate,json=serverCertificate,proto3" json:"server_certificate,omitempty"`
+	//
 	// Defines a mechanism to provision peer validation certificates for peer to
 	// peer authentication (Mutual TLS - mTLS). If not specified, client
 	// certificate will not be requested. The connection is treated as TLS and not
@@ -515,6 +518,7 @@ func (x *DeleteServerTlsPolicyRequest) GetName() string {
 // Specification of the MTLSPolicy.
 type ServerTlsPolicy_MTLSPolicy struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
+	//
 	// Defines the mechanism to obtain the Certificate Authority certificate to
 	// validate the client certificate.
 	ClientValidationCa []*ValidationCA `protobuf:"bytes,1,rep,name=client_validation_ca,json=clientValidationCa,proto3" json:"client_validation_ca,omitempty"`
@@ -563,13 +567,13 @@ var File_google_cloud_networksecurity_v1beta1_server_tls_policy_proto protorefle
 
 const file_google_cloud_networksecurity_v1beta1_server_tls_policy_proto_rawDesc = "" +
 	"\n" +
-	"<google/cloud/networksecurity/v1beta1/server_tls_policy.proto\x12$google.cloud.networksecurity.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a.google/cloud/networksecurity/v1beta1/tls.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xcb\x06\n" +
-	"\x0fServerTlsPolicy\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x02R\x04name\x12 \n" +
-	"\vdescription\x18\x02 \x01(\tR\vdescription\x12@\n" +
-	"\vcreate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
+	"<google/cloud/networksecurity/v1beta1/server_tls_policy.proto\x12$google.cloud.networksecurity.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a.google/cloud/networksecurity/v1beta1/tls.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xce\x06\n" +
+	"\x0fServerTlsPolicy\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x04name\x12 \n" +
+	"\vdescription\x18\x02 \x01(\tR\vdescription\x12A\n" +
+	"\vcreate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
 	"updateTime\x12Y\n" +
 	"\x06labels\x18\x05 \x03(\v2A.google.cloud.networksecurity.v1beta1.ServerTlsPolicy.LabelsEntryR\x06labels\x12\x1d\n" +
 	"\n" +
@@ -583,29 +587,29 @@ const file_google_cloud_networksecurity_v1beta1_server_tls_policy_proto_rawDesc 
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\x82\x01\xeaA\x7f\n" +
-	".networksecurity.googleapis.com/ServerTlsPolicy\x12Mprojects/{project}/locations/{location}/serverTlsPolicies/{server_tls_policy}\"\x9d\x01\n" +
-	"\x1cListServerTlsPoliciesRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
+	".networksecurity.googleapis.com/ServerTlsPolicy\x12Mprojects/{project}/locations/{location}/serverTlsPolicies/{server_tls_policy}\"\x9e\x01\n" +
+	"\x1cListServerTlsPoliciesRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
 	"!locations.googleapis.com/LocationR\x06parent\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
 	"page_token\x18\x03 \x01(\tR\tpageToken\"\xae\x01\n" +
 	"\x1dListServerTlsPoliciesResponse\x12e\n" +
 	"\x13server_tls_policies\x18\x01 \x03(\v25.google.cloud.networksecurity.v1beta1.ServerTlsPolicyR\x11serverTlsPolicies\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"g\n" +
-	"\x19GetServerTlsPolicyRequest\x12J\n" +
-	"\x04name\x18\x01 \x01(\tB6\xe0A\x02\xfaA0\n" +
-	".networksecurity.googleapis.com/ServerTlsPolicyR\x04name\"\x8c\x02\n" +
-	"\x1cCreateServerTlsPolicyRequest\x12N\n" +
-	"\x06parent\x18\x01 \x01(\tB6\xe0A\x02\xfaA0\x12.networksecurity.googleapis.com/ServerTlsPolicyR\x06parent\x124\n" +
-	"\x14server_tls_policy_id\x18\x02 \x01(\tB\x03\xe0A\x02R\x11serverTlsPolicyId\x12f\n" +
-	"\x11server_tls_policy\x18\x03 \x01(\v25.google.cloud.networksecurity.v1beta1.ServerTlsPolicyB\x03\xe0A\x02R\x0fserverTlsPolicy\"\xc8\x01\n" +
-	"\x1cUpdateServerTlsPolicyRequest\x12@\n" +
-	"\vupdate_mask\x18\x01 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x01R\n" +
-	"updateMask\x12f\n" +
-	"\x11server_tls_policy\x18\x02 \x01(\v25.google.cloud.networksecurity.v1beta1.ServerTlsPolicyB\x03\xe0A\x02R\x0fserverTlsPolicy\"j\n" +
-	"\x1cDeleteServerTlsPolicyRequest\x12J\n" +
-	"\x04name\x18\x01 \x01(\tB6\xe0A\x02\xfaA0\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"h\n" +
+	"\x19GetServerTlsPolicyRequest\x12K\n" +
+	"\x04name\x18\x01 \x01(\tB7\xe2A\x01\x02\xfaA0\n" +
+	".networksecurity.googleapis.com/ServerTlsPolicyR\x04name\"\x8f\x02\n" +
+	"\x1cCreateServerTlsPolicyRequest\x12O\n" +
+	"\x06parent\x18\x01 \x01(\tB7\xe2A\x01\x02\xfaA0\x12.networksecurity.googleapis.com/ServerTlsPolicyR\x06parent\x125\n" +
+	"\x14server_tls_policy_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x11serverTlsPolicyId\x12g\n" +
+	"\x11server_tls_policy\x18\x03 \x01(\v25.google.cloud.networksecurity.v1beta1.ServerTlsPolicyB\x04\xe2A\x01\x02R\x0fserverTlsPolicy\"\xca\x01\n" +
+	"\x1cUpdateServerTlsPolicyRequest\x12A\n" +
+	"\vupdate_mask\x18\x01 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\n" +
+	"updateMask\x12g\n" +
+	"\x11server_tls_policy\x18\x02 \x01(\v25.google.cloud.networksecurity.v1beta1.ServerTlsPolicyB\x04\xe2A\x01\x02R\x0fserverTlsPolicy\"k\n" +
+	"\x1cDeleteServerTlsPolicyRequest\x12K\n" +
+	"\x04name\x18\x01 \x01(\tB7\xe2A\x01\x02\xfaA0\n" +
 	".networksecurity.googleapis.com/ServerTlsPolicyR\x04nameB\x8e\x02\n" +
 	"(com.google.cloud.networksecurity.v1beta1B\x14ServerTlsPolicyProtoP\x01ZRcloud.google.com/go/networksecurity/apiv1beta1/networksecuritypb;networksecuritypb\xaa\x02$Google.Cloud.NetworkSecurity.V1Beta1\xca\x02$Google\\Cloud\\NetworkSecurity\\V1beta1\xea\x02'Google::Cloud::NetworkSecurity::V1beta1b\x06proto3"
 

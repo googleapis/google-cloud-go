@@ -67,7 +67,18 @@ func defaultDeveloperKnowledgeGRPCClientOptions() []option.ClientOption {
 
 func defaultDeveloperKnowledgeCallOptions() *DeveloperKnowledgeCallOptions {
 	return &DeveloperKnowledgeCallOptions{
-		SearchDocumentChunks: []gax.CallOption{},
+		SearchDocumentChunks: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnCodes([]codes.Code{
+					codes.Unavailable,
+				}, gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				})
+			}),
+		},
 		GetDocument: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
@@ -98,7 +109,17 @@ func defaultDeveloperKnowledgeCallOptions() *DeveloperKnowledgeCallOptions {
 
 func defaultDeveloperKnowledgeRESTCallOptions() *DeveloperKnowledgeCallOptions {
 	return &DeveloperKnowledgeCallOptions{
-		SearchDocumentChunks: []gax.CallOption{},
+		SearchDocumentChunks: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnHTTPCodes(gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				},
+					http.StatusServiceUnavailable)
+			}),
+		},
 		GetDocument: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
@@ -148,11 +169,14 @@ type internalDeveloperKnowledgeClient interface {
 //
 // A typical use case is to first use
 // DeveloperKnowledge.SearchDocumentChunks
-// to find relevant page URIs based on a query, and then use
+// to find relevant document chunks based on a query, and then use
 // DeveloperKnowledge.GetDocument
 // or
 // DeveloperKnowledge.BatchGetDocuments
-// to fetch the full content of the top results.
+// with document resource names (such as
+// DocumentChunk.parent
+// or documents/{uri_without_scheme}) to fetch the full content of the top
+// results.
 //
 // All document content is provided in Markdown format.
 type DeveloperKnowledgeClient struct {
@@ -248,11 +272,14 @@ type developerKnowledgeGRPCClient struct {
 //
 // A typical use case is to first use
 // DeveloperKnowledge.SearchDocumentChunks
-// to find relevant page URIs based on a query, and then use
+// to find relevant document chunks based on a query, and then use
 // DeveloperKnowledge.GetDocument
 // or
 // DeveloperKnowledge.BatchGetDocuments
-// to fetch the full content of the top results.
+// with document resource names (such as
+// DocumentChunk.parent
+// or documents/{uri_without_scheme}) to fetch the full content of the top
+// results.
 //
 // All document content is provided in Markdown format.
 func NewDeveloperKnowledgeClient(ctx context.Context, opts ...option.ClientOption) (*DeveloperKnowledgeClient, error) {
@@ -304,6 +331,39 @@ func NewDeveloperKnowledgeClient(ctx context.Context, opts ...option.ClientOptio
 		client.CallOptions.GetDocument = append(client.CallOptions.GetDocument, gax.WithClientMetrics(metrics))
 		client.CallOptions.BatchGetDocuments = append(client.CallOptions.BatchGetDocuments, gax.WithClientMetrics(metrics))
 		client.CallOptions.AnswerQuery = append(client.CallOptions.AnswerQuery, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "developerknowledge",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/developerknowledge/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "developerknowledge.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.SearchDocumentChunks = append(client.CallOptions.SearchDocumentChunks, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDocument = append(client.CallOptions.GetDocument, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchGetDocuments = append(client.CallOptions.BatchGetDocuments, gax.WithClientTracing(tracing))
+		client.CallOptions.AnswerQuery = append(client.CallOptions.AnswerQuery, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "developerknowledge",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/developerknowledge/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "developerknowledge.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.SearchDocumentChunks = append(client.CallOptions.SearchDocumentChunks, gax.WithClientLogging(logging))
+		client.CallOptions.GetDocument = append(client.CallOptions.GetDocument, gax.WithClientLogging(logging))
+		client.CallOptions.BatchGetDocuments = append(client.CallOptions.BatchGetDocuments, gax.WithClientLogging(logging))
+		client.CallOptions.AnswerQuery = append(client.CallOptions.AnswerQuery, gax.WithClientLogging(logging))
 	}
 
 	client.internalClient = c
@@ -364,11 +424,14 @@ type developerKnowledgeRESTClient struct {
 //
 // A typical use case is to first use
 // DeveloperKnowledge.SearchDocumentChunks
-// to find relevant page URIs based on a query, and then use
+// to find relevant document chunks based on a query, and then use
 // DeveloperKnowledge.GetDocument
 // or
 // DeveloperKnowledge.BatchGetDocuments
-// to fetch the full content of the top results.
+// with document resource names (such as
+// DocumentChunk.parent
+// or documents/{uri_without_scheme}) to fetch the full content of the top
+// results.
 //
 // All document content is provided in Markdown format.
 func NewDeveloperKnowledgeRESTClient(ctx context.Context, opts ...option.ClientOption) (*DeveloperKnowledgeClient, error) {
@@ -388,11 +451,11 @@ func NewDeveloperKnowledgeRESTClient(ctx context.Context, opts ...option.ClientO
 		return nil, err
 	}
 
-	callOpts := defaultDeveloperKnowledgeRESTCallOptions()
+	client := DeveloperKnowledgeClient{CallOptions: defaultDeveloperKnowledgeRESTCallOptions()}
 	c := &developerKnowledgeRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -409,13 +472,47 @@ func NewDeveloperKnowledgeRESTClient(ctx context.Context, opts ...option.ClientO
 			}),
 		)
 
-		callOpts.SearchDocumentChunks = append(callOpts.SearchDocumentChunks, gax.WithClientMetrics(metrics))
-		callOpts.GetDocument = append(callOpts.GetDocument, gax.WithClientMetrics(metrics))
-		callOpts.BatchGetDocuments = append(callOpts.BatchGetDocuments, gax.WithClientMetrics(metrics))
-		callOpts.AnswerQuery = append(callOpts.AnswerQuery, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchDocumentChunks = append(client.CallOptions.SearchDocumentChunks, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDocument = append(client.CallOptions.GetDocument, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchGetDocuments = append(client.CallOptions.BatchGetDocuments, gax.WithClientMetrics(metrics))
+		client.CallOptions.AnswerQuery = append(client.CallOptions.AnswerQuery, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "developerknowledge",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/developerknowledge/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "developerknowledge.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.SearchDocumentChunks = append(client.CallOptions.SearchDocumentChunks, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDocument = append(client.CallOptions.GetDocument, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchGetDocuments = append(client.CallOptions.BatchGetDocuments, gax.WithClientTracing(tracing))
+		client.CallOptions.AnswerQuery = append(client.CallOptions.AnswerQuery, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "developerknowledge",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/developerknowledge/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "developerknowledge.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.SearchDocumentChunks = append(client.CallOptions.SearchDocumentChunks, gax.WithClientLogging(logging))
+		client.CallOptions.GetDocument = append(client.CallOptions.GetDocument, gax.WithClientLogging(logging))
+		client.CallOptions.BatchGetDocuments = append(client.CallOptions.BatchGetDocuments, gax.WithClientLogging(logging))
+		client.CallOptions.AnswerQuery = append(client.CallOptions.AnswerQuery, gax.WithClientLogging(logging))
 	}
 
-	return &DeveloperKnowledgeClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultDeveloperKnowledgeRESTClientOptions() []option.ClientOption {
@@ -506,9 +603,6 @@ func (c *developerKnowledgeGRPCClient) GetDocument(ctx context.Context, req *dev
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//developerknowledge.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.developers.knowledge.v1.DeveloperKnowledge/GetDocument")
 	}
@@ -574,6 +668,11 @@ func (c *developerKnowledgeGRPCClient) AnswerQuery(ctx context.Context, req *dev
 // returned in the
 // SearchDocumentChunksResponse.results.
 func (c *developerKnowledgeRESTClient) SearchDocumentChunks(ctx context.Context, req *developerknowledgepb.SearchDocumentChunksRequest, opts ...gax.CallOption) *DocumentChunkIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.developers.knowledge.v1.DeveloperKnowledge/SearchDocumentChunks")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/documents:searchDocumentChunks")
+	}
+	opts = append((*c.CallOptions).SearchDocumentChunks[0:len((*c.CallOptions).SearchDocumentChunks):len((*c.CallOptions).SearchDocumentChunks)], opts...)
 	it := &DocumentChunkIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -619,6 +718,7 @@ func (c *developerKnowledgeRESTClient) SearchDocumentChunks(ctx context.Context,
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SearchDocumentChunks")
@@ -660,12 +760,17 @@ func (c *developerKnowledgeRESTClient) GetDocument(ctx context.Context, req *dev
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
 	params.Add("$alt", "json;enum-encoding=int")
 	if req.GetView() != 0 {
-		params.Add("view", fmt.Sprintf("%v", req.GetView()))
+		params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 	}
 
 	baseUrl.RawQuery = params.Encode()
@@ -676,9 +781,6 @@ func (c *developerKnowledgeRESTClient) GetDocument(ctx context.Context, req *dev
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//developerknowledge.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.developers.knowledge.v1.DeveloperKnowledge/GetDocument")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=documents/**}")
@@ -730,7 +832,7 @@ func (c *developerKnowledgeRESTClient) BatchGetDocuments(ctx context.Context, re
 		}
 	}
 	if req.GetView() != 0 {
-		params.Add("view", fmt.Sprintf("%v", req.GetView()))
+		params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 	}
 
 	baseUrl.RawQuery = params.Encode()

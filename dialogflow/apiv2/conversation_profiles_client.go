@@ -544,10 +544,63 @@ func NewConversationProfilesClient(ctx context.Context, opts ...option.ClientOpt
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "dialogflow",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/dialogflow/apiv2",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "dialogflow.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListConversationProfiles = append(client.CallOptions.ListConversationProfiles, gax.WithClientTracing(tracing))
+		client.CallOptions.GetConversationProfile = append(client.CallOptions.GetConversationProfile, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateConversationProfile = append(client.CallOptions.CreateConversationProfile, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateConversationProfile = append(client.CallOptions.UpdateConversationProfile, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteConversationProfile = append(client.CallOptions.DeleteConversationProfile, gax.WithClientTracing(tracing))
+		client.CallOptions.SetSuggestionFeatureConfig = append(client.CallOptions.SetSuggestionFeatureConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ClearSuggestionFeatureConfig = append(client.CallOptions.ClearSuggestionFeatureConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "dialogflow",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/dialogflow/apiv2",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "dialogflow.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListConversationProfiles = append(client.CallOptions.ListConversationProfiles, gax.WithClientLogging(logging))
+		client.CallOptions.GetConversationProfile = append(client.CallOptions.GetConversationProfile, gax.WithClientLogging(logging))
+		client.CallOptions.CreateConversationProfile = append(client.CallOptions.CreateConversationProfile, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateConversationProfile = append(client.CallOptions.UpdateConversationProfile, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteConversationProfile = append(client.CallOptions.DeleteConversationProfile, gax.WithClientLogging(logging))
+		client.CallOptions.SetSuggestionFeatureConfig = append(client.CallOptions.SetSuggestionFeatureConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ClearSuggestionFeatureConfig = append(client.CallOptions.ClearSuggestionFeatureConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -629,11 +682,11 @@ func NewConversationProfilesRESTClient(ctx context.Context, opts ...option.Clien
 		return nil, err
 	}
 
-	callOpts := defaultConversationProfilesRESTCallOptions()
+	client := ConversationProfilesClient{CallOptions: defaultConversationProfilesRESTCallOptions()}
 	c := &conversationProfilesRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -650,23 +703,73 @@ func NewConversationProfilesRESTClient(ctx context.Context, opts ...option.Clien
 			}),
 		)
 
-		callOpts.ListConversationProfiles = append(callOpts.ListConversationProfiles, gax.WithClientMetrics(metrics))
-		callOpts.GetConversationProfile = append(callOpts.GetConversationProfile, gax.WithClientMetrics(metrics))
-		callOpts.CreateConversationProfile = append(callOpts.CreateConversationProfile, gax.WithClientMetrics(metrics))
-		callOpts.UpdateConversationProfile = append(callOpts.UpdateConversationProfile, gax.WithClientMetrics(metrics))
-		callOpts.DeleteConversationProfile = append(callOpts.DeleteConversationProfile, gax.WithClientMetrics(metrics))
-		callOpts.SetSuggestionFeatureConfig = append(callOpts.SetSuggestionFeatureConfig, gax.WithClientMetrics(metrics))
-		callOpts.ClearSuggestionFeatureConfig = append(callOpts.ClearSuggestionFeatureConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListConversationProfiles = append(client.CallOptions.ListConversationProfiles, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetConversationProfile = append(client.CallOptions.GetConversationProfile, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateConversationProfile = append(client.CallOptions.CreateConversationProfile, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateConversationProfile = append(client.CallOptions.UpdateConversationProfile, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteConversationProfile = append(client.CallOptions.DeleteConversationProfile, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetSuggestionFeatureConfig = append(client.CallOptions.SetSuggestionFeatureConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.ClearSuggestionFeatureConfig = append(client.CallOptions.ClearSuggestionFeatureConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "dialogflow",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/dialogflow/apiv2",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "dialogflow.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListConversationProfiles = append(client.CallOptions.ListConversationProfiles, gax.WithClientTracing(tracing))
+		client.CallOptions.GetConversationProfile = append(client.CallOptions.GetConversationProfile, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateConversationProfile = append(client.CallOptions.CreateConversationProfile, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateConversationProfile = append(client.CallOptions.UpdateConversationProfile, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteConversationProfile = append(client.CallOptions.DeleteConversationProfile, gax.WithClientTracing(tracing))
+		client.CallOptions.SetSuggestionFeatureConfig = append(client.CallOptions.SetSuggestionFeatureConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ClearSuggestionFeatureConfig = append(client.CallOptions.ClearSuggestionFeatureConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "dialogflow",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/dialogflow/apiv2",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "dialogflow.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListConversationProfiles = append(client.CallOptions.ListConversationProfiles, gax.WithClientLogging(logging))
+		client.CallOptions.GetConversationProfile = append(client.CallOptions.GetConversationProfile, gax.WithClientLogging(logging))
+		client.CallOptions.CreateConversationProfile = append(client.CallOptions.CreateConversationProfile, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateConversationProfile = append(client.CallOptions.UpdateConversationProfile, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteConversationProfile = append(client.CallOptions.DeleteConversationProfile, gax.WithClientLogging(logging))
+		client.CallOptions.SetSuggestionFeatureConfig = append(client.CallOptions.SetSuggestionFeatureConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ClearSuggestionFeatureConfig = append(client.CallOptions.ClearSuggestionFeatureConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -674,7 +777,8 @@ func NewConversationProfilesRESTClient(ctx context.Context, opts ...option.Clien
 	}
 	c.LROClient = &opClient
 
-	return &ConversationProfilesClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultConversationProfilesRESTClientOptions() []option.ClientOption {
@@ -719,9 +823,6 @@ func (c *conversationProfilesGRPCClient) ListConversationProfiles(ctx context.Co
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dialogflow.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dialogflow.v2.ConversationProfiles/ListConversationProfiles")
 	}
@@ -771,9 +872,6 @@ func (c *conversationProfilesGRPCClient) GetConversationProfile(ctx context.Cont
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dialogflow.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dialogflow.v2.ConversationProfiles/GetConversationProfile")
 	}
@@ -795,9 +893,6 @@ func (c *conversationProfilesGRPCClient) CreateConversationProfile(ctx context.C
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dialogflow.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dialogflow.v2.ConversationProfiles/CreateConversationProfile")
 	}
@@ -840,9 +935,6 @@ func (c *conversationProfilesGRPCClient) DeleteConversationProfile(ctx context.C
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dialogflow.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dialogflow.v2.ConversationProfiles/DeleteConversationProfile")
 	}
@@ -1068,6 +1160,11 @@ func (c *conversationProfilesGRPCClient) ListOperations(ctx context.Context, req
 
 // ListConversationProfiles returns the list of all conversation profiles in the specified project.
 func (c *conversationProfilesRESTClient) ListConversationProfiles(ctx context.Context, req *dialogflowpb.ListConversationProfilesRequest, opts ...gax.CallOption) *ConversationProfileIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dialogflow.v2.ConversationProfiles/ListConversationProfiles")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*}/conversationProfiles")
+	}
+	opts = append((*c.CallOptions).ListConversationProfiles[0:len((*c.CallOptions).ListConversationProfiles):len((*c.CallOptions).ListConversationProfiles)], opts...)
 	it := &ConversationProfileIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1085,6 +1182,11 @@ func (c *conversationProfilesRESTClient) ListConversationProfiles(ctx context.Co
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v2/%v/conversationProfiles", req.GetParent())
 
 		params := url.Values{}
@@ -1099,7 +1201,10 @@ func (c *conversationProfilesRESTClient) ListConversationProfiles(ctx context.Co
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1109,6 +1214,7 @@ func (c *conversationProfilesRESTClient) ListConversationProfiles(ctx context.Co
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListConversationProfiles")
@@ -1150,6 +1256,11 @@ func (c *conversationProfilesRESTClient) GetConversationProfile(ctx context.Cont
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -1163,9 +1274,6 @@ func (c *conversationProfilesRESTClient) GetConversationProfile(ctx context.Cont
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dialogflow.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dialogflow.v2.ConversationProfiles/GetConversationProfile")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/conversationProfiles/*}")
@@ -1221,6 +1329,11 @@ func (c *conversationProfilesRESTClient) CreateConversationProfile(ctx context.C
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v/conversationProfiles", req.GetParent())
 
 	params := url.Values{}
@@ -1234,9 +1347,6 @@ func (c *conversationProfilesRESTClient) CreateConversationProfile(ctx context.C
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dialogflow.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dialogflow.v2.ConversationProfiles/CreateConversationProfile")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*}/conversationProfiles")
@@ -1290,6 +1400,11 @@ func (c *conversationProfilesRESTClient) UpdateConversationProfile(ctx context.C
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetConversationProfile().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetConversationProfile().GetName())
@@ -1353,6 +1468,11 @@ func (c *conversationProfilesRESTClient) DeleteConversationProfile(ctx context.C
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -1366,13 +1486,11 @@ func (c *conversationProfilesRESTClient) DeleteConversationProfile(ctx context.C
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dialogflow.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dialogflow.v2.ConversationProfiles/DeleteConversationProfile")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/conversationProfiles/*}")
 	}
+	opts = append((*c.CallOptions).DeleteConversationProfile[0:len((*c.CallOptions).DeleteConversationProfile):len((*c.CallOptions).DeleteConversationProfile)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1419,6 +1537,11 @@ func (c *conversationProfilesRESTClient) SetSuggestionFeatureConfig(ctx context.
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetConversationProfile(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v:setSuggestionFeatureConfig", req.GetConversationProfile())
 
 	params := url.Values{}
@@ -1436,6 +1559,7 @@ func (c *conversationProfilesRESTClient) SetSuggestionFeatureConfig(ctx context.
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dialogflow.v2.ConversationProfiles/SetSuggestionFeatureConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{conversation_profile=projects/*/conversationProfiles/*}:setSuggestionFeatureConfig")
 	}
+	opts = append((*c.CallOptions).SetSuggestionFeatureConfig[0:len((*c.CallOptions).SetSuggestionFeatureConfig):len((*c.CallOptions).SetSuggestionFeatureConfig)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1497,6 +1621,11 @@ func (c *conversationProfilesRESTClient) ClearSuggestionFeatureConfig(ctx contex
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetConversationProfile(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v:clearSuggestionFeatureConfig", req.GetConversationProfile())
 
 	params := url.Values{}
@@ -1514,6 +1643,7 @@ func (c *conversationProfilesRESTClient) ClearSuggestionFeatureConfig(ctx contex
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dialogflow.v2.ConversationProfiles/ClearSuggestionFeatureConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{conversation_profile=projects/*/conversationProfiles/*}:clearSuggestionFeatureConfig")
 	}
+	opts = append((*c.CallOptions).ClearSuggestionFeatureConfig[0:len((*c.CallOptions).ClearSuggestionFeatureConfig):len((*c.CallOptions).ClearSuggestionFeatureConfig)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1556,6 +1686,11 @@ func (c *conversationProfilesRESTClient) ClearSuggestionFeatureConfig(ctx contex
 func (c *conversationProfilesRESTClient) GetLocation(ctx context.Context, req *locationpb.GetLocationRequest, opts ...gax.CallOption) (*locationpb.Location, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
@@ -1623,6 +1758,11 @@ func (c *conversationProfilesRESTClient) GetLocation(ctx context.Context, req *l
 // incorporated into the request path based on the specific service
 // implementation and version.
 func (c *conversationProfilesRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1638,6 +1778,11 @@ func (c *conversationProfilesRESTClient) ListLocations(ctx context.Context, req 
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v2/%v/locations", req.GetName())
@@ -1657,7 +1802,10 @@ func (c *conversationProfilesRESTClient) ListLocations(ctx context.Context, req 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1667,6 +1815,7 @@ func (c *conversationProfilesRESTClient) ListLocations(ctx context.Context, req 
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -1708,6 +1857,11 @@ func (c *conversationProfilesRESTClient) CancelOperation(ctx context.Context, re
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v:cancel", req.GetName())
 
 	params := url.Values{}
@@ -1725,6 +1879,7 @@ func (c *conversationProfilesRESTClient) CancelOperation(ctx context.Context, re
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1745,6 +1900,11 @@ func (c *conversationProfilesRESTClient) CancelOperation(ctx context.Context, re
 func (c *conversationProfilesRESTClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
@@ -1797,6 +1957,11 @@ func (c *conversationProfilesRESTClient) GetOperation(ctx context.Context, req *
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *conversationProfilesRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1812,6 +1977,11 @@ func (c *conversationProfilesRESTClient) ListOperations(ctx context.Context, req
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v2/%v/operations", req.GetName())
@@ -1834,7 +2004,10 @@ func (c *conversationProfilesRESTClient) ListOperations(ctx context.Context, req
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1844,6 +2017,7 @@ func (c *conversationProfilesRESTClient) ListOperations(ctx context.Context, req
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

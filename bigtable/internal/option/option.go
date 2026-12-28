@@ -48,6 +48,10 @@ const (
 	PowerOfTwoLeastInFlightLBPolicy = "power_of_two_least_in_flight"
 	// BigtableConnectionPoolEnvVar is the env var for enabling Bigtable Connection Pool.
 	BigtableConnectionPoolEnvVar = "CBT_BIGTABLE_CONN_POOL"
+	// DisableSessionAwareChannelPoolEnvVar is the env var escape hatch to revert
+	// the session client's channel pool sizer from SessionAwareScaleMonitor back
+	// to the classic RPC-load-driven DynamicScaleMonitor.
+	DisableSessionAwareChannelPoolEnvVar = "CBT_DISABLE_SESSION_AWARE_CHANNEL_POOL"
 )
 
 var schemeRegexp = regexp.MustCompile("^(http://|https://|passthrough:///)")
@@ -151,6 +155,30 @@ func DirectAccessOptions() []option.ClientOption {
 	}
 }
 
+// MaxMessageSize is the largest gRPC message a Bigtable data-plane dial will
+// send or accept, chosen to correspond to server-side limits. gRPC's own
+// default receive limit is 4 MiB, which is well under what the service can
+// return for a single ReadRows response, so every data-plane dial has to raise
+// it explicitly or large rows fail with RESOURCE_EXHAUSTED on the client side.
+const MaxMessageSize = 1 << 28 // 256 MiB
+
+// MessageSizeOptions returns the dial options that lift gRPC's default message
+// size limits to MaxMessageSize.
+//
+// Centralized here for the same reason as DirectAccessOptions: the classic
+// client and the accelerator daemon build their dial options independently
+// (the daemon goes through session.NewClient rather than bigtable.NewClient),
+// and a dial that silently keeps the 4 MiB default is strictly more
+// restrictive than the client it stands in for.
+func MessageSizeOptions() []option.ClientOption {
+	return []option.ClientOption{
+		option.WithGRPCDialOption(grpc.WithDefaultCallOptions(
+			grpc.MaxCallSendMsgSize(MaxMessageSize),
+			grpc.MaxCallRecvMsgSize(MaxMessageSize),
+		)),
+	}
+}
+
 // ClientInterceptorOptions returns client options to use for the client's gRPC
 // connection, using the given streaming and unary RPC interceptors.
 //
@@ -229,6 +257,22 @@ func EnableBigtableConnectionPool() bool {
 		return true
 	}
 	return enableBigtableConnPool
+}
+
+// DisableSessionAwareChannelPool reports whether the session client's
+// SessionAwareScaleMonitor has been disabled via
+// CBT_DISABLE_SESSION_AWARE_CHANNEL_POOL, reverting channel-pool sizing to
+// DynamicScaleMonitor.
+func DisableSessionAwareChannelPool() bool {
+	val := os.Getenv(DisableSessionAwareChannelPoolEnvVar)
+	if val == "" {
+		return false
+	}
+	disabled, err := strconv.ParseBool(val)
+	if err != nil {
+		return false
+	}
+	return disabled
 }
 
 // Logf logs the given message to the given logger, or the standard logger if
@@ -311,6 +355,8 @@ func DefaultMetricsReporterConfig() MetricsReporterConfig {
 
 // ConnectionRecycleConfig controls the behavior of the connection recycler.
 type ConnectionRecycleConfig struct {
+	// Enabled controls whether preemptive connection recycling is active.
+	Enabled bool
 	// MaxAge is the base lifespan of a connection.
 	MaxAge time.Duration
 	// Jitter is the random buffer added to MaxAge which can allow for connection to be recycled.
@@ -319,16 +365,15 @@ type ConnectionRecycleConfig struct {
 	RunFrequency time.Duration
 }
 
-// DefaultConnectionRecycleConfig returns the default configuration:
-// MaxAge: 7 days, MaxJitter: 12 hours, RunFrequency: 1 hour.
+// DefaultConnectionRecycleConfig returns the default configuration with
+// preemptive connection recycling disabled (Enabled: false).
 //
-// MaxAge was raised from 45 minutes to 7 days to limit the recycle rate while
-// the upstream gRPC-Go xDS client memory leak is being addressed; the prior
-// default churned DirectPath-xDS connections frequently enough to expose that
-// leak as steady heap growth
+// Connection recycling is disabled across all pools (classic and session) as it
+// is unnecessary and previously caused DirectPath-xDS connection churn
 // (see https://github.com/googleapis/google-cloud-go/issues/14582).
 func DefaultConnectionRecycleConfig() ConnectionRecycleConfig {
 	return ConnectionRecycleConfig{
+		Enabled:      false,
 		MaxAge:       7 * 24 * time.Hour,
 		MaxJitter:    12 * time.Hour,
 		RunFrequency: 1 * time.Hour,

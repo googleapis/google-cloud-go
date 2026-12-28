@@ -217,6 +217,33 @@ func NewPublicCertificateAuthorityClient(ctx context.Context, opts ...option.Cli
 
 		client.CallOptions.CreateExternalAccountKey = append(client.CallOptions.CreateExternalAccountKey, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "publicca",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/security/publicca/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "publicca.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateExternalAccountKey = append(client.CallOptions.CreateExternalAccountKey, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "publicca",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/security/publicca/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "publicca.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateExternalAccountKey = append(client.CallOptions.CreateExternalAccountKey, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -287,11 +314,11 @@ func NewPublicCertificateAuthorityRESTClient(ctx context.Context, opts ...option
 		return nil, err
 	}
 
-	callOpts := defaultPublicCertificateAuthorityRESTCallOptions()
+	client := PublicCertificateAuthorityClient{CallOptions: defaultPublicCertificateAuthorityRESTCallOptions()}
 	c := &publicCertificateAuthorityRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -308,10 +335,38 @@ func NewPublicCertificateAuthorityRESTClient(ctx context.Context, opts ...option
 			}),
 		)
 
-		callOpts.CreateExternalAccountKey = append(callOpts.CreateExternalAccountKey, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateExternalAccountKey = append(client.CallOptions.CreateExternalAccountKey, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "publicca",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/security/publicca/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "publicca.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateExternalAccountKey = append(client.CallOptions.CreateExternalAccountKey, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "publicca",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/security/publicca/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "publicca.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateExternalAccountKey = append(client.CallOptions.CreateExternalAccountKey, gax.WithClientLogging(logging))
 	}
 
-	return &PublicCertificateAuthorityClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultPublicCertificateAuthorityRESTClientOptions() []option.ClientOption {
@@ -356,9 +411,6 @@ func (c *publicCertificateAuthorityGRPCClient) CreateExternalAccountKey(ctx cont
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//publicca.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.publicca.v1.PublicCertificateAuthorityService/CreateExternalAccountKey")
 	}
@@ -390,6 +442,11 @@ func (c *publicCertificateAuthorityRESTClient) CreateExternalAccountKey(ctx cont
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/externalAccountKeys", req.GetParent())
 
 	params := url.Values{}
@@ -403,9 +460,6 @@ func (c *publicCertificateAuthorityRESTClient) CreateExternalAccountKey(ctx cont
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//publicca.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.security.publicca.v1.PublicCertificateAuthorityService/CreateExternalAccountKey")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/externalAccountKeys")

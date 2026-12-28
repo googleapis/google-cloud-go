@@ -542,6 +542,51 @@ func NewDataPolicyClient(ctx context.Context, opts ...option.ClientOption) (*Dat
 		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
 		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "bigquerydatapolicy",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/bigquery/datapolicies/apiv2beta1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "bigquerydatapolicy.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateDataPolicy = append(client.CallOptions.CreateDataPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.AddGrantees = append(client.CallOptions.AddGrantees, gax.WithClientTracing(tracing))
+		client.CallOptions.RemoveGrantees = append(client.CallOptions.RemoveGrantees, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDataPolicy = append(client.CallOptions.UpdateDataPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDataPolicy = append(client.CallOptions.DeleteDataPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDataPolicy = append(client.CallOptions.GetDataPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDataPolicies = append(client.CallOptions.ListDataPolicies, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "bigquerydatapolicy",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/bigquery/datapolicies/apiv2beta1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "bigquerydatapolicy.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateDataPolicy = append(client.CallOptions.CreateDataPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.AddGrantees = append(client.CallOptions.AddGrantees, gax.WithClientLogging(logging))
+		client.CallOptions.RemoveGrantees = append(client.CallOptions.RemoveGrantees, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDataPolicy = append(client.CallOptions.UpdateDataPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDataPolicy = append(client.CallOptions.DeleteDataPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.GetDataPolicy = append(client.CallOptions.GetDataPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.ListDataPolicies = append(client.CallOptions.ListDataPolicies, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -610,11 +655,11 @@ func NewDataPolicyRESTClient(ctx context.Context, opts ...option.ClientOption) (
 		return nil, err
 	}
 
-	callOpts := defaultDataPolicyRESTCallOptions()
+	client := DataPolicyClient{CallOptions: defaultDataPolicyRESTCallOptions()}
 	c := &dataPolicyRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -631,19 +676,65 @@ func NewDataPolicyRESTClient(ctx context.Context, opts ...option.ClientOption) (
 			}),
 		)
 
-		callOpts.CreateDataPolicy = append(callOpts.CreateDataPolicy, gax.WithClientMetrics(metrics))
-		callOpts.AddGrantees = append(callOpts.AddGrantees, gax.WithClientMetrics(metrics))
-		callOpts.RemoveGrantees = append(callOpts.RemoveGrantees, gax.WithClientMetrics(metrics))
-		callOpts.UpdateDataPolicy = append(callOpts.UpdateDataPolicy, gax.WithClientMetrics(metrics))
-		callOpts.DeleteDataPolicy = append(callOpts.DeleteDataPolicy, gax.WithClientMetrics(metrics))
-		callOpts.GetDataPolicy = append(callOpts.GetDataPolicy, gax.WithClientMetrics(metrics))
-		callOpts.ListDataPolicies = append(callOpts.ListDataPolicies, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateDataPolicy = append(client.CallOptions.CreateDataPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.AddGrantees = append(client.CallOptions.AddGrantees, gax.WithClientMetrics(metrics))
+		client.CallOptions.RemoveGrantees = append(client.CallOptions.RemoveGrantees, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateDataPolicy = append(client.CallOptions.UpdateDataPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteDataPolicy = append(client.CallOptions.DeleteDataPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDataPolicy = append(client.CallOptions.GetDataPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDataPolicies = append(client.CallOptions.ListDataPolicies, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "bigquerydatapolicy",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/bigquery/datapolicies/apiv2beta1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "bigquerydatapolicy.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateDataPolicy = append(client.CallOptions.CreateDataPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.AddGrantees = append(client.CallOptions.AddGrantees, gax.WithClientTracing(tracing))
+		client.CallOptions.RemoveGrantees = append(client.CallOptions.RemoveGrantees, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDataPolicy = append(client.CallOptions.UpdateDataPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDataPolicy = append(client.CallOptions.DeleteDataPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDataPolicy = append(client.CallOptions.GetDataPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDataPolicies = append(client.CallOptions.ListDataPolicies, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "bigquerydatapolicy",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/bigquery/datapolicies/apiv2beta1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "bigquerydatapolicy.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateDataPolicy = append(client.CallOptions.CreateDataPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.AddGrantees = append(client.CallOptions.AddGrantees, gax.WithClientLogging(logging))
+		client.CallOptions.RemoveGrantees = append(client.CallOptions.RemoveGrantees, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDataPolicy = append(client.CallOptions.UpdateDataPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDataPolicy = append(client.CallOptions.DeleteDataPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.GetDataPolicy = append(client.CallOptions.GetDataPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.ListDataPolicies = append(client.CallOptions.ListDataPolicies, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
 	}
 
-	return &DataPolicyClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultDataPolicyRESTClientOptions() []option.ClientOption {
@@ -688,9 +779,6 @@ func (c *dataPolicyGRPCClient) CreateDataPolicy(ctx context.Context, req *datapo
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatapolicy.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datapolicies.v2beta1.DataPolicyService/CreateDataPolicy")
 	}
@@ -712,9 +800,6 @@ func (c *dataPolicyGRPCClient) AddGrantees(ctx context.Context, req *datapolicie
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatapolicy.googleapis.com/%v", req.GetDataPolicy()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datapolicies.v2beta1.DataPolicyService/AddGrantees")
 	}
@@ -736,9 +821,6 @@ func (c *dataPolicyGRPCClient) RemoveGrantees(ctx context.Context, req *datapoli
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatapolicy.googleapis.com/%v", req.GetDataPolicy()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datapolicies.v2beta1.DataPolicyService/RemoveGrantees")
 	}
@@ -760,9 +842,6 @@ func (c *dataPolicyGRPCClient) UpdateDataPolicy(ctx context.Context, req *datapo
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatapolicy.googleapis.com/%v", req.GetDataPolicy().GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datapolicies.v2beta1.DataPolicyService/UpdateDataPolicy")
 	}
@@ -784,9 +863,6 @@ func (c *dataPolicyGRPCClient) DeleteDataPolicy(ctx context.Context, req *datapo
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatapolicy.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datapolicies.v2beta1.DataPolicyService/DeleteDataPolicy")
 	}
@@ -804,9 +880,6 @@ func (c *dataPolicyGRPCClient) GetDataPolicy(ctx context.Context, req *datapolic
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatapolicy.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datapolicies.v2beta1.DataPolicyService/GetDataPolicy")
 	}
@@ -828,9 +901,6 @@ func (c *dataPolicyGRPCClient) ListDataPolicies(ctx context.Context, req *datapo
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatapolicy.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datapolicies.v2beta1.DataPolicyService/ListDataPolicies")
 	}
@@ -880,9 +950,6 @@ func (c *dataPolicyGRPCClient) GetIamPolicy(ctx context.Context, req *iampb.GetI
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatapolicy.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datapolicies.v2beta1.DataPolicyService/GetIamPolicy")
 	}
@@ -904,9 +971,6 @@ func (c *dataPolicyGRPCClient) SetIamPolicy(ctx context.Context, req *iampb.SetI
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatapolicy.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datapolicies.v2beta1.DataPolicyService/SetIamPolicy")
 	}
@@ -928,9 +992,6 @@ func (c *dataPolicyGRPCClient) TestIamPermissions(ctx context.Context, req *iamp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatapolicy.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datapolicies.v2beta1.DataPolicyService/TestIamPermissions")
 	}
@@ -960,6 +1021,11 @@ func (c *dataPolicyRESTClient) CreateDataPolicy(ctx context.Context, req *datapo
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2beta1/%v/dataPolicies", req.GetParent())
 
 	params := url.Values{}
@@ -973,9 +1039,6 @@ func (c *dataPolicyRESTClient) CreateDataPolicy(ctx context.Context, req *datapo
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatapolicy.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datapolicies.v2beta1.DataPolicyService/CreateDataPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta1/{parent=projects/*/locations/*}/dataPolicies")
@@ -1027,6 +1090,11 @@ func (c *dataPolicyRESTClient) AddGrantees(ctx context.Context, req *datapolicie
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetDataPolicy(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2beta1/%v:addGrantees", req.GetDataPolicy())
 
 	params := url.Values{}
@@ -1040,9 +1108,6 @@ func (c *dataPolicyRESTClient) AddGrantees(ctx context.Context, req *datapolicie
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatapolicy.googleapis.com/%v", req.GetDataPolicy()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datapolicies.v2beta1.DataPolicyService/AddGrantees")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta1/{data_policy=projects/*/locations/*/dataPolicies/*}:addGrantees")
@@ -1093,6 +1158,11 @@ func (c *dataPolicyRESTClient) RemoveGrantees(ctx context.Context, req *datapoli
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetDataPolicy(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2beta1/%v:removeGrantees", req.GetDataPolicy())
 
 	params := url.Values{}
@@ -1106,9 +1176,6 @@ func (c *dataPolicyRESTClient) RemoveGrantees(ctx context.Context, req *datapoli
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatapolicy.googleapis.com/%v", req.GetDataPolicy()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datapolicies.v2beta1.DataPolicyService/RemoveGrantees")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta1/{data_policy=projects/*/locations/*/dataPolicies/*}:removeGrantees")
@@ -1158,6 +1225,11 @@ func (c *dataPolicyRESTClient) UpdateDataPolicy(ctx context.Context, req *datapo
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetDataPolicy().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2beta1/%v", req.GetDataPolicy().GetName())
 
 	params := url.Values{}
@@ -1178,9 +1250,6 @@ func (c *dataPolicyRESTClient) UpdateDataPolicy(ctx context.Context, req *datapo
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatapolicy.googleapis.com/%v", req.GetDataPolicy().GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datapolicies.v2beta1.DataPolicyService/UpdateDataPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta1/{data_policy.name=projects/*/locations/*/dataPolicies/*}")
@@ -1222,6 +1291,11 @@ func (c *dataPolicyRESTClient) DeleteDataPolicy(ctx context.Context, req *datapo
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2beta1/%v", req.GetName())
 
 	params := url.Values{}
@@ -1235,13 +1309,11 @@ func (c *dataPolicyRESTClient) DeleteDataPolicy(ctx context.Context, req *datapo
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatapolicy.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datapolicies.v2beta1.DataPolicyService/DeleteDataPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta1/{name=projects/*/locations/*/dataPolicies/*}")
 	}
+	opts = append((*c.CallOptions).DeleteDataPolicy[0:len((*c.CallOptions).DeleteDataPolicy):len((*c.CallOptions).DeleteDataPolicy)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1264,6 +1336,11 @@ func (c *dataPolicyRESTClient) GetDataPolicy(ctx context.Context, req *datapolic
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2beta1/%v", req.GetName())
 
 	params := url.Values{}
@@ -1277,9 +1354,6 @@ func (c *dataPolicyRESTClient) GetDataPolicy(ctx context.Context, req *datapolic
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatapolicy.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datapolicies.v2beta1.DataPolicyService/GetDataPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta1/{name=projects/*/locations/*/dataPolicies/*}")
@@ -1317,6 +1391,11 @@ func (c *dataPolicyRESTClient) GetDataPolicy(ctx context.Context, req *datapolic
 
 // ListDataPolicies list all of the data policies in the specified parent project.
 func (c *dataPolicyRESTClient) ListDataPolicies(ctx context.Context, req *datapoliciespb.ListDataPoliciesRequest, opts ...gax.CallOption) *DataPolicyIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datapolicies.v2beta1.DataPolicyService/ListDataPolicies")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta1/{parent=projects/*/locations/*}/dataPolicies")
+	}
+	opts = append((*c.CallOptions).ListDataPolicies[0:len((*c.CallOptions).ListDataPolicies):len((*c.CallOptions).ListDataPolicies)], opts...)
 	it := &DataPolicyIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1334,6 +1413,11 @@ func (c *dataPolicyRESTClient) ListDataPolicies(ctx context.Context, req *datapo
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v2beta1/%v/dataPolicies", req.GetParent())
 
 		params := url.Values{}
@@ -1348,7 +1432,10 @@ func (c *dataPolicyRESTClient) ListDataPolicies(ctx context.Context, req *datapo
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1358,6 +1445,7 @@ func (c *dataPolicyRESTClient) ListDataPolicies(ctx context.Context, req *datapo
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDataPolicies")
@@ -1405,6 +1493,11 @@ func (c *dataPolicyRESTClient) GetIamPolicy(ctx context.Context, req *iampb.GetI
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2beta1/%v:getIamPolicy", req.GetResource())
 
 	params := url.Values{}
@@ -1418,9 +1511,6 @@ func (c *dataPolicyRESTClient) GetIamPolicy(ctx context.Context, req *iampb.GetI
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatapolicy.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datapolicies.v2beta1.DataPolicyService/GetIamPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta1/{resource=projects/*/locations/*/dataPolicies/*}:getIamPolicy")
@@ -1468,6 +1558,11 @@ func (c *dataPolicyRESTClient) SetIamPolicy(ctx context.Context, req *iampb.SetI
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2beta1/%v:setIamPolicy", req.GetResource())
 
 	params := url.Values{}
@@ -1481,9 +1576,6 @@ func (c *dataPolicyRESTClient) SetIamPolicy(ctx context.Context, req *iampb.SetI
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatapolicy.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datapolicies.v2beta1.DataPolicyService/SetIamPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta1/{resource=projects/*/locations/*/dataPolicies/*}:setIamPolicy")
@@ -1531,6 +1623,11 @@ func (c *dataPolicyRESTClient) TestIamPermissions(ctx context.Context, req *iamp
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2beta1/%v:testIamPermissions", req.GetResource())
 
 	params := url.Values{}
@@ -1544,9 +1641,6 @@ func (c *dataPolicyRESTClient) TestIamPermissions(ctx context.Context, req *iamp
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatapolicy.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datapolicies.v2beta1.DataPolicyService/TestIamPermissions")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta1/{resource=projects/*/locations/*/dataPolicies/*}:testIamPermissions")

@@ -179,6 +179,32 @@ func ExamplePrincipalAccessBoundaryPoliciesClient_ListPrincipalAccessBoundaryPol
 	}
 }
 
+func ExamplePrincipalAccessBoundaryPoliciesClient_ListPrincipalAccessBoundaryPolicies_all() {
+	ctx := context.Background()
+	// This snippet has been automatically generated and should be regarded as a code template only.
+	// It will require modifications to work:
+	// - It may require correct/in-range values for request initialization.
+	// - It may require specifying regional endpoints when creating the service client as shown in:
+	//   https://pkg.go.dev/cloud.google.com/go#hdr-Client_Options
+	c, err := iam.NewPrincipalAccessBoundaryPoliciesClient(ctx)
+	if err != nil {
+		// TODO: Handle error.
+	}
+	defer c.Close()
+
+	req := &iampb.ListPrincipalAccessBoundaryPoliciesRequest{
+		// TODO: Fill request struct fields.
+		// See https://pkg.go.dev/cloud.google.com/go/iam/apiv3beta/iampb#ListPrincipalAccessBoundaryPoliciesRequest.
+	}
+	for resp, err := range c.ListPrincipalAccessBoundaryPolicies(ctx, req).All() {
+		if err != nil {
+			// TODO: Handle error and break/return/continue. Iteration will stop after any error.
+		}
+		// TODO: Use resp.
+		_ = resp
+	}
+}
+
 func ExamplePrincipalAccessBoundaryPoliciesClient_SearchPrincipalAccessBoundaryPolicyBindings() {
 	ctx := context.Background()
 	// This snippet has been automatically generated and should be regarded as a code template only.
@@ -213,6 +239,32 @@ func ExamplePrincipalAccessBoundaryPoliciesClient_SearchPrincipalAccessBoundaryP
 		// Otherwise, remove this line. Only populated after
 		// first call to Next(). Not safe for concurrent access.
 		_ = it.Response.(*iampb.SearchPrincipalAccessBoundaryPolicyBindingsResponse)
+	}
+}
+
+func ExamplePrincipalAccessBoundaryPoliciesClient_SearchPrincipalAccessBoundaryPolicyBindings_all() {
+	ctx := context.Background()
+	// This snippet has been automatically generated and should be regarded as a code template only.
+	// It will require modifications to work:
+	// - It may require correct/in-range values for request initialization.
+	// - It may require specifying regional endpoints when creating the service client as shown in:
+	//   https://pkg.go.dev/cloud.google.com/go#hdr-Client_Options
+	c, err := iam.NewPrincipalAccessBoundaryPoliciesClient(ctx)
+	if err != nil {
+		// TODO: Handle error.
+	}
+	defer c.Close()
+
+	req := &iampb.SearchPrincipalAccessBoundaryPolicyBindingsRequest{
+		// TODO: Fill request struct fields.
+		// See https://pkg.go.dev/cloud.google.com/go/iam/apiv3beta/iampb#SearchPrincipalAccessBoundaryPolicyBindingsRequest.
+	}
+	for resp, err := range c.SearchPrincipalAccessBoundaryPolicyBindings(ctx, req).All() {
+		if err != nil {
+			// TODO: Handle error and break/return/continue. Iteration will stop after any error.
+		}
+		// TODO: Use resp.
+		_ = resp
 	}
 }
 

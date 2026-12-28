@@ -977,10 +977,131 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "baremetalsolution",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/baremetalsolution/apiv2",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "baremetalsolution.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListInstances = append(client.CallOptions.ListInstances, gax.WithClientTracing(tracing))
+		client.CallOptions.GetInstance = append(client.CallOptions.GetInstance, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateInstance = append(client.CallOptions.UpdateInstance, gax.WithClientTracing(tracing))
+		client.CallOptions.RenameInstance = append(client.CallOptions.RenameInstance, gax.WithClientTracing(tracing))
+		client.CallOptions.ResetInstance = append(client.CallOptions.ResetInstance, gax.WithClientTracing(tracing))
+		client.CallOptions.StartInstance = append(client.CallOptions.StartInstance, gax.WithClientTracing(tracing))
+		client.CallOptions.StopInstance = append(client.CallOptions.StopInstance, gax.WithClientTracing(tracing))
+		client.CallOptions.EnableInteractiveSerialConsole = append(client.CallOptions.EnableInteractiveSerialConsole, gax.WithClientTracing(tracing))
+		client.CallOptions.DisableInteractiveSerialConsole = append(client.CallOptions.DisableInteractiveSerialConsole, gax.WithClientTracing(tracing))
+		client.CallOptions.DetachLun = append(client.CallOptions.DetachLun, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSSHKeys = append(client.CallOptions.ListSSHKeys, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSSHKey = append(client.CallOptions.CreateSSHKey, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSSHKey = append(client.CallOptions.DeleteSSHKey, gax.WithClientTracing(tracing))
+		client.CallOptions.ListVolumes = append(client.CallOptions.ListVolumes, gax.WithClientTracing(tracing))
+		client.CallOptions.GetVolume = append(client.CallOptions.GetVolume, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateVolume = append(client.CallOptions.UpdateVolume, gax.WithClientTracing(tracing))
+		client.CallOptions.RenameVolume = append(client.CallOptions.RenameVolume, gax.WithClientTracing(tracing))
+		client.CallOptions.EvictVolume = append(client.CallOptions.EvictVolume, gax.WithClientTracing(tracing))
+		client.CallOptions.ResizeVolume = append(client.CallOptions.ResizeVolume, gax.WithClientTracing(tracing))
+		client.CallOptions.ListNetworks = append(client.CallOptions.ListNetworks, gax.WithClientTracing(tracing))
+		client.CallOptions.ListNetworkUsage = append(client.CallOptions.ListNetworkUsage, gax.WithClientTracing(tracing))
+		client.CallOptions.GetNetwork = append(client.CallOptions.GetNetwork, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateNetwork = append(client.CallOptions.UpdateNetwork, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateVolumeSnapshot = append(client.CallOptions.CreateVolumeSnapshot, gax.WithClientTracing(tracing))
+		client.CallOptions.RestoreVolumeSnapshot = append(client.CallOptions.RestoreVolumeSnapshot, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteVolumeSnapshot = append(client.CallOptions.DeleteVolumeSnapshot, gax.WithClientTracing(tracing))
+		client.CallOptions.GetVolumeSnapshot = append(client.CallOptions.GetVolumeSnapshot, gax.WithClientTracing(tracing))
+		client.CallOptions.ListVolumeSnapshots = append(client.CallOptions.ListVolumeSnapshots, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLun = append(client.CallOptions.GetLun, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLuns = append(client.CallOptions.ListLuns, gax.WithClientTracing(tracing))
+		client.CallOptions.EvictLun = append(client.CallOptions.EvictLun, gax.WithClientTracing(tracing))
+		client.CallOptions.GetNfsShare = append(client.CallOptions.GetNfsShare, gax.WithClientTracing(tracing))
+		client.CallOptions.ListNfsShares = append(client.CallOptions.ListNfsShares, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateNfsShare = append(client.CallOptions.UpdateNfsShare, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateNfsShare = append(client.CallOptions.CreateNfsShare, gax.WithClientTracing(tracing))
+		client.CallOptions.RenameNfsShare = append(client.CallOptions.RenameNfsShare, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteNfsShare = append(client.CallOptions.DeleteNfsShare, gax.WithClientTracing(tracing))
+		client.CallOptions.ListProvisioningQuotas = append(client.CallOptions.ListProvisioningQuotas, gax.WithClientTracing(tracing))
+		client.CallOptions.SubmitProvisioningConfig = append(client.CallOptions.SubmitProvisioningConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetProvisioningConfig = append(client.CallOptions.GetProvisioningConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateProvisioningConfig = append(client.CallOptions.CreateProvisioningConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateProvisioningConfig = append(client.CallOptions.UpdateProvisioningConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.RenameNetwork = append(client.CallOptions.RenameNetwork, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOSImages = append(client.CallOptions.ListOSImages, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "baremetalsolution",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/baremetalsolution/apiv2",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "baremetalsolution.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListInstances = append(client.CallOptions.ListInstances, gax.WithClientLogging(logging))
+		client.CallOptions.GetInstance = append(client.CallOptions.GetInstance, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateInstance = append(client.CallOptions.UpdateInstance, gax.WithClientLogging(logging))
+		client.CallOptions.RenameInstance = append(client.CallOptions.RenameInstance, gax.WithClientLogging(logging))
+		client.CallOptions.ResetInstance = append(client.CallOptions.ResetInstance, gax.WithClientLogging(logging))
+		client.CallOptions.StartInstance = append(client.CallOptions.StartInstance, gax.WithClientLogging(logging))
+		client.CallOptions.StopInstance = append(client.CallOptions.StopInstance, gax.WithClientLogging(logging))
+		client.CallOptions.EnableInteractiveSerialConsole = append(client.CallOptions.EnableInteractiveSerialConsole, gax.WithClientLogging(logging))
+		client.CallOptions.DisableInteractiveSerialConsole = append(client.CallOptions.DisableInteractiveSerialConsole, gax.WithClientLogging(logging))
+		client.CallOptions.DetachLun = append(client.CallOptions.DetachLun, gax.WithClientLogging(logging))
+		client.CallOptions.ListSSHKeys = append(client.CallOptions.ListSSHKeys, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSSHKey = append(client.CallOptions.CreateSSHKey, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSSHKey = append(client.CallOptions.DeleteSSHKey, gax.WithClientLogging(logging))
+		client.CallOptions.ListVolumes = append(client.CallOptions.ListVolumes, gax.WithClientLogging(logging))
+		client.CallOptions.GetVolume = append(client.CallOptions.GetVolume, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateVolume = append(client.CallOptions.UpdateVolume, gax.WithClientLogging(logging))
+		client.CallOptions.RenameVolume = append(client.CallOptions.RenameVolume, gax.WithClientLogging(logging))
+		client.CallOptions.EvictVolume = append(client.CallOptions.EvictVolume, gax.WithClientLogging(logging))
+		client.CallOptions.ResizeVolume = append(client.CallOptions.ResizeVolume, gax.WithClientLogging(logging))
+		client.CallOptions.ListNetworks = append(client.CallOptions.ListNetworks, gax.WithClientLogging(logging))
+		client.CallOptions.ListNetworkUsage = append(client.CallOptions.ListNetworkUsage, gax.WithClientLogging(logging))
+		client.CallOptions.GetNetwork = append(client.CallOptions.GetNetwork, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateNetwork = append(client.CallOptions.UpdateNetwork, gax.WithClientLogging(logging))
+		client.CallOptions.CreateVolumeSnapshot = append(client.CallOptions.CreateVolumeSnapshot, gax.WithClientLogging(logging))
+		client.CallOptions.RestoreVolumeSnapshot = append(client.CallOptions.RestoreVolumeSnapshot, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteVolumeSnapshot = append(client.CallOptions.DeleteVolumeSnapshot, gax.WithClientLogging(logging))
+		client.CallOptions.GetVolumeSnapshot = append(client.CallOptions.GetVolumeSnapshot, gax.WithClientLogging(logging))
+		client.CallOptions.ListVolumeSnapshots = append(client.CallOptions.ListVolumeSnapshots, gax.WithClientLogging(logging))
+		client.CallOptions.GetLun = append(client.CallOptions.GetLun, gax.WithClientLogging(logging))
+		client.CallOptions.ListLuns = append(client.CallOptions.ListLuns, gax.WithClientLogging(logging))
+		client.CallOptions.EvictLun = append(client.CallOptions.EvictLun, gax.WithClientLogging(logging))
+		client.CallOptions.GetNfsShare = append(client.CallOptions.GetNfsShare, gax.WithClientLogging(logging))
+		client.CallOptions.ListNfsShares = append(client.CallOptions.ListNfsShares, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateNfsShare = append(client.CallOptions.UpdateNfsShare, gax.WithClientLogging(logging))
+		client.CallOptions.CreateNfsShare = append(client.CallOptions.CreateNfsShare, gax.WithClientLogging(logging))
+		client.CallOptions.RenameNfsShare = append(client.CallOptions.RenameNfsShare, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteNfsShare = append(client.CallOptions.DeleteNfsShare, gax.WithClientLogging(logging))
+		client.CallOptions.ListProvisioningQuotas = append(client.CallOptions.ListProvisioningQuotas, gax.WithClientLogging(logging))
+		client.CallOptions.SubmitProvisioningConfig = append(client.CallOptions.SubmitProvisioningConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetProvisioningConfig = append(client.CallOptions.GetProvisioningConfig, gax.WithClientLogging(logging))
+		client.CallOptions.CreateProvisioningConfig = append(client.CallOptions.CreateProvisioningConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateProvisioningConfig = append(client.CallOptions.UpdateProvisioningConfig, gax.WithClientLogging(logging))
+		client.CallOptions.RenameNetwork = append(client.CallOptions.RenameNetwork, gax.WithClientLogging(logging))
+		client.CallOptions.ListOSImages = append(client.CallOptions.ListOSImages, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -1068,11 +1189,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -1089,57 +1210,175 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListInstances = append(callOpts.ListInstances, gax.WithClientMetrics(metrics))
-		callOpts.GetInstance = append(callOpts.GetInstance, gax.WithClientMetrics(metrics))
-		callOpts.UpdateInstance = append(callOpts.UpdateInstance, gax.WithClientMetrics(metrics))
-		callOpts.RenameInstance = append(callOpts.RenameInstance, gax.WithClientMetrics(metrics))
-		callOpts.ResetInstance = append(callOpts.ResetInstance, gax.WithClientMetrics(metrics))
-		callOpts.StartInstance = append(callOpts.StartInstance, gax.WithClientMetrics(metrics))
-		callOpts.StopInstance = append(callOpts.StopInstance, gax.WithClientMetrics(metrics))
-		callOpts.EnableInteractiveSerialConsole = append(callOpts.EnableInteractiveSerialConsole, gax.WithClientMetrics(metrics))
-		callOpts.DisableInteractiveSerialConsole = append(callOpts.DisableInteractiveSerialConsole, gax.WithClientMetrics(metrics))
-		callOpts.DetachLun = append(callOpts.DetachLun, gax.WithClientMetrics(metrics))
-		callOpts.ListSSHKeys = append(callOpts.ListSSHKeys, gax.WithClientMetrics(metrics))
-		callOpts.CreateSSHKey = append(callOpts.CreateSSHKey, gax.WithClientMetrics(metrics))
-		callOpts.DeleteSSHKey = append(callOpts.DeleteSSHKey, gax.WithClientMetrics(metrics))
-		callOpts.ListVolumes = append(callOpts.ListVolumes, gax.WithClientMetrics(metrics))
-		callOpts.GetVolume = append(callOpts.GetVolume, gax.WithClientMetrics(metrics))
-		callOpts.UpdateVolume = append(callOpts.UpdateVolume, gax.WithClientMetrics(metrics))
-		callOpts.RenameVolume = append(callOpts.RenameVolume, gax.WithClientMetrics(metrics))
-		callOpts.EvictVolume = append(callOpts.EvictVolume, gax.WithClientMetrics(metrics))
-		callOpts.ResizeVolume = append(callOpts.ResizeVolume, gax.WithClientMetrics(metrics))
-		callOpts.ListNetworks = append(callOpts.ListNetworks, gax.WithClientMetrics(metrics))
-		callOpts.ListNetworkUsage = append(callOpts.ListNetworkUsage, gax.WithClientMetrics(metrics))
-		callOpts.GetNetwork = append(callOpts.GetNetwork, gax.WithClientMetrics(metrics))
-		callOpts.UpdateNetwork = append(callOpts.UpdateNetwork, gax.WithClientMetrics(metrics))
-		callOpts.CreateVolumeSnapshot = append(callOpts.CreateVolumeSnapshot, gax.WithClientMetrics(metrics))
-		callOpts.RestoreVolumeSnapshot = append(callOpts.RestoreVolumeSnapshot, gax.WithClientMetrics(metrics))
-		callOpts.DeleteVolumeSnapshot = append(callOpts.DeleteVolumeSnapshot, gax.WithClientMetrics(metrics))
-		callOpts.GetVolumeSnapshot = append(callOpts.GetVolumeSnapshot, gax.WithClientMetrics(metrics))
-		callOpts.ListVolumeSnapshots = append(callOpts.ListVolumeSnapshots, gax.WithClientMetrics(metrics))
-		callOpts.GetLun = append(callOpts.GetLun, gax.WithClientMetrics(metrics))
-		callOpts.ListLuns = append(callOpts.ListLuns, gax.WithClientMetrics(metrics))
-		callOpts.EvictLun = append(callOpts.EvictLun, gax.WithClientMetrics(metrics))
-		callOpts.GetNfsShare = append(callOpts.GetNfsShare, gax.WithClientMetrics(metrics))
-		callOpts.ListNfsShares = append(callOpts.ListNfsShares, gax.WithClientMetrics(metrics))
-		callOpts.UpdateNfsShare = append(callOpts.UpdateNfsShare, gax.WithClientMetrics(metrics))
-		callOpts.CreateNfsShare = append(callOpts.CreateNfsShare, gax.WithClientMetrics(metrics))
-		callOpts.RenameNfsShare = append(callOpts.RenameNfsShare, gax.WithClientMetrics(metrics))
-		callOpts.DeleteNfsShare = append(callOpts.DeleteNfsShare, gax.WithClientMetrics(metrics))
-		callOpts.ListProvisioningQuotas = append(callOpts.ListProvisioningQuotas, gax.WithClientMetrics(metrics))
-		callOpts.SubmitProvisioningConfig = append(callOpts.SubmitProvisioningConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetProvisioningConfig = append(callOpts.GetProvisioningConfig, gax.WithClientMetrics(metrics))
-		callOpts.CreateProvisioningConfig = append(callOpts.CreateProvisioningConfig, gax.WithClientMetrics(metrics))
-		callOpts.UpdateProvisioningConfig = append(callOpts.UpdateProvisioningConfig, gax.WithClientMetrics(metrics))
-		callOpts.RenameNetwork = append(callOpts.RenameNetwork, gax.WithClientMetrics(metrics))
-		callOpts.ListOSImages = append(callOpts.ListOSImages, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListInstances = append(client.CallOptions.ListInstances, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetInstance = append(client.CallOptions.GetInstance, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateInstance = append(client.CallOptions.UpdateInstance, gax.WithClientMetrics(metrics))
+		client.CallOptions.RenameInstance = append(client.CallOptions.RenameInstance, gax.WithClientMetrics(metrics))
+		client.CallOptions.ResetInstance = append(client.CallOptions.ResetInstance, gax.WithClientMetrics(metrics))
+		client.CallOptions.StartInstance = append(client.CallOptions.StartInstance, gax.WithClientMetrics(metrics))
+		client.CallOptions.StopInstance = append(client.CallOptions.StopInstance, gax.WithClientMetrics(metrics))
+		client.CallOptions.EnableInteractiveSerialConsole = append(client.CallOptions.EnableInteractiveSerialConsole, gax.WithClientMetrics(metrics))
+		client.CallOptions.DisableInteractiveSerialConsole = append(client.CallOptions.DisableInteractiveSerialConsole, gax.WithClientMetrics(metrics))
+		client.CallOptions.DetachLun = append(client.CallOptions.DetachLun, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSSHKeys = append(client.CallOptions.ListSSHKeys, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateSSHKey = append(client.CallOptions.CreateSSHKey, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteSSHKey = append(client.CallOptions.DeleteSSHKey, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListVolumes = append(client.CallOptions.ListVolumes, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetVolume = append(client.CallOptions.GetVolume, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateVolume = append(client.CallOptions.UpdateVolume, gax.WithClientMetrics(metrics))
+		client.CallOptions.RenameVolume = append(client.CallOptions.RenameVolume, gax.WithClientMetrics(metrics))
+		client.CallOptions.EvictVolume = append(client.CallOptions.EvictVolume, gax.WithClientMetrics(metrics))
+		client.CallOptions.ResizeVolume = append(client.CallOptions.ResizeVolume, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListNetworks = append(client.CallOptions.ListNetworks, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListNetworkUsage = append(client.CallOptions.ListNetworkUsage, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetNetwork = append(client.CallOptions.GetNetwork, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateNetwork = append(client.CallOptions.UpdateNetwork, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateVolumeSnapshot = append(client.CallOptions.CreateVolumeSnapshot, gax.WithClientMetrics(metrics))
+		client.CallOptions.RestoreVolumeSnapshot = append(client.CallOptions.RestoreVolumeSnapshot, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteVolumeSnapshot = append(client.CallOptions.DeleteVolumeSnapshot, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetVolumeSnapshot = append(client.CallOptions.GetVolumeSnapshot, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListVolumeSnapshots = append(client.CallOptions.ListVolumeSnapshots, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLun = append(client.CallOptions.GetLun, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLuns = append(client.CallOptions.ListLuns, gax.WithClientMetrics(metrics))
+		client.CallOptions.EvictLun = append(client.CallOptions.EvictLun, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetNfsShare = append(client.CallOptions.GetNfsShare, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListNfsShares = append(client.CallOptions.ListNfsShares, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateNfsShare = append(client.CallOptions.UpdateNfsShare, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateNfsShare = append(client.CallOptions.CreateNfsShare, gax.WithClientMetrics(metrics))
+		client.CallOptions.RenameNfsShare = append(client.CallOptions.RenameNfsShare, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteNfsShare = append(client.CallOptions.DeleteNfsShare, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListProvisioningQuotas = append(client.CallOptions.ListProvisioningQuotas, gax.WithClientMetrics(metrics))
+		client.CallOptions.SubmitProvisioningConfig = append(client.CallOptions.SubmitProvisioningConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetProvisioningConfig = append(client.CallOptions.GetProvisioningConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateProvisioningConfig = append(client.CallOptions.CreateProvisioningConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateProvisioningConfig = append(client.CallOptions.UpdateProvisioningConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.RenameNetwork = append(client.CallOptions.RenameNetwork, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOSImages = append(client.CallOptions.ListOSImages, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "baremetalsolution",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/baremetalsolution/apiv2",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "baremetalsolution.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListInstances = append(client.CallOptions.ListInstances, gax.WithClientTracing(tracing))
+		client.CallOptions.GetInstance = append(client.CallOptions.GetInstance, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateInstance = append(client.CallOptions.UpdateInstance, gax.WithClientTracing(tracing))
+		client.CallOptions.RenameInstance = append(client.CallOptions.RenameInstance, gax.WithClientTracing(tracing))
+		client.CallOptions.ResetInstance = append(client.CallOptions.ResetInstance, gax.WithClientTracing(tracing))
+		client.CallOptions.StartInstance = append(client.CallOptions.StartInstance, gax.WithClientTracing(tracing))
+		client.CallOptions.StopInstance = append(client.CallOptions.StopInstance, gax.WithClientTracing(tracing))
+		client.CallOptions.EnableInteractiveSerialConsole = append(client.CallOptions.EnableInteractiveSerialConsole, gax.WithClientTracing(tracing))
+		client.CallOptions.DisableInteractiveSerialConsole = append(client.CallOptions.DisableInteractiveSerialConsole, gax.WithClientTracing(tracing))
+		client.CallOptions.DetachLun = append(client.CallOptions.DetachLun, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSSHKeys = append(client.CallOptions.ListSSHKeys, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSSHKey = append(client.CallOptions.CreateSSHKey, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSSHKey = append(client.CallOptions.DeleteSSHKey, gax.WithClientTracing(tracing))
+		client.CallOptions.ListVolumes = append(client.CallOptions.ListVolumes, gax.WithClientTracing(tracing))
+		client.CallOptions.GetVolume = append(client.CallOptions.GetVolume, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateVolume = append(client.CallOptions.UpdateVolume, gax.WithClientTracing(tracing))
+		client.CallOptions.RenameVolume = append(client.CallOptions.RenameVolume, gax.WithClientTracing(tracing))
+		client.CallOptions.EvictVolume = append(client.CallOptions.EvictVolume, gax.WithClientTracing(tracing))
+		client.CallOptions.ResizeVolume = append(client.CallOptions.ResizeVolume, gax.WithClientTracing(tracing))
+		client.CallOptions.ListNetworks = append(client.CallOptions.ListNetworks, gax.WithClientTracing(tracing))
+		client.CallOptions.ListNetworkUsage = append(client.CallOptions.ListNetworkUsage, gax.WithClientTracing(tracing))
+		client.CallOptions.GetNetwork = append(client.CallOptions.GetNetwork, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateNetwork = append(client.CallOptions.UpdateNetwork, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateVolumeSnapshot = append(client.CallOptions.CreateVolumeSnapshot, gax.WithClientTracing(tracing))
+		client.CallOptions.RestoreVolumeSnapshot = append(client.CallOptions.RestoreVolumeSnapshot, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteVolumeSnapshot = append(client.CallOptions.DeleteVolumeSnapshot, gax.WithClientTracing(tracing))
+		client.CallOptions.GetVolumeSnapshot = append(client.CallOptions.GetVolumeSnapshot, gax.WithClientTracing(tracing))
+		client.CallOptions.ListVolumeSnapshots = append(client.CallOptions.ListVolumeSnapshots, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLun = append(client.CallOptions.GetLun, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLuns = append(client.CallOptions.ListLuns, gax.WithClientTracing(tracing))
+		client.CallOptions.EvictLun = append(client.CallOptions.EvictLun, gax.WithClientTracing(tracing))
+		client.CallOptions.GetNfsShare = append(client.CallOptions.GetNfsShare, gax.WithClientTracing(tracing))
+		client.CallOptions.ListNfsShares = append(client.CallOptions.ListNfsShares, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateNfsShare = append(client.CallOptions.UpdateNfsShare, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateNfsShare = append(client.CallOptions.CreateNfsShare, gax.WithClientTracing(tracing))
+		client.CallOptions.RenameNfsShare = append(client.CallOptions.RenameNfsShare, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteNfsShare = append(client.CallOptions.DeleteNfsShare, gax.WithClientTracing(tracing))
+		client.CallOptions.ListProvisioningQuotas = append(client.CallOptions.ListProvisioningQuotas, gax.WithClientTracing(tracing))
+		client.CallOptions.SubmitProvisioningConfig = append(client.CallOptions.SubmitProvisioningConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetProvisioningConfig = append(client.CallOptions.GetProvisioningConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateProvisioningConfig = append(client.CallOptions.CreateProvisioningConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateProvisioningConfig = append(client.CallOptions.UpdateProvisioningConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.RenameNetwork = append(client.CallOptions.RenameNetwork, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOSImages = append(client.CallOptions.ListOSImages, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "baremetalsolution",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/baremetalsolution/apiv2",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "baremetalsolution.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListInstances = append(client.CallOptions.ListInstances, gax.WithClientLogging(logging))
+		client.CallOptions.GetInstance = append(client.CallOptions.GetInstance, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateInstance = append(client.CallOptions.UpdateInstance, gax.WithClientLogging(logging))
+		client.CallOptions.RenameInstance = append(client.CallOptions.RenameInstance, gax.WithClientLogging(logging))
+		client.CallOptions.ResetInstance = append(client.CallOptions.ResetInstance, gax.WithClientLogging(logging))
+		client.CallOptions.StartInstance = append(client.CallOptions.StartInstance, gax.WithClientLogging(logging))
+		client.CallOptions.StopInstance = append(client.CallOptions.StopInstance, gax.WithClientLogging(logging))
+		client.CallOptions.EnableInteractiveSerialConsole = append(client.CallOptions.EnableInteractiveSerialConsole, gax.WithClientLogging(logging))
+		client.CallOptions.DisableInteractiveSerialConsole = append(client.CallOptions.DisableInteractiveSerialConsole, gax.WithClientLogging(logging))
+		client.CallOptions.DetachLun = append(client.CallOptions.DetachLun, gax.WithClientLogging(logging))
+		client.CallOptions.ListSSHKeys = append(client.CallOptions.ListSSHKeys, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSSHKey = append(client.CallOptions.CreateSSHKey, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSSHKey = append(client.CallOptions.DeleteSSHKey, gax.WithClientLogging(logging))
+		client.CallOptions.ListVolumes = append(client.CallOptions.ListVolumes, gax.WithClientLogging(logging))
+		client.CallOptions.GetVolume = append(client.CallOptions.GetVolume, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateVolume = append(client.CallOptions.UpdateVolume, gax.WithClientLogging(logging))
+		client.CallOptions.RenameVolume = append(client.CallOptions.RenameVolume, gax.WithClientLogging(logging))
+		client.CallOptions.EvictVolume = append(client.CallOptions.EvictVolume, gax.WithClientLogging(logging))
+		client.CallOptions.ResizeVolume = append(client.CallOptions.ResizeVolume, gax.WithClientLogging(logging))
+		client.CallOptions.ListNetworks = append(client.CallOptions.ListNetworks, gax.WithClientLogging(logging))
+		client.CallOptions.ListNetworkUsage = append(client.CallOptions.ListNetworkUsage, gax.WithClientLogging(logging))
+		client.CallOptions.GetNetwork = append(client.CallOptions.GetNetwork, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateNetwork = append(client.CallOptions.UpdateNetwork, gax.WithClientLogging(logging))
+		client.CallOptions.CreateVolumeSnapshot = append(client.CallOptions.CreateVolumeSnapshot, gax.WithClientLogging(logging))
+		client.CallOptions.RestoreVolumeSnapshot = append(client.CallOptions.RestoreVolumeSnapshot, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteVolumeSnapshot = append(client.CallOptions.DeleteVolumeSnapshot, gax.WithClientLogging(logging))
+		client.CallOptions.GetVolumeSnapshot = append(client.CallOptions.GetVolumeSnapshot, gax.WithClientLogging(logging))
+		client.CallOptions.ListVolumeSnapshots = append(client.CallOptions.ListVolumeSnapshots, gax.WithClientLogging(logging))
+		client.CallOptions.GetLun = append(client.CallOptions.GetLun, gax.WithClientLogging(logging))
+		client.CallOptions.ListLuns = append(client.CallOptions.ListLuns, gax.WithClientLogging(logging))
+		client.CallOptions.EvictLun = append(client.CallOptions.EvictLun, gax.WithClientLogging(logging))
+		client.CallOptions.GetNfsShare = append(client.CallOptions.GetNfsShare, gax.WithClientLogging(logging))
+		client.CallOptions.ListNfsShares = append(client.CallOptions.ListNfsShares, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateNfsShare = append(client.CallOptions.UpdateNfsShare, gax.WithClientLogging(logging))
+		client.CallOptions.CreateNfsShare = append(client.CallOptions.CreateNfsShare, gax.WithClientLogging(logging))
+		client.CallOptions.RenameNfsShare = append(client.CallOptions.RenameNfsShare, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteNfsShare = append(client.CallOptions.DeleteNfsShare, gax.WithClientLogging(logging))
+		client.CallOptions.ListProvisioningQuotas = append(client.CallOptions.ListProvisioningQuotas, gax.WithClientLogging(logging))
+		client.CallOptions.SubmitProvisioningConfig = append(client.CallOptions.SubmitProvisioningConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetProvisioningConfig = append(client.CallOptions.GetProvisioningConfig, gax.WithClientLogging(logging))
+		client.CallOptions.CreateProvisioningConfig = append(client.CallOptions.CreateProvisioningConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateProvisioningConfig = append(client.CallOptions.UpdateProvisioningConfig, gax.WithClientLogging(logging))
+		client.CallOptions.RenameNetwork = append(client.CallOptions.RenameNetwork, gax.WithClientLogging(logging))
+		client.CallOptions.ListOSImages = append(client.CallOptions.ListOSImages, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -1147,7 +1386,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	}
 	c.LROClient = &opClient
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -1192,9 +1432,6 @@ func (c *gRPCClient) ListInstances(ctx context.Context, req *baremetalsolutionpb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/ListInstances")
 	}
@@ -1244,9 +1481,6 @@ func (c *gRPCClient) GetInstance(ctx context.Context, req *baremetalsolutionpb.G
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/GetInstance")
 	}
@@ -1295,9 +1529,6 @@ func (c *gRPCClient) RenameInstance(ctx context.Context, req *baremetalsolutionp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/RenameInstance")
 	}
@@ -1319,9 +1550,6 @@ func (c *gRPCClient) ResetInstance(ctx context.Context, req *baremetalsolutionpb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/ResetInstance")
 	}
@@ -1349,9 +1577,6 @@ func (c *gRPCClient) StartInstance(ctx context.Context, req *baremetalsolutionpb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/StartInstance")
 	}
@@ -1379,9 +1604,6 @@ func (c *gRPCClient) StopInstance(ctx context.Context, req *baremetalsolutionpb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/StopInstance")
 	}
@@ -1409,9 +1631,6 @@ func (c *gRPCClient) EnableInteractiveSerialConsole(ctx context.Context, req *ba
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/EnableInteractiveSerialConsole")
 	}
@@ -1439,9 +1658,6 @@ func (c *gRPCClient) DisableInteractiveSerialConsole(ctx context.Context, req *b
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/DisableInteractiveSerialConsole")
 	}
@@ -1469,9 +1685,6 @@ func (c *gRPCClient) DetachLun(ctx context.Context, req *baremetalsolutionpb.Det
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetInstance()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/DetachLun")
 	}
@@ -1499,9 +1712,6 @@ func (c *gRPCClient) ListSSHKeys(ctx context.Context, req *baremetalsolutionpb.L
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/ListSSHKeys")
 	}
@@ -1551,9 +1761,6 @@ func (c *gRPCClient) CreateSSHKey(ctx context.Context, req *baremetalsolutionpb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/CreateSSHKey")
 	}
@@ -1575,9 +1782,6 @@ func (c *gRPCClient) DeleteSSHKey(ctx context.Context, req *baremetalsolutionpb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/DeleteSSHKey")
 	}
@@ -1595,9 +1799,6 @@ func (c *gRPCClient) ListVolumes(ctx context.Context, req *baremetalsolutionpb.L
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/ListVolumes")
 	}
@@ -1647,9 +1848,6 @@ func (c *gRPCClient) GetVolume(ctx context.Context, req *baremetalsolutionpb.Get
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/GetVolume")
 	}
@@ -1698,9 +1896,6 @@ func (c *gRPCClient) RenameVolume(ctx context.Context, req *baremetalsolutionpb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/RenameVolume")
 	}
@@ -1722,9 +1917,6 @@ func (c *gRPCClient) EvictVolume(ctx context.Context, req *baremetalsolutionpb.E
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/EvictVolume")
 	}
@@ -1752,9 +1944,6 @@ func (c *gRPCClient) ResizeVolume(ctx context.Context, req *baremetalsolutionpb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetVolume()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/ResizeVolume")
 	}
@@ -1782,9 +1971,6 @@ func (c *gRPCClient) ListNetworks(ctx context.Context, req *baremetalsolutionpb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/ListNetworks")
 	}
@@ -1834,9 +2020,6 @@ func (c *gRPCClient) ListNetworkUsage(ctx context.Context, req *baremetalsolutio
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetLocation()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/ListNetworkUsage")
 	}
@@ -1858,9 +2041,6 @@ func (c *gRPCClient) GetNetwork(ctx context.Context, req *baremetalsolutionpb.Ge
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/GetNetwork")
 	}
@@ -1909,9 +2089,6 @@ func (c *gRPCClient) CreateVolumeSnapshot(ctx context.Context, req *baremetalsol
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/CreateVolumeSnapshot")
 	}
@@ -1933,9 +2110,6 @@ func (c *gRPCClient) RestoreVolumeSnapshot(ctx context.Context, req *baremetalso
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetVolumeSnapshot()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/RestoreVolumeSnapshot")
 	}
@@ -1963,9 +2137,6 @@ func (c *gRPCClient) DeleteVolumeSnapshot(ctx context.Context, req *baremetalsol
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/DeleteVolumeSnapshot")
 	}
@@ -1983,9 +2154,6 @@ func (c *gRPCClient) GetVolumeSnapshot(ctx context.Context, req *baremetalsoluti
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/GetVolumeSnapshot")
 	}
@@ -2007,9 +2175,6 @@ func (c *gRPCClient) ListVolumeSnapshots(ctx context.Context, req *baremetalsolu
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/ListVolumeSnapshots")
 	}
@@ -2059,9 +2224,6 @@ func (c *gRPCClient) GetLun(ctx context.Context, req *baremetalsolutionpb.GetLun
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/GetLun")
 	}
@@ -2083,9 +2245,6 @@ func (c *gRPCClient) ListLuns(ctx context.Context, req *baremetalsolutionpb.List
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/ListLuns")
 	}
@@ -2135,9 +2294,6 @@ func (c *gRPCClient) EvictLun(ctx context.Context, req *baremetalsolutionpb.Evic
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/EvictLun")
 	}
@@ -2165,9 +2321,6 @@ func (c *gRPCClient) GetNfsShare(ctx context.Context, req *baremetalsolutionpb.G
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/GetNfsShare")
 	}
@@ -2189,9 +2342,6 @@ func (c *gRPCClient) ListNfsShares(ctx context.Context, req *baremetalsolutionpb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/ListNfsShares")
 	}
@@ -2268,9 +2418,6 @@ func (c *gRPCClient) CreateNfsShare(ctx context.Context, req *baremetalsolutionp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/CreateNfsShare")
 	}
@@ -2298,9 +2445,6 @@ func (c *gRPCClient) RenameNfsShare(ctx context.Context, req *baremetalsolutionp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/RenameNfsShare")
 	}
@@ -2322,9 +2466,6 @@ func (c *gRPCClient) DeleteNfsShare(ctx context.Context, req *baremetalsolutionp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/DeleteNfsShare")
 	}
@@ -2352,9 +2493,6 @@ func (c *gRPCClient) ListProvisioningQuotas(ctx context.Context, req *baremetals
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/ListProvisioningQuotas")
 	}
@@ -2404,9 +2542,6 @@ func (c *gRPCClient) SubmitProvisioningConfig(ctx context.Context, req *baremeta
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/SubmitProvisioningConfig")
 	}
@@ -2428,9 +2563,6 @@ func (c *gRPCClient) GetProvisioningConfig(ctx context.Context, req *baremetalso
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/GetProvisioningConfig")
 	}
@@ -2452,9 +2584,6 @@ func (c *gRPCClient) CreateProvisioningConfig(ctx context.Context, req *baremeta
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/CreateProvisioningConfig")
 	}
@@ -2497,9 +2626,6 @@ func (c *gRPCClient) RenameNetwork(ctx context.Context, req *baremetalsolutionpb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/RenameNetwork")
 	}
@@ -2521,9 +2647,6 @@ func (c *gRPCClient) ListOSImages(ctx context.Context, req *baremetalsolutionpb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/ListOSImages")
 	}
@@ -2640,6 +2763,11 @@ func (c *gRPCClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 
 // ListInstances list servers in a given project and location.
 func (c *restClient) ListInstances(ctx context.Context, req *baremetalsolutionpb.ListInstancesRequest, opts ...gax.CallOption) *InstanceIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/ListInstances")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*/locations/*}/instances")
+	}
+	opts = append((*c.CallOptions).ListInstances[0:len((*c.CallOptions).ListInstances):len((*c.CallOptions).ListInstances)], opts...)
 	it := &InstanceIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2655,6 +2783,11 @@ func (c *restClient) ListInstances(ctx context.Context, req *baremetalsolutionpb
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v2/%v/instances", req.GetParent())
@@ -2674,7 +2807,10 @@ func (c *restClient) ListInstances(ctx context.Context, req *baremetalsolutionpb
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2684,6 +2820,7 @@ func (c *restClient) ListInstances(ctx context.Context, req *baremetalsolutionpb
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListInstances")
@@ -2725,6 +2862,11 @@ func (c *restClient) GetInstance(ctx context.Context, req *baremetalsolutionpb.G
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -2738,9 +2880,6 @@ func (c *restClient) GetInstance(ctx context.Context, req *baremetalsolutionpb.G
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/GetInstance")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/locations/*/instances/*}")
@@ -2789,6 +2928,11 @@ func (c *restClient) UpdateInstance(ctx context.Context, req *baremetalsolutionp
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetInstance().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetInstance().GetName())
 
 	params := url.Values{}
@@ -2813,6 +2957,7 @@ func (c *restClient) UpdateInstance(ctx context.Context, req *baremetalsolutionp
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/UpdateInstance")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{instance.name=projects/*/locations/*/instances/*}")
 	}
+	opts = append((*c.CallOptions).UpdateInstance[0:len((*c.CallOptions).UpdateInstance):len((*c.CallOptions).UpdateInstance)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2864,6 +3009,11 @@ func (c *restClient) RenameInstance(ctx context.Context, req *baremetalsolutionp
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v:rename", req.GetName())
 
 	params := url.Values{}
@@ -2877,9 +3027,6 @@ func (c *restClient) RenameInstance(ctx context.Context, req *baremetalsolutionp
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/RenameInstance")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/locations/*/instances/*}:rename")
@@ -2928,6 +3075,11 @@ func (c *restClient) ResetInstance(ctx context.Context, req *baremetalsolutionpb
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v:reset", req.GetName())
 
 	params := url.Values{}
@@ -2941,13 +3093,11 @@ func (c *restClient) ResetInstance(ctx context.Context, req *baremetalsolutionpb
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/ResetInstance")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/locations/*/instances/*}:reset")
 	}
+	opts = append((*c.CallOptions).ResetInstance[0:len((*c.CallOptions).ResetInstance):len((*c.CallOptions).ResetInstance)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2998,6 +3148,11 @@ func (c *restClient) StartInstance(ctx context.Context, req *baremetalsolutionpb
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v:start", req.GetName())
 
 	params := url.Values{}
@@ -3011,13 +3166,11 @@ func (c *restClient) StartInstance(ctx context.Context, req *baremetalsolutionpb
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/StartInstance")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/locations/*/instances/*}:start")
 	}
+	opts = append((*c.CallOptions).StartInstance[0:len((*c.CallOptions).StartInstance):len((*c.CallOptions).StartInstance)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3068,6 +3221,11 @@ func (c *restClient) StopInstance(ctx context.Context, req *baremetalsolutionpb.
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v:stop", req.GetName())
 
 	params := url.Values{}
@@ -3081,13 +3239,11 @@ func (c *restClient) StopInstance(ctx context.Context, req *baremetalsolutionpb.
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/StopInstance")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/locations/*/instances/*}:stop")
 	}
+	opts = append((*c.CallOptions).StopInstance[0:len((*c.CallOptions).StopInstance):len((*c.CallOptions).StopInstance)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3138,6 +3294,11 @@ func (c *restClient) EnableInteractiveSerialConsole(ctx context.Context, req *ba
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v:enableInteractiveSerialConsole", req.GetName())
 
 	params := url.Values{}
@@ -3151,13 +3312,11 @@ func (c *restClient) EnableInteractiveSerialConsole(ctx context.Context, req *ba
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/EnableInteractiveSerialConsole")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/locations/*/instances/*}:enableInteractiveSerialConsole")
 	}
+	opts = append((*c.CallOptions).EnableInteractiveSerialConsole[0:len((*c.CallOptions).EnableInteractiveSerialConsole):len((*c.CallOptions).EnableInteractiveSerialConsole)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3208,6 +3367,11 @@ func (c *restClient) DisableInteractiveSerialConsole(ctx context.Context, req *b
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v:disableInteractiveSerialConsole", req.GetName())
 
 	params := url.Values{}
@@ -3221,13 +3385,11 @@ func (c *restClient) DisableInteractiveSerialConsole(ctx context.Context, req *b
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/DisableInteractiveSerialConsole")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/locations/*/instances/*}:disableInteractiveSerialConsole")
 	}
+	opts = append((*c.CallOptions).DisableInteractiveSerialConsole[0:len((*c.CallOptions).DisableInteractiveSerialConsole):len((*c.CallOptions).DisableInteractiveSerialConsole)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3278,6 +3440,11 @@ func (c *restClient) DetachLun(ctx context.Context, req *baremetalsolutionpb.Det
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetInstance(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v:detachLun", req.GetInstance())
 
 	params := url.Values{}
@@ -3291,13 +3458,11 @@ func (c *restClient) DetachLun(ctx context.Context, req *baremetalsolutionpb.Det
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetInstance()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/DetachLun")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{instance=projects/*/locations/*/instances/*}:detachLun")
 	}
+	opts = append((*c.CallOptions).DetachLun[0:len((*c.CallOptions).DetachLun):len((*c.CallOptions).DetachLun)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3339,6 +3504,11 @@ func (c *restClient) DetachLun(ctx context.Context, req *baremetalsolutionpb.Det
 // ListSSHKeys lists the public SSH keys registered for the specified project.
 // These SSH keys are used only for the interactive serial console feature.
 func (c *restClient) ListSSHKeys(ctx context.Context, req *baremetalsolutionpb.ListSSHKeysRequest, opts ...gax.CallOption) *SSHKeyIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/ListSSHKeys")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*/locations/*}/sshKeys")
+	}
+	opts = append((*c.CallOptions).ListSSHKeys[0:len((*c.CallOptions).ListSSHKeys):len((*c.CallOptions).ListSSHKeys)], opts...)
 	it := &SSHKeyIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3356,6 +3526,11 @@ func (c *restClient) ListSSHKeys(ctx context.Context, req *baremetalsolutionpb.L
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v2/%v/sshKeys", req.GetParent())
 
 		params := url.Values{}
@@ -3370,7 +3545,10 @@ func (c *restClient) ListSSHKeys(ctx context.Context, req *baremetalsolutionpb.L
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3380,6 +3558,7 @@ func (c *restClient) ListSSHKeys(ctx context.Context, req *baremetalsolutionpb.L
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSSHKeys")
@@ -3429,6 +3608,11 @@ func (c *restClient) CreateSSHKey(ctx context.Context, req *baremetalsolutionpb.
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v/sshKeys", req.GetParent())
 
 	params := url.Values{}
@@ -3443,9 +3627,6 @@ func (c *restClient) CreateSSHKey(ctx context.Context, req *baremetalsolutionpb.
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/CreateSSHKey")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*/locations/*}/sshKeys")
@@ -3487,6 +3668,11 @@ func (c *restClient) DeleteSSHKey(ctx context.Context, req *baremetalsolutionpb.
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -3500,13 +3686,11 @@ func (c *restClient) DeleteSSHKey(ctx context.Context, req *baremetalsolutionpb.
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/DeleteSSHKey")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/locations/*/sshKeys/*}")
 	}
+	opts = append((*c.CallOptions).DeleteSSHKey[0:len((*c.CallOptions).DeleteSSHKey):len((*c.CallOptions).DeleteSSHKey)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3525,6 +3709,11 @@ func (c *restClient) DeleteSSHKey(ctx context.Context, req *baremetalsolutionpb.
 
 // ListVolumes list storage volumes in a given project and location.
 func (c *restClient) ListVolumes(ctx context.Context, req *baremetalsolutionpb.ListVolumesRequest, opts ...gax.CallOption) *VolumeIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/ListVolumes")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*/locations/*}/volumes")
+	}
+	opts = append((*c.CallOptions).ListVolumes[0:len((*c.CallOptions).ListVolumes):len((*c.CallOptions).ListVolumes)], opts...)
 	it := &VolumeIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3540,6 +3729,11 @@ func (c *restClient) ListVolumes(ctx context.Context, req *baremetalsolutionpb.L
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v2/%v/volumes", req.GetParent())
@@ -3559,7 +3753,10 @@ func (c *restClient) ListVolumes(ctx context.Context, req *baremetalsolutionpb.L
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3569,6 +3766,7 @@ func (c *restClient) ListVolumes(ctx context.Context, req *baremetalsolutionpb.L
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListVolumes")
@@ -3610,6 +3808,11 @@ func (c *restClient) GetVolume(ctx context.Context, req *baremetalsolutionpb.Get
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -3623,9 +3826,6 @@ func (c *restClient) GetVolume(ctx context.Context, req *baremetalsolutionpb.Get
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/GetVolume")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/locations/*/volumes/*}")
@@ -3674,6 +3874,11 @@ func (c *restClient) UpdateVolume(ctx context.Context, req *baremetalsolutionpb.
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetVolume().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetVolume().GetName())
 
 	params := url.Values{}
@@ -3698,6 +3903,7 @@ func (c *restClient) UpdateVolume(ctx context.Context, req *baremetalsolutionpb.
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/UpdateVolume")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{volume.name=projects/*/locations/*/volumes/*}")
 	}
+	opts = append((*c.CallOptions).UpdateVolume[0:len((*c.CallOptions).UpdateVolume):len((*c.CallOptions).UpdateVolume)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3749,6 +3955,11 @@ func (c *restClient) RenameVolume(ctx context.Context, req *baremetalsolutionpb.
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v:rename", req.GetName())
 
 	params := url.Values{}
@@ -3762,9 +3973,6 @@ func (c *restClient) RenameVolume(ctx context.Context, req *baremetalsolutionpb.
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/RenameVolume")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/locations/*/volumes/*}:rename")
@@ -3813,6 +4021,11 @@ func (c *restClient) EvictVolume(ctx context.Context, req *baremetalsolutionpb.E
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v:evict", req.GetName())
 
 	params := url.Values{}
@@ -3826,13 +4039,11 @@ func (c *restClient) EvictVolume(ctx context.Context, req *baremetalsolutionpb.E
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/EvictVolume")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/locations/*/volumes/*}:evict")
 	}
+	opts = append((*c.CallOptions).EvictVolume[0:len((*c.CallOptions).EvictVolume):len((*c.CallOptions).EvictVolume)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3883,6 +4094,11 @@ func (c *restClient) ResizeVolume(ctx context.Context, req *baremetalsolutionpb.
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetVolume(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v:resize", req.GetVolume())
 
 	params := url.Values{}
@@ -3896,13 +4112,11 @@ func (c *restClient) ResizeVolume(ctx context.Context, req *baremetalsolutionpb.
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetVolume()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/ResizeVolume")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{volume=projects/*/locations/*/volumes/*}:resize")
 	}
+	opts = append((*c.CallOptions).ResizeVolume[0:len((*c.CallOptions).ResizeVolume):len((*c.CallOptions).ResizeVolume)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3943,6 +4157,11 @@ func (c *restClient) ResizeVolume(ctx context.Context, req *baremetalsolutionpb.
 
 // ListNetworks list network in a given project and location.
 func (c *restClient) ListNetworks(ctx context.Context, req *baremetalsolutionpb.ListNetworksRequest, opts ...gax.CallOption) *NetworkIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/ListNetworks")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*/locations/*}/networks")
+	}
+	opts = append((*c.CallOptions).ListNetworks[0:len((*c.CallOptions).ListNetworks):len((*c.CallOptions).ListNetworks)], opts...)
 	it := &NetworkIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3958,6 +4177,11 @@ func (c *restClient) ListNetworks(ctx context.Context, req *baremetalsolutionpb.
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v2/%v/networks", req.GetParent())
@@ -3977,7 +4201,10 @@ func (c *restClient) ListNetworks(ctx context.Context, req *baremetalsolutionpb.
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3987,6 +4214,7 @@ func (c *restClient) ListNetworks(ctx context.Context, req *baremetalsolutionpb.
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListNetworks")
@@ -4029,6 +4257,11 @@ func (c *restClient) ListNetworkUsage(ctx context.Context, req *baremetalsolutio
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetLocation(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v/networks:listNetworkUsage", req.GetLocation())
 
 	params := url.Values{}
@@ -4042,9 +4275,6 @@ func (c *restClient) ListNetworkUsage(ctx context.Context, req *baremetalsolutio
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetLocation()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/ListNetworkUsage")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{location=projects/*/locations/*}/networks:listNetworkUsage")
@@ -4086,6 +4316,11 @@ func (c *restClient) GetNetwork(ctx context.Context, req *baremetalsolutionpb.Ge
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -4099,9 +4334,6 @@ func (c *restClient) GetNetwork(ctx context.Context, req *baremetalsolutionpb.Ge
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/GetNetwork")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/locations/*/networks/*}")
@@ -4150,6 +4382,11 @@ func (c *restClient) UpdateNetwork(ctx context.Context, req *baremetalsolutionpb
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetNetwork().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetNetwork().GetName())
 
 	params := url.Values{}
@@ -4174,6 +4411,7 @@ func (c *restClient) UpdateNetwork(ctx context.Context, req *baremetalsolutionpb
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/UpdateNetwork")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{network.name=projects/*/locations/*/networks/*}")
 	}
+	opts = append((*c.CallOptions).UpdateNetwork[0:len((*c.CallOptions).UpdateNetwork):len((*c.CallOptions).UpdateNetwork)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4226,6 +4464,11 @@ func (c *restClient) CreateVolumeSnapshot(ctx context.Context, req *baremetalsol
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v/snapshots", req.GetParent())
 
 	params := url.Values{}
@@ -4239,9 +4482,6 @@ func (c *restClient) CreateVolumeSnapshot(ctx context.Context, req *baremetalsol
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/CreateVolumeSnapshot")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*/locations/*/volumes/*}/snapshots")
@@ -4290,6 +4530,11 @@ func (c *restClient) RestoreVolumeSnapshot(ctx context.Context, req *baremetalso
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetVolumeSnapshot(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v:restoreVolumeSnapshot", req.GetVolumeSnapshot())
 
 	params := url.Values{}
@@ -4303,13 +4548,11 @@ func (c *restClient) RestoreVolumeSnapshot(ctx context.Context, req *baremetalso
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetVolumeSnapshot()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/RestoreVolumeSnapshot")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{volume_snapshot=projects/*/locations/*/volumes/*/snapshots/*}:restoreVolumeSnapshot")
 	}
+	opts = append((*c.CallOptions).RestoreVolumeSnapshot[0:len((*c.CallOptions).RestoreVolumeSnapshot):len((*c.CallOptions).RestoreVolumeSnapshot)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4355,6 +4598,11 @@ func (c *restClient) DeleteVolumeSnapshot(ctx context.Context, req *baremetalsol
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -4368,13 +4616,11 @@ func (c *restClient) DeleteVolumeSnapshot(ctx context.Context, req *baremetalsol
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/DeleteVolumeSnapshot")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/locations/*/volumes/*/snapshots/*}")
 	}
+	opts = append((*c.CallOptions).DeleteVolumeSnapshot[0:len((*c.CallOptions).DeleteVolumeSnapshot):len((*c.CallOptions).DeleteVolumeSnapshot)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -4398,6 +4644,11 @@ func (c *restClient) GetVolumeSnapshot(ctx context.Context, req *baremetalsoluti
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -4411,9 +4662,6 @@ func (c *restClient) GetVolumeSnapshot(ctx context.Context, req *baremetalsoluti
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/GetVolumeSnapshot")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/locations/*/volumes/*/snapshots/*}")
@@ -4453,6 +4701,11 @@ func (c *restClient) GetVolumeSnapshot(ctx context.Context, req *baremetalsoluti
 // Returns a response with an empty list of snapshots if called
 // for a non-boot volume.
 func (c *restClient) ListVolumeSnapshots(ctx context.Context, req *baremetalsolutionpb.ListVolumeSnapshotsRequest, opts ...gax.CallOption) *VolumeSnapshotIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/ListVolumeSnapshots")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*/locations/*/volumes/*}/snapshots")
+	}
+	opts = append((*c.CallOptions).ListVolumeSnapshots[0:len((*c.CallOptions).ListVolumeSnapshots):len((*c.CallOptions).ListVolumeSnapshots)], opts...)
 	it := &VolumeSnapshotIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4470,6 +4723,11 @@ func (c *restClient) ListVolumeSnapshots(ctx context.Context, req *baremetalsolu
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v2/%v/snapshots", req.GetParent())
 
 		params := url.Values{}
@@ -4484,7 +4742,10 @@ func (c *restClient) ListVolumeSnapshots(ctx context.Context, req *baremetalsolu
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4494,6 +4755,7 @@ func (c *restClient) ListVolumeSnapshots(ctx context.Context, req *baremetalsolu
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListVolumeSnapshots")
@@ -4535,6 +4797,11 @@ func (c *restClient) GetLun(ctx context.Context, req *baremetalsolutionpb.GetLun
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -4548,9 +4815,6 @@ func (c *restClient) GetLun(ctx context.Context, req *baremetalsolutionpb.GetLun
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/GetLun")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/locations/*/volumes/*/luns/*}")
@@ -4588,6 +4852,11 @@ func (c *restClient) GetLun(ctx context.Context, req *baremetalsolutionpb.GetLun
 
 // ListLuns list storage volume luns for given storage volume.
 func (c *restClient) ListLuns(ctx context.Context, req *baremetalsolutionpb.ListLunsRequest, opts ...gax.CallOption) *LunIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/ListLuns")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*/locations/*/volumes/*}/luns")
+	}
+	opts = append((*c.CallOptions).ListLuns[0:len((*c.CallOptions).ListLuns):len((*c.CallOptions).ListLuns)], opts...)
 	it := &LunIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4605,6 +4874,11 @@ func (c *restClient) ListLuns(ctx context.Context, req *baremetalsolutionpb.List
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v2/%v/luns", req.GetParent())
 
 		params := url.Values{}
@@ -4619,7 +4893,10 @@ func (c *restClient) ListLuns(ctx context.Context, req *baremetalsolutionpb.List
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4629,6 +4906,7 @@ func (c *restClient) ListLuns(ctx context.Context, req *baremetalsolutionpb.List
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLuns")
@@ -4677,6 +4955,11 @@ func (c *restClient) EvictLun(ctx context.Context, req *baremetalsolutionpb.Evic
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v:evict", req.GetName())
 
 	params := url.Values{}
@@ -4690,13 +4973,11 @@ func (c *restClient) EvictLun(ctx context.Context, req *baremetalsolutionpb.Evic
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/EvictLun")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/locations/*/volumes/*/luns/*}:evict")
 	}
+	opts = append((*c.CallOptions).EvictLun[0:len((*c.CallOptions).EvictLun):len((*c.CallOptions).EvictLun)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4741,6 +5022,11 @@ func (c *restClient) GetNfsShare(ctx context.Context, req *baremetalsolutionpb.G
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -4754,9 +5040,6 @@ func (c *restClient) GetNfsShare(ctx context.Context, req *baremetalsolutionpb.G
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/GetNfsShare")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/locations/*/nfsShares/*}")
@@ -4794,6 +5077,11 @@ func (c *restClient) GetNfsShare(ctx context.Context, req *baremetalsolutionpb.G
 
 // ListNfsShares list NFS shares.
 func (c *restClient) ListNfsShares(ctx context.Context, req *baremetalsolutionpb.ListNfsSharesRequest, opts ...gax.CallOption) *NfsShareIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/ListNfsShares")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*/locations/*}/nfsShares")
+	}
+	opts = append((*c.CallOptions).ListNfsShares[0:len((*c.CallOptions).ListNfsShares):len((*c.CallOptions).ListNfsShares)], opts...)
 	it := &NfsShareIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4809,6 +5097,11 @@ func (c *restClient) ListNfsShares(ctx context.Context, req *baremetalsolutionpb
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v2/%v/nfsShares", req.GetParent())
@@ -4828,7 +5121,10 @@ func (c *restClient) ListNfsShares(ctx context.Context, req *baremetalsolutionpb
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4838,6 +5134,7 @@ func (c *restClient) ListNfsShares(ctx context.Context, req *baremetalsolutionpb
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListNfsShares")
@@ -4886,6 +5183,11 @@ func (c *restClient) UpdateNfsShare(ctx context.Context, req *baremetalsolutionp
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetNfsShare().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetNfsShare().GetName())
 
 	params := url.Values{}
@@ -4910,6 +5212,7 @@ func (c *restClient) UpdateNfsShare(ctx context.Context, req *baremetalsolutionp
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/UpdateNfsShare")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{nfs_share.name=projects/*/locations/*/nfsShares/*}")
 	}
+	opts = append((*c.CallOptions).UpdateNfsShare[0:len((*c.CallOptions).UpdateNfsShare):len((*c.CallOptions).UpdateNfsShare)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4961,6 +5264,11 @@ func (c *restClient) CreateNfsShare(ctx context.Context, req *baremetalsolutionp
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v/nfsShares", req.GetParent())
 
 	params := url.Values{}
@@ -4974,13 +5282,11 @@ func (c *restClient) CreateNfsShare(ctx context.Context, req *baremetalsolutionp
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/CreateNfsShare")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*/locations/*}/nfsShares")
 	}
+	opts = append((*c.CallOptions).CreateNfsShare[0:len((*c.CallOptions).CreateNfsShare):len((*c.CallOptions).CreateNfsShare)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5032,6 +5338,11 @@ func (c *restClient) RenameNfsShare(ctx context.Context, req *baremetalsolutionp
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v:rename", req.GetName())
 
 	params := url.Values{}
@@ -5045,9 +5356,6 @@ func (c *restClient) RenameNfsShare(ctx context.Context, req *baremetalsolutionp
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/RenameNfsShare")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/locations/*/nfsShares/*}:rename")
@@ -5089,6 +5397,11 @@ func (c *restClient) DeleteNfsShare(ctx context.Context, req *baremetalsolutionp
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -5102,13 +5415,11 @@ func (c *restClient) DeleteNfsShare(ctx context.Context, req *baremetalsolutionp
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/DeleteNfsShare")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/locations/*/nfsShares/*}")
 	}
+	opts = append((*c.CallOptions).DeleteNfsShare[0:len((*c.CallOptions).DeleteNfsShare):len((*c.CallOptions).DeleteNfsShare)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5149,6 +5460,11 @@ func (c *restClient) DeleteNfsShare(ctx context.Context, req *baremetalsolutionp
 
 // ListProvisioningQuotas list the budget details to provision resources on a given project.
 func (c *restClient) ListProvisioningQuotas(ctx context.Context, req *baremetalsolutionpb.ListProvisioningQuotasRequest, opts ...gax.CallOption) *ProvisioningQuotaIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/ListProvisioningQuotas")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*/locations/*}/provisioningQuotas")
+	}
+	opts = append((*c.CallOptions).ListProvisioningQuotas[0:len((*c.CallOptions).ListProvisioningQuotas):len((*c.CallOptions).ListProvisioningQuotas)], opts...)
 	it := &ProvisioningQuotaIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5166,6 +5482,11 @@ func (c *restClient) ListProvisioningQuotas(ctx context.Context, req *baremetals
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v2/%v/provisioningQuotas", req.GetParent())
 
 		params := url.Values{}
@@ -5180,7 +5501,10 @@ func (c *restClient) ListProvisioningQuotas(ctx context.Context, req *baremetals
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5190,6 +5514,7 @@ func (c *restClient) ListProvisioningQuotas(ctx context.Context, req *baremetals
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListProvisioningQuotas")
@@ -5237,6 +5562,11 @@ func (c *restClient) SubmitProvisioningConfig(ctx context.Context, req *baremeta
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v/provisioningConfigs:submit", req.GetParent())
 
 	params := url.Values{}
@@ -5250,9 +5580,6 @@ func (c *restClient) SubmitProvisioningConfig(ctx context.Context, req *baremeta
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/SubmitProvisioningConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*/locations/*}/provisioningConfigs:submit")
@@ -5294,6 +5621,11 @@ func (c *restClient) GetProvisioningConfig(ctx context.Context, req *baremetalso
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -5307,9 +5639,6 @@ func (c *restClient) GetProvisioningConfig(ctx context.Context, req *baremetalso
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/GetProvisioningConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/locations/*/provisioningConfigs/*}")
@@ -5358,6 +5687,11 @@ func (c *restClient) CreateProvisioningConfig(ctx context.Context, req *baremeta
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v/provisioningConfigs", req.GetParent())
 
 	params := url.Values{}
@@ -5374,9 +5708,6 @@ func (c *restClient) CreateProvisioningConfig(ctx context.Context, req *baremeta
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/CreateProvisioningConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*/locations/*}/provisioningConfigs")
@@ -5423,6 +5754,11 @@ func (c *restClient) UpdateProvisioningConfig(ctx context.Context, req *baremeta
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetProvisioningConfig().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetProvisioningConfig().GetName())
@@ -5496,6 +5832,11 @@ func (c *restClient) RenameNetwork(ctx context.Context, req *baremetalsolutionpb
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v:rename", req.GetName())
 
 	params := url.Values{}
@@ -5509,9 +5850,6 @@ func (c *restClient) RenameNetwork(ctx context.Context, req *baremetalsolutionpb
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//baremetalsolution.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/RenameNetwork")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/locations/*/networks/*}:rename")
@@ -5549,6 +5887,11 @@ func (c *restClient) RenameNetwork(ctx context.Context, req *baremetalsolutionpb
 
 // ListOSImages retrieves the list of OS images which are currently approved.
 func (c *restClient) ListOSImages(ctx context.Context, req *baremetalsolutionpb.ListOSImagesRequest, opts ...gax.CallOption) *OSImageIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.baremetalsolution.v2.BareMetalSolution/ListOSImages")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*/locations/*}/osImages")
+	}
+	opts = append((*c.CallOptions).ListOSImages[0:len((*c.CallOptions).ListOSImages):len((*c.CallOptions).ListOSImages)], opts...)
 	it := &OSImageIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5566,6 +5909,11 @@ func (c *restClient) ListOSImages(ctx context.Context, req *baremetalsolutionpb.
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v2/%v/osImages", req.GetParent())
 
 		params := url.Values{}
@@ -5580,7 +5928,10 @@ func (c *restClient) ListOSImages(ctx context.Context, req *baremetalsolutionpb.
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5590,6 +5941,7 @@ func (c *restClient) ListOSImages(ctx context.Context, req *baremetalsolutionpb.
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOSImages")
@@ -5629,6 +5981,11 @@ func (c *restClient) ListOSImages(ctx context.Context, req *baremetalsolutionpb.
 func (c *restClient) GetLocation(ctx context.Context, req *locationpb.GetLocationRequest, opts ...gax.CallOption) (*locationpb.Location, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
@@ -5681,6 +6038,11 @@ func (c *restClient) GetLocation(ctx context.Context, req *locationpb.GetLocatio
 
 // ListLocations lists information about the supported locations for this service.
 func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5696,6 +6058,11 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v2/%v/locations", req.GetName())
@@ -5715,7 +6082,10 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5725,6 +6095,7 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")

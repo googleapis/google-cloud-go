@@ -269,10 +269,10 @@ type FeatureStatsAndAnomaly struct {
 	// In the format of tensorflow.metadata.v0.DatasetFeatureStatistics.
 	FeatureStats *structpb.Value `protobuf:"bytes,2,opt,name=feature_stats,json=featureStats,proto3" json:"feature_stats,omitempty"`
 	// Deviation from the current stats to baseline stats.
-	//  1. For categorical feature, the distribution distance is calculated by
-	//     L-inifinity norm.
-	//  2. For numerical feature, the distribution distance is calculated by
-	//     Jensen–Shannon divergence.
+	//   1. For categorical feature, the distribution distance is calculated by
+	//      L-inifinity norm.
+	//   2. For numerical feature, the distribution distance is calculated by
+	//      Jensen–Shannon divergence.
 	DistributionDeviation float64 `protobuf:"fixed64,3,opt,name=distribution_deviation,json=distributionDeviation,proto3" json:"distribution_deviation,omitempty"`
 	// This is the threshold used when detecting drifts, which is set in
 	// FeatureMonitor.FeatureSelectionConfig.FeatureConfig.drift_threshold
@@ -500,30 +500,30 @@ var File_google_cloud_aiplatform_v1beta1_feature_monitor_proto protoreflect.File
 
 const file_google_cloud_aiplatform_v1beta1_feature_monitor_proto_rawDesc = "" +
 	"\n" +
-	"5google/cloud/aiplatform/v1beta1/feature_monitor.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1agoogle/type/interval.proto\"\x94\x06\n" +
-	"\x0eFeatureMonitor\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12@\n" +
-	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12\x17\n" +
-	"\x04etag\x18\x04 \x01(\tB\x03\xe0A\x01R\x04etag\x12X\n" +
-	"\x06labels\x18\x05 \x03(\v2;.google.cloud.aiplatform.v1beta1.FeatureMonitor.LabelsEntryB\x03\xe0A\x01R\x06labels\x12%\n" +
-	"\vdescription\x18\x06 \x01(\tB\x03\xe0A\x01R\vdescription\x12]\n" +
-	"\x0fschedule_config\x18\a \x01(\v2/.google.cloud.aiplatform.v1beta1.ScheduleConfigB\x03\xe0A\x02R\x0escheduleConfig\x12v\n" +
-	"\x18feature_selection_config\x18\b \x01(\v27.google.cloud.aiplatform.v1beta1.FeatureSelectionConfigB\x03\xe0A\x02R\x16featureSelectionConfig\x1a9\n" +
+	"5google/cloud/aiplatform/v1beta1/feature_monitor.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1agoogle/type/interval.proto\"\x9c\x06\n" +
+	"\x0eFeatureMonitor\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12A\n" +
+	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12\x18\n" +
+	"\x04etag\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\x04etag\x12Y\n" +
+	"\x06labels\x18\x05 \x03(\v2;.google.cloud.aiplatform.v1beta1.FeatureMonitor.LabelsEntryB\x04\xe2A\x01\x01R\x06labels\x12&\n" +
+	"\vdescription\x18\x06 \x01(\tB\x04\xe2A\x01\x01R\vdescription\x12^\n" +
+	"\x0fschedule_config\x18\a \x01(\v2/.google.cloud.aiplatform.v1beta1.ScheduleConfigB\x04\xe2A\x01\x02R\x0escheduleConfig\x12w\n" +
+	"\x18feature_selection_config\x18\b \x01(\v27.google.cloud.aiplatform.v1beta1.FeatureSelectionConfigB\x04\xe2A\x01\x02R\x16featureSelectionConfig\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\xb8\x01\xeaA\xb4\x01\n" +
 	"(aiplatform.googleapis.com/FeatureMonitor\x12gprojects/{project}/locations/{location}/featureGroups/{feature_group}/featureMonitors/{feature_monitor}*\x0ffeatureMonitors2\x0efeatureMonitor\"$\n" +
 	"\x0eScheduleConfig\x12\x12\n" +
-	"\x04cron\x18\x01 \x01(\tR\x04cron\"\xf0\x01\n" +
-	"\x16FeatureSelectionConfig\x12s\n" +
-	"\x0ffeature_configs\x18\x01 \x03(\v2E.google.cloud.aiplatform.v1beta1.FeatureSelectionConfig.FeatureConfigB\x03\xe0A\x01R\x0efeatureConfigs\x1aa\n" +
-	"\rFeatureConfig\x12\"\n" +
+	"\x04cron\x18\x01 \x01(\tR\x04cron\"\xf3\x01\n" +
+	"\x16FeatureSelectionConfig\x12t\n" +
+	"\x0ffeature_configs\x18\x01 \x03(\v2E.google.cloud.aiplatform.v1beta1.FeatureSelectionConfig.FeatureConfigB\x04\xe2A\x01\x01R\x0efeatureConfigs\x1ac\n" +
+	"\rFeatureConfig\x12#\n" +
 	"\n" +
-	"feature_id\x18\x01 \x01(\tB\x03\xe0A\x02R\tfeatureId\x12,\n" +
-	"\x0fdrift_threshold\x18\x02 \x01(\x01B\x03\xe0A\x01R\x0edriftThreshold\"\xac\x03\n" +
+	"feature_id\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\tfeatureId\x12-\n" +
+	"\x0fdrift_threshold\x18\x02 \x01(\x01B\x04\xe2A\x01\x01R\x0edriftThreshold\"\xac\x03\n" +
 	"\x16FeatureStatsAndAnomaly\x12\x1d\n" +
 	"\n" +
 	"feature_id\x18\x01 \x01(\tR\tfeatureId\x12;\n" +
@@ -534,10 +534,10 @@ const file_google_cloud_aiplatform_v1beta1_feature_monitor_proto_rawDesc = "" +
 	"\n" +
 	"stats_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\tstatsTime\x123\n" +
 	"\x16feature_monitor_job_id\x18\a \x01(\x03R\x13featureMonitorJobId\x12,\n" +
-	"\x12feature_monitor_id\x18\b \x01(\tR\x10featureMonitorId\"\xb1\x01\n" +
-	"\x1aFeatureStatsAndAnomalySpec\x126\n" +
-	"\x12latest_stats_count\x18\x01 \x01(\x05B\x03\xe0A\x01H\x00R\x10latestStatsCount\x88\x01\x01\x12D\n" +
-	"\x10stats_time_range\x18\x02 \x01(\v2\x15.google.type.IntervalB\x03\xe0A\x01R\x0estatsTimeRangeB\x15\n" +
+	"\x12feature_monitor_id\x18\b \x01(\tR\x10featureMonitorId\"\xb3\x01\n" +
+	"\x1aFeatureStatsAndAnomalySpec\x127\n" +
+	"\x12latest_stats_count\x18\x01 \x01(\x05B\x04\xe2A\x01\x01H\x00R\x10latestStatsCount\x88\x01\x01\x12E\n" +
+	"\x10stats_time_range\x18\x02 \x01(\v2\x15.google.type.IntervalB\x04\xe2A\x01\x01R\x0estatsTimeRangeB\x15\n" +
 	"\x13_latest_stats_countB\xea\x01\n" +
 	"#com.google.cloud.aiplatform.v1beta1B\x13FeatureMonitorProtoP\x01ZCcloud.google.com/go/aiplatform/apiv1beta1/aiplatformpb;aiplatformpb\xaa\x02\x1fGoogle.Cloud.AIPlatform.V1Beta1\xca\x02\x1fGoogle\\Cloud\\AIPlatform\\V1beta1\xea\x02\"Google::Cloud::AIPlatform::V1beta1b\x06proto3"
 

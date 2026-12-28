@@ -256,6 +256,45 @@ func NewSupportEventSubscriptionClient(ctx context.Context, opts ...option.Clien
 		client.CallOptions.UndeleteSupportEventSubscription = append(client.CallOptions.UndeleteSupportEventSubscription, gax.WithClientMetrics(metrics))
 		client.CallOptions.ExpungeSupportEventSubscription = append(client.CallOptions.ExpungeSupportEventSubscription, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "cloudsupport",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/support/apiv2",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "cloudsupport.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateSupportEventSubscription = append(client.CallOptions.CreateSupportEventSubscription, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSupportEventSubscription = append(client.CallOptions.GetSupportEventSubscription, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSupportEventSubscriptions = append(client.CallOptions.ListSupportEventSubscriptions, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSupportEventSubscription = append(client.CallOptions.UpdateSupportEventSubscription, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSupportEventSubscription = append(client.CallOptions.DeleteSupportEventSubscription, gax.WithClientTracing(tracing))
+		client.CallOptions.UndeleteSupportEventSubscription = append(client.CallOptions.UndeleteSupportEventSubscription, gax.WithClientTracing(tracing))
+		client.CallOptions.ExpungeSupportEventSubscription = append(client.CallOptions.ExpungeSupportEventSubscription, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "cloudsupport",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/support/apiv2",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "cloudsupport.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateSupportEventSubscription = append(client.CallOptions.CreateSupportEventSubscription, gax.WithClientLogging(logging))
+		client.CallOptions.GetSupportEventSubscription = append(client.CallOptions.GetSupportEventSubscription, gax.WithClientLogging(logging))
+		client.CallOptions.ListSupportEventSubscriptions = append(client.CallOptions.ListSupportEventSubscriptions, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSupportEventSubscription = append(client.CallOptions.UpdateSupportEventSubscription, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSupportEventSubscription = append(client.CallOptions.DeleteSupportEventSubscription, gax.WithClientLogging(logging))
+		client.CallOptions.UndeleteSupportEventSubscription = append(client.CallOptions.UndeleteSupportEventSubscription, gax.WithClientLogging(logging))
+		client.CallOptions.ExpungeSupportEventSubscription = append(client.CallOptions.ExpungeSupportEventSubscription, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -324,11 +363,11 @@ func NewSupportEventSubscriptionRESTClient(ctx context.Context, opts ...option.C
 		return nil, err
 	}
 
-	callOpts := defaultSupportEventSubscriptionRESTCallOptions()
+	client := SupportEventSubscriptionClient{CallOptions: defaultSupportEventSubscriptionRESTCallOptions()}
 	c := &supportEventSubscriptionRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -345,16 +384,56 @@ func NewSupportEventSubscriptionRESTClient(ctx context.Context, opts ...option.C
 			}),
 		)
 
-		callOpts.CreateSupportEventSubscription = append(callOpts.CreateSupportEventSubscription, gax.WithClientMetrics(metrics))
-		callOpts.GetSupportEventSubscription = append(callOpts.GetSupportEventSubscription, gax.WithClientMetrics(metrics))
-		callOpts.ListSupportEventSubscriptions = append(callOpts.ListSupportEventSubscriptions, gax.WithClientMetrics(metrics))
-		callOpts.UpdateSupportEventSubscription = append(callOpts.UpdateSupportEventSubscription, gax.WithClientMetrics(metrics))
-		callOpts.DeleteSupportEventSubscription = append(callOpts.DeleteSupportEventSubscription, gax.WithClientMetrics(metrics))
-		callOpts.UndeleteSupportEventSubscription = append(callOpts.UndeleteSupportEventSubscription, gax.WithClientMetrics(metrics))
-		callOpts.ExpungeSupportEventSubscription = append(callOpts.ExpungeSupportEventSubscription, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateSupportEventSubscription = append(client.CallOptions.CreateSupportEventSubscription, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSupportEventSubscription = append(client.CallOptions.GetSupportEventSubscription, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSupportEventSubscriptions = append(client.CallOptions.ListSupportEventSubscriptions, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSupportEventSubscription = append(client.CallOptions.UpdateSupportEventSubscription, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteSupportEventSubscription = append(client.CallOptions.DeleteSupportEventSubscription, gax.WithClientMetrics(metrics))
+		client.CallOptions.UndeleteSupportEventSubscription = append(client.CallOptions.UndeleteSupportEventSubscription, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExpungeSupportEventSubscription = append(client.CallOptions.ExpungeSupportEventSubscription, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "cloudsupport",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/support/apiv2",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "cloudsupport.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateSupportEventSubscription = append(client.CallOptions.CreateSupportEventSubscription, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSupportEventSubscription = append(client.CallOptions.GetSupportEventSubscription, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSupportEventSubscriptions = append(client.CallOptions.ListSupportEventSubscriptions, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSupportEventSubscription = append(client.CallOptions.UpdateSupportEventSubscription, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSupportEventSubscription = append(client.CallOptions.DeleteSupportEventSubscription, gax.WithClientTracing(tracing))
+		client.CallOptions.UndeleteSupportEventSubscription = append(client.CallOptions.UndeleteSupportEventSubscription, gax.WithClientTracing(tracing))
+		client.CallOptions.ExpungeSupportEventSubscription = append(client.CallOptions.ExpungeSupportEventSubscription, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "cloudsupport",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/support/apiv2",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "cloudsupport.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateSupportEventSubscription = append(client.CallOptions.CreateSupportEventSubscription, gax.WithClientLogging(logging))
+		client.CallOptions.GetSupportEventSubscription = append(client.CallOptions.GetSupportEventSubscription, gax.WithClientLogging(logging))
+		client.CallOptions.ListSupportEventSubscriptions = append(client.CallOptions.ListSupportEventSubscriptions, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSupportEventSubscription = append(client.CallOptions.UpdateSupportEventSubscription, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSupportEventSubscription = append(client.CallOptions.DeleteSupportEventSubscription, gax.WithClientLogging(logging))
+		client.CallOptions.UndeleteSupportEventSubscription = append(client.CallOptions.UndeleteSupportEventSubscription, gax.WithClientLogging(logging))
+		client.CallOptions.ExpungeSupportEventSubscription = append(client.CallOptions.ExpungeSupportEventSubscription, gax.WithClientLogging(logging))
 	}
 
-	return &SupportEventSubscriptionClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultSupportEventSubscriptionRESTClientOptions() []option.ClientOption {
@@ -399,9 +478,6 @@ func (c *supportEventSubscriptionGRPCClient) CreateSupportEventSubscription(ctx 
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//cloudsupport.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.support.v2.SupportEventSubscriptionService/CreateSupportEventSubscription")
 	}
@@ -423,9 +499,6 @@ func (c *supportEventSubscriptionGRPCClient) GetSupportEventSubscription(ctx con
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//cloudsupport.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.support.v2.SupportEventSubscriptionService/GetSupportEventSubscription")
 	}
@@ -447,9 +520,6 @@ func (c *supportEventSubscriptionGRPCClient) ListSupportEventSubscriptions(ctx c
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//cloudsupport.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.support.v2.SupportEventSubscriptionService/ListSupportEventSubscriptions")
 	}
@@ -520,9 +590,6 @@ func (c *supportEventSubscriptionGRPCClient) DeleteSupportEventSubscription(ctx 
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//cloudsupport.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.support.v2.SupportEventSubscriptionService/DeleteSupportEventSubscription")
 	}
@@ -544,9 +611,6 @@ func (c *supportEventSubscriptionGRPCClient) UndeleteSupportEventSubscription(ct
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//cloudsupport.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.support.v2.SupportEventSubscriptionService/UndeleteSupportEventSubscription")
 	}
@@ -568,9 +632,6 @@ func (c *supportEventSubscriptionGRPCClient) ExpungeSupportEventSubscription(ctx
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//cloudsupport.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.support.v2.SupportEventSubscriptionService/ExpungeSupportEventSubscription")
 	}
@@ -596,6 +657,11 @@ func (c *supportEventSubscriptionRESTClient) CreateSupportEventSubscription(ctx 
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v/supportEventSubscriptions", req.GetParent())
 
 	params := url.Values{}
@@ -609,9 +675,6 @@ func (c *supportEventSubscriptionRESTClient) CreateSupportEventSubscription(ctx 
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//cloudsupport.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.support.v2.SupportEventSubscriptionService/CreateSupportEventSubscription")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=organizations/*}/supportEventSubscriptions")
@@ -653,6 +716,11 @@ func (c *supportEventSubscriptionRESTClient) GetSupportEventSubscription(ctx con
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -666,9 +734,6 @@ func (c *supportEventSubscriptionRESTClient) GetSupportEventSubscription(ctx con
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//cloudsupport.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.support.v2.SupportEventSubscriptionService/GetSupportEventSubscription")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=organizations/*/supportEventSubscriptions/*}")
@@ -706,6 +771,11 @@ func (c *supportEventSubscriptionRESTClient) GetSupportEventSubscription(ctx con
 
 // ListSupportEventSubscriptions lists support event subscriptions for an organization.
 func (c *supportEventSubscriptionRESTClient) ListSupportEventSubscriptions(ctx context.Context, req *supportpb.ListSupportEventSubscriptionsRequest, opts ...gax.CallOption) *SupportEventSubscriptionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.support.v2.SupportEventSubscriptionService/ListSupportEventSubscriptions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=organizations/*}/supportEventSubscriptions")
+	}
+	opts = append((*c.CallOptions).ListSupportEventSubscriptions[0:len((*c.CallOptions).ListSupportEventSubscriptions):len((*c.CallOptions).ListSupportEventSubscriptions)], opts...)
 	it := &SupportEventSubscriptionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -721,6 +791,11 @@ func (c *supportEventSubscriptionRESTClient) ListSupportEventSubscriptions(ctx c
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v2/%v/supportEventSubscriptions", req.GetParent())
@@ -743,7 +818,10 @@ func (c *supportEventSubscriptionRESTClient) ListSupportEventSubscriptions(ctx c
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -753,6 +831,7 @@ func (c *supportEventSubscriptionRESTClient) ListSupportEventSubscriptions(ctx c
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSupportEventSubscriptions")
@@ -799,6 +878,11 @@ func (c *supportEventSubscriptionRESTClient) UpdateSupportEventSubscription(ctx 
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetSupportEventSubscription().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetSupportEventSubscription().GetName())
@@ -862,6 +946,11 @@ func (c *supportEventSubscriptionRESTClient) DeleteSupportEventSubscription(ctx 
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -875,9 +964,6 @@ func (c *supportEventSubscriptionRESTClient) DeleteSupportEventSubscription(ctx 
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//cloudsupport.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.support.v2.SupportEventSubscriptionService/DeleteSupportEventSubscription")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=organizations/*/supportEventSubscriptions/*}")
@@ -925,6 +1011,11 @@ func (c *supportEventSubscriptionRESTClient) UndeleteSupportEventSubscription(ct
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v:undelete", req.GetName())
 
 	params := url.Values{}
@@ -938,9 +1029,6 @@ func (c *supportEventSubscriptionRESTClient) UndeleteSupportEventSubscription(ct
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//cloudsupport.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.support.v2.SupportEventSubscriptionService/UndeleteSupportEventSubscription")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=organizations/*/supportEventSubscriptions/*}:undelete")
@@ -994,6 +1082,11 @@ func (c *supportEventSubscriptionRESTClient) ExpungeSupportEventSubscription(ctx
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v:expunge", req.GetName())
 
 	params := url.Values{}
@@ -1007,13 +1100,11 @@ func (c *supportEventSubscriptionRESTClient) ExpungeSupportEventSubscription(ctx
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//cloudsupport.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.support.v2.SupportEventSubscriptionService/ExpungeSupportEventSubscription")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=organizations/*/supportEventSubscriptions/*}:expunge")
 	}
+	opts = append((*c.CallOptions).ExpungeSupportEventSubscription[0:len((*c.CallOptions).ExpungeSupportEventSubscription):len((*c.CallOptions).ExpungeSupportEventSubscription)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path

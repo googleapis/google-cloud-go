@@ -210,16 +210,15 @@ type WarehouseClient interface {
 	//
 	// Please follow the rules below to create a valid CreateSearchConfigRequest.
 	// --- General Rules ---
-	//  1. Request.search_config_id must not be associated with an existing
-	//     SearchConfig.
-	//  2. Request must contain at least one non-empty search_criteria_property or
-	//     facet_property.
-	//  3. mapped_fields must not be empty, and must map to existing UGA keys.
-	//  4. All mapped_fields must be of the same type.
-	//  5. All mapped_fields must share the same granularity.
-	//  6. All mapped_fields must share the same semantic SearchConfig match
-	//     options.
-	//
+	// 1. Request.search_config_id must not be associated with an existing
+	//    SearchConfig.
+	// 2. Request must contain at least one non-empty search_criteria_property or
+	//    facet_property.
+	// 3. mapped_fields must not be empty, and must map to existing UGA keys.
+	// 4. All mapped_fields must be of the same type.
+	// 5. All mapped_fields must share the same granularity.
+	// 6. All mapped_fields must share the same semantic SearchConfig match
+	//    options.
 	// For property-specific rules, please reference the comments for
 	// FacetProperty and SearchCriteriaProperty.
 	CreateSearchConfig(ctx context.Context, in *CreateSearchConfigRequest, opts ...grpc.CallOption) (*SearchConfig, error)
@@ -230,12 +229,11 @@ type WarehouseClient interface {
 	// 1. Request.search_configuration.name must already exist.
 	// 2. Request must contain at least one non-empty search_criteria_property or
 	// facet_property.
-	//  3. mapped_fields must not be empty, and must map to existing UGA keys.
-	//  4. All mapped_fields must be of the same type.
-	//  5. All mapped_fields must share the same granularity.
-	//  6. All mapped_fields must share the same semantic SearchConfig match
-	//     options.
-	//
+	// 3. mapped_fields must not be empty, and must map to existing UGA keys.
+	// 4. All mapped_fields must be of the same type.
+	// 5. All mapped_fields must share the same granularity.
+	// 6. All mapped_fields must share the same semantic SearchConfig match
+	//    options.
 	// For property-specific rules, please reference the comments for
 	// FacetProperty and SearchCriteriaProperty.
 	UpdateSearchConfig(ctx context.Context, in *UpdateSearchConfigRequest, opts ...grpc.CallOption) (*SearchConfig, error)
@@ -1000,16 +998,15 @@ type WarehouseServer interface {
 	//
 	// Please follow the rules below to create a valid CreateSearchConfigRequest.
 	// --- General Rules ---
-	//  1. Request.search_config_id must not be associated with an existing
-	//     SearchConfig.
-	//  2. Request must contain at least one non-empty search_criteria_property or
-	//     facet_property.
-	//  3. mapped_fields must not be empty, and must map to existing UGA keys.
-	//  4. All mapped_fields must be of the same type.
-	//  5. All mapped_fields must share the same granularity.
-	//  6. All mapped_fields must share the same semantic SearchConfig match
-	//     options.
-	//
+	// 1. Request.search_config_id must not be associated with an existing
+	//    SearchConfig.
+	// 2. Request must contain at least one non-empty search_criteria_property or
+	//    facet_property.
+	// 3. mapped_fields must not be empty, and must map to existing UGA keys.
+	// 4. All mapped_fields must be of the same type.
+	// 5. All mapped_fields must share the same granularity.
+	// 6. All mapped_fields must share the same semantic SearchConfig match
+	//    options.
 	// For property-specific rules, please reference the comments for
 	// FacetProperty and SearchCriteriaProperty.
 	CreateSearchConfig(context.Context, *CreateSearchConfigRequest) (*SearchConfig, error)
@@ -1020,12 +1017,11 @@ type WarehouseServer interface {
 	// 1. Request.search_configuration.name must already exist.
 	// 2. Request must contain at least one non-empty search_criteria_property or
 	// facet_property.
-	//  3. mapped_fields must not be empty, and must map to existing UGA keys.
-	//  4. All mapped_fields must be of the same type.
-	//  5. All mapped_fields must share the same granularity.
-	//  6. All mapped_fields must share the same semantic SearchConfig match
-	//     options.
-	//
+	// 3. mapped_fields must not be empty, and must map to existing UGA keys.
+	// 4. All mapped_fields must be of the same type.
+	// 5. All mapped_fields must share the same granularity.
+	// 6. All mapped_fields must share the same semantic SearchConfig match
+	//    options.
 	// For property-specific rules, please reference the comments for
 	// FacetProperty and SearchCriteriaProperty.
 	UpdateSearchConfig(context.Context, *UpdateSearchConfigRequest) (*SearchConfig, error)

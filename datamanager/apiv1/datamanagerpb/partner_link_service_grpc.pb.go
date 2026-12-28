@@ -51,10 +51,10 @@ type PartnerLinkServiceClient interface {
 	// This method supports the following optional headers to define how the API
 	// authorizes access for the request:
 	//
-	//   - `login-account`: (Optional) The resource name of the account where the
-	//     Google Account of the credentials is a user. If not set, defaults to the
-	//     account of the request. Format:
-	//     `accountTypes/{loginAccountType}/accounts/{loginAccountId}`
+	// * `login-account`: (Optional) The resource name of the account where the
+	//   Google Account of the credentials is a user. If not set, defaults to the
+	//   account of the request. Format:
+	//   `accountTypes/{loginAccountType}/accounts/{loginAccountId}`
 	CreatePartnerLink(ctx context.Context, in *CreatePartnerLinkRequest, opts ...grpc.CallOption) (*PartnerLink, error)
 	// Deletes a partner link for the given account.
 	//
@@ -63,10 +63,10 @@ type PartnerLinkServiceClient interface {
 	// This method supports the following optional headers to define how the API
 	// authorizes access for the request:
 	//
-	//   - `login-account`: (Optional) The resource name of the account where the
-	//     Google Account of the credentials is a user. If not set, defaults to the
-	//     account of the request. Format:
-	//     `accountTypes/{loginAccountType}/accounts/{loginAccountId}`
+	// * `login-account`: (Optional) The resource name of the account where the
+	//   Google Account of the credentials is a user. If not set, defaults to the
+	//   account of the request. Format:
+	//   `accountTypes/{loginAccountType}/accounts/{loginAccountId}`
 	DeletePartnerLink(ctx context.Context, in *DeletePartnerLinkRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	// Searches for all partner links to and from a given account.
 	//
@@ -75,10 +75,10 @@ type PartnerLinkServiceClient interface {
 	// This method supports the following optional headers to define how the API
 	// authorizes access for the request:
 	//
-	//   - `login-account`: (Optional) The resource name of the account where the
-	//     Google Account of the credentials is a user. If not set, defaults to the
-	//     account of the request. Format:
-	//     `accountTypes/{loginAccountType}/accounts/{loginAccountId}`
+	// * `login-account`: (Optional) The resource name of the account where the
+	//   Google Account of the credentials is a user. If not set, defaults to the
+	//   account of the request. Format:
+	//   `accountTypes/{loginAccountType}/accounts/{loginAccountId}`
 	SearchPartnerLinks(ctx context.Context, in *SearchPartnerLinksRequest, opts ...grpc.CallOption) (*SearchPartnerLinksResponse, error)
 }
 
@@ -128,10 +128,10 @@ type PartnerLinkServiceServer interface {
 	// This method supports the following optional headers to define how the API
 	// authorizes access for the request:
 	//
-	//   - `login-account`: (Optional) The resource name of the account where the
-	//     Google Account of the credentials is a user. If not set, defaults to the
-	//     account of the request. Format:
-	//     `accountTypes/{loginAccountType}/accounts/{loginAccountId}`
+	// * `login-account`: (Optional) The resource name of the account where the
+	//   Google Account of the credentials is a user. If not set, defaults to the
+	//   account of the request. Format:
+	//   `accountTypes/{loginAccountType}/accounts/{loginAccountId}`
 	CreatePartnerLink(context.Context, *CreatePartnerLinkRequest) (*PartnerLink, error)
 	// Deletes a partner link for the given account.
 	//
@@ -140,10 +140,10 @@ type PartnerLinkServiceServer interface {
 	// This method supports the following optional headers to define how the API
 	// authorizes access for the request:
 	//
-	//   - `login-account`: (Optional) The resource name of the account where the
-	//     Google Account of the credentials is a user. If not set, defaults to the
-	//     account of the request. Format:
-	//     `accountTypes/{loginAccountType}/accounts/{loginAccountId}`
+	// * `login-account`: (Optional) The resource name of the account where the
+	//   Google Account of the credentials is a user. If not set, defaults to the
+	//   account of the request. Format:
+	//   `accountTypes/{loginAccountType}/accounts/{loginAccountId}`
 	DeletePartnerLink(context.Context, *DeletePartnerLinkRequest) (*emptypb.Empty, error)
 	// Searches for all partner links to and from a given account.
 	//
@@ -152,10 +152,10 @@ type PartnerLinkServiceServer interface {
 	// This method supports the following optional headers to define how the API
 	// authorizes access for the request:
 	//
-	//   - `login-account`: (Optional) The resource name of the account where the
-	//     Google Account of the credentials is a user. If not set, defaults to the
-	//     account of the request. Format:
-	//     `accountTypes/{loginAccountType}/accounts/{loginAccountId}`
+	// * `login-account`: (Optional) The resource name of the account where the
+	//   Google Account of the credentials is a user. If not set, defaults to the
+	//   account of the request. Format:
+	//   `accountTypes/{loginAccountType}/accounts/{loginAccountId}`
 	SearchPartnerLinks(context.Context, *SearchPartnerLinksRequest) (*SearchPartnerLinksResponse, error)
 }
 

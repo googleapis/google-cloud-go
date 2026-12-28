@@ -2717,10 +2717,193 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "contactcenterinsights",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/contactcenterinsights/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "contactcenterinsights.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateConversation = append(client.CallOptions.CreateConversation, gax.WithClientTracing(tracing))
+		client.CallOptions.UploadConversation = append(client.CallOptions.UploadConversation, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateConversation = append(client.CallOptions.UpdateConversation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetConversation = append(client.CallOptions.GetConversation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListConversations = append(client.CallOptions.ListConversations, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteConversation = append(client.CallOptions.DeleteConversation, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAnalysis = append(client.CallOptions.CreateAnalysis, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAnalysis = append(client.CallOptions.GetAnalysis, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAnalyses = append(client.CallOptions.ListAnalyses, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAnalysis = append(client.CallOptions.DeleteAnalysis, gax.WithClientTracing(tracing))
+		client.CallOptions.BulkAnalyzeConversations = append(client.CallOptions.BulkAnalyzeConversations, gax.WithClientTracing(tracing))
+		client.CallOptions.BulkDeleteConversations = append(client.CallOptions.BulkDeleteConversations, gax.WithClientTracing(tracing))
+		client.CallOptions.IngestConversations = append(client.CallOptions.IngestConversations, gax.WithClientTracing(tracing))
+		client.CallOptions.ExportInsightsData = append(client.CallOptions.ExportInsightsData, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateIssueModel = append(client.CallOptions.CreateIssueModel, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateIssueModel = append(client.CallOptions.UpdateIssueModel, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIssueModel = append(client.CallOptions.GetIssueModel, gax.WithClientTracing(tracing))
+		client.CallOptions.ListIssueModels = append(client.CallOptions.ListIssueModels, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteIssueModel = append(client.CallOptions.DeleteIssueModel, gax.WithClientTracing(tracing))
+		client.CallOptions.DeployIssueModel = append(client.CallOptions.DeployIssueModel, gax.WithClientTracing(tracing))
+		client.CallOptions.UndeployIssueModel = append(client.CallOptions.UndeployIssueModel, gax.WithClientTracing(tracing))
+		client.CallOptions.ExportIssueModel = append(client.CallOptions.ExportIssueModel, gax.WithClientTracing(tracing))
+		client.CallOptions.ImportIssueModel = append(client.CallOptions.ImportIssueModel, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIssue = append(client.CallOptions.GetIssue, gax.WithClientTracing(tracing))
+		client.CallOptions.ListIssues = append(client.CallOptions.ListIssues, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateIssue = append(client.CallOptions.UpdateIssue, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteIssue = append(client.CallOptions.DeleteIssue, gax.WithClientTracing(tracing))
+		client.CallOptions.CalculateIssueModelStats = append(client.CallOptions.CalculateIssueModelStats, gax.WithClientTracing(tracing))
+		client.CallOptions.CreatePhraseMatcher = append(client.CallOptions.CreatePhraseMatcher, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPhraseMatcher = append(client.CallOptions.GetPhraseMatcher, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPhraseMatchers = append(client.CallOptions.ListPhraseMatchers, gax.WithClientTracing(tracing))
+		client.CallOptions.DeletePhraseMatcher = append(client.CallOptions.DeletePhraseMatcher, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdatePhraseMatcher = append(client.CallOptions.UpdatePhraseMatcher, gax.WithClientTracing(tracing))
+		client.CallOptions.CalculateStats = append(client.CallOptions.CalculateStats, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSettings = append(client.CallOptions.GetSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSettings = append(client.CallOptions.UpdateSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAnalysisRule = append(client.CallOptions.CreateAnalysisRule, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAnalysisRule = append(client.CallOptions.GetAnalysisRule, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAnalysisRules = append(client.CallOptions.ListAnalysisRules, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAnalysisRule = append(client.CallOptions.UpdateAnalysisRule, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAnalysisRule = append(client.CallOptions.DeleteAnalysisRule, gax.WithClientTracing(tracing))
+		client.CallOptions.GetEncryptionSpec = append(client.CallOptions.GetEncryptionSpec, gax.WithClientTracing(tracing))
+		client.CallOptions.InitializeEncryptionSpec = append(client.CallOptions.InitializeEncryptionSpec, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateView = append(client.CallOptions.CreateView, gax.WithClientTracing(tracing))
+		client.CallOptions.GetView = append(client.CallOptions.GetView, gax.WithClientTracing(tracing))
+		client.CallOptions.ListViews = append(client.CallOptions.ListViews, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateView = append(client.CallOptions.UpdateView, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteView = append(client.CallOptions.DeleteView, gax.WithClientTracing(tracing))
+		client.CallOptions.QueryMetrics = append(client.CallOptions.QueryMetrics, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateQaQuestion = append(client.CallOptions.CreateQaQuestion, gax.WithClientTracing(tracing))
+		client.CallOptions.GetQaQuestion = append(client.CallOptions.GetQaQuestion, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateQaQuestion = append(client.CallOptions.UpdateQaQuestion, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteQaQuestion = append(client.CallOptions.DeleteQaQuestion, gax.WithClientTracing(tracing))
+		client.CallOptions.ListQaQuestions = append(client.CallOptions.ListQaQuestions, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateQaScorecard = append(client.CallOptions.CreateQaScorecard, gax.WithClientTracing(tracing))
+		client.CallOptions.GetQaScorecard = append(client.CallOptions.GetQaScorecard, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateQaScorecard = append(client.CallOptions.UpdateQaScorecard, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteQaScorecard = append(client.CallOptions.DeleteQaScorecard, gax.WithClientTracing(tracing))
+		client.CallOptions.ListQaScorecards = append(client.CallOptions.ListQaScorecards, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateQaScorecardRevision = append(client.CallOptions.CreateQaScorecardRevision, gax.WithClientTracing(tracing))
+		client.CallOptions.GetQaScorecardRevision = append(client.CallOptions.GetQaScorecardRevision, gax.WithClientTracing(tracing))
+		client.CallOptions.TuneQaScorecardRevision = append(client.CallOptions.TuneQaScorecardRevision, gax.WithClientTracing(tracing))
+		client.CallOptions.DeployQaScorecardRevision = append(client.CallOptions.DeployQaScorecardRevision, gax.WithClientTracing(tracing))
+		client.CallOptions.UndeployQaScorecardRevision = append(client.CallOptions.UndeployQaScorecardRevision, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteQaScorecardRevision = append(client.CallOptions.DeleteQaScorecardRevision, gax.WithClientTracing(tracing))
+		client.CallOptions.ListQaScorecardRevisions = append(client.CallOptions.ListQaScorecardRevisions, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateFeedbackLabel = append(client.CallOptions.CreateFeedbackLabel, gax.WithClientTracing(tracing))
+		client.CallOptions.ListFeedbackLabels = append(client.CallOptions.ListFeedbackLabels, gax.WithClientTracing(tracing))
+		client.CallOptions.GetFeedbackLabel = append(client.CallOptions.GetFeedbackLabel, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateFeedbackLabel = append(client.CallOptions.UpdateFeedbackLabel, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteFeedbackLabel = append(client.CallOptions.DeleteFeedbackLabel, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAllFeedbackLabels = append(client.CallOptions.ListAllFeedbackLabels, gax.WithClientTracing(tracing))
+		client.CallOptions.BulkUploadFeedbackLabels = append(client.CallOptions.BulkUploadFeedbackLabels, gax.WithClientTracing(tracing))
+		client.CallOptions.BulkDownloadFeedbackLabels = append(client.CallOptions.BulkDownloadFeedbackLabels, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "contactcenterinsights",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/contactcenterinsights/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "contactcenterinsights.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateConversation = append(client.CallOptions.CreateConversation, gax.WithClientLogging(logging))
+		client.CallOptions.UploadConversation = append(client.CallOptions.UploadConversation, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateConversation = append(client.CallOptions.UpdateConversation, gax.WithClientLogging(logging))
+		client.CallOptions.GetConversation = append(client.CallOptions.GetConversation, gax.WithClientLogging(logging))
+		client.CallOptions.ListConversations = append(client.CallOptions.ListConversations, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteConversation = append(client.CallOptions.DeleteConversation, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAnalysis = append(client.CallOptions.CreateAnalysis, gax.WithClientLogging(logging))
+		client.CallOptions.GetAnalysis = append(client.CallOptions.GetAnalysis, gax.WithClientLogging(logging))
+		client.CallOptions.ListAnalyses = append(client.CallOptions.ListAnalyses, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAnalysis = append(client.CallOptions.DeleteAnalysis, gax.WithClientLogging(logging))
+		client.CallOptions.BulkAnalyzeConversations = append(client.CallOptions.BulkAnalyzeConversations, gax.WithClientLogging(logging))
+		client.CallOptions.BulkDeleteConversations = append(client.CallOptions.BulkDeleteConversations, gax.WithClientLogging(logging))
+		client.CallOptions.IngestConversations = append(client.CallOptions.IngestConversations, gax.WithClientLogging(logging))
+		client.CallOptions.ExportInsightsData = append(client.CallOptions.ExportInsightsData, gax.WithClientLogging(logging))
+		client.CallOptions.CreateIssueModel = append(client.CallOptions.CreateIssueModel, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateIssueModel = append(client.CallOptions.UpdateIssueModel, gax.WithClientLogging(logging))
+		client.CallOptions.GetIssueModel = append(client.CallOptions.GetIssueModel, gax.WithClientLogging(logging))
+		client.CallOptions.ListIssueModels = append(client.CallOptions.ListIssueModels, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteIssueModel = append(client.CallOptions.DeleteIssueModel, gax.WithClientLogging(logging))
+		client.CallOptions.DeployIssueModel = append(client.CallOptions.DeployIssueModel, gax.WithClientLogging(logging))
+		client.CallOptions.UndeployIssueModel = append(client.CallOptions.UndeployIssueModel, gax.WithClientLogging(logging))
+		client.CallOptions.ExportIssueModel = append(client.CallOptions.ExportIssueModel, gax.WithClientLogging(logging))
+		client.CallOptions.ImportIssueModel = append(client.CallOptions.ImportIssueModel, gax.WithClientLogging(logging))
+		client.CallOptions.GetIssue = append(client.CallOptions.GetIssue, gax.WithClientLogging(logging))
+		client.CallOptions.ListIssues = append(client.CallOptions.ListIssues, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateIssue = append(client.CallOptions.UpdateIssue, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteIssue = append(client.CallOptions.DeleteIssue, gax.WithClientLogging(logging))
+		client.CallOptions.CalculateIssueModelStats = append(client.CallOptions.CalculateIssueModelStats, gax.WithClientLogging(logging))
+		client.CallOptions.CreatePhraseMatcher = append(client.CallOptions.CreatePhraseMatcher, gax.WithClientLogging(logging))
+		client.CallOptions.GetPhraseMatcher = append(client.CallOptions.GetPhraseMatcher, gax.WithClientLogging(logging))
+		client.CallOptions.ListPhraseMatchers = append(client.CallOptions.ListPhraseMatchers, gax.WithClientLogging(logging))
+		client.CallOptions.DeletePhraseMatcher = append(client.CallOptions.DeletePhraseMatcher, gax.WithClientLogging(logging))
+		client.CallOptions.UpdatePhraseMatcher = append(client.CallOptions.UpdatePhraseMatcher, gax.WithClientLogging(logging))
+		client.CallOptions.CalculateStats = append(client.CallOptions.CalculateStats, gax.WithClientLogging(logging))
+		client.CallOptions.GetSettings = append(client.CallOptions.GetSettings, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSettings = append(client.CallOptions.UpdateSettings, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAnalysisRule = append(client.CallOptions.CreateAnalysisRule, gax.WithClientLogging(logging))
+		client.CallOptions.GetAnalysisRule = append(client.CallOptions.GetAnalysisRule, gax.WithClientLogging(logging))
+		client.CallOptions.ListAnalysisRules = append(client.CallOptions.ListAnalysisRules, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAnalysisRule = append(client.CallOptions.UpdateAnalysisRule, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAnalysisRule = append(client.CallOptions.DeleteAnalysisRule, gax.WithClientLogging(logging))
+		client.CallOptions.GetEncryptionSpec = append(client.CallOptions.GetEncryptionSpec, gax.WithClientLogging(logging))
+		client.CallOptions.InitializeEncryptionSpec = append(client.CallOptions.InitializeEncryptionSpec, gax.WithClientLogging(logging))
+		client.CallOptions.CreateView = append(client.CallOptions.CreateView, gax.WithClientLogging(logging))
+		client.CallOptions.GetView = append(client.CallOptions.GetView, gax.WithClientLogging(logging))
+		client.CallOptions.ListViews = append(client.CallOptions.ListViews, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateView = append(client.CallOptions.UpdateView, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteView = append(client.CallOptions.DeleteView, gax.WithClientLogging(logging))
+		client.CallOptions.QueryMetrics = append(client.CallOptions.QueryMetrics, gax.WithClientLogging(logging))
+		client.CallOptions.CreateQaQuestion = append(client.CallOptions.CreateQaQuestion, gax.WithClientLogging(logging))
+		client.CallOptions.GetQaQuestion = append(client.CallOptions.GetQaQuestion, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateQaQuestion = append(client.CallOptions.UpdateQaQuestion, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteQaQuestion = append(client.CallOptions.DeleteQaQuestion, gax.WithClientLogging(logging))
+		client.CallOptions.ListQaQuestions = append(client.CallOptions.ListQaQuestions, gax.WithClientLogging(logging))
+		client.CallOptions.CreateQaScorecard = append(client.CallOptions.CreateQaScorecard, gax.WithClientLogging(logging))
+		client.CallOptions.GetQaScorecard = append(client.CallOptions.GetQaScorecard, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateQaScorecard = append(client.CallOptions.UpdateQaScorecard, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteQaScorecard = append(client.CallOptions.DeleteQaScorecard, gax.WithClientLogging(logging))
+		client.CallOptions.ListQaScorecards = append(client.CallOptions.ListQaScorecards, gax.WithClientLogging(logging))
+		client.CallOptions.CreateQaScorecardRevision = append(client.CallOptions.CreateQaScorecardRevision, gax.WithClientLogging(logging))
+		client.CallOptions.GetQaScorecardRevision = append(client.CallOptions.GetQaScorecardRevision, gax.WithClientLogging(logging))
+		client.CallOptions.TuneQaScorecardRevision = append(client.CallOptions.TuneQaScorecardRevision, gax.WithClientLogging(logging))
+		client.CallOptions.DeployQaScorecardRevision = append(client.CallOptions.DeployQaScorecardRevision, gax.WithClientLogging(logging))
+		client.CallOptions.UndeployQaScorecardRevision = append(client.CallOptions.UndeployQaScorecardRevision, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteQaScorecardRevision = append(client.CallOptions.DeleteQaScorecardRevision, gax.WithClientLogging(logging))
+		client.CallOptions.ListQaScorecardRevisions = append(client.CallOptions.ListQaScorecardRevisions, gax.WithClientLogging(logging))
+		client.CallOptions.CreateFeedbackLabel = append(client.CallOptions.CreateFeedbackLabel, gax.WithClientLogging(logging))
+		client.CallOptions.ListFeedbackLabels = append(client.CallOptions.ListFeedbackLabels, gax.WithClientLogging(logging))
+		client.CallOptions.GetFeedbackLabel = append(client.CallOptions.GetFeedbackLabel, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateFeedbackLabel = append(client.CallOptions.UpdateFeedbackLabel, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteFeedbackLabel = append(client.CallOptions.DeleteFeedbackLabel, gax.WithClientLogging(logging))
+		client.CallOptions.ListAllFeedbackLabels = append(client.CallOptions.ListAllFeedbackLabels, gax.WithClientLogging(logging))
+		client.CallOptions.BulkUploadFeedbackLabels = append(client.CallOptions.BulkUploadFeedbackLabels, gax.WithClientLogging(logging))
+		client.CallOptions.BulkDownloadFeedbackLabels = append(client.CallOptions.BulkDownloadFeedbackLabels, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -2801,11 +2984,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -2822,88 +3005,268 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateConversation = append(callOpts.CreateConversation, gax.WithClientMetrics(metrics))
-		callOpts.UploadConversation = append(callOpts.UploadConversation, gax.WithClientMetrics(metrics))
-		callOpts.UpdateConversation = append(callOpts.UpdateConversation, gax.WithClientMetrics(metrics))
-		callOpts.GetConversation = append(callOpts.GetConversation, gax.WithClientMetrics(metrics))
-		callOpts.ListConversations = append(callOpts.ListConversations, gax.WithClientMetrics(metrics))
-		callOpts.DeleteConversation = append(callOpts.DeleteConversation, gax.WithClientMetrics(metrics))
-		callOpts.CreateAnalysis = append(callOpts.CreateAnalysis, gax.WithClientMetrics(metrics))
-		callOpts.GetAnalysis = append(callOpts.GetAnalysis, gax.WithClientMetrics(metrics))
-		callOpts.ListAnalyses = append(callOpts.ListAnalyses, gax.WithClientMetrics(metrics))
-		callOpts.DeleteAnalysis = append(callOpts.DeleteAnalysis, gax.WithClientMetrics(metrics))
-		callOpts.BulkAnalyzeConversations = append(callOpts.BulkAnalyzeConversations, gax.WithClientMetrics(metrics))
-		callOpts.BulkDeleteConversations = append(callOpts.BulkDeleteConversations, gax.WithClientMetrics(metrics))
-		callOpts.IngestConversations = append(callOpts.IngestConversations, gax.WithClientMetrics(metrics))
-		callOpts.ExportInsightsData = append(callOpts.ExportInsightsData, gax.WithClientMetrics(metrics))
-		callOpts.CreateIssueModel = append(callOpts.CreateIssueModel, gax.WithClientMetrics(metrics))
-		callOpts.UpdateIssueModel = append(callOpts.UpdateIssueModel, gax.WithClientMetrics(metrics))
-		callOpts.GetIssueModel = append(callOpts.GetIssueModel, gax.WithClientMetrics(metrics))
-		callOpts.ListIssueModels = append(callOpts.ListIssueModels, gax.WithClientMetrics(metrics))
-		callOpts.DeleteIssueModel = append(callOpts.DeleteIssueModel, gax.WithClientMetrics(metrics))
-		callOpts.DeployIssueModel = append(callOpts.DeployIssueModel, gax.WithClientMetrics(metrics))
-		callOpts.UndeployIssueModel = append(callOpts.UndeployIssueModel, gax.WithClientMetrics(metrics))
-		callOpts.ExportIssueModel = append(callOpts.ExportIssueModel, gax.WithClientMetrics(metrics))
-		callOpts.ImportIssueModel = append(callOpts.ImportIssueModel, gax.WithClientMetrics(metrics))
-		callOpts.GetIssue = append(callOpts.GetIssue, gax.WithClientMetrics(metrics))
-		callOpts.ListIssues = append(callOpts.ListIssues, gax.WithClientMetrics(metrics))
-		callOpts.UpdateIssue = append(callOpts.UpdateIssue, gax.WithClientMetrics(metrics))
-		callOpts.DeleteIssue = append(callOpts.DeleteIssue, gax.WithClientMetrics(metrics))
-		callOpts.CalculateIssueModelStats = append(callOpts.CalculateIssueModelStats, gax.WithClientMetrics(metrics))
-		callOpts.CreatePhraseMatcher = append(callOpts.CreatePhraseMatcher, gax.WithClientMetrics(metrics))
-		callOpts.GetPhraseMatcher = append(callOpts.GetPhraseMatcher, gax.WithClientMetrics(metrics))
-		callOpts.ListPhraseMatchers = append(callOpts.ListPhraseMatchers, gax.WithClientMetrics(metrics))
-		callOpts.DeletePhraseMatcher = append(callOpts.DeletePhraseMatcher, gax.WithClientMetrics(metrics))
-		callOpts.UpdatePhraseMatcher = append(callOpts.UpdatePhraseMatcher, gax.WithClientMetrics(metrics))
-		callOpts.CalculateStats = append(callOpts.CalculateStats, gax.WithClientMetrics(metrics))
-		callOpts.GetSettings = append(callOpts.GetSettings, gax.WithClientMetrics(metrics))
-		callOpts.UpdateSettings = append(callOpts.UpdateSettings, gax.WithClientMetrics(metrics))
-		callOpts.CreateAnalysisRule = append(callOpts.CreateAnalysisRule, gax.WithClientMetrics(metrics))
-		callOpts.GetAnalysisRule = append(callOpts.GetAnalysisRule, gax.WithClientMetrics(metrics))
-		callOpts.ListAnalysisRules = append(callOpts.ListAnalysisRules, gax.WithClientMetrics(metrics))
-		callOpts.UpdateAnalysisRule = append(callOpts.UpdateAnalysisRule, gax.WithClientMetrics(metrics))
-		callOpts.DeleteAnalysisRule = append(callOpts.DeleteAnalysisRule, gax.WithClientMetrics(metrics))
-		callOpts.GetEncryptionSpec = append(callOpts.GetEncryptionSpec, gax.WithClientMetrics(metrics))
-		callOpts.InitializeEncryptionSpec = append(callOpts.InitializeEncryptionSpec, gax.WithClientMetrics(metrics))
-		callOpts.CreateView = append(callOpts.CreateView, gax.WithClientMetrics(metrics))
-		callOpts.GetView = append(callOpts.GetView, gax.WithClientMetrics(metrics))
-		callOpts.ListViews = append(callOpts.ListViews, gax.WithClientMetrics(metrics))
-		callOpts.UpdateView = append(callOpts.UpdateView, gax.WithClientMetrics(metrics))
-		callOpts.DeleteView = append(callOpts.DeleteView, gax.WithClientMetrics(metrics))
-		callOpts.QueryMetrics = append(callOpts.QueryMetrics, gax.WithClientMetrics(metrics))
-		callOpts.CreateQaQuestion = append(callOpts.CreateQaQuestion, gax.WithClientMetrics(metrics))
-		callOpts.GetQaQuestion = append(callOpts.GetQaQuestion, gax.WithClientMetrics(metrics))
-		callOpts.UpdateQaQuestion = append(callOpts.UpdateQaQuestion, gax.WithClientMetrics(metrics))
-		callOpts.DeleteQaQuestion = append(callOpts.DeleteQaQuestion, gax.WithClientMetrics(metrics))
-		callOpts.ListQaQuestions = append(callOpts.ListQaQuestions, gax.WithClientMetrics(metrics))
-		callOpts.CreateQaScorecard = append(callOpts.CreateQaScorecard, gax.WithClientMetrics(metrics))
-		callOpts.GetQaScorecard = append(callOpts.GetQaScorecard, gax.WithClientMetrics(metrics))
-		callOpts.UpdateQaScorecard = append(callOpts.UpdateQaScorecard, gax.WithClientMetrics(metrics))
-		callOpts.DeleteQaScorecard = append(callOpts.DeleteQaScorecard, gax.WithClientMetrics(metrics))
-		callOpts.ListQaScorecards = append(callOpts.ListQaScorecards, gax.WithClientMetrics(metrics))
-		callOpts.CreateQaScorecardRevision = append(callOpts.CreateQaScorecardRevision, gax.WithClientMetrics(metrics))
-		callOpts.GetQaScorecardRevision = append(callOpts.GetQaScorecardRevision, gax.WithClientMetrics(metrics))
-		callOpts.TuneQaScorecardRevision = append(callOpts.TuneQaScorecardRevision, gax.WithClientMetrics(metrics))
-		callOpts.DeployQaScorecardRevision = append(callOpts.DeployQaScorecardRevision, gax.WithClientMetrics(metrics))
-		callOpts.UndeployQaScorecardRevision = append(callOpts.UndeployQaScorecardRevision, gax.WithClientMetrics(metrics))
-		callOpts.DeleteQaScorecardRevision = append(callOpts.DeleteQaScorecardRevision, gax.WithClientMetrics(metrics))
-		callOpts.ListQaScorecardRevisions = append(callOpts.ListQaScorecardRevisions, gax.WithClientMetrics(metrics))
-		callOpts.CreateFeedbackLabel = append(callOpts.CreateFeedbackLabel, gax.WithClientMetrics(metrics))
-		callOpts.ListFeedbackLabels = append(callOpts.ListFeedbackLabels, gax.WithClientMetrics(metrics))
-		callOpts.GetFeedbackLabel = append(callOpts.GetFeedbackLabel, gax.WithClientMetrics(metrics))
-		callOpts.UpdateFeedbackLabel = append(callOpts.UpdateFeedbackLabel, gax.WithClientMetrics(metrics))
-		callOpts.DeleteFeedbackLabel = append(callOpts.DeleteFeedbackLabel, gax.WithClientMetrics(metrics))
-		callOpts.ListAllFeedbackLabels = append(callOpts.ListAllFeedbackLabels, gax.WithClientMetrics(metrics))
-		callOpts.BulkUploadFeedbackLabels = append(callOpts.BulkUploadFeedbackLabels, gax.WithClientMetrics(metrics))
-		callOpts.BulkDownloadFeedbackLabels = append(callOpts.BulkDownloadFeedbackLabels, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateConversation = append(client.CallOptions.CreateConversation, gax.WithClientMetrics(metrics))
+		client.CallOptions.UploadConversation = append(client.CallOptions.UploadConversation, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateConversation = append(client.CallOptions.UpdateConversation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetConversation = append(client.CallOptions.GetConversation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListConversations = append(client.CallOptions.ListConversations, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteConversation = append(client.CallOptions.DeleteConversation, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateAnalysis = append(client.CallOptions.CreateAnalysis, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAnalysis = append(client.CallOptions.GetAnalysis, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAnalyses = append(client.CallOptions.ListAnalyses, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteAnalysis = append(client.CallOptions.DeleteAnalysis, gax.WithClientMetrics(metrics))
+		client.CallOptions.BulkAnalyzeConversations = append(client.CallOptions.BulkAnalyzeConversations, gax.WithClientMetrics(metrics))
+		client.CallOptions.BulkDeleteConversations = append(client.CallOptions.BulkDeleteConversations, gax.WithClientMetrics(metrics))
+		client.CallOptions.IngestConversations = append(client.CallOptions.IngestConversations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExportInsightsData = append(client.CallOptions.ExportInsightsData, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateIssueModel = append(client.CallOptions.CreateIssueModel, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateIssueModel = append(client.CallOptions.UpdateIssueModel, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIssueModel = append(client.CallOptions.GetIssueModel, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListIssueModels = append(client.CallOptions.ListIssueModels, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteIssueModel = append(client.CallOptions.DeleteIssueModel, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeployIssueModel = append(client.CallOptions.DeployIssueModel, gax.WithClientMetrics(metrics))
+		client.CallOptions.UndeployIssueModel = append(client.CallOptions.UndeployIssueModel, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExportIssueModel = append(client.CallOptions.ExportIssueModel, gax.WithClientMetrics(metrics))
+		client.CallOptions.ImportIssueModel = append(client.CallOptions.ImportIssueModel, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIssue = append(client.CallOptions.GetIssue, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListIssues = append(client.CallOptions.ListIssues, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateIssue = append(client.CallOptions.UpdateIssue, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteIssue = append(client.CallOptions.DeleteIssue, gax.WithClientMetrics(metrics))
+		client.CallOptions.CalculateIssueModelStats = append(client.CallOptions.CalculateIssueModelStats, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreatePhraseMatcher = append(client.CallOptions.CreatePhraseMatcher, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetPhraseMatcher = append(client.CallOptions.GetPhraseMatcher, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListPhraseMatchers = append(client.CallOptions.ListPhraseMatchers, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeletePhraseMatcher = append(client.CallOptions.DeletePhraseMatcher, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdatePhraseMatcher = append(client.CallOptions.UpdatePhraseMatcher, gax.WithClientMetrics(metrics))
+		client.CallOptions.CalculateStats = append(client.CallOptions.CalculateStats, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSettings = append(client.CallOptions.GetSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSettings = append(client.CallOptions.UpdateSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateAnalysisRule = append(client.CallOptions.CreateAnalysisRule, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAnalysisRule = append(client.CallOptions.GetAnalysisRule, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAnalysisRules = append(client.CallOptions.ListAnalysisRules, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateAnalysisRule = append(client.CallOptions.UpdateAnalysisRule, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteAnalysisRule = append(client.CallOptions.DeleteAnalysisRule, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetEncryptionSpec = append(client.CallOptions.GetEncryptionSpec, gax.WithClientMetrics(metrics))
+		client.CallOptions.InitializeEncryptionSpec = append(client.CallOptions.InitializeEncryptionSpec, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateView = append(client.CallOptions.CreateView, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetView = append(client.CallOptions.GetView, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListViews = append(client.CallOptions.ListViews, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateView = append(client.CallOptions.UpdateView, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteView = append(client.CallOptions.DeleteView, gax.WithClientMetrics(metrics))
+		client.CallOptions.QueryMetrics = append(client.CallOptions.QueryMetrics, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateQaQuestion = append(client.CallOptions.CreateQaQuestion, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetQaQuestion = append(client.CallOptions.GetQaQuestion, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateQaQuestion = append(client.CallOptions.UpdateQaQuestion, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteQaQuestion = append(client.CallOptions.DeleteQaQuestion, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListQaQuestions = append(client.CallOptions.ListQaQuestions, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateQaScorecard = append(client.CallOptions.CreateQaScorecard, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetQaScorecard = append(client.CallOptions.GetQaScorecard, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateQaScorecard = append(client.CallOptions.UpdateQaScorecard, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteQaScorecard = append(client.CallOptions.DeleteQaScorecard, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListQaScorecards = append(client.CallOptions.ListQaScorecards, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateQaScorecardRevision = append(client.CallOptions.CreateQaScorecardRevision, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetQaScorecardRevision = append(client.CallOptions.GetQaScorecardRevision, gax.WithClientMetrics(metrics))
+		client.CallOptions.TuneQaScorecardRevision = append(client.CallOptions.TuneQaScorecardRevision, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeployQaScorecardRevision = append(client.CallOptions.DeployQaScorecardRevision, gax.WithClientMetrics(metrics))
+		client.CallOptions.UndeployQaScorecardRevision = append(client.CallOptions.UndeployQaScorecardRevision, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteQaScorecardRevision = append(client.CallOptions.DeleteQaScorecardRevision, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListQaScorecardRevisions = append(client.CallOptions.ListQaScorecardRevisions, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateFeedbackLabel = append(client.CallOptions.CreateFeedbackLabel, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListFeedbackLabels = append(client.CallOptions.ListFeedbackLabels, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetFeedbackLabel = append(client.CallOptions.GetFeedbackLabel, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateFeedbackLabel = append(client.CallOptions.UpdateFeedbackLabel, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteFeedbackLabel = append(client.CallOptions.DeleteFeedbackLabel, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAllFeedbackLabels = append(client.CallOptions.ListAllFeedbackLabels, gax.WithClientMetrics(metrics))
+		client.CallOptions.BulkUploadFeedbackLabels = append(client.CallOptions.BulkUploadFeedbackLabels, gax.WithClientMetrics(metrics))
+		client.CallOptions.BulkDownloadFeedbackLabels = append(client.CallOptions.BulkDownloadFeedbackLabels, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "contactcenterinsights",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/contactcenterinsights/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "contactcenterinsights.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateConversation = append(client.CallOptions.CreateConversation, gax.WithClientTracing(tracing))
+		client.CallOptions.UploadConversation = append(client.CallOptions.UploadConversation, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateConversation = append(client.CallOptions.UpdateConversation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetConversation = append(client.CallOptions.GetConversation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListConversations = append(client.CallOptions.ListConversations, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteConversation = append(client.CallOptions.DeleteConversation, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAnalysis = append(client.CallOptions.CreateAnalysis, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAnalysis = append(client.CallOptions.GetAnalysis, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAnalyses = append(client.CallOptions.ListAnalyses, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAnalysis = append(client.CallOptions.DeleteAnalysis, gax.WithClientTracing(tracing))
+		client.CallOptions.BulkAnalyzeConversations = append(client.CallOptions.BulkAnalyzeConversations, gax.WithClientTracing(tracing))
+		client.CallOptions.BulkDeleteConversations = append(client.CallOptions.BulkDeleteConversations, gax.WithClientTracing(tracing))
+		client.CallOptions.IngestConversations = append(client.CallOptions.IngestConversations, gax.WithClientTracing(tracing))
+		client.CallOptions.ExportInsightsData = append(client.CallOptions.ExportInsightsData, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateIssueModel = append(client.CallOptions.CreateIssueModel, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateIssueModel = append(client.CallOptions.UpdateIssueModel, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIssueModel = append(client.CallOptions.GetIssueModel, gax.WithClientTracing(tracing))
+		client.CallOptions.ListIssueModels = append(client.CallOptions.ListIssueModels, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteIssueModel = append(client.CallOptions.DeleteIssueModel, gax.WithClientTracing(tracing))
+		client.CallOptions.DeployIssueModel = append(client.CallOptions.DeployIssueModel, gax.WithClientTracing(tracing))
+		client.CallOptions.UndeployIssueModel = append(client.CallOptions.UndeployIssueModel, gax.WithClientTracing(tracing))
+		client.CallOptions.ExportIssueModel = append(client.CallOptions.ExportIssueModel, gax.WithClientTracing(tracing))
+		client.CallOptions.ImportIssueModel = append(client.CallOptions.ImportIssueModel, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIssue = append(client.CallOptions.GetIssue, gax.WithClientTracing(tracing))
+		client.CallOptions.ListIssues = append(client.CallOptions.ListIssues, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateIssue = append(client.CallOptions.UpdateIssue, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteIssue = append(client.CallOptions.DeleteIssue, gax.WithClientTracing(tracing))
+		client.CallOptions.CalculateIssueModelStats = append(client.CallOptions.CalculateIssueModelStats, gax.WithClientTracing(tracing))
+		client.CallOptions.CreatePhraseMatcher = append(client.CallOptions.CreatePhraseMatcher, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPhraseMatcher = append(client.CallOptions.GetPhraseMatcher, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPhraseMatchers = append(client.CallOptions.ListPhraseMatchers, gax.WithClientTracing(tracing))
+		client.CallOptions.DeletePhraseMatcher = append(client.CallOptions.DeletePhraseMatcher, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdatePhraseMatcher = append(client.CallOptions.UpdatePhraseMatcher, gax.WithClientTracing(tracing))
+		client.CallOptions.CalculateStats = append(client.CallOptions.CalculateStats, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSettings = append(client.CallOptions.GetSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSettings = append(client.CallOptions.UpdateSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAnalysisRule = append(client.CallOptions.CreateAnalysisRule, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAnalysisRule = append(client.CallOptions.GetAnalysisRule, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAnalysisRules = append(client.CallOptions.ListAnalysisRules, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAnalysisRule = append(client.CallOptions.UpdateAnalysisRule, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAnalysisRule = append(client.CallOptions.DeleteAnalysisRule, gax.WithClientTracing(tracing))
+		client.CallOptions.GetEncryptionSpec = append(client.CallOptions.GetEncryptionSpec, gax.WithClientTracing(tracing))
+		client.CallOptions.InitializeEncryptionSpec = append(client.CallOptions.InitializeEncryptionSpec, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateView = append(client.CallOptions.CreateView, gax.WithClientTracing(tracing))
+		client.CallOptions.GetView = append(client.CallOptions.GetView, gax.WithClientTracing(tracing))
+		client.CallOptions.ListViews = append(client.CallOptions.ListViews, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateView = append(client.CallOptions.UpdateView, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteView = append(client.CallOptions.DeleteView, gax.WithClientTracing(tracing))
+		client.CallOptions.QueryMetrics = append(client.CallOptions.QueryMetrics, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateQaQuestion = append(client.CallOptions.CreateQaQuestion, gax.WithClientTracing(tracing))
+		client.CallOptions.GetQaQuestion = append(client.CallOptions.GetQaQuestion, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateQaQuestion = append(client.CallOptions.UpdateQaQuestion, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteQaQuestion = append(client.CallOptions.DeleteQaQuestion, gax.WithClientTracing(tracing))
+		client.CallOptions.ListQaQuestions = append(client.CallOptions.ListQaQuestions, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateQaScorecard = append(client.CallOptions.CreateQaScorecard, gax.WithClientTracing(tracing))
+		client.CallOptions.GetQaScorecard = append(client.CallOptions.GetQaScorecard, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateQaScorecard = append(client.CallOptions.UpdateQaScorecard, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteQaScorecard = append(client.CallOptions.DeleteQaScorecard, gax.WithClientTracing(tracing))
+		client.CallOptions.ListQaScorecards = append(client.CallOptions.ListQaScorecards, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateQaScorecardRevision = append(client.CallOptions.CreateQaScorecardRevision, gax.WithClientTracing(tracing))
+		client.CallOptions.GetQaScorecardRevision = append(client.CallOptions.GetQaScorecardRevision, gax.WithClientTracing(tracing))
+		client.CallOptions.TuneQaScorecardRevision = append(client.CallOptions.TuneQaScorecardRevision, gax.WithClientTracing(tracing))
+		client.CallOptions.DeployQaScorecardRevision = append(client.CallOptions.DeployQaScorecardRevision, gax.WithClientTracing(tracing))
+		client.CallOptions.UndeployQaScorecardRevision = append(client.CallOptions.UndeployQaScorecardRevision, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteQaScorecardRevision = append(client.CallOptions.DeleteQaScorecardRevision, gax.WithClientTracing(tracing))
+		client.CallOptions.ListQaScorecardRevisions = append(client.CallOptions.ListQaScorecardRevisions, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateFeedbackLabel = append(client.CallOptions.CreateFeedbackLabel, gax.WithClientTracing(tracing))
+		client.CallOptions.ListFeedbackLabels = append(client.CallOptions.ListFeedbackLabels, gax.WithClientTracing(tracing))
+		client.CallOptions.GetFeedbackLabel = append(client.CallOptions.GetFeedbackLabel, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateFeedbackLabel = append(client.CallOptions.UpdateFeedbackLabel, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteFeedbackLabel = append(client.CallOptions.DeleteFeedbackLabel, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAllFeedbackLabels = append(client.CallOptions.ListAllFeedbackLabels, gax.WithClientTracing(tracing))
+		client.CallOptions.BulkUploadFeedbackLabels = append(client.CallOptions.BulkUploadFeedbackLabels, gax.WithClientTracing(tracing))
+		client.CallOptions.BulkDownloadFeedbackLabels = append(client.CallOptions.BulkDownloadFeedbackLabels, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "contactcenterinsights",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/contactcenterinsights/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "contactcenterinsights.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateConversation = append(client.CallOptions.CreateConversation, gax.WithClientLogging(logging))
+		client.CallOptions.UploadConversation = append(client.CallOptions.UploadConversation, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateConversation = append(client.CallOptions.UpdateConversation, gax.WithClientLogging(logging))
+		client.CallOptions.GetConversation = append(client.CallOptions.GetConversation, gax.WithClientLogging(logging))
+		client.CallOptions.ListConversations = append(client.CallOptions.ListConversations, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteConversation = append(client.CallOptions.DeleteConversation, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAnalysis = append(client.CallOptions.CreateAnalysis, gax.WithClientLogging(logging))
+		client.CallOptions.GetAnalysis = append(client.CallOptions.GetAnalysis, gax.WithClientLogging(logging))
+		client.CallOptions.ListAnalyses = append(client.CallOptions.ListAnalyses, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAnalysis = append(client.CallOptions.DeleteAnalysis, gax.WithClientLogging(logging))
+		client.CallOptions.BulkAnalyzeConversations = append(client.CallOptions.BulkAnalyzeConversations, gax.WithClientLogging(logging))
+		client.CallOptions.BulkDeleteConversations = append(client.CallOptions.BulkDeleteConversations, gax.WithClientLogging(logging))
+		client.CallOptions.IngestConversations = append(client.CallOptions.IngestConversations, gax.WithClientLogging(logging))
+		client.CallOptions.ExportInsightsData = append(client.CallOptions.ExportInsightsData, gax.WithClientLogging(logging))
+		client.CallOptions.CreateIssueModel = append(client.CallOptions.CreateIssueModel, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateIssueModel = append(client.CallOptions.UpdateIssueModel, gax.WithClientLogging(logging))
+		client.CallOptions.GetIssueModel = append(client.CallOptions.GetIssueModel, gax.WithClientLogging(logging))
+		client.CallOptions.ListIssueModels = append(client.CallOptions.ListIssueModels, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteIssueModel = append(client.CallOptions.DeleteIssueModel, gax.WithClientLogging(logging))
+		client.CallOptions.DeployIssueModel = append(client.CallOptions.DeployIssueModel, gax.WithClientLogging(logging))
+		client.CallOptions.UndeployIssueModel = append(client.CallOptions.UndeployIssueModel, gax.WithClientLogging(logging))
+		client.CallOptions.ExportIssueModel = append(client.CallOptions.ExportIssueModel, gax.WithClientLogging(logging))
+		client.CallOptions.ImportIssueModel = append(client.CallOptions.ImportIssueModel, gax.WithClientLogging(logging))
+		client.CallOptions.GetIssue = append(client.CallOptions.GetIssue, gax.WithClientLogging(logging))
+		client.CallOptions.ListIssues = append(client.CallOptions.ListIssues, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateIssue = append(client.CallOptions.UpdateIssue, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteIssue = append(client.CallOptions.DeleteIssue, gax.WithClientLogging(logging))
+		client.CallOptions.CalculateIssueModelStats = append(client.CallOptions.CalculateIssueModelStats, gax.WithClientLogging(logging))
+		client.CallOptions.CreatePhraseMatcher = append(client.CallOptions.CreatePhraseMatcher, gax.WithClientLogging(logging))
+		client.CallOptions.GetPhraseMatcher = append(client.CallOptions.GetPhraseMatcher, gax.WithClientLogging(logging))
+		client.CallOptions.ListPhraseMatchers = append(client.CallOptions.ListPhraseMatchers, gax.WithClientLogging(logging))
+		client.CallOptions.DeletePhraseMatcher = append(client.CallOptions.DeletePhraseMatcher, gax.WithClientLogging(logging))
+		client.CallOptions.UpdatePhraseMatcher = append(client.CallOptions.UpdatePhraseMatcher, gax.WithClientLogging(logging))
+		client.CallOptions.CalculateStats = append(client.CallOptions.CalculateStats, gax.WithClientLogging(logging))
+		client.CallOptions.GetSettings = append(client.CallOptions.GetSettings, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSettings = append(client.CallOptions.UpdateSettings, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAnalysisRule = append(client.CallOptions.CreateAnalysisRule, gax.WithClientLogging(logging))
+		client.CallOptions.GetAnalysisRule = append(client.CallOptions.GetAnalysisRule, gax.WithClientLogging(logging))
+		client.CallOptions.ListAnalysisRules = append(client.CallOptions.ListAnalysisRules, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAnalysisRule = append(client.CallOptions.UpdateAnalysisRule, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAnalysisRule = append(client.CallOptions.DeleteAnalysisRule, gax.WithClientLogging(logging))
+		client.CallOptions.GetEncryptionSpec = append(client.CallOptions.GetEncryptionSpec, gax.WithClientLogging(logging))
+		client.CallOptions.InitializeEncryptionSpec = append(client.CallOptions.InitializeEncryptionSpec, gax.WithClientLogging(logging))
+		client.CallOptions.CreateView = append(client.CallOptions.CreateView, gax.WithClientLogging(logging))
+		client.CallOptions.GetView = append(client.CallOptions.GetView, gax.WithClientLogging(logging))
+		client.CallOptions.ListViews = append(client.CallOptions.ListViews, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateView = append(client.CallOptions.UpdateView, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteView = append(client.CallOptions.DeleteView, gax.WithClientLogging(logging))
+		client.CallOptions.QueryMetrics = append(client.CallOptions.QueryMetrics, gax.WithClientLogging(logging))
+		client.CallOptions.CreateQaQuestion = append(client.CallOptions.CreateQaQuestion, gax.WithClientLogging(logging))
+		client.CallOptions.GetQaQuestion = append(client.CallOptions.GetQaQuestion, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateQaQuestion = append(client.CallOptions.UpdateQaQuestion, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteQaQuestion = append(client.CallOptions.DeleteQaQuestion, gax.WithClientLogging(logging))
+		client.CallOptions.ListQaQuestions = append(client.CallOptions.ListQaQuestions, gax.WithClientLogging(logging))
+		client.CallOptions.CreateQaScorecard = append(client.CallOptions.CreateQaScorecard, gax.WithClientLogging(logging))
+		client.CallOptions.GetQaScorecard = append(client.CallOptions.GetQaScorecard, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateQaScorecard = append(client.CallOptions.UpdateQaScorecard, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteQaScorecard = append(client.CallOptions.DeleteQaScorecard, gax.WithClientLogging(logging))
+		client.CallOptions.ListQaScorecards = append(client.CallOptions.ListQaScorecards, gax.WithClientLogging(logging))
+		client.CallOptions.CreateQaScorecardRevision = append(client.CallOptions.CreateQaScorecardRevision, gax.WithClientLogging(logging))
+		client.CallOptions.GetQaScorecardRevision = append(client.CallOptions.GetQaScorecardRevision, gax.WithClientLogging(logging))
+		client.CallOptions.TuneQaScorecardRevision = append(client.CallOptions.TuneQaScorecardRevision, gax.WithClientLogging(logging))
+		client.CallOptions.DeployQaScorecardRevision = append(client.CallOptions.DeployQaScorecardRevision, gax.WithClientLogging(logging))
+		client.CallOptions.UndeployQaScorecardRevision = append(client.CallOptions.UndeployQaScorecardRevision, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteQaScorecardRevision = append(client.CallOptions.DeleteQaScorecardRevision, gax.WithClientLogging(logging))
+		client.CallOptions.ListQaScorecardRevisions = append(client.CallOptions.ListQaScorecardRevisions, gax.WithClientLogging(logging))
+		client.CallOptions.CreateFeedbackLabel = append(client.CallOptions.CreateFeedbackLabel, gax.WithClientLogging(logging))
+		client.CallOptions.ListFeedbackLabels = append(client.CallOptions.ListFeedbackLabels, gax.WithClientLogging(logging))
+		client.CallOptions.GetFeedbackLabel = append(client.CallOptions.GetFeedbackLabel, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateFeedbackLabel = append(client.CallOptions.UpdateFeedbackLabel, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteFeedbackLabel = append(client.CallOptions.DeleteFeedbackLabel, gax.WithClientLogging(logging))
+		client.CallOptions.ListAllFeedbackLabels = append(client.CallOptions.ListAllFeedbackLabels, gax.WithClientLogging(logging))
+		client.CallOptions.BulkUploadFeedbackLabels = append(client.CallOptions.BulkUploadFeedbackLabels, gax.WithClientLogging(logging))
+		client.CallOptions.BulkDownloadFeedbackLabels = append(client.CallOptions.BulkDownloadFeedbackLabels, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -2911,7 +3274,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	}
 	c.LROClient = &opClient
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -2956,9 +3320,6 @@ func (c *gRPCClient) CreateConversation(ctx context.Context, req *contactcenteri
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/CreateConversation")
 	}
@@ -2980,9 +3341,6 @@ func (c *gRPCClient) UploadConversation(ctx context.Context, req *contactcenteri
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/UploadConversation")
 	}
@@ -3031,9 +3389,6 @@ func (c *gRPCClient) GetConversation(ctx context.Context, req *contactcenterinsi
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/GetConversation")
 	}
@@ -3055,9 +3410,6 @@ func (c *gRPCClient) ListConversations(ctx context.Context, req *contactcenterin
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/ListConversations")
 	}
@@ -3107,9 +3459,6 @@ func (c *gRPCClient) DeleteConversation(ctx context.Context, req *contactcenteri
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/DeleteConversation")
 	}
@@ -3127,9 +3476,6 @@ func (c *gRPCClient) CreateAnalysis(ctx context.Context, req *contactcenterinsig
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/CreateAnalysis")
 	}
@@ -3157,9 +3503,6 @@ func (c *gRPCClient) GetAnalysis(ctx context.Context, req *contactcenterinsights
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/GetAnalysis")
 	}
@@ -3181,9 +3524,6 @@ func (c *gRPCClient) ListAnalyses(ctx context.Context, req *contactcenterinsight
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/ListAnalyses")
 	}
@@ -3233,9 +3573,6 @@ func (c *gRPCClient) DeleteAnalysis(ctx context.Context, req *contactcenterinsig
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/DeleteAnalysis")
 	}
@@ -3253,9 +3590,6 @@ func (c *gRPCClient) BulkAnalyzeConversations(ctx context.Context, req *contactc
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/BulkAnalyzeConversations")
 	}
@@ -3283,9 +3617,6 @@ func (c *gRPCClient) BulkDeleteConversations(ctx context.Context, req *contactce
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/BulkDeleteConversations")
 	}
@@ -3313,9 +3644,6 @@ func (c *gRPCClient) IngestConversations(ctx context.Context, req *contactcenter
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/IngestConversations")
 	}
@@ -3343,9 +3671,6 @@ func (c *gRPCClient) ExportInsightsData(ctx context.Context, req *contactcenteri
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/ExportInsightsData")
 	}
@@ -3373,9 +3698,6 @@ func (c *gRPCClient) CreateIssueModel(ctx context.Context, req *contactcenterins
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/CreateIssueModel")
 	}
@@ -3424,9 +3746,6 @@ func (c *gRPCClient) GetIssueModel(ctx context.Context, req *contactcenterinsigh
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/GetIssueModel")
 	}
@@ -3448,9 +3767,6 @@ func (c *gRPCClient) ListIssueModels(ctx context.Context, req *contactcenterinsi
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/ListIssueModels")
 	}
@@ -3472,9 +3788,6 @@ func (c *gRPCClient) DeleteIssueModel(ctx context.Context, req *contactcenterins
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/DeleteIssueModel")
 	}
@@ -3502,9 +3815,6 @@ func (c *gRPCClient) DeployIssueModel(ctx context.Context, req *contactcenterins
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/DeployIssueModel")
 	}
@@ -3532,9 +3842,6 @@ func (c *gRPCClient) UndeployIssueModel(ctx context.Context, req *contactcenteri
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/UndeployIssueModel")
 	}
@@ -3562,9 +3869,6 @@ func (c *gRPCClient) ExportIssueModel(ctx context.Context, req *contactcenterins
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/ExportIssueModel")
 	}
@@ -3592,9 +3896,6 @@ func (c *gRPCClient) ImportIssueModel(ctx context.Context, req *contactcenterins
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/ImportIssueModel")
 	}
@@ -3622,9 +3923,6 @@ func (c *gRPCClient) GetIssue(ctx context.Context, req *contactcenterinsightspb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/GetIssue")
 	}
@@ -3646,9 +3944,6 @@ func (c *gRPCClient) ListIssues(ctx context.Context, req *contactcenterinsightsp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/ListIssues")
 	}
@@ -3691,9 +3986,6 @@ func (c *gRPCClient) DeleteIssue(ctx context.Context, req *contactcenterinsights
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/DeleteIssue")
 	}
@@ -3711,9 +4003,6 @@ func (c *gRPCClient) CalculateIssueModelStats(ctx context.Context, req *contactc
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetIssueModel()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/CalculateIssueModelStats")
 	}
@@ -3735,9 +4024,6 @@ func (c *gRPCClient) CreatePhraseMatcher(ctx context.Context, req *contactcenter
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/CreatePhraseMatcher")
 	}
@@ -3759,9 +4045,6 @@ func (c *gRPCClient) GetPhraseMatcher(ctx context.Context, req *contactcenterins
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/GetPhraseMatcher")
 	}
@@ -3783,9 +4066,6 @@ func (c *gRPCClient) ListPhraseMatchers(ctx context.Context, req *contactcenteri
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/ListPhraseMatchers")
 	}
@@ -3835,9 +4115,6 @@ func (c *gRPCClient) DeletePhraseMatcher(ctx context.Context, req *contactcenter
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/DeletePhraseMatcher")
 	}
@@ -3876,9 +4153,6 @@ func (c *gRPCClient) CalculateStats(ctx context.Context, req *contactcenterinsig
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetLocation()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/CalculateStats")
 	}
@@ -3900,9 +4174,6 @@ func (c *gRPCClient) GetSettings(ctx context.Context, req *contactcenterinsights
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/GetSettings")
 	}
@@ -3945,9 +4216,6 @@ func (c *gRPCClient) CreateAnalysisRule(ctx context.Context, req *contactcenteri
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/CreateAnalysisRule")
 	}
@@ -3969,9 +4237,6 @@ func (c *gRPCClient) GetAnalysisRule(ctx context.Context, req *contactcenterinsi
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/GetAnalysisRule")
 	}
@@ -3993,9 +4258,6 @@ func (c *gRPCClient) ListAnalysisRules(ctx context.Context, req *contactcenterin
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/ListAnalysisRules")
 	}
@@ -4066,9 +4328,6 @@ func (c *gRPCClient) DeleteAnalysisRule(ctx context.Context, req *contactcenteri
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/DeleteAnalysisRule")
 	}
@@ -4086,9 +4345,6 @@ func (c *gRPCClient) GetEncryptionSpec(ctx context.Context, req *contactcenterin
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/GetEncryptionSpec")
 	}
@@ -4137,9 +4393,6 @@ func (c *gRPCClient) CreateView(ctx context.Context, req *contactcenterinsightsp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/CreateView")
 	}
@@ -4161,9 +4414,6 @@ func (c *gRPCClient) GetView(ctx context.Context, req *contactcenterinsightspb.G
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/GetView")
 	}
@@ -4185,9 +4435,6 @@ func (c *gRPCClient) ListViews(ctx context.Context, req *contactcenterinsightspb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/ListViews")
 	}
@@ -4258,9 +4505,6 @@ func (c *gRPCClient) DeleteView(ctx context.Context, req *contactcenterinsightsp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/DeleteView")
 	}
@@ -4278,9 +4522,6 @@ func (c *gRPCClient) QueryMetrics(ctx context.Context, req *contactcenterinsight
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetLocation()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/QueryMetrics")
 	}
@@ -4308,9 +4549,6 @@ func (c *gRPCClient) CreateQaQuestion(ctx context.Context, req *contactcenterins
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/CreateQaQuestion")
 	}
@@ -4332,9 +4570,6 @@ func (c *gRPCClient) GetQaQuestion(ctx context.Context, req *contactcenterinsigh
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/GetQaQuestion")
 	}
@@ -4377,9 +4612,6 @@ func (c *gRPCClient) DeleteQaQuestion(ctx context.Context, req *contactcenterins
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/DeleteQaQuestion")
 	}
@@ -4397,9 +4629,6 @@ func (c *gRPCClient) ListQaQuestions(ctx context.Context, req *contactcenterinsi
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/ListQaQuestions")
 	}
@@ -4449,9 +4678,6 @@ func (c *gRPCClient) CreateQaScorecard(ctx context.Context, req *contactcenterin
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/CreateQaScorecard")
 	}
@@ -4473,9 +4699,6 @@ func (c *gRPCClient) GetQaScorecard(ctx context.Context, req *contactcenterinsig
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/GetQaScorecard")
 	}
@@ -4518,9 +4741,6 @@ func (c *gRPCClient) DeleteQaScorecard(ctx context.Context, req *contactcenterin
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/DeleteQaScorecard")
 	}
@@ -4538,9 +4758,6 @@ func (c *gRPCClient) ListQaScorecards(ctx context.Context, req *contactcenterins
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/ListQaScorecards")
 	}
@@ -4590,9 +4807,6 @@ func (c *gRPCClient) CreateQaScorecardRevision(ctx context.Context, req *contact
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/CreateQaScorecardRevision")
 	}
@@ -4614,9 +4828,6 @@ func (c *gRPCClient) GetQaScorecardRevision(ctx context.Context, req *contactcen
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/GetQaScorecardRevision")
 	}
@@ -4638,9 +4849,6 @@ func (c *gRPCClient) TuneQaScorecardRevision(ctx context.Context, req *contactce
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/TuneQaScorecardRevision")
 	}
@@ -4668,9 +4876,6 @@ func (c *gRPCClient) DeployQaScorecardRevision(ctx context.Context, req *contact
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/DeployQaScorecardRevision")
 	}
@@ -4692,9 +4897,6 @@ func (c *gRPCClient) UndeployQaScorecardRevision(ctx context.Context, req *conta
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/UndeployQaScorecardRevision")
 	}
@@ -4716,9 +4918,6 @@ func (c *gRPCClient) DeleteQaScorecardRevision(ctx context.Context, req *contact
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/DeleteQaScorecardRevision")
 	}
@@ -4736,9 +4935,6 @@ func (c *gRPCClient) ListQaScorecardRevisions(ctx context.Context, req *contactc
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/ListQaScorecardRevisions")
 	}
@@ -4788,9 +4984,6 @@ func (c *gRPCClient) CreateFeedbackLabel(ctx context.Context, req *contactcenter
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/CreateFeedbackLabel")
 	}
@@ -4812,9 +5005,6 @@ func (c *gRPCClient) ListFeedbackLabels(ctx context.Context, req *contactcenteri
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/ListFeedbackLabels")
 	}
@@ -4864,9 +5054,6 @@ func (c *gRPCClient) GetFeedbackLabel(ctx context.Context, req *contactcenterins
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/GetFeedbackLabel")
 	}
@@ -4909,9 +5096,6 @@ func (c *gRPCClient) DeleteFeedbackLabel(ctx context.Context, req *contactcenter
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/DeleteFeedbackLabel")
 	}
@@ -4929,9 +5113,6 @@ func (c *gRPCClient) ListAllFeedbackLabels(ctx context.Context, req *contactcent
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/ListAllFeedbackLabels")
 	}
@@ -4981,9 +5162,6 @@ func (c *gRPCClient) BulkUploadFeedbackLabels(ctx context.Context, req *contactc
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/BulkUploadFeedbackLabels")
 	}
@@ -5011,9 +5189,6 @@ func (c *gRPCClient) BulkDownloadFeedbackLabels(ctx context.Context, req *contac
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/BulkDownloadFeedbackLabels")
 	}
@@ -5138,6 +5313,11 @@ func (c *restClient) CreateConversation(ctx context.Context, req *contactcenteri
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/conversations", req.GetParent())
 
 	params := url.Values{}
@@ -5154,9 +5334,6 @@ func (c *restClient) CreateConversation(ctx context.Context, req *contactcenteri
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/CreateConversation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/conversations")
@@ -5206,6 +5383,11 @@ func (c *restClient) UploadConversation(ctx context.Context, req *contactcenteri
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/conversations:upload", req.GetParent())
 
 	params := url.Values{}
@@ -5219,13 +5401,11 @@ func (c *restClient) UploadConversation(ctx context.Context, req *contactcenteri
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/UploadConversation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/conversations:upload")
 	}
+	opts = append((*c.CallOptions).UploadConversation[0:len((*c.CallOptions).UploadConversation):len((*c.CallOptions).UploadConversation)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5275,6 +5455,11 @@ func (c *restClient) UpdateConversation(ctx context.Context, req *contactcenteri
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetConversation().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetConversation().GetName())
@@ -5338,12 +5523,17 @@ func (c *restClient) GetConversation(ctx context.Context, req *contactcenterinsi
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
 	params.Add("$alt", "json;enum-encoding=int")
 	if req.GetView() != 0 {
-		params.Add("view", fmt.Sprintf("%v", req.GetView()))
+		params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 	}
 
 	baseUrl.RawQuery = params.Encode()
@@ -5354,9 +5544,6 @@ func (c *restClient) GetConversation(ctx context.Context, req *contactcenterinsi
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/GetConversation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/conversations/*}")
@@ -5394,6 +5581,11 @@ func (c *restClient) GetConversation(ctx context.Context, req *contactcenterinsi
 
 // ListConversations lists conversations.
 func (c *restClient) ListConversations(ctx context.Context, req *contactcenterinsightspb.ListConversationsRequest, opts ...gax.CallOption) *ConversationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/ListConversations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/conversations")
+	}
+	opts = append((*c.CallOptions).ListConversations[0:len((*c.CallOptions).ListConversations):len((*c.CallOptions).ListConversations)], opts...)
 	it := &ConversationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5409,6 +5601,11 @@ func (c *restClient) ListConversations(ctx context.Context, req *contactcenterin
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/conversations", req.GetParent())
@@ -5428,13 +5625,16 @@ func (c *restClient) ListConversations(ctx context.Context, req *contactcenterin
 			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
 		}
 		if req.GetView() != 0 {
-			params.Add("view", fmt.Sprintf("%v", req.GetView()))
+			params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 		}
 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5444,6 +5644,7 @@ func (c *restClient) ListConversations(ctx context.Context, req *contactcenterin
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListConversations")
@@ -5485,6 +5686,11 @@ func (c *restClient) DeleteConversation(ctx context.Context, req *contactcenteri
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -5501,13 +5707,11 @@ func (c *restClient) DeleteConversation(ctx context.Context, req *contactcenteri
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/DeleteConversation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/conversations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteConversation[0:len((*c.CallOptions).DeleteConversation):len((*c.CallOptions).DeleteConversation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -5538,6 +5742,11 @@ func (c *restClient) CreateAnalysis(ctx context.Context, req *contactcenterinsig
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/analyses", req.GetParent())
 
 	params := url.Values{}
@@ -5551,13 +5760,11 @@ func (c *restClient) CreateAnalysis(ctx context.Context, req *contactcenterinsig
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/CreateAnalysis")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/conversations/*}/analyses")
 	}
+	opts = append((*c.CallOptions).CreateAnalysis[0:len((*c.CallOptions).CreateAnalysis):len((*c.CallOptions).CreateAnalysis)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5602,6 +5809,11 @@ func (c *restClient) GetAnalysis(ctx context.Context, req *contactcenterinsights
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -5615,9 +5827,6 @@ func (c *restClient) GetAnalysis(ctx context.Context, req *contactcenterinsights
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/GetAnalysis")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/conversations/*/analyses/*}")
@@ -5655,6 +5864,11 @@ func (c *restClient) GetAnalysis(ctx context.Context, req *contactcenterinsights
 
 // ListAnalyses lists analyses.
 func (c *restClient) ListAnalyses(ctx context.Context, req *contactcenterinsightspb.ListAnalysesRequest, opts ...gax.CallOption) *AnalysisIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/ListAnalyses")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/conversations/*}/analyses")
+	}
+	opts = append((*c.CallOptions).ListAnalyses[0:len((*c.CallOptions).ListAnalyses):len((*c.CallOptions).ListAnalyses)], opts...)
 	it := &AnalysisIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5670,6 +5884,11 @@ func (c *restClient) ListAnalyses(ctx context.Context, req *contactcenterinsight
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/analyses", req.GetParent())
@@ -5689,7 +5908,10 @@ func (c *restClient) ListAnalyses(ctx context.Context, req *contactcenterinsight
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5699,6 +5921,7 @@ func (c *restClient) ListAnalyses(ctx context.Context, req *contactcenterinsight
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAnalyses")
@@ -5740,6 +5963,11 @@ func (c *restClient) DeleteAnalysis(ctx context.Context, req *contactcenterinsig
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -5753,13 +5981,11 @@ func (c *restClient) DeleteAnalysis(ctx context.Context, req *contactcenterinsig
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/DeleteAnalysis")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/conversations/*/analyses/*}")
 	}
+	opts = append((*c.CallOptions).DeleteAnalysis[0:len((*c.CallOptions).DeleteAnalysis):len((*c.CallOptions).DeleteAnalysis)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -5788,6 +6014,11 @@ func (c *restClient) BulkAnalyzeConversations(ctx context.Context, req *contactc
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/conversations:bulkAnalyze", req.GetParent())
 
 	params := url.Values{}
@@ -5801,13 +6032,11 @@ func (c *restClient) BulkAnalyzeConversations(ctx context.Context, req *contactc
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/BulkAnalyzeConversations")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/conversations:bulkAnalyze")
 	}
+	opts = append((*c.CallOptions).BulkAnalyzeConversations[0:len((*c.CallOptions).BulkAnalyzeConversations):len((*c.CallOptions).BulkAnalyzeConversations)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5858,6 +6087,11 @@ func (c *restClient) BulkDeleteConversations(ctx context.Context, req *contactce
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/conversations:bulkDelete", req.GetParent())
 
 	params := url.Values{}
@@ -5871,13 +6105,11 @@ func (c *restClient) BulkDeleteConversations(ctx context.Context, req *contactce
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/BulkDeleteConversations")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/conversations:bulkDelete")
 	}
+	opts = append((*c.CallOptions).BulkDeleteConversations[0:len((*c.CallOptions).BulkDeleteConversations):len((*c.CallOptions).BulkDeleteConversations)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5929,6 +6161,11 @@ func (c *restClient) IngestConversations(ctx context.Context, req *contactcenter
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/conversations:ingest", req.GetParent())
 
 	params := url.Values{}
@@ -5942,13 +6179,11 @@ func (c *restClient) IngestConversations(ctx context.Context, req *contactcenter
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/IngestConversations")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/conversations:ingest")
 	}
+	opts = append((*c.CallOptions).IngestConversations[0:len((*c.CallOptions).IngestConversations):len((*c.CallOptions).IngestConversations)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5999,6 +6234,11 @@ func (c *restClient) ExportInsightsData(ctx context.Context, req *contactcenteri
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/insightsdata:export", req.GetParent())
 
 	params := url.Values{}
@@ -6012,13 +6252,11 @@ func (c *restClient) ExportInsightsData(ctx context.Context, req *contactcenteri
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/ExportInsightsData")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/insightsdata:export")
 	}
+	opts = append((*c.CallOptions).ExportInsightsData[0:len((*c.CallOptions).ExportInsightsData):len((*c.CallOptions).ExportInsightsData)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6070,6 +6308,11 @@ func (c *restClient) CreateIssueModel(ctx context.Context, req *contactcenterins
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/issueModels", req.GetParent())
 
 	params := url.Values{}
@@ -6083,13 +6326,11 @@ func (c *restClient) CreateIssueModel(ctx context.Context, req *contactcenterins
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/CreateIssueModel")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/issueModels")
 	}
+	opts = append((*c.CallOptions).CreateIssueModel[0:len((*c.CallOptions).CreateIssueModel):len((*c.CallOptions).CreateIssueModel)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6139,6 +6380,11 @@ func (c *restClient) UpdateIssueModel(ctx context.Context, req *contactcenterins
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetIssueModel().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetIssueModel().GetName())
@@ -6202,6 +6448,11 @@ func (c *restClient) GetIssueModel(ctx context.Context, req *contactcenterinsigh
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -6215,9 +6466,6 @@ func (c *restClient) GetIssueModel(ctx context.Context, req *contactcenterinsigh
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/GetIssueModel")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/issueModels/*}")
@@ -6259,6 +6507,11 @@ func (c *restClient) ListIssueModels(ctx context.Context, req *contactcenterinsi
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/issueModels", req.GetParent())
 
 	params := url.Values{}
@@ -6272,9 +6525,6 @@ func (c *restClient) ListIssueModels(ctx context.Context, req *contactcenterinsi
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/ListIssueModels")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/issueModels")
@@ -6316,6 +6566,11 @@ func (c *restClient) DeleteIssueModel(ctx context.Context, req *contactcenterins
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -6329,13 +6584,11 @@ func (c *restClient) DeleteIssueModel(ctx context.Context, req *contactcenterins
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/DeleteIssueModel")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/issueModels/*}")
 	}
+	opts = append((*c.CallOptions).DeleteIssueModel[0:len((*c.CallOptions).DeleteIssueModel):len((*c.CallOptions).DeleteIssueModel)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6387,6 +6640,11 @@ func (c *restClient) DeployIssueModel(ctx context.Context, req *contactcenterins
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:deploy", req.GetName())
 
 	params := url.Values{}
@@ -6400,13 +6658,11 @@ func (c *restClient) DeployIssueModel(ctx context.Context, req *contactcenterins
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/DeployIssueModel")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/issueModels/*}:deploy")
 	}
+	opts = append((*c.CallOptions).DeployIssueModel[0:len((*c.CallOptions).DeployIssueModel):len((*c.CallOptions).DeployIssueModel)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6458,6 +6714,11 @@ func (c *restClient) UndeployIssueModel(ctx context.Context, req *contactcenteri
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:undeploy", req.GetName())
 
 	params := url.Values{}
@@ -6471,13 +6732,11 @@ func (c *restClient) UndeployIssueModel(ctx context.Context, req *contactcenteri
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/UndeployIssueModel")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/issueModels/*}:undeploy")
 	}
+	opts = append((*c.CallOptions).UndeployIssueModel[0:len((*c.CallOptions).UndeployIssueModel):len((*c.CallOptions).UndeployIssueModel)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6528,6 +6787,11 @@ func (c *restClient) ExportIssueModel(ctx context.Context, req *contactcenterins
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:export", req.GetName())
 
 	params := url.Values{}
@@ -6541,13 +6805,11 @@ func (c *restClient) ExportIssueModel(ctx context.Context, req *contactcenterins
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/ExportIssueModel")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/issueModels/*}:export")
 	}
+	opts = append((*c.CallOptions).ExportIssueModel[0:len((*c.CallOptions).ExportIssueModel):len((*c.CallOptions).ExportIssueModel)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6598,6 +6860,11 @@ func (c *restClient) ImportIssueModel(ctx context.Context, req *contactcenterins
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/issueModels:import", req.GetParent())
 
 	params := url.Values{}
@@ -6611,13 +6878,11 @@ func (c *restClient) ImportIssueModel(ctx context.Context, req *contactcenterins
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/ImportIssueModel")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/issueModels:import")
 	}
+	opts = append((*c.CallOptions).ImportIssueModel[0:len((*c.CallOptions).ImportIssueModel):len((*c.CallOptions).ImportIssueModel)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6662,6 +6927,11 @@ func (c *restClient) GetIssue(ctx context.Context, req *contactcenterinsightspb.
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -6675,9 +6945,6 @@ func (c *restClient) GetIssue(ctx context.Context, req *contactcenterinsightspb.
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/GetIssue")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/issueModels/*/issues/*}")
@@ -6719,6 +6986,11 @@ func (c *restClient) ListIssues(ctx context.Context, req *contactcenterinsightsp
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/issues", req.GetParent())
 
 	params := url.Values{}
@@ -6732,9 +7004,6 @@ func (c *restClient) ListIssues(ctx context.Context, req *contactcenterinsightsp
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/ListIssues")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/issueModels/*}/issues")
@@ -6781,6 +7050,11 @@ func (c *restClient) UpdateIssue(ctx context.Context, req *contactcenterinsights
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetIssue().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetIssue().GetName())
@@ -6844,6 +7118,11 @@ func (c *restClient) DeleteIssue(ctx context.Context, req *contactcenterinsights
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -6857,13 +7136,11 @@ func (c *restClient) DeleteIssue(ctx context.Context, req *contactcenterinsights
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/DeleteIssue")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/issueModels/*/issues/*}")
 	}
+	opts = append((*c.CallOptions).DeleteIssue[0:len((*c.CallOptions).DeleteIssue):len((*c.CallOptions).DeleteIssue)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -6886,6 +7163,11 @@ func (c *restClient) CalculateIssueModelStats(ctx context.Context, req *contactc
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetIssueModel(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:calculateIssueModelStats", req.GetIssueModel())
 
 	params := url.Values{}
@@ -6899,9 +7181,6 @@ func (c *restClient) CalculateIssueModelStats(ctx context.Context, req *contactc
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetIssueModel()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/CalculateIssueModelStats")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{issue_model=projects/*/locations/*/issueModels/*}:calculateIssueModelStats")
@@ -6950,6 +7229,11 @@ func (c *restClient) CreatePhraseMatcher(ctx context.Context, req *contactcenter
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/phraseMatchers", req.GetParent())
 
 	params := url.Values{}
@@ -6963,9 +7247,6 @@ func (c *restClient) CreatePhraseMatcher(ctx context.Context, req *contactcenter
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/CreatePhraseMatcher")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/phraseMatchers")
@@ -7007,6 +7288,11 @@ func (c *restClient) GetPhraseMatcher(ctx context.Context, req *contactcenterins
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -7020,9 +7306,6 @@ func (c *restClient) GetPhraseMatcher(ctx context.Context, req *contactcenterins
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/GetPhraseMatcher")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/phraseMatchers/*}")
@@ -7060,6 +7343,11 @@ func (c *restClient) GetPhraseMatcher(ctx context.Context, req *contactcenterins
 
 // ListPhraseMatchers lists phrase matchers.
 func (c *restClient) ListPhraseMatchers(ctx context.Context, req *contactcenterinsightspb.ListPhraseMatchersRequest, opts ...gax.CallOption) *PhraseMatcherIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/ListPhraseMatchers")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/phraseMatchers")
+	}
+	opts = append((*c.CallOptions).ListPhraseMatchers[0:len((*c.CallOptions).ListPhraseMatchers):len((*c.CallOptions).ListPhraseMatchers)], opts...)
 	it := &PhraseMatcherIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -7075,6 +7363,11 @@ func (c *restClient) ListPhraseMatchers(ctx context.Context, req *contactcenteri
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/phraseMatchers", req.GetParent())
@@ -7094,7 +7387,10 @@ func (c *restClient) ListPhraseMatchers(ctx context.Context, req *contactcenteri
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -7104,6 +7400,7 @@ func (c *restClient) ListPhraseMatchers(ctx context.Context, req *contactcenteri
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListPhraseMatchers")
@@ -7145,6 +7442,11 @@ func (c *restClient) DeletePhraseMatcher(ctx context.Context, req *contactcenter
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -7158,13 +7460,11 @@ func (c *restClient) DeletePhraseMatcher(ctx context.Context, req *contactcenter
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/DeletePhraseMatcher")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/phraseMatchers/*}")
 	}
+	opts = append((*c.CallOptions).DeletePhraseMatcher[0:len((*c.CallOptions).DeletePhraseMatcher):len((*c.CallOptions).DeletePhraseMatcher)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -7192,6 +7492,11 @@ func (c *restClient) UpdatePhraseMatcher(ctx context.Context, req *contactcenter
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetPhraseMatcher().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetPhraseMatcher().GetName())
@@ -7255,6 +7560,11 @@ func (c *restClient) CalculateStats(ctx context.Context, req *contactcenterinsig
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetLocation(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/conversations:calculateStats", req.GetLocation())
 
 	params := url.Values{}
@@ -7271,9 +7581,6 @@ func (c *restClient) CalculateStats(ctx context.Context, req *contactcenterinsig
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetLocation()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/CalculateStats")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{location=projects/*/locations/*}/conversations:calculateStats")
@@ -7315,6 +7622,11 @@ func (c *restClient) GetSettings(ctx context.Context, req *contactcenterinsights
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -7328,9 +7640,6 @@ func (c *restClient) GetSettings(ctx context.Context, req *contactcenterinsights
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/GetSettings")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/settings}")
@@ -7377,6 +7686,11 @@ func (c *restClient) UpdateSettings(ctx context.Context, req *contactcenterinsig
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetSettings().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetSettings().GetName())
@@ -7447,6 +7761,11 @@ func (c *restClient) CreateAnalysisRule(ctx context.Context, req *contactcenteri
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/analysisRules", req.GetParent())
 
 	params := url.Values{}
@@ -7460,9 +7779,6 @@ func (c *restClient) CreateAnalysisRule(ctx context.Context, req *contactcenteri
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/CreateAnalysisRule")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/analysisRules")
@@ -7504,6 +7820,11 @@ func (c *restClient) GetAnalysisRule(ctx context.Context, req *contactcenterinsi
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -7517,9 +7838,6 @@ func (c *restClient) GetAnalysisRule(ctx context.Context, req *contactcenterinsi
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/GetAnalysisRule")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/analysisRules/*}")
@@ -7557,6 +7875,11 @@ func (c *restClient) GetAnalysisRule(ctx context.Context, req *contactcenterinsi
 
 // ListAnalysisRules lists analysis rules.
 func (c *restClient) ListAnalysisRules(ctx context.Context, req *contactcenterinsightspb.ListAnalysisRulesRequest, opts ...gax.CallOption) *AnalysisRuleIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/ListAnalysisRules")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/analysisRules")
+	}
+	opts = append((*c.CallOptions).ListAnalysisRules[0:len((*c.CallOptions).ListAnalysisRules):len((*c.CallOptions).ListAnalysisRules)], opts...)
 	it := &AnalysisRuleIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -7574,6 +7897,11 @@ func (c *restClient) ListAnalysisRules(ctx context.Context, req *contactcenterin
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/analysisRules", req.GetParent())
 
 		params := url.Values{}
@@ -7588,7 +7916,10 @@ func (c *restClient) ListAnalysisRules(ctx context.Context, req *contactcenterin
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -7598,6 +7929,7 @@ func (c *restClient) ListAnalysisRules(ctx context.Context, req *contactcenterin
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAnalysisRules")
@@ -7644,6 +7976,11 @@ func (c *restClient) UpdateAnalysisRule(ctx context.Context, req *contactcenteri
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetAnalysisRule().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetAnalysisRule().GetName())
@@ -7707,6 +8044,11 @@ func (c *restClient) DeleteAnalysisRule(ctx context.Context, req *contactcenteri
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -7720,13 +8062,11 @@ func (c *restClient) DeleteAnalysisRule(ctx context.Context, req *contactcenteri
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/DeleteAnalysisRule")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/analysisRules/*}")
 	}
+	opts = append((*c.CallOptions).DeleteAnalysisRule[0:len((*c.CallOptions).DeleteAnalysisRule):len((*c.CallOptions).DeleteAnalysisRule)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -7749,6 +8089,11 @@ func (c *restClient) GetEncryptionSpec(ctx context.Context, req *contactcenterin
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -7762,9 +8107,6 @@ func (c *restClient) GetEncryptionSpec(ctx context.Context, req *contactcenterin
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/GetEncryptionSpec")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/encryptionSpec}")
@@ -7816,6 +8158,11 @@ func (c *restClient) InitializeEncryptionSpec(ctx context.Context, req *contactc
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetEncryptionSpec().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:initialize", req.GetEncryptionSpec().GetName())
 
 	params := url.Values{}
@@ -7833,6 +8180,7 @@ func (c *restClient) InitializeEncryptionSpec(ctx context.Context, req *contactc
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/InitializeEncryptionSpec")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{encryption_spec.name=projects/*/locations/*/encryptionSpec}:initialize")
 	}
+	opts = append((*c.CallOptions).InitializeEncryptionSpec[0:len((*c.CallOptions).InitializeEncryptionSpec):len((*c.CallOptions).InitializeEncryptionSpec)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -7884,6 +8232,11 @@ func (c *restClient) CreateView(ctx context.Context, req *contactcenterinsightsp
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/views", req.GetParent())
 
 	params := url.Values{}
@@ -7897,9 +8250,6 @@ func (c *restClient) CreateView(ctx context.Context, req *contactcenterinsightsp
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/CreateView")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/views")
@@ -7941,6 +8291,11 @@ func (c *restClient) GetView(ctx context.Context, req *contactcenterinsightspb.G
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -7954,9 +8309,6 @@ func (c *restClient) GetView(ctx context.Context, req *contactcenterinsightspb.G
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/GetView")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/views/*}")
@@ -7994,6 +8346,11 @@ func (c *restClient) GetView(ctx context.Context, req *contactcenterinsightspb.G
 
 // ListViews lists views.
 func (c *restClient) ListViews(ctx context.Context, req *contactcenterinsightspb.ListViewsRequest, opts ...gax.CallOption) *ViewIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/ListViews")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/views")
+	}
+	opts = append((*c.CallOptions).ListViews[0:len((*c.CallOptions).ListViews):len((*c.CallOptions).ListViews)], opts...)
 	it := &ViewIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -8011,6 +8368,11 @@ func (c *restClient) ListViews(ctx context.Context, req *contactcenterinsightspb
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/views", req.GetParent())
 
 		params := url.Values{}
@@ -8025,7 +8387,10 @@ func (c *restClient) ListViews(ctx context.Context, req *contactcenterinsightspb
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -8035,6 +8400,7 @@ func (c *restClient) ListViews(ctx context.Context, req *contactcenterinsightspb
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListViews")
@@ -8081,6 +8447,11 @@ func (c *restClient) UpdateView(ctx context.Context, req *contactcenterinsightsp
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetView().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetView().GetName())
@@ -8144,6 +8515,11 @@ func (c *restClient) DeleteView(ctx context.Context, req *contactcenterinsightsp
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -8157,13 +8533,11 @@ func (c *restClient) DeleteView(ctx context.Context, req *contactcenterinsightsp
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/DeleteView")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/views/*}")
 	}
+	opts = append((*c.CallOptions).DeleteView[0:len((*c.CallOptions).DeleteView):len((*c.CallOptions).DeleteView)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -8192,6 +8566,11 @@ func (c *restClient) QueryMetrics(ctx context.Context, req *contactcenterinsight
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetLocation(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:queryMetrics", req.GetLocation())
 
 	params := url.Values{}
@@ -8205,13 +8584,11 @@ func (c *restClient) QueryMetrics(ctx context.Context, req *contactcenterinsight
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetLocation()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/QueryMetrics")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{location=projects/*/locations/*}:queryMetrics")
 	}
+	opts = append((*c.CallOptions).QueryMetrics[0:len((*c.CallOptions).QueryMetrics):len((*c.CallOptions).QueryMetrics)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -8263,6 +8640,11 @@ func (c *restClient) CreateQaQuestion(ctx context.Context, req *contactcenterins
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/qaQuestions", req.GetParent())
 
 	params := url.Values{}
@@ -8279,9 +8661,6 @@ func (c *restClient) CreateQaQuestion(ctx context.Context, req *contactcenterins
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/CreateQaQuestion")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/qaScorecards/*/revisions/*}/qaQuestions")
@@ -8323,6 +8702,11 @@ func (c *restClient) GetQaQuestion(ctx context.Context, req *contactcenterinsigh
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -8336,9 +8720,6 @@ func (c *restClient) GetQaQuestion(ctx context.Context, req *contactcenterinsigh
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/GetQaQuestion")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/qaScorecards/*/revisions/*/qaQuestions/*}")
@@ -8385,6 +8766,11 @@ func (c *restClient) UpdateQaQuestion(ctx context.Context, req *contactcenterins
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetQaQuestion().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetQaQuestion().GetName())
@@ -8448,6 +8834,11 @@ func (c *restClient) DeleteQaQuestion(ctx context.Context, req *contactcenterins
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -8461,13 +8852,11 @@ func (c *restClient) DeleteQaQuestion(ctx context.Context, req *contactcenterins
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/DeleteQaQuestion")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/qaScorecards/*/revisions/*/qaQuestions/*}")
 	}
+	opts = append((*c.CallOptions).DeleteQaQuestion[0:len((*c.CallOptions).DeleteQaQuestion):len((*c.CallOptions).DeleteQaQuestion)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -8486,6 +8875,11 @@ func (c *restClient) DeleteQaQuestion(ctx context.Context, req *contactcenterins
 
 // ListQaQuestions lists QaQuestions.
 func (c *restClient) ListQaQuestions(ctx context.Context, req *contactcenterinsightspb.ListQaQuestionsRequest, opts ...gax.CallOption) *QaQuestionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/ListQaQuestions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/qaScorecards/*/revisions/*}/qaQuestions")
+	}
+	opts = append((*c.CallOptions).ListQaQuestions[0:len((*c.CallOptions).ListQaQuestions):len((*c.CallOptions).ListQaQuestions)], opts...)
 	it := &QaQuestionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -8503,6 +8897,11 @@ func (c *restClient) ListQaQuestions(ctx context.Context, req *contactcenterinsi
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/qaQuestions", req.GetParent())
 
 		params := url.Values{}
@@ -8517,7 +8916,10 @@ func (c *restClient) ListQaQuestions(ctx context.Context, req *contactcenterinsi
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -8527,6 +8929,7 @@ func (c *restClient) ListQaQuestions(ctx context.Context, req *contactcenterinsi
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListQaQuestions")
@@ -8575,6 +8978,11 @@ func (c *restClient) CreateQaScorecard(ctx context.Context, req *contactcenterin
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/qaScorecards", req.GetParent())
 
 	params := url.Values{}
@@ -8591,9 +8999,6 @@ func (c *restClient) CreateQaScorecard(ctx context.Context, req *contactcenterin
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/CreateQaScorecard")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/qaScorecards")
@@ -8635,6 +9040,11 @@ func (c *restClient) GetQaScorecard(ctx context.Context, req *contactcenterinsig
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -8648,9 +9058,6 @@ func (c *restClient) GetQaScorecard(ctx context.Context, req *contactcenterinsig
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/GetQaScorecard")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/qaScorecards/*}")
@@ -8697,6 +9104,11 @@ func (c *restClient) UpdateQaScorecard(ctx context.Context, req *contactcenterin
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetQaScorecard().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetQaScorecard().GetName())
@@ -8760,6 +9172,11 @@ func (c *restClient) DeleteQaScorecard(ctx context.Context, req *contactcenterin
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -8776,13 +9193,11 @@ func (c *restClient) DeleteQaScorecard(ctx context.Context, req *contactcenterin
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/DeleteQaScorecard")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/qaScorecards/*}")
 	}
+	opts = append((*c.CallOptions).DeleteQaScorecard[0:len((*c.CallOptions).DeleteQaScorecard):len((*c.CallOptions).DeleteQaScorecard)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -8801,6 +9216,11 @@ func (c *restClient) DeleteQaScorecard(ctx context.Context, req *contactcenterin
 
 // ListQaScorecards lists QaScorecards.
 func (c *restClient) ListQaScorecards(ctx context.Context, req *contactcenterinsightspb.ListQaScorecardsRequest, opts ...gax.CallOption) *QaScorecardIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/ListQaScorecards")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/qaScorecards")
+	}
+	opts = append((*c.CallOptions).ListQaScorecards[0:len((*c.CallOptions).ListQaScorecards):len((*c.CallOptions).ListQaScorecards)], opts...)
 	it := &QaScorecardIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -8818,6 +9238,11 @@ func (c *restClient) ListQaScorecards(ctx context.Context, req *contactcenterins
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/qaScorecards", req.GetParent())
 
 		params := url.Values{}
@@ -8832,7 +9257,10 @@ func (c *restClient) ListQaScorecards(ctx context.Context, req *contactcenterins
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -8842,6 +9270,7 @@ func (c *restClient) ListQaScorecards(ctx context.Context, req *contactcenterins
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListQaScorecards")
@@ -8890,6 +9319,11 @@ func (c *restClient) CreateQaScorecardRevision(ctx context.Context, req *contact
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/revisions", req.GetParent())
 
 	params := url.Values{}
@@ -8906,9 +9340,6 @@ func (c *restClient) CreateQaScorecardRevision(ctx context.Context, req *contact
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/CreateQaScorecardRevision")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/qaScorecards/*}/revisions")
@@ -8950,6 +9381,11 @@ func (c *restClient) GetQaScorecardRevision(ctx context.Context, req *contactcen
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -8963,9 +9399,6 @@ func (c *restClient) GetQaScorecardRevision(ctx context.Context, req *contactcen
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/GetQaScorecardRevision")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/qaScorecards/*/revisions/*}")
@@ -9013,6 +9446,11 @@ func (c *restClient) TuneQaScorecardRevision(ctx context.Context, req *contactce
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:tuneQaScorecardRevision", req.GetParent())
 
 	params := url.Values{}
@@ -9026,13 +9464,11 @@ func (c *restClient) TuneQaScorecardRevision(ctx context.Context, req *contactce
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/TuneQaScorecardRevision")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/qaScorecards/*/revisions/*}:tuneQaScorecardRevision")
 	}
+	opts = append((*c.CallOptions).TuneQaScorecardRevision[0:len((*c.CallOptions).TuneQaScorecardRevision):len((*c.CallOptions).TuneQaScorecardRevision)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -9083,6 +9519,11 @@ func (c *restClient) DeployQaScorecardRevision(ctx context.Context, req *contact
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:deploy", req.GetName())
 
 	params := url.Values{}
@@ -9096,9 +9537,6 @@ func (c *restClient) DeployQaScorecardRevision(ctx context.Context, req *contact
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/DeployQaScorecardRevision")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/qaScorecards/*/revisions/*}:deploy")
@@ -9146,6 +9584,11 @@ func (c *restClient) UndeployQaScorecardRevision(ctx context.Context, req *conta
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:undeploy", req.GetName())
 
 	params := url.Values{}
@@ -9159,9 +9602,6 @@ func (c *restClient) UndeployQaScorecardRevision(ctx context.Context, req *conta
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/UndeployQaScorecardRevision")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/qaScorecards/*/revisions/*}:undeploy")
@@ -9203,6 +9643,11 @@ func (c *restClient) DeleteQaScorecardRevision(ctx context.Context, req *contact
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -9219,13 +9664,11 @@ func (c *restClient) DeleteQaScorecardRevision(ctx context.Context, req *contact
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/DeleteQaScorecardRevision")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/qaScorecards/*/revisions/*}")
 	}
+	opts = append((*c.CallOptions).DeleteQaScorecardRevision[0:len((*c.CallOptions).DeleteQaScorecardRevision):len((*c.CallOptions).DeleteQaScorecardRevision)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -9244,6 +9687,11 @@ func (c *restClient) DeleteQaScorecardRevision(ctx context.Context, req *contact
 
 // ListQaScorecardRevisions lists all revisions under the parent QaScorecard.
 func (c *restClient) ListQaScorecardRevisions(ctx context.Context, req *contactcenterinsightspb.ListQaScorecardRevisionsRequest, opts ...gax.CallOption) *QaScorecardRevisionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/ListQaScorecardRevisions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/qaScorecards/*}/revisions")
+	}
+	opts = append((*c.CallOptions).ListQaScorecardRevisions[0:len((*c.CallOptions).ListQaScorecardRevisions):len((*c.CallOptions).ListQaScorecardRevisions)], opts...)
 	it := &QaScorecardRevisionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -9259,6 +9707,11 @@ func (c *restClient) ListQaScorecardRevisions(ctx context.Context, req *contactc
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/revisions", req.GetParent())
@@ -9278,7 +9731,10 @@ func (c *restClient) ListQaScorecardRevisions(ctx context.Context, req *contactc
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -9288,6 +9744,7 @@ func (c *restClient) ListQaScorecardRevisions(ctx context.Context, req *contactc
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListQaScorecardRevisions")
@@ -9336,6 +9793,11 @@ func (c *restClient) CreateFeedbackLabel(ctx context.Context, req *contactcenter
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/feedbackLabels", req.GetParent())
 
 	params := url.Values{}
@@ -9352,9 +9814,6 @@ func (c *restClient) CreateFeedbackLabel(ctx context.Context, req *contactcenter
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/CreateFeedbackLabel")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/conversations/*}/feedbackLabels")
@@ -9392,6 +9851,11 @@ func (c *restClient) CreateFeedbackLabel(ctx context.Context, req *contactcenter
 
 // ListFeedbackLabels list feedback labels.
 func (c *restClient) ListFeedbackLabels(ctx context.Context, req *contactcenterinsightspb.ListFeedbackLabelsRequest, opts ...gax.CallOption) *FeedbackLabelIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/ListFeedbackLabels")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/conversations/*}/feedbackLabels")
+	}
+	opts = append((*c.CallOptions).ListFeedbackLabels[0:len((*c.CallOptions).ListFeedbackLabels):len((*c.CallOptions).ListFeedbackLabels)], opts...)
 	it := &FeedbackLabelIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -9407,6 +9871,11 @@ func (c *restClient) ListFeedbackLabels(ctx context.Context, req *contactcenteri
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/feedbackLabels", req.GetParent())
@@ -9426,7 +9895,10 @@ func (c *restClient) ListFeedbackLabels(ctx context.Context, req *contactcenteri
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -9436,6 +9908,7 @@ func (c *restClient) ListFeedbackLabels(ctx context.Context, req *contactcenteri
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListFeedbackLabels")
@@ -9477,6 +9950,11 @@ func (c *restClient) GetFeedbackLabel(ctx context.Context, req *contactcenterins
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -9490,9 +9968,6 @@ func (c *restClient) GetFeedbackLabel(ctx context.Context, req *contactcenterins
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/GetFeedbackLabel")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/conversations/*/feedbackLabels/*}")
@@ -9539,6 +10014,11 @@ func (c *restClient) UpdateFeedbackLabel(ctx context.Context, req *contactcenter
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetFeedbackLabel().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetFeedbackLabel().GetName())
@@ -9602,6 +10082,11 @@ func (c *restClient) DeleteFeedbackLabel(ctx context.Context, req *contactcenter
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -9615,13 +10100,11 @@ func (c *restClient) DeleteFeedbackLabel(ctx context.Context, req *contactcenter
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/DeleteFeedbackLabel")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/conversations/*/feedbackLabels/*}")
 	}
+	opts = append((*c.CallOptions).DeleteFeedbackLabel[0:len((*c.CallOptions).DeleteFeedbackLabel):len((*c.CallOptions).DeleteFeedbackLabel)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -9640,6 +10123,11 @@ func (c *restClient) DeleteFeedbackLabel(ctx context.Context, req *contactcenter
 
 // ListAllFeedbackLabels list all feedback labels by project number.
 func (c *restClient) ListAllFeedbackLabels(ctx context.Context, req *contactcenterinsightspb.ListAllFeedbackLabelsRequest, opts ...gax.CallOption) *FeedbackLabelIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/ListAllFeedbackLabels")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}:listAllFeedbackLabels")
+	}
+	opts = append((*c.CallOptions).ListAllFeedbackLabels[0:len((*c.CallOptions).ListAllFeedbackLabels):len((*c.CallOptions).ListAllFeedbackLabels)], opts...)
 	it := &FeedbackLabelIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -9655,6 +10143,11 @@ func (c *restClient) ListAllFeedbackLabels(ctx context.Context, req *contactcent
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v:listAllFeedbackLabels", req.GetParent())
@@ -9674,7 +10167,10 @@ func (c *restClient) ListAllFeedbackLabels(ctx context.Context, req *contactcent
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -9684,6 +10180,7 @@ func (c *restClient) ListAllFeedbackLabels(ctx context.Context, req *contactcent
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAllFeedbackLabels")
@@ -9731,6 +10228,11 @@ func (c *restClient) BulkUploadFeedbackLabels(ctx context.Context, req *contactc
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:bulkUploadFeedbackLabels", req.GetParent())
 
 	params := url.Values{}
@@ -9744,13 +10246,11 @@ func (c *restClient) BulkUploadFeedbackLabels(ctx context.Context, req *contactc
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/BulkUploadFeedbackLabels")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}:bulkUploadFeedbackLabels")
 	}
+	opts = append((*c.CallOptions).BulkUploadFeedbackLabels[0:len((*c.CallOptions).BulkUploadFeedbackLabels):len((*c.CallOptions).BulkUploadFeedbackLabels)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -9801,6 +10301,11 @@ func (c *restClient) BulkDownloadFeedbackLabels(ctx context.Context, req *contac
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:bulkDownloadFeedbackLabels", req.GetParent())
 
 	params := url.Values{}
@@ -9814,13 +10319,11 @@ func (c *restClient) BulkDownloadFeedbackLabels(ctx context.Context, req *contac
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//contactcenterinsights.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.contactcenterinsights.v1.ContactCenterInsights/BulkDownloadFeedbackLabels")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}:bulkDownloadFeedbackLabels")
 	}
+	opts = append((*c.CallOptions).BulkDownloadFeedbackLabels[0:len((*c.CallOptions).BulkDownloadFeedbackLabels):len((*c.CallOptions).BulkDownloadFeedbackLabels)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -9865,6 +10368,11 @@ func (c *restClient) CancelOperation(ctx context.Context, req *longrunningpb.Can
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:cancel", req.GetName())
 
 	params := url.Values{}
@@ -9882,6 +10390,7 @@ func (c *restClient) CancelOperation(ctx context.Context, req *longrunningpb.Can
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -9902,6 +10411,11 @@ func (c *restClient) CancelOperation(ctx context.Context, req *longrunningpb.Can
 func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -9954,6 +10468,11 @@ func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOpe
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -9969,6 +10488,11 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/operations", req.GetName())
@@ -9991,7 +10515,10 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -10001,6 +10528,7 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

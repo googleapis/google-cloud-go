@@ -1221,40 +1221,40 @@ var File_google_cloud_aiplatform_v1_pipeline_job_proto protoreflect.FileDescript
 
 const file_google_cloud_aiplatform_v1_pipeline_job_proto_rawDesc = "" +
 	"\n" +
-	"-google/cloud/aiplatform/v1/pipeline_job.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a)google/cloud/aiplatform/v1/artifact.proto\x1a(google/cloud/aiplatform/v1/context.proto\x1a0google/cloud/aiplatform/v1/encryption_spec.proto\x1a*google/cloud/aiplatform/v1/execution.proto\x1a8google/cloud/aiplatform/v1/pipeline_failure_policy.proto\x1a/google/cloud/aiplatform/v1/pipeline_state.proto\x1a3google/cloud/aiplatform/v1/service_networking.proto\x1a&google/cloud/aiplatform/v1/value.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\"\xe3\x12\n" +
-	"\vPipelineJob\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x03R\x04name\x12!\n" +
-	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\x12@\n" +
-	"\vcreate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12>\n" +
+	"-google/cloud/aiplatform/v1/pipeline_job.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a)google/cloud/aiplatform/v1/artifact.proto\x1a(google/cloud/aiplatform/v1/context.proto\x1a0google/cloud/aiplatform/v1/encryption_spec.proto\x1a*google/cloud/aiplatform/v1/execution.proto\x1a8google/cloud/aiplatform/v1/pipeline_failure_policy.proto\x1a/google/cloud/aiplatform/v1/pipeline_state.proto\x1a3google/cloud/aiplatform/v1/service_networking.proto\x1a&google/cloud/aiplatform/v1/value.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\"\xf0\x12\n" +
+	"\vPipelineJob\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04name\x12!\n" +
+	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\x12A\n" +
+	"\vcreate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12?\n" +
 	"\n" +
-	"start_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tstartTime\x12:\n" +
-	"\bend_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\aendTime\x12@\n" +
-	"\vupdate_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
+	"start_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\tstartTime\x12;\n" +
+	"\bend_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\aendTime\x12A\n" +
+	"\vupdate_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
 	"updateTime\x12<\n" +
-	"\rpipeline_spec\x18\a \x01(\v2\x17.google.protobuf.StructR\fpipelineSpec\x12D\n" +
-	"\x05state\x18\b \x01(\x0e2).google.cloud.aiplatform.v1.PipelineStateB\x03\xe0A\x03R\x05state\x12Q\n" +
+	"\rpipeline_spec\x18\a \x01(\v2\x17.google.protobuf.StructR\fpipelineSpec\x12E\n" +
+	"\x05state\x18\b \x01(\x0e2).google.cloud.aiplatform.v1.PipelineStateB\x04\xe2A\x01\x03R\x05state\x12R\n" +
 	"\n" +
-	"job_detail\x18\t \x01(\v2-.google.cloud.aiplatform.v1.PipelineJobDetailB\x03\xe0A\x03R\tjobDetail\x12-\n" +
+	"job_detail\x18\t \x01(\v2-.google.cloud.aiplatform.v1.PipelineJobDetailB\x04\xe2A\x01\x03R\tjobDetail\x12.\n" +
 	"\x05error\x18\n" +
-	" \x01(\v2\x12.google.rpc.StatusB\x03\xe0A\x03R\x05error\x12K\n" +
+	" \x01(\v2\x12.google.rpc.StatusB\x04\xe2A\x01\x03R\x05error\x12K\n" +
 	"\x06labels\x18\v \x03(\v23.google.cloud.aiplatform.v1.PipelineJob.LabelsEntryR\x06labels\x12\\\n" +
 	"\x0eruntime_config\x18\f \x01(\v25.google.cloud.aiplatform.v1.PipelineJob.RuntimeConfigR\rruntimeConfig\x12S\n" +
 	"\x0fencryption_spec\x18\x10 \x01(\v2*.google.cloud.aiplatform.v1.EncryptionSpecR\x0eencryptionSpec\x12'\n" +
 	"\x0fservice_account\x18\x11 \x01(\tR\x0eserviceAccount\x12=\n" +
 	"\anetwork\x18\x12 \x01(\tB#\xfaA \n" +
 	"\x1ecompute.googleapis.com/NetworkR\anetwork\x12,\n" +
-	"\x12reserved_ip_ranges\x18\x19 \x03(\tR\x10reservedIpRanges\x12e\n" +
-	"\x14psc_interface_config\x18\x1f \x01(\v2..google.cloud.aiplatform.v1.PscInterfaceConfigB\x03\xe0A\x01R\x12pscInterfaceConfig\x12!\n" +
-	"\ftemplate_uri\x18\x13 \x01(\tR\vtemplateUri\x12f\n" +
-	"\x11template_metadata\x18\x14 \x01(\v24.google.cloud.aiplatform.v1.PipelineTemplateMetadataB\x03\xe0A\x03R\x10templateMetadata\x12(\n" +
-	"\rschedule_name\x18\x16 \x01(\tB\x03\xe0A\x03R\fscheduleName\x128\n" +
-	"\x15preflight_validations\x18\x1a \x01(\bB\x03\xe0A\x01R\x14preflightValidations\x1a\xf9\x06\n" +
+	"\x12reserved_ip_ranges\x18\x19 \x03(\tR\x10reservedIpRanges\x12f\n" +
+	"\x14psc_interface_config\x18\x1f \x01(\v2..google.cloud.aiplatform.v1.PscInterfaceConfigB\x04\xe2A\x01\x01R\x12pscInterfaceConfig\x12!\n" +
+	"\ftemplate_uri\x18\x13 \x01(\tR\vtemplateUri\x12g\n" +
+	"\x11template_metadata\x18\x14 \x01(\v24.google.cloud.aiplatform.v1.PipelineTemplateMetadataB\x04\xe2A\x01\x03R\x10templateMetadata\x12)\n" +
+	"\rschedule_name\x18\x16 \x01(\tB\x04\xe2A\x01\x03R\fscheduleName\x129\n" +
+	"\x15preflight_validations\x18\x1a \x01(\bB\x04\xe2A\x01\x01R\x14preflightValidations\x1a\xfa\x06\n" +
 	"\rRuntimeConfig\x12i\n" +
 	"\n" +
 	"parameters\x18\x01 \x03(\v2E.google.cloud.aiplatform.v1.PipelineJob.RuntimeConfig.ParametersEntryB\x02\x18\x01R\n" +
-	"parameters\x125\n" +
-	"\x14gcs_output_directory\x18\x02 \x01(\tB\x03\xe0A\x02R\x12gcsOutputDirectory\x12u\n" +
+	"parameters\x126\n" +
+	"\x14gcs_output_directory\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x12gcsOutputDirectory\x12u\n" +
 	"\x10parameter_values\x18\x03 \x03(\v2J.google.cloud.aiplatform.v1.PipelineJob.RuntimeConfig.ParameterValuesEntryR\x0fparameterValues\x12X\n" +
 	"\x0efailure_policy\x18\x04 \x01(\x0e21.google.cloud.aiplatform.v1.PipelineFailurePolicyR\rfailurePolicy\x12r\n" +
 	"\x0finput_artifacts\x18\x05 \x03(\v2I.google.cloud.aiplatform.v1.PipelineJob.RuntimeConfig.InputArtifactsEntryR\x0einputArtifacts\x1a:\n" +
@@ -1276,36 +1276,36 @@ const file_google_cloud_aiplatform_v1_pipeline_job_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:o\xeaAl\n" +
 	"%aiplatform.googleapis.com/PipelineJob\x12Cprojects/{project}/locations/{location}/pipelineJobs/{pipeline_job}\"4\n" +
 	"\x18PipelineTemplateMetadata\x12\x18\n" +
-	"\aversion\x18\x03 \x01(\tR\aversion\"\x9c\x02\n" +
-	"\x11PipelineJobDetail\x12S\n" +
-	"\x10pipeline_context\x18\x01 \x01(\v2#.google.cloud.aiplatform.v1.ContextB\x03\xe0A\x03R\x0fpipelineContext\x12Z\n" +
-	"\x14pipeline_run_context\x18\x02 \x01(\v2#.google.cloud.aiplatform.v1.ContextB\x03\xe0A\x03R\x12pipelineRunContext\x12V\n" +
-	"\ftask_details\x18\x03 \x03(\v2..google.cloud.aiplatform.v1.PipelineTaskDetailB\x03\xe0A\x03R\vtaskDetails\"\x97\r\n" +
-	"\x12PipelineTaskDetail\x12\x1c\n" +
-	"\atask_id\x18\x01 \x01(\x03B\x03\xe0A\x03R\x06taskId\x12)\n" +
-	"\x0eparent_task_id\x18\f \x01(\x03B\x03\xe0A\x03R\fparentTaskId\x12 \n" +
-	"\ttask_name\x18\x02 \x01(\tB\x03\xe0A\x03R\btaskName\x12@\n" +
-	"\vcreate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12>\n" +
+	"\aversion\x18\x03 \x01(\tR\aversion\"\x9f\x02\n" +
+	"\x11PipelineJobDetail\x12T\n" +
+	"\x10pipeline_context\x18\x01 \x01(\v2#.google.cloud.aiplatform.v1.ContextB\x04\xe2A\x01\x03R\x0fpipelineContext\x12[\n" +
+	"\x14pipeline_run_context\x18\x02 \x01(\v2#.google.cloud.aiplatform.v1.ContextB\x04\xe2A\x01\x03R\x12pipelineRunContext\x12W\n" +
+	"\ftask_details\x18\x03 \x03(\v2..google.cloud.aiplatform.v1.PipelineTaskDetailB\x04\xe2A\x01\x03R\vtaskDetails\"\xa9\r\n" +
+	"\x12PipelineTaskDetail\x12\x1d\n" +
+	"\atask_id\x18\x01 \x01(\x03B\x04\xe2A\x01\x03R\x06taskId\x12*\n" +
+	"\x0eparent_task_id\x18\f \x01(\x03B\x04\xe2A\x01\x03R\fparentTaskId\x12!\n" +
+	"\ttask_name\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\btaskName\x12A\n" +
+	"\vcreate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12?\n" +
 	"\n" +
-	"start_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tstartTime\x12:\n" +
-	"\bend_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\aendTime\x12d\n" +
-	"\x0fexecutor_detail\x18\x06 \x01(\v26.google.cloud.aiplatform.v1.PipelineTaskExecutorDetailB\x03\xe0A\x03R\x0eexecutorDetail\x12O\n" +
-	"\x05state\x18\a \x01(\x0e24.google.cloud.aiplatform.v1.PipelineTaskDetail.StateB\x03\xe0A\x03R\x05state\x12H\n" +
-	"\texecution\x18\b \x01(\v2%.google.cloud.aiplatform.v1.ExecutionB\x03\xe0A\x03R\texecution\x12-\n" +
-	"\x05error\x18\t \x01(\v2\x12.google.rpc.StatusB\x03\xe0A\x03R\x05error\x12x\n" +
-	"\x14pipeline_task_status\x18\r \x03(\v2A.google.cloud.aiplatform.v1.PipelineTaskDetail.PipelineTaskStatusB\x03\xe0A\x03R\x12pipelineTaskStatus\x12W\n" +
+	"start_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\tstartTime\x12;\n" +
+	"\bend_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\aendTime\x12e\n" +
+	"\x0fexecutor_detail\x18\x06 \x01(\v26.google.cloud.aiplatform.v1.PipelineTaskExecutorDetailB\x04\xe2A\x01\x03R\x0eexecutorDetail\x12P\n" +
+	"\x05state\x18\a \x01(\x0e24.google.cloud.aiplatform.v1.PipelineTaskDetail.StateB\x04\xe2A\x01\x03R\x05state\x12I\n" +
+	"\texecution\x18\b \x01(\v2%.google.cloud.aiplatform.v1.ExecutionB\x04\xe2A\x01\x03R\texecution\x12.\n" +
+	"\x05error\x18\t \x01(\v2\x12.google.rpc.StatusB\x04\xe2A\x01\x03R\x05error\x12y\n" +
+	"\x14pipeline_task_status\x18\r \x03(\v2A.google.cloud.aiplatform.v1.PipelineTaskDetail.PipelineTaskStatusB\x04\xe2A\x01\x03R\x12pipelineTaskStatus\x12X\n" +
 	"\x06inputs\x18\n" +
-	" \x03(\v2:.google.cloud.aiplatform.v1.PipelineTaskDetail.InputsEntryB\x03\xe0A\x03R\x06inputs\x12Z\n" +
-	"\aoutputs\x18\v \x03(\v2;.google.cloud.aiplatform.v1.PipelineTaskDetail.OutputsEntryB\x03\xe0A\x03R\aoutputs\x12-\n" +
-	"\x10task_unique_name\x18\x0e \x01(\tB\x03\xe0A\x03R\x0etaskUniqueName\x1a\xd6\x01\n" +
-	"\x12PipelineTaskStatus\x12@\n" +
-	"\vupdate_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12O\n" +
-	"\x05state\x18\x02 \x01(\x0e24.google.cloud.aiplatform.v1.PipelineTaskDetail.StateB\x03\xe0A\x03R\x05state\x12-\n" +
-	"\x05error\x18\x03 \x01(\v2\x12.google.rpc.StatusB\x03\xe0A\x03R\x05error\x1aW\n" +
-	"\fArtifactList\x12G\n" +
-	"\tartifacts\x18\x01 \x03(\v2$.google.cloud.aiplatform.v1.ArtifactB\x03\xe0A\x03R\tartifacts\x1av\n" +
+	" \x03(\v2:.google.cloud.aiplatform.v1.PipelineTaskDetail.InputsEntryB\x04\xe2A\x01\x03R\x06inputs\x12[\n" +
+	"\aoutputs\x18\v \x03(\v2;.google.cloud.aiplatform.v1.PipelineTaskDetail.OutputsEntryB\x04\xe2A\x01\x03R\aoutputs\x12.\n" +
+	"\x10task_unique_name\x18\x0e \x01(\tB\x04\xe2A\x01\x03R\x0etaskUniqueName\x1a\xd9\x01\n" +
+	"\x12PipelineTaskStatus\x12A\n" +
+	"\vupdate_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12P\n" +
+	"\x05state\x18\x02 \x01(\x0e24.google.cloud.aiplatform.v1.PipelineTaskDetail.StateB\x04\xe2A\x01\x03R\x05state\x12.\n" +
+	"\x05error\x18\x03 \x01(\v2\x12.google.rpc.StatusB\x04\xe2A\x01\x03R\x05error\x1aX\n" +
+	"\fArtifactList\x12H\n" +
+	"\tartifacts\x18\x01 \x03(\v2$.google.cloud.aiplatform.v1.ArtifactB\x04\xe2A\x01\x03R\tartifacts\x1av\n" +
 	"\vInputsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12Q\n" +
 	"\x05value\x18\x02 \x01(\v2;.google.cloud.aiplatform.v1.PipelineTaskDetail.ArtifactListR\x05value:\x028\x01\x1aw\n" +
@@ -1324,21 +1324,21 @@ const file_google_cloud_aiplatform_v1_pipeline_job_proto_rawDesc = "" +
 	"\n" +
 	"\x06FAILED\x10\a\x12\v\n" +
 	"\aSKIPPED\x10\b\x12\x11\n" +
-	"\rNOT_TRIGGERED\x10\t\"\xc6\x05\n" +
-	"\x1aPipelineTaskExecutorDetail\x12x\n" +
-	"\x10container_detail\x18\x01 \x01(\v2F.google.cloud.aiplatform.v1.PipelineTaskExecutorDetail.ContainerDetailB\x03\xe0A\x03H\x00R\x0fcontainerDetail\x12y\n" +
-	"\x11custom_job_detail\x18\x02 \x01(\v2F.google.cloud.aiplatform.v1.PipelineTaskExecutorDetail.CustomJobDetailB\x03\xe0A\x03H\x00R\x0fcustomJobDetail\x1a\xaf\x02\n" +
-	"\x0fContainerDetail\x12F\n" +
-	"\bmain_job\x18\x01 \x01(\tB+\xe0A\x03\xfaA%\n" +
-	"#aiplatform.googleapis.com/CustomJobR\amainJob\x12^\n" +
-	"\x15pre_caching_check_job\x18\x02 \x01(\tB+\xe0A\x03\xfaA%\n" +
-	"#aiplatform.googleapis.com/CustomJobR\x12preCachingCheckJob\x12-\n" +
-	"\x10failed_main_jobs\x18\x03 \x03(\tB\x03\xe0A\x03R\x0efailedMainJobs\x12E\n" +
-	"\x1dfailed_pre_caching_check_jobs\x18\x04 \x03(\tB\x03\xe0A\x03R\x19failedPreCachingCheckJobs\x1av\n" +
-	"\x0fCustomJobDetail\x12=\n" +
-	"\x03job\x18\x01 \x01(\tB+\xe0A\x03\xfaA%\n" +
-	"#aiplatform.googleapis.com/CustomJobR\x03job\x12$\n" +
-	"\vfailed_jobs\x18\x03 \x03(\tB\x03\xe0A\x03R\n" +
+	"\rNOT_TRIGGERED\x10\t\"\xce\x05\n" +
+	"\x1aPipelineTaskExecutorDetail\x12y\n" +
+	"\x10container_detail\x18\x01 \x01(\v2F.google.cloud.aiplatform.v1.PipelineTaskExecutorDetail.ContainerDetailB\x04\xe2A\x01\x03H\x00R\x0fcontainerDetail\x12z\n" +
+	"\x11custom_job_detail\x18\x02 \x01(\v2F.google.cloud.aiplatform.v1.PipelineTaskExecutorDetail.CustomJobDetailB\x04\xe2A\x01\x03H\x00R\x0fcustomJobDetail\x1a\xb3\x02\n" +
+	"\x0fContainerDetail\x12G\n" +
+	"\bmain_job\x18\x01 \x01(\tB,\xe2A\x01\x03\xfaA%\n" +
+	"#aiplatform.googleapis.com/CustomJobR\amainJob\x12_\n" +
+	"\x15pre_caching_check_job\x18\x02 \x01(\tB,\xe2A\x01\x03\xfaA%\n" +
+	"#aiplatform.googleapis.com/CustomJobR\x12preCachingCheckJob\x12.\n" +
+	"\x10failed_main_jobs\x18\x03 \x03(\tB\x04\xe2A\x01\x03R\x0efailedMainJobs\x12F\n" +
+	"\x1dfailed_pre_caching_check_jobs\x18\x04 \x03(\tB\x04\xe2A\x01\x03R\x19failedPreCachingCheckJobs\x1ax\n" +
+	"\x0fCustomJobDetail\x12>\n" +
+	"\x03job\x18\x01 \x01(\tB,\xe2A\x01\x03\xfaA%\n" +
+	"#aiplatform.googleapis.com/CustomJobR\x03job\x12%\n" +
+	"\vfailed_jobs\x18\x03 \x03(\tB\x04\xe2A\x01\x03R\n" +
 	"failedJobsB\t\n" +
 	"\adetailsB\x97\x02\xeaAN\n" +
 	"\x1ecompute.googleapis.com/Network\x12,projects/{project}/global/networks/{network}\n" +

@@ -58,18 +58,18 @@ type LocalInventory struct {
 	// The format of the `{product}` segment in the URL is automatically detected
 	// by the server, supporting two options:
 	//
-	//  1. **Encoded Format**: The `{product}` segment is an unpadded base64url
+	// 1.  **Encoded Format**: The `{product}` segment is an unpadded base64url
 	//     encoded string (RFC 4648 Section 5). The decoded string must result
 	//     in the `content_language~feed_label~offer_id` structure. This encoding
 	//     MUST be used if any part of the product identifier (like `offer_id`)
 	//     contains characters such as `/`, `%`, or `~`.
 	//     *   Example: To represent the product ID `en~US~sku/123` for
-	//     `store_code` "store123", the `{product}` segment must be the
-	//     base64url encoding of this string, which is `ZW5-VVN-c2t1LzEyMw`.
-	//     The full resource name for the local inventory would be
-	//     `accounts/123/products/ZW5-VVN-c2t1LzEyMw/localInventories/store123`.
+	//         `store_code` "store123", the `{product}` segment must be the
+	//         base64url encoding of this string, which is `ZW5-VVN-c2t1LzEyMw`.
+	//         The full resource name for the local inventory would be
+	//         `accounts/123/products/ZW5-VVN-c2t1LzEyMw/localInventories/store123`.
 	//
-	//  2. **Plain Format**: The `{product}` segment is the tilde-separated string
+	// 2.  **Plain Format**: The `{product}` segment is the tilde-separated string
 	//     `content_language~feed_label~offer_id`. This format is suitable only
 	//     when `content_language`, `feed_label`, and `offer_id` do not contain
 	//     URL-problematic characters like `/`, `%`, or `~`.
@@ -187,18 +187,18 @@ type ListLocalInventoriesRequest struct {
 	// The format of the `{product}` segment in the URL is automatically detected
 	// by the server, supporting two options:
 	//
-	//  1. **Encoded Format**: The `{product}` segment is an unpadded base64url
+	// 1.  **Encoded Format**: The `{product}` segment is an unpadded base64url
 	//     encoded string (RFC 4648 Section 5). The decoded string must result
 	//     in the `content_language~feed_label~offer_id` structure. This encoding
 	//     MUST be used if any part of the product identifier (like `offer_id`)
 	//     contains characters such as `/`, `%`, or `~`.
 	//     *   Example: To represent the product ID `en~US~sku/123`, the
-	//     `{product}` segment must be the unpadded base64url encoding of this
-	//     string, which is `ZW5-VVN-c2t1LzEyMw`. The full resource name
-	//     for the product would be
-	//     `accounts/123/products/ZW5-VVN-c2t1LzEyMw`.
+	//         `{product}` segment must be the unpadded base64url encoding of this
+	//         string, which is `ZW5-VVN-c2t1LzEyMw`. The full resource name
+	//         for the product would be
+	//         `accounts/123/products/ZW5-VVN-c2t1LzEyMw`.
 	//
-	//  2. **Plain Format**: The `{product}` segment is the tilde-separated string
+	// 2.  **Plain Format**: The `{product}` segment is the tilde-separated string
 	//     `content_language~feed_label~offer_id`. This format is suitable only
 	//     when `content_language`, `feed_label`, and `offer_id` do not contain
 	//     URL-problematic characters like `/`, `%`, or `~`.
@@ -349,18 +349,18 @@ type InsertLocalInventoryRequest struct {
 	// The format of the `{product}` segment in the URL is automatically detected
 	// by the server, supporting two options:
 	//
-	//  1. **Encoded Format**: The `{product}` segment is an unpadded base64url
+	// 1.  **Encoded Format**: The `{product}` segment is an unpadded base64url
 	//     encoded string (RFC 4648 Section 5). The decoded string must result
 	//     in the `content_language~feed_label~offer_id` structure. This encoding
 	//     MUST be used if any part of the product identifier (like `offer_id`)
 	//     contains characters such as `/`, `%`, or `~`.
 	//     *   Example: To represent the product ID `en~US~sku/123`, the
-	//     `{product}` segment must be the unpadded base64url encoding of this
-	//     string, which is `ZW5-VVN-c2t1LzEyMw`. The full resource name
-	//     for the product would be
-	//     `accounts/123/products/ZW5-VVN-c2t1LzEyMw`.
+	//         `{product}` segment must be the unpadded base64url encoding of this
+	//         string, which is `ZW5-VVN-c2t1LzEyMw`. The full resource name
+	//         for the product would be
+	//         `accounts/123/products/ZW5-VVN-c2t1LzEyMw`.
 	//
-	//  2. **Plain Format**: The `{product}` segment is the tilde-separated string
+	// 2.  **Plain Format**: The `{product}` segment is the tilde-separated string
 	//     `content_language~feed_label~offer_id`. This format is suitable only
 	//     when `content_language`, `feed_label`, and `offer_id` do not contain
 	//     URL-problematic characters like `/`, `%`, or `~`.
@@ -438,19 +438,19 @@ type DeleteLocalInventoryRequest struct {
 	// The format of the `{product}` segment in the URL is automatically detected
 	// by the server, supporting two options:
 	//
-	//  1. **Encoded Format**: The `{product}` segment is an unpadded base64url
+	// 1.  **Encoded Format**: The `{product}` segment is an unpadded base64url
 	//     encoded string (RFC 4648 Section 5). The decoded string must result
 	//     in the `content_language~feed_label~offer_id` structure. This encoding
 	//     MUST be used if any part of the product identifier (like `offer_id`)
 	//     contains characters such as `/`, `%`, or `~`.
 	//     *   Example: To represent the product ID `en~US~sku/123` for
-	//     `store_code` "store123", the `{product}` segment must be the
-	//     unpadded base64url encoding of this string, which is
-	//     `ZW5-VVN-c2t1LzEyMw`. The full resource name for the local
-	//     inventory would be
-	//     `accounts/123/products/ZW5-VVN-c2t1LzEyMw/localInventories/store123`.
+	//         `store_code` "store123", the `{product}` segment must be the
+	//         unpadded base64url encoding of this string, which is
+	//         `ZW5-VVN-c2t1LzEyMw`. The full resource name for the local
+	//         inventory would be
+	//         `accounts/123/products/ZW5-VVN-c2t1LzEyMw/localInventories/store123`.
 	//
-	//  2. **Plain Format**: The `{product}` segment is the tilde-separated string
+	// 2.  **Plain Format**: The `{product}` segment is the tilde-separated string
 	//     `content_language~feed_label~offer_id`. This format is suitable only
 	//     when `content_language`, `feed_label`, and `offer_id` do not contain
 	//     URL-problematic characters like `/`, `%`, or `~`.
@@ -505,28 +505,28 @@ var File_google_shopping_merchant_inventories_v1_localinventory_proto protorefle
 
 const file_google_shopping_merchant_inventories_v1_localinventory_proto_rawDesc = "" +
 	"\n" +
-	"<google/shopping/merchant/inventories/v1/localinventory.proto\x12'google.shopping.merchant.inventories.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a@google/shopping/merchant/inventories/v1/inventories_common.proto\"\xa0\x03\n" +
-	"\x0eLocalInventory\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x03R\x04name\x123\n" +
-	"\x13base64_encoded_name\x18\x0f \x01(\tB\x03\xe0A\x03R\x11base64EncodedName\x12\x1d\n" +
-	"\aaccount\x18\x02 \x01(\x03B\x03\xe0A\x03R\aaccount\x12%\n" +
+	"<google/shopping/merchant/inventories/v1/localinventory.proto\x12'google.shopping.merchant.inventories.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a@google/shopping/merchant/inventories/v1/inventories_common.proto\"\xa3\x03\n" +
+	"\x0eLocalInventory\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04name\x124\n" +
+	"\x13base64_encoded_name\x18\x0f \x01(\tB\x04\xe2A\x01\x03R\x11base64EncodedName\x12\x1e\n" +
+	"\aaccount\x18\x02 \x01(\x03B\x04\xe2A\x01\x03R\aaccount\x12$\n" +
 	"\n" +
-	"store_code\x18\x03 \x01(\tB\x06\xe0A\x02\xe0A\x05R\tstoreCode\x12\x84\x01\n" +
-	"\x1alocal_inventory_attributes\x18\x0e \x01(\v2A.google.shopping.merchant.inventories.v1.LocalInventoryAttributesB\x03\xe0A\x01R\x18localInventoryAttributes:s\xeaAp\n" +
-	")merchantapi.googleapis.com/LocalInventory\x12Caccounts/{account}/products/{product}/localInventories/{store_code}\"\xa4\x01\n" +
-	"\x1bListLocalInventoriesRequest\x12I\n" +
-	"\x06parent\x18\x01 \x01(\tB1\xe0A\x02\xfaA+\x12)merchantapi.googleapis.com/LocalInventoryR\x06parent\x12\x1b\n" +
+	"store_code\x18\x03 \x01(\tB\x05\xe2A\x02\x02\x05R\tstoreCode\x12\x85\x01\n" +
+	"\x1alocal_inventory_attributes\x18\x0e \x01(\v2A.google.shopping.merchant.inventories.v1.LocalInventoryAttributesB\x04\xe2A\x01\x01R\x18localInventoryAttributes:s\xeaAp\n" +
+	")merchantapi.googleapis.com/LocalInventory\x12Caccounts/{account}/products/{product}/localInventories/{store_code}\"\xa5\x01\n" +
+	"\x1bListLocalInventoriesRequest\x12J\n" +
+	"\x06parent\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\x12)merchantapi.googleapis.com/LocalInventoryR\x06parent\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
 	"page_token\x18\x03 \x01(\tR\tpageToken\"\xac\x01\n" +
 	"\x1cListLocalInventoriesResponse\x12d\n" +
 	"\x11local_inventories\x18\x01 \x03(\v27.google.shopping.merchant.inventories.v1.LocalInventoryR\x10localInventories\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xcf\x01\n" +
-	"\x1bInsertLocalInventoryRequest\x12I\n" +
-	"\x06parent\x18\x01 \x01(\tB1\xe0A\x02\xfaA+\x12)merchantapi.googleapis.com/LocalInventoryR\x06parent\x12e\n" +
-	"\x0flocal_inventory\x18\x02 \x01(\v27.google.shopping.merchant.inventories.v1.LocalInventoryB\x03\xe0A\x02R\x0elocalInventory\"d\n" +
-	"\x1bDeleteLocalInventoryRequest\x12E\n" +
-	"\x04name\x18\x01 \x01(\tB1\xe0A\x02\xfaA+\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xd1\x01\n" +
+	"\x1bInsertLocalInventoryRequest\x12J\n" +
+	"\x06parent\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\x12)merchantapi.googleapis.com/LocalInventoryR\x06parent\x12f\n" +
+	"\x0flocal_inventory\x18\x02 \x01(\v27.google.shopping.merchant.inventories.v1.LocalInventoryB\x04\xe2A\x01\x02R\x0elocalInventory\"e\n" +
+	"\x1bDeleteLocalInventoryRequest\x12F\n" +
+	"\x04name\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\n" +
 	")merchantapi.googleapis.com/LocalInventoryR\x04name2\x98\x06\n" +
 	"\x15LocalInventoryService\x12\xf5\x01\n" +
 	"\x14ListLocalInventories\x12D.google.shopping.merchant.inventories.v1.ListLocalInventoriesRequest\x1aE.google.shopping.merchant.inventories.v1.ListLocalInventoriesResponse\"P\xdaA\x06parent\x82\xd3\xe4\x93\x02A\x12?/inventories/v1/{parent=accounts/*/products/*}/localInventories\x12\xf6\x01\n" +

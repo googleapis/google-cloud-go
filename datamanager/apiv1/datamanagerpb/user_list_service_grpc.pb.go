@@ -53,13 +53,13 @@ type UserListServiceClient interface {
 	// This method supports the following optional headers to define how the API
 	// authorizes access for the request:
 	//
-	//   - `login-account`: (Optional) The resource name of the account where the
-	//     Google Account of the credentials is a user. If not set, defaults to the
-	//     account of the request. Format:
-	//     `accountTypes/{loginAccountType}/accounts/{loginAccountId}`
-	//   - `linked-account`: (Optional) The resource name of the account with an
-	//     established product link to the `login-account`. Format:
-	//     `accountTypes/{linkedAccountType}/accounts/{linkedAccountId}`
+	// * `login-account`: (Optional) The resource name of the account where the
+	//   Google Account of the credentials is a user. If not set, defaults to the
+	//   account of the request. Format:
+	//   `accountTypes/{loginAccountType}/accounts/{loginAccountId}`
+	// * `linked-account`: (Optional) The resource name of the account with an
+	//    established product link to the `login-account`. Format:
+	//    `accountTypes/{linkedAccountType}/accounts/{linkedAccountId}`
 	GetUserList(ctx context.Context, in *GetUserListRequest, opts ...grpc.CallOption) (*UserList, error)
 	// Lists UserLists.
 	//
@@ -68,13 +68,13 @@ type UserListServiceClient interface {
 	// This method supports the following optional headers to define how the API
 	// authorizes access for the request:
 	//
-	//   - `login-account`: (Optional) The resource name of the account where the
-	//     Google Account of the credentials is a user. If not set, defaults to the
-	//     account of the request. Format:
-	//     `accountTypes/{loginAccountType}/accounts/{loginAccountId}`
-	//   - `linked-account`: (Optional) The resource name of the account with an
-	//     established product link to the `login-account`. Format:
-	//     `accountTypes/{linkedAccountType}/accounts/{linkedAccountId}`
+	// * `login-account`: (Optional) The resource name of the account where the
+	//   Google Account of the credentials is a user. If not set, defaults to the
+	//   account of the request. Format:
+	//   `accountTypes/{loginAccountType}/accounts/{loginAccountId}`
+	// * `linked-account`: (Optional) The resource name of the account with an
+	//    established product link to the `login-account`. Format:
+	//    `accountTypes/{linkedAccountType}/accounts/{linkedAccountId}`
 	ListUserLists(ctx context.Context, in *ListUserListsRequest, opts ...grpc.CallOption) (*ListUserListsResponse, error)
 	// Creates a UserList.
 	//
@@ -83,13 +83,13 @@ type UserListServiceClient interface {
 	// This method supports the following optional headers to define how the API
 	// authorizes access for the request:
 	//
-	//   - `login-account`: (Optional) The resource name of the account where the
-	//     Google Account of the credentials is a user. If not set, defaults to the
-	//     account of the request. Format:
-	//     `accountTypes/{loginAccountType}/accounts/{loginAccountId}`
-	//   - `linked-account`: (Optional) The resource name of the account with an
-	//     established product link to the `login-account`. Format:
-	//     `accountTypes/{linkedAccountType}/accounts/{linkedAccountId}`
+	// * `login-account`: (Optional) The resource name of the account where the
+	//   Google Account of the credentials is a user. If not set, defaults to the
+	//   account of the request. Format:
+	//   `accountTypes/{loginAccountType}/accounts/{loginAccountId}`
+	// * `linked-account`: (Optional) The resource name of the account with an
+	//    established product link to the `login-account`. Format:
+	//    `accountTypes/{linkedAccountType}/accounts/{linkedAccountId}`
 	CreateUserList(ctx context.Context, in *CreateUserListRequest, opts ...grpc.CallOption) (*UserList, error)
 	// Updates a UserList.
 	//
@@ -98,13 +98,13 @@ type UserListServiceClient interface {
 	// This method supports the following optional headers to define how the API
 	// authorizes access for the request:
 	//
-	//   - `login-account`: (Optional) The resource name of the account where the
-	//     Google Account of the credentials is a user. If not set, defaults to the
-	//     account of the request. Format:
-	//     `accountTypes/{loginAccountType}/accounts/{loginAccountId}`
-	//   - `linked-account`: (Optional) The resource name of the account with an
-	//     established product link to the `login-account`. Format:
-	//     `accountTypes/{linkedAccountType}/accounts/{linkedAccountId}`
+	// * `login-account`: (Optional) The resource name of the account where the
+	//   Google Account of the credentials is a user. If not set, defaults to the
+	//   account of the request. Format:
+	//   `accountTypes/{loginAccountType}/accounts/{loginAccountId}`
+	// * `linked-account`: (Optional) The resource name of the account with an
+	//    established product link to the `login-account`. Format:
+	//    `accountTypes/{linkedAccountType}/accounts/{linkedAccountId}`
 	UpdateUserList(ctx context.Context, in *UpdateUserListRequest, opts ...grpc.CallOption) (*UserList, error)
 	// Deletes a UserList.
 	//
@@ -113,13 +113,13 @@ type UserListServiceClient interface {
 	// This method supports the following optional headers to define how the API
 	// authorizes access for the request:
 	//
-	//   - `login-account`: (Optional) The resource name of the account where the
-	//     Google Account of the credentials is a user. If not set, defaults to the
-	//     account of the request. Format:
-	//     `accountTypes/{loginAccountType}/accounts/{loginAccountId}`
-	//   - `linked-account`: (Optional) The resource name of the account with an
-	//     established product link to the `login-account`. Format:
-	//     `accountTypes/{linkedAccountType}/accounts/{linkedAccountId}`
+	// * `login-account`: (Optional) The resource name of the account where the
+	//   Google Account of the credentials is a user. If not set, defaults to the
+	//   account of the request. Format:
+	//   `accountTypes/{loginAccountType}/accounts/{loginAccountId}`
+	// * `linked-account`: (Optional) The resource name of the account with an
+	//    established product link to the `login-account`. Format:
+	//    `accountTypes/{linkedAccountType}/accounts/{linkedAccountId}`
 	DeleteUserList(ctx context.Context, in *DeleteUserListRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 }
 
@@ -187,13 +187,13 @@ type UserListServiceServer interface {
 	// This method supports the following optional headers to define how the API
 	// authorizes access for the request:
 	//
-	//   - `login-account`: (Optional) The resource name of the account where the
-	//     Google Account of the credentials is a user. If not set, defaults to the
-	//     account of the request. Format:
-	//     `accountTypes/{loginAccountType}/accounts/{loginAccountId}`
-	//   - `linked-account`: (Optional) The resource name of the account with an
-	//     established product link to the `login-account`. Format:
-	//     `accountTypes/{linkedAccountType}/accounts/{linkedAccountId}`
+	// * `login-account`: (Optional) The resource name of the account where the
+	//   Google Account of the credentials is a user. If not set, defaults to the
+	//   account of the request. Format:
+	//   `accountTypes/{loginAccountType}/accounts/{loginAccountId}`
+	// * `linked-account`: (Optional) The resource name of the account with an
+	//    established product link to the `login-account`. Format:
+	//    `accountTypes/{linkedAccountType}/accounts/{linkedAccountId}`
 	GetUserList(context.Context, *GetUserListRequest) (*UserList, error)
 	// Lists UserLists.
 	//
@@ -202,13 +202,13 @@ type UserListServiceServer interface {
 	// This method supports the following optional headers to define how the API
 	// authorizes access for the request:
 	//
-	//   - `login-account`: (Optional) The resource name of the account where the
-	//     Google Account of the credentials is a user. If not set, defaults to the
-	//     account of the request. Format:
-	//     `accountTypes/{loginAccountType}/accounts/{loginAccountId}`
-	//   - `linked-account`: (Optional) The resource name of the account with an
-	//     established product link to the `login-account`. Format:
-	//     `accountTypes/{linkedAccountType}/accounts/{linkedAccountId}`
+	// * `login-account`: (Optional) The resource name of the account where the
+	//   Google Account of the credentials is a user. If not set, defaults to the
+	//   account of the request. Format:
+	//   `accountTypes/{loginAccountType}/accounts/{loginAccountId}`
+	// * `linked-account`: (Optional) The resource name of the account with an
+	//    established product link to the `login-account`. Format:
+	//    `accountTypes/{linkedAccountType}/accounts/{linkedAccountId}`
 	ListUserLists(context.Context, *ListUserListsRequest) (*ListUserListsResponse, error)
 	// Creates a UserList.
 	//
@@ -217,13 +217,13 @@ type UserListServiceServer interface {
 	// This method supports the following optional headers to define how the API
 	// authorizes access for the request:
 	//
-	//   - `login-account`: (Optional) The resource name of the account where the
-	//     Google Account of the credentials is a user. If not set, defaults to the
-	//     account of the request. Format:
-	//     `accountTypes/{loginAccountType}/accounts/{loginAccountId}`
-	//   - `linked-account`: (Optional) The resource name of the account with an
-	//     established product link to the `login-account`. Format:
-	//     `accountTypes/{linkedAccountType}/accounts/{linkedAccountId}`
+	// * `login-account`: (Optional) The resource name of the account where the
+	//   Google Account of the credentials is a user. If not set, defaults to the
+	//   account of the request. Format:
+	//   `accountTypes/{loginAccountType}/accounts/{loginAccountId}`
+	// * `linked-account`: (Optional) The resource name of the account with an
+	//    established product link to the `login-account`. Format:
+	//    `accountTypes/{linkedAccountType}/accounts/{linkedAccountId}`
 	CreateUserList(context.Context, *CreateUserListRequest) (*UserList, error)
 	// Updates a UserList.
 	//
@@ -232,13 +232,13 @@ type UserListServiceServer interface {
 	// This method supports the following optional headers to define how the API
 	// authorizes access for the request:
 	//
-	//   - `login-account`: (Optional) The resource name of the account where the
-	//     Google Account of the credentials is a user. If not set, defaults to the
-	//     account of the request. Format:
-	//     `accountTypes/{loginAccountType}/accounts/{loginAccountId}`
-	//   - `linked-account`: (Optional) The resource name of the account with an
-	//     established product link to the `login-account`. Format:
-	//     `accountTypes/{linkedAccountType}/accounts/{linkedAccountId}`
+	// * `login-account`: (Optional) The resource name of the account where the
+	//   Google Account of the credentials is a user. If not set, defaults to the
+	//   account of the request. Format:
+	//   `accountTypes/{loginAccountType}/accounts/{loginAccountId}`
+	// * `linked-account`: (Optional) The resource name of the account with an
+	//    established product link to the `login-account`. Format:
+	//    `accountTypes/{linkedAccountType}/accounts/{linkedAccountId}`
 	UpdateUserList(context.Context, *UpdateUserListRequest) (*UserList, error)
 	// Deletes a UserList.
 	//
@@ -247,13 +247,13 @@ type UserListServiceServer interface {
 	// This method supports the following optional headers to define how the API
 	// authorizes access for the request:
 	//
-	//   - `login-account`: (Optional) The resource name of the account where the
-	//     Google Account of the credentials is a user. If not set, defaults to the
-	//     account of the request. Format:
-	//     `accountTypes/{loginAccountType}/accounts/{loginAccountId}`
-	//   - `linked-account`: (Optional) The resource name of the account with an
-	//     established product link to the `login-account`. Format:
-	//     `accountTypes/{linkedAccountType}/accounts/{linkedAccountId}`
+	// * `login-account`: (Optional) The resource name of the account where the
+	//   Google Account of the credentials is a user. If not set, defaults to the
+	//   account of the request. Format:
+	//   `accountTypes/{loginAccountType}/accounts/{loginAccountId}`
+	// * `linked-account`: (Optional) The resource name of the account with an
+	//    established product link to the `login-account`. Format:
+	//    `accountTypes/{linkedAccountType}/accounts/{linkedAccountId}`
 	DeleteUserList(context.Context, *DeleteUserListRequest) (*emptypb.Empty, error)
 }
 

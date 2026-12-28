@@ -278,6 +278,7 @@ func ExampleSignedURL() {
 		// TODO: handle error.
 	}
 	url, err := storage.SignedURL("my-bucket", "my-object", &storage.SignedURLOptions{
+		Scheme:         storage.SigningSchemeV4,
 		GoogleAccessID: "xxx@developer.gserviceaccount.com",
 		PrivateKey:     pkey,
 		Method:         "GET",

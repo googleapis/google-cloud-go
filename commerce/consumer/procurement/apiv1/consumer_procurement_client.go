@@ -355,10 +355,51 @@ func NewConsumerProcurementClient(ctx context.Context, opts ...option.ClientOpti
 		client.CallOptions.CancelOrder = append(client.CallOptions.CancelOrder, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "cloudcommerceconsumerprocurement",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/commerce/consumer/procurement/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "cloudcommerceconsumerprocurement.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.PlaceOrder = append(client.CallOptions.PlaceOrder, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOrder = append(client.CallOptions.GetOrder, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOrders = append(client.CallOptions.ListOrders, gax.WithClientTracing(tracing))
+		client.CallOptions.ModifyOrder = append(client.CallOptions.ModifyOrder, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOrder = append(client.CallOptions.CancelOrder, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "cloudcommerceconsumerprocurement",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/commerce/consumer/procurement/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "cloudcommerceconsumerprocurement.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.PlaceOrder = append(client.CallOptions.PlaceOrder, gax.WithClientLogging(logging))
+		client.CallOptions.GetOrder = append(client.CallOptions.GetOrder, gax.WithClientLogging(logging))
+		client.CallOptions.ListOrders = append(client.CallOptions.ListOrders, gax.WithClientLogging(logging))
+		client.CallOptions.ModifyOrder = append(client.CallOptions.ModifyOrder, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOrder = append(client.CallOptions.CancelOrder, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -446,11 +487,11 @@ func NewConsumerProcurementRESTClient(ctx context.Context, opts ...option.Client
 		return nil, err
 	}
 
-	callOpts := defaultConsumerProcurementRESTCallOptions()
+	client := ConsumerProcurementClient{CallOptions: defaultConsumerProcurementRESTCallOptions()}
 	c := &consumerProcurementRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -467,17 +508,55 @@ func NewConsumerProcurementRESTClient(ctx context.Context, opts ...option.Client
 			}),
 		)
 
-		callOpts.PlaceOrder = append(callOpts.PlaceOrder, gax.WithClientMetrics(metrics))
-		callOpts.GetOrder = append(callOpts.GetOrder, gax.WithClientMetrics(metrics))
-		callOpts.ListOrders = append(callOpts.ListOrders, gax.WithClientMetrics(metrics))
-		callOpts.ModifyOrder = append(callOpts.ModifyOrder, gax.WithClientMetrics(metrics))
-		callOpts.CancelOrder = append(callOpts.CancelOrder, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.PlaceOrder = append(client.CallOptions.PlaceOrder, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOrder = append(client.CallOptions.GetOrder, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOrders = append(client.CallOptions.ListOrders, gax.WithClientMetrics(metrics))
+		client.CallOptions.ModifyOrder = append(client.CallOptions.ModifyOrder, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOrder = append(client.CallOptions.CancelOrder, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "cloudcommerceconsumerprocurement",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/commerce/consumer/procurement/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "cloudcommerceconsumerprocurement.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.PlaceOrder = append(client.CallOptions.PlaceOrder, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOrder = append(client.CallOptions.GetOrder, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOrders = append(client.CallOptions.ListOrders, gax.WithClientTracing(tracing))
+		client.CallOptions.ModifyOrder = append(client.CallOptions.ModifyOrder, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOrder = append(client.CallOptions.CancelOrder, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "cloudcommerceconsumerprocurement",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/commerce/consumer/procurement/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "cloudcommerceconsumerprocurement.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.PlaceOrder = append(client.CallOptions.PlaceOrder, gax.WithClientLogging(logging))
+		client.CallOptions.GetOrder = append(client.CallOptions.GetOrder, gax.WithClientLogging(logging))
+		client.CallOptions.ListOrders = append(client.CallOptions.ListOrders, gax.WithClientLogging(logging))
+		client.CallOptions.ModifyOrder = append(client.CallOptions.ModifyOrder, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOrder = append(client.CallOptions.CancelOrder, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -485,7 +564,8 @@ func NewConsumerProcurementRESTClient(ctx context.Context, opts ...option.Client
 	}
 	c.LROClient = &opClient
 
-	return &ConsumerProcurementClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultConsumerProcurementRESTClientOptions() []option.ClientOption {
@@ -530,9 +610,6 @@ func (c *consumerProcurementGRPCClient) PlaceOrder(ctx context.Context, req *pro
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//cloudcommerceconsumerprocurement.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerce.consumer.procurement.v1.ConsumerProcurementService/PlaceOrder")
 	}
@@ -721,6 +798,11 @@ func (c *consumerProcurementRESTClient) PlaceOrder(ctx context.Context, req *pro
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/orders:place", req.GetParent())
 
 	params := url.Values{}
@@ -734,13 +816,11 @@ func (c *consumerProcurementRESTClient) PlaceOrder(ctx context.Context, req *pro
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//cloudcommerceconsumerprocurement.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerce.consumer.procurement.v1.ConsumerProcurementService/PlaceOrder")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=billingAccounts/*}/orders:place")
 	}
+	opts = append((*c.CallOptions).PlaceOrder[0:len((*c.CallOptions).PlaceOrder):len((*c.CallOptions).PlaceOrder)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -784,6 +864,11 @@ func (c *consumerProcurementRESTClient) PlaceOrder(ctx context.Context, req *pro
 func (c *consumerProcurementRESTClient) GetOrder(ctx context.Context, req *procurementpb.GetOrderRequest, opts ...gax.CallOption) (*procurementpb.Order, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -838,6 +923,11 @@ func (c *consumerProcurementRESTClient) GetOrder(ctx context.Context, req *procu
 // resources that the user has access to, within the scope of the parent
 // resource.
 func (c *consumerProcurementRESTClient) ListOrders(ctx context.Context, req *procurementpb.ListOrdersRequest, opts ...gax.CallOption) *OrderIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerce.consumer.procurement.v1.ConsumerProcurementService/ListOrders")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=billingAccounts/*}/orders")
+	}
+	opts = append((*c.CallOptions).ListOrders[0:len((*c.CallOptions).ListOrders):len((*c.CallOptions).ListOrders)], opts...)
 	it := &OrderIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -853,6 +943,11 @@ func (c *consumerProcurementRESTClient) ListOrders(ctx context.Context, req *pro
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/orders", req.GetParent())
@@ -872,7 +967,10 @@ func (c *consumerProcurementRESTClient) ListOrders(ctx context.Context, req *pro
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -882,6 +980,7 @@ func (c *consumerProcurementRESTClient) ListOrders(ctx context.Context, req *pro
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOrders")
@@ -930,6 +1029,11 @@ func (c *consumerProcurementRESTClient) ModifyOrder(ctx context.Context, req *pr
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:modify", req.GetName())
 
 	params := url.Values{}
@@ -947,6 +1051,7 @@ func (c *consumerProcurementRESTClient) ModifyOrder(ctx context.Context, req *pr
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerce.consumer.procurement.v1.ConsumerProcurementService/ModifyOrder")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=billingAccounts/*/orders/*}:modify")
 	}
+	opts = append((*c.CallOptions).ModifyOrder[0:len((*c.CallOptions).ModifyOrder):len((*c.CallOptions).ModifyOrder)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -999,6 +1104,11 @@ func (c *consumerProcurementRESTClient) CancelOrder(ctx context.Context, req *pr
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:cancel", req.GetName())
 
 	params := url.Values{}
@@ -1016,6 +1126,7 @@ func (c *consumerProcurementRESTClient) CancelOrder(ctx context.Context, req *pr
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerce.consumer.procurement.v1.ConsumerProcurementService/CancelOrder")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=billingAccounts/*/orders/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOrder[0:len((*c.CallOptions).CancelOrder):len((*c.CallOptions).CancelOrder)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1058,6 +1169,11 @@ func (c *consumerProcurementRESTClient) CancelOrder(ctx context.Context, req *pr
 func (c *consumerProcurementRESTClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())

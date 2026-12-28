@@ -53,36 +53,32 @@ type ResolveServiceRequest struct {
 	// General `filter` string syntax:
 	// `<field> <operator> <value> (<logical connector>)`
 	//
-	//   - `<field>` can be `name`, `address`, `port`, or `metadata.<key>` for
+	// *   `<field>` can be `name`, `address`, `port`, or `metadata.<key>` for
 	//     map field
-	//   - `<operator>` can be `<`, `>`, `<=`, `>=`, `!=`, `=`, `:`. Of which `:`
+	// *   `<operator>` can be `<`, `>`, `<=`, `>=`, `!=`, `=`, `:`. Of which `:`
 	//     means `HAS`, and is roughly the same as `=`
-	//   - `<value>` must be the same data type as field
-	//   - `<logical connector>` can be `AND`, `OR`, `NOT`
+	// *   `<value>` must be the same data type as field
+	// *   `<logical connector>` can be `AND`, `OR`, `NOT`
 	//
 	// Examples of valid filters:
 	//
-	//   - `metadata.owner` returns endpoints that have a annotation with the key
+	// *   `metadata.owner` returns endpoints that have a annotation with the key
 	//     `owner`, this is the same as `metadata:owner`
-	//   - `metadata.protocol=gRPC` returns endpoints that have key/value
+	// *   `metadata.protocol=gRPC` returns endpoints that have key/value
 	//     `protocol=gRPC`
-	//   - `address=192.108.1.105` returns endpoints that have this address
-	//   - `port>8080` returns endpoints that have port number larger than 8080
-	//
+	// *   `address=192.108.1.105` returns endpoints that have this address
+	// *   `port>8080` returns endpoints that have port number larger than 8080
 	// *
 	// `name>projects/my-project/locations/us-east1/namespaces/my-namespace/services/my-service/endpoints/endpoint-c`
-	//
-	//	returns endpoints that have name that is alphabetically later than the
-	//	string, so "endpoint-e" is returned but "endpoint-a" is not
-	//
+	//     returns endpoints that have name that is alphabetically later than the
+	//     string, so "endpoint-e" is returned but "endpoint-a" is not
 	// *
 	// `name=projects/my-project/locations/us-central1/namespaces/my-namespace/services/my-service/endpoints/ep-1`
-	//
-	//	returns the endpoint that has an endpoint_id equal to `ep-1`
-	//   - `metadata.owner!=sd AND metadata.foo=bar` returns endpoints that have
+	//      returns the endpoint that has an endpoint_id equal to `ep-1`
+	// *   `metadata.owner!=sd AND metadata.foo=bar` returns endpoints that have
 	//     `owner` in annotation key but value is not `sd` AND have key/value
-	//     `foo=bar`
-	//   - `doesnotexist.foo=bar` returns an empty list. Note that endpoint
+	//      `foo=bar`
+	// *   `doesnotexist.foo=bar` returns an empty list. Note that endpoint
 	//     doesn't have a field called "doesnotexist". Since the filter does not
 	//     match any endpoint, it returns no results
 	//
@@ -194,12 +190,12 @@ var File_google_cloud_servicedirectory_v1beta1_lookup_service_proto protoreflect
 
 const file_google_cloud_servicedirectory_v1beta1_lookup_service_proto_rawDesc = "" +
 	"\n" +
-	":google/cloud/servicedirectory/v1beta1/lookup_service.proto\x12%google.cloud.servicedirectory.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a3google/cloud/servicedirectory/v1beta1/service.proto\"\xb4\x01\n" +
-	"\x15ResolveServiceRequest\x12C\n" +
-	"\x04name\x18\x01 \x01(\tB/\xe0A\x02\xfaA)\n" +
-	"'servicedirectory.googleapis.com/ServiceR\x04name\x12(\n" +
-	"\rmax_endpoints\x18\x02 \x01(\x05B\x03\xe0A\x01R\fmaxEndpoints\x12,\n" +
-	"\x0fendpoint_filter\x18\x03 \x01(\tB\x03\xe0A\x01R\x0eendpointFilter\"b\n" +
+	":google/cloud/servicedirectory/v1beta1/lookup_service.proto\x12%google.cloud.servicedirectory.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a3google/cloud/servicedirectory/v1beta1/service.proto\"\xb7\x01\n" +
+	"\x15ResolveServiceRequest\x12D\n" +
+	"\x04name\x18\x01 \x01(\tB0\xe2A\x01\x02\xfaA)\n" +
+	"'servicedirectory.googleapis.com/ServiceR\x04name\x12)\n" +
+	"\rmax_endpoints\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\fmaxEndpoints\x12-\n" +
+	"\x0fendpoint_filter\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\x0eendpointFilter\"b\n" +
 	"\x16ResolveServiceResponse\x12H\n" +
 	"\aservice\x18\x01 \x01(\v2..google.cloud.servicedirectory.v1beta1.ServiceR\aservice2\xc7\x02\n" +
 	"\rLookupService\x12\xe0\x01\n" +

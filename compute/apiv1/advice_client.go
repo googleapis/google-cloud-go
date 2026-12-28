@@ -39,12 +39,20 @@ var newAdviceClientHook clientHook
 
 // AdviceCallOptions contains the retry settings for each method of AdviceClient.
 type AdviceCallOptions struct {
-	CalendarMode []gax.CallOption
+	CalendarMode    []gax.CallOption
+	Capacity        []gax.CallOption
+	CapacityHistory []gax.CallOption
 }
 
 func defaultAdviceRESTCallOptions() *AdviceCallOptions {
 	return &AdviceCallOptions{
 		CalendarMode: []gax.CallOption{
+			gax.WithTimeout(600000 * time.Millisecond),
+		},
+		Capacity: []gax.CallOption{
+			gax.WithTimeout(600000 * time.Millisecond),
+		},
+		CapacityHistory: []gax.CallOption{
 			gax.WithTimeout(600000 * time.Millisecond),
 		},
 	}
@@ -56,12 +64,16 @@ type internalAdviceClient interface {
 	setGoogleClientInfo(...string)
 	Connection() *grpc.ClientConn
 	CalendarMode(context.Context, *computepb.CalendarModeAdviceRpcRequest, ...gax.CallOption) (*computepb.CalendarModeAdviceResponse, error)
+	Capacity(context.Context, *computepb.CapacityAdviceRpcRequest, ...gax.CallOption) (*computepb.CapacityAdviceResponse, error)
+	CapacityHistory(context.Context, *computepb.CapacityHistoryAdviceRequest, ...gax.CallOption) (*computepb.CapacityHistoryResponse, error)
 }
 
 // AdviceClient is a client for interacting with Compute Engine API.
 // Methods, except Close, may be called concurrently. However, fields must not be modified concurrently with method calls.
 //
 // The Advice API.
+//
+// This client uses Advice version 2026-11-01.
 type AdviceClient struct {
 	// The internal transport-dependent client.
 	internalClient internalAdviceClient
@@ -101,6 +113,18 @@ func (c *AdviceClient) CalendarMode(ctx context.Context, req *computepb.Calendar
 	return c.internalClient.CalendarMode(ctx, req, opts...)
 }
 
+// Capacity advice on making real-time decisions (such as choosing zone or
+// machine types) during deployment to maximize your chances of obtaining
+// capacity.
+func (c *AdviceClient) Capacity(ctx context.Context, req *computepb.CapacityAdviceRpcRequest, opts ...gax.CallOption) (*computepb.CapacityAdviceResponse, error) {
+	return c.internalClient.Capacity(ctx, req, opts...)
+}
+
+// CapacityHistory gets the capacity history.
+func (c *AdviceClient) CapacityHistory(ctx context.Context, req *computepb.CapacityHistoryAdviceRequest, opts ...gax.CallOption) (*computepb.CapacityHistoryResponse, error) {
+	return c.internalClient.CapacityHistory(ctx, req, opts...)
+}
+
 // Methods, except Close, may be called concurrently. However, fields must not be modified concurrently with method calls.
 type adviceRESTClient struct {
 	// The http endpoint to connect to.
@@ -138,11 +162,11 @@ func NewAdviceRESTClient(ctx context.Context, opts ...option.ClientOption) (*Adv
 		return nil, err
 	}
 
-	callOpts := defaultAdviceRESTCallOptions()
+	client := AdviceClient{CallOptions: defaultAdviceRESTCallOptions()}
 	c := &adviceRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -159,10 +183,44 @@ func NewAdviceRESTClient(ctx context.Context, opts ...option.ClientOption) (*Adv
 			}),
 		)
 
-		callOpts.CalendarMode = append(callOpts.CalendarMode, gax.WithClientMetrics(metrics))
+		client.CallOptions.CalendarMode = append(client.CallOptions.CalendarMode, gax.WithClientMetrics(metrics))
+		client.CallOptions.Capacity = append(client.CallOptions.Capacity, gax.WithClientMetrics(metrics))
+		client.CallOptions.CapacityHistory = append(client.CallOptions.CapacityHistory, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "compute",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/compute/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "compute.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CalendarMode = append(client.CallOptions.CalendarMode, gax.WithClientTracing(tracing))
+		client.CallOptions.Capacity = append(client.CallOptions.Capacity, gax.WithClientTracing(tracing))
+		client.CallOptions.CapacityHistory = append(client.CallOptions.CapacityHistory, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "compute",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/compute/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "compute.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CalendarMode = append(client.CallOptions.CalendarMode, gax.WithClientLogging(logging))
+		client.CallOptions.Capacity = append(client.CallOptions.Capacity, gax.WithClientLogging(logging))
+		client.CallOptions.CapacityHistory = append(client.CallOptions.CapacityHistory, gax.WithClientLogging(logging))
 	}
 
-	return &AdviceClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultAdviceRESTClientOptions() []option.ClientOption {
@@ -185,6 +243,7 @@ func (c *adviceRESTClient) setGoogleClientInfo(keyval ...string) {
 	kv = append(kv, "gapic", getVersionClient(), "gax", gax.Version, "rest", "UNKNOWN", "pb", protoVersion)
 	c.xGoogHeaders = []string{
 		"x-goog-api-client", gax.XGoogHeader(kv...),
+		"x-goog-api-version", "2026-11-01",
 	}
 }
 
@@ -219,6 +278,12 @@ func (c *adviceRESTClient) CalendarMode(ctx context.Context, req *computepb.Cale
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetProject(),
+		req.GetRegion(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/compute/v1/projects/%v/regions/%v/advice/calendarMode", req.GetProject(), req.GetRegion())
 
 	// Build HTTP headers from client and context metadata.
@@ -227,9 +292,6 @@ func (c *adviceRESTClient) CalendarMode(ctx context.Context, req *computepb.Cale
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//compute.googleapis.com/projects/%v/regions/%v", req.GetProject(), req.GetRegion()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.compute.v1.Advice/CalendarMode")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/compute/v1/projects/{project}/regions/{region}/advice/calendarMode")
@@ -249,6 +311,132 @@ func (c *adviceRESTClient) CalendarMode(ctx context.Context, req *computepb.Cale
 		httpReq.Header = headers
 
 		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "CalendarMode")
+		if err != nil {
+			return err
+		}
+
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+	return resp, nil
+}
+
+// Capacity advice on making real-time decisions (such as choosing zone or
+// machine types) during deployment to maximize your chances of obtaining
+// capacity.
+func (c *adviceRESTClient) Capacity(ctx context.Context, req *computepb.CapacityAdviceRpcRequest, opts ...gax.CallOption) (*computepb.CapacityAdviceResponse, error) {
+	m := protojson.MarshalOptions{AllowPartial: true}
+	body := req.GetCapacityAdviceRequestResource()
+	jsonReq, err := m.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetProject(),
+		req.GetRegion(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/compute/v1/projects/%v/regions/%v/advice/capacity", req.GetProject(), req.GetRegion())
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v&%s=%v", "project", url.QueryEscape(req.GetProject()), "region", url.QueryEscape(req.GetRegion()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.compute.v1.Advice/Capacity")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/compute/v1/projects/{project}/regions/{region}/advice/capacity")
+	}
+	opts = append((*c.CallOptions).Capacity[0:len((*c.CallOptions).Capacity):len((*c.CallOptions).Capacity)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &computepb.CapacityAdviceResponse{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("POST", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "Capacity")
+		if err != nil {
+			return err
+		}
+
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+	return resp, nil
+}
+
+// CapacityHistory gets the capacity history.
+func (c *adviceRESTClient) CapacityHistory(ctx context.Context, req *computepb.CapacityHistoryAdviceRequest, opts ...gax.CallOption) (*computepb.CapacityHistoryResponse, error) {
+	m := protojson.MarshalOptions{AllowPartial: true}
+	body := req.GetCapacityHistoryRequestResource()
+	jsonReq, err := m.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetProject(),
+		req.GetRegion(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/compute/v1/projects/%v/regions/%v/advice/capacityHistory", req.GetProject(), req.GetRegion())
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v&%s=%v", "project", url.QueryEscape(req.GetProject()), "region", url.QueryEscape(req.GetRegion()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.compute.v1.Advice/CapacityHistory")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/compute/v1/projects/{project}/regions/{region}/advice/capacityHistory")
+	}
+	opts = append((*c.CallOptions).CapacityHistory[0:len((*c.CallOptions).CapacityHistory):len((*c.CallOptions).CapacityHistory)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &computepb.CapacityHistoryResponse{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("POST", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "CapacityHistory")
 		if err != nil {
 			return err
 		}

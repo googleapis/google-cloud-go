@@ -56,11 +56,13 @@ const (
 	// Read-only. Login for a service account that belongs to the
 	// Cloud IAM group.
 	User_CLOUD_IAM_GROUP_SERVICE_ACCOUNT User_SqlUserType = 5
-	// Cloud IAM workforce identity user managed via workforce identity
-	// federation.
+	// Cloud IAM workforce identity managed by Workforce Identity
+	// Federation.
 	User_CLOUD_IAM_WORKFORCE_IDENTITY User_SqlUserType = 6
 	// Microsoft Entra ID user.
 	User_ENTRAID_USER User_SqlUserType = 7
+	// Active Directory user.
+	User_ACTIVE_DIRECTORY_USER User_SqlUserType = 8
 )
 
 // Enum value maps for User_SqlUserType.
@@ -74,6 +76,7 @@ var (
 		5: "CLOUD_IAM_GROUP_SERVICE_ACCOUNT",
 		6: "CLOUD_IAM_WORKFORCE_IDENTITY",
 		7: "ENTRAID_USER",
+		8: "ACTIVE_DIRECTORY_USER",
 	}
 	User_SqlUserType_value = map[string]int32{
 		"BUILT_IN":                        0,
@@ -84,6 +87,7 @@ var (
 		"CLOUD_IAM_GROUP_SERVICE_ACCOUNT": 5,
 		"CLOUD_IAM_WORKFORCE_IDENTITY":    6,
 		"ENTRAID_USER":                    7,
+		"ACTIVE_DIRECTORY_USER":           8,
 	}
 )
 
@@ -238,7 +242,9 @@ type SqlUsersDeleteRequest struct {
 	// Name of the user in the instance.
 	Name string `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
 	// Project ID of the project that contains the instance.
-	Project       string `protobuf:"bytes,4,opt,name=project,proto3" json:"project,omitempty"`
+	Project string `protobuf:"bytes,4,opt,name=project,proto3" json:"project,omitempty"`
+	// Optional. Region of the Cloud SQL instance.
+	Location      string `protobuf:"bytes,5,opt,name=location,proto3" json:"location,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -301,6 +307,13 @@ func (x *SqlUsersDeleteRequest) GetProject() string {
 	return ""
 }
 
+func (x *SqlUsersDeleteRequest) GetLocation() string {
+	if x != nil {
+		return x.Location
+	}
+	return ""
+}
+
 // Request message for Users Get RPC
 type SqlUsersGetRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -311,7 +324,9 @@ type SqlUsersGetRequest struct {
 	// Project ID of the project that contains the instance.
 	Project string `protobuf:"bytes,3,opt,name=project,proto3" json:"project,omitempty"`
 	// Host of a user of the instance.
-	Host          string `protobuf:"bytes,4,opt,name=host,proto3" json:"host,omitempty"`
+	Host string `protobuf:"bytes,4,opt,name=host,proto3" json:"host,omitempty"`
+	// Optional. Region of the Cloud SQL instance.
+	Location      string `protobuf:"bytes,5,opt,name=location,proto3" json:"location,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -374,13 +389,22 @@ func (x *SqlUsersGetRequest) GetHost() string {
 	return ""
 }
 
+func (x *SqlUsersGetRequest) GetLocation() string {
+	if x != nil {
+		return x.Location
+	}
+	return ""
+}
+
 type SqlUsersInsertRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Database instance ID. This does not include the project ID.
 	Instance string `protobuf:"bytes,1,opt,name=instance,proto3" json:"instance,omitempty"`
 	// Project ID of the project that contains the instance.
-	Project       string `protobuf:"bytes,2,opt,name=project,proto3" json:"project,omitempty"`
-	Body          *User  `protobuf:"bytes,100,opt,name=body,proto3" json:"body,omitempty"`
+	Project string `protobuf:"bytes,2,opt,name=project,proto3" json:"project,omitempty"`
+	Body    *User  `protobuf:"bytes,100,opt,name=body,proto3" json:"body,omitempty"`
+	// Optional. Region of the Cloud SQL instance.
+	Location      string `protobuf:"bytes,3,opt,name=location,proto3" json:"location,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -436,12 +460,21 @@ func (x *SqlUsersInsertRequest) GetBody() *User {
 	return nil
 }
 
+func (x *SqlUsersInsertRequest) GetLocation() string {
+	if x != nil {
+		return x.Location
+	}
+	return ""
+}
+
 type SqlUsersListRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Database instance ID. This does not include the project ID.
 	Instance string `protobuf:"bytes,1,opt,name=instance,proto3" json:"instance,omitempty"`
 	// Project ID of the project that contains the instance.
-	Project       string `protobuf:"bytes,2,opt,name=project,proto3" json:"project,omitempty"`
+	Project string `protobuf:"bytes,2,opt,name=project,proto3" json:"project,omitempty"`
+	// Optional. Region of the Cloud SQL instance.
+	Location      string `protobuf:"bytes,3,opt,name=location,proto3" json:"location,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -490,6 +523,13 @@ func (x *SqlUsersListRequest) GetProject() string {
 	return ""
 }
 
+func (x *SqlUsersListRequest) GetLocation() string {
+	if x != nil {
+		return x.Location
+	}
+	return ""
+}
+
 type SqlUsersUpdateRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Optional. Host of the user in the instance.
@@ -516,8 +556,10 @@ type SqlUsersUpdateRequest struct {
 	// specified in `server_roles` are added to the user's existing server roles.
 	RevokeExistingServerRoles *bool `protobuf:"varint,8,opt,name=revoke_existing_server_roles,json=revokeExistingServerRoles,proto3,oneof" json:"revoke_existing_server_roles,omitempty"`
 	Body                      *User `protobuf:"bytes,100,opt,name=body,proto3" json:"body,omitempty"`
-	unknownFields             protoimpl.UnknownFields
-	sizeCache                 protoimpl.SizeCache
+	// Optional. Region of the Cloud SQL instance.
+	Location      string `protobuf:"bytes,9,opt,name=location,proto3" json:"location,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SqlUsersUpdateRequest) Reset() {
@@ -611,6 +653,13 @@ func (x *SqlUsersUpdateRequest) GetBody() *User {
 		return x.Body
 	}
 	return nil
+}
+
+func (x *SqlUsersUpdateRequest) GetLocation() string {
+	if x != nil {
+		return x.Location
+	}
+	return ""
 }
 
 // User level password validation policy.
@@ -961,12 +1010,16 @@ func (*User_SqlserverUserDetails) isUser_UserDetails() {}
 // Represents a Sql Server user on the Cloud SQL instance.
 type SqlServerUserDetails struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// If the user has been disabled
+	// Indicates if the user has been disabled.
 	Disabled bool `protobuf:"varint,1,opt,name=disabled,proto3" json:"disabled,omitempty"`
-	// The server roles for this user
-	ServerRoles   []string `protobuf:"bytes,2,rep,name=server_roles,json=serverRoles,proto3" json:"server_roles,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// Indicates the server roles for this user.
+	ServerRoles []string `protobuf:"bytes,2,rep,name=server_roles,json=serverRoles,proto3" json:"server_roles,omitempty"`
+	// Optional. Lists the password policy boolean flags for this user. This
+	// includes flags to enable or disable password policy and password expiration
+	// rules configured on the Cloud SQL for SQL Server instance.
+	PasswordPolicy *SqlServerUserPasswordPolicy `protobuf:"bytes,3,opt,name=password_policy,json=passwordPolicy,proto3" json:"password_policy,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *SqlServerUserDetails) Reset() {
@@ -1013,6 +1066,78 @@ func (x *SqlServerUserDetails) GetServerRoles() []string {
 	return nil
 }
 
+func (x *SqlServerUserDetails) GetPasswordPolicy() *SqlServerUserPasswordPolicy {
+	if x != nil {
+		return x.PasswordPolicy
+	}
+	return nil
+}
+
+// Represents password policy boolean flags for a SQL Server login that control
+// whether instance-level password policy and expiration rules apply to this
+// user.
+type SqlServerUserPasswordPolicy struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. Indicates whether the SQL Server `CHECK_POLICY` policy is
+	// enforced for this login. If set to `true`, the login follows the custom
+	// password policy configured on the instance (or the default policy if no
+	// custom policy is configured). If set to `false`, password policy rules are
+	// ignored for this login.
+	CheckPolicy *bool `protobuf:"varint,1,opt,name=check_policy,json=checkPolicy,proto3,oneof" json:"check_policy,omitempty"`
+	// Optional. Indicates whether the SQL Server `CHECK_EXPIRATION` policy is
+	// enforced for this login. If set to `true`, the login follows the password
+	// expiration rules configured on the instance, and the password periodically
+	// expires, requiring the user to change it to maintain access. If set to
+	// `false`, expiration rules are ignored for this login.
+	CheckExpiry   *bool `protobuf:"varint,2,opt,name=check_expiry,json=checkExpiry,proto3,oneof" json:"check_expiry,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SqlServerUserPasswordPolicy) Reset() {
+	*x = SqlServerUserPasswordPolicy{}
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_users_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SqlServerUserPasswordPolicy) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SqlServerUserPasswordPolicy) ProtoMessage() {}
+
+func (x *SqlServerUserPasswordPolicy) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_users_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SqlServerUserPasswordPolicy.ProtoReflect.Descriptor instead.
+func (*SqlServerUserPasswordPolicy) Descriptor() ([]byte, []int) {
+	return file_google_cloud_sql_v1beta4_cloud_sql_users_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *SqlServerUserPasswordPolicy) GetCheckPolicy() bool {
+	if x != nil && x.CheckPolicy != nil {
+		return *x.CheckPolicy
+	}
+	return false
+}
+
+func (x *SqlServerUserPasswordPolicy) GetCheckExpiry() bool {
+	if x != nil && x.CheckExpiry != nil {
+		return *x.CheckExpiry
+	}
+	return false
+}
+
 // User list response.
 type UsersListResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1030,7 +1155,7 @@ type UsersListResponse struct {
 
 func (x *UsersListResponse) Reset() {
 	*x = UsersListResponse{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_users_proto_msgTypes[9]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_users_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1042,7 +1167,7 @@ func (x *UsersListResponse) String() string {
 func (*UsersListResponse) ProtoMessage() {}
 
 func (x *UsersListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_users_proto_msgTypes[9]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_users_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1055,7 +1180,7 @@ func (x *UsersListResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UsersListResponse.ProtoReflect.Descriptor instead.
 func (*UsersListResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_users_proto_rawDescGZIP(), []int{9}
+	return file_google_cloud_sql_v1beta4_cloud_sql_users_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *UsersListResponse) GetKind() string {
@@ -1084,62 +1209,67 @@ var File_google_cloud_sql_v1beta4_cloud_sql_users_proto protoreflect.FileDescrip
 
 const file_google_cloud_sql_v1beta4_cloud_sql_users_proto_rawDesc = "" +
 	"\n" +
-	".google/cloud/sql/v1beta4/cloud_sql_users.proto\x12\x18google.cloud.sql.v1beta4\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a2google/cloud/sql/v1beta4/cloud_sql_resources.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"u\n" +
+	".google/cloud/sql/v1beta4/cloud_sql_users.proto\x12\x18google.cloud.sql.v1beta4\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a2google/cloud/sql/v1beta4/cloud_sql_resources.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x97\x01\n" +
 	"\x15SqlUsersDeleteRequest\x12\x12\n" +
 	"\x04host\x18\x01 \x01(\tR\x04host\x12\x1a\n" +
 	"\binstance\x18\x02 \x01(\tR\binstance\x12\x12\n" +
 	"\x04name\x18\x03 \x01(\tR\x04name\x12\x18\n" +
-	"\aproject\x18\x04 \x01(\tR\aproject\"r\n" +
+	"\aproject\x18\x04 \x01(\tR\aproject\x12 \n" +
+	"\blocation\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\blocation\"\x94\x01\n" +
 	"\x12SqlUsersGetRequest\x12\x1a\n" +
 	"\binstance\x18\x01 \x01(\tR\binstance\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x18\n" +
 	"\aproject\x18\x03 \x01(\tR\aproject\x12\x12\n" +
-	"\x04host\x18\x04 \x01(\tR\x04host\"\x81\x01\n" +
+	"\x04host\x18\x04 \x01(\tR\x04host\x12 \n" +
+	"\blocation\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\blocation\"\xa3\x01\n" +
 	"\x15SqlUsersInsertRequest\x12\x1a\n" +
 	"\binstance\x18\x01 \x01(\tR\binstance\x12\x18\n" +
 	"\aproject\x18\x02 \x01(\tR\aproject\x122\n" +
-	"\x04body\x18d \x01(\v2\x1e.google.cloud.sql.v1beta4.UserR\x04body\"K\n" +
+	"\x04body\x18d \x01(\v2\x1e.google.cloud.sql.v1beta4.UserR\x04body\x12 \n" +
+	"\blocation\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\blocation\"m\n" +
 	"\x13SqlUsersListRequest\x12\x1a\n" +
 	"\binstance\x18\x01 \x01(\tR\binstance\x12\x18\n" +
-	"\aproject\x18\x02 \x01(\tR\aproject\"\xc6\x03\n" +
-	"\x15SqlUsersUpdateRequest\x12\x17\n" +
-	"\x04host\x18\x01 \x01(\tB\x03\xe0A\x01R\x04host\x12\x1a\n" +
+	"\aproject\x18\x02 \x01(\tR\aproject\x12 \n" +
+	"\blocation\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\blocation\"\xed\x03\n" +
+	"\x15SqlUsersUpdateRequest\x12\x18\n" +
+	"\x04host\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\x04host\x12\x1a\n" +
 	"\binstance\x18\x02 \x01(\tR\binstance\x12\x12\n" +
 	"\x04name\x18\x03 \x01(\tR\x04name\x12\x18\n" +
-	"\aproject\x18\x04 \x01(\tR\aproject\x12*\n" +
-	"\x0edatabase_roles\x18\x05 \x03(\tB\x03\xe0A\x01R\rdatabaseRoles\x12<\n" +
-	"\x15revoke_existing_roles\x18\x06 \x01(\bB\x03\xe0A\x01H\x00R\x13revokeExistingRoles\x88\x01\x01\x12&\n" +
-	"\fserver_roles\x18\a \x03(\tB\x03\xe0A\x01R\vserverRoles\x12I\n" +
-	"\x1crevoke_existing_server_roles\x18\b \x01(\bB\x03\xe0A\x01H\x01R\x19revokeExistingServerRoles\x88\x01\x01\x122\n" +
-	"\x04body\x18d \x01(\v2\x1e.google.cloud.sql.v1beta4.UserR\x04bodyB\x18\n" +
+	"\aproject\x18\x04 \x01(\tR\aproject\x12+\n" +
+	"\x0edatabase_roles\x18\x05 \x03(\tB\x04\xe2A\x01\x01R\rdatabaseRoles\x12=\n" +
+	"\x15revoke_existing_roles\x18\x06 \x01(\bB\x04\xe2A\x01\x01H\x00R\x13revokeExistingRoles\x88\x01\x01\x12'\n" +
+	"\fserver_roles\x18\a \x03(\tB\x04\xe2A\x01\x01R\vserverRoles\x12J\n" +
+	"\x1crevoke_existing_server_roles\x18\b \x01(\bB\x04\xe2A\x01\x01H\x01R\x19revokeExistingServerRoles\x88\x01\x01\x122\n" +
+	"\x04body\x18d \x01(\v2\x1e.google.cloud.sql.v1beta4.UserR\x04body\x12 \n" +
+	"\blocation\x18\t \x01(\tB\x04\xe2A\x01\x01R\blocationB\x18\n" +
 	"\x16_revoke_existing_rolesB\x1f\n" +
-	"\x1d_revoke_existing_server_roles\"\xfd\x02\n" +
+	"\x1d_revoke_existing_server_roles\"\xfe\x02\n" +
 	"\x1cUserPasswordValidationPolicy\x126\n" +
 	"\x17allowed_failed_attempts\x18\x01 \x01(\x05R\x15allowedFailedAttempts\x12[\n" +
 	"\x1cpassword_expiration_duration\x18\x02 \x01(\v2\x19.google.protobuf.DurationR\x1apasswordExpirationDuration\x12?\n" +
-	"\x1cenable_failed_attempts_check\x18\x03 \x01(\bR\x19enableFailedAttemptsCheck\x12E\n" +
-	"\x06status\x18\x04 \x01(\v2(.google.cloud.sql.v1beta4.PasswordStatusB\x03\xe0A\x03R\x06status\x12@\n" +
+	"\x1cenable_failed_attempts_check\x18\x03 \x01(\bR\x19enableFailedAttemptsCheck\x12F\n" +
+	"\x06status\x18\x04 \x01(\v2(.google.cloud.sql.v1beta4.PasswordStatusB\x04\xe2A\x01\x03R\x06status\x12@\n" +
 	"\x1cenable_password_verification\x18\x05 \x01(\bR\x1aenablePasswordVerification\"~\n" +
 	"\x0ePasswordStatus\x12\x16\n" +
 	"\x06locked\x18\x01 \x01(\bR\x06locked\x12T\n" +
-	"\x18password_expiration_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\x16passwordExpirationTime\"\xae\t\n" +
+	"\x18password_expiration_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\x16passwordExpirationTime\"\xcd\t\n" +
 	"\x04User\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x1a\n" +
 	"\bpassword\x18\x02 \x01(\tR\bpassword\x12\x12\n" +
 	"\x04etag\x18\x03 \x01(\tR\x04etag\x12\x12\n" +
-	"\x04name\x18\x04 \x01(\tR\x04name\x12\x17\n" +
-	"\x04host\x18\x05 \x01(\tB\x03\xe0A\x01R\x04host\x12\x1a\n" +
+	"\x04name\x18\x04 \x01(\tR\x04name\x12\x18\n" +
+	"\x04host\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\x04host\x12\x1a\n" +
 	"\binstance\x18\x06 \x01(\tR\binstance\x12\x18\n" +
 	"\aproject\x18\a \x01(\tR\aproject\x12>\n" +
 	"\x04type\x18\b \x01(\x0e2*.google.cloud.sql.v1beta4.User.SqlUserTypeR\x04type\x12f\n" +
-	"\x16sqlserver_user_details\x18\t \x01(\v2..google.cloud.sql.v1beta4.SqlServerUserDetailsH\x00R\x14sqlserverUserDetails\x12 \n" +
-	"\tiam_email\x18\v \x01(\tB\x03\xe0A\x01R\biamEmail\x12_\n" +
+	"\x16sqlserver_user_details\x18\t \x01(\v2..google.cloud.sql.v1beta4.SqlServerUserDetailsH\x00R\x14sqlserverUserDetails\x12!\n" +
+	"\tiam_email\x18\v \x01(\tB\x04\xe2A\x01\x01R\biamEmail\x12_\n" +
 	"\x0fpassword_policy\x18\f \x01(\v26.google.cloud.sql.v1beta4.UserPasswordValidationPolicyR\x0epasswordPolicy\x12b\n" +
 	"\x12dual_password_type\x18\r \x01(\x0e2/.google.cloud.sql.v1beta4.User.DualPasswordTypeH\x01R\x10dualPasswordType\x88\x01\x01\x12L\n" +
 	"\n" +
-	"iam_status\x18\x0e \x01(\x0e2(.google.cloud.sql.v1beta4.User.IamStatusH\x02R\tiamStatus\x88\x01\x01\x12*\n" +
-	"\x0edatabase_roles\x18\x0f \x03(\tB\x03\xe0A\x01R\rdatabaseRoles\x12&\n" +
-	"\fserver_roles\x18\x10 \x03(\tB\x03\xe0A\x01R\vserverRoles\"\xd6\x01\n" +
+	"iam_status\x18\x0e \x01(\x0e2(.google.cloud.sql.v1beta4.User.IamStatusH\x02R\tiamStatus\x88\x01\x01\x12+\n" +
+	"\x0edatabase_roles\x18\x0f \x03(\tB\x04\xe2A\x01\x01R\rdatabaseRoles\x12'\n" +
+	"\fserver_roles\x18\x10 \x03(\tB\x04\xe2A\x01\x01R\vserverRoles\"\xf1\x01\n" +
 	"\vSqlUserType\x12\f\n" +
 	"\bBUILT_IN\x10\x00\x12\x12\n" +
 	"\x0eCLOUD_IAM_USER\x10\x01\x12\x1d\n" +
@@ -1148,7 +1278,8 @@ const file_google_cloud_sql_v1beta4_cloud_sql_users_proto_rawDesc = "" +
 	"\x14CLOUD_IAM_GROUP_USER\x10\x04\x12#\n" +
 	"\x1fCLOUD_IAM_GROUP_SERVICE_ACCOUNT\x10\x05\x12 \n" +
 	"\x1cCLOUD_IAM_WORKFORCE_IDENTITY\x10\x06\x12\x10\n" +
-	"\fENTRAID_USER\x10\a\"|\n" +
+	"\fENTRAID_USER\x10\a\x12\x19\n" +
+	"\x15ACTIVE_DIRECTORY_USER\x10\b\"|\n" +
 	"\x10DualPasswordType\x12\"\n" +
 	"\x1eDUAL_PASSWORD_TYPE_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17NO_MODIFY_DUAL_PASSWORD\x10\x01\x12\x14\n" +
@@ -1161,10 +1292,16 @@ const file_google_cloud_sql_v1beta4_cloud_sql_users_proto_rawDesc = "" +
 	"\x06ACTIVE\x10\x02B\x0e\n" +
 	"\fuser_detailsB\x15\n" +
 	"\x13_dual_password_typeB\r\n" +
-	"\v_iam_status\"U\n" +
+	"\v_iam_status\"\xbb\x01\n" +
 	"\x14SqlServerUserDetails\x12\x1a\n" +
 	"\bdisabled\x18\x01 \x01(\bR\bdisabled\x12!\n" +
-	"\fserver_roles\x18\x02 \x03(\tR\vserverRoles\"\x89\x01\n" +
+	"\fserver_roles\x18\x02 \x03(\tR\vserverRoles\x12d\n" +
+	"\x0fpassword_policy\x18\x03 \x01(\v25.google.cloud.sql.v1beta4.SqlServerUserPasswordPolicyB\x04\xe2A\x01\x01R\x0epasswordPolicy\"\x9b\x01\n" +
+	"\x1bSqlServerUserPasswordPolicy\x12,\n" +
+	"\fcheck_policy\x18\x01 \x01(\bB\x04\xe2A\x01\x01H\x00R\vcheckPolicy\x88\x01\x01\x12,\n" +
+	"\fcheck_expiry\x18\x02 \x01(\bB\x04\xe2A\x01\x01H\x01R\vcheckExpiry\x88\x01\x01B\x0f\n" +
+	"\r_check_policyB\x0f\n" +
+	"\r_check_expiry\"\x89\x01\n" +
 	"\x11UsersListResponse\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x124\n" +
 	"\x05items\x18\x02 \x03(\v2\x1e.google.cloud.sql.v1beta4.UserR\x05items\x12*\n" +
@@ -1190,7 +1327,7 @@ func file_google_cloud_sql_v1beta4_cloud_sql_users_proto_rawDescGZIP() []byte {
 }
 
 var file_google_cloud_sql_v1beta4_cloud_sql_users_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_google_cloud_sql_v1beta4_cloud_sql_users_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_google_cloud_sql_v1beta4_cloud_sql_users_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
 var file_google_cloud_sql_v1beta4_cloud_sql_users_proto_goTypes = []any{
 	(User_SqlUserType)(0),                // 0: google.cloud.sql.v1beta4.User.SqlUserType
 	(User_DualPasswordType)(0),           // 1: google.cloud.sql.v1beta4.User.DualPasswordType
@@ -1204,38 +1341,40 @@ var file_google_cloud_sql_v1beta4_cloud_sql_users_proto_goTypes = []any{
 	(*PasswordStatus)(nil),               // 9: google.cloud.sql.v1beta4.PasswordStatus
 	(*User)(nil),                         // 10: google.cloud.sql.v1beta4.User
 	(*SqlServerUserDetails)(nil),         // 11: google.cloud.sql.v1beta4.SqlServerUserDetails
-	(*UsersListResponse)(nil),            // 12: google.cloud.sql.v1beta4.UsersListResponse
-	(*durationpb.Duration)(nil),          // 13: google.protobuf.Duration
-	(*timestamppb.Timestamp)(nil),        // 14: google.protobuf.Timestamp
-	(*Operation)(nil),                    // 15: google.cloud.sql.v1beta4.Operation
+	(*SqlServerUserPasswordPolicy)(nil),  // 12: google.cloud.sql.v1beta4.SqlServerUserPasswordPolicy
+	(*UsersListResponse)(nil),            // 13: google.cloud.sql.v1beta4.UsersListResponse
+	(*durationpb.Duration)(nil),          // 14: google.protobuf.Duration
+	(*timestamppb.Timestamp)(nil),        // 15: google.protobuf.Timestamp
+	(*Operation)(nil),                    // 16: google.cloud.sql.v1beta4.Operation
 }
 var file_google_cloud_sql_v1beta4_cloud_sql_users_proto_depIdxs = []int32{
 	10, // 0: google.cloud.sql.v1beta4.SqlUsersInsertRequest.body:type_name -> google.cloud.sql.v1beta4.User
 	10, // 1: google.cloud.sql.v1beta4.SqlUsersUpdateRequest.body:type_name -> google.cloud.sql.v1beta4.User
-	13, // 2: google.cloud.sql.v1beta4.UserPasswordValidationPolicy.password_expiration_duration:type_name -> google.protobuf.Duration
+	14, // 2: google.cloud.sql.v1beta4.UserPasswordValidationPolicy.password_expiration_duration:type_name -> google.protobuf.Duration
 	9,  // 3: google.cloud.sql.v1beta4.UserPasswordValidationPolicy.status:type_name -> google.cloud.sql.v1beta4.PasswordStatus
-	14, // 4: google.cloud.sql.v1beta4.PasswordStatus.password_expiration_time:type_name -> google.protobuf.Timestamp
+	15, // 4: google.cloud.sql.v1beta4.PasswordStatus.password_expiration_time:type_name -> google.protobuf.Timestamp
 	0,  // 5: google.cloud.sql.v1beta4.User.type:type_name -> google.cloud.sql.v1beta4.User.SqlUserType
 	11, // 6: google.cloud.sql.v1beta4.User.sqlserver_user_details:type_name -> google.cloud.sql.v1beta4.SqlServerUserDetails
 	8,  // 7: google.cloud.sql.v1beta4.User.password_policy:type_name -> google.cloud.sql.v1beta4.UserPasswordValidationPolicy
 	1,  // 8: google.cloud.sql.v1beta4.User.dual_password_type:type_name -> google.cloud.sql.v1beta4.User.DualPasswordType
 	2,  // 9: google.cloud.sql.v1beta4.User.iam_status:type_name -> google.cloud.sql.v1beta4.User.IamStatus
-	10, // 10: google.cloud.sql.v1beta4.UsersListResponse.items:type_name -> google.cloud.sql.v1beta4.User
-	3,  // 11: google.cloud.sql.v1beta4.SqlUsersService.Delete:input_type -> google.cloud.sql.v1beta4.SqlUsersDeleteRequest
-	4,  // 12: google.cloud.sql.v1beta4.SqlUsersService.Get:input_type -> google.cloud.sql.v1beta4.SqlUsersGetRequest
-	5,  // 13: google.cloud.sql.v1beta4.SqlUsersService.Insert:input_type -> google.cloud.sql.v1beta4.SqlUsersInsertRequest
-	6,  // 14: google.cloud.sql.v1beta4.SqlUsersService.List:input_type -> google.cloud.sql.v1beta4.SqlUsersListRequest
-	7,  // 15: google.cloud.sql.v1beta4.SqlUsersService.Update:input_type -> google.cloud.sql.v1beta4.SqlUsersUpdateRequest
-	15, // 16: google.cloud.sql.v1beta4.SqlUsersService.Delete:output_type -> google.cloud.sql.v1beta4.Operation
-	10, // 17: google.cloud.sql.v1beta4.SqlUsersService.Get:output_type -> google.cloud.sql.v1beta4.User
-	15, // 18: google.cloud.sql.v1beta4.SqlUsersService.Insert:output_type -> google.cloud.sql.v1beta4.Operation
-	12, // 19: google.cloud.sql.v1beta4.SqlUsersService.List:output_type -> google.cloud.sql.v1beta4.UsersListResponse
-	15, // 20: google.cloud.sql.v1beta4.SqlUsersService.Update:output_type -> google.cloud.sql.v1beta4.Operation
-	16, // [16:21] is the sub-list for method output_type
-	11, // [11:16] is the sub-list for method input_type
-	11, // [11:11] is the sub-list for extension type_name
-	11, // [11:11] is the sub-list for extension extendee
-	0,  // [0:11] is the sub-list for field type_name
+	12, // 10: google.cloud.sql.v1beta4.SqlServerUserDetails.password_policy:type_name -> google.cloud.sql.v1beta4.SqlServerUserPasswordPolicy
+	10, // 11: google.cloud.sql.v1beta4.UsersListResponse.items:type_name -> google.cloud.sql.v1beta4.User
+	3,  // 12: google.cloud.sql.v1beta4.SqlUsersService.Delete:input_type -> google.cloud.sql.v1beta4.SqlUsersDeleteRequest
+	4,  // 13: google.cloud.sql.v1beta4.SqlUsersService.Get:input_type -> google.cloud.sql.v1beta4.SqlUsersGetRequest
+	5,  // 14: google.cloud.sql.v1beta4.SqlUsersService.Insert:input_type -> google.cloud.sql.v1beta4.SqlUsersInsertRequest
+	6,  // 15: google.cloud.sql.v1beta4.SqlUsersService.List:input_type -> google.cloud.sql.v1beta4.SqlUsersListRequest
+	7,  // 16: google.cloud.sql.v1beta4.SqlUsersService.Update:input_type -> google.cloud.sql.v1beta4.SqlUsersUpdateRequest
+	16, // 17: google.cloud.sql.v1beta4.SqlUsersService.Delete:output_type -> google.cloud.sql.v1beta4.Operation
+	10, // 18: google.cloud.sql.v1beta4.SqlUsersService.Get:output_type -> google.cloud.sql.v1beta4.User
+	16, // 19: google.cloud.sql.v1beta4.SqlUsersService.Insert:output_type -> google.cloud.sql.v1beta4.Operation
+	13, // 20: google.cloud.sql.v1beta4.SqlUsersService.List:output_type -> google.cloud.sql.v1beta4.UsersListResponse
+	16, // 21: google.cloud.sql.v1beta4.SqlUsersService.Update:output_type -> google.cloud.sql.v1beta4.Operation
+	17, // [17:22] is the sub-list for method output_type
+	12, // [12:17] is the sub-list for method input_type
+	12, // [12:12] is the sub-list for extension type_name
+	12, // [12:12] is the sub-list for extension extendee
+	0,  // [0:12] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_sql_v1beta4_cloud_sql_users_proto_init() }
@@ -1248,13 +1387,14 @@ func file_google_cloud_sql_v1beta4_cloud_sql_users_proto_init() {
 	file_google_cloud_sql_v1beta4_cloud_sql_users_proto_msgTypes[7].OneofWrappers = []any{
 		(*User_SqlserverUserDetails)(nil),
 	}
+	file_google_cloud_sql_v1beta4_cloud_sql_users_proto_msgTypes[9].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_sql_v1beta4_cloud_sql_users_proto_rawDesc), len(file_google_cloud_sql_v1beta4_cloud_sql_users_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   10,
+			NumMessages:   11,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

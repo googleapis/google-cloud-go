@@ -866,10 +866,129 @@ func NewTranslationClient(ctx context.Context, opts ...option.ClientOption) (*Tr
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "translate",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/translate/apiv3",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "translate.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.TranslateText = append(client.CallOptions.TranslateText, gax.WithClientTracing(tracing))
+		client.CallOptions.RomanizeText = append(client.CallOptions.RomanizeText, gax.WithClientTracing(tracing))
+		client.CallOptions.DetectLanguage = append(client.CallOptions.DetectLanguage, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSupportedLanguages = append(client.CallOptions.GetSupportedLanguages, gax.WithClientTracing(tracing))
+		client.CallOptions.TranslateDocument = append(client.CallOptions.TranslateDocument, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchTranslateText = append(client.CallOptions.BatchTranslateText, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchTranslateDocument = append(client.CallOptions.BatchTranslateDocument, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateGlossary = append(client.CallOptions.CreateGlossary, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateGlossary = append(client.CallOptions.UpdateGlossary, gax.WithClientTracing(tracing))
+		client.CallOptions.ListGlossaries = append(client.CallOptions.ListGlossaries, gax.WithClientTracing(tracing))
+		client.CallOptions.GetGlossary = append(client.CallOptions.GetGlossary, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteGlossary = append(client.CallOptions.DeleteGlossary, gax.WithClientTracing(tracing))
+		client.CallOptions.GetGlossaryEntry = append(client.CallOptions.GetGlossaryEntry, gax.WithClientTracing(tracing))
+		client.CallOptions.ListGlossaryEntries = append(client.CallOptions.ListGlossaryEntries, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateGlossaryEntry = append(client.CallOptions.CreateGlossaryEntry, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateGlossaryEntry = append(client.CallOptions.UpdateGlossaryEntry, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteGlossaryEntry = append(client.CallOptions.DeleteGlossaryEntry, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDataset = append(client.CallOptions.CreateDataset, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDataset = append(client.CallOptions.GetDataset, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDatasets = append(client.CallOptions.ListDatasets, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDataset = append(client.CallOptions.DeleteDataset, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAdaptiveMtDataset = append(client.CallOptions.CreateAdaptiveMtDataset, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAdaptiveMtDataset = append(client.CallOptions.DeleteAdaptiveMtDataset, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAdaptiveMtDataset = append(client.CallOptions.GetAdaptiveMtDataset, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAdaptiveMtDatasets = append(client.CallOptions.ListAdaptiveMtDatasets, gax.WithClientTracing(tracing))
+		client.CallOptions.AdaptiveMtTranslate = append(client.CallOptions.AdaptiveMtTranslate, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAdaptiveMtFile = append(client.CallOptions.GetAdaptiveMtFile, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAdaptiveMtFile = append(client.CallOptions.DeleteAdaptiveMtFile, gax.WithClientTracing(tracing))
+		client.CallOptions.ImportAdaptiveMtFile = append(client.CallOptions.ImportAdaptiveMtFile, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAdaptiveMtFiles = append(client.CallOptions.ListAdaptiveMtFiles, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAdaptiveMtSentences = append(client.CallOptions.ListAdaptiveMtSentences, gax.WithClientTracing(tracing))
+		client.CallOptions.ImportData = append(client.CallOptions.ImportData, gax.WithClientTracing(tracing))
+		client.CallOptions.ExportData = append(client.CallOptions.ExportData, gax.WithClientTracing(tracing))
+		client.CallOptions.ListExamples = append(client.CallOptions.ListExamples, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateModel = append(client.CallOptions.CreateModel, gax.WithClientTracing(tracing))
+		client.CallOptions.ListModels = append(client.CallOptions.ListModels, gax.WithClientTracing(tracing))
+		client.CallOptions.GetModel = append(client.CallOptions.GetModel, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteModel = append(client.CallOptions.DeleteModel, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "translate",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/translate/apiv3",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "translate.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.TranslateText = append(client.CallOptions.TranslateText, gax.WithClientLogging(logging))
+		client.CallOptions.RomanizeText = append(client.CallOptions.RomanizeText, gax.WithClientLogging(logging))
+		client.CallOptions.DetectLanguage = append(client.CallOptions.DetectLanguage, gax.WithClientLogging(logging))
+		client.CallOptions.GetSupportedLanguages = append(client.CallOptions.GetSupportedLanguages, gax.WithClientLogging(logging))
+		client.CallOptions.TranslateDocument = append(client.CallOptions.TranslateDocument, gax.WithClientLogging(logging))
+		client.CallOptions.BatchTranslateText = append(client.CallOptions.BatchTranslateText, gax.WithClientLogging(logging))
+		client.CallOptions.BatchTranslateDocument = append(client.CallOptions.BatchTranslateDocument, gax.WithClientLogging(logging))
+		client.CallOptions.CreateGlossary = append(client.CallOptions.CreateGlossary, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateGlossary = append(client.CallOptions.UpdateGlossary, gax.WithClientLogging(logging))
+		client.CallOptions.ListGlossaries = append(client.CallOptions.ListGlossaries, gax.WithClientLogging(logging))
+		client.CallOptions.GetGlossary = append(client.CallOptions.GetGlossary, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteGlossary = append(client.CallOptions.DeleteGlossary, gax.WithClientLogging(logging))
+		client.CallOptions.GetGlossaryEntry = append(client.CallOptions.GetGlossaryEntry, gax.WithClientLogging(logging))
+		client.CallOptions.ListGlossaryEntries = append(client.CallOptions.ListGlossaryEntries, gax.WithClientLogging(logging))
+		client.CallOptions.CreateGlossaryEntry = append(client.CallOptions.CreateGlossaryEntry, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateGlossaryEntry = append(client.CallOptions.UpdateGlossaryEntry, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteGlossaryEntry = append(client.CallOptions.DeleteGlossaryEntry, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDataset = append(client.CallOptions.CreateDataset, gax.WithClientLogging(logging))
+		client.CallOptions.GetDataset = append(client.CallOptions.GetDataset, gax.WithClientLogging(logging))
+		client.CallOptions.ListDatasets = append(client.CallOptions.ListDatasets, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDataset = append(client.CallOptions.DeleteDataset, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAdaptiveMtDataset = append(client.CallOptions.CreateAdaptiveMtDataset, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAdaptiveMtDataset = append(client.CallOptions.DeleteAdaptiveMtDataset, gax.WithClientLogging(logging))
+		client.CallOptions.GetAdaptiveMtDataset = append(client.CallOptions.GetAdaptiveMtDataset, gax.WithClientLogging(logging))
+		client.CallOptions.ListAdaptiveMtDatasets = append(client.CallOptions.ListAdaptiveMtDatasets, gax.WithClientLogging(logging))
+		client.CallOptions.AdaptiveMtTranslate = append(client.CallOptions.AdaptiveMtTranslate, gax.WithClientLogging(logging))
+		client.CallOptions.GetAdaptiveMtFile = append(client.CallOptions.GetAdaptiveMtFile, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAdaptiveMtFile = append(client.CallOptions.DeleteAdaptiveMtFile, gax.WithClientLogging(logging))
+		client.CallOptions.ImportAdaptiveMtFile = append(client.CallOptions.ImportAdaptiveMtFile, gax.WithClientLogging(logging))
+		client.CallOptions.ListAdaptiveMtFiles = append(client.CallOptions.ListAdaptiveMtFiles, gax.WithClientLogging(logging))
+		client.CallOptions.ListAdaptiveMtSentences = append(client.CallOptions.ListAdaptiveMtSentences, gax.WithClientLogging(logging))
+		client.CallOptions.ImportData = append(client.CallOptions.ImportData, gax.WithClientLogging(logging))
+		client.CallOptions.ExportData = append(client.CallOptions.ExportData, gax.WithClientLogging(logging))
+		client.CallOptions.ListExamples = append(client.CallOptions.ListExamples, gax.WithClientLogging(logging))
+		client.CallOptions.CreateModel = append(client.CallOptions.CreateModel, gax.WithClientLogging(logging))
+		client.CallOptions.ListModels = append(client.CallOptions.ListModels, gax.WithClientLogging(logging))
+		client.CallOptions.GetModel = append(client.CallOptions.GetModel, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteModel = append(client.CallOptions.DeleteModel, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -950,11 +1069,11 @@ func NewTranslationRESTClient(ctx context.Context, opts ...option.ClientOption) 
 		return nil, err
 	}
 
-	callOpts := defaultTranslationRESTCallOptions()
+	client := TranslationClient{CallOptions: defaultTranslationRESTCallOptions()}
 	c := &translationRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -971,56 +1090,172 @@ func NewTranslationRESTClient(ctx context.Context, opts ...option.ClientOption) 
 			}),
 		)
 
-		callOpts.TranslateText = append(callOpts.TranslateText, gax.WithClientMetrics(metrics))
-		callOpts.RomanizeText = append(callOpts.RomanizeText, gax.WithClientMetrics(metrics))
-		callOpts.DetectLanguage = append(callOpts.DetectLanguage, gax.WithClientMetrics(metrics))
-		callOpts.GetSupportedLanguages = append(callOpts.GetSupportedLanguages, gax.WithClientMetrics(metrics))
-		callOpts.TranslateDocument = append(callOpts.TranslateDocument, gax.WithClientMetrics(metrics))
-		callOpts.BatchTranslateText = append(callOpts.BatchTranslateText, gax.WithClientMetrics(metrics))
-		callOpts.BatchTranslateDocument = append(callOpts.BatchTranslateDocument, gax.WithClientMetrics(metrics))
-		callOpts.CreateGlossary = append(callOpts.CreateGlossary, gax.WithClientMetrics(metrics))
-		callOpts.UpdateGlossary = append(callOpts.UpdateGlossary, gax.WithClientMetrics(metrics))
-		callOpts.ListGlossaries = append(callOpts.ListGlossaries, gax.WithClientMetrics(metrics))
-		callOpts.GetGlossary = append(callOpts.GetGlossary, gax.WithClientMetrics(metrics))
-		callOpts.DeleteGlossary = append(callOpts.DeleteGlossary, gax.WithClientMetrics(metrics))
-		callOpts.GetGlossaryEntry = append(callOpts.GetGlossaryEntry, gax.WithClientMetrics(metrics))
-		callOpts.ListGlossaryEntries = append(callOpts.ListGlossaryEntries, gax.WithClientMetrics(metrics))
-		callOpts.CreateGlossaryEntry = append(callOpts.CreateGlossaryEntry, gax.WithClientMetrics(metrics))
-		callOpts.UpdateGlossaryEntry = append(callOpts.UpdateGlossaryEntry, gax.WithClientMetrics(metrics))
-		callOpts.DeleteGlossaryEntry = append(callOpts.DeleteGlossaryEntry, gax.WithClientMetrics(metrics))
-		callOpts.CreateDataset = append(callOpts.CreateDataset, gax.WithClientMetrics(metrics))
-		callOpts.GetDataset = append(callOpts.GetDataset, gax.WithClientMetrics(metrics))
-		callOpts.ListDatasets = append(callOpts.ListDatasets, gax.WithClientMetrics(metrics))
-		callOpts.DeleteDataset = append(callOpts.DeleteDataset, gax.WithClientMetrics(metrics))
-		callOpts.CreateAdaptiveMtDataset = append(callOpts.CreateAdaptiveMtDataset, gax.WithClientMetrics(metrics))
-		callOpts.DeleteAdaptiveMtDataset = append(callOpts.DeleteAdaptiveMtDataset, gax.WithClientMetrics(metrics))
-		callOpts.GetAdaptiveMtDataset = append(callOpts.GetAdaptiveMtDataset, gax.WithClientMetrics(metrics))
-		callOpts.ListAdaptiveMtDatasets = append(callOpts.ListAdaptiveMtDatasets, gax.WithClientMetrics(metrics))
-		callOpts.AdaptiveMtTranslate = append(callOpts.AdaptiveMtTranslate, gax.WithClientMetrics(metrics))
-		callOpts.GetAdaptiveMtFile = append(callOpts.GetAdaptiveMtFile, gax.WithClientMetrics(metrics))
-		callOpts.DeleteAdaptiveMtFile = append(callOpts.DeleteAdaptiveMtFile, gax.WithClientMetrics(metrics))
-		callOpts.ImportAdaptiveMtFile = append(callOpts.ImportAdaptiveMtFile, gax.WithClientMetrics(metrics))
-		callOpts.ListAdaptiveMtFiles = append(callOpts.ListAdaptiveMtFiles, gax.WithClientMetrics(metrics))
-		callOpts.ListAdaptiveMtSentences = append(callOpts.ListAdaptiveMtSentences, gax.WithClientMetrics(metrics))
-		callOpts.ImportData = append(callOpts.ImportData, gax.WithClientMetrics(metrics))
-		callOpts.ExportData = append(callOpts.ExportData, gax.WithClientMetrics(metrics))
-		callOpts.ListExamples = append(callOpts.ListExamples, gax.WithClientMetrics(metrics))
-		callOpts.CreateModel = append(callOpts.CreateModel, gax.WithClientMetrics(metrics))
-		callOpts.ListModels = append(callOpts.ListModels, gax.WithClientMetrics(metrics))
-		callOpts.GetModel = append(callOpts.GetModel, gax.WithClientMetrics(metrics))
-		callOpts.DeleteModel = append(callOpts.DeleteModel, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
-		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.TranslateText = append(client.CallOptions.TranslateText, gax.WithClientMetrics(metrics))
+		client.CallOptions.RomanizeText = append(client.CallOptions.RomanizeText, gax.WithClientMetrics(metrics))
+		client.CallOptions.DetectLanguage = append(client.CallOptions.DetectLanguage, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSupportedLanguages = append(client.CallOptions.GetSupportedLanguages, gax.WithClientMetrics(metrics))
+		client.CallOptions.TranslateDocument = append(client.CallOptions.TranslateDocument, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchTranslateText = append(client.CallOptions.BatchTranslateText, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchTranslateDocument = append(client.CallOptions.BatchTranslateDocument, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateGlossary = append(client.CallOptions.CreateGlossary, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateGlossary = append(client.CallOptions.UpdateGlossary, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListGlossaries = append(client.CallOptions.ListGlossaries, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetGlossary = append(client.CallOptions.GetGlossary, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteGlossary = append(client.CallOptions.DeleteGlossary, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetGlossaryEntry = append(client.CallOptions.GetGlossaryEntry, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListGlossaryEntries = append(client.CallOptions.ListGlossaryEntries, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateGlossaryEntry = append(client.CallOptions.CreateGlossaryEntry, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateGlossaryEntry = append(client.CallOptions.UpdateGlossaryEntry, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteGlossaryEntry = append(client.CallOptions.DeleteGlossaryEntry, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateDataset = append(client.CallOptions.CreateDataset, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDataset = append(client.CallOptions.GetDataset, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDatasets = append(client.CallOptions.ListDatasets, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteDataset = append(client.CallOptions.DeleteDataset, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateAdaptiveMtDataset = append(client.CallOptions.CreateAdaptiveMtDataset, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteAdaptiveMtDataset = append(client.CallOptions.DeleteAdaptiveMtDataset, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAdaptiveMtDataset = append(client.CallOptions.GetAdaptiveMtDataset, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAdaptiveMtDatasets = append(client.CallOptions.ListAdaptiveMtDatasets, gax.WithClientMetrics(metrics))
+		client.CallOptions.AdaptiveMtTranslate = append(client.CallOptions.AdaptiveMtTranslate, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAdaptiveMtFile = append(client.CallOptions.GetAdaptiveMtFile, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteAdaptiveMtFile = append(client.CallOptions.DeleteAdaptiveMtFile, gax.WithClientMetrics(metrics))
+		client.CallOptions.ImportAdaptiveMtFile = append(client.CallOptions.ImportAdaptiveMtFile, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAdaptiveMtFiles = append(client.CallOptions.ListAdaptiveMtFiles, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAdaptiveMtSentences = append(client.CallOptions.ListAdaptiveMtSentences, gax.WithClientMetrics(metrics))
+		client.CallOptions.ImportData = append(client.CallOptions.ImportData, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExportData = append(client.CallOptions.ExportData, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListExamples = append(client.CallOptions.ListExamples, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateModel = append(client.CallOptions.CreateModel, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListModels = append(client.CallOptions.ListModels, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetModel = append(client.CallOptions.GetModel, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteModel = append(client.CallOptions.DeleteModel, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "translate",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/translate/apiv3",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "translate.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.TranslateText = append(client.CallOptions.TranslateText, gax.WithClientTracing(tracing))
+		client.CallOptions.RomanizeText = append(client.CallOptions.RomanizeText, gax.WithClientTracing(tracing))
+		client.CallOptions.DetectLanguage = append(client.CallOptions.DetectLanguage, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSupportedLanguages = append(client.CallOptions.GetSupportedLanguages, gax.WithClientTracing(tracing))
+		client.CallOptions.TranslateDocument = append(client.CallOptions.TranslateDocument, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchTranslateText = append(client.CallOptions.BatchTranslateText, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchTranslateDocument = append(client.CallOptions.BatchTranslateDocument, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateGlossary = append(client.CallOptions.CreateGlossary, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateGlossary = append(client.CallOptions.UpdateGlossary, gax.WithClientTracing(tracing))
+		client.CallOptions.ListGlossaries = append(client.CallOptions.ListGlossaries, gax.WithClientTracing(tracing))
+		client.CallOptions.GetGlossary = append(client.CallOptions.GetGlossary, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteGlossary = append(client.CallOptions.DeleteGlossary, gax.WithClientTracing(tracing))
+		client.CallOptions.GetGlossaryEntry = append(client.CallOptions.GetGlossaryEntry, gax.WithClientTracing(tracing))
+		client.CallOptions.ListGlossaryEntries = append(client.CallOptions.ListGlossaryEntries, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateGlossaryEntry = append(client.CallOptions.CreateGlossaryEntry, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateGlossaryEntry = append(client.CallOptions.UpdateGlossaryEntry, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteGlossaryEntry = append(client.CallOptions.DeleteGlossaryEntry, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDataset = append(client.CallOptions.CreateDataset, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDataset = append(client.CallOptions.GetDataset, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDatasets = append(client.CallOptions.ListDatasets, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDataset = append(client.CallOptions.DeleteDataset, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAdaptiveMtDataset = append(client.CallOptions.CreateAdaptiveMtDataset, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAdaptiveMtDataset = append(client.CallOptions.DeleteAdaptiveMtDataset, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAdaptiveMtDataset = append(client.CallOptions.GetAdaptiveMtDataset, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAdaptiveMtDatasets = append(client.CallOptions.ListAdaptiveMtDatasets, gax.WithClientTracing(tracing))
+		client.CallOptions.AdaptiveMtTranslate = append(client.CallOptions.AdaptiveMtTranslate, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAdaptiveMtFile = append(client.CallOptions.GetAdaptiveMtFile, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAdaptiveMtFile = append(client.CallOptions.DeleteAdaptiveMtFile, gax.WithClientTracing(tracing))
+		client.CallOptions.ImportAdaptiveMtFile = append(client.CallOptions.ImportAdaptiveMtFile, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAdaptiveMtFiles = append(client.CallOptions.ListAdaptiveMtFiles, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAdaptiveMtSentences = append(client.CallOptions.ListAdaptiveMtSentences, gax.WithClientTracing(tracing))
+		client.CallOptions.ImportData = append(client.CallOptions.ImportData, gax.WithClientTracing(tracing))
+		client.CallOptions.ExportData = append(client.CallOptions.ExportData, gax.WithClientTracing(tracing))
+		client.CallOptions.ListExamples = append(client.CallOptions.ListExamples, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateModel = append(client.CallOptions.CreateModel, gax.WithClientTracing(tracing))
+		client.CallOptions.ListModels = append(client.CallOptions.ListModels, gax.WithClientTracing(tracing))
+		client.CallOptions.GetModel = append(client.CallOptions.GetModel, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteModel = append(client.CallOptions.DeleteModel, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "translate",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/translate/apiv3",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "translate.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.TranslateText = append(client.CallOptions.TranslateText, gax.WithClientLogging(logging))
+		client.CallOptions.RomanizeText = append(client.CallOptions.RomanizeText, gax.WithClientLogging(logging))
+		client.CallOptions.DetectLanguage = append(client.CallOptions.DetectLanguage, gax.WithClientLogging(logging))
+		client.CallOptions.GetSupportedLanguages = append(client.CallOptions.GetSupportedLanguages, gax.WithClientLogging(logging))
+		client.CallOptions.TranslateDocument = append(client.CallOptions.TranslateDocument, gax.WithClientLogging(logging))
+		client.CallOptions.BatchTranslateText = append(client.CallOptions.BatchTranslateText, gax.WithClientLogging(logging))
+		client.CallOptions.BatchTranslateDocument = append(client.CallOptions.BatchTranslateDocument, gax.WithClientLogging(logging))
+		client.CallOptions.CreateGlossary = append(client.CallOptions.CreateGlossary, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateGlossary = append(client.CallOptions.UpdateGlossary, gax.WithClientLogging(logging))
+		client.CallOptions.ListGlossaries = append(client.CallOptions.ListGlossaries, gax.WithClientLogging(logging))
+		client.CallOptions.GetGlossary = append(client.CallOptions.GetGlossary, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteGlossary = append(client.CallOptions.DeleteGlossary, gax.WithClientLogging(logging))
+		client.CallOptions.GetGlossaryEntry = append(client.CallOptions.GetGlossaryEntry, gax.WithClientLogging(logging))
+		client.CallOptions.ListGlossaryEntries = append(client.CallOptions.ListGlossaryEntries, gax.WithClientLogging(logging))
+		client.CallOptions.CreateGlossaryEntry = append(client.CallOptions.CreateGlossaryEntry, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateGlossaryEntry = append(client.CallOptions.UpdateGlossaryEntry, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteGlossaryEntry = append(client.CallOptions.DeleteGlossaryEntry, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDataset = append(client.CallOptions.CreateDataset, gax.WithClientLogging(logging))
+		client.CallOptions.GetDataset = append(client.CallOptions.GetDataset, gax.WithClientLogging(logging))
+		client.CallOptions.ListDatasets = append(client.CallOptions.ListDatasets, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDataset = append(client.CallOptions.DeleteDataset, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAdaptiveMtDataset = append(client.CallOptions.CreateAdaptiveMtDataset, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAdaptiveMtDataset = append(client.CallOptions.DeleteAdaptiveMtDataset, gax.WithClientLogging(logging))
+		client.CallOptions.GetAdaptiveMtDataset = append(client.CallOptions.GetAdaptiveMtDataset, gax.WithClientLogging(logging))
+		client.CallOptions.ListAdaptiveMtDatasets = append(client.CallOptions.ListAdaptiveMtDatasets, gax.WithClientLogging(logging))
+		client.CallOptions.AdaptiveMtTranslate = append(client.CallOptions.AdaptiveMtTranslate, gax.WithClientLogging(logging))
+		client.CallOptions.GetAdaptiveMtFile = append(client.CallOptions.GetAdaptiveMtFile, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAdaptiveMtFile = append(client.CallOptions.DeleteAdaptiveMtFile, gax.WithClientLogging(logging))
+		client.CallOptions.ImportAdaptiveMtFile = append(client.CallOptions.ImportAdaptiveMtFile, gax.WithClientLogging(logging))
+		client.CallOptions.ListAdaptiveMtFiles = append(client.CallOptions.ListAdaptiveMtFiles, gax.WithClientLogging(logging))
+		client.CallOptions.ListAdaptiveMtSentences = append(client.CallOptions.ListAdaptiveMtSentences, gax.WithClientLogging(logging))
+		client.CallOptions.ImportData = append(client.CallOptions.ImportData, gax.WithClientLogging(logging))
+		client.CallOptions.ExportData = append(client.CallOptions.ExportData, gax.WithClientLogging(logging))
+		client.CallOptions.ListExamples = append(client.CallOptions.ListExamples, gax.WithClientLogging(logging))
+		client.CallOptions.CreateModel = append(client.CallOptions.CreateModel, gax.WithClientLogging(logging))
+		client.CallOptions.ListModels = append(client.CallOptions.ListModels, gax.WithClientLogging(logging))
+		client.CallOptions.GetModel = append(client.CallOptions.GetModel, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteModel = append(client.CallOptions.DeleteModel, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -1028,7 +1263,8 @@ func NewTranslationRESTClient(ctx context.Context, opts ...option.ClientOption) 
 	}
 	c.LROClient = &opClient
 
-	return &TranslationClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultTranslationRESTClientOptions() []option.ClientOption {
@@ -1073,9 +1309,6 @@ func (c *translationGRPCClient) TranslateText(ctx context.Context, req *translat
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/TranslateText")
 	}
@@ -1097,9 +1330,6 @@ func (c *translationGRPCClient) RomanizeText(ctx context.Context, req *translate
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/RomanizeText")
 	}
@@ -1121,9 +1351,6 @@ func (c *translationGRPCClient) DetectLanguage(ctx context.Context, req *transla
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/DetectLanguage")
 	}
@@ -1145,9 +1372,6 @@ func (c *translationGRPCClient) GetSupportedLanguages(ctx context.Context, req *
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/GetSupportedLanguages")
 	}
@@ -1190,9 +1414,6 @@ func (c *translationGRPCClient) BatchTranslateText(ctx context.Context, req *tra
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/BatchTranslateText")
 	}
@@ -1220,9 +1441,6 @@ func (c *translationGRPCClient) BatchTranslateDocument(ctx context.Context, req 
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/BatchTranslateDocument")
 	}
@@ -1250,9 +1468,6 @@ func (c *translationGRPCClient) CreateGlossary(ctx context.Context, req *transla
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/CreateGlossary")
 	}
@@ -1307,9 +1522,6 @@ func (c *translationGRPCClient) ListGlossaries(ctx context.Context, req *transla
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/ListGlossaries")
 	}
@@ -1359,9 +1571,6 @@ func (c *translationGRPCClient) GetGlossary(ctx context.Context, req *translatep
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/GetGlossary")
 	}
@@ -1383,9 +1592,6 @@ func (c *translationGRPCClient) DeleteGlossary(ctx context.Context, req *transla
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/DeleteGlossary")
 	}
@@ -1413,9 +1619,6 @@ func (c *translationGRPCClient) GetGlossaryEntry(ctx context.Context, req *trans
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/GetGlossaryEntry")
 	}
@@ -1437,9 +1640,6 @@ func (c *translationGRPCClient) ListGlossaryEntries(ctx context.Context, req *tr
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/ListGlossaryEntries")
 	}
@@ -1489,9 +1689,6 @@ func (c *translationGRPCClient) CreateGlossaryEntry(ctx context.Context, req *tr
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/CreateGlossaryEntry")
 	}
@@ -1534,9 +1731,6 @@ func (c *translationGRPCClient) DeleteGlossaryEntry(ctx context.Context, req *tr
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/DeleteGlossaryEntry")
 	}
@@ -1554,9 +1748,6 @@ func (c *translationGRPCClient) CreateDataset(ctx context.Context, req *translat
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/CreateDataset")
 	}
@@ -1584,9 +1775,6 @@ func (c *translationGRPCClient) GetDataset(ctx context.Context, req *translatepb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/GetDataset")
 	}
@@ -1608,9 +1796,6 @@ func (c *translationGRPCClient) ListDatasets(ctx context.Context, req *translate
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/ListDatasets")
 	}
@@ -1660,9 +1845,6 @@ func (c *translationGRPCClient) DeleteDataset(ctx context.Context, req *translat
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/DeleteDataset")
 	}
@@ -1690,9 +1872,6 @@ func (c *translationGRPCClient) CreateAdaptiveMtDataset(ctx context.Context, req
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/CreateAdaptiveMtDataset")
 	}
@@ -1714,9 +1893,6 @@ func (c *translationGRPCClient) DeleteAdaptiveMtDataset(ctx context.Context, req
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/DeleteAdaptiveMtDataset")
 	}
@@ -1734,9 +1910,6 @@ func (c *translationGRPCClient) GetAdaptiveMtDataset(ctx context.Context, req *t
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/GetAdaptiveMtDataset")
 	}
@@ -1758,9 +1931,6 @@ func (c *translationGRPCClient) ListAdaptiveMtDatasets(ctx context.Context, req 
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/ListAdaptiveMtDatasets")
 	}
@@ -1810,9 +1980,6 @@ func (c *translationGRPCClient) AdaptiveMtTranslate(ctx context.Context, req *tr
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/AdaptiveMtTranslate")
 	}
@@ -1834,9 +2001,6 @@ func (c *translationGRPCClient) GetAdaptiveMtFile(ctx context.Context, req *tran
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/GetAdaptiveMtFile")
 	}
@@ -1858,9 +2022,6 @@ func (c *translationGRPCClient) DeleteAdaptiveMtFile(ctx context.Context, req *t
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/DeleteAdaptiveMtFile")
 	}
@@ -1878,9 +2039,6 @@ func (c *translationGRPCClient) ImportAdaptiveMtFile(ctx context.Context, req *t
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/ImportAdaptiveMtFile")
 	}
@@ -1902,9 +2060,6 @@ func (c *translationGRPCClient) ListAdaptiveMtFiles(ctx context.Context, req *tr
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/ListAdaptiveMtFiles")
 	}
@@ -1954,9 +2109,6 @@ func (c *translationGRPCClient) ListAdaptiveMtSentences(ctx context.Context, req
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/ListAdaptiveMtSentences")
 	}
@@ -2060,9 +2212,6 @@ func (c *translationGRPCClient) ListExamples(ctx context.Context, req *translate
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/ListExamples")
 	}
@@ -2112,9 +2261,6 @@ func (c *translationGRPCClient) CreateModel(ctx context.Context, req *translatep
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/CreateModel")
 	}
@@ -2142,9 +2288,6 @@ func (c *translationGRPCClient) ListModels(ctx context.Context, req *translatepb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/ListModels")
 	}
@@ -2194,9 +2337,6 @@ func (c *translationGRPCClient) GetModel(ctx context.Context, req *translatepb.G
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/GetModel")
 	}
@@ -2218,9 +2358,6 @@ func (c *translationGRPCClient) DeleteModel(ctx context.Context, req *translatep
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/DeleteModel")
 	}
@@ -2450,6 +2587,11 @@ func (c *translationRESTClient) TranslateText(ctx context.Context, req *translat
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v:translateText", req.GetParent())
 
 	params := url.Values{}
@@ -2463,9 +2605,6 @@ func (c *translationRESTClient) TranslateText(ctx context.Context, req *translat
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/TranslateText")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{parent=projects/*/locations/*}:translateText")
@@ -2513,6 +2652,11 @@ func (c *translationRESTClient) RomanizeText(ctx context.Context, req *translate
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v:romanizeText", req.GetParent())
 
 	params := url.Values{}
@@ -2526,9 +2670,6 @@ func (c *translationRESTClient) RomanizeText(ctx context.Context, req *translate
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/RomanizeText")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{parent=projects/*/locations/*}:romanizeText")
@@ -2576,6 +2717,11 @@ func (c *translationRESTClient) DetectLanguage(ctx context.Context, req *transla
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v:detectLanguage", req.GetParent())
 
 	params := url.Values{}
@@ -2589,9 +2735,6 @@ func (c *translationRESTClient) DetectLanguage(ctx context.Context, req *transla
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/DetectLanguage")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{parent=projects/*/locations/*}:detectLanguage")
@@ -2633,6 +2776,11 @@ func (c *translationRESTClient) GetSupportedLanguages(ctx context.Context, req *
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v/supportedLanguages", req.GetParent())
 
 	params := url.Values{}
@@ -2652,9 +2800,6 @@ func (c *translationRESTClient) GetSupportedLanguages(ctx context.Context, req *
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/GetSupportedLanguages")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{parent=projects/*/locations/*}/supportedLanguages")
@@ -2700,6 +2845,11 @@ func (c *translationRESTClient) TranslateDocument(ctx context.Context, req *tran
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v:translateDocument", req.GetParent())
@@ -2768,6 +2918,11 @@ func (c *translationRESTClient) BatchTranslateText(ctx context.Context, req *tra
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v:batchTranslateText", req.GetParent())
 
 	params := url.Values{}
@@ -2781,13 +2936,11 @@ func (c *translationRESTClient) BatchTranslateText(ctx context.Context, req *tra
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/BatchTranslateText")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{parent=projects/*/locations/*}:batchTranslateText")
 	}
+	opts = append((*c.CallOptions).BatchTranslateText[0:len((*c.CallOptions).BatchTranslateText):len((*c.CallOptions).BatchTranslateText)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2844,6 +2997,11 @@ func (c *translationRESTClient) BatchTranslateDocument(ctx context.Context, req 
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v:batchTranslateDocument", req.GetParent())
 
 	params := url.Values{}
@@ -2857,13 +3015,11 @@ func (c *translationRESTClient) BatchTranslateDocument(ctx context.Context, req 
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/BatchTranslateDocument")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{parent=projects/*/locations/*}:batchTranslateDocument")
 	}
+	opts = append((*c.CallOptions).BatchTranslateDocument[0:len((*c.CallOptions).BatchTranslateDocument):len((*c.CallOptions).BatchTranslateDocument)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2916,6 +3072,11 @@ func (c *translationRESTClient) CreateGlossary(ctx context.Context, req *transla
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v/glossaries", req.GetParent())
 
 	params := url.Values{}
@@ -2929,13 +3090,11 @@ func (c *translationRESTClient) CreateGlossary(ctx context.Context, req *transla
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/CreateGlossary")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{parent=projects/*/locations/*}/glossaries")
 	}
+	opts = append((*c.CallOptions).CreateGlossary[0:len((*c.CallOptions).CreateGlossary):len((*c.CallOptions).CreateGlossary)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2988,6 +3147,11 @@ func (c *translationRESTClient) UpdateGlossary(ctx context.Context, req *transla
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetGlossary().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v", req.GetGlossary().GetName())
 
 	params := url.Values{}
@@ -3012,6 +3176,7 @@ func (c *translationRESTClient) UpdateGlossary(ctx context.Context, req *transla
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/UpdateGlossary")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{glossary.name=projects/*/locations/*/glossaries/*}")
 	}
+	opts = append((*c.CallOptions).UpdateGlossary[0:len((*c.CallOptions).UpdateGlossary):len((*c.CallOptions).UpdateGlossary)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3053,6 +3218,11 @@ func (c *translationRESTClient) UpdateGlossary(ctx context.Context, req *transla
 // ListGlossaries lists glossaries in a project. Returns NOT_FOUND, if the project doesn’t
 // exist.
 func (c *translationRESTClient) ListGlossaries(ctx context.Context, req *translatepb.ListGlossariesRequest, opts ...gax.CallOption) *GlossaryIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/ListGlossaries")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{parent=projects/*/locations/*}/glossaries")
+	}
+	opts = append((*c.CallOptions).ListGlossaries[0:len((*c.CallOptions).ListGlossaries):len((*c.CallOptions).ListGlossaries)], opts...)
 	it := &GlossaryIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3068,6 +3238,11 @@ func (c *translationRESTClient) ListGlossaries(ctx context.Context, req *transla
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v3/%v/glossaries", req.GetParent())
@@ -3087,7 +3262,10 @@ func (c *translationRESTClient) ListGlossaries(ctx context.Context, req *transla
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3097,6 +3275,7 @@ func (c *translationRESTClient) ListGlossaries(ctx context.Context, req *transla
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListGlossaries")
@@ -3139,6 +3318,11 @@ func (c *translationRESTClient) GetGlossary(ctx context.Context, req *translatep
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v", req.GetName())
 
 	params := url.Values{}
@@ -3152,9 +3336,6 @@ func (c *translationRESTClient) GetGlossary(ctx context.Context, req *translatep
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/GetGlossary")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{name=projects/*/locations/*/glossaries/*}")
@@ -3198,6 +3379,11 @@ func (c *translationRESTClient) DeleteGlossary(ctx context.Context, req *transla
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v", req.GetName())
 
 	params := url.Values{}
@@ -3211,13 +3397,11 @@ func (c *translationRESTClient) DeleteGlossary(ctx context.Context, req *transla
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/DeleteGlossary")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{name=projects/*/locations/*/glossaries/*}")
 	}
+	opts = append((*c.CallOptions).DeleteGlossary[0:len((*c.CallOptions).DeleteGlossary):len((*c.CallOptions).DeleteGlossary)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3262,6 +3446,11 @@ func (c *translationRESTClient) GetGlossaryEntry(ctx context.Context, req *trans
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v", req.GetName())
 
 	params := url.Values{}
@@ -3275,9 +3464,6 @@ func (c *translationRESTClient) GetGlossaryEntry(ctx context.Context, req *trans
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/GetGlossaryEntry")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{name=projects/*/locations/*/glossaries/*/glossaryEntries/*}")
@@ -3315,6 +3501,11 @@ func (c *translationRESTClient) GetGlossaryEntry(ctx context.Context, req *trans
 
 // ListGlossaryEntries list the entries for the glossary.
 func (c *translationRESTClient) ListGlossaryEntries(ctx context.Context, req *translatepb.ListGlossaryEntriesRequest, opts ...gax.CallOption) *GlossaryEntryIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/ListGlossaryEntries")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{parent=projects/*/locations/*/glossaries/*}/glossaryEntries")
+	}
+	opts = append((*c.CallOptions).ListGlossaryEntries[0:len((*c.CallOptions).ListGlossaryEntries):len((*c.CallOptions).ListGlossaryEntries)], opts...)
 	it := &GlossaryEntryIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3332,6 +3523,11 @@ func (c *translationRESTClient) ListGlossaryEntries(ctx context.Context, req *tr
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v3/%v/glossaryEntries", req.GetParent())
 
 		params := url.Values{}
@@ -3346,7 +3542,10 @@ func (c *translationRESTClient) ListGlossaryEntries(ctx context.Context, req *tr
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3356,6 +3555,7 @@ func (c *translationRESTClient) ListGlossaryEntries(ctx context.Context, req *tr
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListGlossaryEntries")
@@ -3404,6 +3604,11 @@ func (c *translationRESTClient) CreateGlossaryEntry(ctx context.Context, req *tr
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v/glossaryEntries", req.GetParent())
 
 	params := url.Values{}
@@ -3417,9 +3622,6 @@ func (c *translationRESTClient) CreateGlossaryEntry(ctx context.Context, req *tr
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/CreateGlossaryEntry")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{parent=projects/*/locations/*/glossaries/*}/glossaryEntries")
@@ -3466,6 +3668,11 @@ func (c *translationRESTClient) UpdateGlossaryEntry(ctx context.Context, req *tr
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetGlossaryEntry().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v", req.GetGlossaryEntry().GetName())
@@ -3522,6 +3729,11 @@ func (c *translationRESTClient) DeleteGlossaryEntry(ctx context.Context, req *tr
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v", req.GetName())
 
 	params := url.Values{}
@@ -3535,13 +3747,11 @@ func (c *translationRESTClient) DeleteGlossaryEntry(ctx context.Context, req *tr
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/DeleteGlossaryEntry")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{name=projects/*/locations/*/glossaries/*/glossaryEntries/*}")
 	}
+	opts = append((*c.CallOptions).DeleteGlossaryEntry[0:len((*c.CallOptions).DeleteGlossaryEntry):len((*c.CallOptions).DeleteGlossaryEntry)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3571,6 +3781,11 @@ func (c *translationRESTClient) CreateDataset(ctx context.Context, req *translat
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v/datasets", req.GetParent())
 
 	params := url.Values{}
@@ -3584,13 +3799,11 @@ func (c *translationRESTClient) CreateDataset(ctx context.Context, req *translat
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/CreateDataset")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{parent=projects/*/locations/*}/datasets")
 	}
+	opts = append((*c.CallOptions).CreateDataset[0:len((*c.CallOptions).CreateDataset):len((*c.CallOptions).CreateDataset)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3635,6 +3848,11 @@ func (c *translationRESTClient) GetDataset(ctx context.Context, req *translatepb
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v", req.GetName())
 
 	params := url.Values{}
@@ -3648,9 +3866,6 @@ func (c *translationRESTClient) GetDataset(ctx context.Context, req *translatepb
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/GetDataset")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{name=projects/*/locations/*/datasets/*}")
@@ -3688,6 +3903,11 @@ func (c *translationRESTClient) GetDataset(ctx context.Context, req *translatepb
 
 // ListDatasets lists datasets.
 func (c *translationRESTClient) ListDatasets(ctx context.Context, req *translatepb.ListDatasetsRequest, opts ...gax.CallOption) *DatasetIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/ListDatasets")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{parent=projects/*/locations/*}/datasets")
+	}
+	opts = append((*c.CallOptions).ListDatasets[0:len((*c.CallOptions).ListDatasets):len((*c.CallOptions).ListDatasets)], opts...)
 	it := &DatasetIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3705,6 +3925,11 @@ func (c *translationRESTClient) ListDatasets(ctx context.Context, req *translate
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v3/%v/datasets", req.GetParent())
 
 		params := url.Values{}
@@ -3719,7 +3944,10 @@ func (c *translationRESTClient) ListDatasets(ctx context.Context, req *translate
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3729,6 +3957,7 @@ func (c *translationRESTClient) ListDatasets(ctx context.Context, req *translate
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDatasets")
@@ -3770,6 +3999,11 @@ func (c *translationRESTClient) DeleteDataset(ctx context.Context, req *translat
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v", req.GetName())
 
 	params := url.Values{}
@@ -3783,13 +4017,11 @@ func (c *translationRESTClient) DeleteDataset(ctx context.Context, req *translat
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/DeleteDataset")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{name=projects/*/locations/*/datasets/*}")
 	}
+	opts = append((*c.CallOptions).DeleteDataset[0:len((*c.CallOptions).DeleteDataset):len((*c.CallOptions).DeleteDataset)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3841,6 +4073,11 @@ func (c *translationRESTClient) CreateAdaptiveMtDataset(ctx context.Context, req
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v/adaptiveMtDatasets", req.GetParent())
 
 	params := url.Values{}
@@ -3854,9 +4091,6 @@ func (c *translationRESTClient) CreateAdaptiveMtDataset(ctx context.Context, req
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/CreateAdaptiveMtDataset")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{parent=projects/*/locations/*}/adaptiveMtDatasets")
@@ -3899,6 +4133,11 @@ func (c *translationRESTClient) DeleteAdaptiveMtDataset(ctx context.Context, req
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v", req.GetName())
 
 	params := url.Values{}
@@ -3912,13 +4151,11 @@ func (c *translationRESTClient) DeleteAdaptiveMtDataset(ctx context.Context, req
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/DeleteAdaptiveMtDataset")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{name=projects/*/locations/*/adaptiveMtDatasets/*}")
 	}
+	opts = append((*c.CallOptions).DeleteAdaptiveMtDataset[0:len((*c.CallOptions).DeleteAdaptiveMtDataset):len((*c.CallOptions).DeleteAdaptiveMtDataset)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3941,6 +4178,11 @@ func (c *translationRESTClient) GetAdaptiveMtDataset(ctx context.Context, req *t
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v", req.GetName())
 
 	params := url.Values{}
@@ -3954,9 +4196,6 @@ func (c *translationRESTClient) GetAdaptiveMtDataset(ctx context.Context, req *t
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/GetAdaptiveMtDataset")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{name=projects/*/locations/*/adaptiveMtDatasets/*}")
@@ -3994,6 +4233,11 @@ func (c *translationRESTClient) GetAdaptiveMtDataset(ctx context.Context, req *t
 
 // ListAdaptiveMtDatasets lists all Adaptive MT datasets for which the caller has read permission.
 func (c *translationRESTClient) ListAdaptiveMtDatasets(ctx context.Context, req *translatepb.ListAdaptiveMtDatasetsRequest, opts ...gax.CallOption) *AdaptiveMtDatasetIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/ListAdaptiveMtDatasets")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{parent=projects/*/locations/*}/adaptiveMtDatasets")
+	}
+	opts = append((*c.CallOptions).ListAdaptiveMtDatasets[0:len((*c.CallOptions).ListAdaptiveMtDatasets):len((*c.CallOptions).ListAdaptiveMtDatasets)], opts...)
 	it := &AdaptiveMtDatasetIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4009,6 +4253,11 @@ func (c *translationRESTClient) ListAdaptiveMtDatasets(ctx context.Context, req 
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v3/%v/adaptiveMtDatasets", req.GetParent())
@@ -4028,7 +4277,10 @@ func (c *translationRESTClient) ListAdaptiveMtDatasets(ctx context.Context, req 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4038,6 +4290,7 @@ func (c *translationRESTClient) ListAdaptiveMtDatasets(ctx context.Context, req 
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAdaptiveMtDatasets")
@@ -4085,6 +4338,11 @@ func (c *translationRESTClient) AdaptiveMtTranslate(ctx context.Context, req *tr
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v:adaptiveMtTranslate", req.GetParent())
 
 	params := url.Values{}
@@ -4098,9 +4356,6 @@ func (c *translationRESTClient) AdaptiveMtTranslate(ctx context.Context, req *tr
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/AdaptiveMtTranslate")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{parent=projects/*/locations/*}:adaptiveMtTranslate")
@@ -4142,6 +4397,11 @@ func (c *translationRESTClient) GetAdaptiveMtFile(ctx context.Context, req *tran
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v", req.GetName())
 
 	params := url.Values{}
@@ -4155,9 +4415,6 @@ func (c *translationRESTClient) GetAdaptiveMtFile(ctx context.Context, req *tran
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/GetAdaptiveMtFile")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{name=projects/*/locations/*/adaptiveMtDatasets/*/adaptiveMtFiles/*}")
@@ -4199,6 +4456,11 @@ func (c *translationRESTClient) DeleteAdaptiveMtFile(ctx context.Context, req *t
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v", req.GetName())
 
 	params := url.Values{}
@@ -4212,13 +4474,11 @@ func (c *translationRESTClient) DeleteAdaptiveMtFile(ctx context.Context, req *t
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/DeleteAdaptiveMtFile")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{name=projects/*/locations/*/adaptiveMtDatasets/*/adaptiveMtFiles/*}")
 	}
+	opts = append((*c.CallOptions).DeleteAdaptiveMtFile[0:len((*c.CallOptions).DeleteAdaptiveMtFile):len((*c.CallOptions).DeleteAdaptiveMtFile)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -4248,6 +4508,11 @@ func (c *translationRESTClient) ImportAdaptiveMtFile(ctx context.Context, req *t
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v:importAdaptiveMtFile", req.GetParent())
 
 	params := url.Values{}
@@ -4261,9 +4526,6 @@ func (c *translationRESTClient) ImportAdaptiveMtFile(ctx context.Context, req *t
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/ImportAdaptiveMtFile")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{parent=projects/*/locations/*/adaptiveMtDatasets/*}:importAdaptiveMtFile")
@@ -4301,6 +4563,11 @@ func (c *translationRESTClient) ImportAdaptiveMtFile(ctx context.Context, req *t
 
 // ListAdaptiveMtFiles lists all AdaptiveMtFiles associated to an AdaptiveMtDataset.
 func (c *translationRESTClient) ListAdaptiveMtFiles(ctx context.Context, req *translatepb.ListAdaptiveMtFilesRequest, opts ...gax.CallOption) *AdaptiveMtFileIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/ListAdaptiveMtFiles")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{parent=projects/*/locations/*/adaptiveMtDatasets/*}/adaptiveMtFiles")
+	}
+	opts = append((*c.CallOptions).ListAdaptiveMtFiles[0:len((*c.CallOptions).ListAdaptiveMtFiles):len((*c.CallOptions).ListAdaptiveMtFiles)], opts...)
 	it := &AdaptiveMtFileIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4318,6 +4585,11 @@ func (c *translationRESTClient) ListAdaptiveMtFiles(ctx context.Context, req *tr
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v3/%v/adaptiveMtFiles", req.GetParent())
 
 		params := url.Values{}
@@ -4332,7 +4604,10 @@ func (c *translationRESTClient) ListAdaptiveMtFiles(ctx context.Context, req *tr
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4342,6 +4617,7 @@ func (c *translationRESTClient) ListAdaptiveMtFiles(ctx context.Context, req *tr
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAdaptiveMtFiles")
@@ -4379,6 +4655,11 @@ func (c *translationRESTClient) ListAdaptiveMtFiles(ctx context.Context, req *tr
 
 // ListAdaptiveMtSentences lists all AdaptiveMtSentences under a given file/dataset.
 func (c *translationRESTClient) ListAdaptiveMtSentences(ctx context.Context, req *translatepb.ListAdaptiveMtSentencesRequest, opts ...gax.CallOption) *AdaptiveMtSentenceIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/ListAdaptiveMtSentences")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{parent=projects/*/locations/*/adaptiveMtDatasets/*/adaptiveMtFiles/*}/adaptiveMtSentences")
+	}
+	opts = append((*c.CallOptions).ListAdaptiveMtSentences[0:len((*c.CallOptions).ListAdaptiveMtSentences):len((*c.CallOptions).ListAdaptiveMtSentences)], opts...)
 	it := &AdaptiveMtSentenceIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4396,6 +4677,11 @@ func (c *translationRESTClient) ListAdaptiveMtSentences(ctx context.Context, req
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v3/%v/adaptiveMtSentences", req.GetParent())
 
 		params := url.Values{}
@@ -4410,7 +4696,10 @@ func (c *translationRESTClient) ListAdaptiveMtSentences(ctx context.Context, req
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4420,6 +4709,7 @@ func (c *translationRESTClient) ListAdaptiveMtSentences(ctx context.Context, req
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAdaptiveMtSentences")
@@ -4467,6 +4757,11 @@ func (c *translationRESTClient) ImportData(ctx context.Context, req *translatepb
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetDataset(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v:importData", req.GetDataset())
 
 	params := url.Values{}
@@ -4484,6 +4779,7 @@ func (c *translationRESTClient) ImportData(ctx context.Context, req *translatepb
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/ImportData")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{dataset=projects/*/locations/*/datasets/*}:importData")
 	}
+	opts = append((*c.CallOptions).ImportData[0:len((*c.CallOptions).ImportData):len((*c.CallOptions).ImportData)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4534,6 +4830,11 @@ func (c *translationRESTClient) ExportData(ctx context.Context, req *translatepb
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetDataset(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v:exportData", req.GetDataset())
 
 	params := url.Values{}
@@ -4551,6 +4852,7 @@ func (c *translationRESTClient) ExportData(ctx context.Context, req *translatepb
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/ExportData")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{dataset=projects/*/locations/*/datasets/*}:exportData")
 	}
+	opts = append((*c.CallOptions).ExportData[0:len((*c.CallOptions).ExportData):len((*c.CallOptions).ExportData)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4591,6 +4893,11 @@ func (c *translationRESTClient) ExportData(ctx context.Context, req *translatepb
 
 // ListExamples lists sentence pairs in the dataset.
 func (c *translationRESTClient) ListExamples(ctx context.Context, req *translatepb.ListExamplesRequest, opts ...gax.CallOption) *ExampleIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/ListExamples")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{parent=projects/*/locations/*/datasets/*}/examples")
+	}
+	opts = append((*c.CallOptions).ListExamples[0:len((*c.CallOptions).ListExamples):len((*c.CallOptions).ListExamples)], opts...)
 	it := &ExampleIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4606,6 +4913,11 @@ func (c *translationRESTClient) ListExamples(ctx context.Context, req *translate
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v3/%v/examples", req.GetParent())
@@ -4625,7 +4937,10 @@ func (c *translationRESTClient) ListExamples(ctx context.Context, req *translate
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4635,6 +4950,7 @@ func (c *translationRESTClient) ListExamples(ctx context.Context, req *translate
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListExamples")
@@ -4683,6 +4999,11 @@ func (c *translationRESTClient) CreateModel(ctx context.Context, req *translatep
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v/models", req.GetParent())
 
 	params := url.Values{}
@@ -4696,13 +5017,11 @@ func (c *translationRESTClient) CreateModel(ctx context.Context, req *translatep
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/CreateModel")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{parent=projects/*/locations/*}/models")
 	}
+	opts = append((*c.CallOptions).CreateModel[0:len((*c.CallOptions).CreateModel):len((*c.CallOptions).CreateModel)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4743,6 +5062,11 @@ func (c *translationRESTClient) CreateModel(ctx context.Context, req *translatep
 
 // ListModels lists models.
 func (c *translationRESTClient) ListModels(ctx context.Context, req *translatepb.ListModelsRequest, opts ...gax.CallOption) *ModelIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/ListModels")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{parent=projects/*/locations/*}/models")
+	}
+	opts = append((*c.CallOptions).ListModels[0:len((*c.CallOptions).ListModels):len((*c.CallOptions).ListModels)], opts...)
 	it := &ModelIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4758,6 +5082,11 @@ func (c *translationRESTClient) ListModels(ctx context.Context, req *translatepb
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v3/%v/models", req.GetParent())
@@ -4777,7 +5106,10 @@ func (c *translationRESTClient) ListModels(ctx context.Context, req *translatepb
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4787,6 +5119,7 @@ func (c *translationRESTClient) ListModels(ctx context.Context, req *translatepb
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListModels")
@@ -4828,6 +5161,11 @@ func (c *translationRESTClient) GetModel(ctx context.Context, req *translatepb.G
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v", req.GetName())
 
 	params := url.Values{}
@@ -4841,9 +5179,6 @@ func (c *translationRESTClient) GetModel(ctx context.Context, req *translatepb.G
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/GetModel")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{name=projects/*/locations/*/models/*}")
@@ -4885,6 +5220,11 @@ func (c *translationRESTClient) DeleteModel(ctx context.Context, req *translatep
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v", req.GetName())
 
 	params := url.Values{}
@@ -4898,13 +5238,11 @@ func (c *translationRESTClient) DeleteModel(ctx context.Context, req *translatep
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//translate.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.translation.v3.TranslationService/DeleteModel")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{name=projects/*/locations/*/models/*}")
 	}
+	opts = append((*c.CallOptions).DeleteModel[0:len((*c.CallOptions).DeleteModel):len((*c.CallOptions).DeleteModel)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4947,6 +5285,11 @@ func (c *translationRESTClient) DeleteModel(ctx context.Context, req *translatep
 func (c *translationRESTClient) GetLocation(ctx context.Context, req *locationpb.GetLocationRequest, opts ...gax.CallOption) (*locationpb.Location, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v", req.GetName())
@@ -4999,6 +5342,11 @@ func (c *translationRESTClient) GetLocation(ctx context.Context, req *locationpb
 
 // ListLocations lists information about the supported locations for this service.
 func (c *translationRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5014,6 +5362,11 @@ func (c *translationRESTClient) ListLocations(ctx context.Context, req *location
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v3/%v/locations", req.GetName())
@@ -5033,7 +5386,10 @@ func (c *translationRESTClient) ListLocations(ctx context.Context, req *location
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5043,6 +5399,7 @@ func (c *translationRESTClient) ListLocations(ctx context.Context, req *location
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -5090,6 +5447,11 @@ func (c *translationRESTClient) CancelOperation(ctx context.Context, req *longru
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v:cancel", req.GetName())
 
 	params := url.Values{}
@@ -5107,6 +5469,7 @@ func (c *translationRESTClient) CancelOperation(ctx context.Context, req *longru
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -5129,6 +5492,11 @@ func (c *translationRESTClient) DeleteOperation(ctx context.Context, req *longru
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v", req.GetName())
 
 	params := url.Values{}
@@ -5146,6 +5514,7 @@ func (c *translationRESTClient) DeleteOperation(ctx context.Context, req *longru
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -5166,6 +5535,11 @@ func (c *translationRESTClient) DeleteOperation(ctx context.Context, req *longru
 func (c *translationRESTClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v", req.GetName())
@@ -5218,6 +5592,11 @@ func (c *translationRESTClient) GetOperation(ctx context.Context, req *longrunni
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *translationRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5233,6 +5612,11 @@ func (c *translationRESTClient) ListOperations(ctx context.Context, req *longrun
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v3/%v/operations", req.GetName())
@@ -5255,7 +5639,10 @@ func (c *translationRESTClient) ListOperations(ctx context.Context, req *longrun
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5265,6 +5652,7 @@ func (c *translationRESTClient) ListOperations(ctx context.Context, req *longrun
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")
@@ -5310,6 +5698,11 @@ func (c *translationRESTClient) WaitOperation(ctx context.Context, req *longrunn
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v:wait", req.GetName())

@@ -325,9 +325,8 @@ type Recommendation struct {
 	// to see a list of subtypes for a given Recommender.
 	//
 	// Examples:
-	//
-	//	For recommender = "google.iam.policy.Recommender",
-	//	recommender_subtype can be one of "REMOVE_ROLE"/"REPLACE_ROLE"
+	//   For recommender = "google.iam.policy.Recommender",
+	//   recommender_subtype can be one of "REMOVE_ROLE"/"REPLACE_ROLE"
 	RecommenderSubtype string `protobuf:"bytes,12,opt,name=recommender_subtype,json=recommenderSubtype,proto3" json:"recommender_subtype,omitempty"`
 	// Last time this recommendation was refreshed by the system that created it
 	// in the first place.
@@ -637,30 +636,24 @@ type Operation struct {
 	//
 	// * Example:
 	// ```
-	//
-	//	{
-	//	  "/versions/*/name" : "it-123"
-	//	  "/versions/*/targetSize/percent": 20
-	//	}
-	//
+	// {
+	//   "/versions/*/name" : "it-123"
+	//   "/versions/*/targetSize/percent": 20
+	// }
 	// ```
 	// * Example:
 	// ```
-	//
-	//	{
-	//	  "/bindings/*/role": "roles/owner"
-	//	  "/bindings/*/condition" : null
-	//	}
-	//
+	// {
+	//   "/bindings/*/role": "roles/owner"
+	//   "/bindings/*/condition" : null
+	// }
 	// ```
 	// * Example:
 	// ```
-	//
-	//	{
-	//	  "/bindings/*/role": "roles/owner"
-	//	  "/bindings/*/members/*" : ["x@example.com", "y@example.com"]
-	//	}
-	//
+	// {
+	//   "/bindings/*/role": "roles/owner"
+	//   "/bindings/*/members/*" : ["x@example.com", "y@example.com"]
+	// }
 	// ```
 	// When both path_filters and path_value_matchers are set, an implicit AND
 	// must be performed.
@@ -1351,10 +1344,10 @@ var File_google_cloud_recommender_v1_recommendation_proto protoreflect.FileDescr
 
 const file_google_cloud_recommender_v1_recommendation_proto_rawDesc = "" +
 	"\n" +
-	"0google/cloud/recommender/v1/recommendation.proto\x12\x1bgoogle.cloud.recommender.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/type/money.proto\"\xf8\n" +
+	"0google/cloud/recommender/v1/recommendation.proto\x12\x1bgoogle.cloud.recommender.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/type/money.proto\"\xf9\n" +
 	"\n" +
-	"\x0eRecommendation\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12 \n" +
+	"\x0eRecommendation\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12 \n" +
 	"\vdescription\x18\x02 \x01(\tR\vdescription\x12/\n" +
 	"\x13recommender_subtype\x18\f \x01(\tR\x12recommenderSubtype\x12F\n" +
 	"\x11last_refresh_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\x0flastRefreshTime\x12J\n" +

@@ -104,6 +104,8 @@ type ProjectsClient interface {
 	// If project has no current parent, or it currently does not have an
 	// associated organization resource, you will also need the
 	// `resourcemanager.projects.setIamPolicy` permission in the project.
+	//
+	//
 	MoveProject(ctx context.Context, in *MoveProjectRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
 	// Marks the project identified by the specified
 	// `name` (for example, `projects/415104041262`) for deletion.
@@ -362,6 +364,8 @@ type ProjectsServer interface {
 	// If project has no current parent, or it currently does not have an
 	// associated organization resource, you will also need the
 	// `resourcemanager.projects.setIamPolicy` permission in the project.
+	//
+	//
 	MoveProject(context.Context, *MoveProjectRequest) (*longrunningpb.Operation, error)
 	// Marks the project identified by the specified
 	// `name` (for example, `projects/415104041262`) for deletion.

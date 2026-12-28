@@ -401,29 +401,30 @@ var File_google_cloud_aiplatform_v1beta1_featurestore_proto protoreflect.FileDes
 
 const file_google_cloud_aiplatform_v1beta1_featurestore_proto_rawDesc = "" +
 	"\n" +
-	"2google/cloud/aiplatform/v1beta1/featurestore.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a5google/cloud/aiplatform/v1beta1/encryption_spec.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xfe\t\n" +
-	"\fFeaturestore\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x03R\x04name\x12@\n" +
-	"\vcreate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12\x17\n" +
-	"\x04etag\x18\x05 \x01(\tB\x03\xe0A\x01R\x04etag\x12V\n" +
-	"\x06labels\x18\x06 \x03(\v29.google.cloud.aiplatform.v1beta1.Featurestore.LabelsEntryB\x03\xe0A\x01R\x06labels\x12z\n" +
-	"\x15online_serving_config\x18\a \x01(\v2A.google.cloud.aiplatform.v1beta1.Featurestore.OnlineServingConfigB\x03\xe0A\x01R\x13onlineServingConfig\x12N\n" +
-	"\x05state\x18\b \x01(\x0e23.google.cloud.aiplatform.v1beta1.Featurestore.StateB\x03\xe0A\x03R\x05state\x12:\n" +
-	"\x17online_storage_ttl_days\x18\r \x01(\x05B\x03\xe0A\x01R\x14onlineStorageTtlDays\x12]\n" +
+	"2google/cloud/aiplatform/v1beta1/featurestore.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a5google/cloud/aiplatform/v1beta1/encryption_spec.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x8b\n" +
+	"\n" +
+	"\fFeaturestore\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04name\x12A\n" +
+	"\vcreate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12\x18\n" +
+	"\x04etag\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\x04etag\x12W\n" +
+	"\x06labels\x18\x06 \x03(\v29.google.cloud.aiplatform.v1beta1.Featurestore.LabelsEntryB\x04\xe2A\x01\x01R\x06labels\x12{\n" +
+	"\x15online_serving_config\x18\a \x01(\v2A.google.cloud.aiplatform.v1beta1.Featurestore.OnlineServingConfigB\x04\xe2A\x01\x01R\x13onlineServingConfig\x12O\n" +
+	"\x05state\x18\b \x01(\x0e23.google.cloud.aiplatform.v1beta1.Featurestore.StateB\x04\xe2A\x01\x03R\x05state\x12;\n" +
+	"\x17online_storage_ttl_days\x18\r \x01(\x05B\x04\xe2A\x01\x01R\x14onlineStorageTtlDays\x12^\n" +
 	"\x0fencryption_spec\x18\n" +
-	" \x01(\v2/.google.cloud.aiplatform.v1beta1.EncryptionSpecB\x03\xe0A\x01R\x0eencryptionSpec\x12(\n" +
-	"\rsatisfies_pzs\x18\x0e \x01(\bB\x03\xe0A\x03R\fsatisfiesPzs\x12(\n" +
-	"\rsatisfies_pzi\x18\x0f \x01(\bB\x03\xe0A\x03R\fsatisfiesPzi\x1a\xbc\x02\n" +
+	" \x01(\v2/.google.cloud.aiplatform.v1beta1.EncryptionSpecB\x04\xe2A\x01\x01R\x0eencryptionSpec\x12)\n" +
+	"\rsatisfies_pzs\x18\x0e \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzs\x12)\n" +
+	"\rsatisfies_pzi\x18\x0f \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzi\x1a\xbe\x02\n" +
 	"\x13OnlineServingConfig\x12(\n" +
 	"\x10fixed_node_count\x18\x02 \x01(\x05R\x0efixedNodeCount\x12c\n" +
-	"\ascaling\x18\x04 \x01(\v2I.google.cloud.aiplatform.v1beta1.Featurestore.OnlineServingConfig.ScalingR\ascaling\x1a\x95\x01\n" +
-	"\aScaling\x12)\n" +
-	"\x0emin_node_count\x18\x01 \x01(\x05B\x03\xe0A\x02R\fminNodeCount\x12$\n" +
-	"\x0emax_node_count\x18\x02 \x01(\x05R\fmaxNodeCount\x129\n" +
-	"\x16cpu_utilization_target\x18\x03 \x01(\x05B\x03\xe0A\x01R\x14cpuUtilizationTarget\x1a9\n" +
+	"\ascaling\x18\x04 \x01(\v2I.google.cloud.aiplatform.v1beta1.Featurestore.OnlineServingConfig.ScalingR\ascaling\x1a\x97\x01\n" +
+	"\aScaling\x12*\n" +
+	"\x0emin_node_count\x18\x01 \x01(\x05B\x04\xe2A\x01\x02R\fminNodeCount\x12$\n" +
+	"\x0emax_node_count\x18\x02 \x01(\x05R\fmaxNodeCount\x12:\n" +
+	"\x16cpu_utilization_target\x18\x03 \x01(\x05B\x04\xe2A\x01\x01R\x14cpuUtilizationTarget\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"8\n" +

@@ -16,7 +16,9 @@ package internal
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"io"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -164,11 +166,66 @@ func InitializeSessionMetrics(meterProvider metric.MeterProvider) error {
 // session.durations (start → close), and session.uptime (start →
 // sample). `opened` fills the same role as Java's State enum for the
 // ready label.
+const maxTransportAttrCacheEntries = 64
+
+type transportAttrKey struct {
+	transportType string
+	afeLocation   string
+	method        string
+}
+
+// transportAttrCache is a bounded cache mapping (transportType, afeLocation,
+// method) tuples to pre-built []metric.RecordOption slices (each wrapping an
+// immutable metric.WithAttributeSet). Steady-state hits take only an RLock and
+// do zero heap allocations. Once maxTransportAttrCacheEntries is reached,
+// misses skip put() and fall back to building uncached options without taking
+// an exclusive write lock, so hot readers are never blocked, metrics are never
+// dropped, and memory stays bounded.
+type transportAttrCache struct {
+	mu      sync.RWMutex
+	entries map[transportAttrKey][]metric.RecordOption
+}
+
+func (c *transportAttrCache) get(key transportAttrKey) (opts []metric.RecordOption, ok bool, full bool) {
+	c.mu.RLock()
+	opts, ok = c.entries[key]
+	if !ok {
+		full = len(c.entries) >= maxTransportAttrCacheEntries
+	}
+	c.mu.RUnlock()
+	return opts, ok, full
+}
+
+func (c *transportAttrCache) put(key transportAttrKey, opts []metric.RecordOption) []metric.RecordOption {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if existing, ok := c.entries[key]; ok {
+		return existing
+	}
+	if len(c.entries) >= maxTransportAttrCacheEntries {
+		return opts
+	}
+	if c.entries == nil {
+		c.entries = make(map[transportAttrKey][]metric.RecordOption)
+	}
+	c.entries[key] = opts
+	return opts
+}
+
+func (c *transportAttrCache) len() int {
+	c.mu.RLock()
+	n := len(c.entries)
+	c.mu.RUnlock()
+	return n
+}
+
 type sessionTracer struct {
 	startTime   time.Time
 	sessionType SessionType
 	poolName    string
 	opened      atomic.Bool
+
+	transportAttrOpts transportAttrCache
 }
 
 // newSessionTracer starts the "open" timer.
@@ -255,8 +312,12 @@ func (t *sessionTracer) recordClose(ctx context.Context, peerInfo *spb.PeerInfo,
 	}
 	transportType, afeLocation := peerInfoLabels(peerInfo)
 
+	// In Go gRPC, a graceful server-side stream close (e.g., after
+	// CloseSessionRequest in response to GOAWAY) returns io.EOF from Recv(),
+	// while status.Code(io.EOF) maps to codes.Unknown. Treat io.EOF as "OK"
+	// to match Java gRPC's Status.OK on clean stream close.
 	statusStr := "OK"
-	if streamErr != nil {
+	if streamErr != nil && !errors.Is(streamErr, io.EOF) {
 		statusStr = status.Code(streamErr).String()
 	}
 
@@ -315,6 +376,31 @@ func msSince(t time.Time) float64 {
 	return float64(time.Since(t)) / float64(time.Millisecond)
 }
 
+func (t *sessionTracer) transportOverheadRecordOpts(transportType, afeLocation, method string) []metric.RecordOption {
+	key := transportAttrKey{
+		transportType: transportType,
+		afeLocation:   afeLocation,
+		method:        method,
+	}
+	opts, ok, full := t.transportAttrOpts.get(key)
+	if ok {
+		return opts
+	}
+	opts = []metric.RecordOption{
+		metric.WithAttributeSet(attribute.NewSet(
+			attribute.String("transport_type", key.transportType),
+			attribute.String("session_type", t.sessionType.String()),
+			attribute.String("afe_location", key.afeLocation),
+			attribute.String("session_name", t.poolName),
+			attribute.String("method", key.method),
+		)),
+	}
+	if full {
+		return opts
+	}
+	return t.transportAttrOpts.put(key, opts)
+}
+
 // recordTransportOverhead emits a per-vRPC (stream − backend) sample into
 // the transport_latencies histogram. Java's ClientTransportLatency defines
 // this metric as "e2e latencies minus node latencies" — the wire + AFE
@@ -326,11 +412,6 @@ func (t *sessionTracer) recordTransportOverhead(ctx context.Context, peerInfo *s
 		return
 	}
 	transportType, afeLocation := peerInfoLabels(peerInfo)
-	transportLatencies.Record(ctx, float64(overhead)/float64(time.Millisecond), metric.WithAttributes(
-		attribute.String("transport_type", transportType),
-		attribute.String("session_type", t.sessionType.String()),
-		attribute.String("afe_location", afeLocation),
-		attribute.String("session_name", t.poolName),
-		attribute.String("method", method),
-	))
+	opts := t.transportOverheadRecordOpts(transportType, afeLocation, method)
+	transportLatencies.Record(ctx, float64(overhead)/float64(time.Millisecond), opts...)
 }

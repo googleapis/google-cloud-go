@@ -534,10 +534,87 @@ func NewFirewallActivationClient(ctx context.Context, opts ...option.ClientOptio
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "networksecurity",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/networksecurity/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "networksecurity.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListFirewallEndpoints = append(client.CallOptions.ListFirewallEndpoints, gax.WithClientTracing(tracing))
+		client.CallOptions.ListProjectFirewallEndpoints = append(client.CallOptions.ListProjectFirewallEndpoints, gax.WithClientTracing(tracing))
+		client.CallOptions.GetFirewallEndpoint = append(client.CallOptions.GetFirewallEndpoint, gax.WithClientTracing(tracing))
+		client.CallOptions.GetProjectFirewallEndpoint = append(client.CallOptions.GetProjectFirewallEndpoint, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateFirewallEndpoint = append(client.CallOptions.CreateFirewallEndpoint, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateProjectFirewallEndpoint = append(client.CallOptions.CreateProjectFirewallEndpoint, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteFirewallEndpoint = append(client.CallOptions.DeleteFirewallEndpoint, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteProjectFirewallEndpoint = append(client.CallOptions.DeleteProjectFirewallEndpoint, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateFirewallEndpoint = append(client.CallOptions.UpdateFirewallEndpoint, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateProjectFirewallEndpoint = append(client.CallOptions.UpdateProjectFirewallEndpoint, gax.WithClientTracing(tracing))
+		client.CallOptions.ListFirewallEndpointAssociations = append(client.CallOptions.ListFirewallEndpointAssociations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetFirewallEndpointAssociation = append(client.CallOptions.GetFirewallEndpointAssociation, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateFirewallEndpointAssociation = append(client.CallOptions.CreateFirewallEndpointAssociation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteFirewallEndpointAssociation = append(client.CallOptions.DeleteFirewallEndpointAssociation, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateFirewallEndpointAssociation = append(client.CallOptions.UpdateFirewallEndpointAssociation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "networksecurity",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/networksecurity/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "networksecurity.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListFirewallEndpoints = append(client.CallOptions.ListFirewallEndpoints, gax.WithClientLogging(logging))
+		client.CallOptions.ListProjectFirewallEndpoints = append(client.CallOptions.ListProjectFirewallEndpoints, gax.WithClientLogging(logging))
+		client.CallOptions.GetFirewallEndpoint = append(client.CallOptions.GetFirewallEndpoint, gax.WithClientLogging(logging))
+		client.CallOptions.GetProjectFirewallEndpoint = append(client.CallOptions.GetProjectFirewallEndpoint, gax.WithClientLogging(logging))
+		client.CallOptions.CreateFirewallEndpoint = append(client.CallOptions.CreateFirewallEndpoint, gax.WithClientLogging(logging))
+		client.CallOptions.CreateProjectFirewallEndpoint = append(client.CallOptions.CreateProjectFirewallEndpoint, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteFirewallEndpoint = append(client.CallOptions.DeleteFirewallEndpoint, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteProjectFirewallEndpoint = append(client.CallOptions.DeleteProjectFirewallEndpoint, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateFirewallEndpoint = append(client.CallOptions.UpdateFirewallEndpoint, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateProjectFirewallEndpoint = append(client.CallOptions.UpdateProjectFirewallEndpoint, gax.WithClientLogging(logging))
+		client.CallOptions.ListFirewallEndpointAssociations = append(client.CallOptions.ListFirewallEndpointAssociations, gax.WithClientLogging(logging))
+		client.CallOptions.GetFirewallEndpointAssociation = append(client.CallOptions.GetFirewallEndpointAssociation, gax.WithClientLogging(logging))
+		client.CallOptions.CreateFirewallEndpointAssociation = append(client.CallOptions.CreateFirewallEndpointAssociation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteFirewallEndpointAssociation = append(client.CallOptions.DeleteFirewallEndpointAssociation, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateFirewallEndpointAssociation = append(client.CallOptions.UpdateFirewallEndpointAssociation, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -618,11 +695,11 @@ func NewFirewallActivationRESTClient(ctx context.Context, opts ...option.ClientO
 		return nil, err
 	}
 
-	callOpts := defaultFirewallActivationRESTCallOptions()
+	client := FirewallActivationClient{CallOptions: defaultFirewallActivationRESTCallOptions()}
 	c := &firewallActivationRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -639,35 +716,109 @@ func NewFirewallActivationRESTClient(ctx context.Context, opts ...option.ClientO
 			}),
 		)
 
-		callOpts.ListFirewallEndpoints = append(callOpts.ListFirewallEndpoints, gax.WithClientMetrics(metrics))
-		callOpts.ListProjectFirewallEndpoints = append(callOpts.ListProjectFirewallEndpoints, gax.WithClientMetrics(metrics))
-		callOpts.GetFirewallEndpoint = append(callOpts.GetFirewallEndpoint, gax.WithClientMetrics(metrics))
-		callOpts.GetProjectFirewallEndpoint = append(callOpts.GetProjectFirewallEndpoint, gax.WithClientMetrics(metrics))
-		callOpts.CreateFirewallEndpoint = append(callOpts.CreateFirewallEndpoint, gax.WithClientMetrics(metrics))
-		callOpts.CreateProjectFirewallEndpoint = append(callOpts.CreateProjectFirewallEndpoint, gax.WithClientMetrics(metrics))
-		callOpts.DeleteFirewallEndpoint = append(callOpts.DeleteFirewallEndpoint, gax.WithClientMetrics(metrics))
-		callOpts.DeleteProjectFirewallEndpoint = append(callOpts.DeleteProjectFirewallEndpoint, gax.WithClientMetrics(metrics))
-		callOpts.UpdateFirewallEndpoint = append(callOpts.UpdateFirewallEndpoint, gax.WithClientMetrics(metrics))
-		callOpts.UpdateProjectFirewallEndpoint = append(callOpts.UpdateProjectFirewallEndpoint, gax.WithClientMetrics(metrics))
-		callOpts.ListFirewallEndpointAssociations = append(callOpts.ListFirewallEndpointAssociations, gax.WithClientMetrics(metrics))
-		callOpts.GetFirewallEndpointAssociation = append(callOpts.GetFirewallEndpointAssociation, gax.WithClientMetrics(metrics))
-		callOpts.CreateFirewallEndpointAssociation = append(callOpts.CreateFirewallEndpointAssociation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteFirewallEndpointAssociation = append(callOpts.DeleteFirewallEndpointAssociation, gax.WithClientMetrics(metrics))
-		callOpts.UpdateFirewallEndpointAssociation = append(callOpts.UpdateFirewallEndpointAssociation, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListFirewallEndpoints = append(client.CallOptions.ListFirewallEndpoints, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListProjectFirewallEndpoints = append(client.CallOptions.ListProjectFirewallEndpoints, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetFirewallEndpoint = append(client.CallOptions.GetFirewallEndpoint, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetProjectFirewallEndpoint = append(client.CallOptions.GetProjectFirewallEndpoint, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateFirewallEndpoint = append(client.CallOptions.CreateFirewallEndpoint, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateProjectFirewallEndpoint = append(client.CallOptions.CreateProjectFirewallEndpoint, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteFirewallEndpoint = append(client.CallOptions.DeleteFirewallEndpoint, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteProjectFirewallEndpoint = append(client.CallOptions.DeleteProjectFirewallEndpoint, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateFirewallEndpoint = append(client.CallOptions.UpdateFirewallEndpoint, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateProjectFirewallEndpoint = append(client.CallOptions.UpdateProjectFirewallEndpoint, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListFirewallEndpointAssociations = append(client.CallOptions.ListFirewallEndpointAssociations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetFirewallEndpointAssociation = append(client.CallOptions.GetFirewallEndpointAssociation, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateFirewallEndpointAssociation = append(client.CallOptions.CreateFirewallEndpointAssociation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteFirewallEndpointAssociation = append(client.CallOptions.DeleteFirewallEndpointAssociation, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateFirewallEndpointAssociation = append(client.CallOptions.UpdateFirewallEndpointAssociation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "networksecurity",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/networksecurity/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "networksecurity.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListFirewallEndpoints = append(client.CallOptions.ListFirewallEndpoints, gax.WithClientTracing(tracing))
+		client.CallOptions.ListProjectFirewallEndpoints = append(client.CallOptions.ListProjectFirewallEndpoints, gax.WithClientTracing(tracing))
+		client.CallOptions.GetFirewallEndpoint = append(client.CallOptions.GetFirewallEndpoint, gax.WithClientTracing(tracing))
+		client.CallOptions.GetProjectFirewallEndpoint = append(client.CallOptions.GetProjectFirewallEndpoint, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateFirewallEndpoint = append(client.CallOptions.CreateFirewallEndpoint, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateProjectFirewallEndpoint = append(client.CallOptions.CreateProjectFirewallEndpoint, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteFirewallEndpoint = append(client.CallOptions.DeleteFirewallEndpoint, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteProjectFirewallEndpoint = append(client.CallOptions.DeleteProjectFirewallEndpoint, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateFirewallEndpoint = append(client.CallOptions.UpdateFirewallEndpoint, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateProjectFirewallEndpoint = append(client.CallOptions.UpdateProjectFirewallEndpoint, gax.WithClientTracing(tracing))
+		client.CallOptions.ListFirewallEndpointAssociations = append(client.CallOptions.ListFirewallEndpointAssociations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetFirewallEndpointAssociation = append(client.CallOptions.GetFirewallEndpointAssociation, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateFirewallEndpointAssociation = append(client.CallOptions.CreateFirewallEndpointAssociation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteFirewallEndpointAssociation = append(client.CallOptions.DeleteFirewallEndpointAssociation, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateFirewallEndpointAssociation = append(client.CallOptions.UpdateFirewallEndpointAssociation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "networksecurity",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/networksecurity/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "networksecurity.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListFirewallEndpoints = append(client.CallOptions.ListFirewallEndpoints, gax.WithClientLogging(logging))
+		client.CallOptions.ListProjectFirewallEndpoints = append(client.CallOptions.ListProjectFirewallEndpoints, gax.WithClientLogging(logging))
+		client.CallOptions.GetFirewallEndpoint = append(client.CallOptions.GetFirewallEndpoint, gax.WithClientLogging(logging))
+		client.CallOptions.GetProjectFirewallEndpoint = append(client.CallOptions.GetProjectFirewallEndpoint, gax.WithClientLogging(logging))
+		client.CallOptions.CreateFirewallEndpoint = append(client.CallOptions.CreateFirewallEndpoint, gax.WithClientLogging(logging))
+		client.CallOptions.CreateProjectFirewallEndpoint = append(client.CallOptions.CreateProjectFirewallEndpoint, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteFirewallEndpoint = append(client.CallOptions.DeleteFirewallEndpoint, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteProjectFirewallEndpoint = append(client.CallOptions.DeleteProjectFirewallEndpoint, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateFirewallEndpoint = append(client.CallOptions.UpdateFirewallEndpoint, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateProjectFirewallEndpoint = append(client.CallOptions.UpdateProjectFirewallEndpoint, gax.WithClientLogging(logging))
+		client.CallOptions.ListFirewallEndpointAssociations = append(client.CallOptions.ListFirewallEndpointAssociations, gax.WithClientLogging(logging))
+		client.CallOptions.GetFirewallEndpointAssociation = append(client.CallOptions.GetFirewallEndpointAssociation, gax.WithClientLogging(logging))
+		client.CallOptions.CreateFirewallEndpointAssociation = append(client.CallOptions.CreateFirewallEndpointAssociation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteFirewallEndpointAssociation = append(client.CallOptions.DeleteFirewallEndpointAssociation, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateFirewallEndpointAssociation = append(client.CallOptions.UpdateFirewallEndpointAssociation, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -675,7 +826,8 @@ func NewFirewallActivationRESTClient(ctx context.Context, opts ...option.ClientO
 	}
 	c.LROClient = &opClient
 
-	return &FirewallActivationClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultFirewallActivationRESTClientOptions() []option.ClientOption {
@@ -720,9 +872,6 @@ func (c *firewallActivationGRPCClient) ListFirewallEndpoints(ctx context.Context
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.FirewallActivation/ListFirewallEndpoints")
 	}
@@ -772,9 +921,6 @@ func (c *firewallActivationGRPCClient) ListProjectFirewallEndpoints(ctx context.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.FirewallActivation/ListProjectFirewallEndpoints")
 	}
@@ -824,9 +970,6 @@ func (c *firewallActivationGRPCClient) GetFirewallEndpoint(ctx context.Context, 
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.FirewallActivation/GetFirewallEndpoint")
 	}
@@ -848,9 +991,6 @@ func (c *firewallActivationGRPCClient) GetProjectFirewallEndpoint(ctx context.Co
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.FirewallActivation/GetProjectFirewallEndpoint")
 	}
@@ -872,9 +1012,6 @@ func (c *firewallActivationGRPCClient) CreateFirewallEndpoint(ctx context.Contex
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.FirewallActivation/CreateFirewallEndpoint")
 	}
@@ -902,9 +1039,6 @@ func (c *firewallActivationGRPCClient) CreateProjectFirewallEndpoint(ctx context
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.FirewallActivation/CreateProjectFirewallEndpoint")
 	}
@@ -932,9 +1066,6 @@ func (c *firewallActivationGRPCClient) DeleteFirewallEndpoint(ctx context.Contex
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.FirewallActivation/DeleteFirewallEndpoint")
 	}
@@ -962,9 +1093,6 @@ func (c *firewallActivationGRPCClient) DeleteProjectFirewallEndpoint(ctx context
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.FirewallActivation/DeleteProjectFirewallEndpoint")
 	}
@@ -1046,9 +1174,6 @@ func (c *firewallActivationGRPCClient) ListFirewallEndpointAssociations(ctx cont
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.FirewallActivation/ListFirewallEndpointAssociations")
 	}
@@ -1098,9 +1223,6 @@ func (c *firewallActivationGRPCClient) GetFirewallEndpointAssociation(ctx contex
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.FirewallActivation/GetFirewallEndpointAssociation")
 	}
@@ -1122,9 +1244,6 @@ func (c *firewallActivationGRPCClient) CreateFirewallEndpointAssociation(ctx con
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.FirewallActivation/CreateFirewallEndpointAssociation")
 	}
@@ -1152,9 +1271,6 @@ func (c *firewallActivationGRPCClient) DeleteFirewallEndpointAssociation(ctx con
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.FirewallActivation/DeleteFirewallEndpointAssociation")
 	}
@@ -1279,9 +1395,6 @@ func (c *firewallActivationGRPCClient) GetIamPolicy(ctx context.Context, req *ia
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/GetIamPolicy")
 	}
@@ -1303,9 +1416,6 @@ func (c *firewallActivationGRPCClient) SetIamPolicy(ctx context.Context, req *ia
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/SetIamPolicy")
 	}
@@ -1327,9 +1437,6 @@ func (c *firewallActivationGRPCClient) TestIamPermissions(ctx context.Context, r
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/TestIamPermissions")
 	}
@@ -1452,6 +1559,11 @@ func (c *firewallActivationGRPCClient) ListOperations(ctx context.Context, req *
 
 // ListFirewallEndpoints lists FirewallEndpoints in a given organization and location.
 func (c *firewallActivationRESTClient) ListFirewallEndpoints(ctx context.Context, req *networksecuritypb.ListFirewallEndpointsRequest, opts ...gax.CallOption) *FirewallEndpointIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.FirewallActivation/ListFirewallEndpoints")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*/locations/*}/firewallEndpoints")
+	}
+	opts = append((*c.CallOptions).ListFirewallEndpoints[0:len((*c.CallOptions).ListFirewallEndpoints):len((*c.CallOptions).ListFirewallEndpoints)], opts...)
 	it := &FirewallEndpointIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1467,6 +1579,11 @@ func (c *firewallActivationRESTClient) ListFirewallEndpoints(ctx context.Context
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/firewallEndpoints", req.GetParent())
@@ -1489,7 +1606,10 @@ func (c *firewallActivationRESTClient) ListFirewallEndpoints(ctx context.Context
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1499,6 +1619,7 @@ func (c *firewallActivationRESTClient) ListFirewallEndpoints(ctx context.Context
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListFirewallEndpoints")
@@ -1536,6 +1657,11 @@ func (c *firewallActivationRESTClient) ListFirewallEndpoints(ctx context.Context
 
 // ListProjectFirewallEndpoints lists FirewallEndpoints in a given project and location.
 func (c *firewallActivationRESTClient) ListProjectFirewallEndpoints(ctx context.Context, req *networksecuritypb.ListFirewallEndpointsRequest, opts ...gax.CallOption) *FirewallEndpointIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.FirewallActivation/ListProjectFirewallEndpoints")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/firewallEndpoints")
+	}
+	opts = append((*c.CallOptions).ListProjectFirewallEndpoints[0:len((*c.CallOptions).ListProjectFirewallEndpoints):len((*c.CallOptions).ListProjectFirewallEndpoints)], opts...)
 	it := &FirewallEndpointIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1551,6 +1677,11 @@ func (c *firewallActivationRESTClient) ListProjectFirewallEndpoints(ctx context.
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/firewallEndpoints", req.GetParent())
@@ -1573,7 +1704,10 @@ func (c *firewallActivationRESTClient) ListProjectFirewallEndpoints(ctx context.
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1583,6 +1717,7 @@ func (c *firewallActivationRESTClient) ListProjectFirewallEndpoints(ctx context.
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListProjectFirewallEndpoints")
@@ -1624,6 +1759,11 @@ func (c *firewallActivationRESTClient) GetFirewallEndpoint(ctx context.Context, 
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -1637,9 +1777,6 @@ func (c *firewallActivationRESTClient) GetFirewallEndpoint(ctx context.Context, 
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.FirewallActivation/GetFirewallEndpoint")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/locations/*/firewallEndpoints/*}")
@@ -1681,6 +1818,11 @@ func (c *firewallActivationRESTClient) GetProjectFirewallEndpoint(ctx context.Co
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -1694,9 +1836,6 @@ func (c *firewallActivationRESTClient) GetProjectFirewallEndpoint(ctx context.Co
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.FirewallActivation/GetProjectFirewallEndpoint")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/firewallEndpoints/*}")
@@ -1745,6 +1884,11 @@ func (c *firewallActivationRESTClient) CreateFirewallEndpoint(ctx context.Contex
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/firewallEndpoints", req.GetParent())
 
 	params := url.Values{}
@@ -1762,13 +1906,11 @@ func (c *firewallActivationRESTClient) CreateFirewallEndpoint(ctx context.Contex
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.FirewallActivation/CreateFirewallEndpoint")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*/locations/*}/firewallEndpoints")
 	}
+	opts = append((*c.CallOptions).CreateFirewallEndpoint[0:len((*c.CallOptions).CreateFirewallEndpoint):len((*c.CallOptions).CreateFirewallEndpoint)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1820,6 +1962,11 @@ func (c *firewallActivationRESTClient) CreateProjectFirewallEndpoint(ctx context
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/firewallEndpoints", req.GetParent())
 
 	params := url.Values{}
@@ -1837,13 +1984,11 @@ func (c *firewallActivationRESTClient) CreateProjectFirewallEndpoint(ctx context
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.FirewallActivation/CreateProjectFirewallEndpoint")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/firewallEndpoints")
 	}
+	opts = append((*c.CallOptions).CreateProjectFirewallEndpoint[0:len((*c.CallOptions).CreateProjectFirewallEndpoint):len((*c.CallOptions).CreateProjectFirewallEndpoint)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1888,6 +2033,11 @@ func (c *firewallActivationRESTClient) DeleteFirewallEndpoint(ctx context.Contex
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -1904,13 +2054,11 @@ func (c *firewallActivationRESTClient) DeleteFirewallEndpoint(ctx context.Contex
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.FirewallActivation/DeleteFirewallEndpoint")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/locations/*/firewallEndpoints/*}")
 	}
+	opts = append((*c.CallOptions).DeleteFirewallEndpoint[0:len((*c.CallOptions).DeleteFirewallEndpoint):len((*c.CallOptions).DeleteFirewallEndpoint)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1955,6 +2103,11 @@ func (c *firewallActivationRESTClient) DeleteProjectFirewallEndpoint(ctx context
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -1971,13 +2124,11 @@ func (c *firewallActivationRESTClient) DeleteProjectFirewallEndpoint(ctx context
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.FirewallActivation/DeleteProjectFirewallEndpoint")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/firewallEndpoints/*}")
 	}
+	opts = append((*c.CallOptions).DeleteProjectFirewallEndpoint[0:len((*c.CallOptions).DeleteProjectFirewallEndpoint):len((*c.CallOptions).DeleteProjectFirewallEndpoint)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2029,6 +2180,11 @@ func (c *firewallActivationRESTClient) UpdateFirewallEndpoint(ctx context.Contex
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetFirewallEndpoint().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetFirewallEndpoint().GetName())
 
 	params := url.Values{}
@@ -2056,6 +2212,7 @@ func (c *firewallActivationRESTClient) UpdateFirewallEndpoint(ctx context.Contex
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.FirewallActivation/UpdateFirewallEndpoint")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{firewall_endpoint.name=organizations/*/locations/*/firewallEndpoints/*}")
 	}
+	opts = append((*c.CallOptions).UpdateFirewallEndpoint[0:len((*c.CallOptions).UpdateFirewallEndpoint):len((*c.CallOptions).UpdateFirewallEndpoint)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2107,6 +2264,11 @@ func (c *firewallActivationRESTClient) UpdateProjectFirewallEndpoint(ctx context
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetFirewallEndpoint().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetFirewallEndpoint().GetName())
 
 	params := url.Values{}
@@ -2134,6 +2296,7 @@ func (c *firewallActivationRESTClient) UpdateProjectFirewallEndpoint(ctx context
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.FirewallActivation/UpdateProjectFirewallEndpoint")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{firewall_endpoint.name=projects/*/locations/*/firewallEndpoints/*}")
 	}
+	opts = append((*c.CallOptions).UpdateProjectFirewallEndpoint[0:len((*c.CallOptions).UpdateProjectFirewallEndpoint):len((*c.CallOptions).UpdateProjectFirewallEndpoint)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2174,6 +2337,11 @@ func (c *firewallActivationRESTClient) UpdateProjectFirewallEndpoint(ctx context
 
 // ListFirewallEndpointAssociations lists Associations in a given project and location.
 func (c *firewallActivationRESTClient) ListFirewallEndpointAssociations(ctx context.Context, req *networksecuritypb.ListFirewallEndpointAssociationsRequest, opts ...gax.CallOption) *FirewallEndpointAssociationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.FirewallActivation/ListFirewallEndpointAssociations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/firewallEndpointAssociations")
+	}
+	opts = append((*c.CallOptions).ListFirewallEndpointAssociations[0:len((*c.CallOptions).ListFirewallEndpointAssociations):len((*c.CallOptions).ListFirewallEndpointAssociations)], opts...)
 	it := &FirewallEndpointAssociationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2189,6 +2357,11 @@ func (c *firewallActivationRESTClient) ListFirewallEndpointAssociations(ctx cont
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/firewallEndpointAssociations", req.GetParent())
@@ -2211,7 +2384,10 @@ func (c *firewallActivationRESTClient) ListFirewallEndpointAssociations(ctx cont
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2221,6 +2397,7 @@ func (c *firewallActivationRESTClient) ListFirewallEndpointAssociations(ctx cont
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListFirewallEndpointAssociations")
@@ -2262,6 +2439,11 @@ func (c *firewallActivationRESTClient) GetFirewallEndpointAssociation(ctx contex
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2275,9 +2457,6 @@ func (c *firewallActivationRESTClient) GetFirewallEndpointAssociation(ctx contex
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.FirewallActivation/GetFirewallEndpointAssociation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/firewallEndpointAssociations/*}")
@@ -2326,6 +2505,11 @@ func (c *firewallActivationRESTClient) CreateFirewallEndpointAssociation(ctx con
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/firewallEndpointAssociations", req.GetParent())
 
 	params := url.Values{}
@@ -2345,13 +2529,11 @@ func (c *firewallActivationRESTClient) CreateFirewallEndpointAssociation(ctx con
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.FirewallActivation/CreateFirewallEndpointAssociation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/firewallEndpointAssociations")
 	}
+	opts = append((*c.CallOptions).CreateFirewallEndpointAssociation[0:len((*c.CallOptions).CreateFirewallEndpointAssociation):len((*c.CallOptions).CreateFirewallEndpointAssociation)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2396,6 +2578,11 @@ func (c *firewallActivationRESTClient) DeleteFirewallEndpointAssociation(ctx con
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2412,13 +2599,11 @@ func (c *firewallActivationRESTClient) DeleteFirewallEndpointAssociation(ctx con
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.FirewallActivation/DeleteFirewallEndpointAssociation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/firewallEndpointAssociations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteFirewallEndpointAssociation[0:len((*c.CallOptions).DeleteFirewallEndpointAssociation):len((*c.CallOptions).DeleteFirewallEndpointAssociation)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2470,6 +2655,11 @@ func (c *firewallActivationRESTClient) UpdateFirewallEndpointAssociation(ctx con
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetFirewallEndpointAssociation().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetFirewallEndpointAssociation().GetName())
 
 	params := url.Values{}
@@ -2497,6 +2687,7 @@ func (c *firewallActivationRESTClient) UpdateFirewallEndpointAssociation(ctx con
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.FirewallActivation/UpdateFirewallEndpointAssociation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{firewall_endpoint_association.name=projects/*/locations/*/firewallEndpointAssociations/*}")
 	}
+	opts = append((*c.CallOptions).UpdateFirewallEndpointAssociation[0:len((*c.CallOptions).UpdateFirewallEndpointAssociation):len((*c.CallOptions).UpdateFirewallEndpointAssociation)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2539,6 +2730,11 @@ func (c *firewallActivationRESTClient) UpdateFirewallEndpointAssociation(ctx con
 func (c *firewallActivationRESTClient) GetLocation(ctx context.Context, req *locationpb.GetLocationRequest, opts ...gax.CallOption) (*locationpb.Location, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -2606,6 +2802,11 @@ func (c *firewallActivationRESTClient) GetLocation(ctx context.Context, req *loc
 // incorporated into the request path based on the specific service
 // implementation and version.
 func (c *firewallActivationRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2621,6 +2822,11 @@ func (c *firewallActivationRESTClient) ListLocations(ctx context.Context, req *l
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/locations", req.GetName())
@@ -2640,7 +2846,10 @@ func (c *firewallActivationRESTClient) ListLocations(ctx context.Context, req *l
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2650,6 +2859,7 @@ func (c *firewallActivationRESTClient) ListLocations(ctx context.Context, req *l
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -2692,6 +2902,11 @@ func (c *firewallActivationRESTClient) GetIamPolicy(ctx context.Context, req *ia
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:getIamPolicy", req.GetResource())
 
 	params := url.Values{}
@@ -2708,9 +2923,6 @@ func (c *firewallActivationRESTClient) GetIamPolicy(ctx context.Context, req *ia
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/GetIamPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{resource=projects/*/locations/*/addressGroups/*}:getIamPolicy")
@@ -2762,6 +2974,11 @@ func (c *firewallActivationRESTClient) SetIamPolicy(ctx context.Context, req *ia
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:setIamPolicy", req.GetResource())
 
 	params := url.Values{}
@@ -2775,9 +2992,6 @@ func (c *firewallActivationRESTClient) SetIamPolicy(ctx context.Context, req *ia
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/SetIamPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{resource=projects/*/locations/*/addressGroups/*}:setIamPolicy")
@@ -2831,6 +3045,11 @@ func (c *firewallActivationRESTClient) TestIamPermissions(ctx context.Context, r
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:testIamPermissions", req.GetResource())
 
 	params := url.Values{}
@@ -2844,9 +3063,6 @@ func (c *firewallActivationRESTClient) TestIamPermissions(ctx context.Context, r
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/TestIamPermissions")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{resource=projects/*/locations/*/addressGroups/*}:testIamPermissions")
@@ -2894,6 +3110,11 @@ func (c *firewallActivationRESTClient) CancelOperation(ctx context.Context, req 
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:cancel", req.GetName())
 
 	params := url.Values{}
@@ -2911,6 +3132,7 @@ func (c *firewallActivationRESTClient) CancelOperation(ctx context.Context, req 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2933,6 +3155,11 @@ func (c *firewallActivationRESTClient) DeleteOperation(ctx context.Context, req 
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2950,6 +3177,7 @@ func (c *firewallActivationRESTClient) DeleteOperation(ctx context.Context, req 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2970,6 +3198,11 @@ func (c *firewallActivationRESTClient) DeleteOperation(ctx context.Context, req 
 func (c *firewallActivationRESTClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -3022,6 +3255,11 @@ func (c *firewallActivationRESTClient) GetOperation(ctx context.Context, req *lo
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *firewallActivationRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3037,6 +3275,11 @@ func (c *firewallActivationRESTClient) ListOperations(ctx context.Context, req *
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/operations", req.GetName())
@@ -3059,7 +3302,10 @@ func (c *firewallActivationRESTClient) ListOperations(ctx context.Context, req *
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3069,6 +3315,7 @@ func (c *firewallActivationRESTClient) ListOperations(ctx context.Context, req *
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

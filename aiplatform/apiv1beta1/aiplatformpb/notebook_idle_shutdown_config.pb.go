@@ -100,9 +100,9 @@ var File_google_cloud_aiplatform_v1beta1_notebook_idle_shutdown_config_proto pro
 
 const file_google_cloud_aiplatform_v1beta1_notebook_idle_shutdown_config_proto_rawDesc = "" +
 	"\n" +
-	"Cgoogle/cloud/aiplatform/v1beta1/notebook_idle_shutdown_config.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1egoogle/protobuf/duration.proto\"\x95\x01\n" +
-	"\x1aNotebookIdleShutdownConfig\x12A\n" +
-	"\fidle_timeout\x18\x01 \x01(\v2\x19.google.protobuf.DurationB\x03\xe0A\x02R\vidleTimeout\x124\n" +
+	"Cgoogle/cloud/aiplatform/v1beta1/notebook_idle_shutdown_config.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1egoogle/protobuf/duration.proto\"\x96\x01\n" +
+	"\x1aNotebookIdleShutdownConfig\x12B\n" +
+	"\fidle_timeout\x18\x01 \x01(\v2\x19.google.protobuf.DurationB\x04\xe2A\x01\x02R\vidleTimeout\x124\n" +
 	"\x16idle_shutdown_disabled\x18\x02 \x01(\bR\x14idleShutdownDisabledB\xf6\x01\n" +
 	"#com.google.cloud.aiplatform.v1beta1B\x1fNotebookIdleShutdownConfigProtoP\x01ZCcloud.google.com/go/aiplatform/apiv1beta1/aiplatformpb;aiplatformpb\xaa\x02\x1fGoogle.Cloud.AIPlatform.V1Beta1\xca\x02\x1fGoogle\\Cloud\\AIPlatform\\V1beta1\xea\x02\"Google::Cloud::AIPlatform::V1beta1b\x06proto3"
 

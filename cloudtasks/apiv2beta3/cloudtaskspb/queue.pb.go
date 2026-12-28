@@ -185,17 +185,17 @@ type Queue struct {
 	// The queue name must have the following format:
 	// `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID`
 	//
-	//   - `PROJECT_ID` can contain letters ([A-Za-z]), numbers ([0-9]),
-	//     hyphens (-), colons (:), or periods (.).
-	//     For more information, see
-	//     [Identifying
-	//     projects](https://cloud.google.com/resource-manager/docs/creating-managing-projects#identifying_projects)
-	//   - `LOCATION_ID` is the canonical ID for the queue's location.
-	//     The list of available locations can be obtained by calling
-	//     [ListLocations][google.cloud.location.Locations.ListLocations].
-	//     For more information, see https://cloud.google.com/about/locations/.
-	//   - `QUEUE_ID` can contain letters ([A-Za-z]), numbers ([0-9]), or
-	//     hyphens (-). The maximum length is 100 characters.
+	// * `PROJECT_ID` can contain letters ([A-Za-z]), numbers ([0-9]),
+	//    hyphens (-), colons (:), or periods (.).
+	//    For more information, see
+	//    [Identifying
+	//    projects](https://cloud.google.com/resource-manager/docs/creating-managing-projects#identifying_projects)
+	// * `LOCATION_ID` is the canonical ID for the queue's location.
+	//    The list of available locations can be obtained by calling
+	//    [ListLocations][google.cloud.location.Locations.ListLocations].
+	//    For more information, see https://cloud.google.com/about/locations/.
+	// * `QUEUE_ID` can contain letters ([A-Za-z]), numbers ([0-9]), or
+	//   hyphens (-). The maximum length is 100 characters.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Types that are valid to be assigned to QueueType:
 	//
@@ -212,40 +212,36 @@ type Queue struct {
 	//
 	// * [rate_limits][google.cloud.tasks.v2beta3.Queue.rate_limits] controls the
 	// total rate of
-	//
-	//	dispatches from a queue (i.e. all traffic dispatched from the
-	//	queue, regardless of whether the dispatch is from a first
-	//	attempt or a retry).
-	//
+	//   dispatches from a queue (i.e. all traffic dispatched from the
+	//   queue, regardless of whether the dispatch is from a first
+	//   attempt or a retry).
 	// * [retry_config][google.cloud.tasks.v2beta3.Queue.retry_config] controls
 	// what happens to a
-	//
-	//	particular task after its first attempt fails. That is,
-	//	[retry_config][google.cloud.tasks.v2beta3.Queue.retry_config] controls
-	//	task retries (the second attempt, third attempt, etc).
+	//   particular task after its first attempt fails. That is,
+	//   [retry_config][google.cloud.tasks.v2beta3.Queue.retry_config] controls
+	//   task retries (the second attempt, third attempt, etc).
 	//
 	// The queue's actual dispatch rate is the result of:
 	//
 	// * Number of tasks in the queue
 	// * User-specified throttling:
 	// [rate_limits][google.cloud.tasks.v2beta3.Queue.rate_limits],
-	//
-	//	[retry_config][google.cloud.tasks.v2beta3.Queue.retry_config], and the
-	//	[queue's state][google.cloud.tasks.v2beta3.Queue.state].
-	//   - System throttling due to `429` (Too Many Requests) or `503` (Service
-	//     Unavailable) responses from the worker, high error rates, or to smooth
-	//     sudden large traffic spikes.
+	//   [retry_config][google.cloud.tasks.v2beta3.Queue.retry_config], and the
+	//   [queue's state][google.cloud.tasks.v2beta3.Queue.state].
+	// * System throttling due to `429` (Too Many Requests) or `503` (Service
+	//   Unavailable) responses from the worker, high error rates, or to smooth
+	//   sudden large traffic spikes.
 	RateLimits *RateLimits `protobuf:"bytes,4,opt,name=rate_limits,json=rateLimits,proto3" json:"rate_limits,omitempty"`
 	// Settings that determine the retry behavior.
 	//
-	//   - For tasks created using Cloud Tasks: the queue-level retry settings
-	//     apply to all tasks in the queue that were created using Cloud Tasks.
-	//     Retry settings cannot be set on individual tasks.
-	//   - For tasks created using the App Engine SDK: the queue-level retry
-	//     settings apply to all tasks in the queue which do not have retry settings
-	//     explicitly set on the task and were created by the App Engine SDK. See
-	//     [App Engine
-	//     documentation](https://cloud.google.com/appengine/docs/standard/python/taskqueue/push/retrying-tasks).
+	// * For tasks created using Cloud Tasks: the queue-level retry settings
+	//   apply to all tasks in the queue that were created using Cloud Tasks.
+	//   Retry settings cannot be set on individual tasks.
+	// * For tasks created using the App Engine SDK: the queue-level retry
+	//   settings apply to all tasks in the queue which do not have retry settings
+	//   explicitly set on the task and were created by the App Engine SDK. See
+	//   [App Engine
+	//   documentation](https://cloud.google.com/appengine/docs/standard/python/taskqueue/push/retrying-tasks).
 	RetryConfig *RetryConfig `protobuf:"bytes,5,opt,name=retry_config,json=retryConfig,proto3" json:"retry_config,omitempty"`
 	// Output only. The state of the queue.
 	//
@@ -481,6 +477,7 @@ type RateLimits struct {
 	// For [App Engine queues][google.cloud.tasks.v2beta3.AppEngineHttpQueue], the
 	// maximum allowed value is 500.
 	//
+	//
 	// This field has the same meaning as
 	// [rate in
 	// queue.yaml/xml](https://cloud.google.com/appengine/docs/standard/python/config/queueref#rate).
@@ -518,6 +515,7 @@ type RateLimits struct {
 	// [UpdateQueue][google.cloud.tasks.v2beta3.CloudTasks.UpdateQueue] is
 	// updating
 	// [max_dispatches_per_second][google.cloud.tasks.v2beta3.RateLimits.max_dispatches_per_second].
+	//
 	MaxBurstSize int32 `protobuf:"varint,2,opt,name=max_burst_size,json=maxBurstSize,proto3" json:"max_burst_size,omitempty"`
 	// The maximum number of concurrent tasks that Cloud Tasks allows
 	// to be dispatched for this queue. After this threshold has been
@@ -527,7 +525,9 @@ type RateLimits struct {
 	// If unspecified when the queue is created, Cloud Tasks will pick the
 	// default.
 	//
+	//
 	// The maximum allowed value is 5,000.
+	//
 	//
 	// This field has the same meaning as
 	// [max_concurrent_requests in
@@ -598,6 +598,7 @@ type RetryConfig struct {
 	//
 	// Must be greater than or equal to -1, which indicates unlimited attempts.
 	//
+	//
 	// Cloud Tasks stops retrying only when `max_attempts` and
 	// `max_retry_duration` are both satisfied, or when the task is successfully
 	// executed. When the task has been attempted
@@ -626,6 +627,7 @@ type RetryConfig struct {
 	// [maximum task
 	// retention](https://docs.cloud.google.com/tasks/docs/quotas#limits) limit.
 	//
+	//
 	// The value must be given as a string that indicates the length of time
 	// (in seconds)  followed by `s` (for "seconds"). For the maximum possible
 	// value or the format, see the documentation for
@@ -647,6 +649,7 @@ type RetryConfig struct {
 	// [RetryConfig][google.cloud.tasks.v2beta3.RetryConfig] specifies that the
 	// task should be retried.
 	//
+	//
 	// The value must be given as a string that indicates the length of time
 	// (in seconds)  followed by `s` (for "seconds"). For more information on the
 	// format, see the documentation for
@@ -667,6 +670,7 @@ type RetryConfig struct {
 	// after it fails, if the queue's
 	// [RetryConfig][google.cloud.tasks.v2beta3.RetryConfig] specifies that the
 	// task should be retried.
+	//
 	//
 	// The value must be given as a string that indicates the length of time
 	// (in seconds) followed by `s` (for "seconds"). For more information on the
@@ -704,6 +708,7 @@ type RetryConfig struct {
 	//
 	// If unspecified when the queue is created, Cloud Tasks will pick the
 	// default.
+	//
 	//
 	// This field has the same meaning as
 	// [max_doublings in
@@ -924,7 +929,7 @@ var File_google_cloud_tasks_v2beta3_queue_proto protoreflect.FileDescriptor
 
 const file_google_cloud_tasks_v2beta3_queue_proto_rawDesc = "" +
 	"\n" +
-	"&google/cloud/tasks/v2beta3/queue.proto\x12\x1agoogle.cloud.tasks.v2beta3\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a'google/cloud/tasks/v2beta3/target.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xab\b\n" +
+	"&google/cloud/tasks/v2beta3/queue.proto\x12\x1agoogle.cloud.tasks.v2beta3\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a'google/cloud/tasks/v2beta3/target.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xad\b\n" +
 	"\x05Queue\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12c\n" +
 	"\x15app_engine_http_queue\x18\x03 \x01(\v2..google.cloud.tasks.v2beta3.AppEngineHttpQueueH\x00R\x12appEngineHttpQueue\x12G\n" +
@@ -939,9 +944,9 @@ const file_google_cloud_tasks_v2beta3_queue_proto_rawDesc = "" +
 	"\btask_ttl\x18\b \x01(\v2\x19.google.protobuf.DurationR\ataskTtl\x12>\n" +
 	"\rtombstone_ttl\x18\t \x01(\v2\x19.google.protobuf.DurationR\ftombstoneTtl\x12r\n" +
 	"\x1astackdriver_logging_config\x18\n" +
-	" \x01(\v24.google.cloud.tasks.v2beta3.StackdriverLoggingConfigR\x18stackdriverLoggingConfig\x12?\n" +
-	"\x04type\x18\v \x01(\x0e2&.google.cloud.tasks.v2beta3.Queue.TypeB\x03\xe0A\x05R\x04type\x12A\n" +
-	"\x05stats\x18\f \x01(\v2&.google.cloud.tasks.v2beta3.QueueStatsB\x03\xe0A\x03R\x05stats\"E\n" +
+	" \x01(\v24.google.cloud.tasks.v2beta3.StackdriverLoggingConfigR\x18stackdriverLoggingConfig\x12@\n" +
+	"\x04type\x18\v \x01(\x0e2&.google.cloud.tasks.v2beta3.Queue.TypeB\x04\xe2A\x01\x05R\x04type\x12B\n" +
+	"\x05stats\x18\f \x01(\v2&.google.cloud.tasks.v2beta3.QueueStatsB\x04\xe2A\x01\x03R\x05stats\"E\n" +
 	"\x05State\x12\x15\n" +
 	"\x11STATE_UNSPECIFIED\x10\x00\x12\v\n" +
 	"\aRUNNING\x10\x01\x12\n" +
@@ -969,15 +974,15 @@ const file_google_cloud_tasks_v2beta3_queue_proto_rawDesc = "" +
 	"maxBackoff\x12#\n" +
 	"\rmax_doublings\x18\x05 \x01(\x05R\fmaxDoublings\"A\n" +
 	"\x18StackdriverLoggingConfig\x12%\n" +
-	"\x0esampling_ratio\x18\x01 \x01(\x01R\rsamplingRatio\"\xdc\x02\n" +
+	"\x0esampling_ratio\x18\x01 \x01(\x01R\rsamplingRatio\"\xe1\x02\n" +
 	"\n" +
-	"QueueStats\x12$\n" +
-	"\vtasks_count\x18\x01 \x01(\x03B\x03\xe0A\x03R\n" +
-	"tasksCount\x12b\n" +
-	"\x1doldest_estimated_arrival_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\x1aoldestEstimatedArrivalTime\x12@\n" +
-	"\x1aexecuted_last_minute_count\x18\x03 \x01(\x03B\x03\xe0A\x03R\x17executedLastMinuteCount\x12C\n" +
-	"\x1bconcurrent_dispatches_count\x18\x04 \x01(\x03B\x03\xe0A\x03R\x19concurrentDispatchesCount\x12=\n" +
-	"\x18effective_execution_rate\x18\x05 \x01(\x01B\x03\xe0A\x03R\x16effectiveExecutionRateBs\n" +
+	"QueueStats\x12%\n" +
+	"\vtasks_count\x18\x01 \x01(\x03B\x04\xe2A\x01\x03R\n" +
+	"tasksCount\x12c\n" +
+	"\x1doldest_estimated_arrival_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\x1aoldestEstimatedArrivalTime\x12A\n" +
+	"\x1aexecuted_last_minute_count\x18\x03 \x01(\x03B\x04\xe2A\x01\x03R\x17executedLastMinuteCount\x12D\n" +
+	"\x1bconcurrent_dispatches_count\x18\x04 \x01(\x03B\x04\xe2A\x01\x03R\x19concurrentDispatchesCount\x12>\n" +
+	"\x18effective_execution_rate\x18\x05 \x01(\x01B\x04\xe2A\x01\x03R\x16effectiveExecutionRateBs\n" +
 	"\x1ecom.google.cloud.tasks.v2beta3B\n" +
 	"QueueProtoP\x01ZCcloud.google.com/go/cloudtasks/apiv2beta3/cloudtaskspb;cloudtaskspbb\x06proto3"
 

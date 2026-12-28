@@ -20,16 +20,23 @@ import (
 	"context"
 	"errors"
 	"testing"
-	"time"
 
+	sppb "cloud.google.com/go/spanner/apiv1/spannerpb"
+	"cloud.google.com/go/spanner/internal/transport"
 	"go.opentelemetry.io/otel/attribute"
 	otelmetric "go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/metric/noop"
 	"go.opentelemetry.io/otel/sdk/metric"
 	"go.opentelemetry.io/otel/sdk/metric/metricdata"
+	sdktrace "go.opentelemetry.io/otel/sdk/trace"
+	"go.opentelemetry.io/otel/sdk/trace/tracetest"
+	otrace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/option"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials/insecure"
+	"google.golang.org/grpc/metadata"
+	"google.golang.org/grpc/status"
 )
 
 type testMonitoringExporter struct {
@@ -44,6 +51,7 @@ func installTestMonitoringExporter(t *testing.T) *testMonitoringExporter {
 		t.Fatalf("NewMetricTestServer() failed: %v", err)
 	}
 	go server.Serve()
+	t.Setenv("SPANNER_MONITORING_HOST", server.Endpoint)
 
 	testExporter := &testMonitoringExporter{server: server}
 	original := createExporterOptions
@@ -295,7 +303,7 @@ func TestClientMetricsBothSinksThroughClient(t *testing.T) {
 	t.Setenv("SPANNER_DISABLE_DIRECT_ACCESS_GRPC_BUILTIN_METRICS", "false")
 	testExporter := installTestMonitoringExporter(t)
 	reader, provider := newTestMeterProvider()
-	_, client, teardown := setupMockedTestServerWithConfig(t, ClientConfig{ClientMetricsProvider: provider})
+	_, client, teardown := setupAuthenticatedMockedTestServerWithConfig(t, ClientConfig{ClientMetricsProvider: provider})
 	defer teardown()
 
 	before := collectTestMetrics(t, reader)
@@ -340,7 +348,7 @@ func recordSuccessfulTestOperation(factory *builtinMetricsTracerFactory) {
 	mt.method = "/google.spanner.v1.Spanner/Read"
 	mt.currOp.incrementAttemptCount()
 	mt.currOp.setStatus("OK")
-	mt.currOp.currAttempt = &attemptTracer{status: "OK", serverTimingMetrics: map[string]time.Duration{}}
+	mt.currOp.currAttempt = &attemptTracer{status: "OK"}
 	recordOperationCompletion(&mt)
 }
 
@@ -473,4 +481,342 @@ func TestNewBuiltinMetricsTracerFactoryReleasesNativeProviderOnClientSinkError(t
 	}
 	// The failed constructor already released what it owned; a later shutdown must be a no-op.
 	factory.shutdown(context.Background())
+}
+
+func TestNewBuiltinMetricsTracerReturnsNilWhenDisabled(t *testing.T) {
+	ctx := context.Background()
+	for _, test := range []struct {
+		desc    string
+		factory *builtinMetricsTracerFactory
+		wantNil bool
+	}{
+		{desc: "nil factory", factory: nil, wantNil: true},
+		{desc: "disabled factory", factory: &builtinMetricsTracerFactory{enabled: false}, wantNil: true},
+		{desc: "enabled factory", factory: &builtinMetricsTracerFactory{enabled: true}, wantNil: false},
+	} {
+		t.Run(test.desc, func(t *testing.T) {
+			mt := test.factory.newBuiltinMetricsTracer(ctx)
+			if gotNil := mt == nil; gotNil != test.wantNil {
+				t.Fatalf("newBuiltinMetricsTracer() returned nil = %v, want %v", gotNil, test.wantNil)
+			}
+			if mt != nil && (!mt.builtInEnabled || mt.currOp == nil) {
+				t.Fatalf("newBuiltinMetricsTracer() = %+v, want an enabled tracer with operation state", mt)
+			}
+			if got := contextWithBuiltinMetricsTracer(ctx, mt); (got == ctx) != test.wantNil {
+				t.Fatalf("contextWithBuiltinMetricsTracer() returned the input context = %v, want %v", got == ctx, test.wantNil)
+			}
+			// All helpers must accept a nil tracer.
+			setBuiltinMetricsOperationStatus(mt, errors.New("test"))
+			if mt != nil {
+				mt.currOp.currAttempt = &attemptTracer{}
+			}
+			recordAttemptCompletion(mt)
+			recordOperationCompletion(mt)
+		})
+	}
+}
+
+func TestUnaryRPCBuiltinMetricsTracer(t *testing.T) {
+	// The in-memory server answers unary Read with a server-timing header and
+	// an Unimplemented error, and the client never issues it during startup.
+	const readMethod = "/google.spanner.v1.Spanner/Read"
+	for _, test := range []struct {
+		desc    string
+		enabled bool
+	}{
+		{desc: "disabled", enabled: false},
+		{desc: "enabled", enabled: true},
+	} {
+		t.Run(test.desc, func(t *testing.T) {
+			config := ClientConfig{DisableNativeMetrics: true}
+			var reader *metric.ManualReader
+			if test.enabled {
+				var provider *metric.MeterProvider
+				reader, provider = newTestMeterProvider()
+				defer provider.Shutdown(context.Background())
+				config.ClientMetricsProvider = provider
+			}
+			var sawCall, sawTracer bool
+			observeTracer := func(ctx context.Context, method string, req, reply interface{}, cc *grpc.ClientConn, invoker grpc.UnaryInvoker, opts ...grpc.CallOption) error {
+				if method == readMethod {
+					sawCall = true
+					_, sawTracer = ctx.Value(metricsTracerKey).(*builtinMetricsTracer)
+				}
+				return invoker(ctx, method, req, reply, cc, opts...)
+			}
+			_, client, teardown := setupMockedTestServerWithConfigAndClientOptions(t, config, []option.ClientOption{
+				option.WithGRPCDialOption(grpc.WithChainUnaryInterceptor(observeTracer)),
+			})
+			defer teardown()
+			if client.metricsTracerFactory.enabled != test.enabled {
+				t.Fatalf("metricsTracerFactory.enabled = %v, want %v", client.metricsTracerFactory.enabled, test.enabled)
+			}
+
+			exporter := tracetest.NewInMemoryExporter()
+			tp := sdktrace.NewTracerProvider(sdktrace.WithSyncer(exporter))
+			defer tp.Shutdown(context.Background())
+			ctx, span := tp.Tracer("test").Start(context.Background(), "Read")
+			ctx = metadata.AppendToOutgoingContext(ctx, resourcePrefixHeader, client.sc.database)
+
+			gsc, err := client.sc.nextClient()
+			if err != nil {
+				t.Fatalf("nextClient() failed: %v", err)
+			}
+			if _, err := gsc.Read(ctx, &sppb.ReadRequest{Session: client.sc.database + "/sessions/s"}); status.Code(err) != codes.Unimplemented {
+				t.Fatalf("Read() error = %v, want code %v", err, codes.Unimplemented)
+			}
+			span.End()
+
+			if !sawCall {
+				t.Fatal("Read did not reach the unary interceptor chain")
+			}
+			if sawTracer != test.enabled {
+				t.Fatalf("builtin metrics tracer in unary RPC context = %v, want %v", sawTracer, test.enabled)
+			}
+			// Server timing span attributes must not depend on built-in metrics.
+			spans := exporter.GetSpans()
+			if len(spans) != 1 {
+				t.Fatalf("got %d spans, want 1", len(spans))
+			}
+			var gotGFELatency bool
+			for _, attr := range spans[0].Attributes {
+				if attr.Key == "gfe.latency_ms" && attr.Value.AsFloat64() == 123 {
+					gotGFELatency = true
+				}
+			}
+			if !gotGFELatency {
+				t.Fatalf("span attributes %v are missing gfe.latency_ms=123", spans[0].Attributes)
+			}
+			if test.enabled {
+				m := requireTestMetric(t, collectTestMetrics(t, reader), clientMetricsPrefix+metricNameOperationCount)
+				var readOps int64
+				for _, point := range m.Data.(metricdata.Sum[int64]).DataPoints {
+					if hasAttrs(point.Attributes, map[attribute.Key]string{metricLabelKeyMethod: "Spanner.Read"}) {
+						readOps += point.Value
+					}
+				}
+				if readOps != 1 {
+					t.Fatalf("Spanner.Read operation count = %d, want 1", readOps)
+				}
+			}
+		})
+	}
+}
+
+func TestDisabledBuiltinMetricsTracerDoesNotAllocate(t *testing.T) {
+	ctx := context.Background()
+	factory := &builtinMetricsTracerFactory{enabled: false}
+	err := errors.New("test")
+	allocs := testing.AllocsPerRun(100, func() {
+		mt := factory.newBuiltinMetricsTracer(ctx)
+		_ = contextWithBuiltinMetricsTracer(ctx, mt)
+		setBuiltinMetricsOperationStatus(mt, err)
+		recordOperationCompletion(mt)
+	})
+	if allocs != 0 {
+		t.Fatalf("disabled builtin metrics tracer path allocated %v times per call, want 0", allocs)
+	}
+}
+
+func TestMetricsInterceptorWithoutTracer(t *testing.T) {
+	const serverTiming = "gfet4t7; dur=123, afe; dur=45"
+	for _, test := range []struct {
+		desc      string
+		tracer    bool // Store a typed nil tracer in the context.
+		recording bool
+	}{
+		{desc: "absent tracer, non-recording span"},
+		{desc: "typed nil tracer, non-recording span", tracer: true},
+		{desc: "absent tracer, recording span", recording: true},
+		{desc: "typed nil tracer, recording span", tracer: true, recording: true},
+	} {
+		t.Run(test.desc, func(t *testing.T) {
+			ctx := context.Background()
+			if test.tracer {
+				ctx = context.WithValue(ctx, metricsTracerKey, (*builtinMetricsTracer)(nil))
+			}
+			exporter := tracetest.NewInMemoryExporter()
+			tp := sdktrace.NewTracerProvider(sdktrace.WithSyncer(exporter))
+			defer tp.Shutdown(context.Background())
+			if test.recording {
+				ctx, _ = tp.Tracer("test").Start(ctx, "unary")
+			}
+
+			var gotHeaderOption bool
+			invoker := func(ctx context.Context, method string, req, reply interface{}, cc *grpc.ClientConn, opts ...grpc.CallOption) error {
+				for _, opt := range opts {
+					if h, ok := opt.(grpc.HeaderCallOption); ok {
+						gotHeaderOption = true
+						*h.HeaderAddr = metadata.Pairs(transport.ServerTimingHeaderKey, serverTiming)
+					}
+				}
+				return nil
+			}
+			if err := metricsInterceptor()(ctx, "/google.spanner.v1.Spanner/Commit", nil, nil, nil, invoker); err != nil {
+				t.Fatalf("metricsInterceptor() failed: %v", err)
+			}
+			if gotHeaderOption != test.recording {
+				t.Fatalf("header call option added = %v, want %v", gotHeaderOption, test.recording)
+			}
+			if !test.recording {
+				return
+			}
+			otrace.SpanFromContext(ctx).End()
+			spans := exporter.GetSpans()
+			if len(spans) != 1 {
+				t.Fatalf("got %d spans, want 1", len(spans))
+			}
+			got := map[attribute.Key]float64{}
+			for _, attr := range spans[0].Attributes {
+				got[attr.Key] = attr.Value.AsFloat64()
+			}
+			want := map[attribute.Key]float64{"gfe.latency_ms": 123, "afe.latency_ms": 45}
+			for k, v := range want {
+				if got[k] != v {
+					t.Errorf("span attribute %s = %v, want %v", k, got[k], v)
+				}
+			}
+		})
+	}
+}
+
+func TestClientMetricsCustomEndpointPreservesClientMetricsProvider(t *testing.T) {
+	t.Run("unauthenticated localhost custom endpoint", func(t *testing.T) {
+		t.Setenv("SPANNER_EMULATOR_HOST", "")
+		t.Setenv("SPANNER_DISABLE_BUILTIN_METRICS", "")
+		t.Setenv("SPANNER_DISABLE_DIRECT_ACCESS_GRPC_BUILTIN_METRICS", "false")
+		testExporter := installTestMonitoringExporter(t)
+		// Clear SPANNER_MONITORING_HOST after installing the hook so the custom
+		// localhost Spanner endpoint from setupMockedTestServerWithConfig disables
+		// default Cloud Monitoring export while keeping ClientMetricsProvider active.
+		t.Setenv("SPANNER_MONITORING_HOST", "")
+
+		reader, provider := newTestMeterProvider()
+		defer provider.Shutdown(context.Background())
+		_, client, teardown := setupMockedTestServerWithConfig(t, ClientConfig{
+			ClientMetricsProvider: provider,
+		})
+		defer teardown()
+
+		if testExporter.createOptionsCalls != 0 {
+			t.Fatalf("native monitoring exporter constructed %d times for custom endpoint without SPANNER_MONITORING_HOST", testExporter.createOptionsCalls)
+		}
+		if !client.metricsTracerFactory.enabled || len(client.metricsTracerFactory.sinks) != 1 {
+			t.Fatalf("custom endpoint sinks = %d, enabled = %v, want 1 enabled sink", len(client.metricsTracerFactory.sinks), client.metricsTracerFactory.enabled)
+		}
+		if client.metricsTracerFactory.meterProvider != nil {
+			t.Fatal("native meterProvider was initialized for custom endpoint without SPANNER_MONITORING_HOST")
+		}
+
+		if _, err := client.Single().ReadRow(context.Background(), "Albums", Key{"foo"}, []string{"SingerId", "AlbumId", "AlbumTitle"}); err != nil {
+			t.Fatalf("ReadRow() failed: %v", err)
+		}
+		rm := collectTestMetrics(t, reader)
+		requireOperationCountAttrs(t, rm, clientMetricsPrefix)
+		requireTestMetric(t, rm, clientMetricsPrefix+"grpc/client/attempt/started")
+		if _, ok := findTestMetric(rm, nativeMetricsPrefix+metricNameOperationCount); ok {
+			t.Fatalf("custom provider contains reserved metric %q", nativeMetricsPrefix+metricNameOperationCount)
+		}
+	})
+
+	t.Run("authenticated custom endpoint", func(t *testing.T) {
+		const customSpannerAddr = "psc-spanner.internal:443"
+		const defaultMonitoringAddr = "monitoring.googleapis.com:443"
+		h := newBuiltinMetricsE2EHarness(t, "googleapis.com", []string{customSpannerAddr}, []string{defaultMonitoringAddr}, "auth-custom-token")
+		t.Setenv("SPANNER_DISABLE_DIRECT_ACCESS_GRPC_BUILTIN_METRICS", "false")
+
+		reader, provider := newTestMeterProvider()
+		defer provider.Shutdown(context.Background())
+
+		ctx := context.Background()
+		opts := append(h.baseClientOpts(), option.WithEndpoint(customSpannerAddr))
+		client, err := NewClientWithConfig(ctx, "projects/test-project/instances/test-instance/databases/test-db", ClientConfig{
+			NumChannels:           1,
+			ClientMetricsProvider: provider,
+		}, opts...)
+		if err != nil {
+			t.Fatalf("NewClientWithConfig() failed: %v", err)
+		}
+
+		if !client.metricsTracerFactory.enabled || len(client.metricsTracerFactory.sinks) != 1 {
+			client.Close()
+			t.Fatalf("authenticated custom endpoint sinks = %d, enabled = %v, want 1 enabled sink", len(client.metricsTracerFactory.sinks), client.metricsTracerFactory.enabled)
+		}
+		if client.metricsTracerFactory.meterProvider != nil {
+			client.Close()
+			t.Fatal("native meterProvider was initialized for authenticated custom endpoint without SPANNER_MONITORING_HOST")
+		}
+
+		runMetricsE2EQueryAndClose(t, ctx, client)
+
+		if got := h.dialCount(defaultMonitoringAddr); got != 0 {
+			t.Errorf("dialed %q %d times, want 0", defaultMonitoringAddr, got)
+		}
+		if got := h.unexpectedDials(); len(got) != 0 {
+			t.Errorf("unexpected dialed endpoints: %v", got)
+		}
+		if reqs := h.monitoringServer.CreateServiceTimeSeriesRequests(); len(reqs) != 0 {
+			t.Errorf("received %d CreateServiceTimeSeries requests, want 0", len(reqs))
+		}
+
+		rm := collectTestMetrics(t, reader)
+		requireTestMetric(t, rm, clientMetricsPrefix+metricNameOperationCount)
+		requireTestMetric(t, rm, clientMetricsPrefix+"grpc/client/attempt/started")
+		if _, ok := findTestMetric(rm, nativeMetricsPrefix+metricNameOperationCount); ok {
+			t.Fatalf("custom provider contains reserved metric %q", nativeMetricsPrefix+metricNameOperationCount)
+		}
+	})
+
+	t.Run("custom WithGRPCConn", func(t *testing.T) {
+		const defaultMonitoringAddr = "monitoring.googleapis.com:443"
+		h := newBuiltinMetricsE2EHarness(t, "googleapis.com", nil, []string{defaultMonitoringAddr}, "conn-custom-token")
+		t.Setenv("SPANNER_DISABLE_DIRECT_ACCESS_GRPC_BUILTIN_METRICS", "false")
+
+		conn, err := grpc.NewClient(
+			h.spannerServer.ServerAddress,
+			grpc.WithTransportCredentials(insecure.NewCredentials()),
+			grpc.WithChainUnaryInterceptor(addNativeMetricsInterceptor()...),
+			grpc.WithChainStreamInterceptor(addStreamNativeMetricsInterceptor()...),
+		)
+		if err != nil {
+			t.Fatalf("grpc.NewClient() failed: %v", err)
+		}
+		defer conn.Close()
+
+		reader, provider := newTestMeterProvider()
+		defer provider.Shutdown(context.Background())
+
+		ctx := context.Background()
+		client, err := NewClientWithConfig(ctx, "projects/test-project/instances/test-instance/databases/test-db", ClientConfig{
+			NumChannels:           1,
+			ClientMetricsProvider: provider,
+		}, option.WithGRPCConn(conn))
+		if err != nil {
+			t.Fatalf("NewClientWithConfig() failed: %v", err)
+		}
+
+		if !client.metricsTracerFactory.enabled || len(client.metricsTracerFactory.sinks) != 1 {
+			client.Close()
+			t.Fatalf("WithGRPCConn sinks = %d, enabled = %v, want 1 enabled sink", len(client.metricsTracerFactory.sinks), client.metricsTracerFactory.enabled)
+		}
+		if client.metricsTracerFactory.meterProvider != nil {
+			client.Close()
+			t.Fatal("native meterProvider was initialized for WithGRPCConn without SPANNER_MONITORING_HOST")
+		}
+
+		runMetricsE2EQueryAndClose(t, ctx, client)
+
+		if got := h.dialCount(defaultMonitoringAddr); got != 0 {
+			t.Errorf("dialed %q %d times, want 0", defaultMonitoringAddr, got)
+		}
+		if reqs := h.monitoringServer.CreateServiceTimeSeriesRequests(); len(reqs) != 0 {
+			t.Errorf("received %d CreateServiceTimeSeries requests, want 0", len(reqs))
+		}
+
+		rm := collectTestMetrics(t, reader)
+		requireTestMetric(t, rm, clientMetricsPrefix+metricNameOperationCount)
+		if _, ok := findTestMetric(rm, nativeMetricsPrefix+metricNameOperationCount); ok {
+			t.Fatalf("custom provider contains reserved metric %q", nativeMetricsPrefix+metricNameOperationCount)
+		}
+	})
 }

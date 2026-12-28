@@ -21,9 +21,9 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"maps"
 	"net"
 	"net/http"
-	"os"
 	"strconv"
 	"sync"
 	"time"
@@ -103,7 +103,7 @@ func newTransport(base http.RoundTripper, opts *Options) (http.RoundTripper, err
 		trans = &authTransport{
 			base:                         trans,
 			creds:                        creds,
-			clientUniverseDomain:         opts.UniverseDomain,
+			clientUniverseDomain:         opts.clientUniverseDomain(),
 			skipUniverseDomainValidation: skipUD,
 		}
 	}
@@ -170,13 +170,9 @@ func (t *headerTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 	rt := t.base
 	newReq := *req
 	newReq.Header = make(http.Header)
-	for k, vv := range req.Header {
-		newReq.Header[k] = vv
-	}
+	maps.Copy(newReq.Header, req.Header)
 
-	for k, v := range t.headers {
-		newReq.Header[k] = v
-	}
+	maps.Copy(newReq.Header, t.headers)
 
 	return rt.RoundTrip(&newReq)
 }
@@ -511,13 +507,7 @@ type authTransport struct {
 // This is the universe domain configured for the client, which will be compared
 // to the universe domain that is separately configured for the credentials.
 func (t *authTransport) getClientUniverseDomain() string {
-	if t.clientUniverseDomain != "" {
-		return t.clientUniverseDomain
-	}
-	if envUD := os.Getenv(internal.UniverseDomainEnvVar); envUD != "" {
-		return envUD
-	}
-	return internal.DefaultUniverseDomain
+	return transport.ResolveUniverseDomain(t.clientUniverseDomain)
 }
 
 // RoundTrip authorizes and authenticates the request with an
@@ -533,11 +523,7 @@ func (t *authTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 			}
 		}()
 	}
-	token, err := t.creds.Token(req.Context())
-	if err != nil {
-		return nil, err
-	}
-	if !t.skipUniverseDomainValidation && token.MetadataString("auth.google.tokenSource") != "compute-metadata" {
+	if !t.skipUniverseDomainValidation {
 		credentialsUniverseDomain, err := t.creds.UniverseDomain(req.Context())
 		if err != nil {
 			return nil, err
@@ -545,6 +531,10 @@ func (t *authTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 		if err := transport.ValidateUniverseDomain(t.getClientUniverseDomain(), credentialsUniverseDomain); err != nil {
 			return nil, err
 		}
+	}
+	token, err := t.creds.Token(req.Context())
+	if err != nil {
+		return nil, err
 	}
 	req2 := req.Clone(req.Context())
 	headers.SetAuthHeader(token, req2)

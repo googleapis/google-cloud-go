@@ -17,6 +17,7 @@ package storage
 import (
 	"context"
 	"net/http"
+	"strings"
 	"testing"
 
 	"cloud.google.com/go/internal/testutil"
@@ -28,7 +29,7 @@ func TestSetACL(t *testing.T) {
 	mt := &mockTransport{}
 	client := mockClient(t, mt)
 	bh := &ACLHandle{c: client, bucket: "B"}
-	oh := &ACLHandle{c: client, bucket: "B", object: "O"}
+	oh := &ACLHandle{c: client, bucket: "B", object: "O", isObject: true}
 	for _, test := range []struct {
 		desc string
 		f    func() error
@@ -109,6 +110,50 @@ func TestFromProtoToObjectACLRules(t *testing.T) {
 		got := toObjectACLRulesFromProto(tst.acls)
 		if diff := testutil.Diff(got, tst.want); diff != "" {
 			t.Errorf("#%d: got(-),want(+):\n%s", i, diff)
+		}
+	}
+}
+
+func TestObjectACL_InvalidObjectNameReturnsError(t *testing.T) {
+	ctx := context.Background()
+
+	objectCases := []struct {
+		name    string
+		object  string
+		wantErr string
+	}{
+		{name: "empty", object: "", wantErr: "object name is empty"},
+		{name: "dot", object: ".", wantErr: `object name "." is not valid`},
+		{name: "dotdot", object: "..", wantErr: `object name ".." is not valid`},
+	}
+
+	ops := []struct {
+		name string
+		fn   func(acl *ACLHandle) error
+	}{
+		{name: "Set", fn: func(acl *ACLHandle) error { return acl.Set(ctx, AllUsers, RoleReader) }},
+		{name: "Delete", fn: func(acl *ACLHandle) error { return acl.Delete(ctx, AllUsers) }},
+		{name: "List", fn: func(acl *ACLHandle) error { _, err := acl.List(ctx); return err }},
+	}
+
+	for _, oc := range objectCases {
+		for _, op := range ops {
+			t.Run(oc.name+"_"+op.name, func(t *testing.T) {
+				mt := &mockTransport{}
+				client := mockClient(t, mt)
+				acl := client.Bucket("my-bucket").Object(oc.object).ACL()
+
+				err := op.fn(acl)
+				if err == nil {
+					t.Fatalf("Object(%q).ACL().%s() = nil, want error", oc.object, op.name)
+				}
+				if !strings.Contains(err.Error(), oc.wantErr) {
+					t.Errorf("Object(%q).ACL().%s() err = %q, want substring %q", oc.object, op.name, err.Error(), oc.wantErr)
+				}
+				if mt.gotReq != nil {
+					t.Errorf("Object(%q).ACL().%s() sent unexpected HTTP request %s %s", oc.object, op.name, mt.gotReq.Method, mt.gotReq.URL)
+				}
+			})
 		}
 	}
 }

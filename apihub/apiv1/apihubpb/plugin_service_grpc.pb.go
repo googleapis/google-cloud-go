@@ -1,4 +1,4 @@
-// Copyright 2025 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -35,20 +35,21 @@ import (
 const _ = grpc.SupportPackageIsVersion7
 
 const (
-	ApiHubPlugin_GetPlugin_FullMethodName                   = "/google.cloud.apihub.v1.ApiHubPlugin/GetPlugin"
-	ApiHubPlugin_EnablePlugin_FullMethodName                = "/google.cloud.apihub.v1.ApiHubPlugin/EnablePlugin"
-	ApiHubPlugin_DisablePlugin_FullMethodName               = "/google.cloud.apihub.v1.ApiHubPlugin/DisablePlugin"
-	ApiHubPlugin_CreatePlugin_FullMethodName                = "/google.cloud.apihub.v1.ApiHubPlugin/CreatePlugin"
-	ApiHubPlugin_ListPlugins_FullMethodName                 = "/google.cloud.apihub.v1.ApiHubPlugin/ListPlugins"
-	ApiHubPlugin_DeletePlugin_FullMethodName                = "/google.cloud.apihub.v1.ApiHubPlugin/DeletePlugin"
-	ApiHubPlugin_CreatePluginInstance_FullMethodName        = "/google.cloud.apihub.v1.ApiHubPlugin/CreatePluginInstance"
-	ApiHubPlugin_ExecutePluginInstanceAction_FullMethodName = "/google.cloud.apihub.v1.ApiHubPlugin/ExecutePluginInstanceAction"
-	ApiHubPlugin_GetPluginInstance_FullMethodName           = "/google.cloud.apihub.v1.ApiHubPlugin/GetPluginInstance"
-	ApiHubPlugin_ListPluginInstances_FullMethodName         = "/google.cloud.apihub.v1.ApiHubPlugin/ListPluginInstances"
-	ApiHubPlugin_EnablePluginInstanceAction_FullMethodName  = "/google.cloud.apihub.v1.ApiHubPlugin/EnablePluginInstanceAction"
-	ApiHubPlugin_DisablePluginInstanceAction_FullMethodName = "/google.cloud.apihub.v1.ApiHubPlugin/DisablePluginInstanceAction"
-	ApiHubPlugin_UpdatePluginInstance_FullMethodName        = "/google.cloud.apihub.v1.ApiHubPlugin/UpdatePluginInstance"
-	ApiHubPlugin_DeletePluginInstance_FullMethodName        = "/google.cloud.apihub.v1.ApiHubPlugin/DeletePluginInstance"
+	ApiHubPlugin_GetPlugin_FullMethodName                      = "/google.cloud.apihub.v1.ApiHubPlugin/GetPlugin"
+	ApiHubPlugin_EnablePlugin_FullMethodName                   = "/google.cloud.apihub.v1.ApiHubPlugin/EnablePlugin"
+	ApiHubPlugin_DisablePlugin_FullMethodName                  = "/google.cloud.apihub.v1.ApiHubPlugin/DisablePlugin"
+	ApiHubPlugin_CreatePlugin_FullMethodName                   = "/google.cloud.apihub.v1.ApiHubPlugin/CreatePlugin"
+	ApiHubPlugin_ListPlugins_FullMethodName                    = "/google.cloud.apihub.v1.ApiHubPlugin/ListPlugins"
+	ApiHubPlugin_DeletePlugin_FullMethodName                   = "/google.cloud.apihub.v1.ApiHubPlugin/DeletePlugin"
+	ApiHubPlugin_CreatePluginInstance_FullMethodName           = "/google.cloud.apihub.v1.ApiHubPlugin/CreatePluginInstance"
+	ApiHubPlugin_ExecutePluginInstanceAction_FullMethodName    = "/google.cloud.apihub.v1.ApiHubPlugin/ExecutePluginInstanceAction"
+	ApiHubPlugin_GetPluginInstance_FullMethodName              = "/google.cloud.apihub.v1.ApiHubPlugin/GetPluginInstance"
+	ApiHubPlugin_ListPluginInstances_FullMethodName            = "/google.cloud.apihub.v1.ApiHubPlugin/ListPluginInstances"
+	ApiHubPlugin_EnablePluginInstanceAction_FullMethodName     = "/google.cloud.apihub.v1.ApiHubPlugin/EnablePluginInstanceAction"
+	ApiHubPlugin_DisablePluginInstanceAction_FullMethodName    = "/google.cloud.apihub.v1.ApiHubPlugin/DisablePluginInstanceAction"
+	ApiHubPlugin_UpdatePluginInstance_FullMethodName           = "/google.cloud.apihub.v1.ApiHubPlugin/UpdatePluginInstance"
+	ApiHubPlugin_DeletePluginInstance_FullMethodName           = "/google.cloud.apihub.v1.ApiHubPlugin/DeletePluginInstance"
+	ApiHubPlugin_ManagePluginInstanceSourceData_FullMethodName = "/google.cloud.apihub.v1.ApiHubPlugin/ManagePluginInstanceSourceData"
 )
 
 // ApiHubPluginClient is the client API for ApiHubPlugin service.
@@ -105,6 +106,8 @@ type ApiHubPluginClient interface {
 	UpdatePluginInstance(ctx context.Context, in *UpdatePluginInstanceRequest, opts ...grpc.CallOption) (*PluginInstance, error)
 	// Deletes a plugin instance in the API hub.
 	DeletePluginInstance(ctx context.Context, in *DeletePluginInstanceRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
+	// Manages data for a given plugin instance.
+	ManagePluginInstanceSourceData(ctx context.Context, in *ManagePluginInstanceSourceDataRequest, opts ...grpc.CallOption) (*ManagePluginInstanceSourceDataResponse, error)
 }
 
 type apiHubPluginClient struct {
@@ -241,6 +244,15 @@ func (c *apiHubPluginClient) DeletePluginInstance(ctx context.Context, in *Delet
 	return out, nil
 }
 
+func (c *apiHubPluginClient) ManagePluginInstanceSourceData(ctx context.Context, in *ManagePluginInstanceSourceDataRequest, opts ...grpc.CallOption) (*ManagePluginInstanceSourceDataResponse, error) {
+	out := new(ManagePluginInstanceSourceDataResponse)
+	err := c.cc.Invoke(ctx, ApiHubPlugin_ManagePluginInstanceSourceData_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ApiHubPluginServer is the server API for ApiHubPlugin service.
 // All implementations should embed UnimplementedApiHubPluginServer
 // for forward compatibility
@@ -295,6 +307,8 @@ type ApiHubPluginServer interface {
 	UpdatePluginInstance(context.Context, *UpdatePluginInstanceRequest) (*PluginInstance, error)
 	// Deletes a plugin instance in the API hub.
 	DeletePluginInstance(context.Context, *DeletePluginInstanceRequest) (*longrunningpb.Operation, error)
+	// Manages data for a given plugin instance.
+	ManagePluginInstanceSourceData(context.Context, *ManagePluginInstanceSourceDataRequest) (*ManagePluginInstanceSourceDataResponse, error)
 }
 
 // UnimplementedApiHubPluginServer should be embedded to have forward compatible implementations.
@@ -342,6 +356,9 @@ func (UnimplementedApiHubPluginServer) UpdatePluginInstance(context.Context, *Up
 }
 func (UnimplementedApiHubPluginServer) DeletePluginInstance(context.Context, *DeletePluginInstanceRequest) (*longrunningpb.Operation, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method DeletePluginInstance not implemented")
+}
+func (UnimplementedApiHubPluginServer) ManagePluginInstanceSourceData(context.Context, *ManagePluginInstanceSourceDataRequest) (*ManagePluginInstanceSourceDataResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ManagePluginInstanceSourceData not implemented")
 }
 
 // UnsafeApiHubPluginServer may be embedded to opt out of forward compatibility for this service.
@@ -607,6 +624,24 @@ func _ApiHubPlugin_DeletePluginInstance_Handler(srv interface{}, ctx context.Con
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ApiHubPlugin_ManagePluginInstanceSourceData_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ManagePluginInstanceSourceDataRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ApiHubPluginServer).ManagePluginInstanceSourceData(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ApiHubPlugin_ManagePluginInstanceSourceData_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ApiHubPluginServer).ManagePluginInstanceSourceData(ctx, req.(*ManagePluginInstanceSourceDataRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // ApiHubPlugin_ServiceDesc is the grpc.ServiceDesc for ApiHubPlugin service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -669,6 +704,10 @@ var ApiHubPlugin_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "DeletePluginInstance",
 			Handler:    _ApiHubPlugin_DeletePluginInstance_Handler,
+		},
+		{
+			MethodName: "ManagePluginInstanceSourceData",
+			Handler:    _ApiHubPlugin_ManagePluginInstanceSourceData_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

@@ -566,7 +566,6 @@ func defaultHiveMetastoreRESTCallOptions() *HiveMetastoreCallOptions {
 			}),
 		},
 		ListPartitions: []gax.CallOption{
-			gax.WithTimeout(60000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnHTTPCodes(gax.Backoff{
 					Initial:    1000 * time.Millisecond,
@@ -877,6 +876,71 @@ func NewHiveMetastoreClient(ctx context.Context, opts ...option.ClientOption) (*
 		client.CallOptions.ListPartitions = append(client.CallOptions.ListPartitions, gax.WithClientMetrics(metrics))
 		client.CallOptions.FailoverHiveCatalog = append(client.CallOptions.FailoverHiveCatalog, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "biglake",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/biglake/hive/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "biglake.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateHiveCatalog = append(client.CallOptions.CreateHiveCatalog, gax.WithClientTracing(tracing))
+		client.CallOptions.GetHiveCatalog = append(client.CallOptions.GetHiveCatalog, gax.WithClientTracing(tracing))
+		client.CallOptions.ListHiveCatalogs = append(client.CallOptions.ListHiveCatalogs, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateHiveCatalog = append(client.CallOptions.UpdateHiveCatalog, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteHiveCatalog = append(client.CallOptions.DeleteHiveCatalog, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateHiveDatabase = append(client.CallOptions.CreateHiveDatabase, gax.WithClientTracing(tracing))
+		client.CallOptions.GetHiveDatabase = append(client.CallOptions.GetHiveDatabase, gax.WithClientTracing(tracing))
+		client.CallOptions.ListHiveDatabases = append(client.CallOptions.ListHiveDatabases, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateHiveDatabase = append(client.CallOptions.UpdateHiveDatabase, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteHiveDatabase = append(client.CallOptions.DeleteHiveDatabase, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateHiveTable = append(client.CallOptions.CreateHiveTable, gax.WithClientTracing(tracing))
+		client.CallOptions.GetHiveTable = append(client.CallOptions.GetHiveTable, gax.WithClientTracing(tracing))
+		client.CallOptions.ListHiveTables = append(client.CallOptions.ListHiveTables, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateHiveTable = append(client.CallOptions.UpdateHiveTable, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteHiveTable = append(client.CallOptions.DeleteHiveTable, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchCreatePartitions = append(client.CallOptions.BatchCreatePartitions, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchDeletePartitions = append(client.CallOptions.BatchDeletePartitions, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchUpdatePartitions = append(client.CallOptions.BatchUpdatePartitions, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPartitions = append(client.CallOptions.ListPartitions, gax.WithClientTracing(tracing))
+		client.CallOptions.FailoverHiveCatalog = append(client.CallOptions.FailoverHiveCatalog, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "biglake",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/biglake/hive/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "biglake.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateHiveCatalog = append(client.CallOptions.CreateHiveCatalog, gax.WithClientLogging(logging))
+		client.CallOptions.GetHiveCatalog = append(client.CallOptions.GetHiveCatalog, gax.WithClientLogging(logging))
+		client.CallOptions.ListHiveCatalogs = append(client.CallOptions.ListHiveCatalogs, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateHiveCatalog = append(client.CallOptions.UpdateHiveCatalog, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteHiveCatalog = append(client.CallOptions.DeleteHiveCatalog, gax.WithClientLogging(logging))
+		client.CallOptions.CreateHiveDatabase = append(client.CallOptions.CreateHiveDatabase, gax.WithClientLogging(logging))
+		client.CallOptions.GetHiveDatabase = append(client.CallOptions.GetHiveDatabase, gax.WithClientLogging(logging))
+		client.CallOptions.ListHiveDatabases = append(client.CallOptions.ListHiveDatabases, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateHiveDatabase = append(client.CallOptions.UpdateHiveDatabase, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteHiveDatabase = append(client.CallOptions.DeleteHiveDatabase, gax.WithClientLogging(logging))
+		client.CallOptions.CreateHiveTable = append(client.CallOptions.CreateHiveTable, gax.WithClientLogging(logging))
+		client.CallOptions.GetHiveTable = append(client.CallOptions.GetHiveTable, gax.WithClientLogging(logging))
+		client.CallOptions.ListHiveTables = append(client.CallOptions.ListHiveTables, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateHiveTable = append(client.CallOptions.UpdateHiveTable, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteHiveTable = append(client.CallOptions.DeleteHiveTable, gax.WithClientLogging(logging))
+		client.CallOptions.BatchCreatePartitions = append(client.CallOptions.BatchCreatePartitions, gax.WithClientLogging(logging))
+		client.CallOptions.BatchDeletePartitions = append(client.CallOptions.BatchDeletePartitions, gax.WithClientLogging(logging))
+		client.CallOptions.BatchUpdatePartitions = append(client.CallOptions.BatchUpdatePartitions, gax.WithClientLogging(logging))
+		client.CallOptions.ListPartitions = append(client.CallOptions.ListPartitions, gax.WithClientLogging(logging))
+		client.CallOptions.FailoverHiveCatalog = append(client.CallOptions.FailoverHiveCatalog, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -961,11 +1025,11 @@ func NewHiveMetastoreRESTClient(ctx context.Context, opts ...option.ClientOption
 		return nil, err
 	}
 
-	callOpts := defaultHiveMetastoreRESTCallOptions()
+	client := HiveMetastoreClient{CallOptions: defaultHiveMetastoreRESTCallOptions()}
 	c := &hiveMetastoreRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -982,29 +1046,95 @@ func NewHiveMetastoreRESTClient(ctx context.Context, opts ...option.ClientOption
 			}),
 		)
 
-		callOpts.CreateHiveCatalog = append(callOpts.CreateHiveCatalog, gax.WithClientMetrics(metrics))
-		callOpts.GetHiveCatalog = append(callOpts.GetHiveCatalog, gax.WithClientMetrics(metrics))
-		callOpts.ListHiveCatalogs = append(callOpts.ListHiveCatalogs, gax.WithClientMetrics(metrics))
-		callOpts.UpdateHiveCatalog = append(callOpts.UpdateHiveCatalog, gax.WithClientMetrics(metrics))
-		callOpts.DeleteHiveCatalog = append(callOpts.DeleteHiveCatalog, gax.WithClientMetrics(metrics))
-		callOpts.CreateHiveDatabase = append(callOpts.CreateHiveDatabase, gax.WithClientMetrics(metrics))
-		callOpts.GetHiveDatabase = append(callOpts.GetHiveDatabase, gax.WithClientMetrics(metrics))
-		callOpts.ListHiveDatabases = append(callOpts.ListHiveDatabases, gax.WithClientMetrics(metrics))
-		callOpts.UpdateHiveDatabase = append(callOpts.UpdateHiveDatabase, gax.WithClientMetrics(metrics))
-		callOpts.DeleteHiveDatabase = append(callOpts.DeleteHiveDatabase, gax.WithClientMetrics(metrics))
-		callOpts.CreateHiveTable = append(callOpts.CreateHiveTable, gax.WithClientMetrics(metrics))
-		callOpts.GetHiveTable = append(callOpts.GetHiveTable, gax.WithClientMetrics(metrics))
-		callOpts.ListHiveTables = append(callOpts.ListHiveTables, gax.WithClientMetrics(metrics))
-		callOpts.UpdateHiveTable = append(callOpts.UpdateHiveTable, gax.WithClientMetrics(metrics))
-		callOpts.DeleteHiveTable = append(callOpts.DeleteHiveTable, gax.WithClientMetrics(metrics))
-		callOpts.BatchCreatePartitions = append(callOpts.BatchCreatePartitions, gax.WithClientMetrics(metrics))
-		callOpts.BatchDeletePartitions = append(callOpts.BatchDeletePartitions, gax.WithClientMetrics(metrics))
-		callOpts.BatchUpdatePartitions = append(callOpts.BatchUpdatePartitions, gax.WithClientMetrics(metrics))
-		callOpts.ListPartitions = append(callOpts.ListPartitions, gax.WithClientMetrics(metrics))
-		callOpts.FailoverHiveCatalog = append(callOpts.FailoverHiveCatalog, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateHiveCatalog = append(client.CallOptions.CreateHiveCatalog, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetHiveCatalog = append(client.CallOptions.GetHiveCatalog, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListHiveCatalogs = append(client.CallOptions.ListHiveCatalogs, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateHiveCatalog = append(client.CallOptions.UpdateHiveCatalog, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteHiveCatalog = append(client.CallOptions.DeleteHiveCatalog, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateHiveDatabase = append(client.CallOptions.CreateHiveDatabase, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetHiveDatabase = append(client.CallOptions.GetHiveDatabase, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListHiveDatabases = append(client.CallOptions.ListHiveDatabases, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateHiveDatabase = append(client.CallOptions.UpdateHiveDatabase, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteHiveDatabase = append(client.CallOptions.DeleteHiveDatabase, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateHiveTable = append(client.CallOptions.CreateHiveTable, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetHiveTable = append(client.CallOptions.GetHiveTable, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListHiveTables = append(client.CallOptions.ListHiveTables, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateHiveTable = append(client.CallOptions.UpdateHiveTable, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteHiveTable = append(client.CallOptions.DeleteHiveTable, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchCreatePartitions = append(client.CallOptions.BatchCreatePartitions, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchDeletePartitions = append(client.CallOptions.BatchDeletePartitions, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchUpdatePartitions = append(client.CallOptions.BatchUpdatePartitions, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListPartitions = append(client.CallOptions.ListPartitions, gax.WithClientMetrics(metrics))
+		client.CallOptions.FailoverHiveCatalog = append(client.CallOptions.FailoverHiveCatalog, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "biglake",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/biglake/hive/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "biglake.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateHiveCatalog = append(client.CallOptions.CreateHiveCatalog, gax.WithClientTracing(tracing))
+		client.CallOptions.GetHiveCatalog = append(client.CallOptions.GetHiveCatalog, gax.WithClientTracing(tracing))
+		client.CallOptions.ListHiveCatalogs = append(client.CallOptions.ListHiveCatalogs, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateHiveCatalog = append(client.CallOptions.UpdateHiveCatalog, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteHiveCatalog = append(client.CallOptions.DeleteHiveCatalog, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateHiveDatabase = append(client.CallOptions.CreateHiveDatabase, gax.WithClientTracing(tracing))
+		client.CallOptions.GetHiveDatabase = append(client.CallOptions.GetHiveDatabase, gax.WithClientTracing(tracing))
+		client.CallOptions.ListHiveDatabases = append(client.CallOptions.ListHiveDatabases, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateHiveDatabase = append(client.CallOptions.UpdateHiveDatabase, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteHiveDatabase = append(client.CallOptions.DeleteHiveDatabase, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateHiveTable = append(client.CallOptions.CreateHiveTable, gax.WithClientTracing(tracing))
+		client.CallOptions.GetHiveTable = append(client.CallOptions.GetHiveTable, gax.WithClientTracing(tracing))
+		client.CallOptions.ListHiveTables = append(client.CallOptions.ListHiveTables, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateHiveTable = append(client.CallOptions.UpdateHiveTable, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteHiveTable = append(client.CallOptions.DeleteHiveTable, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchCreatePartitions = append(client.CallOptions.BatchCreatePartitions, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchDeletePartitions = append(client.CallOptions.BatchDeletePartitions, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchUpdatePartitions = append(client.CallOptions.BatchUpdatePartitions, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPartitions = append(client.CallOptions.ListPartitions, gax.WithClientTracing(tracing))
+		client.CallOptions.FailoverHiveCatalog = append(client.CallOptions.FailoverHiveCatalog, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "biglake",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/biglake/hive/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "biglake.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateHiveCatalog = append(client.CallOptions.CreateHiveCatalog, gax.WithClientLogging(logging))
+		client.CallOptions.GetHiveCatalog = append(client.CallOptions.GetHiveCatalog, gax.WithClientLogging(logging))
+		client.CallOptions.ListHiveCatalogs = append(client.CallOptions.ListHiveCatalogs, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateHiveCatalog = append(client.CallOptions.UpdateHiveCatalog, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteHiveCatalog = append(client.CallOptions.DeleteHiveCatalog, gax.WithClientLogging(logging))
+		client.CallOptions.CreateHiveDatabase = append(client.CallOptions.CreateHiveDatabase, gax.WithClientLogging(logging))
+		client.CallOptions.GetHiveDatabase = append(client.CallOptions.GetHiveDatabase, gax.WithClientLogging(logging))
+		client.CallOptions.ListHiveDatabases = append(client.CallOptions.ListHiveDatabases, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateHiveDatabase = append(client.CallOptions.UpdateHiveDatabase, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteHiveDatabase = append(client.CallOptions.DeleteHiveDatabase, gax.WithClientLogging(logging))
+		client.CallOptions.CreateHiveTable = append(client.CallOptions.CreateHiveTable, gax.WithClientLogging(logging))
+		client.CallOptions.GetHiveTable = append(client.CallOptions.GetHiveTable, gax.WithClientLogging(logging))
+		client.CallOptions.ListHiveTables = append(client.CallOptions.ListHiveTables, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateHiveTable = append(client.CallOptions.UpdateHiveTable, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteHiveTable = append(client.CallOptions.DeleteHiveTable, gax.WithClientLogging(logging))
+		client.CallOptions.BatchCreatePartitions = append(client.CallOptions.BatchCreatePartitions, gax.WithClientLogging(logging))
+		client.CallOptions.BatchDeletePartitions = append(client.CallOptions.BatchDeletePartitions, gax.WithClientLogging(logging))
+		client.CallOptions.BatchUpdatePartitions = append(client.CallOptions.BatchUpdatePartitions, gax.WithClientLogging(logging))
+		client.CallOptions.ListPartitions = append(client.CallOptions.ListPartitions, gax.WithClientLogging(logging))
+		client.CallOptions.FailoverHiveCatalog = append(client.CallOptions.FailoverHiveCatalog, gax.WithClientLogging(logging))
 	}
 
-	return &HiveMetastoreClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultHiveMetastoreRESTClientOptions() []option.ClientOption {
@@ -1049,9 +1179,6 @@ func (c *hiveMetastoreGRPCClient) CreateHiveCatalog(ctx context.Context, req *hi
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//biglake.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.biglake.hive.v1.HiveMetastoreService/CreateHiveCatalog")
 	}
@@ -1073,9 +1200,6 @@ func (c *hiveMetastoreGRPCClient) GetHiveCatalog(ctx context.Context, req *hivep
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//biglake.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.biglake.hive.v1.HiveMetastoreService/GetHiveCatalog")
 	}
@@ -1097,9 +1221,6 @@ func (c *hiveMetastoreGRPCClient) ListHiveCatalogs(ctx context.Context, req *hiv
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//biglake.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.biglake.hive.v1.HiveMetastoreService/ListHiveCatalogs")
 	}
@@ -1170,9 +1291,6 @@ func (c *hiveMetastoreGRPCClient) DeleteHiveCatalog(ctx context.Context, req *hi
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//biglake.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.biglake.hive.v1.HiveMetastoreService/DeleteHiveCatalog")
 	}
@@ -1190,9 +1308,6 @@ func (c *hiveMetastoreGRPCClient) CreateHiveDatabase(ctx context.Context, req *h
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//biglake.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.biglake.hive.v1.HiveMetastoreService/CreateHiveDatabase")
 	}
@@ -1214,9 +1329,6 @@ func (c *hiveMetastoreGRPCClient) GetHiveDatabase(ctx context.Context, req *hive
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//biglake.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.biglake.hive.v1.HiveMetastoreService/GetHiveDatabase")
 	}
@@ -1238,9 +1350,6 @@ func (c *hiveMetastoreGRPCClient) ListHiveDatabases(ctx context.Context, req *hi
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//biglake.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.biglake.hive.v1.HiveMetastoreService/ListHiveDatabases")
 	}
@@ -1311,9 +1420,6 @@ func (c *hiveMetastoreGRPCClient) DeleteHiveDatabase(ctx context.Context, req *h
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//biglake.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.biglake.hive.v1.HiveMetastoreService/DeleteHiveDatabase")
 	}
@@ -1331,9 +1437,6 @@ func (c *hiveMetastoreGRPCClient) CreateHiveTable(ctx context.Context, req *hive
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//biglake.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.biglake.hive.v1.HiveMetastoreService/CreateHiveTable")
 	}
@@ -1355,9 +1458,6 @@ func (c *hiveMetastoreGRPCClient) GetHiveTable(ctx context.Context, req *hivepb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//biglake.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.biglake.hive.v1.HiveMetastoreService/GetHiveTable")
 	}
@@ -1379,9 +1479,6 @@ func (c *hiveMetastoreGRPCClient) ListHiveTables(ctx context.Context, req *hivep
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//biglake.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.biglake.hive.v1.HiveMetastoreService/ListHiveTables")
 	}
@@ -1452,9 +1549,6 @@ func (c *hiveMetastoreGRPCClient) DeleteHiveTable(ctx context.Context, req *hive
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//biglake.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.biglake.hive.v1.HiveMetastoreService/DeleteHiveTable")
 	}
@@ -1472,9 +1566,6 @@ func (c *hiveMetastoreGRPCClient) BatchCreatePartitions(ctx context.Context, req
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//biglake.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.biglake.hive.v1.HiveMetastoreService/BatchCreatePartitions")
 	}
@@ -1496,9 +1587,6 @@ func (c *hiveMetastoreGRPCClient) BatchDeletePartitions(ctx context.Context, req
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//biglake.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.biglake.hive.v1.HiveMetastoreService/BatchDeletePartitions")
 	}
@@ -1516,9 +1604,6 @@ func (c *hiveMetastoreGRPCClient) BatchUpdatePartitions(ctx context.Context, req
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//biglake.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.biglake.hive.v1.HiveMetastoreService/BatchUpdatePartitions")
 	}
@@ -1540,9 +1625,6 @@ func (c *hiveMetastoreGRPCClient) ListPartitions(ctx context.Context, req *hivep
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//biglake.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.biglake.hive.v1.HiveMetastoreService/ListPartitions")
 	}
@@ -1595,6 +1677,11 @@ func (c *hiveMetastoreRESTClient) CreateHiveCatalog(ctx context.Context, req *hi
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/hive/v1/%v/catalogs", req.GetParent())
 
 	params := url.Values{}
@@ -1610,9 +1697,6 @@ func (c *hiveMetastoreRESTClient) CreateHiveCatalog(ctx context.Context, req *hi
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//biglake.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.biglake.hive.v1.HiveMetastoreService/CreateHiveCatalog")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/hive/v1/{parent=projects/*}/catalogs")
@@ -1654,6 +1738,11 @@ func (c *hiveMetastoreRESTClient) GetHiveCatalog(ctx context.Context, req *hivep
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/hive/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -1667,9 +1756,6 @@ func (c *hiveMetastoreRESTClient) GetHiveCatalog(ctx context.Context, req *hivep
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//biglake.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.biglake.hive.v1.HiveMetastoreService/GetHiveCatalog")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/hive/v1/{name=projects/*/catalogs/*}")
@@ -1707,6 +1793,11 @@ func (c *hiveMetastoreRESTClient) GetHiveCatalog(ctx context.Context, req *hivep
 
 // ListHiveCatalogs list all catalogs in a specified project.
 func (c *hiveMetastoreRESTClient) ListHiveCatalogs(ctx context.Context, req *hivepb.ListHiveCatalogsRequest, opts ...gax.CallOption) *HiveCatalogIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.biglake.hive.v1.HiveMetastoreService/ListHiveCatalogs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/hive/v1/{parent=projects/*}/catalogs")
+	}
+	opts = append((*c.CallOptions).ListHiveCatalogs[0:len((*c.CallOptions).ListHiveCatalogs):len((*c.CallOptions).ListHiveCatalogs)], opts...)
 	it := &HiveCatalogIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1724,6 +1815,11 @@ func (c *hiveMetastoreRESTClient) ListHiveCatalogs(ctx context.Context, req *hiv
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/hive/v1/%v/catalogs", req.GetParent())
 
 		params := url.Values{}
@@ -1738,7 +1834,10 @@ func (c *hiveMetastoreRESTClient) ListHiveCatalogs(ctx context.Context, req *hiv
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1748,6 +1847,7 @@ func (c *hiveMetastoreRESTClient) ListHiveCatalogs(ctx context.Context, req *hiv
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListHiveCatalogs")
@@ -1794,6 +1894,11 @@ func (c *hiveMetastoreRESTClient) UpdateHiveCatalog(ctx context.Context, req *hi
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetHiveCatalog().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/hive/v1/%v", req.GetHiveCatalog().GetName())
@@ -1858,6 +1963,11 @@ func (c *hiveMetastoreRESTClient) DeleteHiveCatalog(ctx context.Context, req *hi
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/hive/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -1871,13 +1981,11 @@ func (c *hiveMetastoreRESTClient) DeleteHiveCatalog(ctx context.Context, req *hi
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//biglake.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.biglake.hive.v1.HiveMetastoreService/DeleteHiveCatalog")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/hive/v1/{name=projects/*/catalogs/*}")
 	}
+	opts = append((*c.CallOptions).DeleteHiveCatalog[0:len((*c.CallOptions).DeleteHiveCatalog):len((*c.CallOptions).DeleteHiveCatalog)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1907,6 +2015,11 @@ func (c *hiveMetastoreRESTClient) CreateHiveDatabase(ctx context.Context, req *h
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/hive/v1/%v/databases", req.GetParent())
 
 	params := url.Values{}
@@ -1921,9 +2034,6 @@ func (c *hiveMetastoreRESTClient) CreateHiveDatabase(ctx context.Context, req *h
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//biglake.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.biglake.hive.v1.HiveMetastoreService/CreateHiveDatabase")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/hive/v1/{parent=projects/*/catalogs/*}/databases")
@@ -1965,6 +2075,11 @@ func (c *hiveMetastoreRESTClient) GetHiveDatabase(ctx context.Context, req *hive
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/hive/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -1978,9 +2093,6 @@ func (c *hiveMetastoreRESTClient) GetHiveDatabase(ctx context.Context, req *hive
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//biglake.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.biglake.hive.v1.HiveMetastoreService/GetHiveDatabase")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/hive/v1/{name=projects/*/catalogs/*/databases/*}")
@@ -2018,6 +2130,11 @@ func (c *hiveMetastoreRESTClient) GetHiveDatabase(ctx context.Context, req *hive
 
 // ListHiveDatabases list all databases in a specified catalog.
 func (c *hiveMetastoreRESTClient) ListHiveDatabases(ctx context.Context, req *hivepb.ListHiveDatabasesRequest, opts ...gax.CallOption) *HiveDatabaseIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.biglake.hive.v1.HiveMetastoreService/ListHiveDatabases")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/hive/v1/{parent=projects/*/catalogs/*}/databases")
+	}
+	opts = append((*c.CallOptions).ListHiveDatabases[0:len((*c.CallOptions).ListHiveDatabases):len((*c.CallOptions).ListHiveDatabases)], opts...)
 	it := &HiveDatabaseIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2035,6 +2152,11 @@ func (c *hiveMetastoreRESTClient) ListHiveDatabases(ctx context.Context, req *hi
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/hive/v1/%v/databases", req.GetParent())
 
 		params := url.Values{}
@@ -2049,7 +2171,10 @@ func (c *hiveMetastoreRESTClient) ListHiveDatabases(ctx context.Context, req *hi
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2059,6 +2184,7 @@ func (c *hiveMetastoreRESTClient) ListHiveDatabases(ctx context.Context, req *hi
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListHiveDatabases")
@@ -2105,6 +2231,11 @@ func (c *hiveMetastoreRESTClient) UpdateHiveDatabase(ctx context.Context, req *h
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetHiveDatabase().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/hive/v1/%v", req.GetHiveDatabase().GetName())
@@ -2168,6 +2299,11 @@ func (c *hiveMetastoreRESTClient) DeleteHiveDatabase(ctx context.Context, req *h
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/hive/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2181,13 +2317,11 @@ func (c *hiveMetastoreRESTClient) DeleteHiveDatabase(ctx context.Context, req *h
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//biglake.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.biglake.hive.v1.HiveMetastoreService/DeleteHiveDatabase")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/hive/v1/{name=projects/*/catalogs/*/databases/*}")
 	}
+	opts = append((*c.CallOptions).DeleteHiveDatabase[0:len((*c.CallOptions).DeleteHiveDatabase):len((*c.CallOptions).DeleteHiveDatabase)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2217,6 +2351,11 @@ func (c *hiveMetastoreRESTClient) CreateHiveTable(ctx context.Context, req *hive
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/hive/v1/%v/tables", req.GetParent())
 
 	params := url.Values{}
@@ -2231,9 +2370,6 @@ func (c *hiveMetastoreRESTClient) CreateHiveTable(ctx context.Context, req *hive
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//biglake.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.biglake.hive.v1.HiveMetastoreService/CreateHiveTable")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/hive/v1/{parent=projects/*/catalogs/*/databases/*}/tables")
@@ -2275,6 +2411,11 @@ func (c *hiveMetastoreRESTClient) GetHiveTable(ctx context.Context, req *hivepb.
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/hive/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2288,9 +2429,6 @@ func (c *hiveMetastoreRESTClient) GetHiveTable(ctx context.Context, req *hivepb.
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//biglake.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.biglake.hive.v1.HiveMetastoreService/GetHiveTable")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/hive/v1/{name=projects/*/catalogs/*/databases/*/tables/*}")
@@ -2329,6 +2467,11 @@ func (c *hiveMetastoreRESTClient) GetHiveTable(ctx context.Context, req *hivepb.
 // ListHiveTables list all hive tables in a specified project under the hive catalog and
 // database.
 func (c *hiveMetastoreRESTClient) ListHiveTables(ctx context.Context, req *hivepb.ListHiveTablesRequest, opts ...gax.CallOption) *HiveTableIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.biglake.hive.v1.HiveMetastoreService/ListHiveTables")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/hive/v1/{parent=projects/*/catalogs/*/databases/*}/tables")
+	}
+	opts = append((*c.CallOptions).ListHiveTables[0:len((*c.CallOptions).ListHiveTables):len((*c.CallOptions).ListHiveTables)], opts...)
 	it := &HiveTableIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2346,6 +2489,11 @@ func (c *hiveMetastoreRESTClient) ListHiveTables(ctx context.Context, req *hivep
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/hive/v1/%v/tables", req.GetParent())
 
 		params := url.Values{}
@@ -2360,7 +2508,10 @@ func (c *hiveMetastoreRESTClient) ListHiveTables(ctx context.Context, req *hivep
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2370,6 +2521,7 @@ func (c *hiveMetastoreRESTClient) ListHiveTables(ctx context.Context, req *hivep
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListHiveTables")
@@ -2416,6 +2568,11 @@ func (c *hiveMetastoreRESTClient) UpdateHiveTable(ctx context.Context, req *hive
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetHiveTable().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/hive/v1/%v", req.GetHiveTable().GetName())
@@ -2479,6 +2636,11 @@ func (c *hiveMetastoreRESTClient) DeleteHiveTable(ctx context.Context, req *hive
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/hive/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2492,13 +2654,11 @@ func (c *hiveMetastoreRESTClient) DeleteHiveTable(ctx context.Context, req *hive
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//biglake.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.biglake.hive.v1.HiveMetastoreService/DeleteHiveTable")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/hive/v1/{name=projects/*/catalogs/*/databases/*/tables/*}")
 	}
+	opts = append((*c.CallOptions).DeleteHiveTable[0:len((*c.CallOptions).DeleteHiveTable):len((*c.CallOptions).DeleteHiveTable)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2527,6 +2687,11 @@ func (c *hiveMetastoreRESTClient) BatchCreatePartitions(ctx context.Context, req
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/hive/v1/%v/partitions:batchCreate", req.GetParent())
 
 	params := url.Values{}
@@ -2540,9 +2705,6 @@ func (c *hiveMetastoreRESTClient) BatchCreatePartitions(ctx context.Context, req
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//biglake.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.biglake.hive.v1.HiveMetastoreService/BatchCreatePartitions")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/hive/v1/{parent=projects/*/catalogs/*/databases/*/tables/*}/partitions:batchCreate")
@@ -2590,6 +2752,11 @@ func (c *hiveMetastoreRESTClient) BatchDeletePartitions(ctx context.Context, req
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/hive/v1/%v/partitions:batchDelete", req.GetParent())
 
 	params := url.Values{}
@@ -2603,13 +2770,11 @@ func (c *hiveMetastoreRESTClient) BatchDeletePartitions(ctx context.Context, req
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//biglake.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.biglake.hive.v1.HiveMetastoreService/BatchDeletePartitions")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/hive/v1/{parent=projects/*/catalogs/*/databases/*/tables/*}/partitions:batchDelete")
 	}
+	opts = append((*c.CallOptions).BatchDeletePartitions[0:len((*c.CallOptions).BatchDeletePartitions):len((*c.CallOptions).BatchDeletePartitions)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2638,6 +2803,11 @@ func (c *hiveMetastoreRESTClient) BatchUpdatePartitions(ctx context.Context, req
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/hive/v1/%v/partitions:batchUpdate", req.GetParent())
 
 	params := url.Values{}
@@ -2651,9 +2821,6 @@ func (c *hiveMetastoreRESTClient) BatchUpdatePartitions(ctx context.Context, req
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//biglake.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.biglake.hive.v1.HiveMetastoreService/BatchUpdatePartitions")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/hive/v1/{parent=projects/*/catalogs/*/databases/*/tables/*}/partitions:batchUpdate")
@@ -2695,6 +2862,11 @@ func (c *hiveMetastoreRESTClient) ListPartitions(ctx context.Context, req *hivep
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/hive/v1/%v/partitions:list", req.GetParent())
 
 	params := url.Values{}
@@ -2711,13 +2883,11 @@ func (c *hiveMetastoreRESTClient) ListPartitions(ctx context.Context, req *hivep
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//biglake.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.biglake.hive.v1.HiveMetastoreService/ListPartitions")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/hive/v1/{parent=projects/*/catalogs/*/databases/*/tables/*}/partitions:list")
 	}
+	opts = append((*c.CallOptions).ListPartitions[0:len((*c.CallOptions).ListPartitions):len((*c.CallOptions).ListPartitions)], opts...)
 	var streamClient *listPartitionsRESTStreamClient
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
@@ -2805,6 +2975,11 @@ func (c *hiveMetastoreRESTClient) FailoverHiveCatalog(ctx context.Context, req *
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/hive/v1/%v:failover", req.GetName())

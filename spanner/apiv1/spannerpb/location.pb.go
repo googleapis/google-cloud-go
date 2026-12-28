@@ -341,14 +341,14 @@ type Tablet struct {
 	// latency.
 	//
 	// Clients should use the following algorithm:
-	//   - If the request is using a directed read, eliminate any tablets that
+	//   * If the request is using a directed read, eliminate any tablets that
 	//     do not match the directed read's target zone and/or replica type.
-	//   - (Read-write transactions only) Choose leader tablet if it has an
+	//   * (Read-write transactions only) Choose leader tablet if it has an
 	//     distance <=5.
-	//   - Group and sort tablets by distance. Choose a random
+	//   * Group and sort tablets by distance. Choose a random
 	//     tablet with the lowest distance. If the request
 	//     is not a directed read, only consider replicas with distances <=5.
-	//   - Send the request to the fallback endpoint.
+	//   * Send the request to the fallback endpoint.
 	//
 	// The tablet picked by this algorithm may be skipped, either because it is
 	// marked as `skip` by the server or because the corresponding server is

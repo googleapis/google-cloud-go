@@ -223,6 +223,35 @@ func NewKeyTrackingClient(ctx context.Context, opts ...option.ClientOption) (*Ke
 		client.CallOptions.GetProtectedResourcesSummary = append(client.CallOptions.GetProtectedResourcesSummary, gax.WithClientMetrics(metrics))
 		client.CallOptions.SearchProtectedResources = append(client.CallOptions.SearchProtectedResources, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "kmsinventory",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/kms/inventory/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "kmsinventory.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetProtectedResourcesSummary = append(client.CallOptions.GetProtectedResourcesSummary, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchProtectedResources = append(client.CallOptions.SearchProtectedResources, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "kmsinventory",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/kms/inventory/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "kmsinventory.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetProtectedResourcesSummary = append(client.CallOptions.GetProtectedResourcesSummary, gax.WithClientLogging(logging))
+		client.CallOptions.SearchProtectedResources = append(client.CallOptions.SearchProtectedResources, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -292,11 +321,11 @@ func NewKeyTrackingRESTClient(ctx context.Context, opts ...option.ClientOption) 
 		return nil, err
 	}
 
-	callOpts := defaultKeyTrackingRESTCallOptions()
+	client := KeyTrackingClient{CallOptions: defaultKeyTrackingRESTCallOptions()}
 	c := &keyTrackingRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -313,11 +342,41 @@ func NewKeyTrackingRESTClient(ctx context.Context, opts ...option.ClientOption) 
 			}),
 		)
 
-		callOpts.GetProtectedResourcesSummary = append(callOpts.GetProtectedResourcesSummary, gax.WithClientMetrics(metrics))
-		callOpts.SearchProtectedResources = append(callOpts.SearchProtectedResources, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetProtectedResourcesSummary = append(client.CallOptions.GetProtectedResourcesSummary, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchProtectedResources = append(client.CallOptions.SearchProtectedResources, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "kmsinventory",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/kms/inventory/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "kmsinventory.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetProtectedResourcesSummary = append(client.CallOptions.GetProtectedResourcesSummary, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchProtectedResources = append(client.CallOptions.SearchProtectedResources, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "kmsinventory",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/kms/inventory/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "kmsinventory.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetProtectedResourcesSummary = append(client.CallOptions.GetProtectedResourcesSummary, gax.WithClientLogging(logging))
+		client.CallOptions.SearchProtectedResources = append(client.CallOptions.SearchProtectedResources, gax.WithClientLogging(logging))
 	}
 
-	return &KeyTrackingClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultKeyTrackingRESTClientOptions() []option.ClientOption {
@@ -362,9 +421,6 @@ func (c *keyTrackingGRPCClient) GetProtectedResourcesSummary(ctx context.Context
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//kmsinventory.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.kms.inventory.v1.KeyTrackingService/GetProtectedResourcesSummary")
 	}
@@ -386,9 +442,6 @@ func (c *keyTrackingGRPCClient) SearchProtectedResources(ctx context.Context, re
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//kmsinventory.googleapis.com/%v", req.GetScope()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.kms.inventory.v1.KeyTrackingService/SearchProtectedResources")
 	}
@@ -449,12 +502,17 @@ func (c *keyTrackingRESTClient) GetProtectedResourcesSummary(ctx context.Context
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/protectedResourcesSummary", req.GetName())
 
 	params := url.Values{}
 	params.Add("$alt", "json;enum-encoding=int")
 	if req.GetFallbackScope() != 0 {
-		params.Add("fallbackScope", fmt.Sprintf("%v", req.GetFallbackScope()))
+		params.Add("fallbackScope", fmt.Sprintf("%v", int32(req.GetFallbackScope())))
 	}
 
 	baseUrl.RawQuery = params.Encode()
@@ -465,9 +523,6 @@ func (c *keyTrackingRESTClient) GetProtectedResourcesSummary(ctx context.Context
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//kmsinventory.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.kms.inventory.v1.KeyTrackingService/GetProtectedResourcesSummary")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/keyRings/*/cryptoKeys/**}/protectedResourcesSummary")
@@ -507,6 +562,11 @@ func (c *keyTrackingRESTClient) GetProtectedResourcesSummary(ctx context.Context
 // CryptoKey in the given Cloud
 // organization/project.
 func (c *keyTrackingRESTClient) SearchProtectedResources(ctx context.Context, req *inventorypb.SearchProtectedResourcesRequest, opts ...gax.CallOption) *ProtectedResourceIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.kms.inventory.v1.KeyTrackingService/SearchProtectedResources")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{scope=organizations/*}/protectedResources:search")
+	}
+	opts = append((*c.CallOptions).SearchProtectedResources[0:len((*c.CallOptions).SearchProtectedResources):len((*c.CallOptions).SearchProtectedResources)], opts...)
 	it := &ProtectedResourceIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -522,6 +582,11 @@ func (c *keyTrackingRESTClient) SearchProtectedResources(ctx context.Context, re
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetScope(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/protectedResources:search", req.GetScope())
@@ -544,7 +609,10 @@ func (c *keyTrackingRESTClient) SearchProtectedResources(ctx context.Context, re
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "scope", url.QueryEscape(req.GetScope()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -554,6 +622,7 @@ func (c *keyTrackingRESTClient) SearchProtectedResources(ctx context.Context, re
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SearchProtectedResources")

@@ -427,10 +427,10 @@ type CancelJobRequest struct {
 	// location](https://cloud.google.com/bigquery/docs/locations#specify_locations)
 	// to run the job for the following scenarios:
 	//
-	//   - If the location to run a job is not in the `us` or
-	//     the `eu` multi-regional location
-	//   - If the job's location is in a single region (for example,
-	//     `us-central1`)
+	// * If the location to run a job is not in the `us` or
+	//   the `eu` multi-regional location
+	// * If the job's location is in a single region (for example,
+	//   `us-central1`)
 	Location      string `protobuf:"bytes,3,opt,name=location,proto3" json:"location,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -552,10 +552,10 @@ type GetJobRequest struct {
 	// The geographic location of the job. You must specify the location to run
 	// the job for the following scenarios:
 	//
-	//   - If the location to run a job is not in the `us` or
-	//     the `eu` multi-regional location
-	//   - If the job's location is in a single region (for example,
-	//     `us-central1`)
+	// * If the location to run a job is not in the `us` or
+	//   the `eu` multi-regional location
+	// * If the job's location is in a single region (for example,
+	//   `us-central1`)
 	//
 	// For more information, see how to
 	// [specify
@@ -1113,10 +1113,9 @@ type GetQueryResultsRequest struct {
 	// The geographic location of the job. You must specify the location to run
 	// the job for the following scenarios:
 	//
-	//   - If the location to run a job is not in the `us` or
-	//     the `eu` multi-regional location
-	//   - If the job's location is in a single region (for example,
-	//
+	// * If the location to run a job is not in the `us` or
+	//   the `eu` multi-regional location
+	// * If the job's location is in a single region (for example,
 	// `us-central1`)
 	//
 	// For more information, see how to
@@ -1532,32 +1531,32 @@ type QueryRequest struct {
 	// for queries. Note that this is different from the job_id. It has the
 	// following properties:
 	//
-	//  1. It is case-sensitive, limited to up to 36 ASCII characters. A UUID is
-	//     recommended.
+	// 1. It is case-sensitive, limited to up to 36 ASCII characters. A UUID is
+	//    recommended.
 	//
-	//  2. Read only queries can ignore this token since they are nullipotent by
-	//     definition.
+	// 2. Read only queries can ignore this token since they are nullipotent by
+	//    definition.
 	//
-	//  3. For the purposes of idempotency ensured by the request_id, a request
-	//     is considered duplicate of another only if they have the same request_id
-	//     and are actually duplicates. When determining whether a request is a
-	//     duplicate of another request, all parameters in the request that
-	//     may affect the result are considered. For example, query,
-	//     connection_properties, query_parameters, use_legacy_sql are parameters
-	//     that affect the result and are considered when determining whether a
-	//     request is a duplicate, but properties like timeout_ms don't
-	//     affect the result and are thus not considered. Dry run query
-	//     requests are never considered duplicate of another request.
+	// 3. For the purposes of idempotency ensured by the request_id, a request
+	//    is considered duplicate of another only if they have the same request_id
+	//    and are actually duplicates. When determining whether a request is a
+	//    duplicate of another request, all parameters in the request that
+	//    may affect the result are considered. For example, query,
+	//    connection_properties, query_parameters, use_legacy_sql are parameters
+	//    that affect the result and are considered when determining whether a
+	//    request is a duplicate, but properties like timeout_ms don't
+	//    affect the result and are thus not considered. Dry run query
+	//    requests are never considered duplicate of another request.
 	//
-	//  4. When a duplicate mutating query request is detected, it returns:
-	//     a. the results of the mutation if it completes successfully within
-	//     the timeout.
-	//     b. the running operation if it is still in progress at the end of the
-	//     timeout.
+	// 4. When a duplicate mutating query request is detected, it returns:
+	//    a. the results of the mutation if it completes successfully within
+	//       the timeout.
+	//    b. the running operation if it is still in progress at the end of the
+	//        timeout.
 	//
-	//  5. Its lifetime is limited to 15 minutes. In other words, if two
-	//     requests are sent with the same request_id, but more than 15 minutes
-	//     apart, idempotency is not guaranteed.
+	// 5. Its lifetime is limited to 15 minutes. In other words, if two
+	//    requests are sent with the same request_id, but more than 15 minutes
+	//    apart, idempotency is not guaranteed.
 	RequestId string `protobuf:"bytes,19,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	// Optional. If true, creates a new session using a randomly generated
 	// session_id. If false, runs query with an existing session_id passed in
@@ -1586,13 +1585,13 @@ type QueryRequest struct {
 	// Optional. The query results format.
 	// If the value is anything other than `STRUCT_ENCODING` or unspecified:
 	//
-	//   - The schema of the results will be provided in
-	//     `QueryResponse.results_schema` field.
-	//   - The results of the first page will be provided in
-	//     `QueryResponse.results` field.
-	//   - The `QueryResponse.rows` will not be populated.
-	//   - The `QueryResponse.schema` for `QueryResponse.rows` will also not be
-	//     populated since it is the schema of the `QueryResponse.rows`.
+	//  * The schema of the results will be provided in
+	//    `QueryResponse.results_schema` field.
+	//  * The results of the first page will be provided in
+	//    `QueryResponse.results` field.
+	//  * The `QueryResponse.rows` will not be populated.
+	//  * The `QueryResponse.schema` for `QueryResponse.rows` will also not be
+	//    populated since it is the schema of the `QueryResponse.rows`.
 	//
 	// This feature is not yet available.
 	QueryResultsFormat QueryRequest_QueryResultsFormat `protobuf:"varint,29,opt,name=query_results_format,json=queryResultsFormat,proto3,enum=google.cloud.bigquery.v2.QueryRequest_QueryResultsFormat" json:"query_results_format,omitempty"`
@@ -2010,9 +2009,8 @@ type QueryResponse struct {
 	// * `DROP_MODEL`: [`DROP
 	// MODEL`](https://cloud.google.com/bigquery-ml/docs/reference/standard-sql/bigqueryml-syntax-drop-model)
 	// statement.
-	//   - `DROP_MATERIALIZED_VIEW`: [`DROP MATERIALIZED
-	//     VIEW`](https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#drop_materialized_view_statement)
-	//
+	// * `DROP_MATERIALIZED_VIEW`: [`DROP MATERIALIZED
+	//  VIEW`](https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#drop_materialized_view_statement)
 	// statement.
 	// * `DROP_FUNCTION` : [`DROP
 	// FUNCTION`](https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#drop_function_statement)
@@ -2321,44 +2319,44 @@ var File_google_cloud_bigquery_v2_job_proto protoreflect.FileDescriptor
 
 const file_google_cloud_bigquery_v2_job_proto_rawDesc = "" +
 	"\n" +
-	"\"google/cloud/bigquery/v2/job.proto\x12\x18google.cloud.bigquery.v2\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a$google/cloud/bigquery/v2/arrow.proto\x1a2google/cloud/bigquery/v2/data_format_options.proto\x1a0google/cloud/bigquery/v2/dataset_reference.proto\x1a0google/cloud/bigquery/v2/encryption_config.proto\x1a$google/cloud/bigquery/v2/error.proto\x1a)google/cloud/bigquery/v2/job_config.proto\x1a2google/cloud/bigquery/v2/job_creation_reason.proto\x1a,google/cloud/bigquery/v2/job_reference.proto\x1a(google/cloud/bigquery/v2/job_stats.proto\x1a)google/cloud/bigquery/v2/job_status.proto\x1a.google/cloud/bigquery/v2/query_parameter.proto\x1a+google/cloud/bigquery/v2/session_info.proto\x1a+google/cloud/bigquery/v2/table_schema.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1egoogle/protobuf/wrappers.proto\"\xe1\x04\n" +
-	"\x03Job\x12\x17\n" +
-	"\x04kind\x18\x01 \x01(\tB\x03\xe0A\x03R\x04kind\x12\x17\n" +
-	"\x04etag\x18\x02 \x01(\tB\x03\xe0A\x03R\x04etag\x12\x13\n" +
-	"\x02id\x18\x03 \x01(\tB\x03\xe0A\x03R\x02id\x12 \n" +
-	"\tself_link\x18\x04 \x01(\tB\x03\xe0A\x03R\bselfLink\x12#\n" +
+	"\"google/cloud/bigquery/v2/job.proto\x12\x18google.cloud.bigquery.v2\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a$google/cloud/bigquery/v2/arrow.proto\x1a2google/cloud/bigquery/v2/data_format_options.proto\x1a0google/cloud/bigquery/v2/dataset_reference.proto\x1a0google/cloud/bigquery/v2/encryption_config.proto\x1a$google/cloud/bigquery/v2/error.proto\x1a)google/cloud/bigquery/v2/job_config.proto\x1a2google/cloud/bigquery/v2/job_creation_reason.proto\x1a,google/cloud/bigquery/v2/job_reference.proto\x1a(google/cloud/bigquery/v2/job_stats.proto\x1a)google/cloud/bigquery/v2/job_status.proto\x1a.google/cloud/bigquery/v2/query_parameter.proto\x1a+google/cloud/bigquery/v2/session_info.proto\x1a+google/cloud/bigquery/v2/table_schema.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1egoogle/protobuf/wrappers.proto\"\xec\x04\n" +
+	"\x03Job\x12\x18\n" +
+	"\x04kind\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04kind\x12\x18\n" +
+	"\x04etag\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\x04etag\x12\x14\n" +
+	"\x02id\x18\x03 \x01(\tB\x04\xe2A\x01\x03R\x02id\x12!\n" +
+	"\tself_link\x18\x04 \x01(\tB\x04\xe2A\x01\x03R\bselfLink\x12$\n" +
 	"\n" +
-	"user_email\x18\x05 \x01(\tB\x03\xe0A\x03R\n" +
-	"user_email\x12U\n" +
-	"\rconfiguration\x18\x06 \x01(\v2*.google.cloud.bigquery.v2.JobConfigurationB\x03\xe0A\x02R\rconfiguration\x12P\n" +
-	"\rjob_reference\x18\a \x01(\v2&.google.cloud.bigquery.v2.JobReferenceB\x03\xe0A\x01R\fjobReference\x12L\n" +
+	"user_email\x18\x05 \x01(\tB\x04\xe2A\x01\x03R\n" +
+	"user_email\x12V\n" +
+	"\rconfiguration\x18\x06 \x01(\v2*.google.cloud.bigquery.v2.JobConfigurationB\x04\xe2A\x01\x02R\rconfiguration\x12Q\n" +
+	"\rjob_reference\x18\a \x01(\v2&.google.cloud.bigquery.v2.JobReferenceB\x04\xe2A\x01\x01R\fjobReference\x12M\n" +
 	"\n" +
-	"statistics\x18\b \x01(\v2'.google.cloud.bigquery.v2.JobStatisticsB\x03\xe0A\x03R\n" +
-	"statistics\x12@\n" +
-	"\x06status\x18\t \x01(\v2#.google.cloud.bigquery.v2.JobStatusB\x03\xe0A\x03R\x06status\x121\n" +
-	"\x11principal_subject\x18\r \x01(\tB\x03\xe0A\x03R\x11principal_subject\x12`\n" +
-	"\x13job_creation_reason\x18\x0e \x01(\v2+.google.cloud.bigquery.v2.JobCreationReasonB\x03\xe0A\x03R\x11jobCreationReason\"n\n" +
-	"\x10CancelJobRequest\x12\"\n" +
+	"statistics\x18\b \x01(\v2'.google.cloud.bigquery.v2.JobStatisticsB\x04\xe2A\x01\x03R\n" +
+	"statistics\x12A\n" +
+	"\x06status\x18\t \x01(\v2#.google.cloud.bigquery.v2.JobStatusB\x04\xe2A\x01\x03R\x06status\x122\n" +
+	"\x11principal_subject\x18\r \x01(\tB\x04\xe2A\x01\x03R\x11principal_subject\x12a\n" +
+	"\x13job_creation_reason\x18\x0e \x01(\v2+.google.cloud.bigquery.v2.JobCreationReasonB\x04\xe2A\x01\x03R\x11jobCreationReason\"p\n" +
+	"\x10CancelJobRequest\x12#\n" +
 	"\n" +
-	"project_id\x18\x01 \x01(\tB\x03\xe0A\x02R\tprojectId\x12\x1a\n" +
-	"\x06job_id\x18\x02 \x01(\tB\x03\xe0A\x02R\x05jobId\x12\x1a\n" +
+	"project_id\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\tprojectId\x12\x1b\n" +
+	"\x06job_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x05jobId\x12\x1a\n" +
 	"\blocation\x18\x03 \x01(\tR\blocation\"X\n" +
 	"\x11JobCancelResponse\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12/\n" +
-	"\x03job\x18\x02 \x01(\v2\x1d.google.cloud.bigquery.v2.JobR\x03job\"k\n" +
-	"\rGetJobRequest\x12\"\n" +
+	"\x03job\x18\x02 \x01(\v2\x1d.google.cloud.bigquery.v2.JobR\x03job\"m\n" +
+	"\rGetJobRequest\x12#\n" +
 	"\n" +
-	"project_id\x18\x01 \x01(\tB\x03\xe0A\x02R\tprojectId\x12\x1a\n" +
-	"\x06job_id\x18\x02 \x01(\tB\x03\xe0A\x02R\x05jobId\x12\x1a\n" +
+	"project_id\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\tprojectId\x12\x1b\n" +
+	"\x06job_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x05jobId\x12\x1a\n" +
 	"\blocation\x18\x03 \x01(\tR\blocation\"b\n" +
 	"\x10InsertJobRequest\x12\x1d\n" +
 	"\n" +
 	"project_id\x18\x01 \x01(\tR\tprojectId\x12/\n" +
-	"\x03job\x18\x03 \x01(\v2\x1d.google.cloud.bigquery.v2.JobR\x03job\"n\n" +
-	"\x10DeleteJobRequest\x12\"\n" +
+	"\x03job\x18\x03 \x01(\v2\x1d.google.cloud.bigquery.v2.JobR\x03job\"p\n" +
+	"\x10DeleteJobRequest\x12#\n" +
 	"\n" +
-	"project_id\x18\x01 \x01(\tB\x03\xe0A\x02R\tprojectId\x12\x1a\n" +
-	"\x06job_id\x18\x02 \x01(\tB\x03\xe0A\x02R\x05jobId\x12\x1a\n" +
+	"project_id\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\tprojectId\x12\x1b\n" +
+	"\x06job_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x05jobId\x12\x1a\n" +
 	"\blocation\x18\x03 \x01(\tR\blocation\"\x8f\x05\n" +
 	"\x0fListJobsRequest\x12\x1d\n" +
 	"\n" +
@@ -2387,17 +2385,17 @@ const file_google_cloud_bigquery_v2_job_proto_rawDesc = "" +
 	"\apending\x10\x01\x12\v\n" +
 	"\aPENDING\x10\x01\x12\v\n" +
 	"\arunning\x10\x02\x12\v\n" +
-	"\aRUNNING\x10\x02\x1a\x02\x10\x01\"\x8f\x04\n" +
+	"\aRUNNING\x10\x02\x1a\x02\x10\x01\"\x91\x04\n" +
 	"\rListFormatJob\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04kind\x18\x02 \x01(\tR\x04kind\x12K\n" +
 	"\rjob_reference\x18\x03 \x01(\v2&.google.cloud.bigquery.v2.JobReferenceR\fjobReference\x12\x14\n" +
 	"\x05state\x18\x04 \x01(\tR\x05state\x12G\n" +
-	"\ferror_result\x18\x05 \x01(\v2$.google.cloud.bigquery.v2.ErrorProtoR\verrorResult\x12L\n" +
+	"\ferror_result\x18\x05 \x01(\v2$.google.cloud.bigquery.v2.ErrorProtoR\verrorResult\x12M\n" +
 	"\n" +
-	"statistics\x18\x06 \x01(\v2'.google.cloud.bigquery.v2.JobStatisticsB\x03\xe0A\x03R\n" +
-	"statistics\x12U\n" +
-	"\rconfiguration\x18\a \x01(\v2*.google.cloud.bigquery.v2.JobConfigurationB\x03\xe0A\x02R\rconfiguration\x12;\n" +
+	"statistics\x18\x06 \x01(\v2'.google.cloud.bigquery.v2.JobStatisticsB\x04\xe2A\x01\x03R\n" +
+	"statistics\x12V\n" +
+	"\rconfiguration\x18\a \x01(\v2*.google.cloud.bigquery.v2.JobConfigurationB\x04\xe2A\x01\x02R\rconfiguration\x12;\n" +
 	"\x06status\x18\b \x01(\v2#.google.cloud.bigquery.v2.JobStatusR\x06status\x12\x1e\n" +
 	"\n" +
 	"user_email\x18\t \x01(\tR\n" +
@@ -2409,11 +2407,11 @@ const file_google_cloud_bigquery_v2_job_proto_rawDesc = "" +
 	"\x04kind\x18\x02 \x01(\tR\x04kind\x12&\n" +
 	"\x0fnext_page_token\x18\x03 \x01(\tR\rnextPageToken\x12;\n" +
 	"\x04jobs\x18\x04 \x03(\v2'.google.cloud.bigquery.v2.ListFormatJobR\x04jobs\x12 \n" +
-	"\vunreachable\x18\x05 \x03(\tR\vunreachable\"\xa7\x03\n" +
-	"\x16GetQueryResultsRequest\x12\"\n" +
+	"\vunreachable\x18\x05 \x03(\tR\vunreachable\"\xaa\x03\n" +
+	"\x16GetQueryResultsRequest\x12#\n" +
 	"\n" +
-	"project_id\x18\x01 \x01(\tB\x03\xe0A\x02R\tprojectId\x12\x1a\n" +
-	"\x06job_id\x18\x02 \x01(\tB\x03\xe0A\x02R\x05jobId\x12=\n" +
+	"project_id\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\tprojectId\x12\x1b\n" +
+	"\x06job_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x05jobId\x12=\n" +
 	"\vstart_index\x18\x03 \x01(\v2\x1c.google.protobuf.UInt64ValueR\n" +
 	"startIndex\x12\x1d\n" +
 	"\n" +
@@ -2422,8 +2420,8 @@ const file_google_cloud_bigquery_v2_job_proto_rawDesc = "" +
 	"maxResults\x12;\n" +
 	"\n" +
 	"timeout_ms\x18\x06 \x01(\v2\x1c.google.protobuf.UInt32ValueR\ttimeoutMs\x12\x1a\n" +
-	"\blocation\x18\a \x01(\tR\blocation\x12W\n" +
-	"\x0eformat_options\x18\b \x01(\v2+.google.cloud.bigquery.v2.DataFormatOptionsB\x03\xe0A\x01R\rformatOptions\"\xb7\x05\n" +
+	"\blocation\x18\a \x01(\tR\blocation\x12X\n" +
+	"\x0eformat_options\x18\b \x01(\v2+.google.cloud.bigquery.v2.DataFormatOptionsB\x04\xe2A\x01\x01R\rformatOptions\"\xb9\x05\n" +
 	"\x17GetQueryResultsResponse\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x12\n" +
 	"\x04etag\x18\x02 \x01(\tR\x04etag\x12=\n" +
@@ -2435,46 +2433,46 @@ const file_google_cloud_bigquery_v2_job_proto_rawDesc = "" +
 	"page_token\x18\x06 \x01(\tR\tpageToken\x12+\n" +
 	"\x04rows\x18\a \x03(\v2\x17.google.protobuf.StructR\x04rows\x12O\n" +
 	"\x15total_bytes_processed\x18\b \x01(\v2\x1b.google.protobuf.Int64ValueR\x13totalBytesProcessed\x12=\n" +
-	"\fjob_complete\x18\t \x01(\v2\x1a.google.protobuf.BoolValueR\vjobComplete\x12A\n" +
+	"\fjob_complete\x18\t \x01(\v2\x1a.google.protobuf.BoolValueR\vjobComplete\x12B\n" +
 	"\x06errors\x18\n" +
-	" \x03(\v2$.google.cloud.bigquery.v2.ErrorProtoB\x03\xe0A\x03R\x06errors\x127\n" +
-	"\tcache_hit\x18\v \x01(\v2\x1a.google.protobuf.BoolValueR\bcacheHit\x12S\n" +
-	"\x15num_dml_affected_rows\x18\f \x01(\v2\x1b.google.protobuf.Int64ValueB\x03\xe0A\x03R\x12numDmlAffectedRows\"\x83\x01\n" +
-	"\x10PostQueryRequest\x12\"\n" +
+	" \x03(\v2$.google.cloud.bigquery.v2.ErrorProtoB\x04\xe2A\x01\x03R\x06errors\x127\n" +
+	"\tcache_hit\x18\v \x01(\v2\x1a.google.protobuf.BoolValueR\bcacheHit\x12T\n" +
+	"\x15num_dml_affected_rows\x18\f \x01(\v2\x1b.google.protobuf.Int64ValueB\x04\xe2A\x01\x03R\x12numDmlAffectedRows\"\x84\x01\n" +
+	"\x10PostQueryRequest\x12#\n" +
 	"\n" +
-	"project_id\x18\x01 \x01(\tB\x03\xe0A\x02R\tprojectId\x12K\n" +
-	"\rquery_request\x18\x02 \x01(\v2&.google.cloud.bigquery.v2.QueryRequestR\fqueryRequest\"\xe5\x10\n" +
+	"project_id\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\tprojectId\x12K\n" +
+	"\rquery_request\x18\x02 \x01(\v2&.google.cloud.bigquery.v2.QueryRequestR\fqueryRequest\"\xf9\x10\n" +
 	"\fQueryRequest\x12\x12\n" +
-	"\x04kind\x18\x02 \x01(\tR\x04kind\x12\x19\n" +
-	"\x05query\x18\x03 \x01(\tB\x03\xe0A\x02R\x05query\x12B\n" +
-	"\vmax_results\x18\x04 \x01(\v2\x1c.google.protobuf.UInt32ValueB\x03\xe0A\x01R\n" +
-	"maxResults\x12X\n" +
-	"\x0fdefault_dataset\x18\x05 \x01(\v2*.google.cloud.bigquery.v2.DatasetReferenceB\x03\xe0A\x01R\x0edefaultDataset\x12@\n" +
+	"\x04kind\x18\x02 \x01(\tR\x04kind\x12\x1a\n" +
+	"\x05query\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\x05query\x12C\n" +
+	"\vmax_results\x18\x04 \x01(\v2\x1c.google.protobuf.UInt32ValueB\x04\xe2A\x01\x01R\n" +
+	"maxResults\x12Y\n" +
+	"\x0fdefault_dataset\x18\x05 \x01(\v2*.google.cloud.bigquery.v2.DatasetReferenceB\x04\xe2A\x01\x01R\x0edefaultDataset\x12A\n" +
 	"\n" +
-	"timeout_ms\x18\x06 \x01(\v2\x1c.google.protobuf.UInt32ValueB\x03\xe0A\x01R\ttimeoutMs\x12.\n" +
-	"\x0ejob_timeout_ms\x18\x1a \x01(\x03B\x03\xe0A\x01H\x01R\fjobTimeoutMs\x88\x01\x01\x12%\n" +
-	"\tmax_slots\x18\x1c \x01(\x05B\x03\xe0A\x01H\x02R\bmaxSlots\x88\x01\x01\x12\x88\x01\n" +
-	"$destination_encryption_configuration\x18\x1b \x01(\v21.google.cloud.bigquery.v2.EncryptionConfigurationB\x03\xe0A\x01R\"destinationEncryptionConfiguration\x12\x1c\n" +
-	"\adry_run\x18\a \x01(\bB\x03\xe0A\x01R\x06dryRun\x12G\n" +
-	"\x0fuse_query_cache\x18\t \x01(\v2\x1a.google.protobuf.BoolValueB\x03\xe0A\x01R\ruseQueryCache\x12@\n" +
+	"timeout_ms\x18\x06 \x01(\v2\x1c.google.protobuf.UInt32ValueB\x04\xe2A\x01\x01R\ttimeoutMs\x12/\n" +
+	"\x0ejob_timeout_ms\x18\x1a \x01(\x03B\x04\xe2A\x01\x01H\x01R\fjobTimeoutMs\x88\x01\x01\x12&\n" +
+	"\tmax_slots\x18\x1c \x01(\x05B\x04\xe2A\x01\x01H\x02R\bmaxSlots\x88\x01\x01\x12\x89\x01\n" +
+	"$destination_encryption_configuration\x18\x1b \x01(\v21.google.cloud.bigquery.v2.EncryptionConfigurationB\x04\xe2A\x01\x01R\"destinationEncryptionConfiguration\x12\x1d\n" +
+	"\adry_run\x18\a \x01(\bB\x04\xe2A\x01\x01R\x06dryRun\x12H\n" +
+	"\x0fuse_query_cache\x18\t \x01(\v2\x1a.google.protobuf.BoolValueB\x04\xe2A\x01\x01R\ruseQueryCache\x12@\n" +
 	"\x0euse_legacy_sql\x18\n" +
 	" \x01(\v2\x1a.google.protobuf.BoolValueR\fuseLegacySql\x12%\n" +
 	"\x0eparameter_mode\x18\v \x01(\tR\rparameterMode\x12S\n" +
 	"\x10query_parameters\x18\f \x03(\v2(.google.cloud.bigquery.v2.QueryParameterR\x0fqueryParameters\x12\x1a\n" +
-	"\blocation\x18\r \x01(\tR\blocation\x12W\n" +
-	"\x0eformat_options\x18\x0f \x01(\v2+.google.cloud.bigquery.v2.DataFormatOptionsB\x03\xe0A\x01R\rformatOptions\x12f\n" +
-	"\x15connection_properties\x18\x10 \x03(\v2,.google.cloud.bigquery.v2.ConnectionPropertyB\x03\xe0A\x01R\x14connectionProperties\x12O\n" +
-	"\x06labels\x18\x11 \x03(\v22.google.cloud.bigquery.v2.QueryRequest.LabelsEntryB\x03\xe0A\x01R\x06labels\x12R\n" +
-	"\x14maximum_bytes_billed\x18\x12 \x01(\v2\x1b.google.protobuf.Int64ValueB\x03\xe0A\x01R\x12maximumBytesBilled\x12\"\n" +
+	"\blocation\x18\r \x01(\tR\blocation\x12X\n" +
+	"\x0eformat_options\x18\x0f \x01(\v2+.google.cloud.bigquery.v2.DataFormatOptionsB\x04\xe2A\x01\x01R\rformatOptions\x12g\n" +
+	"\x15connection_properties\x18\x10 \x03(\v2,.google.cloud.bigquery.v2.ConnectionPropertyB\x04\xe2A\x01\x01R\x14connectionProperties\x12P\n" +
+	"\x06labels\x18\x11 \x03(\v22.google.cloud.bigquery.v2.QueryRequest.LabelsEntryB\x04\xe2A\x01\x01R\x06labels\x12S\n" +
+	"\x14maximum_bytes_billed\x18\x12 \x01(\v2\x1b.google.protobuf.Int64ValueB\x04\xe2A\x01\x01R\x12maximumBytesBilled\x12#\n" +
 	"\n" +
-	"request_id\x18\x13 \x01(\tB\x03\xe0A\x01R\trequestId\x12F\n" +
-	"\x0ecreate_session\x18\x14 \x01(\v2\x1a.google.protobuf.BoolValueB\x03\xe0A\x01R\rcreateSession\x12g\n" +
-	"\x11job_creation_mode\x18\x16 \x01(\x0e26.google.cloud.bigquery.v2.QueryRequest.JobCreationModeB\x03\xe0A\x01R\x0fjobCreationMode\x12]\n" +
-	"\vreservation\x18\x18 \x01(\tB6\xe0A\x01\xfaA0\n" +
-	".bigqueryreservation.googleapis.com/ReservationH\x03R\vreservation\x88\x01\x01\x12?\n" +
-	"\x19write_incremental_results\x18\x19 \x01(\bB\x03\xe0A\x01R\x17writeIncrementalResults\x12p\n" +
-	"\x14query_results_format\x18\x1d \x01(\x0e29.google.cloud.bigquery.v2.QueryRequest.QueryResultsFormatB\x03\xe0A\x01R\x12queryResultsFormat\x12z\n" +
-	"\x1barrow_serialization_options\x18\x1e \x01(\v23.google.cloud.bigquery.v2.ArrowSerializationOptionsB\x03\xe0A\x01H\x00R\x19arrowSerializationOptions\x1a9\n" +
+	"request_id\x18\x13 \x01(\tB\x04\xe2A\x01\x01R\trequestId\x12G\n" +
+	"\x0ecreate_session\x18\x14 \x01(\v2\x1a.google.protobuf.BoolValueB\x04\xe2A\x01\x01R\rcreateSession\x12h\n" +
+	"\x11job_creation_mode\x18\x16 \x01(\x0e26.google.cloud.bigquery.v2.QueryRequest.JobCreationModeB\x04\xe2A\x01\x01R\x0fjobCreationMode\x12^\n" +
+	"\vreservation\x18\x18 \x01(\tB7\xe2A\x01\x01\xfaA0\n" +
+	".bigqueryreservation.googleapis.com/ReservationH\x03R\vreservation\x88\x01\x01\x12@\n" +
+	"\x19write_incremental_results\x18\x19 \x01(\bB\x04\xe2A\x01\x01R\x17writeIncrementalResults\x12q\n" +
+	"\x14query_results_format\x18\x1d \x01(\x0e29.google.cloud.bigquery.v2.QueryRequest.QueryResultsFormatB\x04\xe2A\x01\x01R\x12queryResultsFormat\x12{\n" +
+	"\x1barrow_serialization_options\x18\x1e \x01(\v23.google.cloud.bigquery.v2.ArrowSerializationOptionsB\x04\xe2A\x01\x01H\x00R\x19arrowSerializationOptions\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"j\n" +
@@ -2490,37 +2488,37 @@ const file_google_cloud_bigquery_v2_job_proto_rawDesc = "" +
 	"\x0f_job_timeout_msB\f\n" +
 	"\n" +
 	"_max_slotsB\x0e\n" +
-	"\f_reservation\"\xac\f\n" +
+	"\f_reservation\"\xbb\f\n" +
 	"\rQueryResponse\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12=\n" +
 	"\x06schema\x18\x02 \x01(\v2%.google.cloud.bigquery.v2.TableSchemaR\x06schema\x12K\n" +
-	"\rjob_reference\x18\x03 \x01(\v2&.google.cloud.bigquery.v2.JobReferenceR\fjobReference\x12`\n" +
-	"\x13job_creation_reason\x18\x0f \x01(\v2+.google.cloud.bigquery.v2.JobCreationReasonB\x03\xe0A\x01R\x11jobCreationReason\x12\x19\n" +
-	"\bquery_id\x18\x0e \x01(\tR\aqueryId\x12\x1f\n" +
-	"\blocation\x18\x12 \x01(\tB\x03\xe0A\x03R\blocation\x12;\n" +
+	"\rjob_reference\x18\x03 \x01(\v2&.google.cloud.bigquery.v2.JobReferenceR\fjobReference\x12a\n" +
+	"\x13job_creation_reason\x18\x0f \x01(\v2+.google.cloud.bigquery.v2.JobCreationReasonB\x04\xe2A\x01\x01R\x11jobCreationReason\x12\x19\n" +
+	"\bquery_id\x18\x0e \x01(\tR\aqueryId\x12 \n" +
+	"\blocation\x18\x12 \x01(\tB\x04\xe2A\x01\x03R\blocation\x12;\n" +
 	"\n" +
 	"total_rows\x18\x04 \x01(\v2\x1c.google.protobuf.UInt64ValueR\ttotalRows\x12\x1d\n" +
 	"\n" +
 	"page_token\x18\x05 \x01(\tR\tpageToken\x12+\n" +
 	"\x04rows\x18\x06 \x03(\v2\x17.google.protobuf.StructR\x04rows\x12O\n" +
-	"\x15total_bytes_processed\x18\a \x01(\v2\x1b.google.protobuf.Int64ValueR\x13totalBytesProcessed\x126\n" +
-	"\x12total_bytes_billed\x18\x10 \x01(\x03B\x03\xe0A\x03H\x02R\x10totalBytesBilled\x88\x01\x01\x12,\n" +
-	"\rtotal_slot_ms\x18\x11 \x01(\x03B\x03\xe0A\x03H\x03R\vtotalSlotMs\x88\x01\x01\x12=\n" +
-	"\fjob_complete\x18\b \x01(\v2\x1a.google.protobuf.BoolValueR\vjobComplete\x12A\n" +
-	"\x06errors\x18\t \x03(\v2$.google.cloud.bigquery.v2.ErrorProtoB\x03\xe0A\x03R\x06errors\x127\n" +
+	"\x15total_bytes_processed\x18\a \x01(\v2\x1b.google.protobuf.Int64ValueR\x13totalBytesProcessed\x127\n" +
+	"\x12total_bytes_billed\x18\x10 \x01(\x03B\x04\xe2A\x01\x03H\x02R\x10totalBytesBilled\x88\x01\x01\x12-\n" +
+	"\rtotal_slot_ms\x18\x11 \x01(\x03B\x04\xe2A\x01\x03H\x03R\vtotalSlotMs\x88\x01\x01\x12=\n" +
+	"\fjob_complete\x18\b \x01(\v2\x1a.google.protobuf.BoolValueR\vjobComplete\x12B\n" +
+	"\x06errors\x18\t \x03(\v2$.google.cloud.bigquery.v2.ErrorProtoB\x04\xe2A\x01\x03R\x06errors\x127\n" +
 	"\tcache_hit\x18\n" +
-	" \x01(\v2\x1a.google.protobuf.BoolValueR\bcacheHit\x12S\n" +
-	"\x15num_dml_affected_rows\x18\v \x01(\v2\x1b.google.protobuf.Int64ValueB\x03\xe0A\x03R\x12numDmlAffectedRows\x12M\n" +
-	"\fsession_info\x18\f \x01(\v2%.google.cloud.bigquery.v2.SessionInfoB\x03\xe0A\x03R\vsessionInfo\x12D\n" +
-	"\tdml_stats\x18\r \x01(\v2\".google.cloud.bigquery.v2.DmlStatsB\x03\xe0A\x03R\bdmlStats\x12-\n" +
-	"\rcreation_time\x18\x13 \x01(\x03B\x03\xe0A\x03H\x04R\fcreationTime\x88\x01\x01\x12'\n" +
+	" \x01(\v2\x1a.google.protobuf.BoolValueR\bcacheHit\x12T\n" +
+	"\x15num_dml_affected_rows\x18\v \x01(\v2\x1b.google.protobuf.Int64ValueB\x04\xe2A\x01\x03R\x12numDmlAffectedRows\x12N\n" +
+	"\fsession_info\x18\f \x01(\v2%.google.cloud.bigquery.v2.SessionInfoB\x04\xe2A\x01\x03R\vsessionInfo\x12E\n" +
+	"\tdml_stats\x18\r \x01(\v2\".google.cloud.bigquery.v2.DmlStatsB\x04\xe2A\x01\x03R\bdmlStats\x12.\n" +
+	"\rcreation_time\x18\x13 \x01(\x03B\x04\xe2A\x01\x03H\x04R\fcreationTime\x88\x01\x01\x12(\n" +
 	"\n" +
-	"start_time\x18\x14 \x01(\x03B\x03\xe0A\x03H\x05R\tstartTime\x88\x01\x01\x12#\n" +
-	"\bend_time\x18\x15 \x01(\x03B\x03\xe0A\x03H\x06R\aendTime\x88\x01\x01\x12O\n" +
-	"\farrow_schema\x18\x17 \x01(\v2%.google.cloud.bigquery.v2.ArrowSchemaB\x03\xe0A\x03H\x00R\varrowSchema\x12_\n" +
-	"\x12arrow_record_batch\x18\x18 \x01(\v2*.google.cloud.bigquery.v2.ArrowRecordBatchB\x03\xe0A\x03H\x01R\x10arrowRecordBatch\x12)\n" +
-	"\x0epage_row_count\x18\x19 \x01(\x03B\x03\xe0A\x03R\fpageRowCount\x12*\n" +
-	"\x0estatement_type\x18\x1a \x01(\tB\x03\xe0A\x03R\rstatementTypeB\x10\n" +
+	"start_time\x18\x14 \x01(\x03B\x04\xe2A\x01\x03H\x05R\tstartTime\x88\x01\x01\x12$\n" +
+	"\bend_time\x18\x15 \x01(\x03B\x04\xe2A\x01\x03H\x06R\aendTime\x88\x01\x01\x12P\n" +
+	"\farrow_schema\x18\x17 \x01(\v2%.google.cloud.bigquery.v2.ArrowSchemaB\x04\xe2A\x01\x03H\x00R\varrowSchema\x12`\n" +
+	"\x12arrow_record_batch\x18\x18 \x01(\v2*.google.cloud.bigquery.v2.ArrowRecordBatchB\x04\xe2A\x01\x03H\x01R\x10arrowRecordBatch\x12*\n" +
+	"\x0epage_row_count\x18\x19 \x01(\x03B\x04\xe2A\x01\x03R\fpageRowCount\x12+\n" +
+	"\x0estatement_type\x18\x1a \x01(\tB\x04\xe2A\x01\x03R\rstatementTypeB\x10\n" +
 	"\x0eresults_schemaB\t\n" +
 	"\aresultsB\x15\n" +
 	"\x13_total_bytes_billedB\x10\n" +

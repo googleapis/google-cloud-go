@@ -584,22 +584,22 @@ var File_google_cloud_aiplatform_v1beta1_match_service_proto protoreflect.FileDe
 
 const file_google_cloud_aiplatform_v1beta1_match_service_proto_rawDesc = "" +
 	"\n" +
-	"3google/cloud/aiplatform/v1beta1/match_service.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a+google/cloud/aiplatform/v1beta1/index.proto\"\x94\x06\n" +
-	"\x14FindNeighborsRequest\x12V\n" +
-	"\x0eindex_endpoint\x18\x01 \x01(\tB/\xe0A\x02\xfaA)\n" +
+	"3google/cloud/aiplatform/v1beta1/match_service.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a+google/cloud/aiplatform/v1beta1/index.proto\"\x98\x06\n" +
+	"\x14FindNeighborsRequest\x12W\n" +
+	"\x0eindex_endpoint\x18\x01 \x01(\tB0\xe2A\x01\x02\xfaA)\n" +
 	"'aiplatform.googleapis.com/IndexEndpointR\rindexEndpoint\x12*\n" +
 	"\x11deployed_index_id\x18\x02 \x01(\tR\x0fdeployedIndexId\x12U\n" +
 	"\aqueries\x18\x03 \x03(\v2;.google.cloud.aiplatform.v1beta1.FindNeighborsRequest.QueryR\aqueries\x122\n" +
-	"\x15return_full_datapoint\x18\x04 \x01(\bR\x13returnFullDatapoint\x1a\xec\x03\n" +
-	"\x05Query\x12X\n" +
-	"\x03rrf\x18\x06 \x01(\v2?.google.cloud.aiplatform.v1beta1.FindNeighborsRequest.Query.RRFB\x03\xe0A\x01H\x00R\x03rrf\x12R\n" +
-	"\tdatapoint\x18\x01 \x01(\v2/.google.cloud.aiplatform.v1beta1.IndexDatapointB\x03\xe0A\x02R\tdatapoint\x12%\n" +
+	"\x15return_full_datapoint\x18\x04 \x01(\bR\x13returnFullDatapoint\x1a\xef\x03\n" +
+	"\x05Query\x12Y\n" +
+	"\x03rrf\x18\x06 \x01(\v2?.google.cloud.aiplatform.v1beta1.FindNeighborsRequest.Query.RRFB\x04\xe2A\x01\x01H\x00R\x03rrf\x12S\n" +
+	"\tdatapoint\x18\x01 \x01(\v2/.google.cloud.aiplatform.v1beta1.IndexDatapointB\x04\xe2A\x01\x02R\tdatapoint\x12%\n" +
 	"\x0eneighbor_count\x18\x02 \x01(\x05R\rneighborCount\x12P\n" +
 	"%per_crowding_attribute_neighbor_count\x18\x03 \x01(\x05R!perCrowdingAttributeNeighborCount\x12<\n" +
 	"\x1aapproximate_neighbor_count\x18\x04 \x01(\x05R\x18approximateNeighborCount\x12Q\n" +
-	"&fraction_leaf_nodes_to_search_override\x18\x05 \x01(\x01R!fractionLeafNodesToSearchOverride\x1a \n" +
-	"\x03RRF\x12\x19\n" +
-	"\x05alpha\x18\x01 \x01(\x02B\x03\xe0A\x02R\x05alphaB\t\n" +
+	"&fraction_leaf_nodes_to_search_override\x18\x05 \x01(\x01R!fractionLeafNodesToSearchOverride\x1a!\n" +
+	"\x03RRF\x12\x1a\n" +
+	"\x05alpha\x18\x01 \x01(\x02B\x04\xe2A\x01\x02R\x05alphaB\t\n" +
 	"\aranking\"\xb2\x03\n" +
 	"\x15FindNeighborsResponse\x12t\n" +
 	"\x11nearest_neighbors\x18\x01 \x03(\v2G.google.cloud.aiplatform.v1beta1.FindNeighborsResponse.NearestNeighborsR\x10nearestNeighbors\x1a\x9e\x01\n" +
@@ -609,9 +609,9 @@ const file_google_cloud_aiplatform_v1beta1_match_service_proto_rawDesc = "" +
 	"\x0fsparse_distance\x18\x03 \x01(\x01R\x0esparseDistance\x1a\x81\x01\n" +
 	"\x10NearestNeighbors\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12]\n" +
-	"\tneighbors\x18\x02 \x03(\v2?.google.cloud.aiplatform.v1beta1.FindNeighborsResponse.NeighborR\tneighbors\"\xb2\x01\n" +
-	"\x1aReadIndexDatapointsRequest\x12V\n" +
-	"\x0eindex_endpoint\x18\x01 \x01(\tB/\xe0A\x02\xfaA)\n" +
+	"\tneighbors\x18\x02 \x03(\v2?.google.cloud.aiplatform.v1beta1.FindNeighborsResponse.NeighborR\tneighbors\"\xb3\x01\n" +
+	"\x1aReadIndexDatapointsRequest\x12W\n" +
+	"\x0eindex_endpoint\x18\x01 \x01(\tB0\xe2A\x01\x02\xfaA)\n" +
 	"'aiplatform.googleapis.com/IndexEndpointR\rindexEndpoint\x12*\n" +
 	"\x11deployed_index_id\x18\x02 \x01(\tR\x0fdeployedIndexId\x12\x10\n" +
 	"\x03ids\x18\x03 \x03(\tR\x03ids\"n\n" +

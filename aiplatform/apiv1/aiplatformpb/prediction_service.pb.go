@@ -1357,10 +1357,10 @@ type ExplainRequest struct {
 	// [explanation_spec][google.cloud.aiplatform.v1.DeployedModel.explanation_spec]
 	// of the DeployedModel. Can be used for explaining prediction results with
 	// different configurations, such as:
-	//   - Explaining top-5 predictions results as opposed to top-1;
-	//   - Increasing path count or step count of the attribution methods to reduce
-	//     approximate errors;
-	//   - Using different baselines for explaining the prediction results.
+	//  - Explaining top-5 predictions results as opposed to top-1;
+	//  - Increasing path count or step count of the attribution methods to reduce
+	//    approximate errors;
+	//  - Using different baselines for explaining the prediction results.
 	ExplanationSpecOverride *ExplanationSpecOverride `protobuf:"bytes,5,opt,name=explanation_spec_override,json=explanationSpecOverride,proto3" json:"explanation_spec_override,omitempty"`
 	// If specified, this ExplainRequest will be served by the chosen
 	// DeployedModel, overriding
@@ -2469,36 +2469,36 @@ var File_google_cloud_aiplatform_v1_prediction_service_proto protoreflect.FileDe
 
 const file_google_cloud_aiplatform_v1_prediction_service_proto_rawDesc = "" +
 	"\n" +
-	"3google/cloud/aiplatform/v1/prediction_service.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/httpbody.proto\x1a\x19google/api/resource.proto\x1a(google/cloud/aiplatform/v1/content.proto\x1a,google/cloud/aiplatform/v1/explanation.proto\x1a%google/cloud/aiplatform/v1/tool.proto\x1a&google/cloud/aiplatform/v1/types.proto\x1a/google/cloud/aiplatform/v1/usage_metadata.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xdb\x02\n" +
-	"\x0ePredictRequest\x12F\n" +
-	"\bendpoint\x18\x01 \x01(\tB*\xe0A\x02\xfaA$\n" +
-	"\"aiplatform.googleapis.com/EndpointR\bendpoint\x129\n" +
-	"\tinstances\x18\x02 \x03(\v2\x16.google.protobuf.ValueB\x03\xe0A\x02R\tinstances\x126\n" +
+	"3google/cloud/aiplatform/v1/prediction_service.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/httpbody.proto\x1a\x19google/api/resource.proto\x1a(google/cloud/aiplatform/v1/content.proto\x1a,google/cloud/aiplatform/v1/explanation.proto\x1a%google/cloud/aiplatform/v1/tool.proto\x1a&google/cloud/aiplatform/v1/types.proto\x1a/google/cloud/aiplatform/v1/usage_metadata.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xde\x02\n" +
+	"\x0ePredictRequest\x12G\n" +
+	"\bendpoint\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
+	"\"aiplatform.googleapis.com/EndpointR\bendpoint\x12:\n" +
+	"\tinstances\x18\x02 \x03(\v2\x16.google.protobuf.ValueB\x04\xe2A\x01\x02R\tinstances\x126\n" +
 	"\n" +
 	"parameters\x18\x03 \x01(\v2\x16.google.protobuf.ValueR\n" +
-	"parameters\x12S\n" +
-	"\x06labels\x18\x04 \x03(\v26.google.cloud.aiplatform.v1.PredictRequest.LabelsEntryB\x03\xe0A\x01R\x06labels\x1a9\n" +
+	"parameters\x12T\n" +
+	"\x06labels\x18\x04 \x03(\v26.google.cloud.aiplatform.v1.PredictRequest.LabelsEntryB\x04\xe2A\x01\x01R\x06labels\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xd1\x02\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xd5\x02\n" +
 	"\x0fPredictResponse\x128\n" +
 	"\vpredictions\x18\x01 \x03(\v2\x16.google.protobuf.ValueR\vpredictions\x12*\n" +
-	"\x11deployed_model_id\x18\x02 \x01(\tR\x0fdeployedModelId\x12=\n" +
-	"\x05model\x18\x03 \x01(\tB'\xe0A\x03\xfaA!\n" +
-	"\x1faiplatform.googleapis.com/ModelR\x05model\x12-\n" +
-	"\x10model_version_id\x18\x05 \x01(\tB\x03\xe0A\x03R\x0emodelVersionId\x121\n" +
-	"\x12model_display_name\x18\x04 \x01(\tB\x03\xe0A\x03R\x10modelDisplayName\x127\n" +
-	"\bmetadata\x18\x06 \x01(\v2\x16.google.protobuf.ValueB\x03\xe0A\x03R\bmetadata\"\x8e\x01\n" +
-	"\x11RawPredictRequest\x12F\n" +
-	"\bendpoint\x18\x01 \x01(\tB*\xe0A\x02\xfaA$\n" +
+	"\x11deployed_model_id\x18\x02 \x01(\tR\x0fdeployedModelId\x12>\n" +
+	"\x05model\x18\x03 \x01(\tB(\xe2A\x01\x03\xfaA!\n" +
+	"\x1faiplatform.googleapis.com/ModelR\x05model\x12.\n" +
+	"\x10model_version_id\x18\x05 \x01(\tB\x04\xe2A\x01\x03R\x0emodelVersionId\x122\n" +
+	"\x12model_display_name\x18\x04 \x01(\tB\x04\xe2A\x01\x03R\x10modelDisplayName\x128\n" +
+	"\bmetadata\x18\x06 \x01(\v2\x16.google.protobuf.ValueB\x04\xe2A\x01\x03R\bmetadata\"\x8f\x01\n" +
+	"\x11RawPredictRequest\x12G\n" +
+	"\bendpoint\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
 	"\"aiplatform.googleapis.com/EndpointR\bendpoint\x121\n" +
-	"\thttp_body\x18\x02 \x01(\v2\x14.google.api.HttpBodyR\bhttpBody\"\x94\x01\n" +
-	"\x17StreamRawPredictRequest\x12F\n" +
-	"\bendpoint\x18\x01 \x01(\tB*\xe0A\x02\xfaA$\n" +
+	"\thttp_body\x18\x02 \x01(\v2\x14.google.api.HttpBodyR\bhttpBody\"\x95\x01\n" +
+	"\x17StreamRawPredictRequest\x12G\n" +
+	"\bendpoint\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
 	"\"aiplatform.googleapis.com/EndpointR\bendpoint\x121\n" +
-	"\thttp_body\x18\x02 \x01(\v2\x14.google.api.HttpBodyR\bhttpBody\"\xde\x01\n" +
-	"\x14DirectPredictRequest\x12F\n" +
-	"\bendpoint\x18\x01 \x01(\tB*\xe0A\x02\xfaA$\n" +
+	"\thttp_body\x18\x02 \x01(\v2\x14.google.api.HttpBodyR\bhttpBody\"\xdf\x01\n" +
+	"\x14DirectPredictRequest\x12G\n" +
+	"\bendpoint\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
 	"\"aiplatform.googleapis.com/EndpointR\bendpoint\x12:\n" +
 	"\x06inputs\x18\x02 \x03(\v2\".google.cloud.aiplatform.v1.TensorR\x06inputs\x12B\n" +
 	"\n" +
@@ -2508,37 +2508,37 @@ const file_google_cloud_aiplatform_v1_prediction_service_proto_rawDesc = "" +
 	"\aoutputs\x18\x01 \x03(\v2\".google.cloud.aiplatform.v1.TensorR\aoutputs\x12B\n" +
 	"\n" +
 	"parameters\x18\x02 \x01(\v2\".google.cloud.aiplatform.v1.TensorR\n" +
-	"parameters\"\x98\x01\n" +
-	"\x17DirectRawPredictRequest\x12F\n" +
-	"\bendpoint\x18\x01 \x01(\tB*\xe0A\x02\xfaA$\n" +
+	"parameters\"\x99\x01\n" +
+	"\x17DirectRawPredictRequest\x12G\n" +
+	"\bendpoint\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
 	"\"aiplatform.googleapis.com/EndpointR\bendpoint\x12\x1f\n" +
 	"\vmethod_name\x18\x02 \x01(\tR\n" +
 	"methodName\x12\x14\n" +
 	"\x05input\x18\x03 \x01(\fR\x05input\"2\n" +
 	"\x18DirectRawPredictResponse\x12\x16\n" +
-	"\x06output\x18\x01 \x01(\fR\x06output\"\xee\x01\n" +
-	"\x1aStreamDirectPredictRequest\x12F\n" +
-	"\bendpoint\x18\x01 \x01(\tB*\xe0A\x02\xfaA$\n" +
-	"\"aiplatform.googleapis.com/EndpointR\bendpoint\x12?\n" +
-	"\x06inputs\x18\x02 \x03(\v2\".google.cloud.aiplatform.v1.TensorB\x03\xe0A\x01R\x06inputs\x12G\n" +
+	"\x06output\x18\x01 \x01(\fR\x06output\"\xf1\x01\n" +
+	"\x1aStreamDirectPredictRequest\x12G\n" +
+	"\bendpoint\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
+	"\"aiplatform.googleapis.com/EndpointR\bendpoint\x12@\n" +
+	"\x06inputs\x18\x02 \x03(\v2\".google.cloud.aiplatform.v1.TensorB\x04\xe2A\x01\x01R\x06inputs\x12H\n" +
 	"\n" +
-	"parameters\x18\x03 \x01(\v2\".google.cloud.aiplatform.v1.TensorB\x03\xe0A\x01R\n" +
+	"parameters\x18\x03 \x01(\v2\".google.cloud.aiplatform.v1.TensorB\x04\xe2A\x01\x01R\n" +
 	"parameters\"\x9f\x01\n" +
 	"\x1bStreamDirectPredictResponse\x12<\n" +
 	"\aoutputs\x18\x01 \x03(\v2\".google.cloud.aiplatform.v1.TensorR\aoutputs\x12B\n" +
 	"\n" +
 	"parameters\x18\x02 \x01(\v2\".google.cloud.aiplatform.v1.TensorR\n" +
-	"parameters\"\xa8\x01\n" +
-	"\x1dStreamDirectRawPredictRequest\x12F\n" +
-	"\bendpoint\x18\x01 \x01(\tB*\xe0A\x02\xfaA$\n" +
-	"\"aiplatform.googleapis.com/EndpointR\bendpoint\x12$\n" +
-	"\vmethod_name\x18\x02 \x01(\tB\x03\xe0A\x01R\n" +
-	"methodName\x12\x19\n" +
-	"\x05input\x18\x03 \x01(\fB\x03\xe0A\x01R\x05input\"8\n" +
+	"parameters\"\xab\x01\n" +
+	"\x1dStreamDirectRawPredictRequest\x12G\n" +
+	"\bendpoint\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
+	"\"aiplatform.googleapis.com/EndpointR\bendpoint\x12%\n" +
+	"\vmethod_name\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\n" +
+	"methodName\x12\x1a\n" +
+	"\x05input\x18\x03 \x01(\fB\x04\xe2A\x01\x01R\x05input\"8\n" +
 	"\x1eStreamDirectRawPredictResponse\x12\x16\n" +
-	"\x06output\x18\x01 \x01(\fR\x06output\"\xe1\x01\n" +
-	"\x17StreamingPredictRequest\x12F\n" +
-	"\bendpoint\x18\x01 \x01(\tB*\xe0A\x02\xfaA$\n" +
+	"\x06output\x18\x01 \x01(\fR\x06output\"\xe2\x01\n" +
+	"\x17StreamingPredictRequest\x12G\n" +
+	"\bendpoint\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
 	"\"aiplatform.googleapis.com/EndpointR\bendpoint\x12:\n" +
 	"\x06inputs\x18\x02 \x03(\v2\".google.cloud.aiplatform.v1.TensorR\x06inputs\x12B\n" +
 	"\n" +
@@ -2548,19 +2548,19 @@ const file_google_cloud_aiplatform_v1_prediction_service_proto_rawDesc = "" +
 	"\aoutputs\x18\x01 \x03(\v2\".google.cloud.aiplatform.v1.TensorR\aoutputs\x12B\n" +
 	"\n" +
 	"parameters\x18\x02 \x01(\v2\".google.cloud.aiplatform.v1.TensorR\n" +
-	"parameters\"\x9b\x01\n" +
-	"\x1aStreamingRawPredictRequest\x12F\n" +
-	"\bendpoint\x18\x01 \x01(\tB*\xe0A\x02\xfaA$\n" +
+	"parameters\"\x9c\x01\n" +
+	"\x1aStreamingRawPredictRequest\x12G\n" +
+	"\bendpoint\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
 	"\"aiplatform.googleapis.com/EndpointR\bendpoint\x12\x1f\n" +
 	"\vmethod_name\x18\x02 \x01(\tR\n" +
 	"methodName\x12\x14\n" +
 	"\x05input\x18\x03 \x01(\fR\x05input\"5\n" +
 	"\x1bStreamingRawPredictResponse\x12\x16\n" +
-	"\x06output\x18\x01 \x01(\fR\x06output\"\xe8\x02\n" +
-	"\x0eExplainRequest\x12F\n" +
-	"\bendpoint\x18\x01 \x01(\tB*\xe0A\x02\xfaA$\n" +
-	"\"aiplatform.googleapis.com/EndpointR\bendpoint\x129\n" +
-	"\tinstances\x18\x02 \x03(\v2\x16.google.protobuf.ValueB\x03\xe0A\x02R\tinstances\x126\n" +
+	"\x06output\x18\x01 \x01(\fR\x06output\"\xea\x02\n" +
+	"\x0eExplainRequest\x12G\n" +
+	"\bendpoint\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
+	"\"aiplatform.googleapis.com/EndpointR\bendpoint\x12:\n" +
+	"\tinstances\x18\x02 \x03(\v2\x16.google.protobuf.ValueB\x04\xe2A\x01\x02R\tinstances\x126\n" +
 	"\n" +
 	"parameters\x18\x04 \x01(\v2\x16.google.protobuf.ValueR\n" +
 	"parameters\x12o\n" +
@@ -2569,55 +2569,55 @@ const file_google_cloud_aiplatform_v1_prediction_service_proto_rawDesc = "" +
 	"\x0fExplainResponse\x12K\n" +
 	"\fexplanations\x18\x01 \x03(\v2'.google.cloud.aiplatform.v1.ExplanationR\fexplanations\x12*\n" +
 	"\x11deployed_model_id\x18\x02 \x01(\tR\x0fdeployedModelId\x128\n" +
-	"\vpredictions\x18\x03 \x03(\v2\x16.google.protobuf.ValueR\vpredictions\"\xa5\x04\n" +
-	"\x12CountTokensRequest\x12F\n" +
-	"\bendpoint\x18\x01 \x01(\tB*\xe0A\x02\xfaA$\n" +
-	"\"aiplatform.googleapis.com/EndpointR\bendpoint\x12\x19\n" +
-	"\x05model\x18\x03 \x01(\tB\x03\xe0A\x01R\x05model\x129\n" +
-	"\tinstances\x18\x02 \x03(\v2\x16.google.protobuf.ValueB\x03\xe0A\x01R\tinstances\x12D\n" +
-	"\bcontents\x18\x04 \x03(\v2#.google.cloud.aiplatform.v1.ContentB\x03\xe0A\x01R\bcontents\x12\\\n" +
-	"\x12system_instruction\x18\x05 \x01(\v2#.google.cloud.aiplatform.v1.ContentB\x03\xe0A\x01H\x00R\x11systemInstruction\x88\x01\x01\x12;\n" +
-	"\x05tools\x18\x06 \x03(\v2 .google.cloud.aiplatform.v1.ToolB\x03\xe0A\x01R\x05tools\x12c\n" +
-	"\x11generation_config\x18\a \x01(\v2,.google.cloud.aiplatform.v1.GenerationConfigB\x03\xe0A\x01H\x01R\x10generationConfig\x88\x01\x01B\x15\n" +
+	"\vpredictions\x18\x03 \x03(\v2\x16.google.protobuf.ValueR\vpredictions\"\xac\x04\n" +
+	"\x12CountTokensRequest\x12G\n" +
+	"\bendpoint\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
+	"\"aiplatform.googleapis.com/EndpointR\bendpoint\x12\x1a\n" +
+	"\x05model\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\x05model\x12:\n" +
+	"\tinstances\x18\x02 \x03(\v2\x16.google.protobuf.ValueB\x04\xe2A\x01\x01R\tinstances\x12E\n" +
+	"\bcontents\x18\x04 \x03(\v2#.google.cloud.aiplatform.v1.ContentB\x04\xe2A\x01\x01R\bcontents\x12]\n" +
+	"\x12system_instruction\x18\x05 \x01(\v2#.google.cloud.aiplatform.v1.ContentB\x04\xe2A\x01\x01H\x00R\x11systemInstruction\x88\x01\x01\x12<\n" +
+	"\x05tools\x18\x06 \x03(\v2 .google.cloud.aiplatform.v1.ToolB\x04\xe2A\x01\x01R\x05tools\x12d\n" +
+	"\x11generation_config\x18\a \x01(\v2,.google.cloud.aiplatform.v1.GenerationConfigB\x04\xe2A\x01\x01H\x01R\x10generationConfig\x88\x01\x01B\x15\n" +
 	"\x13_system_instructionB\x14\n" +
-	"\x12_generation_config\"\xdd\x01\n" +
+	"\x12_generation_config\"\xde\x01\n" +
 	"\x13CountTokensResponse\x12!\n" +
 	"\ftotal_tokens\x18\x01 \x01(\x05R\vtotalTokens\x12:\n" +
-	"\x19total_billable_characters\x18\x02 \x01(\x05R\x17totalBillableCharacters\x12g\n" +
-	"\x15prompt_tokens_details\x18\x03 \x03(\v2..google.cloud.aiplatform.v1.ModalityTokenCountB\x03\xe0A\x03R\x13promptTokensDetails\"\x83\a\n" +
-	"\x16GenerateContentRequest\x12\x19\n" +
-	"\x05model\x18\x05 \x01(\tB\x03\xe0A\x02R\x05model\x12D\n" +
-	"\bcontents\x18\x02 \x03(\v2#.google.cloud.aiplatform.v1.ContentB\x03\xe0A\x02R\bcontents\x12\\\n" +
-	"\x12system_instruction\x18\b \x01(\v2#.google.cloud.aiplatform.v1.ContentB\x03\xe0A\x01H\x00R\x11systemInstruction\x88\x01\x01\x12V\n" +
-	"\x0ecached_content\x18\t \x01(\tB/\xe0A\x01\xfaA)\n" +
-	"'aiplatform.googleapis.com/CachedContentR\rcachedContent\x12;\n" +
-	"\x05tools\x18\x06 \x03(\v2 .google.cloud.aiplatform.v1.ToolB\x03\xe0A\x01R\x05tools\x12L\n" +
-	"\vtool_config\x18\a \x01(\v2&.google.cloud.aiplatform.v1.ToolConfigB\x03\xe0A\x01R\n" +
-	"toolConfig\x12[\n" +
+	"\x19total_billable_characters\x18\x02 \x01(\x05R\x17totalBillableCharacters\x12h\n" +
+	"\x15prompt_tokens_details\x18\x03 \x03(\v2..google.cloud.aiplatform.v1.ModalityTokenCountB\x04\xe2A\x01\x03R\x13promptTokensDetails\"\x8d\a\n" +
+	"\x16GenerateContentRequest\x12\x1a\n" +
+	"\x05model\x18\x05 \x01(\tB\x04\xe2A\x01\x02R\x05model\x12E\n" +
+	"\bcontents\x18\x02 \x03(\v2#.google.cloud.aiplatform.v1.ContentB\x04\xe2A\x01\x02R\bcontents\x12]\n" +
+	"\x12system_instruction\x18\b \x01(\v2#.google.cloud.aiplatform.v1.ContentB\x04\xe2A\x01\x01H\x00R\x11systemInstruction\x88\x01\x01\x12W\n" +
+	"\x0ecached_content\x18\t \x01(\tB0\xe2A\x01\x01\xfaA)\n" +
+	"'aiplatform.googleapis.com/CachedContentR\rcachedContent\x12<\n" +
+	"\x05tools\x18\x06 \x03(\v2 .google.cloud.aiplatform.v1.ToolB\x04\xe2A\x01\x01R\x05tools\x12M\n" +
+	"\vtool_config\x18\a \x01(\v2&.google.cloud.aiplatform.v1.ToolConfigB\x04\xe2A\x01\x01R\n" +
+	"toolConfig\x12\\\n" +
 	"\x06labels\x18\n" +
-	" \x03(\v2>.google.cloud.aiplatform.v1.GenerateContentRequest.LabelsEntryB\x03\xe0A\x01R\x06labels\x12W\n" +
-	"\x0fsafety_settings\x18\x03 \x03(\v2).google.cloud.aiplatform.v1.SafetySettingB\x03\xe0A\x01R\x0esafetySettings\x12_\n" +
-	"\x12model_armor_config\x18\v \x01(\v2,.google.cloud.aiplatform.v1.ModelArmorConfigB\x03\xe0A\x01R\x10modelArmorConfig\x12^\n" +
-	"\x11generation_config\x18\x04 \x01(\v2,.google.cloud.aiplatform.v1.GenerationConfigB\x03\xe0A\x01R\x10generationConfig\x1a9\n" +
+	" \x03(\v2>.google.cloud.aiplatform.v1.GenerateContentRequest.LabelsEntryB\x04\xe2A\x01\x01R\x06labels\x12X\n" +
+	"\x0fsafety_settings\x18\x03 \x03(\v2).google.cloud.aiplatform.v1.SafetySettingB\x04\xe2A\x01\x01R\x0esafetySettings\x12`\n" +
+	"\x12model_armor_config\x18\v \x01(\v2,.google.cloud.aiplatform.v1.ModelArmorConfigB\x04\xe2A\x01\x01R\x10modelArmorConfig\x12_\n" +
+	"\x11generation_config\x18\x04 \x01(\v2,.google.cloud.aiplatform.v1.GenerationConfigB\x04\xe2A\x01\x01R\x10generationConfig\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x15\n" +
-	"\x13_system_instruction\"\xce\x0e\n" +
-	"\x17GenerateContentResponse\x12J\n" +
+	"\x13_system_instruction\"\xdd\x0e\n" +
+	"\x17GenerateContentResponse\x12K\n" +
 	"\n" +
-	"candidates\x18\x02 \x03(\v2%.google.cloud.aiplatform.v1.CandidateB\x03\xe0A\x03R\n" +
-	"candidates\x12(\n" +
-	"\rmodel_version\x18\v \x01(\tB\x03\xe0A\x03R\fmodelVersion\x12@\n" +
-	"\vcreate_time\x18\f \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12$\n" +
-	"\vresponse_id\x18\r \x01(\tB\x03\xe0A\x03R\n" +
-	"responseId\x12p\n" +
-	"\x0fprompt_feedback\x18\x03 \x01(\v2B.google.cloud.aiplatform.v1.GenerateContentResponse.PromptFeedbackB\x03\xe0A\x03R\x0epromptFeedback\x12h\n" +
-	"\x0eusage_metadata\x18\x04 \x01(\v2A.google.cloud.aiplatform.v1.GenerateContentResponse.UsageMetadataR\rusageMetadata\x1a\xa7\x03\n" +
-	"\x0ePromptFeedback\x12x\n" +
-	"\fblock_reason\x18\x01 \x01(\x0e2P.google.cloud.aiplatform.v1.GenerateContentResponse.PromptFeedback.BlockedReasonB\x03\xe0A\x03R\vblockReason\x12T\n" +
-	"\x0esafety_ratings\x18\x02 \x03(\v2(.google.cloud.aiplatform.v1.SafetyRatingB\x03\xe0A\x03R\rsafetyRatings\x125\n" +
-	"\x14block_reason_message\x18\x03 \x01(\tB\x03\xe0A\x03R\x12blockReasonMessage\"\x8d\x01\n" +
+	"candidates\x18\x02 \x03(\v2%.google.cloud.aiplatform.v1.CandidateB\x04\xe2A\x01\x03R\n" +
+	"candidates\x12)\n" +
+	"\rmodel_version\x18\v \x01(\tB\x04\xe2A\x01\x03R\fmodelVersion\x12A\n" +
+	"\vcreate_time\x18\f \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12%\n" +
+	"\vresponse_id\x18\r \x01(\tB\x04\xe2A\x01\x03R\n" +
+	"responseId\x12q\n" +
+	"\x0fprompt_feedback\x18\x03 \x01(\v2B.google.cloud.aiplatform.v1.GenerateContentResponse.PromptFeedbackB\x04\xe2A\x01\x03R\x0epromptFeedback\x12h\n" +
+	"\x0eusage_metadata\x18\x04 \x01(\v2A.google.cloud.aiplatform.v1.GenerateContentResponse.UsageMetadataR\rusageMetadata\x1a\xaa\x03\n" +
+	"\x0ePromptFeedback\x12y\n" +
+	"\fblock_reason\x18\x01 \x01(\x0e2P.google.cloud.aiplatform.v1.GenerateContentResponse.PromptFeedback.BlockedReasonB\x04\xe2A\x01\x03R\vblockReason\x12U\n" +
+	"\x0esafety_ratings\x18\x02 \x03(\v2(.google.cloud.aiplatform.v1.SafetyRatingB\x04\xe2A\x01\x03R\rsafetyRatings\x126\n" +
+	"\x14block_reason_message\x18\x03 \x01(\tB\x04\xe2A\x01\x03R\x12blockReasonMessage\"\x8d\x01\n" +
 	"\rBlockedReason\x12\x1e\n" +
 	"\x1aBLOCKED_REASON_UNSPECIFIED\x10\x00\x12\n" +
 	"\n" +
@@ -2626,42 +2626,42 @@ const file_google_cloud_aiplatform_v1_prediction_service_proto_rawDesc = "" +
 	"\tBLOCKLIST\x10\x03\x12\x16\n" +
 	"\x12PROHIBITED_CONTENT\x10\x04\x12\x0f\n" +
 	"\vMODEL_ARMOR\x10\x05\x12\r\n" +
-	"\tJAILBREAK\x10\x06\x1a\xce\a\n" +
+	"\tJAILBREAK\x10\x06\x1a\xd5\a\n" +
 	"\rUsageMetadata\x12,\n" +
 	"\x12prompt_token_count\x18\x01 \x01(\x05R\x10promptTokenCount\x124\n" +
-	"\x16candidates_token_count\x18\x02 \x01(\x05R\x14candidatesTokenCount\x125\n" +
-	"\x14thoughts_token_count\x18\x0e \x01(\x05B\x03\xe0A\x03R\x12thoughtsTokenCount\x12*\n" +
-	"\x11total_token_count\x18\x03 \x01(\x05R\x0ftotalTokenCount\x12@\n" +
-	"\x1acached_content_token_count\x18\x05 \x01(\x05B\x03\xe0A\x03R\x17cachedContentTokenCount\x12g\n" +
-	"\x15prompt_tokens_details\x18\t \x03(\v2..google.cloud.aiplatform.v1.ModalityTokenCountB\x03\xe0A\x03R\x13promptTokensDetails\x12e\n" +
+	"\x16candidates_token_count\x18\x02 \x01(\x05R\x14candidatesTokenCount\x126\n" +
+	"\x14thoughts_token_count\x18\x0e \x01(\x05B\x04\xe2A\x01\x03R\x12thoughtsTokenCount\x12*\n" +
+	"\x11total_token_count\x18\x03 \x01(\x05R\x0ftotalTokenCount\x12A\n" +
+	"\x1acached_content_token_count\x18\x05 \x01(\x05B\x04\xe2A\x01\x03R\x17cachedContentTokenCount\x12h\n" +
+	"\x15prompt_tokens_details\x18\t \x03(\v2..google.cloud.aiplatform.v1.ModalityTokenCountB\x04\xe2A\x01\x03R\x13promptTokensDetails\x12f\n" +
 	"\x14cache_tokens_details\x18\n" +
-	" \x03(\v2..google.cloud.aiplatform.v1.ModalityTokenCountB\x03\xe0A\x03R\x12cacheTokensDetails\x12o\n" +
-	"\x19candidates_tokens_details\x18\v \x03(\v2..google.cloud.aiplatform.v1.ModalityTokenCountB\x03\xe0A\x03R\x17candidatesTokensDetails\x12w\n" +
-	"\x1etool_use_prompt_tokens_details\x18\f \x03(\v2..google.cloud.aiplatform.v1.ModalityTokenCountB\x03\xe0A\x03R\x1atoolUsePromptTokensDetails\x12u\n" +
-	"\ftraffic_type\x18\b \x01(\x0e2M.google.cloud.aiplatform.v1.GenerateContentResponse.UsageMetadata.TrafficTypeB\x03\xe0A\x03R\vtrafficType\"\x82\x01\n" +
+	" \x03(\v2..google.cloud.aiplatform.v1.ModalityTokenCountB\x04\xe2A\x01\x03R\x12cacheTokensDetails\x12p\n" +
+	"\x19candidates_tokens_details\x18\v \x03(\v2..google.cloud.aiplatform.v1.ModalityTokenCountB\x04\xe2A\x01\x03R\x17candidatesTokensDetails\x12x\n" +
+	"\x1etool_use_prompt_tokens_details\x18\f \x03(\v2..google.cloud.aiplatform.v1.ModalityTokenCountB\x04\xe2A\x01\x03R\x1atoolUsePromptTokensDetails\x12v\n" +
+	"\ftraffic_type\x18\b \x01(\x0e2M.google.cloud.aiplatform.v1.GenerateContentResponse.UsageMetadata.TrafficTypeB\x04\xe2A\x01\x03R\vtrafficType\"\x82\x01\n" +
 	"\vTrafficType\x12\x1c\n" +
 	"\x18TRAFFIC_TYPE_UNSPECIFIED\x10\x00\x12\r\n" +
 	"\tON_DEMAND\x10\x01\x12\x16\n" +
 	"\x12ON_DEMAND_PRIORITY\x10\x03\x12\x12\n" +
 	"\x0eON_DEMAND_FLEX\x10\x04\x12\x1a\n" +
-	"\x16PROVISIONED_THROUGHPUT\x10\x02\"\xd6\n" +
+	"\x16PROVISIONED_THROUGHPUT\x10\x02\"\xe1\n" +
 	"\n" +
 	"\x13EmbedContentRequest\x12B\n" +
 	"\x05model\x18\x01 \x01(\tB'\xfaA$\n" +
 	"\"aiplatform.googleapis.com/EndpointH\x00R\x05model\x88\x01\x01\x12B\n" +
-	"\acontent\x18\x02 \x01(\v2#.google.cloud.aiplatform.v1.ContentH\x01R\acontent\x88\x01\x01\x12 \n" +
-	"\x05title\x18\x04 \x01(\tB\x05\xe0A\x01\x18\x01H\x02R\x05title\x88\x01\x01\x12j\n" +
-	"\ttask_type\x18\x05 \x01(\x0e2A.google.cloud.aiplatform.v1.EmbedContentRequest.EmbeddingTaskTypeB\x05\xe0A\x01\x18\x01H\x03R\btaskType\x88\x01\x01\x12?\n" +
-	"\x15output_dimensionality\x18\x06 \x01(\x05B\x05\xe0A\x01\x18\x01H\x04R\x14outputDimensionality\x88\x01\x01\x12/\n" +
-	"\rauto_truncate\x18\a \x01(\bB\x05\xe0A\x01\x18\x01H\x05R\fautoTruncate\x88\x01\x01\x12~\n" +
-	"\x14embed_content_config\x18\b \x01(\v2B.google.cloud.aiplatform.v1.EmbedContentRequest.EmbedContentConfigB\x03\xe0A\x01H\x06R\x12embedContentConfig\x88\x01\x01\x1a\xe9\x03\n" +
-	"\x12EmbedContentConfig\x12\x1e\n" +
-	"\x05title\x18\x01 \x01(\tB\x03\xe0A\x01H\x00R\x05title\x88\x01\x01\x12h\n" +
-	"\ttask_type\x18\x02 \x01(\x0e2A.google.cloud.aiplatform.v1.EmbedContentRequest.EmbeddingTaskTypeB\x03\xe0A\x01H\x01R\btaskType\x88\x01\x01\x12-\n" +
-	"\rauto_truncate\x18\x03 \x01(\bB\x03\xe0A\x01H\x02R\fautoTruncate\x88\x01\x01\x12=\n" +
-	"\x15output_dimensionality\x18\x04 \x01(\x05B\x03\xe0A\x01H\x03R\x14outputDimensionality\x88\x01\x01\x12+\n" +
-	"\fdocument_ocr\x18\x05 \x01(\bB\x03\xe0A\x01H\x04R\vdocumentOcr\x88\x01\x01\x12>\n" +
-	"\x16audio_track_extraction\x18\x06 \x01(\bB\x03\xe0A\x01H\x05R\x14audioTrackExtraction\x88\x01\x01B\b\n" +
+	"\acontent\x18\x02 \x01(\v2#.google.cloud.aiplatform.v1.ContentH\x01R\acontent\x88\x01\x01\x12!\n" +
+	"\x05title\x18\x04 \x01(\tB\x06\xe2A\x01\x01\x18\x01H\x02R\x05title\x88\x01\x01\x12k\n" +
+	"\ttask_type\x18\x05 \x01(\x0e2A.google.cloud.aiplatform.v1.EmbedContentRequest.EmbeddingTaskTypeB\x06\xe2A\x01\x01\x18\x01H\x03R\btaskType\x88\x01\x01\x12@\n" +
+	"\x15output_dimensionality\x18\x06 \x01(\x05B\x06\xe2A\x01\x01\x18\x01H\x04R\x14outputDimensionality\x88\x01\x01\x120\n" +
+	"\rauto_truncate\x18\a \x01(\bB\x06\xe2A\x01\x01\x18\x01H\x05R\fautoTruncate\x88\x01\x01\x12\x7f\n" +
+	"\x14embed_content_config\x18\b \x01(\v2B.google.cloud.aiplatform.v1.EmbedContentRequest.EmbedContentConfigB\x04\xe2A\x01\x01H\x06R\x12embedContentConfig\x88\x01\x01\x1a\xef\x03\n" +
+	"\x12EmbedContentConfig\x12\x1f\n" +
+	"\x05title\x18\x01 \x01(\tB\x04\xe2A\x01\x01H\x00R\x05title\x88\x01\x01\x12i\n" +
+	"\ttask_type\x18\x02 \x01(\x0e2A.google.cloud.aiplatform.v1.EmbedContentRequest.EmbeddingTaskTypeB\x04\xe2A\x01\x01H\x01R\btaskType\x88\x01\x01\x12.\n" +
+	"\rauto_truncate\x18\x03 \x01(\bB\x04\xe2A\x01\x01H\x02R\fautoTruncate\x88\x01\x01\x12>\n" +
+	"\x15output_dimensionality\x18\x04 \x01(\x05B\x04\xe2A\x01\x01H\x03R\x14outputDimensionality\x88\x01\x01\x12,\n" +
+	"\fdocument_ocr\x18\x05 \x01(\bB\x04\xe2A\x01\x01H\x04R\vdocumentOcr\x88\x01\x01\x12?\n" +
+	"\x16audio_track_extraction\x18\x06 \x01(\bB\x04\xe2A\x01\x01H\x05R\x14audioTrackExtraction\x88\x01\x01B\b\n" +
 	"\x06_titleB\f\n" +
 	"\n" +
 	"_task_typeB\x10\n" +

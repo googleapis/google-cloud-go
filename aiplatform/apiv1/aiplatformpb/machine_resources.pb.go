@@ -861,53 +861,53 @@ var File_google_cloud_aiplatform_v1_machine_resources_proto protoreflect.FileDes
 
 const file_google_cloud_aiplatform_v1_machine_resources_proto_rawDesc = "" +
 	"\n" +
-	"2google/cloud/aiplatform/v1/machine_resources.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a1google/cloud/aiplatform/v1/accelerator_type.proto\x1a5google/cloud/aiplatform/v1/reservation_affinity.proto\"\x89\x03\n" +
-	"\vMachineSpec\x12&\n" +
-	"\fmachine_type\x18\x01 \x01(\tB\x03\xe0A\x05R\vmachineType\x12[\n" +
-	"\x10accelerator_type\x18\x02 \x01(\x0e2+.google.cloud.aiplatform.v1.AcceleratorTypeB\x03\xe0A\x05R\x0facceleratorType\x12+\n" +
-	"\x11accelerator_count\x18\x03 \x01(\x05R\x10acceleratorCount\x124\n" +
-	"\x12gpu_partition_size\x18\a \x01(\tB\x06\xe0A\x05\xe0A\x01R\x10gpuPartitionSize\x12&\n" +
-	"\ftpu_topology\x18\x04 \x01(\tB\x03\xe0A\x05R\vtpuTopology\x12j\n" +
-	"\x14reservation_affinity\x18\x05 \x01(\v2/.google.cloud.aiplatform.v1.ReservationAffinityB\x06\xe0A\x05\xe0A\x01R\x13reservationAffinity\"\x93\x03\n" +
-	"\x12DedicatedResources\x12R\n" +
-	"\fmachine_spec\x18\x01 \x01(\v2'.google.cloud.aiplatform.v1.MachineSpecB\x06\xe0A\x02\xe0A\x05R\vmachineSpec\x122\n" +
-	"\x11min_replica_count\x18\x02 \x01(\x05B\x06\xe0A\x02\xe0A\x05R\x0fminReplicaCount\x12/\n" +
-	"\x11max_replica_count\x18\x03 \x01(\x05B\x03\xe0A\x05R\x0fmaxReplicaCount\x129\n" +
-	"\x16required_replica_count\x18\t \x01(\x05B\x03\xe0A\x01R\x14requiredReplicaCount\x12p\n" +
-	"\x18autoscaling_metric_specs\x18\x04 \x03(\v21.google.cloud.aiplatform.v1.AutoscalingMetricSpecB\x03\xe0A\x05R\x16autoscalingMetricSpecs\x12\x17\n" +
-	"\x04spot\x18\x05 \x01(\bB\x03\xe0A\x01R\x04spot\"v\n" +
-	"\x12AutomaticResources\x12/\n" +
-	"\x11min_replica_count\x18\x01 \x01(\x05B\x03\xe0A\x05R\x0fminReplicaCount\x12/\n" +
-	"\x11max_replica_count\x18\x02 \x01(\x05B\x03\xe0A\x05R\x0fmaxReplicaCount\"\xd9\x01\n" +
-	"\x17BatchDedicatedResources\x12R\n" +
-	"\fmachine_spec\x18\x01 \x01(\v2'.google.cloud.aiplatform.v1.MachineSpecB\x06\xe0A\x02\xe0A\x05R\vmachineSpec\x129\n" +
-	"\x16starting_replica_count\x18\x02 \x01(\x05B\x03\xe0A\x05R\x14startingReplicaCount\x12/\n" +
-	"\x11max_replica_count\x18\x03 \x01(\x05B\x03\xe0A\x05R\x0fmaxReplicaCount\"=\n" +
-	"\x11ResourcesConsumed\x12(\n" +
-	"\rreplica_hours\x18\x01 \x01(\x01B\x03\xe0A\x03R\freplicaHours\"[\n" +
+	"2google/cloud/aiplatform/v1/machine_resources.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a1google/cloud/aiplatform/v1/accelerator_type.proto\x1a5google/cloud/aiplatform/v1/reservation_affinity.proto\"\x8a\x03\n" +
+	"\vMachineSpec\x12'\n" +
+	"\fmachine_type\x18\x01 \x01(\tB\x04\xe2A\x01\x05R\vmachineType\x12\\\n" +
+	"\x10accelerator_type\x18\x02 \x01(\x0e2+.google.cloud.aiplatform.v1.AcceleratorTypeB\x04\xe2A\x01\x05R\x0facceleratorType\x12+\n" +
+	"\x11accelerator_count\x18\x03 \x01(\x05R\x10acceleratorCount\x123\n" +
+	"\x12gpu_partition_size\x18\a \x01(\tB\x05\xe2A\x02\x05\x01R\x10gpuPartitionSize\x12'\n" +
+	"\ftpu_topology\x18\x04 \x01(\tB\x04\xe2A\x01\x05R\vtpuTopology\x12i\n" +
+	"\x14reservation_affinity\x18\x05 \x01(\v2/.google.cloud.aiplatform.v1.ReservationAffinityB\x05\xe2A\x02\x05\x01R\x13reservationAffinity\"\x95\x03\n" +
+	"\x12DedicatedResources\x12Q\n" +
+	"\fmachine_spec\x18\x01 \x01(\v2'.google.cloud.aiplatform.v1.MachineSpecB\x05\xe2A\x02\x02\x05R\vmachineSpec\x121\n" +
+	"\x11min_replica_count\x18\x02 \x01(\x05B\x05\xe2A\x02\x02\x05R\x0fminReplicaCount\x120\n" +
+	"\x11max_replica_count\x18\x03 \x01(\x05B\x04\xe2A\x01\x05R\x0fmaxReplicaCount\x12:\n" +
+	"\x16required_replica_count\x18\t \x01(\x05B\x04\xe2A\x01\x01R\x14requiredReplicaCount\x12q\n" +
+	"\x18autoscaling_metric_specs\x18\x04 \x03(\v21.google.cloud.aiplatform.v1.AutoscalingMetricSpecB\x04\xe2A\x01\x05R\x16autoscalingMetricSpecs\x12\x18\n" +
+	"\x04spot\x18\x05 \x01(\bB\x04\xe2A\x01\x01R\x04spot\"x\n" +
+	"\x12AutomaticResources\x120\n" +
+	"\x11min_replica_count\x18\x01 \x01(\x05B\x04\xe2A\x01\x05R\x0fminReplicaCount\x120\n" +
+	"\x11max_replica_count\x18\x02 \x01(\x05B\x04\xe2A\x01\x05R\x0fmaxReplicaCount\"\xda\x01\n" +
+	"\x17BatchDedicatedResources\x12Q\n" +
+	"\fmachine_spec\x18\x01 \x01(\v2'.google.cloud.aiplatform.v1.MachineSpecB\x05\xe2A\x02\x02\x05R\vmachineSpec\x12:\n" +
+	"\x16starting_replica_count\x18\x02 \x01(\x05B\x04\xe2A\x01\x05R\x14startingReplicaCount\x120\n" +
+	"\x11max_replica_count\x18\x03 \x01(\x05B\x04\xe2A\x01\x05R\x0fmaxReplicaCount\">\n" +
+	"\x11ResourcesConsumed\x12)\n" +
+	"\rreplica_hours\x18\x01 \x01(\x01B\x04\xe2A\x01\x03R\freplicaHours\"[\n" +
 	"\bDiskSpec\x12$\n" +
 	"\x0eboot_disk_type\x18\x01 \x01(\tR\fbootDiskType\x12)\n" +
 	"\x11boot_disk_size_gb\x18\x02 \x01(\x05R\x0ebootDiskSizeGb\"S\n" +
 	"\x12PersistentDiskSpec\x12\x1b\n" +
 	"\tdisk_type\x18\x01 \x01(\tR\bdiskType\x12 \n" +
 	"\fdisk_size_gb\x18\x02 \x01(\x03R\n" +
-	"diskSizeGb\"f\n" +
-	"\bNfsMount\x12\x1b\n" +
-	"\x06server\x18\x01 \x01(\tB\x03\xe0A\x02R\x06server\x12\x17\n" +
-	"\x04path\x18\x02 \x01(\tB\x03\xe0A\x02R\x04path\x12$\n" +
-	"\vmount_point\x18\x03 \x01(\tB\x03\xe0A\x02R\n" +
-	"mountPoint\"\xa8\x01\n" +
-	"\vLustreMount\x12$\n" +
-	"\vinstance_ip\x18\x01 \x01(\tB\x03\xe0A\x02R\n" +
-	"instanceIp\x12(\n" +
-	"\rvolume_handle\x18\x02 \x01(\tB\x03\xe0A\x02R\fvolumeHandle\x12#\n" +
+	"diskSizeGb\"i\n" +
+	"\bNfsMount\x12\x1c\n" +
+	"\x06server\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x06server\x12\x18\n" +
+	"\x04path\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x04path\x12%\n" +
+	"\vmount_point\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\n" +
+	"mountPoint\"\xac\x01\n" +
+	"\vLustreMount\x12%\n" +
+	"\vinstance_ip\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\n" +
+	"instanceIp\x12)\n" +
+	"\rvolume_handle\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\fvolumeHandle\x12$\n" +
 	"\n" +
-	"filesystem\x18\x03 \x01(\tB\x03\xe0A\x02R\n" +
-	"filesystem\x12$\n" +
-	"\vmount_point\x18\x04 \x01(\tB\x03\xe0A\x02R\n" +
-	"mountPoint\"U\n" +
-	"\x15AutoscalingMetricSpec\x12$\n" +
-	"\vmetric_name\x18\x01 \x01(\tB\x03\xe0A\x02R\n" +
+	"filesystem\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\n" +
+	"filesystem\x12%\n" +
+	"\vmount_point\x18\x04 \x01(\tB\x04\xe2A\x01\x02R\n" +
+	"mountPoint\"V\n" +
+	"\x15AutoscalingMetricSpec\x12%\n" +
+	"\vmetric_name\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\n" +
 	"metricName\x12\x16\n" +
 	"\x06target\x18\x02 \x01(\x05R\x06target\"@\n" +
 	"\x10ShieldedVmConfig\x12,\n" +

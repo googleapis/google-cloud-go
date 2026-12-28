@@ -326,6 +326,39 @@ func NewProgramsClient(ctx context.Context, opts ...option.ClientOption) (*Progr
 		client.CallOptions.EnableProgram = append(client.CallOptions.EnableProgram, gax.WithClientMetrics(metrics))
 		client.CallOptions.DisableProgram = append(client.CallOptions.DisableProgram, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "merchantapi",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shopping/merchant/accounts/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "merchantapi.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetProgram = append(client.CallOptions.GetProgram, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPrograms = append(client.CallOptions.ListPrograms, gax.WithClientTracing(tracing))
+		client.CallOptions.EnableProgram = append(client.CallOptions.EnableProgram, gax.WithClientTracing(tracing))
+		client.CallOptions.DisableProgram = append(client.CallOptions.DisableProgram, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "merchantapi",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shopping/merchant/accounts/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "merchantapi.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetProgram = append(client.CallOptions.GetProgram, gax.WithClientLogging(logging))
+		client.CallOptions.ListPrograms = append(client.CallOptions.ListPrograms, gax.WithClientLogging(logging))
+		client.CallOptions.EnableProgram = append(client.CallOptions.EnableProgram, gax.WithClientLogging(logging))
+		client.CallOptions.DisableProgram = append(client.CallOptions.DisableProgram, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -404,11 +437,11 @@ func NewProgramsRESTClient(ctx context.Context, opts ...option.ClientOption) (*P
 		return nil, err
 	}
 
-	callOpts := defaultProgramsRESTCallOptions()
+	client := ProgramsClient{CallOptions: defaultProgramsRESTCallOptions()}
 	c := &programsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -425,13 +458,47 @@ func NewProgramsRESTClient(ctx context.Context, opts ...option.ClientOption) (*P
 			}),
 		)
 
-		callOpts.GetProgram = append(callOpts.GetProgram, gax.WithClientMetrics(metrics))
-		callOpts.ListPrograms = append(callOpts.ListPrograms, gax.WithClientMetrics(metrics))
-		callOpts.EnableProgram = append(callOpts.EnableProgram, gax.WithClientMetrics(metrics))
-		callOpts.DisableProgram = append(callOpts.DisableProgram, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetProgram = append(client.CallOptions.GetProgram, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListPrograms = append(client.CallOptions.ListPrograms, gax.WithClientMetrics(metrics))
+		client.CallOptions.EnableProgram = append(client.CallOptions.EnableProgram, gax.WithClientMetrics(metrics))
+		client.CallOptions.DisableProgram = append(client.CallOptions.DisableProgram, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "merchantapi",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shopping/merchant/accounts/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "merchantapi.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetProgram = append(client.CallOptions.GetProgram, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPrograms = append(client.CallOptions.ListPrograms, gax.WithClientTracing(tracing))
+		client.CallOptions.EnableProgram = append(client.CallOptions.EnableProgram, gax.WithClientTracing(tracing))
+		client.CallOptions.DisableProgram = append(client.CallOptions.DisableProgram, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "merchantapi",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shopping/merchant/accounts/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "merchantapi.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetProgram = append(client.CallOptions.GetProgram, gax.WithClientLogging(logging))
+		client.CallOptions.ListPrograms = append(client.CallOptions.ListPrograms, gax.WithClientLogging(logging))
+		client.CallOptions.EnableProgram = append(client.CallOptions.EnableProgram, gax.WithClientLogging(logging))
+		client.CallOptions.DisableProgram = append(client.CallOptions.DisableProgram, gax.WithClientLogging(logging))
 	}
 
-	return &ProgramsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultProgramsRESTClientOptions() []option.ClientOption {
@@ -476,9 +543,6 @@ func (c *programsGRPCClient) GetProgram(ctx context.Context, req *accountspb.Get
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//merchantapi.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.accounts.v1.ProgramsService/GetProgram")
 	}
@@ -500,9 +564,6 @@ func (c *programsGRPCClient) ListPrograms(ctx context.Context, req *accountspb.L
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//merchantapi.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.accounts.v1.ProgramsService/ListPrograms")
 	}
@@ -552,9 +613,6 @@ func (c *programsGRPCClient) EnableProgram(ctx context.Context, req *accountspb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//merchantapi.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.accounts.v1.ProgramsService/EnableProgram")
 	}
@@ -576,9 +634,6 @@ func (c *programsGRPCClient) DisableProgram(ctx context.Context, req *accountspb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//merchantapi.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.accounts.v1.ProgramsService/DisableProgram")
 	}
@@ -601,6 +656,11 @@ func (c *programsRESTClient) GetProgram(ctx context.Context, req *accountspb.Get
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/accounts/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -614,9 +674,6 @@ func (c *programsRESTClient) GetProgram(ctx context.Context, req *accountspb.Get
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//merchantapi.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.accounts.v1.ProgramsService/GetProgram")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/accounts/v1/{name=accounts/*/programs/*}")
@@ -654,6 +711,11 @@ func (c *programsRESTClient) GetProgram(ctx context.Context, req *accountspb.Get
 
 // ListPrograms retrieves all programs for the account.
 func (c *programsRESTClient) ListPrograms(ctx context.Context, req *accountspb.ListProgramsRequest, opts ...gax.CallOption) *ProgramIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.accounts.v1.ProgramsService/ListPrograms")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/accounts/v1/{parent=accounts/*}/programs")
+	}
+	opts = append((*c.CallOptions).ListPrograms[0:len((*c.CallOptions).ListPrograms):len((*c.CallOptions).ListPrograms)], opts...)
 	it := &ProgramIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -671,6 +733,11 @@ func (c *programsRESTClient) ListPrograms(ctx context.Context, req *accountspb.L
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/accounts/v1/%v/programs", req.GetParent())
 
 		params := url.Values{}
@@ -685,7 +752,10 @@ func (c *programsRESTClient) ListPrograms(ctx context.Context, req *accountspb.L
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -695,6 +765,7 @@ func (c *programsRESTClient) ListPrograms(ctx context.Context, req *accountspb.L
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListPrograms")
@@ -742,6 +813,11 @@ func (c *programsRESTClient) EnableProgram(ctx context.Context, req *accountspb.
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/accounts/v1/%v:enable", req.GetName())
 
 	params := url.Values{}
@@ -755,9 +831,6 @@ func (c *programsRESTClient) EnableProgram(ctx context.Context, req *accountspb.
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//merchantapi.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.accounts.v1.ProgramsService/EnableProgram")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/accounts/v1/{name=accounts/*/programs/*}:enable")
@@ -805,6 +878,11 @@ func (c *programsRESTClient) DisableProgram(ctx context.Context, req *accountspb
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/accounts/v1/%v:disable", req.GetName())
 
 	params := url.Values{}
@@ -818,9 +896,6 @@ func (c *programsRESTClient) DisableProgram(ctx context.Context, req *accountspb
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//merchantapi.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.accounts.v1.ProgramsService/DisableProgram")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/accounts/v1/{name=accounts/*/programs/*}:disable")

@@ -3,6 +3,80 @@
 
 
 
+## [1.87.0](https://github.com/googleapis/google-cloud-go/compare/bigquery/v1.86.5...bigquery/v1.87.0) (2026-12-16)
+
+
+### Features
+
+* **all:** Bump gapic-generator-go to v0.67.1 ([#21174](https://github.com/googleapis/google-cloud-go/issues/21174)) ([1d5c1dd](https://github.com/googleapis/google-cloud-go/commit/1d5c1ddf7ddb3443c14500a552f1cd6c83256a97))
+
+## [1.86.5](https://github.com/googleapis/google-cloud-go/compare/bigquery/v1.86.4...bigquery/v1.86.5) (2026-12-10)
+
+
+### Bug Fixes
+
+* **bigquery:** Expand job retry predicate ([#21090](https://github.com/googleapis/google-cloud-go/issues/21090)) ([eada56f](https://github.com/googleapis/google-cloud-go/commit/eada56f72c363a54b4181be64f211604bb260394))
+
+## [1.86.4](https://github.com/googleapis/google-cloud-go/compare/bigquery/v1.86.3...bigquery/v1.86.4) (2026-11-25)
+
+
+### Bug Fixes
+
+* **bigquery/storage/managedwriter:** Address panic on client close ([#20932](https://github.com/googleapis/google-cloud-go/issues/20932)) ([7a5e14f](https://github.com/googleapis/google-cloud-go/commit/7a5e14f0c362bf7ccdeb9dd160924afe2e2598d2))
+
+## [1.86.3](https://github.com/googleapis/google-cloud-go/compare/bigquery/v1.86.2...bigquery/v1.86.3) (2026-11-17)
+
+
+### Bug Fixes
+
+* **bigquery/storage/managedwriter:** Finalize retries on closed writer ([#20743](https://github.com/googleapis/google-cloud-go/issues/20743)) ([4bdbcb7](https://github.com/googleapis/google-cloud-go/commit/4bdbcb75c619e1e028c148cd8c1fe2751d089120))
+* **bigquery/storage/managedwriter:** Release detached multiplexed writers ([#20806](https://github.com/googleapis/google-cloud-go/issues/20806)) ([7b724e4](https://github.com/googleapis/google-cloud-go/commit/7b724e45e22657a8779b6499049cbc6272719ecb))
+
+## [1.86.2](https://github.com/googleapis/google-cloud-go/compare/bigquery/v1.86.1...bigquery/v1.86.2) (2026-11-05)
+
+
+### Bug Fixes
+
+* **bigquery/storage/managedwriter:** Back off once per failed stream ([#20809](https://github.com/googleapis/google-cloud-go/issues/20809)) ([831f6b3](https://github.com/googleapis/google-cloud-go/commit/831f6b383a9082567c694428ffb4035878c9e5c1)), refs [#20808](https://github.com/googleapis/google-cloud-go/issues/20808)
+
+## [1.86.1](https://github.com/googleapis/google-cloud-go/compare/bigquery/v1.86.0...bigquery/v1.86.1) (2026-10-28)
+
+
+### Bug Fixes
+
+* Adds additional validation for REST RPC requests ([#20753](https://github.com/googleapis/google-cloud-go/issues/20753)) ([7827181](https://github.com/googleapis/google-cloud-go/commit/7827181e7cb653fb69645c538b162b2c7490b0bb))
+
+## [1.86.0](https://github.com/googleapis/google-cloud-go/compare/bigquery/v1.85.0...bigquery/v1.86.0) (2026-10-22)
+
+
+### Features
+
+* Update API sources and regenerate ([#20728](https://github.com/googleapis/google-cloud-go/issues/20728)) ([ab1da9d](https://github.com/googleapis/google-cloud-go/commit/ab1da9d200416594ae18fa7a2944961f1c92c928))
+
+## [1.85.0](https://github.com/googleapis/google-cloud-go/compare/bigquery/v1.84.0...bigquery/v1.85.0) (2026-09-23)
+
+
+### Features
+
+* **all:** Update supported go versions ([#20520](https://github.com/googleapis/google-cloud-go/issues/20520)) ([90413d3](https://github.com/googleapis/google-cloud-go/commit/90413d3e9d381ef4b92e3c496d98b023c5b2d8cc))
+
+
+### Bug Fixes
+
+* **various:** Address format directive issues ([#20547](https://github.com/googleapis/google-cloud-go/issues/20547)) ([e2e1047](https://github.com/googleapis/google-cloud-go/commit/e2e104731999b3bfc75ed0b8f2d71844ced3b073))
+
+## [1.84.0](https://github.com/googleapis/google-cloud-go/compare/bigquery/v1.83.0...bigquery/v1.84.0) (2026-09-17)
+
+
+### Features
+
+* **bigquery:** Add JobCreationMode to QueryConfig to allow per query override ([#20510](https://github.com/googleapis/google-cloud-go/issues/20510)) ([953f5cc](https://github.com/googleapis/google-cloud-go/commit/953f5ccb679e8628992b6d25dd3190731f434060))
+
+
+### Bug Fixes
+
+* **bigquery:** Plumb query ID on polls ([#20512](https://github.com/googleapis/google-cloud-go/issues/20512)) ([ebb729d](https://github.com/googleapis/google-cloud-go/commit/ebb729d1e6b60156ee1b6c4a2b295a0ed1e77243)), refs [#20435](https://github.com/googleapis/google-cloud-go/issues/20435)
+
 ## [1.83.0](https://github.com/googleapis/google-cloud-go/compare/bigquery/v1.82.0...bigquery/v1.83.0) (2026-09-02)
 
 

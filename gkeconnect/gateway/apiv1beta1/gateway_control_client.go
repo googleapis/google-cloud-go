@@ -143,11 +143,11 @@ func NewGatewayControlRESTClient(ctx context.Context, opts ...option.ClientOptio
 		return nil, err
 	}
 
-	callOpts := defaultGatewayControlRESTCallOptions()
+	client := GatewayControlClient{CallOptions: defaultGatewayControlRESTCallOptions()}
 	c := &gatewayControlRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -164,10 +164,38 @@ func NewGatewayControlRESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.GenerateCredentials = append(callOpts.GenerateCredentials, gax.WithClientMetrics(metrics))
+		client.CallOptions.GenerateCredentials = append(client.CallOptions.GenerateCredentials, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "connectgateway",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/gkeconnect/gateway/apiv1beta1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "connectgateway.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GenerateCredentials = append(client.CallOptions.GenerateCredentials, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "connectgateway",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/gkeconnect/gateway/apiv1beta1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "connectgateway.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GenerateCredentials = append(client.CallOptions.GenerateCredentials, gax.WithClientLogging(logging))
 	}
 
-	return &GatewayControlClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultGatewayControlRESTClientOptions() []option.ClientOption {
@@ -213,6 +241,11 @@ func (c *gatewayControlRESTClient) Connection() *grpc.ClientConn {
 func (c *gatewayControlRESTClient) GenerateCredentials(ctx context.Context, req *gatewaypb.GenerateCredentialsRequest, opts ...gax.CallOption) (*gatewaypb.GenerateCredentialsResponse, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v:generateCredentials", req.GetName())

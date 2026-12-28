@@ -44,6 +44,8 @@ const (
 	GSuiteAddOns_InstallDeployment_FullMethodName   = "/google.cloud.gsuiteaddons.v1.GSuiteAddOns/InstallDeployment"
 	GSuiteAddOns_UninstallDeployment_FullMethodName = "/google.cloud.gsuiteaddons.v1.GSuiteAddOns/UninstallDeployment"
 	GSuiteAddOns_GetInstallStatus_FullMethodName    = "/google.cloud.gsuiteaddons.v1.GSuiteAddOns/GetInstallStatus"
+	GSuiteAddOns_GetChatAppConfig_FullMethodName    = "/google.cloud.gsuiteaddons.v1.GSuiteAddOns/GetChatAppConfig"
+	GSuiteAddOns_UpdateChatAppConfig_FullMethodName = "/google.cloud.gsuiteaddons.v1.GSuiteAddOns/UpdateChatAppConfig"
 )
 
 // GSuiteAddOnsClient is the client API for GSuiteAddOns service.
@@ -72,6 +74,22 @@ type GSuiteAddOnsClient interface {
 	UninstallDeployment(ctx context.Context, in *UninstallDeploymentRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	// Fetches the install status of a developer mode deployment.
 	GetInstallStatus(ctx context.Context, in *GetInstallStatusRequest, opts ...grpc.CallOption) (*InstallStatus, error)
+	// Gets the Chat app configuration of a project. Only Chat apps built as
+	// Google Workspace add-ons are supported. Each Google Cloud project has
+	// exactly one Chat app configuration.
+	//
+	// Requires authenticating and authorizing with user credentials and the
+	// `gsuiteaddons.chatAppConfigs.get` and `chat.bots.get` IAM permissions on
+	// the project.
+	GetChatAppConfig(ctx context.Context, in *GetChatAppConfigRequest, opts ...grpc.CallOption) (*ChatAppConfig, error)
+	// Updates the Chat app configuration of a project. Only Chat apps built as
+	// Google Workspace add-ons are supported. Each Google Cloud project has
+	// exactly one Chat app configuration.
+	//
+	// Requires authenticating and authorizing with user credentials and the
+	// `gsuiteaddons.chatAppConfigs.update`, `chat.bots.update` and
+	// `chat.bots.get` IAM permissions on the project.
+	UpdateChatAppConfig(ctx context.Context, in *UpdateChatAppConfigRequest, opts ...grpc.CallOption) (*ChatAppConfig, error)
 }
 
 type gSuiteAddOnsClient struct {
@@ -163,6 +181,24 @@ func (c *gSuiteAddOnsClient) GetInstallStatus(ctx context.Context, in *GetInstal
 	return out, nil
 }
 
+func (c *gSuiteAddOnsClient) GetChatAppConfig(ctx context.Context, in *GetChatAppConfigRequest, opts ...grpc.CallOption) (*ChatAppConfig, error) {
+	out := new(ChatAppConfig)
+	err := c.cc.Invoke(ctx, GSuiteAddOns_GetChatAppConfig_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *gSuiteAddOnsClient) UpdateChatAppConfig(ctx context.Context, in *UpdateChatAppConfigRequest, opts ...grpc.CallOption) (*ChatAppConfig, error) {
+	out := new(ChatAppConfig)
+	err := c.cc.Invoke(ctx, GSuiteAddOns_UpdateChatAppConfig_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // GSuiteAddOnsServer is the server API for GSuiteAddOns service.
 // All implementations should embed UnimplementedGSuiteAddOnsServer
 // for forward compatibility
@@ -189,6 +225,22 @@ type GSuiteAddOnsServer interface {
 	UninstallDeployment(context.Context, *UninstallDeploymentRequest) (*emptypb.Empty, error)
 	// Fetches the install status of a developer mode deployment.
 	GetInstallStatus(context.Context, *GetInstallStatusRequest) (*InstallStatus, error)
+	// Gets the Chat app configuration of a project. Only Chat apps built as
+	// Google Workspace add-ons are supported. Each Google Cloud project has
+	// exactly one Chat app configuration.
+	//
+	// Requires authenticating and authorizing with user credentials and the
+	// `gsuiteaddons.chatAppConfigs.get` and `chat.bots.get` IAM permissions on
+	// the project.
+	GetChatAppConfig(context.Context, *GetChatAppConfigRequest) (*ChatAppConfig, error)
+	// Updates the Chat app configuration of a project. Only Chat apps built as
+	// Google Workspace add-ons are supported. Each Google Cloud project has
+	// exactly one Chat app configuration.
+	//
+	// Requires authenticating and authorizing with user credentials and the
+	// `gsuiteaddons.chatAppConfigs.update`, `chat.bots.update` and
+	// `chat.bots.get` IAM permissions on the project.
+	UpdateChatAppConfig(context.Context, *UpdateChatAppConfigRequest) (*ChatAppConfig, error)
 }
 
 // UnimplementedGSuiteAddOnsServer should be embedded to have forward compatible implementations.
@@ -221,6 +273,12 @@ func (UnimplementedGSuiteAddOnsServer) UninstallDeployment(context.Context, *Uni
 }
 func (UnimplementedGSuiteAddOnsServer) GetInstallStatus(context.Context, *GetInstallStatusRequest) (*InstallStatus, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetInstallStatus not implemented")
+}
+func (UnimplementedGSuiteAddOnsServer) GetChatAppConfig(context.Context, *GetChatAppConfigRequest) (*ChatAppConfig, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetChatAppConfig not implemented")
+}
+func (UnimplementedGSuiteAddOnsServer) UpdateChatAppConfig(context.Context, *UpdateChatAppConfigRequest) (*ChatAppConfig, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateChatAppConfig not implemented")
 }
 
 // UnsafeGSuiteAddOnsServer may be embedded to opt out of forward compatibility for this service.
@@ -396,6 +454,42 @@ func _GSuiteAddOns_GetInstallStatus_Handler(srv interface{}, ctx context.Context
 	return interceptor(ctx, in, info, handler)
 }
 
+func _GSuiteAddOns_GetChatAppConfig_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetChatAppConfigRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GSuiteAddOnsServer).GetChatAppConfig(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GSuiteAddOns_GetChatAppConfig_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GSuiteAddOnsServer).GetChatAppConfig(ctx, req.(*GetChatAppConfigRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _GSuiteAddOns_UpdateChatAppConfig_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateChatAppConfigRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GSuiteAddOnsServer).UpdateChatAppConfig(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GSuiteAddOns_UpdateChatAppConfig_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GSuiteAddOnsServer).UpdateChatAppConfig(ctx, req.(*UpdateChatAppConfigRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // GSuiteAddOns_ServiceDesc is the grpc.ServiceDesc for GSuiteAddOns service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -438,6 +532,14 @@ var GSuiteAddOns_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetInstallStatus",
 			Handler:    _GSuiteAddOns_GetInstallStatus_Handler,
+		},
+		{
+			MethodName: "GetChatAppConfig",
+			Handler:    _GSuiteAddOns_GetChatAppConfig_Handler,
+		},
+		{
+			MethodName: "UpdateChatAppConfig",
+			Handler:    _GSuiteAddOns_UpdateChatAppConfig_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

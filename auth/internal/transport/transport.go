@@ -21,9 +21,11 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"os"
 	"time"
 
 	"cloud.google.com/go/auth/credentials"
+	"cloud.google.com/go/auth/internal"
 	"go.opentelemetry.io/otel/attribute"
 )
 
@@ -67,15 +69,16 @@ func CloneDetectOptions(oldDo *credentials.DetectOptions) *credentials.DetectOpt
 	}
 	newDo := &credentials.DetectOptions{
 		// Simple types
-		TokenBindingType:  oldDo.TokenBindingType,
-		Audience:          oldDo.Audience,
-		Subject:           oldDo.Subject,
-		EarlyTokenRefresh: oldDo.EarlyTokenRefresh,
-		TokenURL:          oldDo.TokenURL,
-		STSAudience:       oldDo.STSAudience,
-		CredentialsFile:   oldDo.CredentialsFile,
-		UseSelfSignedJWT:  oldDo.UseSelfSignedJWT,
-		UniverseDomain:    oldDo.UniverseDomain,
+		TokenBindingType:    oldDo.TokenBindingType,
+		Audience:            oldDo.Audience,
+		Subject:             oldDo.Subject,
+		EarlyTokenRefresh:   oldDo.EarlyTokenRefresh,
+		DisableAsyncRefresh: oldDo.DisableAsyncRefresh,
+		TokenURL:            oldDo.TokenURL,
+		STSAudience:         oldDo.STSAudience,
+		CredentialsFile:     oldDo.CredentialsFile,
+		UseSelfSignedJWT:    oldDo.UseSelfSignedJWT,
+		UniverseDomain:      oldDo.UniverseDomain,
 
 		// These fields are pointer types that we just want to use exactly as
 		// the user set, copy the ref
@@ -97,6 +100,22 @@ func CloneDetectOptions(oldDo *credentials.DetectOptions) *credentials.DetectOpt
 	return newDo
 }
 
+// ResolveUniverseDomain returns the client universe domain with the following
+// precedence:
+//
+// 1. A non-empty explicit override (such as Options.UniverseDomain).
+// 2. A non-empty environment variable GOOGLE_CLOUD_UNIVERSE_DOMAIN.
+// 3. The default value "googleapis.com".
+func ResolveUniverseDomain(override string) string {
+	if override != "" {
+		return override
+	}
+	if envUD := os.Getenv(internal.UniverseDomainEnvVar); envUD != "" {
+		return envUD
+	}
+	return internal.DefaultUniverseDomain
+}
+
 // ValidateUniverseDomain verifies that the universe domain configured for the
 // client matches the universe domain configured for the credentials.
 func ValidateUniverseDomain(clientUniverseDomain, credentialsUniverseDomain string) error {
@@ -111,11 +130,15 @@ func ValidateUniverseDomain(clientUniverseDomain, credentialsUniverseDomain stri
 	return nil
 }
 
-// DefaultHTTPClientWithTLS constructs an HTTPClient using the provided tlsConfig, to support mTLS.
+// DefaultHTTPClientWithTLS constructs an HTTPClient using the provided
+// tlsConfig, to support mTLS. HTTP redirects are disabled by default.
 func DefaultHTTPClientWithTLS(tlsConfig *tls.Config) *http.Client {
 	trans := BaseTransport()
 	trans.TLSClientConfig = tlsConfig
-	return &http.Client{Transport: trans}
+	return &http.Client{
+		Transport:     trans,
+		CheckRedirect: internal.DisableRedirects,
+	}
 }
 
 // BaseTransport returns a default [http.Transport] which can be used if

@@ -362,6 +362,61 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.UpdateMapContextConfig = append(client.CallOptions.UpdateMapContextConfig, gax.WithClientMetrics(metrics))
 		client.CallOptions.DeleteMapContextConfig = append(client.CallOptions.DeleteMapContextConfig, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "mapmanagement",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/maps/mapmanagement/apiv2beta",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "mapmanagement.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateMapConfig = append(client.CallOptions.CreateMapConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetMapConfig = append(client.CallOptions.GetMapConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ListMapConfigs = append(client.CallOptions.ListMapConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateMapConfig = append(client.CallOptions.UpdateMapConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteMapConfig = append(client.CallOptions.DeleteMapConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateStyleConfig = append(client.CallOptions.CreateStyleConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetStyleConfig = append(client.CallOptions.GetStyleConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ListStyleConfigs = append(client.CallOptions.ListStyleConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateStyleConfig = append(client.CallOptions.UpdateStyleConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteStyleConfig = append(client.CallOptions.DeleteStyleConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateMapContextConfig = append(client.CallOptions.CreateMapContextConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetMapContextConfig = append(client.CallOptions.GetMapContextConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ListMapContextConfigs = append(client.CallOptions.ListMapContextConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateMapContextConfig = append(client.CallOptions.UpdateMapContextConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteMapContextConfig = append(client.CallOptions.DeleteMapContextConfig, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "mapmanagement",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/maps/mapmanagement/apiv2beta",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "mapmanagement.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateMapConfig = append(client.CallOptions.CreateMapConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetMapConfig = append(client.CallOptions.GetMapConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ListMapConfigs = append(client.CallOptions.ListMapConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateMapConfig = append(client.CallOptions.UpdateMapConfig, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteMapConfig = append(client.CallOptions.DeleteMapConfig, gax.WithClientLogging(logging))
+		client.CallOptions.CreateStyleConfig = append(client.CallOptions.CreateStyleConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetStyleConfig = append(client.CallOptions.GetStyleConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ListStyleConfigs = append(client.CallOptions.ListStyleConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateStyleConfig = append(client.CallOptions.UpdateStyleConfig, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteStyleConfig = append(client.CallOptions.DeleteStyleConfig, gax.WithClientLogging(logging))
+		client.CallOptions.CreateMapContextConfig = append(client.CallOptions.CreateMapContextConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetMapContextConfig = append(client.CallOptions.GetMapContextConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ListMapContextConfigs = append(client.CallOptions.ListMapContextConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateMapContextConfig = append(client.CallOptions.UpdateMapContextConfig, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteMapContextConfig = append(client.CallOptions.DeleteMapContextConfig, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -446,11 +501,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -467,24 +522,80 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateMapConfig = append(callOpts.CreateMapConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetMapConfig = append(callOpts.GetMapConfig, gax.WithClientMetrics(metrics))
-		callOpts.ListMapConfigs = append(callOpts.ListMapConfigs, gax.WithClientMetrics(metrics))
-		callOpts.UpdateMapConfig = append(callOpts.UpdateMapConfig, gax.WithClientMetrics(metrics))
-		callOpts.DeleteMapConfig = append(callOpts.DeleteMapConfig, gax.WithClientMetrics(metrics))
-		callOpts.CreateStyleConfig = append(callOpts.CreateStyleConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetStyleConfig = append(callOpts.GetStyleConfig, gax.WithClientMetrics(metrics))
-		callOpts.ListStyleConfigs = append(callOpts.ListStyleConfigs, gax.WithClientMetrics(metrics))
-		callOpts.UpdateStyleConfig = append(callOpts.UpdateStyleConfig, gax.WithClientMetrics(metrics))
-		callOpts.DeleteStyleConfig = append(callOpts.DeleteStyleConfig, gax.WithClientMetrics(metrics))
-		callOpts.CreateMapContextConfig = append(callOpts.CreateMapContextConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetMapContextConfig = append(callOpts.GetMapContextConfig, gax.WithClientMetrics(metrics))
-		callOpts.ListMapContextConfigs = append(callOpts.ListMapContextConfigs, gax.WithClientMetrics(metrics))
-		callOpts.UpdateMapContextConfig = append(callOpts.UpdateMapContextConfig, gax.WithClientMetrics(metrics))
-		callOpts.DeleteMapContextConfig = append(callOpts.DeleteMapContextConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateMapConfig = append(client.CallOptions.CreateMapConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetMapConfig = append(client.CallOptions.GetMapConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListMapConfigs = append(client.CallOptions.ListMapConfigs, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateMapConfig = append(client.CallOptions.UpdateMapConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteMapConfig = append(client.CallOptions.DeleteMapConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateStyleConfig = append(client.CallOptions.CreateStyleConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetStyleConfig = append(client.CallOptions.GetStyleConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListStyleConfigs = append(client.CallOptions.ListStyleConfigs, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateStyleConfig = append(client.CallOptions.UpdateStyleConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteStyleConfig = append(client.CallOptions.DeleteStyleConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateMapContextConfig = append(client.CallOptions.CreateMapContextConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetMapContextConfig = append(client.CallOptions.GetMapContextConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListMapContextConfigs = append(client.CallOptions.ListMapContextConfigs, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateMapContextConfig = append(client.CallOptions.UpdateMapContextConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteMapContextConfig = append(client.CallOptions.DeleteMapContextConfig, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "mapmanagement",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/maps/mapmanagement/apiv2beta",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "mapmanagement.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateMapConfig = append(client.CallOptions.CreateMapConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetMapConfig = append(client.CallOptions.GetMapConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ListMapConfigs = append(client.CallOptions.ListMapConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateMapConfig = append(client.CallOptions.UpdateMapConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteMapConfig = append(client.CallOptions.DeleteMapConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateStyleConfig = append(client.CallOptions.CreateStyleConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetStyleConfig = append(client.CallOptions.GetStyleConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ListStyleConfigs = append(client.CallOptions.ListStyleConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateStyleConfig = append(client.CallOptions.UpdateStyleConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteStyleConfig = append(client.CallOptions.DeleteStyleConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateMapContextConfig = append(client.CallOptions.CreateMapContextConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetMapContextConfig = append(client.CallOptions.GetMapContextConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ListMapContextConfigs = append(client.CallOptions.ListMapContextConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateMapContextConfig = append(client.CallOptions.UpdateMapContextConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteMapContextConfig = append(client.CallOptions.DeleteMapContextConfig, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "mapmanagement",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/maps/mapmanagement/apiv2beta",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "mapmanagement.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateMapConfig = append(client.CallOptions.CreateMapConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetMapConfig = append(client.CallOptions.GetMapConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ListMapConfigs = append(client.CallOptions.ListMapConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateMapConfig = append(client.CallOptions.UpdateMapConfig, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteMapConfig = append(client.CallOptions.DeleteMapConfig, gax.WithClientLogging(logging))
+		client.CallOptions.CreateStyleConfig = append(client.CallOptions.CreateStyleConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetStyleConfig = append(client.CallOptions.GetStyleConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ListStyleConfigs = append(client.CallOptions.ListStyleConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateStyleConfig = append(client.CallOptions.UpdateStyleConfig, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteStyleConfig = append(client.CallOptions.DeleteStyleConfig, gax.WithClientLogging(logging))
+		client.CallOptions.CreateMapContextConfig = append(client.CallOptions.CreateMapContextConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetMapContextConfig = append(client.CallOptions.GetMapContextConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ListMapContextConfigs = append(client.CallOptions.ListMapContextConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateMapContextConfig = append(client.CallOptions.UpdateMapContextConfig, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteMapContextConfig = append(client.CallOptions.DeleteMapContextConfig, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -529,9 +640,6 @@ func (c *gRPCClient) CreateMapConfig(ctx context.Context, req *mapmanagementpb.C
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//mapmanagement.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.maps.mapmanagement.v2beta.MapManagement/CreateMapConfig")
 	}
@@ -553,9 +661,6 @@ func (c *gRPCClient) GetMapConfig(ctx context.Context, req *mapmanagementpb.GetM
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//mapmanagement.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.maps.mapmanagement.v2beta.MapManagement/GetMapConfig")
 	}
@@ -577,9 +682,6 @@ func (c *gRPCClient) ListMapConfigs(ctx context.Context, req *mapmanagementpb.Li
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//mapmanagement.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.maps.mapmanagement.v2beta.MapManagement/ListMapConfigs")
 	}
@@ -650,9 +752,6 @@ func (c *gRPCClient) DeleteMapConfig(ctx context.Context, req *mapmanagementpb.D
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//mapmanagement.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.maps.mapmanagement.v2beta.MapManagement/DeleteMapConfig")
 	}
@@ -670,9 +769,6 @@ func (c *gRPCClient) CreateStyleConfig(ctx context.Context, req *mapmanagementpb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//mapmanagement.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.maps.mapmanagement.v2beta.MapManagement/CreateStyleConfig")
 	}
@@ -694,9 +790,6 @@ func (c *gRPCClient) GetStyleConfig(ctx context.Context, req *mapmanagementpb.Ge
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//mapmanagement.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.maps.mapmanagement.v2beta.MapManagement/GetStyleConfig")
 	}
@@ -718,9 +811,6 @@ func (c *gRPCClient) ListStyleConfigs(ctx context.Context, req *mapmanagementpb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//mapmanagement.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.maps.mapmanagement.v2beta.MapManagement/ListStyleConfigs")
 	}
@@ -791,9 +881,6 @@ func (c *gRPCClient) DeleteStyleConfig(ctx context.Context, req *mapmanagementpb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//mapmanagement.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.maps.mapmanagement.v2beta.MapManagement/DeleteStyleConfig")
 	}
@@ -811,9 +898,6 @@ func (c *gRPCClient) CreateMapContextConfig(ctx context.Context, req *mapmanagem
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//mapmanagement.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.maps.mapmanagement.v2beta.MapManagement/CreateMapContextConfig")
 	}
@@ -835,9 +919,6 @@ func (c *gRPCClient) GetMapContextConfig(ctx context.Context, req *mapmanagement
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//mapmanagement.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.maps.mapmanagement.v2beta.MapManagement/GetMapContextConfig")
 	}
@@ -859,9 +940,6 @@ func (c *gRPCClient) ListMapContextConfigs(ctx context.Context, req *mapmanageme
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//mapmanagement.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.maps.mapmanagement.v2beta.MapManagement/ListMapContextConfigs")
 	}
@@ -932,9 +1010,6 @@ func (c *gRPCClient) DeleteMapContextConfig(ctx context.Context, req *mapmanagem
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//mapmanagement.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.maps.mapmanagement.v2beta.MapManagement/DeleteMapContextConfig")
 	}
@@ -960,6 +1035,11 @@ func (c *restClient) CreateMapConfig(ctx context.Context, req *mapmanagementpb.C
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2beta/%v/mapConfigs", req.GetParent())
 
 	params := url.Values{}
@@ -973,9 +1053,6 @@ func (c *restClient) CreateMapConfig(ctx context.Context, req *mapmanagementpb.C
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//mapmanagement.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.maps.mapmanagement.v2beta.MapManagement/CreateMapConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta/{parent=projects/*}/mapConfigs")
@@ -1017,6 +1094,11 @@ func (c *restClient) GetMapConfig(ctx context.Context, req *mapmanagementpb.GetM
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -1030,9 +1112,6 @@ func (c *restClient) GetMapConfig(ctx context.Context, req *mapmanagementpb.GetM
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//mapmanagement.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.maps.mapmanagement.v2beta.MapManagement/GetMapConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta/{name=projects/*/mapConfigs/*}")
@@ -1070,6 +1149,11 @@ func (c *restClient) GetMapConfig(ctx context.Context, req *mapmanagementpb.GetM
 
 // ListMapConfigs lists MapConfigs for a project.
 func (c *restClient) ListMapConfigs(ctx context.Context, req *mapmanagementpb.ListMapConfigsRequest, opts ...gax.CallOption) *MapConfigIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.maps.mapmanagement.v2beta.MapManagement/ListMapConfigs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta/{parent=projects/*}/mapConfigs")
+	}
+	opts = append((*c.CallOptions).ListMapConfigs[0:len((*c.CallOptions).ListMapConfigs):len((*c.CallOptions).ListMapConfigs)], opts...)
 	it := &MapConfigIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1087,6 +1171,11 @@ func (c *restClient) ListMapConfigs(ctx context.Context, req *mapmanagementpb.Li
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v2beta/%v/mapConfigs", req.GetParent())
 
 		params := url.Values{}
@@ -1101,7 +1190,10 @@ func (c *restClient) ListMapConfigs(ctx context.Context, req *mapmanagementpb.Li
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1111,6 +1203,7 @@ func (c *restClient) ListMapConfigs(ctx context.Context, req *mapmanagementpb.Li
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListMapConfigs")
@@ -1157,6 +1250,11 @@ func (c *restClient) UpdateMapConfig(ctx context.Context, req *mapmanagementpb.U
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetMapConfig().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v2beta/%v", req.GetMapConfig().GetName())
@@ -1220,6 +1318,11 @@ func (c *restClient) DeleteMapConfig(ctx context.Context, req *mapmanagementpb.D
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -1236,13 +1339,11 @@ func (c *restClient) DeleteMapConfig(ctx context.Context, req *mapmanagementpb.D
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//mapmanagement.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.maps.mapmanagement.v2beta.MapManagement/DeleteMapConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta/{name=projects/*/mapConfigs/*}")
 	}
+	opts = append((*c.CallOptions).DeleteMapConfig[0:len((*c.CallOptions).DeleteMapConfig):len((*c.CallOptions).DeleteMapConfig)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1272,6 +1373,11 @@ func (c *restClient) CreateStyleConfig(ctx context.Context, req *mapmanagementpb
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2beta/%v/styleConfigs", req.GetParent())
 
 	params := url.Values{}
@@ -1285,9 +1391,6 @@ func (c *restClient) CreateStyleConfig(ctx context.Context, req *mapmanagementpb
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//mapmanagement.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.maps.mapmanagement.v2beta.MapManagement/CreateStyleConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta/{parent=projects/*}/styleConfigs")
@@ -1329,6 +1432,11 @@ func (c *restClient) GetStyleConfig(ctx context.Context, req *mapmanagementpb.Ge
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -1342,9 +1450,6 @@ func (c *restClient) GetStyleConfig(ctx context.Context, req *mapmanagementpb.Ge
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//mapmanagement.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.maps.mapmanagement.v2beta.MapManagement/GetStyleConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta/{name=projects/*/styleConfigs/*}")
@@ -1382,6 +1487,11 @@ func (c *restClient) GetStyleConfig(ctx context.Context, req *mapmanagementpb.Ge
 
 // ListStyleConfigs lists StyleConfigs.
 func (c *restClient) ListStyleConfigs(ctx context.Context, req *mapmanagementpb.ListStyleConfigsRequest, opts ...gax.CallOption) *StyleConfigIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.maps.mapmanagement.v2beta.MapManagement/ListStyleConfigs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta/{parent=projects/*}/styleConfigs")
+	}
+	opts = append((*c.CallOptions).ListStyleConfigs[0:len((*c.CallOptions).ListStyleConfigs):len((*c.CallOptions).ListStyleConfigs)], opts...)
 	it := &StyleConfigIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1399,6 +1509,11 @@ func (c *restClient) ListStyleConfigs(ctx context.Context, req *mapmanagementpb.
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v2beta/%v/styleConfigs", req.GetParent())
 
 		params := url.Values{}
@@ -1413,13 +1528,16 @@ func (c *restClient) ListStyleConfigs(ctx context.Context, req *mapmanagementpb.
 			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
 		}
 		if req.GetView() != 0 {
-			params.Add("view", fmt.Sprintf("%v", req.GetView()))
+			params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 		}
 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1429,6 +1547,7 @@ func (c *restClient) ListStyleConfigs(ctx context.Context, req *mapmanagementpb.
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListStyleConfigs")
@@ -1475,6 +1594,11 @@ func (c *restClient) UpdateStyleConfig(ctx context.Context, req *mapmanagementpb
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetStyleConfig().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v2beta/%v", req.GetStyleConfig().GetName())
@@ -1538,6 +1662,11 @@ func (c *restClient) DeleteStyleConfig(ctx context.Context, req *mapmanagementpb
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -1551,13 +1680,11 @@ func (c *restClient) DeleteStyleConfig(ctx context.Context, req *mapmanagementpb
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//mapmanagement.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.maps.mapmanagement.v2beta.MapManagement/DeleteStyleConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta/{name=projects/*/styleConfigs/*}")
 	}
+	opts = append((*c.CallOptions).DeleteStyleConfig[0:len((*c.CallOptions).DeleteStyleConfig):len((*c.CallOptions).DeleteStyleConfig)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1587,6 +1714,11 @@ func (c *restClient) CreateMapContextConfig(ctx context.Context, req *mapmanagem
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2beta/%v/mapContextConfigs", req.GetParent())
 
 	params := url.Values{}
@@ -1600,9 +1732,6 @@ func (c *restClient) CreateMapContextConfig(ctx context.Context, req *mapmanagem
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//mapmanagement.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.maps.mapmanagement.v2beta.MapManagement/CreateMapContextConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta/{parent=projects/*/mapConfigs/*}/mapContextConfigs")
@@ -1644,6 +1773,11 @@ func (c *restClient) GetMapContextConfig(ctx context.Context, req *mapmanagement
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -1657,9 +1791,6 @@ func (c *restClient) GetMapContextConfig(ctx context.Context, req *mapmanagement
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//mapmanagement.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.maps.mapmanagement.v2beta.MapManagement/GetMapContextConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta/{name=projects/*/mapConfigs/*/mapContextConfigs/*}")
@@ -1697,6 +1828,11 @@ func (c *restClient) GetMapContextConfig(ctx context.Context, req *mapmanagement
 
 // ListMapContextConfigs lists MapContextConfigs.
 func (c *restClient) ListMapContextConfigs(ctx context.Context, req *mapmanagementpb.ListMapContextConfigsRequest, opts ...gax.CallOption) *MapContextConfigIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.maps.mapmanagement.v2beta.MapManagement/ListMapContextConfigs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta/{parent=projects/*/mapConfigs/*}/mapContextConfigs")
+	}
+	opts = append((*c.CallOptions).ListMapContextConfigs[0:len((*c.CallOptions).ListMapContextConfigs):len((*c.CallOptions).ListMapContextConfigs)], opts...)
 	it := &MapContextConfigIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1714,6 +1850,11 @@ func (c *restClient) ListMapContextConfigs(ctx context.Context, req *mapmanageme
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v2beta/%v/mapContextConfigs", req.GetParent())
 
 		params := url.Values{}
@@ -1728,7 +1869,10 @@ func (c *restClient) ListMapContextConfigs(ctx context.Context, req *mapmanageme
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1738,6 +1882,7 @@ func (c *restClient) ListMapContextConfigs(ctx context.Context, req *mapmanageme
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListMapContextConfigs")
@@ -1784,6 +1929,11 @@ func (c *restClient) UpdateMapContextConfig(ctx context.Context, req *mapmanagem
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetMapContextConfig().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v2beta/%v", req.GetMapContextConfig().GetName())
@@ -1847,6 +1997,11 @@ func (c *restClient) DeleteMapContextConfig(ctx context.Context, req *mapmanagem
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -1860,13 +2015,11 @@ func (c *restClient) DeleteMapContextConfig(ctx context.Context, req *mapmanagem
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//mapmanagement.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.maps.mapmanagement.v2beta.MapManagement/DeleteMapContextConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta/{name=projects/*/mapConfigs/*/mapContextConfigs/*}")
 	}
+	opts = append((*c.CallOptions).DeleteMapContextConfig[0:len((*c.CallOptions).DeleteMapContextConfig):len((*c.CallOptions).DeleteMapContextConfig)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path

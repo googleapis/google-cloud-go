@@ -1429,10 +1429,117 @@ func NewStorageControlClient(ctx context.Context, opts ...option.ClientOption) (
 		client.CallOptions.ListIntelligenceFindingRevisions = append(client.CallOptions.ListIntelligenceFindingRevisions, gax.WithClientMetrics(metrics))
 		client.CallOptions.ViewObjectFullContext = append(client.CallOptions.ViewObjectFullContext, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "storage",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/storage/control/apiv2",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "storage.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateFolder = append(client.CallOptions.CreateFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteFolder = append(client.CallOptions.DeleteFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.GetFolder = append(client.CallOptions.GetFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.ListFolders = append(client.CallOptions.ListFolders, gax.WithClientTracing(tracing))
+		client.CallOptions.RenameFolder = append(client.CallOptions.RenameFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteFolderRecursive = append(client.CallOptions.DeleteFolderRecursive, gax.WithClientTracing(tracing))
+		client.CallOptions.GetStorageLayout = append(client.CallOptions.GetStorageLayout, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateManagedFolder = append(client.CallOptions.CreateManagedFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteManagedFolder = append(client.CallOptions.DeleteManagedFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.GetManagedFolder = append(client.CallOptions.GetManagedFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.ListManagedFolders = append(client.CallOptions.ListManagedFolders, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateManagedFolder = append(client.CallOptions.UpdateManagedFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAnywhereCache = append(client.CallOptions.CreateAnywhereCache, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAnywhereCache = append(client.CallOptions.UpdateAnywhereCache, gax.WithClientTracing(tracing))
+		client.CallOptions.DisableAnywhereCache = append(client.CallOptions.DisableAnywhereCache, gax.WithClientTracing(tracing))
+		client.CallOptions.PauseAnywhereCache = append(client.CallOptions.PauseAnywhereCache, gax.WithClientTracing(tracing))
+		client.CallOptions.ResumeAnywhereCache = append(client.CallOptions.ResumeAnywhereCache, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAnywhereCache = append(client.CallOptions.GetAnywhereCache, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAnywhereCaches = append(client.CallOptions.ListAnywhereCaches, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateRapidCache = append(client.CallOptions.CreateRapidCache, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateRapidCache = append(client.CallOptions.UpdateRapidCache, gax.WithClientTracing(tracing))
+		client.CallOptions.DisableRapidCache = append(client.CallOptions.DisableRapidCache, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRapidCache = append(client.CallOptions.GetRapidCache, gax.WithClientTracing(tracing))
+		client.CallOptions.ListRapidCaches = append(client.CallOptions.ListRapidCaches, gax.WithClientTracing(tracing))
+		client.CallOptions.GetProjectIntelligenceConfig = append(client.CallOptions.GetProjectIntelligenceConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateProjectIntelligenceConfig = append(client.CallOptions.UpdateProjectIntelligenceConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetFolderIntelligenceConfig = append(client.CallOptions.GetFolderIntelligenceConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateFolderIntelligenceConfig = append(client.CallOptions.UpdateFolderIntelligenceConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOrganizationIntelligenceConfig = append(client.CallOptions.GetOrganizationIntelligenceConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateOrganizationIntelligenceConfig = append(client.CallOptions.UpdateOrganizationIntelligenceConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIntelligenceFinding = append(client.CallOptions.GetIntelligenceFinding, gax.WithClientTracing(tracing))
+		client.CallOptions.ListIntelligenceFindings = append(client.CallOptions.ListIntelligenceFindings, gax.WithClientTracing(tracing))
+		client.CallOptions.SummarizeIntelligenceFindings = append(client.CallOptions.SummarizeIntelligenceFindings, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIntelligenceFindingRevision = append(client.CallOptions.GetIntelligenceFindingRevision, gax.WithClientTracing(tracing))
+		client.CallOptions.ListIntelligenceFindingRevisions = append(client.CallOptions.ListIntelligenceFindingRevisions, gax.WithClientTracing(tracing))
+		client.CallOptions.ViewObjectFullContext = append(client.CallOptions.ViewObjectFullContext, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "storage",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/storage/control/apiv2",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "storage.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateFolder = append(client.CallOptions.CreateFolder, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteFolder = append(client.CallOptions.DeleteFolder, gax.WithClientLogging(logging))
+		client.CallOptions.GetFolder = append(client.CallOptions.GetFolder, gax.WithClientLogging(logging))
+		client.CallOptions.ListFolders = append(client.CallOptions.ListFolders, gax.WithClientLogging(logging))
+		client.CallOptions.RenameFolder = append(client.CallOptions.RenameFolder, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteFolderRecursive = append(client.CallOptions.DeleteFolderRecursive, gax.WithClientLogging(logging))
+		client.CallOptions.GetStorageLayout = append(client.CallOptions.GetStorageLayout, gax.WithClientLogging(logging))
+		client.CallOptions.CreateManagedFolder = append(client.CallOptions.CreateManagedFolder, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteManagedFolder = append(client.CallOptions.DeleteManagedFolder, gax.WithClientLogging(logging))
+		client.CallOptions.GetManagedFolder = append(client.CallOptions.GetManagedFolder, gax.WithClientLogging(logging))
+		client.CallOptions.ListManagedFolders = append(client.CallOptions.ListManagedFolders, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateManagedFolder = append(client.CallOptions.UpdateManagedFolder, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAnywhereCache = append(client.CallOptions.CreateAnywhereCache, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAnywhereCache = append(client.CallOptions.UpdateAnywhereCache, gax.WithClientLogging(logging))
+		client.CallOptions.DisableAnywhereCache = append(client.CallOptions.DisableAnywhereCache, gax.WithClientLogging(logging))
+		client.CallOptions.PauseAnywhereCache = append(client.CallOptions.PauseAnywhereCache, gax.WithClientLogging(logging))
+		client.CallOptions.ResumeAnywhereCache = append(client.CallOptions.ResumeAnywhereCache, gax.WithClientLogging(logging))
+		client.CallOptions.GetAnywhereCache = append(client.CallOptions.GetAnywhereCache, gax.WithClientLogging(logging))
+		client.CallOptions.ListAnywhereCaches = append(client.CallOptions.ListAnywhereCaches, gax.WithClientLogging(logging))
+		client.CallOptions.CreateRapidCache = append(client.CallOptions.CreateRapidCache, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateRapidCache = append(client.CallOptions.UpdateRapidCache, gax.WithClientLogging(logging))
+		client.CallOptions.DisableRapidCache = append(client.CallOptions.DisableRapidCache, gax.WithClientLogging(logging))
+		client.CallOptions.GetRapidCache = append(client.CallOptions.GetRapidCache, gax.WithClientLogging(logging))
+		client.CallOptions.ListRapidCaches = append(client.CallOptions.ListRapidCaches, gax.WithClientLogging(logging))
+		client.CallOptions.GetProjectIntelligenceConfig = append(client.CallOptions.GetProjectIntelligenceConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateProjectIntelligenceConfig = append(client.CallOptions.UpdateProjectIntelligenceConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetFolderIntelligenceConfig = append(client.CallOptions.GetFolderIntelligenceConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateFolderIntelligenceConfig = append(client.CallOptions.UpdateFolderIntelligenceConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetOrganizationIntelligenceConfig = append(client.CallOptions.GetOrganizationIntelligenceConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateOrganizationIntelligenceConfig = append(client.CallOptions.UpdateOrganizationIntelligenceConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.GetIntelligenceFinding = append(client.CallOptions.GetIntelligenceFinding, gax.WithClientLogging(logging))
+		client.CallOptions.ListIntelligenceFindings = append(client.CallOptions.ListIntelligenceFindings, gax.WithClientLogging(logging))
+		client.CallOptions.SummarizeIntelligenceFindings = append(client.CallOptions.SummarizeIntelligenceFindings, gax.WithClientLogging(logging))
+		client.CallOptions.GetIntelligenceFindingRevision = append(client.CallOptions.GetIntelligenceFindingRevision, gax.WithClientLogging(logging))
+		client.CallOptions.ListIntelligenceFindingRevisions = append(client.CallOptions.ListIntelligenceFindingRevisions, gax.WithClientLogging(logging))
+		client.CallOptions.ViewObjectFullContext = append(client.CallOptions.ViewObjectFullContext, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -1513,11 +1620,11 @@ func NewStorageControlRESTClient(ctx context.Context, opts ...option.ClientOptio
 		return nil, err
 	}
 
-	callOpts := defaultStorageControlRESTCallOptions()
+	client := StorageControlClient{CallOptions: defaultStorageControlRESTCallOptions()}
 	c := &storageControlRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -1534,50 +1641,154 @@ func NewStorageControlRESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.CreateFolder = append(callOpts.CreateFolder, gax.WithClientMetrics(metrics))
-		callOpts.DeleteFolder = append(callOpts.DeleteFolder, gax.WithClientMetrics(metrics))
-		callOpts.GetFolder = append(callOpts.GetFolder, gax.WithClientMetrics(metrics))
-		callOpts.ListFolders = append(callOpts.ListFolders, gax.WithClientMetrics(metrics))
-		callOpts.RenameFolder = append(callOpts.RenameFolder, gax.WithClientMetrics(metrics))
-		callOpts.DeleteFolderRecursive = append(callOpts.DeleteFolderRecursive, gax.WithClientMetrics(metrics))
-		callOpts.GetStorageLayout = append(callOpts.GetStorageLayout, gax.WithClientMetrics(metrics))
-		callOpts.CreateManagedFolder = append(callOpts.CreateManagedFolder, gax.WithClientMetrics(metrics))
-		callOpts.DeleteManagedFolder = append(callOpts.DeleteManagedFolder, gax.WithClientMetrics(metrics))
-		callOpts.GetManagedFolder = append(callOpts.GetManagedFolder, gax.WithClientMetrics(metrics))
-		callOpts.ListManagedFolders = append(callOpts.ListManagedFolders, gax.WithClientMetrics(metrics))
-		callOpts.UpdateManagedFolder = append(callOpts.UpdateManagedFolder, gax.WithClientMetrics(metrics))
-		callOpts.CreateAnywhereCache = append(callOpts.CreateAnywhereCache, gax.WithClientMetrics(metrics))
-		callOpts.UpdateAnywhereCache = append(callOpts.UpdateAnywhereCache, gax.WithClientMetrics(metrics))
-		callOpts.DisableAnywhereCache = append(callOpts.DisableAnywhereCache, gax.WithClientMetrics(metrics))
-		callOpts.PauseAnywhereCache = append(callOpts.PauseAnywhereCache, gax.WithClientMetrics(metrics))
-		callOpts.ResumeAnywhereCache = append(callOpts.ResumeAnywhereCache, gax.WithClientMetrics(metrics))
-		callOpts.GetAnywhereCache = append(callOpts.GetAnywhereCache, gax.WithClientMetrics(metrics))
-		callOpts.ListAnywhereCaches = append(callOpts.ListAnywhereCaches, gax.WithClientMetrics(metrics))
-		callOpts.CreateRapidCache = append(callOpts.CreateRapidCache, gax.WithClientMetrics(metrics))
-		callOpts.UpdateRapidCache = append(callOpts.UpdateRapidCache, gax.WithClientMetrics(metrics))
-		callOpts.DisableRapidCache = append(callOpts.DisableRapidCache, gax.WithClientMetrics(metrics))
-		callOpts.GetRapidCache = append(callOpts.GetRapidCache, gax.WithClientMetrics(metrics))
-		callOpts.ListRapidCaches = append(callOpts.ListRapidCaches, gax.WithClientMetrics(metrics))
-		callOpts.GetProjectIntelligenceConfig = append(callOpts.GetProjectIntelligenceConfig, gax.WithClientMetrics(metrics))
-		callOpts.UpdateProjectIntelligenceConfig = append(callOpts.UpdateProjectIntelligenceConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetFolderIntelligenceConfig = append(callOpts.GetFolderIntelligenceConfig, gax.WithClientMetrics(metrics))
-		callOpts.UpdateFolderIntelligenceConfig = append(callOpts.UpdateFolderIntelligenceConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetOrganizationIntelligenceConfig = append(callOpts.GetOrganizationIntelligenceConfig, gax.WithClientMetrics(metrics))
-		callOpts.UpdateOrganizationIntelligenceConfig = append(callOpts.UpdateOrganizationIntelligenceConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.GetIntelligenceFinding = append(callOpts.GetIntelligenceFinding, gax.WithClientMetrics(metrics))
-		callOpts.ListIntelligenceFindings = append(callOpts.ListIntelligenceFindings, gax.WithClientMetrics(metrics))
-		callOpts.SummarizeIntelligenceFindings = append(callOpts.SummarizeIntelligenceFindings, gax.WithClientMetrics(metrics))
-		callOpts.GetIntelligenceFindingRevision = append(callOpts.GetIntelligenceFindingRevision, gax.WithClientMetrics(metrics))
-		callOpts.ListIntelligenceFindingRevisions = append(callOpts.ListIntelligenceFindingRevisions, gax.WithClientMetrics(metrics))
-		callOpts.ViewObjectFullContext = append(callOpts.ViewObjectFullContext, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateFolder = append(client.CallOptions.CreateFolder, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteFolder = append(client.CallOptions.DeleteFolder, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetFolder = append(client.CallOptions.GetFolder, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListFolders = append(client.CallOptions.ListFolders, gax.WithClientMetrics(metrics))
+		client.CallOptions.RenameFolder = append(client.CallOptions.RenameFolder, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteFolderRecursive = append(client.CallOptions.DeleteFolderRecursive, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetStorageLayout = append(client.CallOptions.GetStorageLayout, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateManagedFolder = append(client.CallOptions.CreateManagedFolder, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteManagedFolder = append(client.CallOptions.DeleteManagedFolder, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetManagedFolder = append(client.CallOptions.GetManagedFolder, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListManagedFolders = append(client.CallOptions.ListManagedFolders, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateManagedFolder = append(client.CallOptions.UpdateManagedFolder, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateAnywhereCache = append(client.CallOptions.CreateAnywhereCache, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateAnywhereCache = append(client.CallOptions.UpdateAnywhereCache, gax.WithClientMetrics(metrics))
+		client.CallOptions.DisableAnywhereCache = append(client.CallOptions.DisableAnywhereCache, gax.WithClientMetrics(metrics))
+		client.CallOptions.PauseAnywhereCache = append(client.CallOptions.PauseAnywhereCache, gax.WithClientMetrics(metrics))
+		client.CallOptions.ResumeAnywhereCache = append(client.CallOptions.ResumeAnywhereCache, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAnywhereCache = append(client.CallOptions.GetAnywhereCache, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAnywhereCaches = append(client.CallOptions.ListAnywhereCaches, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateRapidCache = append(client.CallOptions.CreateRapidCache, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateRapidCache = append(client.CallOptions.UpdateRapidCache, gax.WithClientMetrics(metrics))
+		client.CallOptions.DisableRapidCache = append(client.CallOptions.DisableRapidCache, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetRapidCache = append(client.CallOptions.GetRapidCache, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListRapidCaches = append(client.CallOptions.ListRapidCaches, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetProjectIntelligenceConfig = append(client.CallOptions.GetProjectIntelligenceConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateProjectIntelligenceConfig = append(client.CallOptions.UpdateProjectIntelligenceConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetFolderIntelligenceConfig = append(client.CallOptions.GetFolderIntelligenceConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateFolderIntelligenceConfig = append(client.CallOptions.UpdateFolderIntelligenceConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOrganizationIntelligenceConfig = append(client.CallOptions.GetOrganizationIntelligenceConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateOrganizationIntelligenceConfig = append(client.CallOptions.UpdateOrganizationIntelligenceConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIntelligenceFinding = append(client.CallOptions.GetIntelligenceFinding, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListIntelligenceFindings = append(client.CallOptions.ListIntelligenceFindings, gax.WithClientMetrics(metrics))
+		client.CallOptions.SummarizeIntelligenceFindings = append(client.CallOptions.SummarizeIntelligenceFindings, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIntelligenceFindingRevision = append(client.CallOptions.GetIntelligenceFindingRevision, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListIntelligenceFindingRevisions = append(client.CallOptions.ListIntelligenceFindingRevisions, gax.WithClientMetrics(metrics))
+		client.CallOptions.ViewObjectFullContext = append(client.CallOptions.ViewObjectFullContext, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "storage",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/storage/control/apiv2",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "storage.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateFolder = append(client.CallOptions.CreateFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteFolder = append(client.CallOptions.DeleteFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.GetFolder = append(client.CallOptions.GetFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.ListFolders = append(client.CallOptions.ListFolders, gax.WithClientTracing(tracing))
+		client.CallOptions.RenameFolder = append(client.CallOptions.RenameFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteFolderRecursive = append(client.CallOptions.DeleteFolderRecursive, gax.WithClientTracing(tracing))
+		client.CallOptions.GetStorageLayout = append(client.CallOptions.GetStorageLayout, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateManagedFolder = append(client.CallOptions.CreateManagedFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteManagedFolder = append(client.CallOptions.DeleteManagedFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.GetManagedFolder = append(client.CallOptions.GetManagedFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.ListManagedFolders = append(client.CallOptions.ListManagedFolders, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateManagedFolder = append(client.CallOptions.UpdateManagedFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAnywhereCache = append(client.CallOptions.CreateAnywhereCache, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAnywhereCache = append(client.CallOptions.UpdateAnywhereCache, gax.WithClientTracing(tracing))
+		client.CallOptions.DisableAnywhereCache = append(client.CallOptions.DisableAnywhereCache, gax.WithClientTracing(tracing))
+		client.CallOptions.PauseAnywhereCache = append(client.CallOptions.PauseAnywhereCache, gax.WithClientTracing(tracing))
+		client.CallOptions.ResumeAnywhereCache = append(client.CallOptions.ResumeAnywhereCache, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAnywhereCache = append(client.CallOptions.GetAnywhereCache, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAnywhereCaches = append(client.CallOptions.ListAnywhereCaches, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateRapidCache = append(client.CallOptions.CreateRapidCache, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateRapidCache = append(client.CallOptions.UpdateRapidCache, gax.WithClientTracing(tracing))
+		client.CallOptions.DisableRapidCache = append(client.CallOptions.DisableRapidCache, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRapidCache = append(client.CallOptions.GetRapidCache, gax.WithClientTracing(tracing))
+		client.CallOptions.ListRapidCaches = append(client.CallOptions.ListRapidCaches, gax.WithClientTracing(tracing))
+		client.CallOptions.GetProjectIntelligenceConfig = append(client.CallOptions.GetProjectIntelligenceConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateProjectIntelligenceConfig = append(client.CallOptions.UpdateProjectIntelligenceConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetFolderIntelligenceConfig = append(client.CallOptions.GetFolderIntelligenceConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateFolderIntelligenceConfig = append(client.CallOptions.UpdateFolderIntelligenceConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOrganizationIntelligenceConfig = append(client.CallOptions.GetOrganizationIntelligenceConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateOrganizationIntelligenceConfig = append(client.CallOptions.UpdateOrganizationIntelligenceConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIntelligenceFinding = append(client.CallOptions.GetIntelligenceFinding, gax.WithClientTracing(tracing))
+		client.CallOptions.ListIntelligenceFindings = append(client.CallOptions.ListIntelligenceFindings, gax.WithClientTracing(tracing))
+		client.CallOptions.SummarizeIntelligenceFindings = append(client.CallOptions.SummarizeIntelligenceFindings, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIntelligenceFindingRevision = append(client.CallOptions.GetIntelligenceFindingRevision, gax.WithClientTracing(tracing))
+		client.CallOptions.ListIntelligenceFindingRevisions = append(client.CallOptions.ListIntelligenceFindingRevisions, gax.WithClientTracing(tracing))
+		client.CallOptions.ViewObjectFullContext = append(client.CallOptions.ViewObjectFullContext, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "storage",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/storage/control/apiv2",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "storage.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateFolder = append(client.CallOptions.CreateFolder, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteFolder = append(client.CallOptions.DeleteFolder, gax.WithClientLogging(logging))
+		client.CallOptions.GetFolder = append(client.CallOptions.GetFolder, gax.WithClientLogging(logging))
+		client.CallOptions.ListFolders = append(client.CallOptions.ListFolders, gax.WithClientLogging(logging))
+		client.CallOptions.RenameFolder = append(client.CallOptions.RenameFolder, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteFolderRecursive = append(client.CallOptions.DeleteFolderRecursive, gax.WithClientLogging(logging))
+		client.CallOptions.GetStorageLayout = append(client.CallOptions.GetStorageLayout, gax.WithClientLogging(logging))
+		client.CallOptions.CreateManagedFolder = append(client.CallOptions.CreateManagedFolder, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteManagedFolder = append(client.CallOptions.DeleteManagedFolder, gax.WithClientLogging(logging))
+		client.CallOptions.GetManagedFolder = append(client.CallOptions.GetManagedFolder, gax.WithClientLogging(logging))
+		client.CallOptions.ListManagedFolders = append(client.CallOptions.ListManagedFolders, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateManagedFolder = append(client.CallOptions.UpdateManagedFolder, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAnywhereCache = append(client.CallOptions.CreateAnywhereCache, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAnywhereCache = append(client.CallOptions.UpdateAnywhereCache, gax.WithClientLogging(logging))
+		client.CallOptions.DisableAnywhereCache = append(client.CallOptions.DisableAnywhereCache, gax.WithClientLogging(logging))
+		client.CallOptions.PauseAnywhereCache = append(client.CallOptions.PauseAnywhereCache, gax.WithClientLogging(logging))
+		client.CallOptions.ResumeAnywhereCache = append(client.CallOptions.ResumeAnywhereCache, gax.WithClientLogging(logging))
+		client.CallOptions.GetAnywhereCache = append(client.CallOptions.GetAnywhereCache, gax.WithClientLogging(logging))
+		client.CallOptions.ListAnywhereCaches = append(client.CallOptions.ListAnywhereCaches, gax.WithClientLogging(logging))
+		client.CallOptions.CreateRapidCache = append(client.CallOptions.CreateRapidCache, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateRapidCache = append(client.CallOptions.UpdateRapidCache, gax.WithClientLogging(logging))
+		client.CallOptions.DisableRapidCache = append(client.CallOptions.DisableRapidCache, gax.WithClientLogging(logging))
+		client.CallOptions.GetRapidCache = append(client.CallOptions.GetRapidCache, gax.WithClientLogging(logging))
+		client.CallOptions.ListRapidCaches = append(client.CallOptions.ListRapidCaches, gax.WithClientLogging(logging))
+		client.CallOptions.GetProjectIntelligenceConfig = append(client.CallOptions.GetProjectIntelligenceConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateProjectIntelligenceConfig = append(client.CallOptions.UpdateProjectIntelligenceConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetFolderIntelligenceConfig = append(client.CallOptions.GetFolderIntelligenceConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateFolderIntelligenceConfig = append(client.CallOptions.UpdateFolderIntelligenceConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetOrganizationIntelligenceConfig = append(client.CallOptions.GetOrganizationIntelligenceConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateOrganizationIntelligenceConfig = append(client.CallOptions.UpdateOrganizationIntelligenceConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.GetIntelligenceFinding = append(client.CallOptions.GetIntelligenceFinding, gax.WithClientLogging(logging))
+		client.CallOptions.ListIntelligenceFindings = append(client.CallOptions.ListIntelligenceFindings, gax.WithClientLogging(logging))
+		client.CallOptions.SummarizeIntelligenceFindings = append(client.CallOptions.SummarizeIntelligenceFindings, gax.WithClientLogging(logging))
+		client.CallOptions.GetIntelligenceFindingRevision = append(client.CallOptions.GetIntelligenceFindingRevision, gax.WithClientLogging(logging))
+		client.CallOptions.ListIntelligenceFindingRevisions = append(client.CallOptions.ListIntelligenceFindingRevisions, gax.WithClientLogging(logging))
+		client.CallOptions.ViewObjectFullContext = append(client.CallOptions.ViewObjectFullContext, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -1585,7 +1796,8 @@ func NewStorageControlRESTClient(ctx context.Context, opts ...option.ClientOptio
 	}
 	c.LROClient = &opClient
 
-	return &StorageControlClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultStorageControlRESTClientOptions() []option.ClientOption {
@@ -1639,9 +1851,6 @@ func (c *storageControlGRPCClient) CreateFolder(ctx context.Context, req *contro
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/CreateFolder")
 	}
@@ -1675,9 +1884,6 @@ func (c *storageControlGRPCClient) DeleteFolder(ctx context.Context, req *contro
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/DeleteFolder")
 	}
@@ -1707,9 +1913,6 @@ func (c *storageControlGRPCClient) GetFolder(ctx context.Context, req *controlpb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/GetFolder")
 	}
@@ -1743,9 +1946,6 @@ func (c *storageControlGRPCClient) ListFolders(ctx context.Context, req *control
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/ListFolders")
 	}
@@ -1804,9 +2004,6 @@ func (c *storageControlGRPCClient) RenameFolder(ctx context.Context, req *contro
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/RenameFolder")
 	}
@@ -1846,9 +2043,6 @@ func (c *storageControlGRPCClient) DeleteFolderRecursive(ctx context.Context, re
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/DeleteFolderRecursive")
 	}
@@ -1888,9 +2082,6 @@ func (c *storageControlGRPCClient) GetStorageLayout(ctx context.Context, req *co
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/GetStorageLayout")
 	}
@@ -1924,9 +2115,6 @@ func (c *storageControlGRPCClient) CreateManagedFolder(ctx context.Context, req 
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/CreateManagedFolder")
 	}
@@ -1960,9 +2148,6 @@ func (c *storageControlGRPCClient) DeleteManagedFolder(ctx context.Context, req 
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/DeleteManagedFolder")
 	}
@@ -1992,9 +2177,6 @@ func (c *storageControlGRPCClient) GetManagedFolder(ctx context.Context, req *co
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/GetManagedFolder")
 	}
@@ -2028,9 +2210,6 @@ func (c *storageControlGRPCClient) ListManagedFolders(ctx context.Context, req *
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/ListManagedFolders")
 	}
@@ -2092,6 +2271,9 @@ func (c *storageControlGRPCClient) UpdateManagedFolder(ctx context.Context, req 
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/UpdateManagedFolder")
 	}
+	if req != nil && req.GetRequestId() == "" {
+		req.RequestId = uuid.NewString()
+	}
 	opts = append((*c.CallOptions).UpdateManagedFolder[0:len((*c.CallOptions).UpdateManagedFolder):len((*c.CallOptions).UpdateManagedFolder)], opts...)
 	var resp *controlpb.ManagedFolder
 	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2119,9 +2301,6 @@ func (c *storageControlGRPCClient) CreateAnywhereCache(ctx context.Context, req 
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/CreateAnywhereCache")
 	}
@@ -2200,9 +2379,6 @@ func (c *storageControlGRPCClient) DisableAnywhereCache(ctx context.Context, req
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/DisableAnywhereCache")
 	}
@@ -2236,9 +2412,6 @@ func (c *storageControlGRPCClient) PauseAnywhereCache(ctx context.Context, req *
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/PauseAnywhereCache")
 	}
@@ -2272,9 +2445,6 @@ func (c *storageControlGRPCClient) ResumeAnywhereCache(ctx context.Context, req 
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/ResumeAnywhereCache")
 	}
@@ -2308,9 +2478,6 @@ func (c *storageControlGRPCClient) GetAnywhereCache(ctx context.Context, req *co
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/GetAnywhereCache")
 	}
@@ -2344,9 +2511,6 @@ func (c *storageControlGRPCClient) ListAnywhereCaches(ctx context.Context, req *
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/ListAnywhereCaches")
 	}
@@ -2405,11 +2569,11 @@ func (c *storageControlGRPCClient) CreateRapidCache(ctx context.Context, req *co
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/CreateRapidCache")
+	}
+	if req != nil && req.GetRequestId() == "" {
+		req.RequestId = uuid.NewString()
 	}
 	opts = append((*c.CallOptions).CreateRapidCache[0:len((*c.CallOptions).CreateRapidCache):len((*c.CallOptions).CreateRapidCache)], opts...)
 	var resp *longrunningpb.Operation
@@ -2447,6 +2611,9 @@ func (c *storageControlGRPCClient) UpdateRapidCache(ctx context.Context, req *co
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/UpdateRapidCache")
 	}
+	if req != nil && req.GetRequestId() == "" {
+		req.RequestId = uuid.NewString()
+	}
 	opts = append((*c.CallOptions).UpdateRapidCache[0:len((*c.CallOptions).UpdateRapidCache):len((*c.CallOptions).UpdateRapidCache)], opts...)
 	var resp *longrunningpb.Operation
 	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2480,11 +2647,11 @@ func (c *storageControlGRPCClient) DisableRapidCache(ctx context.Context, req *c
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/DisableRapidCache")
+	}
+	if req != nil && req.GetRequestId() == "" {
+		req.RequestId = uuid.NewString()
 	}
 	opts = append((*c.CallOptions).DisableRapidCache[0:len((*c.CallOptions).DisableRapidCache):len((*c.CallOptions).DisableRapidCache)], opts...)
 	var resp *longrunningpb.Operation
@@ -2519,11 +2686,11 @@ func (c *storageControlGRPCClient) GetRapidCache(ctx context.Context, req *contr
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/GetRapidCache")
+	}
+	if req != nil && req.GetRequestId() == "" {
+		req.RequestId = uuid.NewString()
 	}
 	opts = append((*c.CallOptions).GetRapidCache[0:len((*c.CallOptions).GetRapidCache):len((*c.CallOptions).GetRapidCache)], opts...)
 	var resp *controlpb.RapidCache
@@ -2552,9 +2719,6 @@ func (c *storageControlGRPCClient) ListRapidCaches(ctx context.Context, req *con
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/ListRapidCaches")
 	}
@@ -2604,9 +2768,6 @@ func (c *storageControlGRPCClient) GetProjectIntelligenceConfig(ctx context.Cont
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/GetProjectIntelligenceConfig")
 	}
@@ -2631,6 +2792,9 @@ func (c *storageControlGRPCClient) UpdateProjectIntelligenceConfig(ctx context.C
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/UpdateProjectIntelligenceConfig")
 	}
+	if req != nil && req.GetRequestId() == "" {
+		req.RequestId = uuid.NewString()
+	}
 	opts = append((*c.CallOptions).UpdateProjectIntelligenceConfig[0:len((*c.CallOptions).UpdateProjectIntelligenceConfig):len((*c.CallOptions).UpdateProjectIntelligenceConfig)], opts...)
 	var resp *controlpb.IntelligenceConfig
 	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2649,9 +2813,6 @@ func (c *storageControlGRPCClient) GetFolderIntelligenceConfig(ctx context.Conte
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/GetFolderIntelligenceConfig")
 	}
@@ -2676,6 +2837,9 @@ func (c *storageControlGRPCClient) UpdateFolderIntelligenceConfig(ctx context.Co
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/UpdateFolderIntelligenceConfig")
 	}
+	if req != nil && req.GetRequestId() == "" {
+		req.RequestId = uuid.NewString()
+	}
 	opts = append((*c.CallOptions).UpdateFolderIntelligenceConfig[0:len((*c.CallOptions).UpdateFolderIntelligenceConfig):len((*c.CallOptions).UpdateFolderIntelligenceConfig)], opts...)
 	var resp *controlpb.IntelligenceConfig
 	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2694,9 +2858,6 @@ func (c *storageControlGRPCClient) GetOrganizationIntelligenceConfig(ctx context
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/GetOrganizationIntelligenceConfig")
 	}
@@ -2720,6 +2881,9 @@ func (c *storageControlGRPCClient) UpdateOrganizationIntelligenceConfig(ctx cont
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/UpdateOrganizationIntelligenceConfig")
+	}
+	if req != nil && req.GetRequestId() == "" {
+		req.RequestId = uuid.NewString()
 	}
 	opts = append((*c.CallOptions).UpdateOrganizationIntelligenceConfig[0:len((*c.CallOptions).UpdateOrganizationIntelligenceConfig):len((*c.CallOptions).UpdateOrganizationIntelligenceConfig)], opts...)
 	var resp *controlpb.IntelligenceConfig
@@ -2751,9 +2915,6 @@ func (c *storageControlGRPCClient) GetIamPolicy(ctx context.Context, req *iampb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/GetIamPolicy")
 	}
@@ -2787,9 +2948,6 @@ func (c *storageControlGRPCClient) SetIamPolicy(ctx context.Context, req *iampb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/SetIamPolicy")
 	}
@@ -2826,9 +2984,6 @@ func (c *storageControlGRPCClient) TestIamPermissions(ctx context.Context, req *
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/TestIamPermissions")
 	}
@@ -2850,9 +3005,6 @@ func (c *storageControlGRPCClient) GetIntelligenceFinding(ctx context.Context, r
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/GetIntelligenceFinding")
 	}
@@ -2874,9 +3026,6 @@ func (c *storageControlGRPCClient) ListIntelligenceFindings(ctx context.Context,
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/ListIntelligenceFindings")
 	}
@@ -2975,9 +3124,6 @@ func (c *storageControlGRPCClient) GetIntelligenceFindingRevision(ctx context.Co
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/GetIntelligenceFindingRevision")
 	}
@@ -2999,9 +3145,6 @@ func (c *storageControlGRPCClient) ListIntelligenceFindingRevisions(ctx context.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/ListIntelligenceFindingRevisions")
 	}
@@ -3060,9 +3203,6 @@ func (c *storageControlGRPCClient) ViewObjectFullContext(ctx context.Context, re
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/ViewObjectFullContext")
 	}
@@ -3096,6 +3236,11 @@ func (c *storageControlRESTClient) CreateFolder(ctx context.Context, req *contro
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v/folders", req.GetParent())
 
 	params := url.Values{}
@@ -3125,9 +3270,6 @@ func (c *storageControlRESTClient) CreateFolder(ctx context.Context, req *contro
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/CreateFolder")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*/buckets/*}/folders")
@@ -3173,6 +3315,11 @@ func (c *storageControlRESTClient) DeleteFolder(ctx context.Context, req *contro
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -3204,13 +3351,11 @@ func (c *storageControlRESTClient) DeleteFolder(ctx context.Context, req *contro
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/DeleteFolder")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/buckets/*/folders/**}")
 	}
+	opts = append((*c.CallOptions).DeleteFolder[0:len((*c.CallOptions).DeleteFolder):len((*c.CallOptions).DeleteFolder)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3235,6 +3380,11 @@ func (c *storageControlRESTClient) GetFolder(ctx context.Context, req *controlpb
 	}
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
@@ -3268,9 +3418,6 @@ func (c *storageControlRESTClient) GetFolder(ctx context.Context, req *controlpb
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/GetFolder")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/buckets/*/folders/**}")
@@ -3309,6 +3456,11 @@ func (c *storageControlRESTClient) GetFolder(ctx context.Context, req *controlpb
 // ListFolders retrieves a list of folders. This operation is only applicable to a
 // hierarchical namespace enabled bucket.
 func (c *storageControlRESTClient) ListFolders(ctx context.Context, req *controlpb.ListFoldersRequest, opts ...gax.CallOption) *FolderIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/ListFolders")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*/buckets/*}/folders")
+	}
+	opts = append((*c.CallOptions).ListFolders[0:len((*c.CallOptions).ListFolders):len((*c.CallOptions).ListFolders)], opts...)
 	it := &FolderIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3324,6 +3476,11 @@ func (c *storageControlRESTClient) ListFolders(ctx context.Context, req *control
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v2/%v/folders", req.GetParent())
@@ -3355,7 +3512,19 @@ func (c *storageControlRESTClient) ListFolders(ctx context.Context, req *control
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		routingHeaders := ""
+		routingHeadersMap := make(map[string]string)
+		if reg := regexp.MustCompile("(?P<bucket>.*)"); reg.MatchString(req.GetParent()) && len(url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])) > 0 {
+			routingHeadersMap["bucket"] = url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])
+		}
+		for headerName, headerValue := range routingHeadersMap {
+			routingHeaders = fmt.Sprintf("%s%s=%s&", routingHeaders, headerName, headerValue)
+		}
+		routingHeaders = strings.TrimSuffix(routingHeaders, "&")
+		hds := []string{"x-goog-request-params", routingHeaders}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3365,6 +3534,7 @@ func (c *storageControlRESTClient) ListFolders(ctx context.Context, req *control
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListFolders")
@@ -3418,6 +3588,11 @@ func (c *storageControlRESTClient) RenameFolder(ctx context.Context, req *contro
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v:rename", req.GetName())
 
 	params := url.Values{}
@@ -3440,13 +3615,11 @@ func (c *storageControlRESTClient) RenameFolder(ctx context.Context, req *contro
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/RenameFolder")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/buckets/*/folders/**}:rename")
 	}
+	opts = append((*c.CallOptions).RenameFolder[0:len((*c.CallOptions).RenameFolder):len((*c.CallOptions).RenameFolder)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3501,6 +3674,11 @@ func (c *storageControlRESTClient) DeleteFolderRecursive(ctx context.Context, re
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v:deleteRecursive", req.GetName())
 
 	params := url.Values{}
@@ -3523,13 +3701,11 @@ func (c *storageControlRESTClient) DeleteFolderRecursive(ctx context.Context, re
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/DeleteFolderRecursive")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/buckets/*/folders/**}:deleteRecursive")
 	}
+	opts = append((*c.CallOptions).DeleteFolderRecursive[0:len((*c.CallOptions).DeleteFolderRecursive):len((*c.CallOptions).DeleteFolderRecursive)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3577,6 +3753,11 @@ func (c *storageControlRESTClient) GetStorageLayout(ctx context.Context, req *co
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -3605,9 +3786,6 @@ func (c *storageControlRESTClient) GetStorageLayout(ctx context.Context, req *co
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/GetStorageLayout")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/buckets/*/storageLayout}")
@@ -3699,9 +3877,6 @@ func (c *storageControlRESTClient) CreateManagedFolder(ctx context.Context, req 
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/CreateManagedFolder")
 	}
@@ -3780,12 +3955,10 @@ func (c *storageControlRESTClient) DeleteManagedFolder(ctx context.Context, req 
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/DeleteManagedFolder")
 	}
+	opts = append((*c.CallOptions).DeleteManagedFolder[0:len((*c.CallOptions).DeleteManagedFolder):len((*c.CallOptions).DeleteManagedFolder)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3843,9 +4016,6 @@ func (c *storageControlRESTClient) GetManagedFolder(ctx context.Context, req *co
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/GetManagedFolder")
 	}
@@ -3882,6 +4052,10 @@ func (c *storageControlRESTClient) GetManagedFolder(ctx context.Context, req *co
 
 // ListManagedFolders retrieves a list of managed folders for a given bucket.
 func (c *storageControlRESTClient) ListManagedFolders(ctx context.Context, req *controlpb.ListManagedFoldersRequest, opts ...gax.CallOption) *ManagedFolderIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/ListManagedFolders")
+	}
+	opts = append((*c.CallOptions).ListManagedFolders[0:len((*c.CallOptions).ListManagedFolders):len((*c.CallOptions).ListManagedFolders)], opts...)
 	it := &ManagedFolderIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3920,7 +4094,19 @@ func (c *storageControlRESTClient) ListManagedFolders(ctx context.Context, req *
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		routingHeaders := ""
+		routingHeadersMap := make(map[string]string)
+		if reg := regexp.MustCompile("(?P<bucket>.*)"); reg.MatchString(req.GetParent()) && len(url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])) > 0 {
+			routingHeadersMap["bucket"] = url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])
+		}
+		for headerName, headerValue := range routingHeadersMap {
+			routingHeaders = fmt.Sprintf("%s%s=%s&", routingHeaders, headerName, headerValue)
+		}
+		routingHeaders = strings.TrimSuffix(routingHeaders, "&")
+		hds := []string{"x-goog-request-params", routingHeaders}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3930,6 +4116,7 @@ func (c *storageControlRESTClient) ListManagedFolders(ctx context.Context, req *
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListManagedFolders")
@@ -3968,6 +4155,9 @@ func (c *storageControlRESTClient) ListManagedFolders(ctx context.Context, req *
 // UpdateManagedFolder updates a managed folder. Currently, this RPC only supports updating the
 // rapid_cache_config field.
 func (c *storageControlRESTClient) UpdateManagedFolder(ctx context.Context, req *controlpb.UpdateManagedFolderRequest, opts ...gax.CallOption) (*controlpb.ManagedFolder, error) {
+	if req != nil && req.GetRequestId() == "" {
+		req.RequestId = uuid.NewString()
+	}
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
 		return nil, err
@@ -4138,12 +4328,10 @@ func (c *storageControlRESTClient) CreateAnywhereCache(ctx context.Context, req 
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/CreateAnywhereCache")
 	}
+	opts = append((*c.CallOptions).CreateAnywhereCache[0:len((*c.CallOptions).CreateAnywhereCache):len((*c.CallOptions).CreateAnywhereCache)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4266,6 +4454,7 @@ func (c *storageControlRESTClient) UpdateAnywhereCache(ctx context.Context, req 
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/UpdateAnywhereCache")
 	}
+	opts = append((*c.CallOptions).UpdateAnywhereCache[0:len((*c.CallOptions).UpdateAnywhereCache):len((*c.CallOptions).UpdateAnywhereCache)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4342,9 +4531,6 @@ func (c *storageControlRESTClient) DisableAnywhereCache(ctx context.Context, req
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/DisableAnywhereCache")
 	}
@@ -4414,9 +4600,6 @@ func (c *storageControlRESTClient) PauseAnywhereCache(ctx context.Context, req *
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/PauseAnywhereCache")
 	}
@@ -4486,9 +4669,6 @@ func (c *storageControlRESTClient) ResumeAnywhereCache(ctx context.Context, req 
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/ResumeAnywhereCache")
 	}
@@ -4558,9 +4738,6 @@ func (c *storageControlRESTClient) GetAnywhereCache(ctx context.Context, req *co
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/GetAnywhereCache")
 	}
@@ -4597,6 +4774,10 @@ func (c *storageControlRESTClient) GetAnywhereCache(ctx context.Context, req *co
 
 // ListAnywhereCaches lists Anywhere Cache instances for a given bucket.
 func (c *storageControlRESTClient) ListAnywhereCaches(ctx context.Context, req *controlpb.ListAnywhereCachesRequest, opts ...gax.CallOption) *AnywhereCacheIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/ListAnywhereCaches")
+	}
+	opts = append((*c.CallOptions).ListAnywhereCaches[0:len((*c.CallOptions).ListAnywhereCaches):len((*c.CallOptions).ListAnywhereCaches)], opts...)
 	it := &AnywhereCacheIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4632,7 +4813,19 @@ func (c *storageControlRESTClient) ListAnywhereCaches(ctx context.Context, req *
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		routingHeaders := ""
+		routingHeadersMap := make(map[string]string)
+		if reg := regexp.MustCompile("(?P<bucket>.*)"); reg.MatchString(req.GetParent()) && len(url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])) > 0 {
+			routingHeadersMap["bucket"] = url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])
+		}
+		for headerName, headerValue := range routingHeadersMap {
+			routingHeaders = fmt.Sprintf("%s%s=%s&", routingHeaders, headerName, headerValue)
+		}
+		routingHeaders = strings.TrimSuffix(routingHeaders, "&")
+		hds := []string{"x-goog-request-params", routingHeaders}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4642,6 +4835,7 @@ func (c *storageControlRESTClient) ListAnywhereCaches(ctx context.Context, req *
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAnywhereCaches")
@@ -4679,6 +4873,9 @@ func (c *storageControlRESTClient) ListAnywhereCaches(ctx context.Context, req *
 
 // CreateRapidCache creates a Rapid Cache instance.
 func (c *storageControlRESTClient) CreateRapidCache(ctx context.Context, req *controlpb.CreateRapidCacheRequest, opts ...gax.CallOption) (*CreateRapidCacheOperation, error) {
+	if req != nil && req.GetRequestId() == "" {
+		req.RequestId = uuid.NewString()
+	}
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
 		return nil, err
@@ -4748,12 +4945,10 @@ func (c *storageControlRESTClient) CreateRapidCache(ctx context.Context, req *co
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/CreateRapidCache")
 	}
+	opts = append((*c.CallOptions).CreateRapidCache[0:len((*c.CallOptions).CreateRapidCache):len((*c.CallOptions).CreateRapidCache)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4794,6 +4989,9 @@ func (c *storageControlRESTClient) CreateRapidCache(ctx context.Context, req *co
 
 // UpdateRapidCache updates a Rapid Cache instance.
 func (c *storageControlRESTClient) UpdateRapidCache(ctx context.Context, req *controlpb.UpdateRapidCacheRequest, opts ...gax.CallOption) (*UpdateRapidCacheOperation, error) {
+	if req != nil && req.GetRequestId() == "" {
+		req.RequestId = uuid.NewString()
+	}
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
 		return nil, err
@@ -4872,6 +5070,7 @@ func (c *storageControlRESTClient) UpdateRapidCache(ctx context.Context, req *co
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/UpdateRapidCache")
 	}
+	opts = append((*c.CallOptions).UpdateRapidCache[0:len((*c.CallOptions).UpdateRapidCache):len((*c.CallOptions).UpdateRapidCache)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4912,6 +5111,9 @@ func (c *storageControlRESTClient) UpdateRapidCache(ctx context.Context, req *co
 
 // DisableRapidCache disables a Rapid Cache instance.
 func (c *storageControlRESTClient) DisableRapidCache(ctx context.Context, req *controlpb.DisableRapidCacheRequest, opts ...gax.CallOption) (*DisableRapidCacheOperation, error) {
+	if req != nil && req.GetRequestId() == "" {
+		req.RequestId = uuid.NewString()
+	}
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
 		return nil, err
@@ -4942,12 +5144,10 @@ func (c *storageControlRESTClient) DisableRapidCache(ctx context.Context, req *c
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/DisableRapidCache")
 	}
+	opts = append((*c.CallOptions).DisableRapidCache[0:len((*c.CallOptions).DisableRapidCache):len((*c.CallOptions).DisableRapidCache)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4988,6 +5188,9 @@ func (c *storageControlRESTClient) DisableRapidCache(ctx context.Context, req *c
 
 // GetRapidCache gets a Rapid Cache instance.
 func (c *storageControlRESTClient) GetRapidCache(ctx context.Context, req *controlpb.GetRapidCacheRequest, opts ...gax.CallOption) (*controlpb.RapidCache, error) {
+	if req != nil && req.GetRequestId() == "" {
+		req.RequestId = uuid.NewString()
+	}
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
 		return nil, err
@@ -5018,9 +5221,6 @@ func (c *storageControlRESTClient) GetRapidCache(ctx context.Context, req *contr
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/GetRapidCache")
 	}
@@ -5057,6 +5257,10 @@ func (c *storageControlRESTClient) GetRapidCache(ctx context.Context, req *contr
 
 // ListRapidCaches lists Rapid Cache instances for a given bucket.
 func (c *storageControlRESTClient) ListRapidCaches(ctx context.Context, req *controlpb.ListRapidCachesRequest, opts ...gax.CallOption) *RapidCacheIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/ListRapidCaches")
+	}
+	opts = append((*c.CallOptions).ListRapidCaches[0:len((*c.CallOptions).ListRapidCaches):len((*c.CallOptions).ListRapidCaches)], opts...)
 	it := &RapidCacheIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5092,7 +5296,19 @@ func (c *storageControlRESTClient) ListRapidCaches(ctx context.Context, req *con
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		routingHeaders := ""
+		routingHeadersMap := make(map[string]string)
+		if reg := regexp.MustCompile("(?P<bucket>.*)"); reg.MatchString(req.GetParent()) && len(url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])) > 0 {
+			routingHeadersMap["bucket"] = url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])
+		}
+		for headerName, headerValue := range routingHeadersMap {
+			routingHeaders = fmt.Sprintf("%s%s=%s&", routingHeaders, headerName, headerValue)
+		}
+		routingHeaders = strings.TrimSuffix(routingHeaders, "&")
+		hds := []string{"x-goog-request-params", routingHeaders}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5102,6 +5318,7 @@ func (c *storageControlRESTClient) ListRapidCaches(ctx context.Context, req *con
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListRapidCaches")
@@ -5143,6 +5360,11 @@ func (c *storageControlRESTClient) GetProjectIntelligenceConfig(ctx context.Cont
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -5156,9 +5378,6 @@ func (c *storageControlRESTClient) GetProjectIntelligenceConfig(ctx context.Cont
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/GetProjectIntelligenceConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/locations/*/intelligenceConfig}")
@@ -5196,6 +5415,9 @@ func (c *storageControlRESTClient) GetProjectIntelligenceConfig(ctx context.Cont
 
 // UpdateProjectIntelligenceConfig updates the Project scoped singleton IntelligenceConfig resource.
 func (c *storageControlRESTClient) UpdateProjectIntelligenceConfig(ctx context.Context, req *controlpb.UpdateProjectIntelligenceConfigRequest, opts ...gax.CallOption) (*controlpb.IntelligenceConfig, error) {
+	if req != nil && req.GetRequestId() == "" {
+		req.RequestId = uuid.NewString()
+	}
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
 	body := req.GetIntelligenceConfig()
 	jsonReq, err := m.Marshal(body)
@@ -5205,6 +5427,11 @@ func (c *storageControlRESTClient) UpdateProjectIntelligenceConfig(ctx context.C
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetIntelligenceConfig().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetIntelligenceConfig().GetName())
@@ -5271,6 +5498,11 @@ func (c *storageControlRESTClient) GetFolderIntelligenceConfig(ctx context.Conte
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -5284,9 +5516,6 @@ func (c *storageControlRESTClient) GetFolderIntelligenceConfig(ctx context.Conte
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/GetFolderIntelligenceConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=folders/*/locations/*/intelligenceConfig}")
@@ -5324,6 +5553,9 @@ func (c *storageControlRESTClient) GetFolderIntelligenceConfig(ctx context.Conte
 
 // UpdateFolderIntelligenceConfig updates the Folder scoped singleton IntelligenceConfig resource.
 func (c *storageControlRESTClient) UpdateFolderIntelligenceConfig(ctx context.Context, req *controlpb.UpdateFolderIntelligenceConfigRequest, opts ...gax.CallOption) (*controlpb.IntelligenceConfig, error) {
+	if req != nil && req.GetRequestId() == "" {
+		req.RequestId = uuid.NewString()
+	}
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
 	body := req.GetIntelligenceConfig()
 	jsonReq, err := m.Marshal(body)
@@ -5333,6 +5565,11 @@ func (c *storageControlRESTClient) UpdateFolderIntelligenceConfig(ctx context.Co
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetIntelligenceConfig().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetIntelligenceConfig().GetName())
@@ -5399,6 +5636,11 @@ func (c *storageControlRESTClient) GetOrganizationIntelligenceConfig(ctx context
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -5412,9 +5654,6 @@ func (c *storageControlRESTClient) GetOrganizationIntelligenceConfig(ctx context
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/GetOrganizationIntelligenceConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=organizations/*/locations/*/intelligenceConfig}")
@@ -5452,6 +5691,9 @@ func (c *storageControlRESTClient) GetOrganizationIntelligenceConfig(ctx context
 
 // UpdateOrganizationIntelligenceConfig updates the Organization scoped singleton IntelligenceConfig resource.
 func (c *storageControlRESTClient) UpdateOrganizationIntelligenceConfig(ctx context.Context, req *controlpb.UpdateOrganizationIntelligenceConfigRequest, opts ...gax.CallOption) (*controlpb.IntelligenceConfig, error) {
+	if req != nil && req.GetRequestId() == "" {
+		req.RequestId = uuid.NewString()
+	}
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
 	body := req.GetIntelligenceConfig()
 	jsonReq, err := m.Marshal(body)
@@ -5461,6 +5703,11 @@ func (c *storageControlRESTClient) UpdateOrganizationIntelligenceConfig(ctx cont
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetIntelligenceConfig().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetIntelligenceConfig().GetName())
@@ -5560,9 +5807,6 @@ func (c *storageControlRESTClient) GetIamPolicy(ctx context.Context, req *iampb.
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/GetIamPolicy")
 	}
@@ -5646,9 +5890,6 @@ func (c *storageControlRESTClient) SetIamPolicy(ctx context.Context, req *iampb.
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/SetIamPolicy")
 	}
@@ -5729,9 +5970,6 @@ func (c *storageControlRESTClient) TestIamPermissions(ctx context.Context, req *
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/TestIamPermissions")
 	}
@@ -5772,6 +6010,11 @@ func (c *storageControlRESTClient) GetIntelligenceFinding(ctx context.Context, r
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -5785,9 +6028,6 @@ func (c *storageControlRESTClient) GetIntelligenceFinding(ctx context.Context, r
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/GetIntelligenceFinding")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/locations/*/intelligenceFindings/*}")
@@ -5825,6 +6065,11 @@ func (c *storageControlRESTClient) GetIntelligenceFinding(ctx context.Context, r
 
 // ListIntelligenceFindings lists the IntelligenceFinding resources for the specified the project.
 func (c *storageControlRESTClient) ListIntelligenceFindings(ctx context.Context, req *controlpb.ListIntelligenceFindingsRequest, opts ...gax.CallOption) *IntelligenceFindingIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/ListIntelligenceFindings")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*/locations/*}/intelligenceFindings")
+	}
+	opts = append((*c.CallOptions).ListIntelligenceFindings[0:len((*c.CallOptions).ListIntelligenceFindings):len((*c.CallOptions).ListIntelligenceFindings)], opts...)
 	it := &IntelligenceFindingIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5840,6 +6085,11 @@ func (c *storageControlRESTClient) ListIntelligenceFindings(ctx context.Context,
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v2/%v/intelligenceFindings", req.GetParent())
@@ -5859,7 +6109,10 @@ func (c *storageControlRESTClient) ListIntelligenceFindings(ctx context.Context,
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5869,6 +6122,7 @@ func (c *storageControlRESTClient) ListIntelligenceFindings(ctx context.Context,
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListIntelligenceFindings")
@@ -5907,6 +6161,11 @@ func (c *storageControlRESTClient) ListIntelligenceFindings(ctx context.Context,
 // SummarizeIntelligenceFindings summarizes the intelligence findings for the specified scope (organization,
 // folder or project).
 func (c *storageControlRESTClient) SummarizeIntelligenceFindings(ctx context.Context, req *controlpb.SummarizeIntelligenceFindingsRequest, opts ...gax.CallOption) *FindingSummaryIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/SummarizeIntelligenceFindings")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*/locations/*}/intelligenceFindings:summarize")
+	}
+	opts = append((*c.CallOptions).SummarizeIntelligenceFindings[0:len((*c.CallOptions).SummarizeIntelligenceFindings):len((*c.CallOptions).SummarizeIntelligenceFindings)], opts...)
 	it := &FindingSummaryIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5924,6 +6183,11 @@ func (c *storageControlRESTClient) SummarizeIntelligenceFindings(ctx context.Con
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v2/%v/intelligenceFindings:summarize", req.GetParent())
 
 		params := url.Values{}
@@ -5938,13 +6202,16 @@ func (c *storageControlRESTClient) SummarizeIntelligenceFindings(ctx context.Con
 			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
 		}
 		if req.GetResourceScope() != 0 {
-			params.Add("resourceScope", fmt.Sprintf("%v", req.GetResourceScope()))
+			params.Add("resourceScope", fmt.Sprintf("%v", int32(req.GetResourceScope())))
 		}
 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5954,6 +6221,7 @@ func (c *storageControlRESTClient) SummarizeIntelligenceFindings(ctx context.Con
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SummarizeIntelligenceFindings")
@@ -5995,6 +6263,11 @@ func (c *storageControlRESTClient) GetIntelligenceFindingRevision(ctx context.Co
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -6008,9 +6281,6 @@ func (c *storageControlRESTClient) GetIntelligenceFindingRevision(ctx context.Co
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/GetIntelligenceFindingRevision")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/locations/*/intelligenceFindings/*/revisions/*}")
@@ -6048,6 +6318,11 @@ func (c *storageControlRESTClient) GetIntelligenceFindingRevision(ctx context.Co
 
 // ListIntelligenceFindingRevisions lists all the revisions of an IntelligenceFinding resource.
 func (c *storageControlRESTClient) ListIntelligenceFindingRevisions(ctx context.Context, req *controlpb.ListIntelligenceFindingRevisionsRequest, opts ...gax.CallOption) *IntelligenceFindingRevisionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/ListIntelligenceFindingRevisions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*/locations/*/intelligenceFindings/*}/revisions")
+	}
+	opts = append((*c.CallOptions).ListIntelligenceFindingRevisions[0:len((*c.CallOptions).ListIntelligenceFindingRevisions):len((*c.CallOptions).ListIntelligenceFindingRevisions)], opts...)
 	it := &IntelligenceFindingRevisionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6065,6 +6340,11 @@ func (c *storageControlRESTClient) ListIntelligenceFindingRevisions(ctx context.
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v2/%v/revisions", req.GetParent())
 
 		params := url.Values{}
@@ -6079,7 +6359,10 @@ func (c *storageControlRESTClient) ListIntelligenceFindingRevisions(ctx context.
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -6089,6 +6372,7 @@ func (c *storageControlRESTClient) ListIntelligenceFindingRevisions(ctx context.
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListIntelligenceFindingRevisions")
@@ -6138,6 +6422,11 @@ func (c *storageControlRESTClient) ViewObjectFullContext(ctx context.Context, re
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v:viewFullContext", req.GetName())
 
 	params := url.Values{}
@@ -6164,9 +6453,6 @@ func (c *storageControlRESTClient) ViewObjectFullContext(ctx context.Context, re
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//storage.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/ViewObjectFullContext")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/buckets/*/objects/**}:viewFullContext")

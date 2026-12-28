@@ -97,7 +97,7 @@ Four OTel histograms live on a **separate tracer type** — `sessionTracer` (`bi
 - **`session_name` is the pool-scoped name (bounded cardinality — one per pool per process)**, matching Java's `SessionPoolInfo.name`. It is NOT `Session.LogName` (which is per-session and unbounded — a fatal cardinality bug if ever stamped as a label).
 - `afe_location` = `PeerInfo.ApplicationFrontendSubzone`; empty when `PeerInfo` never arrived (pre-open close).
 - `session_type` = `SessionType.String()` (`READ`/`WRITE`).
-- `status` on `session.open_latencies` / `session.durations` = `"OK"` or `status.Code(err).String()`.
+- `status` on `session.open_latencies` / `session.durations` = `"OK"` (for `nil` error, and for `io.EOF` on `session.durations` representing clean server-side stream close — Java gRPC `Status.OK` parity) or `status.Code(err).String()`.
 - **Session-tracer metrics do NOT carry `cluster_id` / `zone_id`.** The axes are session-scoped, not attempt-scoped. Dashboards MUST NOT try to join session-tracer histograms against `attempt_latencies`/`operation_latencies` on cluster/zone keys — the invariants that populate those keys (`invariant #1`) don't apply here.
 
 **Histogram bucket contract.**

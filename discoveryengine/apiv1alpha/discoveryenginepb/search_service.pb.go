@@ -827,8 +827,7 @@ type SearchRequest struct {
 	// When paginating, all other parameters provided to
 	// [SearchService.Search][google.cloud.discoveryengine.v1alpha.SearchService.Search]
 	// must match the call that provided the page token. Otherwise, an
-	//
-	//	`INVALID_ARGUMENT`  error is returned.
+	//  `INVALID_ARGUMENT`  error is returned.
 	PageToken string `protobuf:"bytes,5,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	// A 0-indexed integer that specifies the current offset (that is, starting
 	// result location, amongst the
@@ -915,17 +914,17 @@ type SearchRequest struct {
 	//
 	// For public website search only, supported values are:
 	//
-	//   - `user_country_code`: string. Default empty. If set to non-empty, results
-	//     are restricted or boosted based on the location provided.
-	//     For example, `user_country_code: "au"`
+	// * `user_country_code`: string. Default empty. If set to non-empty, results
+	//    are restricted or boosted based on the location provided.
+	//    For example, `user_country_code: "au"`
 	//
-	//     For available codes see [Country
-	//     Codes](https://developers.google.com/custom-search/docs/json_api_reference#countryCodes)
+	//    For available codes see [Country
+	//    Codes](https://developers.google.com/custom-search/docs/json_api_reference#countryCodes)
 	//
-	//   - `search_type`: double. Default empty. Enables non-webpage searching
-	//     depending on the value. The only valid non-default value is 1,
-	//     which enables image searching.
-	//     For example, `search_type: 1`
+	// * `search_type`: double. Default empty. Enables non-webpage searching
+	//    depending on the value. The only valid non-default value is 1,
+	//    which enables image searching.
+	//    For example, `search_type: 1`
 	Params map[string]*structpb.Value `protobuf:"bytes,11,rep,name=params,proto3" json:"params,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// The query expansion specification that specifies the conditions under which
 	// query expansion occurs.
@@ -973,28 +972,26 @@ type SearchRequest struct {
 	// is not provided or set to `RANK_BY_EMBEDDING`, it should be a single
 	// function or multiple functions that are joined by "+".
 	//
-	//   - ranking_expression = function, { " + ", function };
+	//   * ranking_expression = function, { " + ", function };
 	//
 	// Supported functions:
 	//
-	//   - double * relevance_score
-	//   - double * dotProduct(embedding_field_path)
+	//   * double * relevance_score
+	//   * double * dotProduct(embedding_field_path)
 	//
 	// Function variables:
 	//
-	//   - `relevance_score`: pre-defined keywords, used for measure relevance
-	//     between query and document.
+	//   * `relevance_score`: pre-defined keywords, used for measure relevance
+	//   between query and document.
+	//   * `embedding_field_path`: the document embedding field
+	//   used with query embedding vector.
+	//   * `dotProduct`: embedding function between `embedding_field_path` and
+	//   query embedding vector.
 	//
-	//   - `embedding_field_path`: the document embedding field
-	//     used with query embedding vector.
+	//  Example ranking expression:
 	//
-	//   - `dotProduct`: embedding function between `embedding_field_path` and
-	//     query embedding vector.
-	//
-	//     Example ranking expression:
-	//
-	//     If document has an embedding field doc_embedding, the ranking expression
-	//     could be `0.5 * relevance_score + 0.3 * dotProduct(doc_embedding)`.
+	//    If document has an embedding field doc_embedding, the ranking expression
+	//    could be `0.5 * relevance_score + 0.3 * dotProduct(doc_embedding)`.
 	//
 	// If
 	// [ranking_expression_backend][google.cloud.discoveryengine.v1alpha.SearchRequest.ranking_expression_backend]
@@ -1002,65 +999,57 @@ type SearchRequest struct {
 	// combinations of those chained using + or
 	// * operators) are supported:
 	//
-	//   - `double`
+	//   * `double`
+	//   * `signal`
+	//   * `log(signal)`
+	//   * `exp(signal)`
+	//   * `rr(signal, double > 0)`  -- reciprocal rank transformation with second
+	//   argument being a denominator constant.
+	//   * `is_nan(signal)` -- returns 0 if signal is NaN, 1 otherwise.
+	//   * `fill_nan(signal1, signal2 | double)` -- if signal1 is NaN, returns
+	//   signal2 | double, else returns signal1.
 	//
-	//   - `signal`
-	//
-	//   - `log(signal)`
-	//
-	//   - `exp(signal)`
-	//
-	//   - `rr(signal, double > 0)`  -- reciprocal rank transformation with second
-	//     argument being a denominator constant.
-	//
-	//   - `is_nan(signal)` -- returns 0 if signal is NaN, 1 otherwise.
-	//
-	//   - `fill_nan(signal1, signal2 | double)` -- if signal1 is NaN, returns
-	//     signal2 | double, else returns signal1.
-	//
-	//     Here are a few examples of ranking formulas that use the supported
-	//     ranking expression types:
+	//   Here are a few examples of ranking formulas that use the supported
+	//   ranking expression types:
 	//
 	//   - `0.2 * semantic_similarity_score + 0.8 * log(keyword_similarity_score)`
-	//     -- mostly rank by the logarithm of `keyword_similarity_score` with slight
-	//     `semantic_smilarity_score` adjustment.
-	//
+	//   -- mostly rank by the logarithm of `keyword_similarity_score` with slight
+	//   `semantic_smilarity_score` adjustment.
 	//   - `0.2 * exp(fill_nan(semantic_similarity_score, 0)) + 0.3 *
-	//     is_nan(keyword_similarity_score)` -- rank by the exponent of
-	//     `semantic_similarity_score` filling the value with 0 if it's NaN, also
-	//     add constant 0.3 adjustment to the final score if
-	//     `semantic_similarity_score` is NaN.
-	//
+	//   is_nan(keyword_similarity_score)` -- rank by the exponent of
+	//   `semantic_similarity_score` filling the value with 0 if it's NaN, also
+	//   add constant 0.3 adjustment to the final score if
+	//   `semantic_similarity_score` is NaN.
 	//   - `0.2 * rr(semantic_similarity_score, 16) + 0.8 *
-	//     rr(keyword_similarity_score, 16)` -- mostly rank by the reciprocal rank
-	//     of `keyword_similarity_score` with slight adjustment of reciprocal rank
-	//     of `semantic_smilarity_score`.
+	//   rr(keyword_similarity_score, 16)` -- mostly rank by the reciprocal rank
+	//   of `keyword_similarity_score` with slight adjustment of reciprocal rank
+	//   of `semantic_smilarity_score`.
 	//
 	// The following signals are supported:
 	//
-	//   - `semantic_similarity_score`: semantic similarity adjustment that is
-	//     calculated using the embeddings generated by a proprietary Google model.
-	//     This score determines how semantically similar a search query is to a
-	//     document.
-	//   - `keyword_similarity_score`: keyword match adjustment uses the Best
-	//     Match 25 (BM25) ranking function. This score is calculated using a
-	//     probabilistic model to estimate the probability that a document is
-	//     relevant to a given query.
-	//   - `relevance_score`: semantic relevance adjustment that uses a
-	//     proprietary Google model to determine the meaning and intent behind a
-	//     user's query in context with the content in the documents.
-	//   - `pctr_rank`: predicted conversion rate adjustment as a rank use
-	//     predicted Click-through rate (pCTR) to gauge the relevance and
-	//     attractiveness of a search result from a user's perspective. A higher
-	//     pCTR suggests that the result is more likely to satisfy the user's query
-	//     and intent, making it a valuable signal for ranking.
-	//   - `freshness_rank`: freshness adjustment as a rank
-	//   - `document_age`: The time in hours elapsed since the document was last
-	//     updated, a floating-point number (e.g., 0.25 means 15 minutes).
-	//   - `topicality_rank`: topicality adjustment as a rank. Uses proprietary
-	//     Google model to determine the keyword-based overlap between the query and
-	//     the document.
-	//   - `base_rank`: the default rank of the result
+	//   * `semantic_similarity_score`: semantic similarity adjustment that is
+	//   calculated using the embeddings generated by a proprietary Google model.
+	//   This score determines how semantically similar a search query is to a
+	//   document.
+	//   * `keyword_similarity_score`: keyword match adjustment uses the Best
+	//   Match 25 (BM25) ranking function. This score is calculated using a
+	//   probabilistic model to estimate the probability that a document is
+	//   relevant to a given query.
+	//   * `relevance_score`: semantic relevance adjustment that uses a
+	//   proprietary Google model to determine the meaning and intent behind a
+	//   user's query in context with the content in the documents.
+	//   * `pctr_rank`: predicted conversion rate adjustment as a rank use
+	//   predicted Click-through rate (pCTR) to gauge the relevance and
+	//   attractiveness of a search result from a user's perspective. A higher
+	//   pCTR suggests that the result is more likely to satisfy the user's query
+	//   and intent, making it a valuable signal for ranking.
+	//   * `freshness_rank`: freshness adjustment as a rank
+	//   * `document_age`: The time in hours elapsed since the document was last
+	//   updated, a floating-point number (e.g., 0.25 means 15 minutes).
+	//   * `topicality_rank`: topicality adjustment as a rank. Uses proprietary
+	//   Google model to determine the keyword-based overlap between the query and
+	//   the document.
+	//   * `base_rank`: the default rank of the result
 	RankingExpression string `protobuf:"bytes,26,opt,name=ranking_expression,json=rankingExpression,proto3" json:"ranking_expression,omitempty"`
 	// The backend to use for the ranking expression evaluation.
 	RankingExpressionBackend SearchRequest_RankingExpressionBackend `protobuf:"varint,53,opt,name=ranking_expression_backend,json=rankingExpressionBackend,proto3,enum=google.cloud.discoveryengine.v1alpha.SearchRequest_RankingExpressionBackend" json:"ranking_expression_backend,omitempty"`
@@ -1069,17 +1058,17 @@ type SearchRequest struct {
 	SafeSearch bool `protobuf:"varint,20,opt,name=safe_search,json=safeSearch,proto3" json:"safe_search,omitempty"`
 	// The user labels applied to a resource must meet the following requirements:
 	//
-	//   - Each resource can have multiple labels, up to a maximum of 64.
-	//   - Each label must be a key-value pair.
-	//   - Keys have a minimum length of 1 character and a maximum length of 63
-	//     characters and cannot be empty. Values can be empty and have a maximum
-	//     length of 63 characters.
-	//   - Keys and values can contain only lowercase letters, numeric characters,
-	//     underscores, and dashes. All characters must use UTF-8 encoding, and
-	//     international characters are allowed.
-	//   - The key portion of a label must be unique. However, you can use the same
-	//     key with multiple resources.
-	//   - Keys must start with a lowercase letter or international character.
+	// * Each resource can have multiple labels, up to a maximum of 64.
+	// * Each label must be a key-value pair.
+	// * Keys have a minimum length of 1 character and a maximum length of 63
+	//   characters and cannot be empty. Values can be empty and have a maximum
+	//   length of 63 characters.
+	// * Keys and values can contain only lowercase letters, numeric characters,
+	//   underscores, and dashes. All characters must use UTF-8 encoding, and
+	//   international characters are allowed.
+	// * The key portion of a label must be unique. However, you can use the same
+	//   key with multiple resources.
+	// * Keys must start with a lowercase letter or international character.
 	//
 	// See [Google Cloud
 	// Document](https://cloud.google.com/resource-manager/docs/creating-managing-labels#requirements)
@@ -1102,18 +1091,16 @@ type SearchRequest struct {
 	// between /search API calls and /answer API calls.
 	//
 	// Example #1 (multi-turn /search API calls):
-	//
-	//	Call /search API with the session ID generated in the first call.
-	//	Here, the previous search query gets considered in query
-	//	standing. I.e., if the first query is "How did Alphabet do in 2022?"
-	//	and the current query is "How about 2023?", the current query will
-	//	be interpreted as "How did Alphabet do in 2023?".
+	//   Call /search API with the session ID generated in the first call.
+	//   Here, the previous search query gets considered in query
+	//   standing. I.e., if the first query is "How did Alphabet do in 2022?"
+	//   and the current query is "How about 2023?", the current query will
+	//   be interpreted as "How did Alphabet do in 2023?".
 	//
 	// Example #2 (coordination between /search API calls and /answer API calls):
-	//
-	//	Call /answer API with the session ID generated in the first call.
-	//	Here, the answer generation happens in the context of the search
-	//	results from the first search call.
+	//   Call /answer API with the session ID generated in the first call.
+	//   Here, the answer generation happens in the context of the search
+	//   results from the first search call.
 	//
 	// Multi-turn Search feature is currently at private GA stage. Please use
 	// v1alpha or v1beta version instead before we launch this feature to public
@@ -1722,6 +1709,7 @@ type SearchRequest_FacetSpec struct {
 	Limit int32 `protobuf:"varint,2,opt,name=limit,proto3" json:"limit,omitempty"`
 	// List of keys to exclude when faceting.
 	//
+	//
 	// By default,
 	// [FacetKey.key][google.cloud.discoveryengine.v1alpha.SearchRequest.FacetSpec.FacetKey.key]
 	// is not excluded from the filter unless it is listed in this field.
@@ -2253,22 +2241,21 @@ type SearchRequest_SessionSpec struct {
 	// query ID.
 	//
 	// Example: Let's say the session looks like this:
-	//
-	//	session {
-	//	  name: ".../sessions/xxx"
-	//	  turns {
-	//	    query { text: "What is foo?" query_id: ".../questions/yyy" }
-	//	    answer: "Foo is ..."
-	//	  }
-	//	  turns {
-	//	    query { text: "How about bar then?" query_id: ".../questions/zzz" }
-	//	  }
-	//	}
+	//   session {
+	//     name: ".../sessions/xxx"
+	//     turns {
+	//       query { text: "What is foo?" query_id: ".../questions/yyy" }
+	//       answer: "Foo is ..."
+	//     }
+	//     turns {
+	//       query { text: "How about bar then?" query_id: ".../questions/zzz" }
+	//     }
+	//   }
 	//
 	// The user can call /search API with a request like this:
 	//
-	//	session: ".../sessions/xxx"
-	//	session_spec { query_id: ".../questions/zzz" }
+	//    session: ".../sessions/xxx"
+	//    session_spec { query_id: ".../questions/zzz" }
 	//
 	// Then, the API stores the search result, associated with the last turn.
 	// The stored search result can be used by a subsequent /answer API call
@@ -2376,8 +2363,7 @@ type SearchRequest_FacetSpec_FacetKey struct {
 	// * "value desc", which means order by
 	// [SearchResponse.Facet.values.value][google.cloud.discoveryengine.v1alpha.SearchResponse.Facet.FacetValue.value]
 	// descending.
-	//
-	//	Only applies to textual facets.
+	//   Only applies to textual facets.
 	//
 	// If not set, textual values are sorted in [natural
 	// order](https://en.wikipedia.org/wiki/Natural_sort_order); numerical
@@ -3191,14 +3177,14 @@ type SearchRequest_ContentSearchSpec_SummarySpec_ModelSpec struct {
 	//
 	// Supported values are:
 	//
-	//   - `stable`: string. Default value when no value is specified. Uses a
-	//     generally available, fine-tuned model. For more information, see
-	//     [Answer generation model versions and
-	//     lifecycle](https://cloud.google.com/generative-ai-app-builder/docs/answer-generation-models).
-	//   - `preview`: string. (Public preview) Uses a preview model. For more
-	//     information, see
-	//     [Answer generation model versions and
-	//     lifecycle](https://cloud.google.com/generative-ai-app-builder/docs/answer-generation-models).
+	// * `stable`: string. Default value when no value is specified. Uses a
+	//    generally available, fine-tuned model. For more information, see
+	//    [Answer generation model versions and
+	//    lifecycle](https://cloud.google.com/generative-ai-app-builder/docs/answer-generation-models).
+	// * `preview`: string. (Public preview) Uses a preview model. For more
+	//    information, see
+	//    [Answer generation model versions and
+	//    lifecycle](https://cloud.google.com/generative-ai-app-builder/docs/answer-generation-models).
 	Version       string `protobuf:"bytes,1,opt,name=version,proto3" json:"version,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -5139,9 +5125,9 @@ var File_google_cloud_discoveryengine_v1alpha_search_service_proto protoreflect.
 
 const file_google_cloud_discoveryengine_v1alpha_search_service_proto_rawDesc = "" +
 	"\n" +
-	"9google/cloud/discoveryengine/v1alpha/search_service.proto\x12$google.cloud.discoveryengine.v1alpha\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a0google/cloud/discoveryengine/v1alpha/chunk.proto\x1a1google/cloud/discoveryengine/v1alpha/common.proto\x1a3google/cloud/discoveryengine/v1alpha/document.proto\x1a\x1cgoogle/protobuf/struct.proto\"\x9f@\n" +
-	"\rSearchRequest\x12[\n" +
-	"\x0eserving_config\x18\x01 \x01(\tB4\xe0A\x02\xfaA.\n" +
+	"9google/cloud/discoveryengine/v1alpha/search_service.proto\x12$google.cloud.discoveryengine.v1alpha\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a0google/cloud/discoveryengine/v1alpha/chunk.proto\x1a1google/cloud/discoveryengine/v1alpha/common.proto\x1a3google/cloud/discoveryengine/v1alpha/document.proto\x1a\x1cgoogle/protobuf/struct.proto\"\xa4@\n" +
+	"\rSearchRequest\x12\\\n" +
+	"\x0eserving_config\x18\x01 \x01(\tB5\xe2A\x01\x02\xfaA.\n" +
 	",discoveryengine.googleapis.com/ServingConfigR\rservingConfig\x12B\n" +
 	"\x06branch\x18\x02 \x01(\tB*\xfaA'\n" +
 	"%discoveryengine.googleapis.com/BranchR\x06branch\x12\x14\n" +
@@ -5171,8 +5157,8 @@ const file_google_cloud_discoveryengine_v1alpha_search_service_proto_rawDesc = "
 	"\x0euser_pseudo_id\x18\x0f \x01(\tR\fuserPseudoId\x12u\n" +
 	"\x13content_search_spec\x18\x18 \x01(\v2E.google.cloud.discoveryengine.v1alpha.SearchRequest.ContentSearchSpecR\x11contentSearchSpec\x12h\n" +
 	"\x0eembedding_spec\x18\x17 \x01(\v2A.google.cloud.discoveryengine.v1alpha.SearchRequest.EmbeddingSpecR\rembeddingSpec\x12-\n" +
-	"\x12ranking_expression\x18\x1a \x01(\tR\x11rankingExpression\x12\x8f\x01\n" +
-	"\x1aranking_expression_backend\x185 \x01(\x0e2L.google.cloud.discoveryengine.v1alpha.SearchRequest.RankingExpressionBackendB\x03\xe0A\x01R\x18rankingExpressionBackend\x12\x1f\n" +
+	"\x12ranking_expression\x18\x1a \x01(\tR\x11rankingExpression\x12\x90\x01\n" +
+	"\x1aranking_expression_backend\x185 \x01(\x0e2L.google.cloud.discoveryengine.v1alpha.SearchRequest.RankingExpressionBackendB\x04\xe2A\x01\x01R\x18rankingExpressionBackend\x12\x1f\n" +
 	"\vsafe_search\x18\x14 \x01(\bR\n" +
 	"safeSearch\x12d\n" +
 	"\vuser_labels\x18\x16 \x03(\v2C.google.cloud.discoveryengine.v1alpha.SearchRequest.UserLabelsEntryR\n" +
@@ -5188,18 +5174,18 @@ const file_google_cloud_discoveryengine_v1alpha_search_service_proto_rawDesc = "
 	"ImageQuery\x12!\n" +
 	"\vimage_bytes\x18\x01 \x01(\tH\x00R\n" +
 	"imageBytesB\a\n" +
-	"\x05image\x1a`\n" +
-	"\rDataStoreSpec\x12O\n" +
+	"\x05image\x1aa\n" +
+	"\rDataStoreSpec\x12P\n" +
 	"\n" +
-	"data_store\x18\x01 \x01(\tB0\xe0A\x02\xfaA*\n" +
-	"(discoveryengine.googleapis.com/DataStoreR\tdataStore\x1a\x92\x04\n" +
-	"\tFacetSpec\x12h\n" +
-	"\tfacet_key\x18\x01 \x01(\v2F.google.cloud.discoveryengine.v1alpha.SearchRequest.FacetSpec.FacetKeyB\x03\xe0A\x02R\bfacetKey\x12\x14\n" +
+	"data_store\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
+	"(discoveryengine.googleapis.com/DataStoreR\tdataStore\x1a\x94\x04\n" +
+	"\tFacetSpec\x12i\n" +
+	"\tfacet_key\x18\x01 \x01(\v2F.google.cloud.discoveryengine.v1alpha.SearchRequest.FacetSpec.FacetKeyB\x04\xe2A\x01\x02R\bfacetKey\x12\x14\n" +
 	"\x05limit\x18\x02 \x01(\x05R\x05limit\x120\n" +
 	"\x14excluded_filter_keys\x18\x03 \x03(\tR\x12excludedFilterKeys\x126\n" +
-	"\x17enable_dynamic_position\x18\x04 \x01(\bR\x15enableDynamicPosition\x1a\x9a\x02\n" +
-	"\bFacetKey\x12\x15\n" +
-	"\x03key\x18\x01 \x01(\tB\x03\xe0A\x02R\x03key\x12L\n" +
+	"\x17enable_dynamic_position\x18\x04 \x01(\bR\x15enableDynamicPosition\x1a\x9b\x02\n" +
+	"\bFacetKey\x12\x16\n" +
+	"\x03key\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x03key\x12L\n" +
 	"\tintervals\x18\x02 \x03(\v2..google.cloud.discoveryengine.v1alpha.IntervalR\tintervals\x12+\n" +
 	"\x11restricted_values\x18\x03 \x03(\tR\x10restrictedValues\x12\x1a\n" +
 	"\bprefixes\x18\x04 \x03(\tR\bprefixes\x12\x1a\n" +
@@ -5323,7 +5309,7 @@ const file_google_cloud_discoveryengine_v1alpha_search_service_proto_rawDesc = "
 	"\x18RankingExpressionBackend\x12*\n" +
 	"&RANKING_EXPRESSION_BACKEND_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11RANK_BY_EMBEDDING\x10\x03\x12\x13\n" +
-	"\x0fRANK_BY_FORMULA\x10\x04\"\x04\b\x01\x10\x01\"\x04\b\x02\x10\x02\"\xfc?\n" +
+	"\x0fRANK_BY_FORMULA\x10\x04\"\x04\b\x01\x10\x01\"\x04\b\x02\x10\x02\"\x89@\n" +
 	"\x0eSearchResponse\x12[\n" +
 	"\aresults\x18\x01 \x03(\v2A.google.cloud.discoveryengine.v1alpha.SearchResponse.SearchResultR\aresults\x12R\n" +
 	"\x06facets\x18\x02 \x03(\v2:.google.cloud.discoveryengine.v1alpha.SearchResponse.FacetR\x06facets\x12y\n" +
@@ -5341,30 +5327,30 @@ const file_google_cloud_discoveryengine_v1alpha_search_service_proto_rawDesc = "
 	"\x14query_expansion_info\x18\x0e \x01(\v2G.google.cloud.discoveryengine.v1alpha.SearchResponse.QueryExpansionInfoR\x12queryExpansionInfo\x12\xb4\x01\n" +
 	")natural_language_query_understanding_info\x18\x0f \x01(\v2Z.google.cloud.discoveryengine.v1alpha.SearchResponse.NaturalLanguageQueryUnderstandingInfoR%naturalLanguageQueryUnderstandingInfo\x12c\n" +
 	"\fsession_info\x18\x13 \x01(\v2@.google.cloud.discoveryengine.v1alpha.SearchResponse.SessionInfoR\vsessionInfo\x12i\n" +
-	"\x0fone_box_results\x18\x14 \x03(\v2A.google.cloud.discoveryengine.v1alpha.SearchResponse.OneBoxResultR\roneBoxResults\x1a\xa5\n" +
+	"\x0fone_box_results\x18\x14 \x03(\v2A.google.cloud.discoveryengine.v1alpha.SearchResponse.OneBoxResultR\roneBoxResults\x1a\xb1\n" +
 	"\n" +
 	"\fSearchResult\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12J\n" +
 	"\bdocument\x18\x02 \x01(\v2..google.cloud.discoveryengine.v1alpha.DocumentR\bdocument\x12A\n" +
 	"\x05chunk\x18\x12 \x01(\v2+.google.cloud.discoveryengine.v1alpha.ChunkR\x05chunk\x12u\n" +
-	"\fmodel_scores\x18\x04 \x03(\v2R.google.cloud.discoveryengine.v1alpha.SearchResponse.SearchResult.ModelScoresEntryR\vmodelScores\x12u\n" +
-	"\frank_signals\x18\a \x01(\v2M.google.cloud.discoveryengine.v1alpha.SearchResponse.SearchResult.RankSignalsB\x03\xe0A\x01R\vrankSignals\x1ap\n" +
+	"\fmodel_scores\x18\x04 \x03(\v2R.google.cloud.discoveryengine.v1alpha.SearchResponse.SearchResult.ModelScoresEntryR\vmodelScores\x12v\n" +
+	"\frank_signals\x18\a \x01(\v2M.google.cloud.discoveryengine.v1alpha.SearchResponse.SearchResult.RankSignalsB\x04\xe2A\x01\x01R\vrankSignals\x1ap\n" +
 	"\x10ModelScoresEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12F\n" +
-	"\x05value\x18\x02 \x01(\v20.google.cloud.discoveryengine.v1alpha.DoubleListR\x05value:\x028\x01\x1a\x95\x06\n" +
-	"\vRankSignals\x12B\n" +
-	"\x18keyword_similarity_score\x18\x01 \x01(\x02B\x03\xe0A\x01H\x00R\x16keywordSimilarityScore\x88\x01\x01\x121\n" +
-	"\x0frelevance_score\x18\x02 \x01(\x02B\x03\xe0A\x01H\x01R\x0erelevanceScore\x88\x01\x01\x12D\n" +
-	"\x19semantic_similarity_score\x18\x03 \x01(\x02B\x03\xe0A\x01H\x02R\x17semanticSimilarityScore\x88\x01\x01\x12%\n" +
-	"\tpctr_rank\x18\x04 \x01(\x02B\x03\xe0A\x01H\x03R\bpctrRank\x88\x01\x01\x121\n" +
-	"\x0ftopicality_rank\x18\x06 \x01(\x02B\x03\xe0A\x01H\x04R\x0etopicalityRank\x88\x01\x01\x12+\n" +
-	"\fdocument_age\x18\a \x01(\x02B\x03\xe0A\x01H\x05R\vdocumentAge\x88\x01\x01\x121\n" +
-	"\x0fboosting_factor\x18\b \x01(\x02B\x03\xe0A\x01H\x06R\x0eboostingFactor\x88\x01\x01\x12&\n" +
-	"\fdefault_rank\x18  \x01(\x02B\x03\xe0A\x01R\vdefaultRank\x12\x86\x01\n" +
-	"\x0ecustom_signals\x18! \x03(\v2Z.google.cloud.discoveryengine.v1alpha.SearchResponse.SearchResult.RankSignals.CustomSignalB\x03\xe0A\x01R\rcustomSignals\x1aB\n" +
-	"\fCustomSignal\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x01R\x04name\x12\x19\n" +
-	"\x05value\x18\x02 \x01(\x02B\x03\xe0A\x01R\x05valueB\x1b\n" +
+	"\x05value\x18\x02 \x01(\v20.google.cloud.discoveryengine.v1alpha.DoubleListR\x05value:\x028\x01\x1a\xa0\x06\n" +
+	"\vRankSignals\x12C\n" +
+	"\x18keyword_similarity_score\x18\x01 \x01(\x02B\x04\xe2A\x01\x01H\x00R\x16keywordSimilarityScore\x88\x01\x01\x122\n" +
+	"\x0frelevance_score\x18\x02 \x01(\x02B\x04\xe2A\x01\x01H\x01R\x0erelevanceScore\x88\x01\x01\x12E\n" +
+	"\x19semantic_similarity_score\x18\x03 \x01(\x02B\x04\xe2A\x01\x01H\x02R\x17semanticSimilarityScore\x88\x01\x01\x12&\n" +
+	"\tpctr_rank\x18\x04 \x01(\x02B\x04\xe2A\x01\x01H\x03R\bpctrRank\x88\x01\x01\x122\n" +
+	"\x0ftopicality_rank\x18\x06 \x01(\x02B\x04\xe2A\x01\x01H\x04R\x0etopicalityRank\x88\x01\x01\x12,\n" +
+	"\fdocument_age\x18\a \x01(\x02B\x04\xe2A\x01\x01H\x05R\vdocumentAge\x88\x01\x01\x122\n" +
+	"\x0fboosting_factor\x18\b \x01(\x02B\x04\xe2A\x01\x01H\x06R\x0eboostingFactor\x88\x01\x01\x12'\n" +
+	"\fdefault_rank\x18  \x01(\x02B\x04\xe2A\x01\x01R\vdefaultRank\x12\x87\x01\n" +
+	"\x0ecustom_signals\x18! \x03(\v2Z.google.cloud.discoveryengine.v1alpha.SearchResponse.SearchResult.RankSignals.CustomSignalB\x04\xe2A\x01\x01R\rcustomSignals\x1aD\n" +
+	"\fCustomSignal\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\x04name\x12\x1a\n" +
+	"\x05value\x18\x02 \x01(\x02B\x04\xe2A\x01\x01R\x05valueB\x1b\n" +
 	"\x19_keyword_similarity_scoreB\x12\n" +
 	"\x10_relevance_scoreB\x1c\n" +
 	"\x1a_semantic_similarity_scoreB\f\n" +
@@ -5388,7 +5374,7 @@ const file_google_cloud_discoveryengine_v1alpha_search_service_proto_rawDesc = "
 	"\x13follow_up_questions\x18\x02 \x03(\tR\x11followUpQuestions\x1ac\n" +
 	"\x13RefinementAttribute\x12#\n" +
 	"\rattribute_key\x18\x01 \x01(\tR\fattributeKey\x12'\n" +
-	"\x0fattribute_value\x18\x02 \x01(\tR\x0eattributeValue\x1a\xbb\x0e\n" +
+	"\x0fattribute_value\x18\x02 \x01(\tR\x0eattributeValue\x1a\xbc\x0e\n" +
 	"\aSummary\x12!\n" +
 	"\fsummary_text\x18\x01 \x01(\tR\vsummaryText\x12\x89\x01\n" +
 	"\x17summary_skipped_reasons\x18\x02 \x03(\x0e2Q.google.cloud.discoveryengine.v1alpha.SearchResponse.Summary.SummarySkippedReasonR\x15summarySkippedReasons\x12z\n" +
@@ -5407,10 +5393,10 @@ const file_google_cloud_discoveryengine_v1alpha_search_service_proto_rawDesc = "
 	"\tend_index\x18\x02 \x01(\x03R\bendIndex\x12e\n" +
 	"\asources\x18\x03 \x03(\v2K.google.cloud.discoveryengine.v1alpha.SearchResponse.Summary.CitationSourceR\asources\x1a9\n" +
 	"\x0eCitationSource\x12'\n" +
-	"\x0freference_index\x18\x04 \x01(\x03R\x0ereferenceIndex\x1a\xcf\x02\n" +
+	"\x0freference_index\x18\x04 \x01(\x03R\x0ereferenceIndex\x1a\xd0\x02\n" +
 	"\tReference\x12\x14\n" +
-	"\x05title\x18\x01 \x01(\tR\x05title\x12K\n" +
-	"\bdocument\x18\x02 \x01(\tB/\xe0A\x02\xfaA)\n" +
+	"\x05title\x18\x01 \x01(\tR\x05title\x12L\n" +
+	"\bdocument\x18\x02 \x01(\tB0\xe2A\x01\x02\xfaA)\n" +
 	"'discoveryengine.googleapis.com/DocumentR\bdocument\x12\x10\n" +
 	"\x03uri\x18\x03 \x01(\tR\x03uri\x12z\n" +
 	"\x0echunk_contents\x18\x04 \x03(\v2S.google.cloud.discoveryengine.v1alpha.SearchResponse.Summary.Reference.ChunkContentR\rchunkContents\x1aQ\n" +

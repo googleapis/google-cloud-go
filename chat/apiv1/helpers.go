@@ -84,6 +84,8 @@ func DefaultAuthScopes() []string {
 		"https://www.googleapis.com/auth/chat.messages.readonly",
 		"https://www.googleapis.com/auth/chat.spaces",
 		"https://www.googleapis.com/auth/chat.spaces.create",
+		"https://www.googleapis.com/auth/chat.spaces.pins",
+		"https://www.googleapis.com/auth/chat.spaces.pins.readonly",
 		"https://www.googleapis.com/auth/chat.spaces.readonly",
 		"https://www.googleapis.com/auth/chat.users.availability",
 		"https://www.googleapis.com/auth/chat.users.availability.readonly",
@@ -126,6 +128,7 @@ func executeStreamingHTTPRequest(ctx context.Context, client *http.Client, req *
 	}
 	logger.DebugContext(ctx, "api response", "serviceName", serviceName, "rpcName", rpc, "response", internallog.HTTPResponse(resp, nil))
 	if err = googleapi.CheckResponse(resp); err != nil {
+		resp.Body.Close()
 		return nil, err
 	}
 	return resp, nil

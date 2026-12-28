@@ -902,17 +902,12 @@ type SoftwareRecipe struct {
 	// recipe.
 	//
 	// INSTALLED: The software recipe is installed on the instance but won't be
-	//
-	//	updated to new versions.
-	//
+	//                         updated to new versions.
 	// UPDATED: The software recipe is installed on the instance. The recipe is
-	//
-	//	updated to a higher version, if a higher version of
-	//	the recipe is assigned to this instance.
-	//
+	//                         updated to a higher version, if a higher version of
+	//                         the recipe is assigned to this instance.
 	// REMOVE: Remove is unsupported for software recipes and attempts to
-	//
-	//	create or update a recipe to the REMOVE state is rejected.
+	//         create or update a recipe to the REMOVE state is rejected.
 	DesiredState  DesiredState `protobuf:"varint,6,opt,name=desired_state,json=desiredState,proto3,enum=google.cloud.osconfig.agentendpoint.v1beta.DesiredState" json:"desired_state,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1152,9 +1147,7 @@ type SoftwareRecipe_Artifact struct {
 	// based on the artifact type:
 	//
 	// Remote: A checksum must be specified, and only protocols with
-	//
-	//	transport-layer security are permitted.
-	//
+	//         transport-layer security are permitted.
 	// GCS:    An object generation number must be specified.
 	AllowInsecure bool `protobuf:"varint,4,opt,name=allow_insecure,json=allowInsecure,proto3" json:"allow_insecure,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -2335,9 +2328,9 @@ const file_google_cloud_osconfig_agentendpoint_v1beta_guest_policies_proto_rawDe
 	"\x05SHELL\x10\x01\x12\x0e\n" +
 	"\n" +
 	"POWERSHELL\x10\x03B\x06\n" +
-	"\x04step\"\xc0\x01\n" +
-	"!LookupEffectiveGuestPolicyRequest\x12/\n" +
-	"\x11instance_id_token\x18\x01 \x01(\tB\x03\xe0A\x02R\x0finstanceIdToken\x12\"\n" +
+	"\x04step\"\xc1\x01\n" +
+	"!LookupEffectiveGuestPolicyRequest\x120\n" +
+	"\x11instance_id_token\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x0finstanceIdToken\x12\"\n" +
 	"\ros_short_name\x18\x02 \x01(\tR\vosShortName\x12\x1d\n" +
 	"\n" +
 	"os_version\x18\x03 \x01(\tR\tosVersion\x12'\n" +

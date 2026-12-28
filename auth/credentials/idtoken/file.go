@@ -15,6 +15,7 @@
 package idtoken
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"path/filepath"
@@ -25,6 +26,7 @@ import (
 	"cloud.google.com/go/auth/credentials/impersonate"
 	intexternalaccount "cloud.google.com/go/auth/credentials/internal/externalaccount"
 	intimpersonate "cloud.google.com/go/auth/credentials/internal/impersonate"
+	"cloud.google.com/go/auth/httptransport"
 	"cloud.google.com/go/auth/internal"
 	"cloud.google.com/go/auth/internal/credsfile"
 	"github.com/googleapis/gax-go/v2/internallog"
@@ -48,6 +50,15 @@ func credsFromDefault(creds *auth.Credentials, opts *Options) (*auth.Credentials
 	if err != nil {
 		return nil, err
 	}
+	if opts.UniverseDomain != "" {
+		credUD, err := creds.UniverseDomain(context.Background())
+		if err != nil {
+			return nil, fmt.Errorf("idtoken: unable to determine universe domain: %w", err)
+		}
+		if opts.UniverseDomain != credUD {
+			return nil, fmt.Errorf("idtoken: the configured universe domain (%q) does not match the universe domain found in the credentials (%q)", opts.UniverseDomain, credUD)
+		}
+	}
 	switch credentials.CredType(t) {
 	case credentials.ServiceAccount:
 		f, err := credsfile.ParseServiceAccount(b)
@@ -62,8 +73,19 @@ func credsFromDefault(creds *auth.Credentials, opts *Options) (*auth.Credentials
 			}
 		} else {
 			// In case of non-GDU universe domain, use IAM.
+			client := opts.Client
+			if client == nil {
+				client, err = httptransport.NewClient(&httptransport.Options{
+					Credentials:    creds,
+					UniverseDomain: opts.UniverseDomain,
+					Logger:         internallog.New(opts.Logger),
+				})
+				if err != nil {
+					return nil, err
+				}
+			}
 			tp = intimpersonate.IDTokenIAMOptions{
-				Client: opts.client(),
+				Client: client,
 				Logger: internallog.New(opts.Logger),
 				// Pass the credentials universe domain to configure the endpoint.
 				UniverseDomain:      auth.CredentialsPropertyFunc(creds.UniverseDomain),
@@ -100,8 +122,9 @@ func credsFromDefault(creds *auth.Credentials, opts *Options) (*auth.Credentials
 			Audience:        opts.Audience,
 			TargetPrincipal: account,
 			IncludeEmail:    true,
-			Client:          opts.client(),
+			Client:          opts.Client,
 			Credentials:     baseCreds, // Use the non-impersonated base credentials!
+			UniverseDomain:  opts.UniverseDomain,
 			Logger:          internallog.New(opts.Logger),
 		}
 		idTokenCreds, err := impersonate.NewIDTokenCredentials(&config)
@@ -127,18 +150,19 @@ func new2LOTokenProvider(f *credsfile.ServiceAccountFile, opts *Options) (auth.T
 		PrivateKeyID: f.PrivateKeyID,
 		TokenURL:     f.TokenURL,
 		UseIDToken:   true,
+		Client:       opts.client(),
 		Logger:       internallog.New(opts.Logger),
 	}
 	if opts2LO.TokenURL == "" {
 		opts2LO.TokenURL = jwtTokenURL
 	}
 
-	var customClaims map[string]interface{}
+	var customClaims map[string]any
 	if opts != nil {
 		customClaims = opts.CustomClaims
 	}
 	if customClaims == nil {
-		customClaims = make(map[string]interface{})
+		customClaims = make(map[string]any)
 	}
 	customClaims["target_audience"] = opts.Audience
 
@@ -183,6 +207,7 @@ func baseCredsForImpersonation(t string, b []byte, opts *Options, creds *auth.Cr
 			QuotaProjectID:           f.QuotaProjectID,
 			Scopes:                   []string{"https://www.googleapis.com/auth/cloud-platform"},
 			WorkforcePoolUserProject: f.WorkforcePoolUserProject,
+			UniverseDomain:           f.UniverseDomain,
 			Client:                   opts.client(),
 			Logger:                   opts.Logger,
 			IsDefaultClient:          opts.Client == nil,

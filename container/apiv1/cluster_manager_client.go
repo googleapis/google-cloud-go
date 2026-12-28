@@ -879,6 +879,105 @@ func NewClusterManagerClient(ctx context.Context, opts ...option.ClientOption) (
 		client.CallOptions.FetchNodePoolUpgradeInfo = append(client.CallOptions.FetchNodePoolUpgradeInfo, gax.WithClientMetrics(metrics))
 		client.CallOptions.CompleteControlPlaneUpgrade = append(client.CallOptions.CompleteControlPlaneUpgrade, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "container",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/container/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "container.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListClusters = append(client.CallOptions.ListClusters, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCluster = append(client.CallOptions.GetCluster, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateCluster = append(client.CallOptions.CreateCluster, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCluster = append(client.CallOptions.UpdateCluster, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateNodePool = append(client.CallOptions.UpdateNodePool, gax.WithClientTracing(tracing))
+		client.CallOptions.SetNodePoolAutoscaling = append(client.CallOptions.SetNodePoolAutoscaling, gax.WithClientTracing(tracing))
+		client.CallOptions.SetLoggingService = append(client.CallOptions.SetLoggingService, gax.WithClientTracing(tracing))
+		client.CallOptions.SetMonitoringService = append(client.CallOptions.SetMonitoringService, gax.WithClientTracing(tracing))
+		client.CallOptions.SetAddonsConfig = append(client.CallOptions.SetAddonsConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.SetLocations = append(client.CallOptions.SetLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateMaster = append(client.CallOptions.UpdateMaster, gax.WithClientTracing(tracing))
+		client.CallOptions.SetMasterAuth = append(client.CallOptions.SetMasterAuth, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteCluster = append(client.CallOptions.DeleteCluster, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetServerConfig = append(client.CallOptions.GetServerConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetJSONWebKeys = append(client.CallOptions.GetJSONWebKeys, gax.WithClientTracing(tracing))
+		client.CallOptions.ListNodePools = append(client.CallOptions.ListNodePools, gax.WithClientTracing(tracing))
+		client.CallOptions.GetNodePool = append(client.CallOptions.GetNodePool, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateNodePool = append(client.CallOptions.CreateNodePool, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteNodePool = append(client.CallOptions.DeleteNodePool, gax.WithClientTracing(tracing))
+		client.CallOptions.CompleteNodePoolUpgrade = append(client.CallOptions.CompleteNodePoolUpgrade, gax.WithClientTracing(tracing))
+		client.CallOptions.RollbackNodePoolUpgrade = append(client.CallOptions.RollbackNodePoolUpgrade, gax.WithClientTracing(tracing))
+		client.CallOptions.SetNodePoolManagement = append(client.CallOptions.SetNodePoolManagement, gax.WithClientTracing(tracing))
+		client.CallOptions.SetLabels = append(client.CallOptions.SetLabels, gax.WithClientTracing(tracing))
+		client.CallOptions.SetLegacyAbac = append(client.CallOptions.SetLegacyAbac, gax.WithClientTracing(tracing))
+		client.CallOptions.StartIPRotation = append(client.CallOptions.StartIPRotation, gax.WithClientTracing(tracing))
+		client.CallOptions.CompleteIPRotation = append(client.CallOptions.CompleteIPRotation, gax.WithClientTracing(tracing))
+		client.CallOptions.SetNodePoolSize = append(client.CallOptions.SetNodePoolSize, gax.WithClientTracing(tracing))
+		client.CallOptions.SetNetworkPolicy = append(client.CallOptions.SetNetworkPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetMaintenancePolicy = append(client.CallOptions.SetMaintenancePolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.ListUsableSubnetworks = append(client.CallOptions.ListUsableSubnetworks, gax.WithClientTracing(tracing))
+		client.CallOptions.CheckAutopilotCompatibility = append(client.CallOptions.CheckAutopilotCompatibility, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchClusterUpgradeInfo = append(client.CallOptions.FetchClusterUpgradeInfo, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchNodePoolUpgradeInfo = append(client.CallOptions.FetchNodePoolUpgradeInfo, gax.WithClientTracing(tracing))
+		client.CallOptions.CompleteControlPlaneUpgrade = append(client.CallOptions.CompleteControlPlaneUpgrade, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "container",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/container/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "container.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListClusters = append(client.CallOptions.ListClusters, gax.WithClientLogging(logging))
+		client.CallOptions.GetCluster = append(client.CallOptions.GetCluster, gax.WithClientLogging(logging))
+		client.CallOptions.CreateCluster = append(client.CallOptions.CreateCluster, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCluster = append(client.CallOptions.UpdateCluster, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateNodePool = append(client.CallOptions.UpdateNodePool, gax.WithClientLogging(logging))
+		client.CallOptions.SetNodePoolAutoscaling = append(client.CallOptions.SetNodePoolAutoscaling, gax.WithClientLogging(logging))
+		client.CallOptions.SetLoggingService = append(client.CallOptions.SetLoggingService, gax.WithClientLogging(logging))
+		client.CallOptions.SetMonitoringService = append(client.CallOptions.SetMonitoringService, gax.WithClientLogging(logging))
+		client.CallOptions.SetAddonsConfig = append(client.CallOptions.SetAddonsConfig, gax.WithClientLogging(logging))
+		client.CallOptions.SetLocations = append(client.CallOptions.SetLocations, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateMaster = append(client.CallOptions.UpdateMaster, gax.WithClientLogging(logging))
+		client.CallOptions.SetMasterAuth = append(client.CallOptions.SetMasterAuth, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteCluster = append(client.CallOptions.DeleteCluster, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetServerConfig = append(client.CallOptions.GetServerConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetJSONWebKeys = append(client.CallOptions.GetJSONWebKeys, gax.WithClientLogging(logging))
+		client.CallOptions.ListNodePools = append(client.CallOptions.ListNodePools, gax.WithClientLogging(logging))
+		client.CallOptions.GetNodePool = append(client.CallOptions.GetNodePool, gax.WithClientLogging(logging))
+		client.CallOptions.CreateNodePool = append(client.CallOptions.CreateNodePool, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteNodePool = append(client.CallOptions.DeleteNodePool, gax.WithClientLogging(logging))
+		client.CallOptions.CompleteNodePoolUpgrade = append(client.CallOptions.CompleteNodePoolUpgrade, gax.WithClientLogging(logging))
+		client.CallOptions.RollbackNodePoolUpgrade = append(client.CallOptions.RollbackNodePoolUpgrade, gax.WithClientLogging(logging))
+		client.CallOptions.SetNodePoolManagement = append(client.CallOptions.SetNodePoolManagement, gax.WithClientLogging(logging))
+		client.CallOptions.SetLabels = append(client.CallOptions.SetLabels, gax.WithClientLogging(logging))
+		client.CallOptions.SetLegacyAbac = append(client.CallOptions.SetLegacyAbac, gax.WithClientLogging(logging))
+		client.CallOptions.StartIPRotation = append(client.CallOptions.StartIPRotation, gax.WithClientLogging(logging))
+		client.CallOptions.CompleteIPRotation = append(client.CallOptions.CompleteIPRotation, gax.WithClientLogging(logging))
+		client.CallOptions.SetNodePoolSize = append(client.CallOptions.SetNodePoolSize, gax.WithClientLogging(logging))
+		client.CallOptions.SetNetworkPolicy = append(client.CallOptions.SetNetworkPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetMaintenancePolicy = append(client.CallOptions.SetMaintenancePolicy, gax.WithClientLogging(logging))
+		client.CallOptions.ListUsableSubnetworks = append(client.CallOptions.ListUsableSubnetworks, gax.WithClientLogging(logging))
+		client.CallOptions.CheckAutopilotCompatibility = append(client.CallOptions.CheckAutopilotCompatibility, gax.WithClientLogging(logging))
+		client.CallOptions.FetchClusterUpgradeInfo = append(client.CallOptions.FetchClusterUpgradeInfo, gax.WithClientLogging(logging))
+		client.CallOptions.FetchNodePoolUpgradeInfo = append(client.CallOptions.FetchNodePoolUpgradeInfo, gax.WithClientLogging(logging))
+		client.CallOptions.CompleteControlPlaneUpgrade = append(client.CallOptions.CompleteControlPlaneUpgrade, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -947,11 +1046,11 @@ func NewClusterManagerRESTClient(ctx context.Context, opts ...option.ClientOptio
 		return nil, err
 	}
 
-	callOpts := defaultClusterManagerRESTCallOptions()
+	client := ClusterManagerClient{CallOptions: defaultClusterManagerRESTCallOptions()}
 	c := &clusterManagerRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -968,46 +1067,146 @@ func NewClusterManagerRESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.ListClusters = append(callOpts.ListClusters, gax.WithClientMetrics(metrics))
-		callOpts.GetCluster = append(callOpts.GetCluster, gax.WithClientMetrics(metrics))
-		callOpts.CreateCluster = append(callOpts.CreateCluster, gax.WithClientMetrics(metrics))
-		callOpts.UpdateCluster = append(callOpts.UpdateCluster, gax.WithClientMetrics(metrics))
-		callOpts.UpdateNodePool = append(callOpts.UpdateNodePool, gax.WithClientMetrics(metrics))
-		callOpts.SetNodePoolAutoscaling = append(callOpts.SetNodePoolAutoscaling, gax.WithClientMetrics(metrics))
-		callOpts.SetLoggingService = append(callOpts.SetLoggingService, gax.WithClientMetrics(metrics))
-		callOpts.SetMonitoringService = append(callOpts.SetMonitoringService, gax.WithClientMetrics(metrics))
-		callOpts.SetAddonsConfig = append(callOpts.SetAddonsConfig, gax.WithClientMetrics(metrics))
-		callOpts.SetLocations = append(callOpts.SetLocations, gax.WithClientMetrics(metrics))
-		callOpts.UpdateMaster = append(callOpts.UpdateMaster, gax.WithClientMetrics(metrics))
-		callOpts.SetMasterAuth = append(callOpts.SetMasterAuth, gax.WithClientMetrics(metrics))
-		callOpts.DeleteCluster = append(callOpts.DeleteCluster, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetServerConfig = append(callOpts.GetServerConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetJSONWebKeys = append(callOpts.GetJSONWebKeys, gax.WithClientMetrics(metrics))
-		callOpts.ListNodePools = append(callOpts.ListNodePools, gax.WithClientMetrics(metrics))
-		callOpts.GetNodePool = append(callOpts.GetNodePool, gax.WithClientMetrics(metrics))
-		callOpts.CreateNodePool = append(callOpts.CreateNodePool, gax.WithClientMetrics(metrics))
-		callOpts.DeleteNodePool = append(callOpts.DeleteNodePool, gax.WithClientMetrics(metrics))
-		callOpts.CompleteNodePoolUpgrade = append(callOpts.CompleteNodePoolUpgrade, gax.WithClientMetrics(metrics))
-		callOpts.RollbackNodePoolUpgrade = append(callOpts.RollbackNodePoolUpgrade, gax.WithClientMetrics(metrics))
-		callOpts.SetNodePoolManagement = append(callOpts.SetNodePoolManagement, gax.WithClientMetrics(metrics))
-		callOpts.SetLabels = append(callOpts.SetLabels, gax.WithClientMetrics(metrics))
-		callOpts.SetLegacyAbac = append(callOpts.SetLegacyAbac, gax.WithClientMetrics(metrics))
-		callOpts.StartIPRotation = append(callOpts.StartIPRotation, gax.WithClientMetrics(metrics))
-		callOpts.CompleteIPRotation = append(callOpts.CompleteIPRotation, gax.WithClientMetrics(metrics))
-		callOpts.SetNodePoolSize = append(callOpts.SetNodePoolSize, gax.WithClientMetrics(metrics))
-		callOpts.SetNetworkPolicy = append(callOpts.SetNetworkPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetMaintenancePolicy = append(callOpts.SetMaintenancePolicy, gax.WithClientMetrics(metrics))
-		callOpts.ListUsableSubnetworks = append(callOpts.ListUsableSubnetworks, gax.WithClientMetrics(metrics))
-		callOpts.CheckAutopilotCompatibility = append(callOpts.CheckAutopilotCompatibility, gax.WithClientMetrics(metrics))
-		callOpts.FetchClusterUpgradeInfo = append(callOpts.FetchClusterUpgradeInfo, gax.WithClientMetrics(metrics))
-		callOpts.FetchNodePoolUpgradeInfo = append(callOpts.FetchNodePoolUpgradeInfo, gax.WithClientMetrics(metrics))
-		callOpts.CompleteControlPlaneUpgrade = append(callOpts.CompleteControlPlaneUpgrade, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListClusters = append(client.CallOptions.ListClusters, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetCluster = append(client.CallOptions.GetCluster, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateCluster = append(client.CallOptions.CreateCluster, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateCluster = append(client.CallOptions.UpdateCluster, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateNodePool = append(client.CallOptions.UpdateNodePool, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetNodePoolAutoscaling = append(client.CallOptions.SetNodePoolAutoscaling, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetLoggingService = append(client.CallOptions.SetLoggingService, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetMonitoringService = append(client.CallOptions.SetMonitoringService, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetAddonsConfig = append(client.CallOptions.SetAddonsConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetLocations = append(client.CallOptions.SetLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateMaster = append(client.CallOptions.UpdateMaster, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetMasterAuth = append(client.CallOptions.SetMasterAuth, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteCluster = append(client.CallOptions.DeleteCluster, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetServerConfig = append(client.CallOptions.GetServerConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetJSONWebKeys = append(client.CallOptions.GetJSONWebKeys, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListNodePools = append(client.CallOptions.ListNodePools, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetNodePool = append(client.CallOptions.GetNodePool, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateNodePool = append(client.CallOptions.CreateNodePool, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteNodePool = append(client.CallOptions.DeleteNodePool, gax.WithClientMetrics(metrics))
+		client.CallOptions.CompleteNodePoolUpgrade = append(client.CallOptions.CompleteNodePoolUpgrade, gax.WithClientMetrics(metrics))
+		client.CallOptions.RollbackNodePoolUpgrade = append(client.CallOptions.RollbackNodePoolUpgrade, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetNodePoolManagement = append(client.CallOptions.SetNodePoolManagement, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetLabels = append(client.CallOptions.SetLabels, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetLegacyAbac = append(client.CallOptions.SetLegacyAbac, gax.WithClientMetrics(metrics))
+		client.CallOptions.StartIPRotation = append(client.CallOptions.StartIPRotation, gax.WithClientMetrics(metrics))
+		client.CallOptions.CompleteIPRotation = append(client.CallOptions.CompleteIPRotation, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetNodePoolSize = append(client.CallOptions.SetNodePoolSize, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetNetworkPolicy = append(client.CallOptions.SetNetworkPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetMaintenancePolicy = append(client.CallOptions.SetMaintenancePolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListUsableSubnetworks = append(client.CallOptions.ListUsableSubnetworks, gax.WithClientMetrics(metrics))
+		client.CallOptions.CheckAutopilotCompatibility = append(client.CallOptions.CheckAutopilotCompatibility, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchClusterUpgradeInfo = append(client.CallOptions.FetchClusterUpgradeInfo, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchNodePoolUpgradeInfo = append(client.CallOptions.FetchNodePoolUpgradeInfo, gax.WithClientMetrics(metrics))
+		client.CallOptions.CompleteControlPlaneUpgrade = append(client.CallOptions.CompleteControlPlaneUpgrade, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "container",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/container/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "container.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListClusters = append(client.CallOptions.ListClusters, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCluster = append(client.CallOptions.GetCluster, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateCluster = append(client.CallOptions.CreateCluster, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCluster = append(client.CallOptions.UpdateCluster, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateNodePool = append(client.CallOptions.UpdateNodePool, gax.WithClientTracing(tracing))
+		client.CallOptions.SetNodePoolAutoscaling = append(client.CallOptions.SetNodePoolAutoscaling, gax.WithClientTracing(tracing))
+		client.CallOptions.SetLoggingService = append(client.CallOptions.SetLoggingService, gax.WithClientTracing(tracing))
+		client.CallOptions.SetMonitoringService = append(client.CallOptions.SetMonitoringService, gax.WithClientTracing(tracing))
+		client.CallOptions.SetAddonsConfig = append(client.CallOptions.SetAddonsConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.SetLocations = append(client.CallOptions.SetLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateMaster = append(client.CallOptions.UpdateMaster, gax.WithClientTracing(tracing))
+		client.CallOptions.SetMasterAuth = append(client.CallOptions.SetMasterAuth, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteCluster = append(client.CallOptions.DeleteCluster, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetServerConfig = append(client.CallOptions.GetServerConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetJSONWebKeys = append(client.CallOptions.GetJSONWebKeys, gax.WithClientTracing(tracing))
+		client.CallOptions.ListNodePools = append(client.CallOptions.ListNodePools, gax.WithClientTracing(tracing))
+		client.CallOptions.GetNodePool = append(client.CallOptions.GetNodePool, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateNodePool = append(client.CallOptions.CreateNodePool, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteNodePool = append(client.CallOptions.DeleteNodePool, gax.WithClientTracing(tracing))
+		client.CallOptions.CompleteNodePoolUpgrade = append(client.CallOptions.CompleteNodePoolUpgrade, gax.WithClientTracing(tracing))
+		client.CallOptions.RollbackNodePoolUpgrade = append(client.CallOptions.RollbackNodePoolUpgrade, gax.WithClientTracing(tracing))
+		client.CallOptions.SetNodePoolManagement = append(client.CallOptions.SetNodePoolManagement, gax.WithClientTracing(tracing))
+		client.CallOptions.SetLabels = append(client.CallOptions.SetLabels, gax.WithClientTracing(tracing))
+		client.CallOptions.SetLegacyAbac = append(client.CallOptions.SetLegacyAbac, gax.WithClientTracing(tracing))
+		client.CallOptions.StartIPRotation = append(client.CallOptions.StartIPRotation, gax.WithClientTracing(tracing))
+		client.CallOptions.CompleteIPRotation = append(client.CallOptions.CompleteIPRotation, gax.WithClientTracing(tracing))
+		client.CallOptions.SetNodePoolSize = append(client.CallOptions.SetNodePoolSize, gax.WithClientTracing(tracing))
+		client.CallOptions.SetNetworkPolicy = append(client.CallOptions.SetNetworkPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetMaintenancePolicy = append(client.CallOptions.SetMaintenancePolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.ListUsableSubnetworks = append(client.CallOptions.ListUsableSubnetworks, gax.WithClientTracing(tracing))
+		client.CallOptions.CheckAutopilotCompatibility = append(client.CallOptions.CheckAutopilotCompatibility, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchClusterUpgradeInfo = append(client.CallOptions.FetchClusterUpgradeInfo, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchNodePoolUpgradeInfo = append(client.CallOptions.FetchNodePoolUpgradeInfo, gax.WithClientTracing(tracing))
+		client.CallOptions.CompleteControlPlaneUpgrade = append(client.CallOptions.CompleteControlPlaneUpgrade, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "container",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/container/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "container.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListClusters = append(client.CallOptions.ListClusters, gax.WithClientLogging(logging))
+		client.CallOptions.GetCluster = append(client.CallOptions.GetCluster, gax.WithClientLogging(logging))
+		client.CallOptions.CreateCluster = append(client.CallOptions.CreateCluster, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCluster = append(client.CallOptions.UpdateCluster, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateNodePool = append(client.CallOptions.UpdateNodePool, gax.WithClientLogging(logging))
+		client.CallOptions.SetNodePoolAutoscaling = append(client.CallOptions.SetNodePoolAutoscaling, gax.WithClientLogging(logging))
+		client.CallOptions.SetLoggingService = append(client.CallOptions.SetLoggingService, gax.WithClientLogging(logging))
+		client.CallOptions.SetMonitoringService = append(client.CallOptions.SetMonitoringService, gax.WithClientLogging(logging))
+		client.CallOptions.SetAddonsConfig = append(client.CallOptions.SetAddonsConfig, gax.WithClientLogging(logging))
+		client.CallOptions.SetLocations = append(client.CallOptions.SetLocations, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateMaster = append(client.CallOptions.UpdateMaster, gax.WithClientLogging(logging))
+		client.CallOptions.SetMasterAuth = append(client.CallOptions.SetMasterAuth, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteCluster = append(client.CallOptions.DeleteCluster, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetServerConfig = append(client.CallOptions.GetServerConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetJSONWebKeys = append(client.CallOptions.GetJSONWebKeys, gax.WithClientLogging(logging))
+		client.CallOptions.ListNodePools = append(client.CallOptions.ListNodePools, gax.WithClientLogging(logging))
+		client.CallOptions.GetNodePool = append(client.CallOptions.GetNodePool, gax.WithClientLogging(logging))
+		client.CallOptions.CreateNodePool = append(client.CallOptions.CreateNodePool, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteNodePool = append(client.CallOptions.DeleteNodePool, gax.WithClientLogging(logging))
+		client.CallOptions.CompleteNodePoolUpgrade = append(client.CallOptions.CompleteNodePoolUpgrade, gax.WithClientLogging(logging))
+		client.CallOptions.RollbackNodePoolUpgrade = append(client.CallOptions.RollbackNodePoolUpgrade, gax.WithClientLogging(logging))
+		client.CallOptions.SetNodePoolManagement = append(client.CallOptions.SetNodePoolManagement, gax.WithClientLogging(logging))
+		client.CallOptions.SetLabels = append(client.CallOptions.SetLabels, gax.WithClientLogging(logging))
+		client.CallOptions.SetLegacyAbac = append(client.CallOptions.SetLegacyAbac, gax.WithClientLogging(logging))
+		client.CallOptions.StartIPRotation = append(client.CallOptions.StartIPRotation, gax.WithClientLogging(logging))
+		client.CallOptions.CompleteIPRotation = append(client.CallOptions.CompleteIPRotation, gax.WithClientLogging(logging))
+		client.CallOptions.SetNodePoolSize = append(client.CallOptions.SetNodePoolSize, gax.WithClientLogging(logging))
+		client.CallOptions.SetNetworkPolicy = append(client.CallOptions.SetNetworkPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetMaintenancePolicy = append(client.CallOptions.SetMaintenancePolicy, gax.WithClientLogging(logging))
+		client.CallOptions.ListUsableSubnetworks = append(client.CallOptions.ListUsableSubnetworks, gax.WithClientLogging(logging))
+		client.CallOptions.CheckAutopilotCompatibility = append(client.CallOptions.CheckAutopilotCompatibility, gax.WithClientLogging(logging))
+		client.CallOptions.FetchClusterUpgradeInfo = append(client.CallOptions.FetchClusterUpgradeInfo, gax.WithClientLogging(logging))
+		client.CallOptions.FetchNodePoolUpgradeInfo = append(client.CallOptions.FetchNodePoolUpgradeInfo, gax.WithClientLogging(logging))
+		client.CallOptions.CompleteControlPlaneUpgrade = append(client.CallOptions.CompleteControlPlaneUpgrade, gax.WithClientLogging(logging))
 	}
 
-	return &ClusterManagerClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultClusterManagerRESTClientOptions() []option.ClientOption {
@@ -1851,6 +2050,11 @@ func (c *clusterManagerRESTClient) ListClusters(ctx context.Context, req *contai
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/clusters", req.GetParent())
 
 	params := url.Values{}
@@ -1909,6 +2113,11 @@ func (c *clusterManagerRESTClient) ListClusters(ctx context.Context, req *contai
 func (c *clusterManagerRESTClient) GetCluster(ctx context.Context, req *containerpb.GetClusterRequest, opts ...gax.CallOption) (*containerpb.Cluster, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -1993,6 +2202,11 @@ func (c *clusterManagerRESTClient) CreateCluster(ctx context.Context, req *conta
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/clusters", req.GetParent())
 
 	params := url.Values{}
@@ -2051,6 +2265,11 @@ func (c *clusterManagerRESTClient) UpdateCluster(ctx context.Context, req *conta
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -2113,6 +2332,11 @@ func (c *clusterManagerRESTClient) UpdateNodePool(ctx context.Context, req *cont
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2171,6 +2395,11 @@ func (c *clusterManagerRESTClient) SetNodePoolAutoscaling(ctx context.Context, r
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:setAutoscaling", req.GetName())
@@ -2233,6 +2462,11 @@ func (c *clusterManagerRESTClient) SetLoggingService(ctx context.Context, req *c
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:setLogging", req.GetName())
 
 	params := url.Values{}
@@ -2293,6 +2527,11 @@ func (c *clusterManagerRESTClient) SetMonitoringService(ctx context.Context, req
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:setMonitoring", req.GetName())
 
 	params := url.Values{}
@@ -2351,6 +2590,11 @@ func (c *clusterManagerRESTClient) SetAddonsConfig(ctx context.Context, req *con
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:setAddons", req.GetName())
@@ -2418,6 +2662,11 @@ func (c *clusterManagerRESTClient) SetLocations(ctx context.Context, req *contai
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:setLocations", req.GetName())
 
 	params := url.Values{}
@@ -2476,6 +2725,11 @@ func (c *clusterManagerRESTClient) UpdateMaster(ctx context.Context, req *contai
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:updateMaster", req.GetName())
@@ -2540,6 +2794,11 @@ func (c *clusterManagerRESTClient) SetMasterAuth(ctx context.Context, req *conta
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:setMasterAuth", req.GetName())
 
 	params := url.Values{}
@@ -2600,6 +2859,11 @@ func (c *clusterManagerRESTClient) SetMasterAuth(ctx context.Context, req *conta
 func (c *clusterManagerRESTClient) DeleteCluster(ctx context.Context, req *containerpb.DeleteClusterRequest, opts ...gax.CallOption) (*containerpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -2665,6 +2929,11 @@ func (c *clusterManagerRESTClient) ListOperations(ctx context.Context, req *cont
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/operations", req.GetParent())
 
 	params := url.Values{}
@@ -2723,6 +2992,11 @@ func (c *clusterManagerRESTClient) ListOperations(ctx context.Context, req *cont
 func (c *clusterManagerRESTClient) GetOperation(ctx context.Context, req *containerpb.GetOperationRequest, opts ...gax.CallOption) (*containerpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -2794,6 +3068,11 @@ func (c *clusterManagerRESTClient) CancelOperation(ctx context.Context, req *con
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:cancel", req.GetName())
 
 	params := url.Values{}
@@ -2811,6 +3090,7 @@ func (c *clusterManagerRESTClient) CancelOperation(ctx context.Context, req *con
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.container.v1.ClusterManager/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2831,6 +3111,11 @@ func (c *clusterManagerRESTClient) CancelOperation(ctx context.Context, req *con
 func (c *clusterManagerRESTClient) GetServerConfig(ctx context.Context, req *containerpb.GetServerConfigRequest, opts ...gax.CallOption) (*containerpb.ServerConfig, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/serverConfig", req.GetName())
@@ -2894,6 +3179,11 @@ func (c *clusterManagerRESTClient) GetJSONWebKeys(ctx context.Context, req *cont
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/jwks", req.GetParent())
 
 	params := url.Values{}
@@ -2946,6 +3236,11 @@ func (c *clusterManagerRESTClient) GetJSONWebKeys(ctx context.Context, req *cont
 func (c *clusterManagerRESTClient) ListNodePools(ctx context.Context, req *containerpb.ListNodePoolsRequest, opts ...gax.CallOption) (*containerpb.ListNodePoolsResponse, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/nodePools", req.GetParent())
@@ -3009,6 +3304,11 @@ func (c *clusterManagerRESTClient) ListNodePools(ctx context.Context, req *conta
 func (c *clusterManagerRESTClient) GetNodePool(ctx context.Context, req *containerpb.GetNodePoolRequest, opts ...gax.CallOption) (*containerpb.NodePool, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -3083,6 +3383,11 @@ func (c *clusterManagerRESTClient) CreateNodePool(ctx context.Context, req *cont
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/nodePools", req.GetParent())
 
 	params := url.Values{}
@@ -3135,6 +3440,11 @@ func (c *clusterManagerRESTClient) CreateNodePool(ctx context.Context, req *cont
 func (c *clusterManagerRESTClient) DeleteNodePool(ctx context.Context, req *containerpb.DeleteNodePoolRequest, opts ...gax.CallOption) (*containerpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -3210,6 +3520,11 @@ func (c *clusterManagerRESTClient) CompleteNodePoolUpgrade(ctx context.Context, 
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:completeUpgrade", req.GetName())
 
 	params := url.Values{}
@@ -3227,6 +3542,7 @@ func (c *clusterManagerRESTClient) CompleteNodePoolUpgrade(ctx context.Context, 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.container.v1.ClusterManager/CompleteNodePoolUpgrade")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/clusters/*/nodePools/*}:completeUpgrade")
 	}
+	opts = append((*c.CallOptions).CompleteNodePoolUpgrade[0:len((*c.CallOptions).CompleteNodePoolUpgrade):len((*c.CallOptions).CompleteNodePoolUpgrade)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3254,6 +3570,11 @@ func (c *clusterManagerRESTClient) RollbackNodePoolUpgrade(ctx context.Context, 
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:rollback", req.GetName())
@@ -3316,6 +3637,11 @@ func (c *clusterManagerRESTClient) SetNodePoolManagement(ctx context.Context, re
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:setManagement", req.GetName())
 
 	params := url.Values{}
@@ -3374,6 +3700,11 @@ func (c *clusterManagerRESTClient) SetLabels(ctx context.Context, req *container
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:setResourceLabels", req.GetName())
@@ -3436,6 +3767,11 @@ func (c *clusterManagerRESTClient) SetLegacyAbac(ctx context.Context, req *conta
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:setLegacyAbac", req.GetName())
 
 	params := url.Values{}
@@ -3496,6 +3832,11 @@ func (c *clusterManagerRESTClient) StartIPRotation(ctx context.Context, req *con
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:startIpRotation", req.GetName())
 
 	params := url.Values{}
@@ -3554,6 +3895,11 @@ func (c *clusterManagerRESTClient) CompleteIPRotation(ctx context.Context, req *
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:completeIpRotation", req.GetName())
@@ -3618,6 +3964,11 @@ func (c *clusterManagerRESTClient) SetNodePoolSize(ctx context.Context, req *con
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:setSize", req.GetName())
 
 	params := url.Values{}
@@ -3676,6 +4027,11 @@ func (c *clusterManagerRESTClient) SetNetworkPolicy(ctx context.Context, req *co
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:setNetworkPolicy", req.GetName())
@@ -3738,6 +4094,11 @@ func (c *clusterManagerRESTClient) SetMaintenancePolicy(ctx context.Context, req
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:setMaintenancePolicy", req.GetName())
 
 	params := url.Values{}
@@ -3788,6 +4149,11 @@ func (c *clusterManagerRESTClient) SetMaintenancePolicy(ctx context.Context, req
 
 // ListUsableSubnetworks lists subnetworks that are usable for creating clusters in a project.
 func (c *clusterManagerRESTClient) ListUsableSubnetworks(ctx context.Context, req *containerpb.ListUsableSubnetworksRequest, opts ...gax.CallOption) *UsableSubnetworkIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.container.v1.ClusterManager/ListUsableSubnetworks")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*}/aggregated/usableSubnetworks")
+	}
+	opts = append((*c.CallOptions).ListUsableSubnetworks[0:len((*c.CallOptions).ListUsableSubnetworks):len((*c.CallOptions).ListUsableSubnetworks)], opts...)
 	it := &UsableSubnetworkIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3803,6 +4169,11 @@ func (c *clusterManagerRESTClient) ListUsableSubnetworks(ctx context.Context, re
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/aggregated/usableSubnetworks", req.GetParent())
@@ -3822,7 +4193,10 @@ func (c *clusterManagerRESTClient) ListUsableSubnetworks(ctx context.Context, re
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3832,6 +4206,7 @@ func (c *clusterManagerRESTClient) ListUsableSubnetworks(ctx context.Context, re
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListUsableSubnetworks")
@@ -3872,6 +4247,11 @@ func (c *clusterManagerRESTClient) ListUsableSubnetworks(ctx context.Context, re
 func (c *clusterManagerRESTClient) CheckAutopilotCompatibility(ctx context.Context, req *containerpb.CheckAutopilotCompatibilityRequest, opts ...gax.CallOption) (*containerpb.CheckAutopilotCompatibilityResponse, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:checkAutopilotCompatibility", req.GetName())
@@ -3926,6 +4306,11 @@ func (c *clusterManagerRESTClient) CheckAutopilotCompatibility(ctx context.Conte
 func (c *clusterManagerRESTClient) FetchClusterUpgradeInfo(ctx context.Context, req *containerpb.FetchClusterUpgradeInfoRequest, opts ...gax.CallOption) (*containerpb.ClusterUpgradeInfo, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:fetchClusterUpgradeInfo", req.GetName())
@@ -3983,6 +4368,11 @@ func (c *clusterManagerRESTClient) FetchClusterUpgradeInfo(ctx context.Context, 
 func (c *clusterManagerRESTClient) FetchNodePoolUpgradeInfo(ctx context.Context, req *containerpb.FetchNodePoolUpgradeInfoRequest, opts ...gax.CallOption) (*containerpb.NodePoolUpgradeInfo, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:fetchNodePoolUpgradeInfo", req.GetName())
@@ -4047,6 +4437,11 @@ func (c *clusterManagerRESTClient) CompleteControlPlaneUpgrade(ctx context.Conte
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:completeControlPlaneUpgrade", req.GetName())

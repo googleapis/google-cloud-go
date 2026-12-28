@@ -25,8 +25,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"go.opentelemetry.io/otel/attribute"
-	"go.opentelemetry.io/otel/metric"
+	"cloud.google.com/go/storage/experimental"
 )
 
 // Interface internalWriter wraps low-level implementations which may vary
@@ -134,19 +133,29 @@ type Writer struct {
 	// The default value is 32s. Users may want to pick a longer deadline if they
 	// expect to have a slow or unreliable internet connection.
 	//
+	// When the deadline is reached, the returned error wraps the error from the
+	// last failed attempt, so errors.Is, errors.As and status.Code can be used
+	// to inspect the underlying cause.
+	//
 	// To set a deadline on the entire upload, use context timeout or
 	// cancellation.
 	ChunkRetryDeadline time.Duration
 
 	// ChunkTransferTimeout sets a per-chunk request timeout for resumable uploads.
 	//
-	// For resumable uploads, the Writer will terminate the request and attempt
-	// a retry if the request to upload a particular chunk stalls for longer than
-	// this duration. Retries may continue until the ChunkRetryDeadline is reached.
+	// For resumable uploads, if the transfer of a single chunk stalls for longer
+	// than this duration without server acknowledgement, the Writer terminates
+	// the in-flight attempt and retries if the retry policy permits. Retries may
+	// continue until the ChunkRetryDeadline is reached.
 	//
-	// ChunkTransferTimeout is not applicable to uploads made using a gRPC client.
+	// For gRPC clients, ChunkTransferTimeout applies to resumable and appendable
+	// uploads. For gRPC resumable uploads, a non-zero value also enables adaptive
+	// BidiWriteObject stream rotation between flushed chunks when chunk latency
+	// degrades. It is not supported for one-shot uploads, which send the whole
+	// object in a single request. A non-appendable upload is one-shot when
+	// ChunkSize is 0 or the object's total size is at most ChunkSize.
 	//
-	// The default value is no timeout.
+	// The default value is no timeout (0).
 	ChunkTransferTimeout time.Duration
 
 	// ForceEmptyContentType is an optional parameter that is used to disable
@@ -184,7 +193,7 @@ type Writer struct {
 	//
 	// For parallel uploads, progress is reported when each part is successfully uploaded.
 	// Therefore, the progress may be delayed relative to the standard upload,
-	// and jump in increments of PartSize (e.g. 16MiB).
+	// and jump in increments of the part size used (e.g. 16MiB).
 	//
 	// ProgressFunc should return quickly without blocking.
 	ProgressFunc func(int64)
@@ -269,9 +278,28 @@ func (w *Writer) wrapWriteError(n int, err error) (int, error) {
 	return n, err
 }
 
-func (w *Writer) isGRPCClient() bool {
-	_, ok := w.o.c.tc.(*grpcStorageClient)
-	return ok
+func (w *Writer) grpcClient() *grpcStorageClient {
+	tc := w.o.c.tc
+	if mc, ok := tc.(*metricsStorageClient); ok {
+		tc = mc.storageClient
+	}
+	gc, _ := tc.(*grpcStorageClient)
+	return gc
+}
+
+// bufferPool returns the buffer pool for this Writer's parallel upload. In
+// order of precedence: ParallelUploadConfig.BufferPool, the pool set on the
+// Client with [experimental.WithBufferPool], then the client's default pool.
+// Returns nil for non-gRPC clients.
+func (w *Writer) bufferPool() experimental.BufferPool {
+	gc := w.grpcClient()
+	if gc == nil {
+		return nil
+	}
+	if p := w.ParallelUploadConfig.BufferPool; p != nil {
+		return p
+	}
+	return gc.bufferPool
 }
 
 func (w *Writer) getOrInitPCU() (*pcuState, error) {
@@ -281,7 +309,7 @@ func (w *Writer) getOrInitPCU() (*pcuState, error) {
 		if !w.EnableParallelUpload {
 			return nil, nil
 		}
-		if !w.isGRPCClient() {
+		if w.grpcClient() == nil {
 			// PCU only supported for gRPC.
 			// Nullify the config and proceed with standard upload.
 			log.Printf("storage: ParallelUploadConfig is ignored because Parallel Uploads are only supported for gRPC clients. Proceeding with standard upload.")
@@ -432,6 +460,13 @@ func (w *Writer) Close() error {
 	return w.markClosed(nil)
 }
 
+// Abort is unimplemented and always returns an error.
+//
+// This is experimental and its signature can change in the future.
+func (w *Writer) Abort() error {
+	return errMethodNotSupported
+}
+
 // markClosed marks the Writer as closed, records any closing error on Writer.err,
 // and records request body size metrics and trace span completion.
 func (w *Writer) markClosed(err error) error {
@@ -445,18 +480,20 @@ func (w *Writer) markClosed(err error) error {
 	w.mu.Unlock()
 
 	if state := metricsStateFromContext(w.ctx); state != nil {
-		if state.metrics != nil && total > 0 {
-			state.metrics.requestBodySize.Record(w.ctx, total, metric.WithAttributes(attribute.String("rpc.method", "WriteObject")))
-		}
-		if state.record != nil {
-			state.record(closingErr)
-		}
+		state.recordRequestBodySize(w.ctx, "WriteObject", total, closingErr)
+		state.recordOp(w.ctx, closingErr)
 	}
+	// Update write mode on close once it is known whether the payload fit in a
+	// single chunk (oneshot) or used a resumable session.
+	recordWriterTraceAttributes(w.ctx, w)
 	endSpan(w.ctx, closingErr)
 	return closingErr
 }
 
 func (w *Writer) openWriter() (err error) {
+	// Record initial write mode before validation so spans on failed opens still
+	// carry the configured attribute.
+	recordWriterTraceAttributes(w.ctx, w)
 	if err := w.validateWriteAttrs(); err != nil {
 		return err
 	}
@@ -469,7 +506,7 @@ func (w *Writer) openWriter() (err error) {
 	isIdempotent = isIdempotent || w.Append && w.o.gen > 0
 	opts := makeStorageOpts(isIdempotent, w.o.retry, w.o.userProject)
 	params := &openWriterParams{
-		ctx:                  w.ctx,
+		ctx:                  withWriterBytes(w.ctx, &w.bytesWritten),
 		chunkSize:            w.ChunkSize,
 		chunkRetryDeadline:   w.ChunkRetryDeadline,
 		chunkTransferTimeout: w.ChunkTransferTimeout,

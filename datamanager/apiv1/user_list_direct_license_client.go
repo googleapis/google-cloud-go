@@ -236,6 +236,39 @@ func NewUserListDirectLicenseClient(ctx context.Context, opts ...option.ClientOp
 		client.CallOptions.UpdateUserListDirectLicense = append(client.CallOptions.UpdateUserListDirectLicense, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListUserListDirectLicenses = append(client.CallOptions.ListUserListDirectLicenses, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "datamanager",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/datamanager/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "datamanager.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateUserListDirectLicense = append(client.CallOptions.CreateUserListDirectLicense, gax.WithClientTracing(tracing))
+		client.CallOptions.GetUserListDirectLicense = append(client.CallOptions.GetUserListDirectLicense, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateUserListDirectLicense = append(client.CallOptions.UpdateUserListDirectLicense, gax.WithClientTracing(tracing))
+		client.CallOptions.ListUserListDirectLicenses = append(client.CallOptions.ListUserListDirectLicenses, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "datamanager",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/datamanager/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "datamanager.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateUserListDirectLicense = append(client.CallOptions.CreateUserListDirectLicense, gax.WithClientLogging(logging))
+		client.CallOptions.GetUserListDirectLicense = append(client.CallOptions.GetUserListDirectLicense, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateUserListDirectLicense = append(client.CallOptions.UpdateUserListDirectLicense, gax.WithClientLogging(logging))
+		client.CallOptions.ListUserListDirectLicenses = append(client.CallOptions.ListUserListDirectLicenses, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -308,11 +341,11 @@ func NewUserListDirectLicenseRESTClient(ctx context.Context, opts ...option.Clie
 		return nil, err
 	}
 
-	callOpts := defaultUserListDirectLicenseRESTCallOptions()
+	client := UserListDirectLicenseClient{CallOptions: defaultUserListDirectLicenseRESTCallOptions()}
 	c := &userListDirectLicenseRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -329,13 +362,47 @@ func NewUserListDirectLicenseRESTClient(ctx context.Context, opts ...option.Clie
 			}),
 		)
 
-		callOpts.CreateUserListDirectLicense = append(callOpts.CreateUserListDirectLicense, gax.WithClientMetrics(metrics))
-		callOpts.GetUserListDirectLicense = append(callOpts.GetUserListDirectLicense, gax.WithClientMetrics(metrics))
-		callOpts.UpdateUserListDirectLicense = append(callOpts.UpdateUserListDirectLicense, gax.WithClientMetrics(metrics))
-		callOpts.ListUserListDirectLicenses = append(callOpts.ListUserListDirectLicenses, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateUserListDirectLicense = append(client.CallOptions.CreateUserListDirectLicense, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetUserListDirectLicense = append(client.CallOptions.GetUserListDirectLicense, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateUserListDirectLicense = append(client.CallOptions.UpdateUserListDirectLicense, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListUserListDirectLicenses = append(client.CallOptions.ListUserListDirectLicenses, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "datamanager",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/datamanager/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "datamanager.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateUserListDirectLicense = append(client.CallOptions.CreateUserListDirectLicense, gax.WithClientTracing(tracing))
+		client.CallOptions.GetUserListDirectLicense = append(client.CallOptions.GetUserListDirectLicense, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateUserListDirectLicense = append(client.CallOptions.UpdateUserListDirectLicense, gax.WithClientTracing(tracing))
+		client.CallOptions.ListUserListDirectLicenses = append(client.CallOptions.ListUserListDirectLicenses, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "datamanager",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/datamanager/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "datamanager.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateUserListDirectLicense = append(client.CallOptions.CreateUserListDirectLicense, gax.WithClientLogging(logging))
+		client.CallOptions.GetUserListDirectLicense = append(client.CallOptions.GetUserListDirectLicense, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateUserListDirectLicense = append(client.CallOptions.UpdateUserListDirectLicense, gax.WithClientLogging(logging))
+		client.CallOptions.ListUserListDirectLicenses = append(client.CallOptions.ListUserListDirectLicenses, gax.WithClientLogging(logging))
 	}
 
-	return &UserListDirectLicenseClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultUserListDirectLicenseRESTClientOptions() []option.ClientOption {
@@ -380,9 +447,6 @@ func (c *userListDirectLicenseGRPCClient) CreateUserListDirectLicense(ctx contex
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//datamanager.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.ads.datamanager.v1.UserListDirectLicenseService/CreateUserListDirectLicense")
 	}
@@ -404,9 +468,6 @@ func (c *userListDirectLicenseGRPCClient) GetUserListDirectLicense(ctx context.C
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//datamanager.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.ads.datamanager.v1.UserListDirectLicenseService/GetUserListDirectLicense")
 	}
@@ -449,9 +510,6 @@ func (c *userListDirectLicenseGRPCClient) ListUserListDirectLicenses(ctx context
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//datamanager.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.ads.datamanager.v1.UserListDirectLicenseService/ListUserListDirectLicenses")
 	}
@@ -511,6 +569,11 @@ func (c *userListDirectLicenseRESTClient) CreateUserListDirectLicense(ctx contex
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/userListDirectLicenses", req.GetParent())
 
 	params := url.Values{}
@@ -524,9 +587,6 @@ func (c *userListDirectLicenseRESTClient) CreateUserListDirectLicense(ctx contex
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//datamanager.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.ads.datamanager.v1.UserListDirectLicenseService/CreateUserListDirectLicense")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=accountTypes/*/accounts/*}/userListDirectLicenses")
@@ -570,6 +630,11 @@ func (c *userListDirectLicenseRESTClient) GetUserListDirectLicense(ctx context.C
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -583,9 +648,6 @@ func (c *userListDirectLicenseRESTClient) GetUserListDirectLicense(ctx context.C
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//datamanager.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.ads.datamanager.v1.UserListDirectLicenseService/GetUserListDirectLicense")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=accountTypes/*/accounts/*/userListDirectLicenses/*}")
@@ -634,6 +696,11 @@ func (c *userListDirectLicenseRESTClient) UpdateUserListDirectLicense(ctx contex
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetUserListDirectLicense().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetUserListDirectLicense().GetName())
@@ -695,6 +762,11 @@ func (c *userListDirectLicenseRESTClient) UpdateUserListDirectLicense(ctx contex
 //
 // This feature is only available to data partners.
 func (c *userListDirectLicenseRESTClient) ListUserListDirectLicenses(ctx context.Context, req *datamanagerpb.ListUserListDirectLicensesRequest, opts ...gax.CallOption) *UserListDirectLicenseIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.ads.datamanager.v1.UserListDirectLicenseService/ListUserListDirectLicenses")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=accountTypes/*/accounts/*}/userListDirectLicenses")
+	}
+	opts = append((*c.CallOptions).ListUserListDirectLicenses[0:len((*c.CallOptions).ListUserListDirectLicenses):len((*c.CallOptions).ListUserListDirectLicenses)], opts...)
 	it := &UserListDirectLicenseIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -710,6 +782,11 @@ func (c *userListDirectLicenseRESTClient) ListUserListDirectLicenses(ctx context
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/userListDirectLicenses", req.GetParent())
@@ -729,7 +806,10 @@ func (c *userListDirectLicenseRESTClient) ListUserListDirectLicenses(ctx context
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -739,6 +819,7 @@ func (c *userListDirectLicenseRESTClient) ListUserListDirectLicenses(ctx context
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListUserListDirectLicenses")

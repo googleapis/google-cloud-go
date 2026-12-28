@@ -395,49 +395,38 @@ type SuggestTrialsRequest struct {
 	// is a slice (a subspace) of the search space.
 	//
 	// Typical uses for contexts:
-	//  1. You are using Vizier to tune a server for best performance, but there's
-	//     a strong weekly cycle.  The context specifies the day-of-week.
-	//     This allows Tuesday to generalize from Wednesday without assuming that
-	//     everything is identical.
-	//  2. Imagine you're optimizing some medical treatment for people.
-	//     As they walk in the door, you know certain facts about them
-	//     (e.g. sex, weight, height, blood-pressure).  Put that information in the
-	//     context, and Vizier will adapt its suggestions to the patient.
-	//  3. You want to do a fair A/B test efficiently.  Specify the "A" and "B"
-	//     conditions as contexts, and Vizier will generalize between "A" and "B"
-	//     conditions.  If they are similar, this will allow Vizier to converge
-	//     to the optimum faster than if "A" and "B" were separate Studies.
-	//     NOTE: You can also enter contexts as REQUESTED Trials, e.g. via the
-	//     CreateTrial() RPC; that's the asynchronous option where you don't need a
-	//     close association between contexts and suggestions.
+	// 1) You are using Vizier to tune a server for best performance, but there's
+	//   a strong weekly cycle.  The context specifies the day-of-week.
+	//   This allows Tuesday to generalize from Wednesday without assuming that
+	//   everything is identical.
+	// 2) Imagine you're optimizing some medical treatment for people.
+	//   As they walk in the door, you know certain facts about them
+	//   (e.g. sex, weight, height, blood-pressure).  Put that information in the
+	//   context, and Vizier will adapt its suggestions to the patient.
+	// 3) You want to do a fair A/B test efficiently.  Specify the "A" and "B"
+	//   conditions as contexts, and Vizier will generalize between "A" and "B"
+	//   conditions.  If they are similar, this will allow Vizier to converge
+	//   to the optimum faster than if "A" and "B" were separate Studies.
+	//   NOTE: You can also enter contexts as REQUESTED Trials, e.g. via the
+	//   CreateTrial() RPC; that's the asynchronous option where you don't need a
+	//   close association between contexts and suggestions.
 	//
 	// NOTE: All the Parameters you set in a context MUST be defined in the
-	//
-	//	Study.
-	//
+	//   Study.
 	// NOTE: You must supply 0 or $suggestion_count contexts.
-	//
-	//	If you don't supply any contexts, Vizier will make suggestions
-	//	from the full search space specified in the StudySpec; if you supply
-	//	a full set of context, each suggestion will match the corresponding
-	//	context.
-	//
+	//   If you don't supply any contexts, Vizier will make suggestions
+	//   from the full search space specified in the StudySpec; if you supply
+	//   a full set of context, each suggestion will match the corresponding
+	//   context.
 	// NOTE: A Context with no features set matches anything, and allows
-	//
-	//	suggestions from the full search space.
-	//
+	//   suggestions from the full search space.
 	// NOTE: Contexts MUST lie within the search space specified in the
-	//
-	//	StudySpec.  It's an error if they don't.
-	//
+	//   StudySpec.  It's an error if they don't.
 	// NOTE: Contexts preferentially match ACTIVE then REQUESTED trials before
-	//
-	//	new suggestions are generated.
-	//
+	//   new suggestions are generated.
 	// NOTE: Generation of suggestions involves a match between a Context and
-	//
-	//	(optionally) a REQUESTED trial; if that match is not fully specified, a
-	//	suggestion will be geneated in the merged subspace.
+	//   (optionally) a REQUESTED trial; if that match is not fully specified, a
+	//   suggestion will be geneated in the merged subspace.
 	Contexts      []*TrialContext `protobuf:"bytes,4,rep,name=contexts,proto3" json:"contexts,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1365,36 +1354,36 @@ var File_google_cloud_aiplatform_v1beta1_vizier_service_proto protoreflect.FileD
 
 const file_google_cloud_aiplatform_v1beta1_vizier_service_proto_rawDesc = "" +
 	"\n" +
-	"4google/cloud/aiplatform/v1beta1/vizier_service.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a/google/cloud/aiplatform/v1beta1/operation.proto\x1a+google/cloud/aiplatform/v1beta1/study.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"N\n" +
-	"\x0fGetStudyRequest\x12;\n" +
-	"\x04name\x18\x01 \x01(\tB'\xe0A\x02\xfaA!\n" +
-	"\x1faiplatform.googleapis.com/StudyR\x04name\"\x9a\x01\n" +
-	"\x12CreateStudyRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\x06parent\x12A\n" +
-	"\x05study\x18\x02 \x01(\v2&.google.cloud.aiplatform.v1beta1.StudyB\x03\xe0A\x02R\x05study\"\x9d\x01\n" +
-	"\x12ListStudiesRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\x06parent\x12\"\n" +
+	"4google/cloud/aiplatform/v1beta1/vizier_service.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a/google/cloud/aiplatform/v1beta1/operation.proto\x1a+google/cloud/aiplatform/v1beta1/study.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"O\n" +
+	"\x0fGetStudyRequest\x12<\n" +
+	"\x04name\x18\x01 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
+	"\x1faiplatform.googleapis.com/StudyR\x04name\"\x9c\x01\n" +
+	"\x12CreateStudyRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12B\n" +
+	"\x05study\x18\x02 \x01(\v2&.google.cloud.aiplatform.v1beta1.StudyB\x04\xe2A\x01\x02R\x05study\"\xa0\x01\n" +
+	"\x12ListStudiesRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12#\n" +
 	"\n" +
-	"page_token\x18\x02 \x01(\tB\x03\xe0A\x01R\tpageToken\x12 \n" +
-	"\tpage_size\x18\x03 \x01(\x05B\x03\xe0A\x01R\bpageSize\"\x7f\n" +
+	"page_token\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12!\n" +
+	"\tpage_size\x18\x03 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\"\x7f\n" +
 	"\x13ListStudiesResponse\x12@\n" +
 	"\astudies\x18\x01 \x03(\v2&.google.cloud.aiplatform.v1beta1.StudyR\astudies\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"Q\n" +
-	"\x12DeleteStudyRequest\x12;\n" +
-	"\x04name\x18\x01 \x01(\tB'\xe0A\x02\xfaA!\n" +
-	"\x1faiplatform.googleapis.com/StudyR\x04name\"\x7f\n" +
-	"\x12LookupStudyRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\x06parent\x12&\n" +
-	"\fdisplay_name\x18\x02 \x01(\tB\x03\xe0A\x02R\vdisplayName\"\xf9\x01\n" +
-	"\x14SuggestTrialsRequest\x12?\n" +
-	"\x06parent\x18\x01 \x01(\tB'\xe0A\x02\xfaA!\n" +
-	"\x1faiplatform.googleapis.com/StudyR\x06parent\x12.\n" +
-	"\x10suggestion_count\x18\x02 \x01(\x05B\x03\xe0A\x02R\x0fsuggestionCount\x12 \n" +
-	"\tclient_id\x18\x03 \x01(\tB\x03\xe0A\x02R\bclientId\x12N\n" +
-	"\bcontexts\x18\x04 \x03(\v2-.google.cloud.aiplatform.v1beta1.TrialContextB\x03\xe0A\x01R\bcontexts\"\x98\x02\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"R\n" +
+	"\x12DeleteStudyRequest\x12<\n" +
+	"\x04name\x18\x01 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
+	"\x1faiplatform.googleapis.com/StudyR\x04name\"\x81\x01\n" +
+	"\x12LookupStudyRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12'\n" +
+	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\vdisplayName\"\xfd\x01\n" +
+	"\x14SuggestTrialsRequest\x12@\n" +
+	"\x06parent\x18\x01 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
+	"\x1faiplatform.googleapis.com/StudyR\x06parent\x12/\n" +
+	"\x10suggestion_count\x18\x02 \x01(\x05B\x04\xe2A\x01\x02R\x0fsuggestionCount\x12!\n" +
+	"\tclient_id\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\bclientId\x12O\n" +
+	"\bcontexts\x18\x04 \x03(\v2-.google.cloud.aiplatform.v1beta1.TrialContextB\x04\xe2A\x01\x01R\bcontexts\"\x98\x02\n" +
 	"\x15SuggestTrialsResponse\x12>\n" +
 	"\x06trials\x18\x01 \x03(\v2&.google.cloud.aiplatform.v1beta1.TrialR\x06trials\x12M\n" +
 	"\vstudy_state\x18\x02 \x01(\x0e2,.google.cloud.aiplatform.v1beta1.Study.StateR\n" +
@@ -1404,40 +1393,40 @@ const file_google_cloud_aiplatform_v1beta1_vizier_service_proto_rawDesc = "" +
 	"\bend_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\aendTime\"\x9a\x01\n" +
 	"\x15SuggestTrialsMetadata\x12d\n" +
 	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\x12\x1b\n" +
-	"\tclient_id\x18\x02 \x01(\tR\bclientId\"\x98\x01\n" +
-	"\x12CreateTrialRequest\x12?\n" +
-	"\x06parent\x18\x01 \x01(\tB'\xe0A\x02\xfaA!\n" +
-	"\x1faiplatform.googleapis.com/StudyR\x06parent\x12A\n" +
-	"\x05trial\x18\x02 \x01(\v2&.google.cloud.aiplatform.v1beta1.TrialB\x03\xe0A\x02R\x05trial\"N\n" +
-	"\x0fGetTrialRequest\x12;\n" +
-	"\x04name\x18\x01 \x01(\tB'\xe0A\x02\xfaA!\n" +
-	"\x1faiplatform.googleapis.com/TrialR\x04name\"\x9a\x01\n" +
-	"\x11ListTrialsRequest\x12?\n" +
-	"\x06parent\x18\x01 \x01(\tB'\xe0A\x02\xfaA!\n" +
-	"\x1faiplatform.googleapis.com/StudyR\x06parent\x12\"\n" +
+	"\tclient_id\x18\x02 \x01(\tR\bclientId\"\x9a\x01\n" +
+	"\x12CreateTrialRequest\x12@\n" +
+	"\x06parent\x18\x01 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
+	"\x1faiplatform.googleapis.com/StudyR\x06parent\x12B\n" +
+	"\x05trial\x18\x02 \x01(\v2&.google.cloud.aiplatform.v1beta1.TrialB\x04\xe2A\x01\x02R\x05trial\"O\n" +
+	"\x0fGetTrialRequest\x12<\n" +
+	"\x04name\x18\x01 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
+	"\x1faiplatform.googleapis.com/TrialR\x04name\"\x9d\x01\n" +
+	"\x11ListTrialsRequest\x12@\n" +
+	"\x06parent\x18\x01 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
+	"\x1faiplatform.googleapis.com/StudyR\x06parent\x12#\n" +
 	"\n" +
-	"page_token\x18\x02 \x01(\tB\x03\xe0A\x01R\tpageToken\x12 \n" +
-	"\tpage_size\x18\x03 \x01(\x05B\x03\xe0A\x01R\bpageSize\"|\n" +
+	"page_token\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12!\n" +
+	"\tpage_size\x18\x03 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\"|\n" +
 	"\x12ListTrialsResponse\x12>\n" +
 	"\x06trials\x18\x01 \x03(\v2&.google.cloud.aiplatform.v1beta1.TrialR\x06trials\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xb9\x01\n" +
-	"\x1aAddTrialMeasurementRequest\x12F\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xbb\x01\n" +
+	"\x1aAddTrialMeasurementRequest\x12G\n" +
 	"\n" +
-	"trial_name\x18\x01 \x01(\tB'\xe0A\x02\xfaA!\n" +
-	"\x1faiplatform.googleapis.com/TrialR\ttrialName\x12S\n" +
-	"\vmeasurement\x18\x03 \x01(\v2,.google.cloud.aiplatform.v1beta1.MeasurementB\x03\xe0A\x02R\vmeasurement\"\x95\x02\n" +
-	"\x14CompleteTrialRequest\x12;\n" +
-	"\x04name\x18\x01 \x01(\tB'\xe0A\x02\xfaA!\n" +
-	"\x1faiplatform.googleapis.com/TrialR\x04name\x12^\n" +
-	"\x11final_measurement\x18\x02 \x01(\v2,.google.cloud.aiplatform.v1beta1.MeasurementB\x03\xe0A\x01R\x10finalMeasurement\x12.\n" +
-	"\x10trial_infeasible\x18\x03 \x01(\bB\x03\xe0A\x01R\x0ftrialInfeasible\x120\n" +
-	"\x11infeasible_reason\x18\x04 \x01(\tB\x03\xe0A\x01R\x10infeasibleReason\"Q\n" +
-	"\x12DeleteTrialRequest\x12;\n" +
-	"\x04name\x18\x01 \x01(\tB'\xe0A\x02\xfaA!\n" +
-	"\x1faiplatform.googleapis.com/TrialR\x04name\"m\n" +
-	"#CheckTrialEarlyStoppingStateRequest\x12F\n" +
+	"trial_name\x18\x01 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
+	"\x1faiplatform.googleapis.com/TrialR\ttrialName\x12T\n" +
+	"\vmeasurement\x18\x03 \x01(\v2,.google.cloud.aiplatform.v1beta1.MeasurementB\x04\xe2A\x01\x02R\vmeasurement\"\x99\x02\n" +
+	"\x14CompleteTrialRequest\x12<\n" +
+	"\x04name\x18\x01 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
+	"\x1faiplatform.googleapis.com/TrialR\x04name\x12_\n" +
+	"\x11final_measurement\x18\x02 \x01(\v2,.google.cloud.aiplatform.v1beta1.MeasurementB\x04\xe2A\x01\x01R\x10finalMeasurement\x12/\n" +
+	"\x10trial_infeasible\x18\x03 \x01(\bB\x04\xe2A\x01\x01R\x0ftrialInfeasible\x121\n" +
+	"\x11infeasible_reason\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\x10infeasibleReason\"R\n" +
+	"\x12DeleteTrialRequest\x12<\n" +
+	"\x04name\x18\x01 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
+	"\x1faiplatform.googleapis.com/TrialR\x04name\"n\n" +
+	"#CheckTrialEarlyStoppingStateRequest\x12G\n" +
 	"\n" +
-	"trial_name\x18\x01 \x01(\tB'\xe0A\x02\xfaA!\n" +
+	"trial_name\x18\x01 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
 	"\x1faiplatform.googleapis.com/TrialR\ttrialName\"G\n" +
 	"$CheckTrialEarlyStoppingStateResponse\x12\x1f\n" +
 	"\vshould_stop\x18\x01 \x01(\bR\n" +
@@ -1445,12 +1434,12 @@ const file_google_cloud_aiplatform_v1beta1_vizier_service_proto_rawDesc = "" +
 	"%CheckTrialEarlyStoppingStateMetatdata\x12d\n" +
 	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\x12\x14\n" +
 	"\x05study\x18\x02 \x01(\tR\x05study\x12\x14\n" +
-	"\x05trial\x18\x03 \x01(\tR\x05trial\"O\n" +
-	"\x10StopTrialRequest\x12;\n" +
-	"\x04name\x18\x01 \x01(\tB'\xe0A\x02\xfaA!\n" +
-	"\x1faiplatform.googleapis.com/TrialR\x04name\"[\n" +
-	"\x18ListOptimalTrialsRequest\x12?\n" +
-	"\x06parent\x18\x01 \x01(\tB'\xe0A\x02\xfaA!\n" +
+	"\x05trial\x18\x03 \x01(\tR\x05trial\"P\n" +
+	"\x10StopTrialRequest\x12<\n" +
+	"\x04name\x18\x01 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
+	"\x1faiplatform.googleapis.com/TrialR\x04name\"\\\n" +
+	"\x18ListOptimalTrialsRequest\x12@\n" +
+	"\x06parent\x18\x01 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
 	"\x1faiplatform.googleapis.com/StudyR\x06parent\"j\n" +
 	"\x19ListOptimalTrialsResponse\x12M\n" +
 	"\x0eoptimal_trials\x18\x01 \x03(\v2&.google.cloud.aiplatform.v1beta1.TrialR\roptimalTrials2\xa1\x18\n" +

@@ -173,7 +173,7 @@ func (x ActionResponse_ResponseType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ActionResponse_ResponseType.Descriptor instead.
 func (ActionResponse_ResponseType) EnumDescriptor() ([]byte, []int) {
-	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{6, 0}
+	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{7, 0}
 }
 
 // Specifies how to reply to a message.
@@ -236,7 +236,7 @@ func (x CreateMessageRequest_MessageReplyOption) Number() protoreflect.EnumNumbe
 
 // Deprecated: Use CreateMessageRequest_MessageReplyOption.Descriptor instead.
 func (CreateMessageRequest_MessageReplyOption) EnumDescriptor() ([]byte, []int) {
-	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{11, 0}
+	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{12, 0}
 }
 
 // The notification types options for the message.
@@ -302,7 +302,7 @@ func (x CreateMessageNotificationOptions_NotificationType) Number() protoreflect
 
 // Deprecated: Use CreateMessageNotificationOptions_NotificationType.Descriptor instead.
 func (CreateMessageNotificationOptions_NotificationType) EnumDescriptor() ([]byte, []int) {
-	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{12, 0}
+	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{13, 0}
 }
 
 // The kinds of view that are supported for partial search results.
@@ -358,7 +358,7 @@ func (x SearchMessagesRequest_SearchMessagesView) Number() protoreflect.EnumNumb
 
 // Deprecated: Use SearchMessagesRequest_SearchMessagesView.Descriptor instead.
 func (SearchMessagesRequest_SearchMessagesView) EnumDescriptor() ([]byte, []int) {
-	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{18, 0}
+	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{21, 0}
 }
 
 // A message in a Google Chat space.
@@ -367,6 +367,7 @@ type Message struct {
 	// Identifier. Resource name of the message.
 	//
 	// Format: `spaces/{space}/messages/{message}`
+	//
 	//
 	// Where `{space}` is the ID of the space where the message is posted and
 	// `{message}` is a system-assigned ID for the message. For example,
@@ -382,9 +383,11 @@ type Message struct {
 	// Output only. The user who created the message.
 	// If your Chat app [authenticates as a
 	// user](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user),
-	// the output populates the
+	// the output only populates the
 	// [user](https://developers.google.com/workspace/chat/api/reference/rest/v1/User)
-	// `name` and `type`.
+	// `name` and `type` fields for both internal and external users, unless they
+	// are members of the space or have a prior affinity, like a direct message
+	// (DM) conversation, with the calling user.
 	Sender *User `protobuf:"bytes,2,opt,name=sender,proto3" json:"sender,omitempty"`
 	// Optional. Immutable. For spaces created in Chat, the time at which the
 	// message was created. This field is output only, except when used in import
@@ -551,6 +554,21 @@ type Message struct {
 	// authentication]
 	// (https://developers.google.com/workspace/chat/authenticate-authorize-chat-app).
 	AccessoryWidgets []*AccessoryWidget `protobuf:"bytes,44,rep,name=accessory_widgets,json=accessoryWidgets,proto3" json:"accessory_widgets,omitempty"`
+	// Optional. Additional message components, including inline `citations`
+	// (where each citation is associated with a specific portion of the message
+	// text) and `cited_sources` (which are general references used to generate
+	// the response and are not directly linked to specific segments of the text).
+	//
+	// On input, provide `elements` when creating or updating a message. On
+	// output, both `citations` and `cited_sources` are populated when reading a
+	// message that contains them. Callers can read structured citation metadata
+	// from `elements`, while `formatted_text` also includes inline citation tags
+	// or source links depending on `markup_syntax`.
+	//
+	// These differ from `annotations`, which are output-only and offer
+	// supplementary information tied to message fragments or the entire message
+	// text.
+	Elements *Elements `protobuf:"bytes,45,opt,name=elements,proto3" json:"elements,omitempty"`
 	// Optional. Specifies how the server interprets the message `text` field
 	// content.
 	MarkupSyntax  MarkupSyntax `protobuf:"varint,47,opt,name=markup_syntax,json=markupSyntax,proto3,enum=google.chat.v1.MarkupSyntax" json:"markup_syntax,omitempty"`
@@ -774,6 +792,13 @@ func (x *Message) GetAttachedGifs() []*AttachedGif {
 func (x *Message) GetAccessoryWidgets() []*AccessoryWidget {
 	if x != nil {
 		return x.AccessoryWidgets
+	}
+	return nil
+}
+
+func (x *Message) GetElements() *Elements {
+	if x != nil {
+		return x.Elements
 	}
 	return nil
 }
@@ -1100,9 +1125,13 @@ type Thread struct {
 	// the messages are posted in different threads. To reply in a
 	// thread created by a person or another Chat app, specify the thread `name`
 	// field instead.
-	ThreadKey     string `protobuf:"bytes,3,opt,name=thread_key,json=threadKey,proto3" json:"thread_key,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	ThreadKey string `protobuf:"bytes,3,opt,name=thread_key,json=threadKey,proto3" json:"thread_key,omitempty"`
+	// Optional. Thread metadata for rendering and managing this thread as a
+	// session. For details, see [Organize conversations into
+	// sessions](https://developers.google.com/workspace/chat/sessions).
+	ThreadMetadata *ThreadMetadata `protobuf:"bytes,5,opt,name=thread_metadata,json=threadMetadata,proto3" json:"thread_metadata,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *Thread) Reset() {
@@ -1149,6 +1178,77 @@ func (x *Thread) GetThreadKey() string {
 	return ""
 }
 
+func (x *Thread) GetThreadMetadata() *ThreadMetadata {
+	if x != nil {
+		return x.ThreadMetadata
+	}
+	return nil
+}
+
+// Thread metadata used to render and manage a session in Google Chat.
+// Only applicable to agentic features enabled apps.
+type ThreadMetadata struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. Title of the thread. A title describing the session's topic.
+	//
+	// The maximum length is 1024 characters.
+	//
+	// If not specified, it defaults to the first message in the session.
+	Title string `protobuf:"bytes,1,opt,name=title,proto3" json:"title,omitempty"`
+	// Optional. Icon of the thread. An icon displayed next to the session title.
+	//
+	// Only material icons are supported. If not specified, it defaults to the
+	// [Notes](https://fonts.google.com/icons?selected=Material+Symbols+Outlined:notes)
+	// Material Icon.
+	Icon          *Icon `protobuf:"bytes,2,opt,name=icon,proto3" json:"icon,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ThreadMetadata) Reset() {
+	*x = ThreadMetadata{}
+	mi := &file_google_chat_v1_message_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ThreadMetadata) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ThreadMetadata) ProtoMessage() {}
+
+func (x *ThreadMetadata) ProtoReflect() protoreflect.Message {
+	mi := &file_google_chat_v1_message_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ThreadMetadata.ProtoReflect.Descriptor instead.
+func (*ThreadMetadata) Descriptor() ([]byte, []int) {
+	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *ThreadMetadata) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *ThreadMetadata) GetIcon() *Icon {
+	if x != nil {
+		return x.Icon
+	}
+	return nil
+}
+
 // Parameters that a Chat app can use to configure how its response is posted.
 type ActionResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1169,7 +1269,7 @@ type ActionResponse struct {
 
 func (x *ActionResponse) Reset() {
 	*x = ActionResponse{}
-	mi := &file_google_chat_v1_message_proto_msgTypes[6]
+	mi := &file_google_chat_v1_message_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1181,7 +1281,7 @@ func (x *ActionResponse) String() string {
 func (*ActionResponse) ProtoMessage() {}
 
 func (x *ActionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_chat_v1_message_proto_msgTypes[6]
+	mi := &file_google_chat_v1_message_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1194,7 +1294,7 @@ func (x *ActionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ActionResponse.ProtoReflect.Descriptor instead.
 func (*ActionResponse) Descriptor() ([]byte, []int) {
-	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{6}
+	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *ActionResponse) GetType() ActionResponse_ResponseType {
@@ -1242,7 +1342,7 @@ type AccessoryWidget struct {
 
 func (x *AccessoryWidget) Reset() {
 	*x = AccessoryWidget{}
-	mi := &file_google_chat_v1_message_proto_msgTypes[7]
+	mi := &file_google_chat_v1_message_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1254,7 +1354,7 @@ func (x *AccessoryWidget) String() string {
 func (*AccessoryWidget) ProtoMessage() {}
 
 func (x *AccessoryWidget) ProtoReflect() protoreflect.Message {
-	mi := &file_google_chat_v1_message_proto_msgTypes[7]
+	mi := &file_google_chat_v1_message_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1267,7 +1367,7 @@ func (x *AccessoryWidget) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AccessoryWidget.ProtoReflect.Descriptor instead.
 func (*AccessoryWidget) Descriptor() ([]byte, []int) {
-	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{7}
+	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *AccessoryWidget) GetAction() isAccessoryWidget_Action {
@@ -1318,7 +1418,7 @@ type GetMessageRequest struct {
 
 func (x *GetMessageRequest) Reset() {
 	*x = GetMessageRequest{}
-	mi := &file_google_chat_v1_message_proto_msgTypes[8]
+	mi := &file_google_chat_v1_message_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1330,7 +1430,7 @@ func (x *GetMessageRequest) String() string {
 func (*GetMessageRequest) ProtoMessage() {}
 
 func (x *GetMessageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_chat_v1_message_proto_msgTypes[8]
+	mi := &file_google_chat_v1_message_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1343,7 +1443,7 @@ func (x *GetMessageRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMessageRequest.ProtoReflect.Descriptor instead.
 func (*GetMessageRequest) Descriptor() ([]byte, []int) {
-	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{8}
+	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *GetMessageRequest) GetName() string {
@@ -1386,7 +1486,7 @@ type DeleteMessageRequest struct {
 
 func (x *DeleteMessageRequest) Reset() {
 	*x = DeleteMessageRequest{}
-	mi := &file_google_chat_v1_message_proto_msgTypes[9]
+	mi := &file_google_chat_v1_message_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1398,7 +1498,7 @@ func (x *DeleteMessageRequest) String() string {
 func (*DeleteMessageRequest) ProtoMessage() {}
 
 func (x *DeleteMessageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_chat_v1_message_proto_msgTypes[9]
+	mi := &file_google_chat_v1_message_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1411,7 +1511,7 @@ func (x *DeleteMessageRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteMessageRequest.ProtoReflect.Descriptor instead.
 func (*DeleteMessageRequest) Descriptor() ([]byte, []int) {
-	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{9}
+	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *DeleteMessageRequest) GetName() string {
@@ -1464,7 +1564,7 @@ type UpdateMessageRequest struct {
 
 func (x *UpdateMessageRequest) Reset() {
 	*x = UpdateMessageRequest{}
-	mi := &file_google_chat_v1_message_proto_msgTypes[10]
+	mi := &file_google_chat_v1_message_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1476,7 +1576,7 @@ func (x *UpdateMessageRequest) String() string {
 func (*UpdateMessageRequest) ProtoMessage() {}
 
 func (x *UpdateMessageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_chat_v1_message_proto_msgTypes[10]
+	mi := &file_google_chat_v1_message_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1489,7 +1589,7 @@ func (x *UpdateMessageRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateMessageRequest.ProtoReflect.Descriptor instead.
 func (*UpdateMessageRequest) Descriptor() ([]byte, []int) {
-	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{10}
+	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *UpdateMessageRequest) GetMessage() *Message {
@@ -1532,9 +1632,24 @@ type CreateMessageRequest struct {
 	//
 	// Deprecated: Marked as deprecated in google/chat/v1/message.proto.
 	ThreadKey string `protobuf:"bytes,6,opt,name=thread_key,json=threadKey,proto3" json:"thread_key,omitempty"`
-	// Optional. A unique request ID for this message. Specifying an existing
-	// request ID returns the message created with that ID instead of creating a
-	// new message.
+	// Optional. A unique ID for this request. A random UUID is recommended.
+	// Specifying a request ID makes the request idempotent, which ensures that
+	// multiple identical requests with the same request ID result in only a
+	// single message being created. Subsequent requests with the same request
+	// ID return the existing message and do not update the message, even if the
+	// requested details differ from the current state.
+	//
+	// To use this field effectively:
+	//
+	// - Ensure that subsequent requests are identical and use the same
+	// authentication credentials as the original request.
+	// - If a message was already created with the provided request ID, the
+	// request returns that message. Note that the returned message might not be
+	// fully populated; the API echoes the message in your request with the
+	// system-assigned resource names populated. To retrieve the latest metadata
+	// for the message, call `GetMessage`.
+	// - Reusing an existing request ID with a different authenticated user
+	// results in an error.
 	RequestId string `protobuf:"bytes,7,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	// Optional. Specifies whether a message starts a thread or replies to one.
 	// Only supported in named spaces.
@@ -1551,12 +1666,11 @@ type CreateMessageRequest struct {
 	//
 	// The value for this field must meet the following requirements:
 	//
-	//   - Begins with `client-`. For example, `client-custom-name` is a valid
-	//     custom ID, but `custom-name` is not.
-	//   - Contains up to 63 characters and only lowercase letters, numbers, and
-	//     hyphens.
-	//   - Is unique within a space. A Chat app can't use the same custom ID for
-	//
+	// * Begins with `client-`. For example, `client-custom-name` is a valid
+	//   custom ID, but `custom-name` is not.
+	// * Contains up to 63 characters and only lowercase letters, numbers, and
+	//   hyphens.
+	// * Is unique within a space. A Chat app can't use the same custom ID for
 	// different messages.
 	//
 	// For details, see [Name a
@@ -1572,7 +1686,7 @@ type CreateMessageRequest struct {
 
 func (x *CreateMessageRequest) Reset() {
 	*x = CreateMessageRequest{}
-	mi := &file_google_chat_v1_message_proto_msgTypes[11]
+	mi := &file_google_chat_v1_message_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1584,7 +1698,7 @@ func (x *CreateMessageRequest) String() string {
 func (*CreateMessageRequest) ProtoMessage() {}
 
 func (x *CreateMessageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_chat_v1_message_proto_msgTypes[11]
+	mi := &file_google_chat_v1_message_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1597,7 +1711,7 @@ func (x *CreateMessageRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateMessageRequest.ProtoReflect.Descriptor instead.
 func (*CreateMessageRequest) Descriptor() ([]byte, []int) {
-	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{11}
+	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *CreateMessageRequest) GetParent() string {
@@ -1661,7 +1775,7 @@ type CreateMessageNotificationOptions struct {
 
 func (x *CreateMessageNotificationOptions) Reset() {
 	*x = CreateMessageNotificationOptions{}
-	mi := &file_google_chat_v1_message_proto_msgTypes[12]
+	mi := &file_google_chat_v1_message_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1673,7 +1787,7 @@ func (x *CreateMessageNotificationOptions) String() string {
 func (*CreateMessageNotificationOptions) ProtoMessage() {}
 
 func (x *CreateMessageNotificationOptions) ProtoReflect() protoreflect.Message {
-	mi := &file_google_chat_v1_message_proto_msgTypes[12]
+	mi := &file_google_chat_v1_message_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1686,7 +1800,7 @@ func (x *CreateMessageNotificationOptions) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateMessageNotificationOptions.ProtoReflect.Descriptor instead.
 func (*CreateMessageNotificationOptions) Descriptor() ([]byte, []int) {
-	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{12}
+	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *CreateMessageNotificationOptions) GetNotificationType() CreateMessageNotificationOptions_NotificationType {
@@ -1745,14 +1859,12 @@ type ListMessagesRequest struct {
 	// create_time > "2012-04-21T11:30:00-04:00"
 	//
 	// create_time > "2012-04-21T11:30:00-04:00" AND
-	//
-	//	thread.name = spaces/AAAAAAAAAAA/threads/123
+	//   thread.name = spaces/AAAAAAAAAAA/threads/123
 	//
 	// create_time > "2012-04-21T11:30:00+00:00" AND
 	//
 	// create_time < "2013-01-01T00:00:00+00:00" AND
-	//
-	//	thread.name = spaces/AAAAAAAAAAA/threads/123
+	//   thread.name = spaces/AAAAAAAAAAA/threads/123
 	//
 	// thread.name = spaces/AAAAAAAAAAA/threads/123
 	// ```
@@ -1782,7 +1894,7 @@ type ListMessagesRequest struct {
 
 func (x *ListMessagesRequest) Reset() {
 	*x = ListMessagesRequest{}
-	mi := &file_google_chat_v1_message_proto_msgTypes[13]
+	mi := &file_google_chat_v1_message_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1794,7 +1906,7 @@ func (x *ListMessagesRequest) String() string {
 func (*ListMessagesRequest) ProtoMessage() {}
 
 func (x *ListMessagesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_chat_v1_message_proto_msgTypes[13]
+	mi := &file_google_chat_v1_message_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1807,7 +1919,7 @@ func (x *ListMessagesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMessagesRequest.ProtoReflect.Descriptor instead.
 func (*ListMessagesRequest) Descriptor() ([]byte, []int) {
-	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{13}
+	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *ListMessagesRequest) GetParent() string {
@@ -1873,7 +1985,7 @@ type ListMessagesResponse struct {
 
 func (x *ListMessagesResponse) Reset() {
 	*x = ListMessagesResponse{}
-	mi := &file_google_chat_v1_message_proto_msgTypes[14]
+	mi := &file_google_chat_v1_message_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1885,7 +1997,7 @@ func (x *ListMessagesResponse) String() string {
 func (*ListMessagesResponse) ProtoMessage() {}
 
 func (x *ListMessagesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_chat_v1_message_proto_msgTypes[14]
+	mi := &file_google_chat_v1_message_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1898,7 +2010,7 @@ func (x *ListMessagesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMessagesResponse.ProtoReflect.Descriptor instead.
 func (*ListMessagesResponse) Descriptor() ([]byte, []int) {
-	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{14}
+	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *ListMessagesResponse) GetMessages() []*Message {
@@ -1937,7 +2049,7 @@ type DialogAction struct {
 
 func (x *DialogAction) Reset() {
 	*x = DialogAction{}
-	mi := &file_google_chat_v1_message_proto_msgTypes[15]
+	mi := &file_google_chat_v1_message_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1949,7 +2061,7 @@ func (x *DialogAction) String() string {
 func (*DialogAction) ProtoMessage() {}
 
 func (x *DialogAction) ProtoReflect() protoreflect.Message {
-	mi := &file_google_chat_v1_message_proto_msgTypes[15]
+	mi := &file_google_chat_v1_message_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1962,7 +2074,7 @@ func (x *DialogAction) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DialogAction.ProtoReflect.Descriptor instead.
 func (*DialogAction) Descriptor() ([]byte, []int) {
-	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{15}
+	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *DialogAction) GetAction() isDialogAction_Action {
@@ -2014,7 +2126,7 @@ type Dialog struct {
 
 func (x *Dialog) Reset() {
 	*x = Dialog{}
-	mi := &file_google_chat_v1_message_proto_msgTypes[16]
+	mi := &file_google_chat_v1_message_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2026,7 +2138,7 @@ func (x *Dialog) String() string {
 func (*Dialog) ProtoMessage() {}
 
 func (x *Dialog) ProtoReflect() protoreflect.Message {
-	mi := &file_google_chat_v1_message_proto_msgTypes[16]
+	mi := &file_google_chat_v1_message_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2039,7 +2151,7 @@ func (x *Dialog) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Dialog.ProtoReflect.Descriptor instead.
 func (*Dialog) Descriptor() ([]byte, []int) {
-	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{16}
+	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *Dialog) GetBody() *v1.Card {
@@ -2072,14 +2184,16 @@ type CardWithId struct {
 	// a card in a message.
 	CardId string `protobuf:"bytes,1,opt,name=card_id,json=cardId,proto3" json:"card_id,omitempty"`
 	// A card. Maximum size is 32 KB.
-	Card          *v1.Card `protobuf:"bytes,2,opt,name=card,proto3" json:"card,omitempty"`
+	Card *v1.Card `protobuf:"bytes,2,opt,name=card,proto3" json:"card,omitempty"`
+	// Output only. The app that owns the card.
+	OwnerUser     *User `protobuf:"bytes,3,opt,name=owner_user,json=ownerUser,proto3" json:"owner_user,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CardWithId) Reset() {
 	*x = CardWithId{}
-	mi := &file_google_chat_v1_message_proto_msgTypes[17]
+	mi := &file_google_chat_v1_message_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2091,7 +2205,7 @@ func (x *CardWithId) String() string {
 func (*CardWithId) ProtoMessage() {}
 
 func (x *CardWithId) ProtoReflect() protoreflect.Message {
-	mi := &file_google_chat_v1_message_proto_msgTypes[17]
+	mi := &file_google_chat_v1_message_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2104,7 +2218,7 @@ func (x *CardWithId) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CardWithId.ProtoReflect.Descriptor instead.
 func (*CardWithId) Descriptor() ([]byte, []int) {
-	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{17}
+	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *CardWithId) GetCardId() string {
@@ -2119,6 +2233,111 @@ func (x *CardWithId) GetCard() *v1.Card {
 		return x.Card
 	}
 	return nil
+}
+
+func (x *CardWithId) GetOwnerUser() *User {
+	if x != nil {
+		return x.OwnerUser
+	}
+	return nil
+}
+
+// Request message for ReplaceMessageCards API method.
+type ReplaceMessageCardsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The resource name of the message.
+	//
+	// Format: `spaces/{space}/messages/{message}`
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Optional. An array of
+	// [cards](https://developers.google.com/workspace/chat/api/reference/rest/v1/cards)
+	// to be included in the message. These cards will replace the existing cards
+	// of the message. If empty, the original cards included in the message will
+	// be cleared.
+	CardsV2       []*CardWithId `protobuf:"bytes,2,rep,name=cards_v2,json=cardsV2,proto3" json:"cards_v2,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReplaceMessageCardsRequest) Reset() {
+	*x = ReplaceMessageCardsRequest{}
+	mi := &file_google_chat_v1_message_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReplaceMessageCardsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReplaceMessageCardsRequest) ProtoMessage() {}
+
+func (x *ReplaceMessageCardsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_chat_v1_message_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReplaceMessageCardsRequest.ProtoReflect.Descriptor instead.
+func (*ReplaceMessageCardsRequest) Descriptor() ([]byte, []int) {
+	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *ReplaceMessageCardsRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *ReplaceMessageCardsRequest) GetCardsV2() []*CardWithId {
+	if x != nil {
+		return x.CardsV2
+	}
+	return nil
+}
+
+// Response message for ReplaceMessageCards API.
+type ReplaceMessageCardsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReplaceMessageCardsResponse) Reset() {
+	*x = ReplaceMessageCardsResponse{}
+	mi := &file_google_chat_v1_message_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReplaceMessageCardsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReplaceMessageCardsResponse) ProtoMessage() {}
+
+func (x *ReplaceMessageCardsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_google_chat_v1_message_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReplaceMessageCardsResponse.ProtoReflect.Descriptor instead.
+func (*ReplaceMessageCardsResponse) Descriptor() ([]byte, []int) {
+	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{20}
 }
 
 // Request message for searching messages.
@@ -2140,43 +2359,47 @@ type SearchMessagesRequest struct {
 	//
 	// You can also filter the results using the following message fields:
 	//
-	//   - `create_time`: Accepts a timestamp in
-	//     [RFC-3339](https://www.rfc-editor.org/rfc/rfc3339) format and the
-	//     supported comparison operators are: `<` and `>=`.
-	//   - `sender.name`: The resource name of the sender (`users/{user}`). Only
-	//     supports `=`. You can use the e-mail as an alias for `{user}`. For
-	//     example, `users/example@gmail.com`, where `example@gmail.com` is the
-	//     e-mail of the Google Chat user.
-	//   - `space.name`: The resource name of the space where the message is posted.
-	//     (`spaces/{space}`). Only supports `=`. If this filter is not set, the
-	//     search is performed across all direct messages and spaces the user has
-	//     access to as a space member.
-	//   - `space.display_name`: Supports the operator `:` (has) and filters spaces
-	//     based on a partial match of their display name. Results are limited to
-	//     the top five space matches. For example, `space.display_name:Project`
-	//     searches for messages in the top five spaces that contain the word
-	//     "Project" in their display names.
-	//   - `attachment`: Supports the operator `:*` (has any) to check for the
-	//     presence of attachments. If `attachment:*` is specified, only messages
-	//     that have at least one attachment are returned.
-	//   - `annotations.user_mentions.user.name`: The resource name of the mentioned
-	//     user (`users/{user}`). Only supports `:` (has). For example:
-	//     `annotations.user_mentions.user.name:"users/1234567890"` returns only
-	//     messages that contain a mention to the specified user. Alternatively, the
-	//     alias `me` can be used to filter for messages that mention the caller
-	//     user, for example: `annotations.user_mentions.user.name:users/me`. You
-	//     can also use the e-mail as an alias for `{user}`, for example,
-	//     `users/example@gmail.com`.
+	// - `create_time`: Accepts a timestamp in
+	//   [RFC-3339](https://www.rfc-editor.org/rfc/rfc3339) format and the
+	//   supported comparison operators are: `<` and `>=`.
+	// - `sender.name`: The resource name of the sender (`users/{user}`). Only
+	//   supports `=`. You can use the e-mail as an alias for `{user}`. For
+	//   example, `users/example@gmail.com`, where `example@gmail.com` is the
+	//   e-mail of the Google Chat user.
+	// - `space.name`: The resource name of the space where the message is posted.
+	//   (`spaces/{space}`). Only supports `=`. If this filter is not set, the
+	//   search is performed across all direct messages and spaces the user has
+	//   access to as a space member.
+	// - `space.display_name`: Supports the operator `:` (has) and filters spaces
+	//   based on a partial match of their display name. Results are limited to
+	//   the top five space matches. For example, `space.display_name:Project`
+	//   searches for messages in the top five spaces that contain the word
+	//   "Project" in their display names.
+	// - `space.space_type`: The type of the space. Only supports `=`. For
+	//   example, `space.space_type="DIRECT_MESSAGE"` returns only messages from
+	//   direct messages. The possible values are `DIRECT_MESSAGE`, `GROUP_CHAT`,
+	//   and `SPACE`.
+	// - `attachment`: Supports the operator `:*` (has any) to check for the
+	//   presence of attachments. If `attachment:*` is specified, only messages
+	//   that have at least one attachment are returned.
+	// - `annotations.user_mentions.user.name`: The resource name of the mentioned
+	//   user (`users/{user}`). Only supports `:` (has). For example:
+	//   `annotations.user_mentions.user.name:"users/1234567890"` returns only
+	//   messages that contain a mention to the specified user. Alternatively, the
+	//   alias `me` can be used to filter for messages that mention the caller
+	//   user, for example: `annotations.user_mentions.user.name:users/me`. You
+	//   can also use the e-mail as an alias for `{user}`, for example,
+	//   `users/example@gmail.com`.
 	//
 	// For advanced filtering, the following functions are also available:
 	//
-	//   - `has_link()`: Returns only messages that have at least one hyperlink in
-	//     the message text.
-	//   - `is_unread()`: Filters out messages that have been read by the calling
-	//     user.
+	// - `has_link()`: Returns only messages that have at least one hyperlink in
+	//   the message text.
+	// - `is_unread()`: Filters out messages that have been read by the calling
+	//   user.
 	//
-	// Using the `space.display_name` filter requires that the calling credentials
-	// include one of the following [authorization
+	// Using the `space.display_name` or the `space.space_type` filters requires
+	// that the calling credentials include one of the following [authorization
 	// scopes](https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
 	//
 	// - `https://www.googleapis.com/auth/chat.spaces.readonly`
@@ -2189,6 +2412,7 @@ type SearchMessagesRequest struct {
 	// - `https://www.googleapis.com/auth/chat.users.readstate.readonly`
 	// - `https://www.googleapis.com/auth/chat.users.readstate`
 	//
+	//
 	// Across different fields, only `AND` operators are supported. A valid
 	// example is `sender.name = "users/1234567890" AND is_unread()`. The word
 	// `AND` is optional and is implied if omitted. For example, `sender.name =
@@ -2198,29 +2422,31 @@ type SearchMessagesRequest struct {
 	//
 	// Among the same field:
 	//
-	//   - `create_time` supports only `AND`, and can only be used to represent
-	//     an interval, such as `create_time >= "2022-01-01T00:00:00+00:00" AND
-	//     create_time < "2023-01-01T00:00:00+00:00"`.
-	//   - `sender.name` supports only the `OR` operator, for example:
-	//     `sender.name = "users/1234567890" OR sender.name = "users/0987654321"`.
-	//   - `space.name` supports only the `OR` operator, for example:
-	//     `space.name = "spaces/ABCDEFGH" OR space.name = "spaces/QWERTYUI"`.
-	//   - `space.display_name` supports the operators `AND` and `OR`, but not a
-	//     mix of both. For example:
-	//     `space.display_name:Project AND space.display_name:Tasks` returns
-	//     messages that are in spaces with display names containing both `Project`
-	//     and `Tasks`, whereas
-	//     `space.display_name:Project OR space.display_name:Tasks` returns messages
-	//     that are in spaces with display names containing either `Project` or
-	//     `Tasks` or both.
-	//   - `annotations.user_mentions.user.name` supports the operators `AND` and
-	//     `OR`, but not a mix of both. For example:
-	//     `annotations.user_mentions.user.name:"users/1234567890" AND
-	//     annotations.user_mentions.user.name:"users/0987654321"` returns only
-	//     messages that mentions both users, whereas
-	//     `annotations.user_mentions.user.name:"users/1234567890" OR
-	//     annotations.user_mentions.user.name:"users/0987654321"` returns messages
-	//     that mention either user or both.
+	// - `create_time` supports only `AND`, and can only be used to represent
+	//    an interval, such as `create_time >= "2022-01-01T00:00:00+00:00" AND
+	//    create_time < "2023-01-01T00:00:00+00:00"`.
+	// - `sender.name` supports only the `OR` operator, for example:
+	//   `sender.name = "users/1234567890" OR sender.name = "users/0987654321"`.
+	// - `space.name` supports only the `OR` operator, for example:
+	//   `space.name = "spaces/ABCDEFGH" OR space.name = "spaces/QWERTYUI"`.
+	// - `space.display_name` supports the operators `AND` and `OR`, but not a
+	//   mix of both. For example:
+	//   `space.display_name:Project AND space.display_name:Tasks` returns
+	//   messages that are in spaces with display names containing both `Project`
+	//   and `Tasks`, whereas
+	//   `space.display_name:Project OR space.display_name:Tasks` returns messages
+	//   that are in spaces with display names containing either `Project` or
+	//   `Tasks` or both.
+	// - `space.space_type` supports only the `OR` operator, for example:
+	//   `space.space_type = "DIRECT_MESSAGE" OR space.space_type = "GROUP_CHAT"`.
+	// - `annotations.user_mentions.user.name` supports the operators `AND` and
+	//   `OR`, but not a mix of both. For example:
+	//   `annotations.user_mentions.user.name:"users/1234567890" AND
+	//   annotations.user_mentions.user.name:"users/0987654321"` returns only
+	//   messages that mentions both users, whereas
+	//   `annotations.user_mentions.user.name:"users/1234567890" OR
+	//   annotations.user_mentions.user.name:"users/0987654321"` returns messages
+	//   that mention either user or both.
 	//
 	// Parentheses are required to disambiguate operator precedence when combining
 	// `AND` and `OR` operators in the same query. For example:
@@ -2276,10 +2502,10 @@ type SearchMessagesRequest struct {
 	//
 	// Supported attributes to order by are:
 	//
-	//   - `create_time`: Sorts the results by the time of the message creation.
-	//     Default value.
-	//   - `relevance`: Sorts the results by relevance.
-	//     [Developer Preview](https://developers.google.com/workspace/preview).
+	// - `create_time`: Sorts the results by the time of the message creation.
+	//   Default value.
+	// - `relevance`: Sorts the results by relevance.
+	//   [Developer Preview](https://developers.google.com/workspace/preview).
 	//
 	// The default ordering is `create_time desc`. Only a single order per query
 	// (`create_time` or `relevance`) is supported. Only descending order (`desc`)
@@ -2297,7 +2523,7 @@ type SearchMessagesRequest struct {
 
 func (x *SearchMessagesRequest) Reset() {
 	*x = SearchMessagesRequest{}
-	mi := &file_google_chat_v1_message_proto_msgTypes[18]
+	mi := &file_google_chat_v1_message_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2309,7 +2535,7 @@ func (x *SearchMessagesRequest) String() string {
 func (*SearchMessagesRequest) ProtoMessage() {}
 
 func (x *SearchMessagesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_chat_v1_message_proto_msgTypes[18]
+	mi := &file_google_chat_v1_message_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2322,7 +2548,7 @@ func (x *SearchMessagesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchMessagesRequest.ProtoReflect.Descriptor instead.
 func (*SearchMessagesRequest) Descriptor() ([]byte, []int) {
-	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{18}
+	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *SearchMessagesRequest) GetParent() string {
@@ -2388,7 +2614,7 @@ type SearchMessagesResponse struct {
 
 func (x *SearchMessagesResponse) Reset() {
 	*x = SearchMessagesResponse{}
-	mi := &file_google_chat_v1_message_proto_msgTypes[19]
+	mi := &file_google_chat_v1_message_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2400,7 +2626,7 @@ func (x *SearchMessagesResponse) String() string {
 func (*SearchMessagesResponse) ProtoMessage() {}
 
 func (x *SearchMessagesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_chat_v1_message_proto_msgTypes[19]
+	mi := &file_google_chat_v1_message_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2413,7 +2639,7 @@ func (x *SearchMessagesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchMessagesResponse.ProtoReflect.Descriptor instead.
 func (*SearchMessagesResponse) Descriptor() ([]byte, []int) {
-	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{19}
+	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *SearchMessagesResponse) GetResults() []*SearchMessageResult {
@@ -2460,7 +2686,7 @@ type SearchMessageResult struct {
 
 func (x *SearchMessageResult) Reset() {
 	*x = SearchMessageResult{}
-	mi := &file_google_chat_v1_message_proto_msgTypes[20]
+	mi := &file_google_chat_v1_message_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2472,7 +2698,7 @@ func (x *SearchMessageResult) String() string {
 func (*SearchMessageResult) ProtoMessage() {}
 
 func (x *SearchMessageResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_chat_v1_message_proto_msgTypes[20]
+	mi := &file_google_chat_v1_message_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2485,7 +2711,7 @@ func (x *SearchMessageResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchMessageResult.ProtoReflect.Descriptor instead.
 func (*SearchMessageResult) Descriptor() ([]byte, []int) {
-	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{20}
+	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *SearchMessageResult) GetMessage() *Message {
@@ -2520,7 +2746,7 @@ type ActionResponse_SelectionItems struct {
 
 func (x *ActionResponse_SelectionItems) Reset() {
 	*x = ActionResponse_SelectionItems{}
-	mi := &file_google_chat_v1_message_proto_msgTypes[21]
+	mi := &file_google_chat_v1_message_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2532,7 +2758,7 @@ func (x *ActionResponse_SelectionItems) String() string {
 func (*ActionResponse_SelectionItems) ProtoMessage() {}
 
 func (x *ActionResponse_SelectionItems) ProtoReflect() protoreflect.Message {
-	mi := &file_google_chat_v1_message_proto_msgTypes[21]
+	mi := &file_google_chat_v1_message_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2545,7 +2771,7 @@ func (x *ActionResponse_SelectionItems) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ActionResponse_SelectionItems.ProtoReflect.Descriptor instead.
 func (*ActionResponse_SelectionItems) Descriptor() ([]byte, []int) {
-	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{6, 0}
+	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{7, 0}
 }
 
 func (x *ActionResponse_SelectionItems) GetItems() []*v1.SelectionInput_SelectionItem {
@@ -2574,7 +2800,7 @@ type ActionResponse_UpdatedWidget struct {
 
 func (x *ActionResponse_UpdatedWidget) Reset() {
 	*x = ActionResponse_UpdatedWidget{}
-	mi := &file_google_chat_v1_message_proto_msgTypes[22]
+	mi := &file_google_chat_v1_message_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2586,7 +2812,7 @@ func (x *ActionResponse_UpdatedWidget) String() string {
 func (*ActionResponse_UpdatedWidget) ProtoMessage() {}
 
 func (x *ActionResponse_UpdatedWidget) ProtoReflect() protoreflect.Message {
-	mi := &file_google_chat_v1_message_proto_msgTypes[22]
+	mi := &file_google_chat_v1_message_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2599,7 +2825,7 @@ func (x *ActionResponse_UpdatedWidget) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ActionResponse_UpdatedWidget.ProtoReflect.Descriptor instead.
 func (*ActionResponse_UpdatedWidget) Descriptor() ([]byte, []int) {
-	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{6, 1}
+	return file_google_chat_v1_message_proto_rawDescGZIP(), []int{7, 1}
 }
 
 func (x *ActionResponse_UpdatedWidget) GetUpdatedWidget() isActionResponse_UpdatedWidget_UpdatedWidget {
@@ -2640,78 +2866,83 @@ var File_google_chat_v1_message_proto protoreflect.FileDescriptor
 
 const file_google_chat_v1_message_proto_rawDesc = "" +
 	"\n" +
-	"\x1cgoogle/chat/v1/message.proto\x12\x0egoogle.chat.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1egoogle/apps/card/v1/card.proto\x1a\"google/chat/v1/action_status.proto\x1a\x1fgoogle/chat/v1/annotation.proto\x1a\x1fgoogle/chat/v1/attachment.proto\x1a%google/chat/v1/contextual_addon.proto\x1a&google/chat/v1/deletion_metadata.proto\x1a\"google/chat/v1/markup_syntax.proto\x1a google/chat/v1/matched_url.proto\x1a\x1dgoogle/chat/v1/reaction.proto\x1a\"google/chat/v1/slash_command.proto\x1a\x1agoogle/chat/v1/space.proto\x1a/google/chat/v1/space_notification_setting.proto\x1a\x19google/chat/v1/user.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x9f\x0e\n" +
-	"\aMessage\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x121\n" +
-	"\x06sender\x18\x02 \x01(\v2\x14.google.chat.v1.UserB\x03\xe0A\x03R\x06sender\x12C\n" +
-	"\vcreate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xe0A\x05\xe0A\x01R\n" +
-	"createTime\x12I\n" +
-	"\x10last_update_time\x18\x17 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\x0elastUpdateTime\x12@\n" +
-	"\vdelete_time\x18\x1a \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"deleteTime\x12\x17\n" +
-	"\x04text\x18\x04 \x01(\tB\x03\xe0A\x01R\x04text\x12*\n" +
-	"\x0eformatted_text\x18+ \x01(\tB\x03\xe0A\x03R\rformattedText\x12D\n" +
-	"\x05cards\x18\x05 \x03(\v2*.google.chat.v1.ContextualAddOnMarkup.CardB\x02\x18\x01R\x05cards\x12:\n" +
-	"\bcards_v2\x18\x16 \x03(\v2\x1a.google.chat.v1.CardWithIdB\x03\xe0A\x01R\acardsV2\x12A\n" +
+	"\x1cgoogle/chat/v1/message.proto\x12\x0egoogle.chat.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1egoogle/apps/card/v1/card.proto\x1a\"google/chat/v1/action_status.proto\x1a\x1fgoogle/chat/v1/annotation.proto\x1a\x1fgoogle/chat/v1/attachment.proto\x1a%google/chat/v1/contextual_addon.proto\x1a&google/chat/v1/deletion_metadata.proto\x1a\x1dgoogle/chat/v1/elements.proto\x1a\x19google/chat/v1/icon.proto\x1a\"google/chat/v1/markup_syntax.proto\x1a google/chat/v1/matched_url.proto\x1a\x1dgoogle/chat/v1/reaction.proto\x1a\"google/chat/v1/slash_command.proto\x1a\x1agoogle/chat/v1/space.proto\x1a/google/chat/v1/space_notification_setting.proto\x1a\x19google/chat/v1/user.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf1\x0e\n" +
+	"\aMessage\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x122\n" +
+	"\x06sender\x18\x02 \x01(\v2\x14.google.chat.v1.UserB\x04\xe2A\x01\x03R\x06sender\x12B\n" +
+	"\vcreate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x05\xe2A\x02\x05\x01R\n" +
+	"createTime\x12J\n" +
+	"\x10last_update_time\x18\x17 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\x0elastUpdateTime\x12A\n" +
+	"\vdelete_time\x18\x1a \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"deleteTime\x12\x18\n" +
+	"\x04text\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\x04text\x12+\n" +
+	"\x0eformatted_text\x18+ \x01(\tB\x04\xe2A\x01\x03R\rformattedText\x12D\n" +
+	"\x05cards\x18\x05 \x03(\v2*.google.chat.v1.ContextualAddOnMarkup.CardB\x02\x18\x01R\x05cards\x12;\n" +
+	"\bcards_v2\x18\x16 \x03(\v2\x1a.google.chat.v1.CardWithIdB\x04\xe2A\x01\x01R\acardsV2\x12B\n" +
 	"\vannotations\x18\n" +
-	" \x03(\v2\x1a.google.chat.v1.AnnotationB\x03\xe0A\x03R\vannotations\x12.\n" +
-	"\x06thread\x18\v \x01(\v2\x16.google.chat.v1.ThreadR\x06thread\x120\n" +
-	"\x05space\x18\f \x01(\v2\x15.google.chat.v1.SpaceB\x03\xe0A\x03R\x05space\x12(\n" +
-	"\rfallback_text\x18\r \x01(\tB\x03\xe0A\x01R\ffallbackText\x12L\n" +
-	"\x0faction_response\x18\x0e \x01(\v2\x1e.google.chat.v1.ActionResponseB\x03\xe0A\x04R\x0eactionResponse\x12(\n" +
-	"\rargument_text\x18\x0f \x01(\tB\x03\xe0A\x03R\fargumentText\x12F\n" +
-	"\rslash_command\x18\x11 \x01(\v2\x1c.google.chat.v1.SlashCommandB\x03\xe0A\x03R\fslashCommand\x12?\n" +
+	" \x03(\v2\x1a.google.chat.v1.AnnotationB\x04\xe2A\x01\x03R\vannotations\x12.\n" +
+	"\x06thread\x18\v \x01(\v2\x16.google.chat.v1.ThreadR\x06thread\x121\n" +
+	"\x05space\x18\f \x01(\v2\x15.google.chat.v1.SpaceB\x04\xe2A\x01\x03R\x05space\x12)\n" +
+	"\rfallback_text\x18\r \x01(\tB\x04\xe2A\x01\x01R\ffallbackText\x12M\n" +
+	"\x0faction_response\x18\x0e \x01(\v2\x1e.google.chat.v1.ActionResponseB\x04\xe2A\x01\x04R\x0eactionResponse\x12)\n" +
+	"\rargument_text\x18\x0f \x01(\tB\x04\xe2A\x01\x03R\fargumentText\x12G\n" +
+	"\rslash_command\x18\x11 \x01(\v2\x1c.google.chat.v1.SlashCommandB\x04\xe2A\x01\x03R\fslashCommand\x12@\n" +
 	"\n" +
-	"attachment\x18\x12 \x03(\v2\x1a.google.chat.v1.AttachmentB\x03\xe0A\x01R\n" +
-	"attachment\x12@\n" +
-	"\vmatched_url\x18\x14 \x01(\v2\x1a.google.chat.v1.MatchedUrlB\x03\xe0A\x03R\n" +
-	"matchedUrl\x12&\n" +
-	"\fthread_reply\x18\x19 \x01(\bB\x03\xe0A\x03R\vthreadReply\x12\x1b\n" +
-	"\x06silent\x18. \x01(\bB\x03\xe0A\x03R\x06silent\x12@\n" +
-	"\x1aclient_assigned_message_id\x18  \x01(\tB\x03\xe0A\x01R\x17clientAssignedMessageId\x12c\n" +
-	"\x18emoji_reaction_summaries\x18! \x03(\v2$.google.chat.v1.EmojiReactionSummaryB\x03\xe0A\x03R\x16emojiReactionSummaries\x12R\n" +
-	"\x16private_message_viewer\x18$ \x01(\v2\x14.google.chat.v1.UserB\x06\xe0A\x05\xe0A\x01R\x14privateMessageViewer\x12R\n" +
-	"\x11deletion_metadata\x18& \x01(\v2 .google.chat.v1.DeletionMetadataB\x03\xe0A\x03R\x10deletionMetadata\x12b\n" +
-	"\x17quoted_message_metadata\x18' \x01(\v2%.google.chat.v1.QuotedMessageMetadataB\x03\xe0A\x01R\x15quotedMessageMetadata\x12E\n" +
-	"\rattached_gifs\x18* \x03(\v2\x1b.google.chat.v1.AttachedGifB\x03\xe0A\x03R\fattachedGifs\x12Q\n" +
-	"\x11accessory_widgets\x18, \x03(\v2\x1f.google.chat.v1.AccessoryWidgetB\x03\xe0A\x01R\x10accessoryWidgets\x12F\n" +
-	"\rmarkup_syntax\x18/ \x01(\x0e2\x1c.google.chat.v1.MarkupSyntaxB\x03\xe0A\x01R\fmarkupSyntax:C\xeaA@\n" +
-	"\x1bchat.googleapis.com/Message\x12!spaces/{space}/messages/{message}\"$\n" +
-	"\vAttachedGif\x12\x15\n" +
-	"\x03uri\x18\x01 \x01(\tB\x03\xe0A\x03R\x03uri\"\xf0\x04\n" +
-	"\x15QuotedMessageMetadata\x127\n" +
-	"\x04name\x18\x01 \x01(\tB#\xe0A\x02\xfaA\x1d\n" +
-	"\x1bchat.googleapis.com/MessageR\x04name\x12I\n" +
-	"\x10last_update_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x02R\x0elastUpdateTime\x12S\n" +
+	"attachment\x18\x12 \x03(\v2\x1a.google.chat.v1.AttachmentB\x04\xe2A\x01\x01R\n" +
+	"attachment\x12A\n" +
+	"\vmatched_url\x18\x14 \x01(\v2\x1a.google.chat.v1.MatchedUrlB\x04\xe2A\x01\x03R\n" +
+	"matchedUrl\x12'\n" +
+	"\fthread_reply\x18\x19 \x01(\bB\x04\xe2A\x01\x03R\vthreadReply\x12\x1c\n" +
+	"\x06silent\x18. \x01(\bB\x04\xe2A\x01\x03R\x06silent\x12A\n" +
+	"\x1aclient_assigned_message_id\x18  \x01(\tB\x04\xe2A\x01\x01R\x17clientAssignedMessageId\x12d\n" +
+	"\x18emoji_reaction_summaries\x18! \x03(\v2$.google.chat.v1.EmojiReactionSummaryB\x04\xe2A\x01\x03R\x16emojiReactionSummaries\x12Q\n" +
+	"\x16private_message_viewer\x18$ \x01(\v2\x14.google.chat.v1.UserB\x05\xe2A\x02\x05\x01R\x14privateMessageViewer\x12S\n" +
+	"\x11deletion_metadata\x18& \x01(\v2 .google.chat.v1.DeletionMetadataB\x04\xe2A\x01\x03R\x10deletionMetadata\x12c\n" +
+	"\x17quoted_message_metadata\x18' \x01(\v2%.google.chat.v1.QuotedMessageMetadataB\x04\xe2A\x01\x01R\x15quotedMessageMetadata\x12F\n" +
+	"\rattached_gifs\x18* \x03(\v2\x1b.google.chat.v1.AttachedGifB\x04\xe2A\x01\x03R\fattachedGifs\x12R\n" +
+	"\x11accessory_widgets\x18, \x03(\v2\x1f.google.chat.v1.AccessoryWidgetB\x04\xe2A\x01\x01R\x10accessoryWidgets\x12:\n" +
+	"\belements\x18- \x01(\v2\x18.google.chat.v1.ElementsB\x04\xe2A\x01\x01R\belements\x12G\n" +
+	"\rmarkup_syntax\x18/ \x01(\x0e2\x1c.google.chat.v1.MarkupSyntaxB\x04\xe2A\x01\x01R\fmarkupSyntax:C\xeaA@\n" +
+	"\x1bchat.googleapis.com/Message\x12!spaces/{space}/messages/{message}\"%\n" +
+	"\vAttachedGif\x12\x16\n" +
+	"\x03uri\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x03uri\"\xf5\x04\n" +
+	"\x15QuotedMessageMetadata\x128\n" +
+	"\x04name\x18\x01 \x01(\tB$\xe2A\x01\x02\xfaA\x1d\n" +
+	"\x1bchat.googleapis.com/MessageR\x04name\x12J\n" +
+	"\x10last_update_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x02R\x0elastUpdateTime\x12T\n" +
 	"\n" +
-	"quote_type\x18\x04 \x01(\x0e2/.google.chat.v1.QuotedMessageMetadata.QuoteTypeB\x03\xe0A\x01R\tquoteType\x12b\n" +
-	"\x17quoted_message_snapshot\x18\x05 \x01(\v2%.google.chat.v1.QuotedMessageSnapshotB\x03\xe0A\x03R\x15quotedMessageSnapshot\x12U\n" +
-	"\x12forwarded_metadata\x18\x06 \x01(\v2!.google.chat.v1.ForwardedMetadataB\x03\xe0A\x03R\x11forwardedMetadata\"?\n" +
+	"quote_type\x18\x04 \x01(\x0e2/.google.chat.v1.QuotedMessageMetadata.QuoteTypeB\x04\xe2A\x01\x01R\tquoteType\x12c\n" +
+	"\x17quoted_message_snapshot\x18\x05 \x01(\v2%.google.chat.v1.QuotedMessageSnapshotB\x04\xe2A\x01\x03R\x15quotedMessageSnapshot\x12V\n" +
+	"\x12forwarded_metadata\x18\x06 \x01(\v2!.google.chat.v1.ForwardedMetadataB\x04\xe2A\x01\x03R\x11forwardedMetadata\"?\n" +
 	"\tQuoteType\x12\x1a\n" +
 	"\x16QUOTE_TYPE_UNSPECIFIED\x10\x00\x12\t\n" +
 	"\x05REPLY\x10\x01\x12\v\n" +
 	"\aFORWARD\x10\x02:\x81\x01\xeaA~\n" +
-	")chat.googleapis.com/QuotedMessageMetadata\x12Qspaces/{space}/messages/{message}/quotedMessageMetadata/{quoted_message_metadata}\"\xff\x01\n" +
-	"\x15QuotedMessageSnapshot\x12\x1b\n" +
-	"\x06sender\x18\x01 \x01(\tB\x03\xe0A\x03R\x06sender\x12\x17\n" +
-	"\x04text\x18\x02 \x01(\tB\x03\xe0A\x03R\x04text\x12*\n" +
-	"\x0eformatted_text\x18\x03 \x01(\tB\x03\xe0A\x03R\rformattedText\x12A\n" +
-	"\vannotations\x18\x04 \x03(\v2\x1a.google.chat.v1.AnnotationB\x03\xe0A\x03R\vannotations\x12A\n" +
-	"\vattachments\x18\x05 \x03(\v2\x1a.google.chat.v1.AttachmentB\x03\xe0A\x03R\vattachments\"\x7f\n" +
-	"\x11ForwardedMetadata\x127\n" +
-	"\x05space\x18\x01 \x01(\tB!\xe0A\x03\xfaA\x1b\n" +
-	"\x19chat.googleapis.com/SpaceR\x05space\x121\n" +
-	"\x12space_display_name\x18\x02 \x01(\tB\x03\xe0A\x03R\x10spaceDisplayName\"\x87\x01\n" +
-	"\x06Thread\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12\"\n" +
+	")chat.googleapis.com/QuotedMessageMetadata\x12Qspaces/{space}/messages/{message}/quotedMessageMetadata/{quoted_message_metadata}\"\x84\x02\n" +
+	"\x15QuotedMessageSnapshot\x12\x1c\n" +
+	"\x06sender\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x06sender\x12\x18\n" +
+	"\x04text\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\x04text\x12+\n" +
+	"\x0eformatted_text\x18\x03 \x01(\tB\x04\xe2A\x01\x03R\rformattedText\x12B\n" +
+	"\vannotations\x18\x04 \x03(\v2\x1a.google.chat.v1.AnnotationB\x04\xe2A\x01\x03R\vannotations\x12B\n" +
+	"\vattachments\x18\x05 \x03(\v2\x1a.google.chat.v1.AttachmentB\x04\xe2A\x01\x03R\vattachments\"\x81\x01\n" +
+	"\x11ForwardedMetadata\x128\n" +
+	"\x05space\x18\x01 \x01(\tB\"\xe2A\x01\x03\xfaA\x1b\n" +
+	"\x19chat.googleapis.com/SpaceR\x05space\x122\n" +
+	"\x12space_display_name\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\x10spaceDisplayName\"\xe9\x01\n" +
+	"\x06Thread\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12#\n" +
 	"\n" +
-	"thread_key\x18\x03 \x01(\tB\x03\xe0A\x01R\tthreadKey:@\xeaA=\n" +
-	"\x1achat.googleapis.com/Thread\x12\x1fspaces/{space}/threads/{thread}\"\x97\x05\n" +
-	"\x0eActionResponse\x12D\n" +
-	"\x04type\x18\x01 \x01(\x0e2+.google.chat.v1.ActionResponse.ResponseTypeB\x03\xe0A\x04R\x04type\x12\x15\n" +
-	"\x03url\x18\x02 \x01(\tB\x03\xe0A\x04R\x03url\x12F\n" +
-	"\rdialog_action\x18\x03 \x01(\v2\x1c.google.chat.v1.DialogActionB\x03\xe0A\x04R\fdialogAction\x12X\n" +
-	"\x0eupdated_widget\x18\x04 \x01(\v2,.google.chat.v1.ActionResponse.UpdatedWidgetB\x03\xe0A\x04R\rupdatedWidget\x1aY\n" +
+	"thread_key\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tthreadKey\x12M\n" +
+	"\x0fthread_metadata\x18\x05 \x01(\v2\x1e.google.chat.v1.ThreadMetadataB\x04\xe2A\x01\x01R\x0ethreadMetadata:Q\xeaAN\n" +
+	"\x1achat.googleapis.com/Thread\x12\x1fspaces/{space}/threads/{thread}*\athreads2\x06thread\"\\\n" +
+	"\x0eThreadMetadata\x12\x1a\n" +
+	"\x05title\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\x05title\x12.\n" +
+	"\x04icon\x18\x02 \x01(\v2\x14.google.chat.v1.IconB\x04\xe2A\x01\x01R\x04icon\"\x9b\x05\n" +
+	"\x0eActionResponse\x12E\n" +
+	"\x04type\x18\x01 \x01(\x0e2+.google.chat.v1.ActionResponse.ResponseTypeB\x04\xe2A\x01\x04R\x04type\x12\x16\n" +
+	"\x03url\x18\x02 \x01(\tB\x04\xe2A\x01\x04R\x03url\x12G\n" +
+	"\rdialog_action\x18\x03 \x01(\v2\x1c.google.chat.v1.DialogActionB\x04\xe2A\x01\x04R\fdialogAction\x12Y\n" +
+	"\x0eupdated_widget\x18\x04 \x01(\v2,.google.chat.v1.ActionResponse.UpdatedWidgetB\x04\xe2A\x01\x04R\rupdatedWidget\x1aY\n" +
 	"\x0eSelectionItems\x12G\n" +
 	"\x05items\x18\x01 \x03(\v21.google.apps.card.v1.SelectionInput.SelectionItemR\x05items\x1a\x8c\x01\n" +
 	"\rUpdatedWidget\x12Q\n" +
@@ -2730,32 +2961,32 @@ const file_google_chat_v1_message_proto_rawDesc = "" +
 	"\x0fAccessoryWidget\x12B\n" +
 	"\vbutton_list\x18\x01 \x01(\v2\x1f.google.apps.card.v1.ButtonListH\x00R\n" +
 	"buttonListB\b\n" +
-	"\x06action\"\x94\x01\n" +
-	"\x11GetMessageRequest\x127\n" +
-	"\x04name\x18\x01 \x01(\tB#\xe0A\x02\xfaA\x1d\n" +
-	"\x1bchat.googleapis.com/MessageR\x04name\x12F\n" +
-	"\rmarkup_syntax\x18\x03 \x01(\x0e2\x1c.google.chat.v1.MarkupSyntaxB\x03\xe0A\x01R\fmarkupSyntax\"j\n" +
-	"\x14DeleteMessageRequest\x127\n" +
-	"\x04name\x18\x01 \x01(\tB#\xe0A\x02\xfaA\x1d\n" +
-	"\x1bchat.googleapis.com/MessageR\x04name\x12\x19\n" +
-	"\x05force\x18\x02 \x01(\bB\x03\xe0A\x01R\x05force\"\xba\x01\n" +
-	"\x14UpdateMessageRequest\x126\n" +
-	"\amessage\x18\x01 \x01(\v2\x17.google.chat.v1.MessageB\x03\xe0A\x02R\amessage\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\x12(\n" +
-	"\rallow_missing\x18\x04 \x01(\bB\x03\xe0A\x01R\fallowMissing\"\xf1\x04\n" +
-	"\x14CreateMessageRequest\x12;\n" +
-	"\x06parent\x18\x01 \x01(\tB#\xe0A\x02\xfaA\x1d\x12\x1bchat.googleapis.com/MessageR\x06parent\x126\n" +
-	"\amessage\x18\x04 \x01(\v2\x17.google.chat.v1.MessageB\x03\xe0A\x02R\amessage\x12$\n" +
+	"\x06action\"\x96\x01\n" +
+	"\x11GetMessageRequest\x128\n" +
+	"\x04name\x18\x01 \x01(\tB$\xe2A\x01\x02\xfaA\x1d\n" +
+	"\x1bchat.googleapis.com/MessageR\x04name\x12G\n" +
+	"\rmarkup_syntax\x18\x03 \x01(\x0e2\x1c.google.chat.v1.MarkupSyntaxB\x04\xe2A\x01\x01R\fmarkupSyntax\"l\n" +
+	"\x14DeleteMessageRequest\x128\n" +
+	"\x04name\x18\x01 \x01(\tB$\xe2A\x01\x02\xfaA\x1d\n" +
+	"\x1bchat.googleapis.com/MessageR\x04name\x12\x1a\n" +
+	"\x05force\x18\x02 \x01(\bB\x04\xe2A\x01\x01R\x05force\"\xbd\x01\n" +
+	"\x14UpdateMessageRequest\x127\n" +
+	"\amessage\x18\x01 \x01(\v2\x17.google.chat.v1.MessageB\x04\xe2A\x01\x02R\amessage\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\x12)\n" +
+	"\rallow_missing\x18\x04 \x01(\bB\x04\xe2A\x01\x01R\fallowMissing\"\xf8\x04\n" +
+	"\x14CreateMessageRequest\x12<\n" +
+	"\x06parent\x18\x01 \x01(\tB$\xe2A\x01\x02\xfaA\x1d\x12\x1bchat.googleapis.com/MessageR\x06parent\x127\n" +
+	"\amessage\x18\x04 \x01(\v2\x17.google.chat.v1.MessageB\x04\xe2A\x01\x02R\amessage\x12%\n" +
 	"\n" +
-	"thread_key\x18\x06 \x01(\tB\x05\xe0A\x01\x18\x01R\tthreadKey\x12\"\n" +
+	"thread_key\x18\x06 \x01(\tB\x06\xe2A\x01\x01\x18\x01R\tthreadKey\x12#\n" +
 	"\n" +
-	"request_id\x18\a \x01(\tB\x03\xe0A\x01R\trequestId\x12n\n" +
-	"\x14message_reply_option\x18\b \x01(\x0e27.google.chat.v1.CreateMessageRequest.MessageReplyOptionB\x03\xe0A\x01R\x12messageReplyOption\x12\"\n" +
+	"request_id\x18\a \x01(\tB\x04\xe2A\x01\x01R\trequestId\x12o\n" +
+	"\x14message_reply_option\x18\b \x01(\x0e27.google.chat.v1.CreateMessageRequest.MessageReplyOptionB\x04\xe2A\x01\x01R\x12messageReplyOption\x12#\n" +
 	"\n" +
-	"message_id\x18\t \x01(\tB\x03\xe0A\x01R\tmessageId\x12\x84\x01\n" +
+	"message_id\x18\t \x01(\tB\x04\xe2A\x01\x01R\tmessageId\x12\x85\x01\n" +
 	"#create_message_notification_options\x18\n" +
-	" \x01(\v20.google.chat.v1.CreateMessageNotificationOptionsB\x03\xe0A\x01R createMessageNotificationOptions\"\x7f\n" +
+	" \x01(\v20.google.chat.v1.CreateMessageNotificationOptionsB\x04\xe2A\x01\x01R createMessageNotificationOptions\"\x7f\n" +
 	"\x12MessageReplyOption\x12$\n" +
 	" MESSAGE_REPLY_OPTION_UNSPECIFIED\x10\x00\x12(\n" +
 	"$REPLY_MESSAGE_FALLBACK_TO_NEW_THREAD\x10\x01\x12\x19\n" +
@@ -2765,39 +2996,46 @@ const file_google_chat_v1_message_proto_rawDesc = "" +
 	"\x10NotificationType\x12\x1a\n" +
 	"\x16NOTIFICATION_TYPE_NONE\x10\x00\x12\"\n" +
 	"\x1eNOTIFICATION_TYPE_FORCE_NOTIFY\x10\x02\x12\x1c\n" +
-	"\x18NOTIFICATION_TYPE_SILENT\x10\x03\"\xc5\x02\n" +
-	"\x13ListMessagesRequest\x12;\n" +
-	"\x06parent\x18\x01 \x01(\tB#\xe0A\x02\xfaA\x1d\x12\x1bchat.googleapis.com/MessageR\x06parent\x12 \n" +
-	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\x18NOTIFICATION_TYPE_SILENT\x10\x03\"\xcc\x02\n" +
+	"\x13ListMessagesRequest\x12<\n" +
+	"\x06parent\x18\x01 \x01(\tB$\xe2A\x01\x02\xfaA\x1d\x12\x1bchat.googleapis.com/MessageR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\x12\x1b\n" +
-	"\x06filter\x18\x04 \x01(\tB\x03\xe0A\x01R\x06filter\x12\x1e\n" +
-	"\border_by\x18\x05 \x01(\tB\x03\xe0A\x01R\aorderBy\x12&\n" +
-	"\fshow_deleted\x18\x06 \x01(\bB\x03\xe0A\x01R\vshowDeleted\x12F\n" +
-	"\rmarkup_syntax\x18\t \x01(\x0e2\x1c.google.chat.v1.MarkupSyntaxB\x03\xe0A\x01R\fmarkupSyntax\"s\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12\x1c\n" +
+	"\x06filter\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\x06filter\x12\x1f\n" +
+	"\border_by\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\aorderBy\x12'\n" +
+	"\fshow_deleted\x18\x06 \x01(\bB\x04\xe2A\x01\x01R\vshowDeleted\x12G\n" +
+	"\rmarkup_syntax\x18\t \x01(\x0e2\x1c.google.chat.v1.MarkupSyntaxB\x04\xe2A\x01\x01R\fmarkupSyntax\"s\n" +
 	"\x14ListMessagesResponse\x123\n" +
 	"\bmessages\x18\x01 \x03(\v2\x17.google.chat.v1.MessageR\bmessages\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x97\x01\n" +
-	"\fDialogAction\x125\n" +
-	"\x06dialog\x18\x01 \x01(\v2\x16.google.chat.v1.DialogB\x03\xe0A\x04H\x00R\x06dialog\x12F\n" +
-	"\raction_status\x18\x02 \x01(\v2\x1c.google.chat.v1.ActionStatusB\x03\xe0A\x04R\factionStatusB\b\n" +
-	"\x06action\"<\n" +
-	"\x06Dialog\x122\n" +
-	"\x04body\x18\x01 \x01(\v2\x19.google.apps.card.v1.CardB\x03\xe0A\x04R\x04body\"T\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x99\x01\n" +
+	"\fDialogAction\x126\n" +
+	"\x06dialog\x18\x01 \x01(\v2\x16.google.chat.v1.DialogB\x04\xe2A\x01\x04H\x00R\x06dialog\x12G\n" +
+	"\raction_status\x18\x02 \x01(\v2\x1c.google.chat.v1.ActionStatusB\x04\xe2A\x01\x04R\factionStatusB\b\n" +
+	"\x06action\"=\n" +
+	"\x06Dialog\x123\n" +
+	"\x04body\x18\x01 \x01(\v2\x19.google.apps.card.v1.CardB\x04\xe2A\x01\x04R\x04body\"\x8f\x01\n" +
 	"\n" +
 	"CardWithId\x12\x17\n" +
 	"\acard_id\x18\x01 \x01(\tR\x06cardId\x12-\n" +
-	"\x04card\x18\x02 \x01(\v2\x19.google.apps.card.v1.CardR\x04card\"\xeb\x03\n" +
-	"\x15SearchMessagesRequest\x129\n" +
-	"\x06parent\x18\x01 \x01(\tB!\xe0A\x02\xfaA\x1b\n" +
-	"\x19chat.googleapis.com/SpaceR\x06parent\x12\x1b\n" +
-	"\x06filter\x18\x02 \x01(\tB\x03\xe0A\x02R\x06filter\x12 \n" +
-	"\tpage_size\x18\x03 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\x04card\x18\x02 \x01(\v2\x19.google.apps.card.v1.CardR\x04card\x129\n" +
 	"\n" +
-	"page_token\x18\x04 \x01(\tB\x03\xe0A\x01R\tpageToken\x12\x1e\n" +
-	"\border_by\x18\x05 \x01(\tB\x03\xe0A\x01R\aorderBy\x12F\n" +
-	"\rmarkup_syntax\x18\x06 \x01(\x0e2\x1c.google.chat.v1.MarkupSyntaxB\x03\xe0A\x01R\fmarkupSyntax\x12Q\n" +
-	"\x04view\x18\a \x01(\x0e28.google.chat.v1.SearchMessagesRequest.SearchMessagesViewB\x03\xe0A\x01R\x04view\"y\n" +
+	"owner_user\x18\x03 \x01(\v2\x14.google.chat.v1.UserB\x04\xe2A\x01\x03R\townerUser\"\x93\x01\n" +
+	"\x1aReplaceMessageCardsRequest\x128\n" +
+	"\x04name\x18\x01 \x01(\tB$\xe2A\x01\x02\xfaA\x1d\n" +
+	"\x1bchat.googleapis.com/MessageR\x04name\x12;\n" +
+	"\bcards_v2\x18\x02 \x03(\v2\x1a.google.chat.v1.CardWithIdB\x04\xe2A\x01\x01R\acardsV2\"\x1d\n" +
+	"\x1bReplaceMessageCardsResponse\"\xf2\x03\n" +
+	"\x15SearchMessagesRequest\x12:\n" +
+	"\x06parent\x18\x01 \x01(\tB\"\xe2A\x01\x02\xfaA\x1b\n" +
+	"\x19chat.googleapis.com/SpaceR\x06parent\x12\x1c\n" +
+	"\x06filter\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x06filter\x12!\n" +
+	"\tpage_size\x18\x03 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
+	"\n" +
+	"page_token\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12\x1f\n" +
+	"\border_by\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\aorderBy\x12G\n" +
+	"\rmarkup_syntax\x18\x06 \x01(\x0e2\x1c.google.chat.v1.MarkupSyntaxB\x04\xe2A\x01\x01R\fmarkupSyntax\x12R\n" +
+	"\x04view\x18\a \x01(\x0e28.google.chat.v1.SearchMessagesRequest.SearchMessagesViewB\x04\xe2A\x01\x01R\x04view\"y\n" +
 	"\x12SearchMessagesView\x12$\n" +
 	" SEARCH_MESSAGES_VIEW_UNSPECIFIED\x10\x00\x12\x1e\n" +
 	"\x1aSEARCH_MESSAGES_VIEW_BASIC\x10\x01\x12\x1d\n" +
@@ -2825,7 +3063,7 @@ func file_google_chat_v1_message_proto_rawDescGZIP() []byte {
 }
 
 var file_google_chat_v1_message_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
-var file_google_chat_v1_message_proto_msgTypes = make([]protoimpl.MessageInfo, 23)
+var file_google_chat_v1_message_proto_msgTypes = make([]protoimpl.MessageInfo, 26)
 var file_google_chat_v1_message_proto_goTypes = []any{
 	(QuotedMessageMetadata_QuoteType)(0),                   // 0: google.chat.v1.QuotedMessageMetadata.QuoteType
 	(ActionResponse_ResponseType)(0),                       // 1: google.chat.v1.ActionResponse.ResponseType
@@ -2838,97 +3076,107 @@ var file_google_chat_v1_message_proto_goTypes = []any{
 	(*QuotedMessageSnapshot)(nil),             // 8: google.chat.v1.QuotedMessageSnapshot
 	(*ForwardedMetadata)(nil),                 // 9: google.chat.v1.ForwardedMetadata
 	(*Thread)(nil),                            // 10: google.chat.v1.Thread
-	(*ActionResponse)(nil),                    // 11: google.chat.v1.ActionResponse
-	(*AccessoryWidget)(nil),                   // 12: google.chat.v1.AccessoryWidget
-	(*GetMessageRequest)(nil),                 // 13: google.chat.v1.GetMessageRequest
-	(*DeleteMessageRequest)(nil),              // 14: google.chat.v1.DeleteMessageRequest
-	(*UpdateMessageRequest)(nil),              // 15: google.chat.v1.UpdateMessageRequest
-	(*CreateMessageRequest)(nil),              // 16: google.chat.v1.CreateMessageRequest
-	(*CreateMessageNotificationOptions)(nil),  // 17: google.chat.v1.CreateMessageNotificationOptions
-	(*ListMessagesRequest)(nil),               // 18: google.chat.v1.ListMessagesRequest
-	(*ListMessagesResponse)(nil),              // 19: google.chat.v1.ListMessagesResponse
-	(*DialogAction)(nil),                      // 20: google.chat.v1.DialogAction
-	(*Dialog)(nil),                            // 21: google.chat.v1.Dialog
-	(*CardWithId)(nil),                        // 22: google.chat.v1.CardWithId
-	(*SearchMessagesRequest)(nil),             // 23: google.chat.v1.SearchMessagesRequest
-	(*SearchMessagesResponse)(nil),            // 24: google.chat.v1.SearchMessagesResponse
-	(*SearchMessageResult)(nil),               // 25: google.chat.v1.SearchMessageResult
-	(*ActionResponse_SelectionItems)(nil),     // 26: google.chat.v1.ActionResponse.SelectionItems
-	(*ActionResponse_UpdatedWidget)(nil),      // 27: google.chat.v1.ActionResponse.UpdatedWidget
-	(*User)(nil),                              // 28: google.chat.v1.User
-	(*timestamppb.Timestamp)(nil),             // 29: google.protobuf.Timestamp
-	(*ContextualAddOnMarkup_Card)(nil),        // 30: google.chat.v1.ContextualAddOnMarkup.Card
-	(*Annotation)(nil),                        // 31: google.chat.v1.Annotation
-	(*Space)(nil),                             // 32: google.chat.v1.Space
-	(*SlashCommand)(nil),                      // 33: google.chat.v1.SlashCommand
-	(*Attachment)(nil),                        // 34: google.chat.v1.Attachment
-	(*MatchedUrl)(nil),                        // 35: google.chat.v1.MatchedUrl
-	(*EmojiReactionSummary)(nil),              // 36: google.chat.v1.EmojiReactionSummary
-	(*DeletionMetadata)(nil),                  // 37: google.chat.v1.DeletionMetadata
-	(MarkupSyntax)(0),                         // 38: google.chat.v1.MarkupSyntax
-	(*v1.ButtonList)(nil),                     // 39: google.apps.card.v1.ButtonList
-	(*fieldmaskpb.FieldMask)(nil),             // 40: google.protobuf.FieldMask
-	(*ActionStatus)(nil),                      // 41: google.chat.v1.ActionStatus
-	(*v1.Card)(nil),                           // 42: google.apps.card.v1.Card
-	(SpaceNotificationSetting_MuteSetting)(0), // 43: google.chat.v1.SpaceNotificationSetting.MuteSetting
-	(*v1.SelectionInput_SelectionItem)(nil),   // 44: google.apps.card.v1.SelectionInput.SelectionItem
+	(*ThreadMetadata)(nil),                    // 11: google.chat.v1.ThreadMetadata
+	(*ActionResponse)(nil),                    // 12: google.chat.v1.ActionResponse
+	(*AccessoryWidget)(nil),                   // 13: google.chat.v1.AccessoryWidget
+	(*GetMessageRequest)(nil),                 // 14: google.chat.v1.GetMessageRequest
+	(*DeleteMessageRequest)(nil),              // 15: google.chat.v1.DeleteMessageRequest
+	(*UpdateMessageRequest)(nil),              // 16: google.chat.v1.UpdateMessageRequest
+	(*CreateMessageRequest)(nil),              // 17: google.chat.v1.CreateMessageRequest
+	(*CreateMessageNotificationOptions)(nil),  // 18: google.chat.v1.CreateMessageNotificationOptions
+	(*ListMessagesRequest)(nil),               // 19: google.chat.v1.ListMessagesRequest
+	(*ListMessagesResponse)(nil),              // 20: google.chat.v1.ListMessagesResponse
+	(*DialogAction)(nil),                      // 21: google.chat.v1.DialogAction
+	(*Dialog)(nil),                            // 22: google.chat.v1.Dialog
+	(*CardWithId)(nil),                        // 23: google.chat.v1.CardWithId
+	(*ReplaceMessageCardsRequest)(nil),        // 24: google.chat.v1.ReplaceMessageCardsRequest
+	(*ReplaceMessageCardsResponse)(nil),       // 25: google.chat.v1.ReplaceMessageCardsResponse
+	(*SearchMessagesRequest)(nil),             // 26: google.chat.v1.SearchMessagesRequest
+	(*SearchMessagesResponse)(nil),            // 27: google.chat.v1.SearchMessagesResponse
+	(*SearchMessageResult)(nil),               // 28: google.chat.v1.SearchMessageResult
+	(*ActionResponse_SelectionItems)(nil),     // 29: google.chat.v1.ActionResponse.SelectionItems
+	(*ActionResponse_UpdatedWidget)(nil),      // 30: google.chat.v1.ActionResponse.UpdatedWidget
+	(*User)(nil),                              // 31: google.chat.v1.User
+	(*timestamppb.Timestamp)(nil),             // 32: google.protobuf.Timestamp
+	(*ContextualAddOnMarkup_Card)(nil),        // 33: google.chat.v1.ContextualAddOnMarkup.Card
+	(*Annotation)(nil),                        // 34: google.chat.v1.Annotation
+	(*Space)(nil),                             // 35: google.chat.v1.Space
+	(*SlashCommand)(nil),                      // 36: google.chat.v1.SlashCommand
+	(*Attachment)(nil),                        // 37: google.chat.v1.Attachment
+	(*MatchedUrl)(nil),                        // 38: google.chat.v1.MatchedUrl
+	(*EmojiReactionSummary)(nil),              // 39: google.chat.v1.EmojiReactionSummary
+	(*DeletionMetadata)(nil),                  // 40: google.chat.v1.DeletionMetadata
+	(*Elements)(nil),                          // 41: google.chat.v1.Elements
+	(MarkupSyntax)(0),                         // 42: google.chat.v1.MarkupSyntax
+	(*Icon)(nil),                              // 43: google.chat.v1.Icon
+	(*v1.ButtonList)(nil),                     // 44: google.apps.card.v1.ButtonList
+	(*fieldmaskpb.FieldMask)(nil),             // 45: google.protobuf.FieldMask
+	(*ActionStatus)(nil),                      // 46: google.chat.v1.ActionStatus
+	(*v1.Card)(nil),                           // 47: google.apps.card.v1.Card
+	(SpaceNotificationSetting_MuteSetting)(0), // 48: google.chat.v1.SpaceNotificationSetting.MuteSetting
+	(*v1.SelectionInput_SelectionItem)(nil),   // 49: google.apps.card.v1.SelectionInput.SelectionItem
 }
 var file_google_chat_v1_message_proto_depIdxs = []int32{
-	28, // 0: google.chat.v1.Message.sender:type_name -> google.chat.v1.User
-	29, // 1: google.chat.v1.Message.create_time:type_name -> google.protobuf.Timestamp
-	29, // 2: google.chat.v1.Message.last_update_time:type_name -> google.protobuf.Timestamp
-	29, // 3: google.chat.v1.Message.delete_time:type_name -> google.protobuf.Timestamp
-	30, // 4: google.chat.v1.Message.cards:type_name -> google.chat.v1.ContextualAddOnMarkup.Card
-	22, // 5: google.chat.v1.Message.cards_v2:type_name -> google.chat.v1.CardWithId
-	31, // 6: google.chat.v1.Message.annotations:type_name -> google.chat.v1.Annotation
+	31, // 0: google.chat.v1.Message.sender:type_name -> google.chat.v1.User
+	32, // 1: google.chat.v1.Message.create_time:type_name -> google.protobuf.Timestamp
+	32, // 2: google.chat.v1.Message.last_update_time:type_name -> google.protobuf.Timestamp
+	32, // 3: google.chat.v1.Message.delete_time:type_name -> google.protobuf.Timestamp
+	33, // 4: google.chat.v1.Message.cards:type_name -> google.chat.v1.ContextualAddOnMarkup.Card
+	23, // 5: google.chat.v1.Message.cards_v2:type_name -> google.chat.v1.CardWithId
+	34, // 6: google.chat.v1.Message.annotations:type_name -> google.chat.v1.Annotation
 	10, // 7: google.chat.v1.Message.thread:type_name -> google.chat.v1.Thread
-	32, // 8: google.chat.v1.Message.space:type_name -> google.chat.v1.Space
-	11, // 9: google.chat.v1.Message.action_response:type_name -> google.chat.v1.ActionResponse
-	33, // 10: google.chat.v1.Message.slash_command:type_name -> google.chat.v1.SlashCommand
-	34, // 11: google.chat.v1.Message.attachment:type_name -> google.chat.v1.Attachment
-	35, // 12: google.chat.v1.Message.matched_url:type_name -> google.chat.v1.MatchedUrl
-	36, // 13: google.chat.v1.Message.emoji_reaction_summaries:type_name -> google.chat.v1.EmojiReactionSummary
-	28, // 14: google.chat.v1.Message.private_message_viewer:type_name -> google.chat.v1.User
-	37, // 15: google.chat.v1.Message.deletion_metadata:type_name -> google.chat.v1.DeletionMetadata
+	35, // 8: google.chat.v1.Message.space:type_name -> google.chat.v1.Space
+	12, // 9: google.chat.v1.Message.action_response:type_name -> google.chat.v1.ActionResponse
+	36, // 10: google.chat.v1.Message.slash_command:type_name -> google.chat.v1.SlashCommand
+	37, // 11: google.chat.v1.Message.attachment:type_name -> google.chat.v1.Attachment
+	38, // 12: google.chat.v1.Message.matched_url:type_name -> google.chat.v1.MatchedUrl
+	39, // 13: google.chat.v1.Message.emoji_reaction_summaries:type_name -> google.chat.v1.EmojiReactionSummary
+	31, // 14: google.chat.v1.Message.private_message_viewer:type_name -> google.chat.v1.User
+	40, // 15: google.chat.v1.Message.deletion_metadata:type_name -> google.chat.v1.DeletionMetadata
 	7,  // 16: google.chat.v1.Message.quoted_message_metadata:type_name -> google.chat.v1.QuotedMessageMetadata
 	6,  // 17: google.chat.v1.Message.attached_gifs:type_name -> google.chat.v1.AttachedGif
-	12, // 18: google.chat.v1.Message.accessory_widgets:type_name -> google.chat.v1.AccessoryWidget
-	38, // 19: google.chat.v1.Message.markup_syntax:type_name -> google.chat.v1.MarkupSyntax
-	29, // 20: google.chat.v1.QuotedMessageMetadata.last_update_time:type_name -> google.protobuf.Timestamp
-	0,  // 21: google.chat.v1.QuotedMessageMetadata.quote_type:type_name -> google.chat.v1.QuotedMessageMetadata.QuoteType
-	8,  // 22: google.chat.v1.QuotedMessageMetadata.quoted_message_snapshot:type_name -> google.chat.v1.QuotedMessageSnapshot
-	9,  // 23: google.chat.v1.QuotedMessageMetadata.forwarded_metadata:type_name -> google.chat.v1.ForwardedMetadata
-	31, // 24: google.chat.v1.QuotedMessageSnapshot.annotations:type_name -> google.chat.v1.Annotation
-	34, // 25: google.chat.v1.QuotedMessageSnapshot.attachments:type_name -> google.chat.v1.Attachment
-	1,  // 26: google.chat.v1.ActionResponse.type:type_name -> google.chat.v1.ActionResponse.ResponseType
-	20, // 27: google.chat.v1.ActionResponse.dialog_action:type_name -> google.chat.v1.DialogAction
-	27, // 28: google.chat.v1.ActionResponse.updated_widget:type_name -> google.chat.v1.ActionResponse.UpdatedWidget
-	39, // 29: google.chat.v1.AccessoryWidget.button_list:type_name -> google.apps.card.v1.ButtonList
-	38, // 30: google.chat.v1.GetMessageRequest.markup_syntax:type_name -> google.chat.v1.MarkupSyntax
-	5,  // 31: google.chat.v1.UpdateMessageRequest.message:type_name -> google.chat.v1.Message
-	40, // 32: google.chat.v1.UpdateMessageRequest.update_mask:type_name -> google.protobuf.FieldMask
-	5,  // 33: google.chat.v1.CreateMessageRequest.message:type_name -> google.chat.v1.Message
-	2,  // 34: google.chat.v1.CreateMessageRequest.message_reply_option:type_name -> google.chat.v1.CreateMessageRequest.MessageReplyOption
-	17, // 35: google.chat.v1.CreateMessageRequest.create_message_notification_options:type_name -> google.chat.v1.CreateMessageNotificationOptions
-	3,  // 36: google.chat.v1.CreateMessageNotificationOptions.notification_type:type_name -> google.chat.v1.CreateMessageNotificationOptions.NotificationType
-	38, // 37: google.chat.v1.ListMessagesRequest.markup_syntax:type_name -> google.chat.v1.MarkupSyntax
-	5,  // 38: google.chat.v1.ListMessagesResponse.messages:type_name -> google.chat.v1.Message
-	21, // 39: google.chat.v1.DialogAction.dialog:type_name -> google.chat.v1.Dialog
-	41, // 40: google.chat.v1.DialogAction.action_status:type_name -> google.chat.v1.ActionStatus
-	42, // 41: google.chat.v1.Dialog.body:type_name -> google.apps.card.v1.Card
-	42, // 42: google.chat.v1.CardWithId.card:type_name -> google.apps.card.v1.Card
-	38, // 43: google.chat.v1.SearchMessagesRequest.markup_syntax:type_name -> google.chat.v1.MarkupSyntax
-	4,  // 44: google.chat.v1.SearchMessagesRequest.view:type_name -> google.chat.v1.SearchMessagesRequest.SearchMessagesView
-	25, // 45: google.chat.v1.SearchMessagesResponse.results:type_name -> google.chat.v1.SearchMessageResult
-	5,  // 46: google.chat.v1.SearchMessageResult.message:type_name -> google.chat.v1.Message
-	43, // 47: google.chat.v1.SearchMessageResult.space_mute_setting:type_name -> google.chat.v1.SpaceNotificationSetting.MuteSetting
-	44, // 48: google.chat.v1.ActionResponse.SelectionItems.items:type_name -> google.apps.card.v1.SelectionInput.SelectionItem
-	26, // 49: google.chat.v1.ActionResponse.UpdatedWidget.suggestions:type_name -> google.chat.v1.ActionResponse.SelectionItems
-	50, // [50:50] is the sub-list for method output_type
-	50, // [50:50] is the sub-list for method input_type
-	50, // [50:50] is the sub-list for extension type_name
-	50, // [50:50] is the sub-list for extension extendee
-	0,  // [0:50] is the sub-list for field type_name
+	13, // 18: google.chat.v1.Message.accessory_widgets:type_name -> google.chat.v1.AccessoryWidget
+	41, // 19: google.chat.v1.Message.elements:type_name -> google.chat.v1.Elements
+	42, // 20: google.chat.v1.Message.markup_syntax:type_name -> google.chat.v1.MarkupSyntax
+	32, // 21: google.chat.v1.QuotedMessageMetadata.last_update_time:type_name -> google.protobuf.Timestamp
+	0,  // 22: google.chat.v1.QuotedMessageMetadata.quote_type:type_name -> google.chat.v1.QuotedMessageMetadata.QuoteType
+	8,  // 23: google.chat.v1.QuotedMessageMetadata.quoted_message_snapshot:type_name -> google.chat.v1.QuotedMessageSnapshot
+	9,  // 24: google.chat.v1.QuotedMessageMetadata.forwarded_metadata:type_name -> google.chat.v1.ForwardedMetadata
+	34, // 25: google.chat.v1.QuotedMessageSnapshot.annotations:type_name -> google.chat.v1.Annotation
+	37, // 26: google.chat.v1.QuotedMessageSnapshot.attachments:type_name -> google.chat.v1.Attachment
+	11, // 27: google.chat.v1.Thread.thread_metadata:type_name -> google.chat.v1.ThreadMetadata
+	43, // 28: google.chat.v1.ThreadMetadata.icon:type_name -> google.chat.v1.Icon
+	1,  // 29: google.chat.v1.ActionResponse.type:type_name -> google.chat.v1.ActionResponse.ResponseType
+	21, // 30: google.chat.v1.ActionResponse.dialog_action:type_name -> google.chat.v1.DialogAction
+	30, // 31: google.chat.v1.ActionResponse.updated_widget:type_name -> google.chat.v1.ActionResponse.UpdatedWidget
+	44, // 32: google.chat.v1.AccessoryWidget.button_list:type_name -> google.apps.card.v1.ButtonList
+	42, // 33: google.chat.v1.GetMessageRequest.markup_syntax:type_name -> google.chat.v1.MarkupSyntax
+	5,  // 34: google.chat.v1.UpdateMessageRequest.message:type_name -> google.chat.v1.Message
+	45, // 35: google.chat.v1.UpdateMessageRequest.update_mask:type_name -> google.protobuf.FieldMask
+	5,  // 36: google.chat.v1.CreateMessageRequest.message:type_name -> google.chat.v1.Message
+	2,  // 37: google.chat.v1.CreateMessageRequest.message_reply_option:type_name -> google.chat.v1.CreateMessageRequest.MessageReplyOption
+	18, // 38: google.chat.v1.CreateMessageRequest.create_message_notification_options:type_name -> google.chat.v1.CreateMessageNotificationOptions
+	3,  // 39: google.chat.v1.CreateMessageNotificationOptions.notification_type:type_name -> google.chat.v1.CreateMessageNotificationOptions.NotificationType
+	42, // 40: google.chat.v1.ListMessagesRequest.markup_syntax:type_name -> google.chat.v1.MarkupSyntax
+	5,  // 41: google.chat.v1.ListMessagesResponse.messages:type_name -> google.chat.v1.Message
+	22, // 42: google.chat.v1.DialogAction.dialog:type_name -> google.chat.v1.Dialog
+	46, // 43: google.chat.v1.DialogAction.action_status:type_name -> google.chat.v1.ActionStatus
+	47, // 44: google.chat.v1.Dialog.body:type_name -> google.apps.card.v1.Card
+	47, // 45: google.chat.v1.CardWithId.card:type_name -> google.apps.card.v1.Card
+	31, // 46: google.chat.v1.CardWithId.owner_user:type_name -> google.chat.v1.User
+	23, // 47: google.chat.v1.ReplaceMessageCardsRequest.cards_v2:type_name -> google.chat.v1.CardWithId
+	42, // 48: google.chat.v1.SearchMessagesRequest.markup_syntax:type_name -> google.chat.v1.MarkupSyntax
+	4,  // 49: google.chat.v1.SearchMessagesRequest.view:type_name -> google.chat.v1.SearchMessagesRequest.SearchMessagesView
+	28, // 50: google.chat.v1.SearchMessagesResponse.results:type_name -> google.chat.v1.SearchMessageResult
+	5,  // 51: google.chat.v1.SearchMessageResult.message:type_name -> google.chat.v1.Message
+	48, // 52: google.chat.v1.SearchMessageResult.space_mute_setting:type_name -> google.chat.v1.SpaceNotificationSetting.MuteSetting
+	49, // 53: google.chat.v1.ActionResponse.SelectionItems.items:type_name -> google.apps.card.v1.SelectionInput.SelectionItem
+	29, // 54: google.chat.v1.ActionResponse.UpdatedWidget.suggestions:type_name -> google.chat.v1.ActionResponse.SelectionItems
+	55, // [55:55] is the sub-list for method output_type
+	55, // [55:55] is the sub-list for method input_type
+	55, // [55:55] is the sub-list for extension type_name
+	55, // [55:55] is the sub-list for extension extendee
+	0,  // [0:55] is the sub-list for field type_name
 }
 
 func init() { file_google_chat_v1_message_proto_init() }
@@ -2941,6 +3189,8 @@ func file_google_chat_v1_message_proto_init() {
 	file_google_chat_v1_attachment_proto_init()
 	file_google_chat_v1_contextual_addon_proto_init()
 	file_google_chat_v1_deletion_metadata_proto_init()
+	file_google_chat_v1_elements_proto_init()
+	file_google_chat_v1_icon_proto_init()
 	file_google_chat_v1_markup_syntax_proto_init()
 	file_google_chat_v1_matched_url_proto_init()
 	file_google_chat_v1_reaction_proto_init()
@@ -2948,14 +3198,14 @@ func file_google_chat_v1_message_proto_init() {
 	file_google_chat_v1_space_proto_init()
 	file_google_chat_v1_space_notification_setting_proto_init()
 	file_google_chat_v1_user_proto_init()
-	file_google_chat_v1_message_proto_msgTypes[7].OneofWrappers = []any{
+	file_google_chat_v1_message_proto_msgTypes[8].OneofWrappers = []any{
 		(*AccessoryWidget_ButtonList)(nil),
 	}
-	file_google_chat_v1_message_proto_msgTypes[15].OneofWrappers = []any{
+	file_google_chat_v1_message_proto_msgTypes[16].OneofWrappers = []any{
 		(*DialogAction_Dialog)(nil),
 	}
-	file_google_chat_v1_message_proto_msgTypes[20].OneofWrappers = []any{}
-	file_google_chat_v1_message_proto_msgTypes[22].OneofWrappers = []any{
+	file_google_chat_v1_message_proto_msgTypes[23].OneofWrappers = []any{}
+	file_google_chat_v1_message_proto_msgTypes[25].OneofWrappers = []any{
 		(*ActionResponse_UpdatedWidget_Suggestions)(nil),
 	}
 	type x struct{}
@@ -2964,7 +3214,7 @@ func file_google_chat_v1_message_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_chat_v1_message_proto_rawDesc), len(file_google_chat_v1_message_proto_rawDesc)),
 			NumEnums:      5,
-			NumMessages:   23,
+			NumMessages:   26,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

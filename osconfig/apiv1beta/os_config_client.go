@@ -751,6 +751,67 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.DeleteGuestPolicy = append(client.CallOptions.DeleteGuestPolicy, gax.WithClientMetrics(metrics))
 		client.CallOptions.LookupEffectiveGuestPolicy = append(client.CallOptions.LookupEffectiveGuestPolicy, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "osconfig",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/osconfig/apiv1beta",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "osconfig.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ExecutePatchJob = append(client.CallOptions.ExecutePatchJob, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPatchJob = append(client.CallOptions.GetPatchJob, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelPatchJob = append(client.CallOptions.CancelPatchJob, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPatchJobs = append(client.CallOptions.ListPatchJobs, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPatchJobInstanceDetails = append(client.CallOptions.ListPatchJobInstanceDetails, gax.WithClientTracing(tracing))
+		client.CallOptions.CreatePatchDeployment = append(client.CallOptions.CreatePatchDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPatchDeployment = append(client.CallOptions.GetPatchDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPatchDeployments = append(client.CallOptions.ListPatchDeployments, gax.WithClientTracing(tracing))
+		client.CallOptions.DeletePatchDeployment = append(client.CallOptions.DeletePatchDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdatePatchDeployment = append(client.CallOptions.UpdatePatchDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.PausePatchDeployment = append(client.CallOptions.PausePatchDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.ResumePatchDeployment = append(client.CallOptions.ResumePatchDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateGuestPolicy = append(client.CallOptions.CreateGuestPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.GetGuestPolicy = append(client.CallOptions.GetGuestPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.ListGuestPolicies = append(client.CallOptions.ListGuestPolicies, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateGuestPolicy = append(client.CallOptions.UpdateGuestPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteGuestPolicy = append(client.CallOptions.DeleteGuestPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.LookupEffectiveGuestPolicy = append(client.CallOptions.LookupEffectiveGuestPolicy, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "osconfig",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/osconfig/apiv1beta",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "osconfig.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ExecutePatchJob = append(client.CallOptions.ExecutePatchJob, gax.WithClientLogging(logging))
+		client.CallOptions.GetPatchJob = append(client.CallOptions.GetPatchJob, gax.WithClientLogging(logging))
+		client.CallOptions.CancelPatchJob = append(client.CallOptions.CancelPatchJob, gax.WithClientLogging(logging))
+		client.CallOptions.ListPatchJobs = append(client.CallOptions.ListPatchJobs, gax.WithClientLogging(logging))
+		client.CallOptions.ListPatchJobInstanceDetails = append(client.CallOptions.ListPatchJobInstanceDetails, gax.WithClientLogging(logging))
+		client.CallOptions.CreatePatchDeployment = append(client.CallOptions.CreatePatchDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.GetPatchDeployment = append(client.CallOptions.GetPatchDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.ListPatchDeployments = append(client.CallOptions.ListPatchDeployments, gax.WithClientLogging(logging))
+		client.CallOptions.DeletePatchDeployment = append(client.CallOptions.DeletePatchDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.UpdatePatchDeployment = append(client.CallOptions.UpdatePatchDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.PausePatchDeployment = append(client.CallOptions.PausePatchDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.ResumePatchDeployment = append(client.CallOptions.ResumePatchDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.CreateGuestPolicy = append(client.CallOptions.CreateGuestPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.GetGuestPolicy = append(client.CallOptions.GetGuestPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.ListGuestPolicies = append(client.CallOptions.ListGuestPolicies, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateGuestPolicy = append(client.CallOptions.UpdateGuestPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteGuestPolicy = append(client.CallOptions.DeleteGuestPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.LookupEffectiveGuestPolicy = append(client.CallOptions.LookupEffectiveGuestPolicy, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -822,11 +883,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -843,27 +904,89 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ExecutePatchJob = append(callOpts.ExecutePatchJob, gax.WithClientMetrics(metrics))
-		callOpts.GetPatchJob = append(callOpts.GetPatchJob, gax.WithClientMetrics(metrics))
-		callOpts.CancelPatchJob = append(callOpts.CancelPatchJob, gax.WithClientMetrics(metrics))
-		callOpts.ListPatchJobs = append(callOpts.ListPatchJobs, gax.WithClientMetrics(metrics))
-		callOpts.ListPatchJobInstanceDetails = append(callOpts.ListPatchJobInstanceDetails, gax.WithClientMetrics(metrics))
-		callOpts.CreatePatchDeployment = append(callOpts.CreatePatchDeployment, gax.WithClientMetrics(metrics))
-		callOpts.GetPatchDeployment = append(callOpts.GetPatchDeployment, gax.WithClientMetrics(metrics))
-		callOpts.ListPatchDeployments = append(callOpts.ListPatchDeployments, gax.WithClientMetrics(metrics))
-		callOpts.DeletePatchDeployment = append(callOpts.DeletePatchDeployment, gax.WithClientMetrics(metrics))
-		callOpts.UpdatePatchDeployment = append(callOpts.UpdatePatchDeployment, gax.WithClientMetrics(metrics))
-		callOpts.PausePatchDeployment = append(callOpts.PausePatchDeployment, gax.WithClientMetrics(metrics))
-		callOpts.ResumePatchDeployment = append(callOpts.ResumePatchDeployment, gax.WithClientMetrics(metrics))
-		callOpts.CreateGuestPolicy = append(callOpts.CreateGuestPolicy, gax.WithClientMetrics(metrics))
-		callOpts.GetGuestPolicy = append(callOpts.GetGuestPolicy, gax.WithClientMetrics(metrics))
-		callOpts.ListGuestPolicies = append(callOpts.ListGuestPolicies, gax.WithClientMetrics(metrics))
-		callOpts.UpdateGuestPolicy = append(callOpts.UpdateGuestPolicy, gax.WithClientMetrics(metrics))
-		callOpts.DeleteGuestPolicy = append(callOpts.DeleteGuestPolicy, gax.WithClientMetrics(metrics))
-		callOpts.LookupEffectiveGuestPolicy = append(callOpts.LookupEffectiveGuestPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExecutePatchJob = append(client.CallOptions.ExecutePatchJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetPatchJob = append(client.CallOptions.GetPatchJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelPatchJob = append(client.CallOptions.CancelPatchJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListPatchJobs = append(client.CallOptions.ListPatchJobs, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListPatchJobInstanceDetails = append(client.CallOptions.ListPatchJobInstanceDetails, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreatePatchDeployment = append(client.CallOptions.CreatePatchDeployment, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetPatchDeployment = append(client.CallOptions.GetPatchDeployment, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListPatchDeployments = append(client.CallOptions.ListPatchDeployments, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeletePatchDeployment = append(client.CallOptions.DeletePatchDeployment, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdatePatchDeployment = append(client.CallOptions.UpdatePatchDeployment, gax.WithClientMetrics(metrics))
+		client.CallOptions.PausePatchDeployment = append(client.CallOptions.PausePatchDeployment, gax.WithClientMetrics(metrics))
+		client.CallOptions.ResumePatchDeployment = append(client.CallOptions.ResumePatchDeployment, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateGuestPolicy = append(client.CallOptions.CreateGuestPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetGuestPolicy = append(client.CallOptions.GetGuestPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListGuestPolicies = append(client.CallOptions.ListGuestPolicies, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateGuestPolicy = append(client.CallOptions.UpdateGuestPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteGuestPolicy = append(client.CallOptions.DeleteGuestPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.LookupEffectiveGuestPolicy = append(client.CallOptions.LookupEffectiveGuestPolicy, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "osconfig",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/osconfig/apiv1beta",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "osconfig.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ExecutePatchJob = append(client.CallOptions.ExecutePatchJob, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPatchJob = append(client.CallOptions.GetPatchJob, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelPatchJob = append(client.CallOptions.CancelPatchJob, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPatchJobs = append(client.CallOptions.ListPatchJobs, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPatchJobInstanceDetails = append(client.CallOptions.ListPatchJobInstanceDetails, gax.WithClientTracing(tracing))
+		client.CallOptions.CreatePatchDeployment = append(client.CallOptions.CreatePatchDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPatchDeployment = append(client.CallOptions.GetPatchDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPatchDeployments = append(client.CallOptions.ListPatchDeployments, gax.WithClientTracing(tracing))
+		client.CallOptions.DeletePatchDeployment = append(client.CallOptions.DeletePatchDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdatePatchDeployment = append(client.CallOptions.UpdatePatchDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.PausePatchDeployment = append(client.CallOptions.PausePatchDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.ResumePatchDeployment = append(client.CallOptions.ResumePatchDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateGuestPolicy = append(client.CallOptions.CreateGuestPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.GetGuestPolicy = append(client.CallOptions.GetGuestPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.ListGuestPolicies = append(client.CallOptions.ListGuestPolicies, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateGuestPolicy = append(client.CallOptions.UpdateGuestPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteGuestPolicy = append(client.CallOptions.DeleteGuestPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.LookupEffectiveGuestPolicy = append(client.CallOptions.LookupEffectiveGuestPolicy, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "osconfig",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/osconfig/apiv1beta",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "osconfig.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ExecutePatchJob = append(client.CallOptions.ExecutePatchJob, gax.WithClientLogging(logging))
+		client.CallOptions.GetPatchJob = append(client.CallOptions.GetPatchJob, gax.WithClientLogging(logging))
+		client.CallOptions.CancelPatchJob = append(client.CallOptions.CancelPatchJob, gax.WithClientLogging(logging))
+		client.CallOptions.ListPatchJobs = append(client.CallOptions.ListPatchJobs, gax.WithClientLogging(logging))
+		client.CallOptions.ListPatchJobInstanceDetails = append(client.CallOptions.ListPatchJobInstanceDetails, gax.WithClientLogging(logging))
+		client.CallOptions.CreatePatchDeployment = append(client.CallOptions.CreatePatchDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.GetPatchDeployment = append(client.CallOptions.GetPatchDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.ListPatchDeployments = append(client.CallOptions.ListPatchDeployments, gax.WithClientLogging(logging))
+		client.CallOptions.DeletePatchDeployment = append(client.CallOptions.DeletePatchDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.UpdatePatchDeployment = append(client.CallOptions.UpdatePatchDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.PausePatchDeployment = append(client.CallOptions.PausePatchDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.ResumePatchDeployment = append(client.CallOptions.ResumePatchDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.CreateGuestPolicy = append(client.CallOptions.CreateGuestPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.GetGuestPolicy = append(client.CallOptions.GetGuestPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.ListGuestPolicies = append(client.CallOptions.ListGuestPolicies, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateGuestPolicy = append(client.CallOptions.UpdateGuestPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteGuestPolicy = append(client.CallOptions.DeleteGuestPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.LookupEffectiveGuestPolicy = append(client.CallOptions.LookupEffectiveGuestPolicy, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -1198,9 +1321,6 @@ func (c *gRPCClient) PausePatchDeployment(ctx context.Context, req *osconfigpb.P
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//osconfig.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.osconfig.v1beta.OsConfigService/PausePatchDeployment")
 	}
@@ -1222,9 +1342,6 @@ func (c *gRPCClient) ResumePatchDeployment(ctx context.Context, req *osconfigpb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//osconfig.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.osconfig.v1beta.OsConfigService/ResumePatchDeployment")
 	}
@@ -1246,9 +1363,6 @@ func (c *gRPCClient) CreateGuestPolicy(ctx context.Context, req *osconfigpb.Crea
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//osconfig.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.osconfig.v1beta.OsConfigService/CreateGuestPolicy")
 	}
@@ -1270,9 +1384,6 @@ func (c *gRPCClient) GetGuestPolicy(ctx context.Context, req *osconfigpb.GetGues
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//osconfig.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.osconfig.v1beta.OsConfigService/GetGuestPolicy")
 	}
@@ -1294,9 +1405,6 @@ func (c *gRPCClient) ListGuestPolicies(ctx context.Context, req *osconfigpb.List
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//osconfig.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.osconfig.v1beta.OsConfigService/ListGuestPolicies")
 	}
@@ -1367,9 +1475,6 @@ func (c *gRPCClient) DeleteGuestPolicy(ctx context.Context, req *osconfigpb.Dele
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//osconfig.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.osconfig.v1beta.OsConfigService/DeleteGuestPolicy")
 	}
@@ -1413,6 +1518,11 @@ func (c *restClient) ExecutePatchJob(ctx context.Context, req *osconfigpb.Execut
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v/patchJobs:execute", req.GetParent())
@@ -1468,6 +1578,11 @@ func (c *restClient) ExecutePatchJob(ctx context.Context, req *osconfigpb.Execut
 func (c *restClient) GetPatchJob(ctx context.Context, req *osconfigpb.GetPatchJobRequest, opts ...gax.CallOption) (*osconfigpb.PatchJob, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
@@ -1531,6 +1646,11 @@ func (c *restClient) CancelPatchJob(ctx context.Context, req *osconfigpb.CancelP
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v:cancel", req.GetName())
 
 	params := url.Values{}
@@ -1581,6 +1701,11 @@ func (c *restClient) CancelPatchJob(ctx context.Context, req *osconfigpb.CancelP
 
 // ListPatchJobs get a list of patch jobs.
 func (c *restClient) ListPatchJobs(ctx context.Context, req *osconfigpb.ListPatchJobsRequest, opts ...gax.CallOption) *PatchJobIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.osconfig.v1beta.OsConfigService/ListPatchJobs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*}/patchJobs")
+	}
+	opts = append((*c.CallOptions).ListPatchJobs[0:len((*c.CallOptions).ListPatchJobs):len((*c.CallOptions).ListPatchJobs)], opts...)
 	it := &PatchJobIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1596,6 +1721,11 @@ func (c *restClient) ListPatchJobs(ctx context.Context, req *osconfigpb.ListPatc
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta/%v/patchJobs", req.GetParent())
@@ -1615,7 +1745,10 @@ func (c *restClient) ListPatchJobs(ctx context.Context, req *osconfigpb.ListPatc
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1625,6 +1758,7 @@ func (c *restClient) ListPatchJobs(ctx context.Context, req *osconfigpb.ListPatc
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListPatchJobs")
@@ -1662,6 +1796,11 @@ func (c *restClient) ListPatchJobs(ctx context.Context, req *osconfigpb.ListPatc
 
 // ListPatchJobInstanceDetails get a list of instance details for a given patch job.
 func (c *restClient) ListPatchJobInstanceDetails(ctx context.Context, req *osconfigpb.ListPatchJobInstanceDetailsRequest, opts ...gax.CallOption) *PatchJobInstanceDetailsIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.osconfig.v1beta.OsConfigService/ListPatchJobInstanceDetails")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/patchJobs/*}/instanceDetails")
+	}
+	opts = append((*c.CallOptions).ListPatchJobInstanceDetails[0:len((*c.CallOptions).ListPatchJobInstanceDetails):len((*c.CallOptions).ListPatchJobInstanceDetails)], opts...)
 	it := &PatchJobInstanceDetailsIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1677,6 +1816,11 @@ func (c *restClient) ListPatchJobInstanceDetails(ctx context.Context, req *oscon
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta/%v/instanceDetails", req.GetParent())
@@ -1696,7 +1840,10 @@ func (c *restClient) ListPatchJobInstanceDetails(ctx context.Context, req *oscon
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1706,6 +1853,7 @@ func (c *restClient) ListPatchJobInstanceDetails(ctx context.Context, req *oscon
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListPatchJobInstanceDetails")
@@ -1752,6 +1900,11 @@ func (c *restClient) CreatePatchDeployment(ctx context.Context, req *osconfigpb.
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v/patchDeployments", req.GetParent())
@@ -1809,6 +1962,11 @@ func (c *restClient) GetPatchDeployment(ctx context.Context, req *osconfigpb.Get
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -1859,6 +2017,11 @@ func (c *restClient) GetPatchDeployment(ctx context.Context, req *osconfigpb.Get
 
 // ListPatchDeployments get a page of OS Config patch deployments.
 func (c *restClient) ListPatchDeployments(ctx context.Context, req *osconfigpb.ListPatchDeploymentsRequest, opts ...gax.CallOption) *PatchDeploymentIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.osconfig.v1beta.OsConfigService/ListPatchDeployments")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*}/patchDeployments")
+	}
+	opts = append((*c.CallOptions).ListPatchDeployments[0:len((*c.CallOptions).ListPatchDeployments):len((*c.CallOptions).ListPatchDeployments)], opts...)
 	it := &PatchDeploymentIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1876,6 +2039,11 @@ func (c *restClient) ListPatchDeployments(ctx context.Context, req *osconfigpb.L
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1beta/%v/patchDeployments", req.GetParent())
 
 		params := url.Values{}
@@ -1890,7 +2058,10 @@ func (c *restClient) ListPatchDeployments(ctx context.Context, req *osconfigpb.L
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1900,6 +2071,7 @@ func (c *restClient) ListPatchDeployments(ctx context.Context, req *osconfigpb.L
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListPatchDeployments")
@@ -1941,6 +2113,11 @@ func (c *restClient) DeletePatchDeployment(ctx context.Context, req *osconfigpb.
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -1958,6 +2135,7 @@ func (c *restClient) DeletePatchDeployment(ctx context.Context, req *osconfigpb.
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.osconfig.v1beta.OsConfigService/DeletePatchDeployment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/patchDeployments/*}")
 	}
+	opts = append((*c.CallOptions).DeletePatchDeployment[0:len((*c.CallOptions).DeletePatchDeployment):len((*c.CallOptions).DeletePatchDeployment)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1985,6 +2163,11 @@ func (c *restClient) UpdatePatchDeployment(ctx context.Context, req *osconfigpb.
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetPatchDeployment().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetPatchDeployment().GetName())
@@ -2055,6 +2238,11 @@ func (c *restClient) PausePatchDeployment(ctx context.Context, req *osconfigpb.P
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v:pause", req.GetName())
 
 	params := url.Values{}
@@ -2068,9 +2256,6 @@ func (c *restClient) PausePatchDeployment(ctx context.Context, req *osconfigpb.P
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//osconfig.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.osconfig.v1beta.OsConfigService/PausePatchDeployment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/patchDeployments/*}:pause")
@@ -2119,6 +2304,11 @@ func (c *restClient) ResumePatchDeployment(ctx context.Context, req *osconfigpb.
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v:resume", req.GetName())
 
 	params := url.Values{}
@@ -2132,9 +2322,6 @@ func (c *restClient) ResumePatchDeployment(ctx context.Context, req *osconfigpb.
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//osconfig.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.osconfig.v1beta.OsConfigService/ResumePatchDeployment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/patchDeployments/*}:resume")
@@ -2183,6 +2370,11 @@ func (c *restClient) CreateGuestPolicy(ctx context.Context, req *osconfigpb.Crea
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v/guestPolicies", req.GetParent())
 
 	params := url.Values{}
@@ -2197,9 +2389,6 @@ func (c *restClient) CreateGuestPolicy(ctx context.Context, req *osconfigpb.Crea
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//osconfig.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.osconfig.v1beta.OsConfigService/CreateGuestPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*}/guestPolicies")
@@ -2241,6 +2430,11 @@ func (c *restClient) GetGuestPolicy(ctx context.Context, req *osconfigpb.GetGues
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -2254,9 +2448,6 @@ func (c *restClient) GetGuestPolicy(ctx context.Context, req *osconfigpb.GetGues
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//osconfig.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.osconfig.v1beta.OsConfigService/GetGuestPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/guestPolicies/*}")
@@ -2294,6 +2485,11 @@ func (c *restClient) GetGuestPolicy(ctx context.Context, req *osconfigpb.GetGues
 
 // ListGuestPolicies get a page of OS Config guest policies.
 func (c *restClient) ListGuestPolicies(ctx context.Context, req *osconfigpb.ListGuestPoliciesRequest, opts ...gax.CallOption) *GuestPolicyIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.osconfig.v1beta.OsConfigService/ListGuestPolicies")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*}/guestPolicies")
+	}
+	opts = append((*c.CallOptions).ListGuestPolicies[0:len((*c.CallOptions).ListGuestPolicies):len((*c.CallOptions).ListGuestPolicies)], opts...)
 	it := &GuestPolicyIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2311,6 +2507,11 @@ func (c *restClient) ListGuestPolicies(ctx context.Context, req *osconfigpb.List
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1beta/%v/guestPolicies", req.GetParent())
 
 		params := url.Values{}
@@ -2325,7 +2526,10 @@ func (c *restClient) ListGuestPolicies(ctx context.Context, req *osconfigpb.List
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2335,6 +2539,7 @@ func (c *restClient) ListGuestPolicies(ctx context.Context, req *osconfigpb.List
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListGuestPolicies")
@@ -2381,6 +2586,11 @@ func (c *restClient) UpdateGuestPolicy(ctx context.Context, req *osconfigpb.Upda
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetGuestPolicy().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetGuestPolicy().GetName())
@@ -2444,6 +2654,11 @@ func (c *restClient) DeleteGuestPolicy(ctx context.Context, req *osconfigpb.Dele
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -2457,13 +2672,11 @@ func (c *restClient) DeleteGuestPolicy(ctx context.Context, req *osconfigpb.Dele
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//osconfig.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.osconfig.v1beta.OsConfigService/DeleteGuestPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/guestPolicies/*}")
 	}
+	opts = append((*c.CallOptions).DeleteGuestPolicy[0:len((*c.CallOptions).DeleteGuestPolicy):len((*c.CallOptions).DeleteGuestPolicy)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2491,6 +2704,11 @@ func (c *restClient) LookupEffectiveGuestPolicy(ctx context.Context, req *osconf
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetInstance(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v:lookupEffectiveGuestPolicy", req.GetInstance())

@@ -48,26 +48,26 @@ type GcsFilesetSpec struct {
 	//
 	// Examples of valid file_patterns:
 	//
-	//   - `gs://bucket_name/dir/*`: matches all files within `bucket_name/dir`
-	//     directory.
-	//   - `gs://bucket_name/dir/**`: matches all files in `bucket_name/dir`
-	//     spanning all subdirectories.
-	//   - `gs://bucket_name/file*`: matches files prefixed by `file` in
-	//     `bucket_name`
-	//   - `gs://bucket_name/??.txt`: matches files with two characters followed by
-	//     `.txt` in `bucket_name`
-	//   - `gs://bucket_name/[aeiou].txt`: matches files that contain a single
-	//     vowel character followed by `.txt` in
-	//     `bucket_name`
-	//   - `gs://bucket_name/[a-m].txt`: matches files that contain `a`, `b`, ...
-	//     or `m` followed by `.txt` in `bucket_name`
-	//   - `gs://bucket_name/a/*/b`: matches all files in `bucket_name` that match
-	//     `a/*/b` pattern, such as `a/c/b`, `a/d/b`
-	//   - `gs://another_bucket/a.txt`: matches `gs://another_bucket/a.txt`
+	//  * `gs://bucket_name/dir/*`: matches all files within `bucket_name/dir`
+	//                              directory.
+	//  * `gs://bucket_name/dir/**`: matches all files in `bucket_name/dir`
+	//                               spanning all subdirectories.
+	//  * `gs://bucket_name/file*`: matches files prefixed by `file` in
+	//                              `bucket_name`
+	//  * `gs://bucket_name/??.txt`: matches files with two characters followed by
+	//                               `.txt` in `bucket_name`
+	//  * `gs://bucket_name/[aeiou].txt`: matches files that contain a single
+	//                                    vowel character followed by `.txt` in
+	//                                    `bucket_name`
+	//  * `gs://bucket_name/[a-m].txt`: matches files that contain `a`, `b`, ...
+	//                                  or `m` followed by `.txt` in `bucket_name`
+	//  * `gs://bucket_name/a/*/b`: matches all files in `bucket_name` that match
+	//                              `a/*/b` pattern, such as `a/c/b`, `a/d/b`
+	//  * `gs://another_bucket/a.txt`: matches `gs://another_bucket/a.txt`
 	//
 	// You can combine wildcards to provide more powerful matches, for example:
 	//
-	//   - `gs://bucket_name/[a-m]??.j*g`
+	//  * `gs://bucket_name/[a-m]??.j*g`
 	FilePatterns []string `protobuf:"bytes,1,rep,name=file_patterns,json=filePatterns,proto3" json:"file_patterns,omitempty"`
 	// Output only. Sample files contained in this fileset, not all files
 	// contained in this fileset are represented here.
@@ -188,15 +188,15 @@ var File_google_cloud_datacatalog_v1beta1_gcs_fileset_spec_proto protoreflect.Fi
 
 const file_google_cloud_datacatalog_v1beta1_gcs_fileset_spec_proto_rawDesc = "" +
 	"\n" +
-	"7google/cloud/datacatalog/v1beta1/gcs_fileset_spec.proto\x12 google.cloud.datacatalog.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a1google/cloud/datacatalog/v1beta1/timestamps.proto\"\xa1\x01\n" +
-	"\x0eGcsFilesetSpec\x12(\n" +
-	"\rfile_patterns\x18\x01 \x03(\tB\x03\xe0A\x02R\ffilePatterns\x12e\n" +
-	"\x15sample_gcs_file_specs\x18\x02 \x03(\v2-.google.cloud.datacatalog.v1beta1.GcsFileSpecB\x03\xe0A\x03R\x12sampleGcsFileSpecs\"\xb3\x01\n" +
-	"\vGcsFileSpec\x12 \n" +
-	"\tfile_path\x18\x01 \x01(\tB\x03\xe0A\x02R\bfilePath\x12^\n" +
-	"\x0egcs_timestamps\x18\x02 \x01(\v22.google.cloud.datacatalog.v1beta1.SystemTimestampsB\x03\xe0A\x03R\rgcsTimestamps\x12\"\n" +
+	"7google/cloud/datacatalog/v1beta1/gcs_fileset_spec.proto\x12 google.cloud.datacatalog.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a1google/cloud/datacatalog/v1beta1/timestamps.proto\"\xa3\x01\n" +
+	"\x0eGcsFilesetSpec\x12)\n" +
+	"\rfile_patterns\x18\x01 \x03(\tB\x04\xe2A\x01\x02R\ffilePatterns\x12f\n" +
+	"\x15sample_gcs_file_specs\x18\x02 \x03(\v2-.google.cloud.datacatalog.v1beta1.GcsFileSpecB\x04\xe2A\x01\x03R\x12sampleGcsFileSpecs\"\xb6\x01\n" +
+	"\vGcsFileSpec\x12!\n" +
+	"\tfile_path\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\bfilePath\x12_\n" +
+	"\x0egcs_timestamps\x18\x02 \x01(\v22.google.cloud.datacatalog.v1beta1.SystemTimestampsB\x04\xe2A\x01\x03R\rgcsTimestamps\x12#\n" +
 	"\n" +
-	"size_bytes\x18\x04 \x01(\x03B\x03\xe0A\x03R\tsizeBytesB\xdc\x01\n" +
+	"size_bytes\x18\x04 \x01(\x03B\x04\xe2A\x01\x03R\tsizeBytesB\xdc\x01\n" +
 	"$com.google.cloud.datacatalog.v1beta1P\x01ZFcloud.google.com/go/datacatalog/apiv1beta1/datacatalogpb;datacatalogpb\xaa\x02 Google.Cloud.DataCatalog.V1Beta1\xca\x02 Google\\Cloud\\DataCatalog\\V1beta1\xea\x02#Google::Cloud::DataCatalog::V1beta1b\x06proto3"
 
 var (

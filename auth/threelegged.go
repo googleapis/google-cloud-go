@@ -67,6 +67,9 @@ type Options3LO struct {
 	// refreshed. If not set the default value is 3 minutes and 45 seconds.
 	// Optional.
 	EarlyTokenExpiry time.Duration
+	// DisableAsyncRefresh configures a synchronous workflow that refreshes
+	// stale tokens while blocking. The default is false. Optional.
+	DisableAsyncRefresh bool
 
 	// AuthHandlerOpts provides a set of options for doing a
 	// 3-legged OAuth2 flow with a custom [AuthorizationHandler]. Optional.
@@ -192,7 +195,8 @@ func New3LOTokenProvider(opts *Options3LO) (TokenProvider, error) {
 		return new3LOTokenProviderWithAuthHandler(opts), nil
 	}
 	return NewCachedTokenProvider(&tokenProvider3LO{opts: opts, refreshToken: opts.RefreshToken, client: opts.client()}, &CachedTokenProviderOptions{
-		ExpireEarly: opts.EarlyTokenExpiry,
+		ExpireEarly:         opts.EarlyTokenExpiry,
+		DisableAsyncRefresh: opts.DisableAsyncRefresh,
 	}), nil
 }
 
@@ -211,7 +215,8 @@ type AuthorizationHandlerOptions struct {
 
 func new3LOTokenProviderWithAuthHandler(opts *Options3LO) TokenProvider {
 	return NewCachedTokenProvider(&tokenProviderWithHandler{opts: opts, state: opts.AuthHandlerOpts.State}, &CachedTokenProviderOptions{
-		ExpireEarly: opts.EarlyTokenExpiry,
+		ExpireEarly:         opts.EarlyTokenExpiry,
+		DisableAsyncRefresh: opts.DisableAsyncRefresh,
 	})
 }
 
@@ -338,7 +343,7 @@ func fetchToken(ctx context.Context, o *Options3LO, v url.Values) (*Token, strin
 		token = &Token{
 			Value:    vals.Get("access_token"),
 			Type:     vals.Get("token_type"),
-			Metadata: make(map[string]interface{}, len(vals)),
+			Metadata: make(map[string]any, len(vals)),
 		}
 		for k, v := range vals {
 			token.Metadata[k] = v
@@ -364,7 +369,7 @@ func fetchToken(ctx context.Context, o *Options3LO, v url.Values) (*Token, strin
 			Value:    tj.AccessToken,
 			Type:     tj.TokenType,
 			Expiry:   tj.expiry(),
-			Metadata: make(map[string]interface{}),
+			Metadata: make(map[string]any),
 		}
 		json.Unmarshal(body, &token.Metadata) // optional field, skip err check
 		refreshToken = tj.RefreshToken

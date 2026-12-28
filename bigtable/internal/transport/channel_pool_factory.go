@@ -125,9 +125,9 @@ func CreateAndStartManagedChannelPool(
 		m.Dsm.Start(ctx)
 	}
 
-	// connection recycler
-	if !config.DisableConnectionRecycler {
-		m.ConnRecycler = NewConnectionRecycler(btopt.DefaultConnectionRecycleConfig(), pool)
+	// connection recycler (disabled by default via DefaultConnectionRecycleConfig)
+	if recycleCfg := btopt.DefaultConnectionRecycleConfig(); !config.DisableConnectionRecycler && recycleCfg.Enabled {
+		m.ConnRecycler = NewConnectionRecycler(recycleCfg, pool)
 		m.ConnRecycler.Start(ctx)
 	}
 

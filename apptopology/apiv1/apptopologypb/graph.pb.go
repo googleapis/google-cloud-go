@@ -155,13 +155,13 @@ type Node struct {
 	//
 	// Examples:
 	//
-	//   - type: compute.googleapis.com/Instance
-	//     name:
-	//     "//compute.googleapis.com/projects/my-project-id/zones/us-central1-a/instances/my-vm-1"
+	// - type: compute.googleapis.com/Instance
+	//   name:
+	//   "//compute.googleapis.com/projects/my-project-id/zones/us-central1-a/instances/my-vm-1"
 	//
-	//   - type: container.googleapis.com/Cluster
-	//     name:
-	//     "//container.googleapis.com/projects/my-project-id/locations/us-central1/clusters/my-cluster"
+	// - type: container.googleapis.com/Cluster
+	//   name:
+	//   "//container.googleapis.com/projects/my-project-id/locations/us-central1/clusters/my-cluster"
 	Name string `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
 	// Labels attached to the node. Composable, namespaced building blocks that
 	// define core attributes through associated properties. Multiple labels

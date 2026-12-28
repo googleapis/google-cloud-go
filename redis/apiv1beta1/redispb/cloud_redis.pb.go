@@ -629,8 +629,7 @@ type Instance struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Unique name of the resource in this scope including project and
 	// location using the form:
-	//
-	//	`projects/{project_id}/locations/{location_id}/instances/{instance_id}`
+	//     `projects/{project_id}/locations/{location_id}/instances/{instance_id}`
 	//
 	// Note: Redis instances are managed and addressed at regional level so
 	// location_id here refers to a GCP region; however, users may choose which
@@ -658,10 +657,10 @@ type Instance struct {
 	// If not provided, latest supported version will be used. Currently, the
 	// supported values are:
 	//
-	//   - `REDIS_3_2` for Redis 3.2 compatibility
-	//   - `REDIS_4_0` for Redis 4.0 compatibility (default)
-	//   - `REDIS_5_0` for Redis 5.0 compatibility
-	//   - `REDIS_6_X` for Redis 6.x compatibility
+	//  *   `REDIS_3_2` for Redis 3.2 compatibility
+	//  *   `REDIS_4_0` for Redis 4.0 compatibility (default)
+	//  *   `REDIS_5_0` for Redis 5.0 compatibility
+	//  *   `REDIS_6_X` for Redis 6.x compatibility
 	RedisVersion string `protobuf:"bytes,7,opt,name=redis_version,json=redisVersion,proto3" json:"redis_version,omitempty"`
 	// Optional. For DIRECT_PEERING mode, the CIDR range of internal addresses
 	// that are reserved for this instance. Range must
@@ -679,8 +678,7 @@ type Instance struct {
 	// service access connection, or "auto".
 	SecondaryIpRange string `protobuf:"bytes,30,opt,name=secondary_ip_range,json=secondaryIpRange,proto3" json:"secondary_ip_range,omitempty"`
 	// Output only. Hostname or IP address of the exposed Redis endpoint used by
-	//
-	//	clients to connect to the service.
+	//  clients to connect to the service.
 	Host string `protobuf:"bytes,10,opt,name=host,proto3" json:"host,omitempty"`
 	// Output only. The port number of the exposed Redis endpoint.
 	Port int32 `protobuf:"varint,11,opt,name=port,proto3" json:"port,omitempty"`
@@ -699,22 +697,22 @@ type Instance struct {
 	// http://redis.io/topics/config. Currently, the only supported parameters
 	// are:
 	//
-	//	Redis version 3.2 and newer:
+	//  Redis version 3.2 and newer:
 	//
-	//	*   maxmemory-policy
-	//	*   notify-keyspace-events
+	//  *   maxmemory-policy
+	//  *   notify-keyspace-events
 	//
-	//	Redis version 4.0 and newer:
+	//  Redis version 4.0 and newer:
 	//
-	//	*   activedefrag
-	//	*   lfu-decay-time
-	//	*   lfu-log-factor
-	//	*   maxmemory-gb
+	//  *   activedefrag
+	//  *   lfu-decay-time
+	//  *   lfu-log-factor
+	//  *   maxmemory-gb
 	//
-	//	Redis version 5.0 and newer:
+	//  Redis version 5.0 and newer:
 	//
-	//	*   stream-node-max-bytes
-	//	*   stream-node-max-entries
+	//  *   stream-node-max-bytes
+	//  *   stream-node-max-entries
 	RedisConfigs map[string]string `protobuf:"bytes,16,rep,name=redis_configs,json=redisConfigs,proto3" json:"redis_configs,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Required. The service tier of the instance.
 	Tier Instance_Tier `protobuf:"varint,17,opt,name=tier,proto3,enum=google.cloud.redis.v1beta1.Instance_Tier" json:"tier,omitempty"`
@@ -1105,9 +1103,7 @@ func (x *PersistenceConfig) GetRdbSnapshotStartTime() *timestamppb.Timestamp {
 type RescheduleMaintenanceRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Redis instance resource name using the form:
-	//
-	//	`projects/{project_id}/locations/{location_id}/instances/{instance_id}`
-	//
+	//     `projects/{project_id}/locations/{location_id}/instances/{instance_id}`
 	// where `location_id` refers to a GCP region.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Required. If reschedule type is SPECIFIC_TIME, must set up schedule_time as well.
@@ -1394,9 +1390,7 @@ func (x *MaintenanceSchedule) GetScheduleDeadlineTime() *timestamppb.Timestamp {
 type ListInstancesRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The resource name of the instance location using the form:
-	//
-	//	`projects/{project_id}/locations/{location_id}`
-	//
+	//     `projects/{project_id}/locations/{location_id}`
 	// where `location_id` refers to a GCP region.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// The maximum number of items to return.
@@ -1544,9 +1538,7 @@ func (x *ListInstancesResponse) GetUnreachable() []string {
 type GetInstanceRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Redis instance resource name using the form:
-	//
-	//	`projects/{project_id}/locations/{location_id}/instances/{instance_id}`
-	//
+	//     `projects/{project_id}/locations/{location_id}/instances/{instance_id}`
 	// where `location_id` refers to a GCP region.
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -1594,9 +1586,7 @@ func (x *GetInstanceRequest) GetName() string {
 type GetInstanceAuthStringRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Redis instance resource name using the form:
-	//
-	//	`projects/{project_id}/locations/{location_id}/instances/{instance_id}`
-	//
+	//     `projects/{project_id}/locations/{location_id}/instances/{instance_id}`
 	// where `location_id` refers to a GCP region.
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -1690,9 +1680,7 @@ func (x *InstanceAuthString) GetAuthString() string {
 type CreateInstanceRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The resource name of the instance location using the form:
-	//
-	//	`projects/{project_id}/locations/{location_id}`
-	//
+	//     `projects/{project_id}/locations/{location_id}`
 	// where `location_id` refers to a GCP region.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Required. The logical name of the Redis instance in the customer project
@@ -1768,11 +1756,11 @@ type UpdateInstanceRequest struct {
 	// this field. The elements of the repeated paths field may only include these
 	// fields from [Instance][google.cloud.redis.v1beta1.Instance]:
 	//
-	//   - `displayName`
-	//   - `labels`
-	//   - `memorySizeGb`
-	//   - `redisConfig`
-	//   - `replica_count`
+	//  *   `displayName`
+	//  *   `labels`
+	//  *   `memorySizeGb`
+	//  *   `redisConfig`
+	//  *   `replica_count`
 	UpdateMask *fieldmaskpb.FieldMask `protobuf:"bytes,1,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	// Required. Update description.
 	// Only fields specified in update_mask are updated.
@@ -1829,9 +1817,7 @@ func (x *UpdateInstanceRequest) GetInstance() *Instance {
 type UpgradeInstanceRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Redis instance resource name using the form:
-	//
-	//	`projects/{project_id}/locations/{location_id}/instances/{instance_id}`
-	//
+	//     `projects/{project_id}/locations/{location_id}/instances/{instance_id}`
 	// where `location_id` refers to a GCP region.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Required. Specifies the target version of Redis software to upgrade to.
@@ -1888,9 +1874,7 @@ func (x *UpgradeInstanceRequest) GetRedisVersion() string {
 type DeleteInstanceRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Redis instance resource name using the form:
-	//
-	//	`projects/{project_id}/locations/{location_id}/instances/{instance_id}`
-	//
+	//     `projects/{project_id}/locations/{location_id}/instances/{instance_id}`
 	// where `location_id` refers to a GCP region.
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -2054,9 +2038,7 @@ func (*InputConfig_GcsSource) isInputConfig_Source() {}
 type ImportInstanceRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Redis instance resource name using the form:
-	//
-	//	`projects/{project_id}/locations/{location_id}/instances/{instance_id}`
-	//
+	//     `projects/{project_id}/locations/{location_id}/instances/{instance_id}`
 	// where `location_id` refers to a GCP region.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Required. Specify data to be imported.
@@ -2230,9 +2212,7 @@ func (*OutputConfig_GcsDestination) isOutputConfig_Destination() {}
 type ExportInstanceRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Redis instance resource name using the form:
-	//
-	//	`projects/{project_id}/locations/{location_id}/instances/{instance_id}`
-	//
+	//     `projects/{project_id}/locations/{location_id}/instances/{instance_id}`
 	// where `location_id` refers to a GCP region.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Required. Specify data to be exported.
@@ -2289,9 +2269,7 @@ func (x *ExportInstanceRequest) GetOutputConfig() *OutputConfig {
 type FailoverInstanceRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Redis instance resource name using the form:
-	//
-	//	`projects/{project_id}/locations/{location_id}/instances/{instance_id}`
-	//
+	//     `projects/{project_id}/locations/{location_id}/instances/{instance_id}`
 	// where `location_id` refers to a GCP region.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Optional. Available data protection modes that the user can choose. If it's
@@ -2525,45 +2503,45 @@ var File_google_cloud_redis_v1beta1_cloud_redis_proto protoreflect.FileDescripto
 
 const file_google_cloud_redis_v1beta1_cloud_redis_proto_rawDesc = "" +
 	"\n" +
-	",google/cloud/redis/v1beta1/cloud_redis.proto\x12\x1agoogle.cloud.redis.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a#google/longrunning/operations.proto\x1a\x1egoogle/protobuf/duration.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bgoogle/type/dayofweek.proto\x1a\x1bgoogle/type/timeofday.proto\"8\n" +
-	"\bNodeInfo\x12\x13\n" +
-	"\x02id\x18\x01 \x01(\tB\x03\xe0A\x03R\x02id\x12\x17\n" +
-	"\x04zone\x18\x02 \x01(\tB\x03\xe0A\x03R\x04zone\"\xfc\x14\n" +
-	"\bInstance\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x02R\x04name\x12!\n" +
+	",google/cloud/redis/v1beta1/cloud_redis.proto\x12\x1agoogle.cloud.redis.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a#google/longrunning/operations.proto\x1a\x1egoogle/protobuf/duration.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bgoogle/type/dayofweek.proto\x1a\x1bgoogle/type/timeofday.proto\":\n" +
+	"\bNodeInfo\x12\x14\n" +
+	"\x02id\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x02id\x12\x18\n" +
+	"\x04zone\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\x04zone\"\x99\x15\n" +
+	"\bInstance\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x04name\x12!\n" +
 	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\x12H\n" +
-	"\x06labels\x18\x03 \x03(\v20.google.cloud.redis.v1beta1.Instance.LabelsEntryR\x06labels\x12$\n" +
-	"\vlocation_id\x18\x04 \x01(\tB\x03\xe0A\x01R\n" +
-	"locationId\x12;\n" +
-	"\x17alternative_location_id\x18\x05 \x01(\tB\x03\xe0A\x01R\x15alternativeLocationId\x12(\n" +
-	"\rredis_version\x18\a \x01(\tB\x03\xe0A\x01R\fredisVersion\x12/\n" +
-	"\x11reserved_ip_range\x18\t \x01(\tB\x03\xe0A\x01R\x0freservedIpRange\x121\n" +
-	"\x12secondary_ip_range\x18\x1e \x01(\tB\x03\xe0A\x01R\x10secondaryIpRange\x12\x17\n" +
+	"\x06labels\x18\x03 \x03(\v20.google.cloud.redis.v1beta1.Instance.LabelsEntryR\x06labels\x12%\n" +
+	"\vlocation_id\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\n" +
+	"locationId\x12<\n" +
+	"\x17alternative_location_id\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\x15alternativeLocationId\x12)\n" +
+	"\rredis_version\x18\a \x01(\tB\x04\xe2A\x01\x01R\fredisVersion\x120\n" +
+	"\x11reserved_ip_range\x18\t \x01(\tB\x04\xe2A\x01\x01R\x0freservedIpRange\x122\n" +
+	"\x12secondary_ip_range\x18\x1e \x01(\tB\x04\xe2A\x01\x01R\x10secondaryIpRange\x12\x18\n" +
 	"\x04host\x18\n" +
-	" \x01(\tB\x03\xe0A\x03R\x04host\x12\x17\n" +
-	"\x04port\x18\v \x01(\x05B\x03\xe0A\x03R\x04port\x123\n" +
-	"\x13current_location_id\x18\f \x01(\tB\x03\xe0A\x03R\x11currentLocationId\x12@\n" +
-	"\vcreate_time\x18\r \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12E\n" +
-	"\x05state\x18\x0e \x01(\x0e2*.google.cloud.redis.v1beta1.Instance.StateB\x03\xe0A\x03R\x05state\x12*\n" +
-	"\x0estatus_message\x18\x0f \x01(\tB\x03\xe0A\x03R\rstatusMessage\x12`\n" +
-	"\rredis_configs\x18\x10 \x03(\v26.google.cloud.redis.v1beta1.Instance.RedisConfigsEntryB\x03\xe0A\x01R\fredisConfigs\x12B\n" +
-	"\x04tier\x18\x11 \x01(\x0e2).google.cloud.redis.v1beta1.Instance.TierB\x03\xe0A\x02R\x04tier\x12)\n" +
-	"\x0ememory_size_gb\x18\x12 \x01(\x05B\x03\xe0A\x02R\fmemorySizeGb\x122\n" +
-	"\x12authorized_network\x18\x14 \x01(\tB\x03\xe0A\x01R\x11authorizedNetwork\x12=\n" +
-	"\x18persistence_iam_identity\x18\x15 \x01(\tB\x03\xe0A\x03R\x16persistenceIamIdentity\x12X\n" +
-	"\fconnect_mode\x18\x16 \x01(\x0e20.google.cloud.redis.v1beta1.Instance.ConnectModeB\x03\xe0A\x01R\vconnectMode\x12&\n" +
-	"\fauth_enabled\x18\x17 \x01(\bB\x03\xe0A\x01R\vauthEnabled\x12W\n" +
-	"\x0fserver_ca_certs\x18\x19 \x03(\v2*.google.cloud.redis.v1beta1.TlsCertificateB\x03\xe0A\x03R\rserverCaCerts\x12w\n" +
-	"\x17transit_encryption_mode\x18\x1a \x01(\x0e2:.google.cloud.redis.v1beta1.Instance.TransitEncryptionModeB\x03\xe0A\x01R\x15transitEncryptionMode\x12a\n" +
-	"\x12maintenance_policy\x18\x1b \x01(\v2-.google.cloud.redis.v1beta1.MaintenancePolicyB\x03\xe0A\x01R\x11maintenancePolicy\x12g\n" +
-	"\x14maintenance_schedule\x18\x1c \x01(\v2/.google.cloud.redis.v1beta1.MaintenanceScheduleB\x03\xe0A\x03R\x13maintenanceSchedule\x12(\n" +
-	"\rreplica_count\x18\x1f \x01(\x05B\x03\xe0A\x01R\freplicaCount\x12?\n" +
-	"\x05nodes\x18  \x03(\v2$.google.cloud.redis.v1beta1.NodeInfoB\x03\xe0A\x03R\x05nodes\x12(\n" +
-	"\rread_endpoint\x18! \x01(\tB\x03\xe0A\x03R\freadEndpoint\x121\n" +
-	"\x12read_endpoint_port\x18\" \x01(\x05B\x03\xe0A\x03R\x10readEndpointPort\x12h\n" +
-	"\x12read_replicas_mode\x18# \x01(\x0e25.google.cloud.redis.v1beta1.Instance.ReadReplicasModeB\x03\xe0A\x01R\x10readReplicasMode\x12a\n" +
-	"\x12persistence_config\x18% \x01(\v2-.google.cloud.redis.v1beta1.PersistenceConfigB\x03\xe0A\x01R\x11persistenceConfig\x1a9\n" +
+	" \x01(\tB\x04\xe2A\x01\x03R\x04host\x12\x18\n" +
+	"\x04port\x18\v \x01(\x05B\x04\xe2A\x01\x03R\x04port\x124\n" +
+	"\x13current_location_id\x18\f \x01(\tB\x04\xe2A\x01\x03R\x11currentLocationId\x12A\n" +
+	"\vcreate_time\x18\r \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12F\n" +
+	"\x05state\x18\x0e \x01(\x0e2*.google.cloud.redis.v1beta1.Instance.StateB\x04\xe2A\x01\x03R\x05state\x12+\n" +
+	"\x0estatus_message\x18\x0f \x01(\tB\x04\xe2A\x01\x03R\rstatusMessage\x12a\n" +
+	"\rredis_configs\x18\x10 \x03(\v26.google.cloud.redis.v1beta1.Instance.RedisConfigsEntryB\x04\xe2A\x01\x01R\fredisConfigs\x12C\n" +
+	"\x04tier\x18\x11 \x01(\x0e2).google.cloud.redis.v1beta1.Instance.TierB\x04\xe2A\x01\x02R\x04tier\x12*\n" +
+	"\x0ememory_size_gb\x18\x12 \x01(\x05B\x04\xe2A\x01\x02R\fmemorySizeGb\x123\n" +
+	"\x12authorized_network\x18\x14 \x01(\tB\x04\xe2A\x01\x01R\x11authorizedNetwork\x12>\n" +
+	"\x18persistence_iam_identity\x18\x15 \x01(\tB\x04\xe2A\x01\x03R\x16persistenceIamIdentity\x12Y\n" +
+	"\fconnect_mode\x18\x16 \x01(\x0e20.google.cloud.redis.v1beta1.Instance.ConnectModeB\x04\xe2A\x01\x01R\vconnectMode\x12'\n" +
+	"\fauth_enabled\x18\x17 \x01(\bB\x04\xe2A\x01\x01R\vauthEnabled\x12X\n" +
+	"\x0fserver_ca_certs\x18\x19 \x03(\v2*.google.cloud.redis.v1beta1.TlsCertificateB\x04\xe2A\x01\x03R\rserverCaCerts\x12x\n" +
+	"\x17transit_encryption_mode\x18\x1a \x01(\x0e2:.google.cloud.redis.v1beta1.Instance.TransitEncryptionModeB\x04\xe2A\x01\x01R\x15transitEncryptionMode\x12b\n" +
+	"\x12maintenance_policy\x18\x1b \x01(\v2-.google.cloud.redis.v1beta1.MaintenancePolicyB\x04\xe2A\x01\x01R\x11maintenancePolicy\x12h\n" +
+	"\x14maintenance_schedule\x18\x1c \x01(\v2/.google.cloud.redis.v1beta1.MaintenanceScheduleB\x04\xe2A\x01\x03R\x13maintenanceSchedule\x12)\n" +
+	"\rreplica_count\x18\x1f \x01(\x05B\x04\xe2A\x01\x01R\freplicaCount\x12@\n" +
+	"\x05nodes\x18  \x03(\v2$.google.cloud.redis.v1beta1.NodeInfoB\x04\xe2A\x01\x03R\x05nodes\x12)\n" +
+	"\rread_endpoint\x18! \x01(\tB\x04\xe2A\x01\x03R\freadEndpoint\x122\n" +
+	"\x12read_endpoint_port\x18\" \x01(\x05B\x04\xe2A\x01\x03R\x10readEndpointPort\x12i\n" +
+	"\x12read_replicas_mode\x18# \x01(\x0e25.google.cloud.redis.v1beta1.Instance.ReadReplicasModeB\x04\xe2A\x01\x01R\x10readReplicasMode\x12b\n" +
+	"\x12persistence_config\x18% \x01(\v2-.google.cloud.redis.v1beta1.PersistenceConfigB\x04\xe2A\x01\x01R\x11persistenceConfig\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a?\n" +
@@ -2597,12 +2575,12 @@ const file_google_cloud_redis_v1beta1_cloud_redis_proto_rawDesc = "" +
 	"\x1eREAD_REPLICAS_MODE_UNSPECIFIED\x10\x00\x12\x1a\n" +
 	"\x16READ_REPLICAS_DISABLED\x10\x01\x12\x19\n" +
 	"\x15READ_REPLICAS_ENABLED\x10\x02:`\xeaA]\n" +
-	"\x1dredis.googleapis.com/Instance\x12<projects/{project}/locations/{location}/instances/{instance}\"\xe8\x04\n" +
-	"\x11PersistenceConfig\x12m\n" +
-	"\x10persistence_mode\x18\x01 \x01(\x0e2=.google.cloud.redis.v1beta1.PersistenceConfig.PersistenceModeB\x03\xe0A\x01R\x0fpersistenceMode\x12q\n" +
-	"\x13rdb_snapshot_period\x18\x02 \x01(\x0e2<.google.cloud.redis.v1beta1.PersistenceConfig.SnapshotPeriodB\x03\xe0A\x01R\x11rdbSnapshotPeriod\x12T\n" +
-	"\x16rdb_next_snapshot_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\x13rdbNextSnapshotTime\x12V\n" +
-	"\x17rdb_snapshot_start_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x01R\x14rdbSnapshotStartTime\"J\n" +
+	"\x1dredis.googleapis.com/Instance\x12<projects/{project}/locations/{location}/instances/{instance}\"\xec\x04\n" +
+	"\x11PersistenceConfig\x12n\n" +
+	"\x10persistence_mode\x18\x01 \x01(\x0e2=.google.cloud.redis.v1beta1.PersistenceConfig.PersistenceModeB\x04\xe2A\x01\x01R\x0fpersistenceMode\x12r\n" +
+	"\x13rdb_snapshot_period\x18\x02 \x01(\x0e2<.google.cloud.redis.v1beta1.PersistenceConfig.SnapshotPeriodB\x04\xe2A\x01\x01R\x11rdbSnapshotPeriod\x12U\n" +
+	"\x16rdb_next_snapshot_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\x13rdbNextSnapshotTime\x12W\n" +
+	"\x17rdb_snapshot_start_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x01R\x14rdbSnapshotStartTime\"J\n" +
 	"\x0fPersistenceMode\x12 \n" +
 	"\x1cPERSISTENCE_MODE_UNSPECIFIED\x10\x00\x12\f\n" +
 	"\bDISABLED\x10\x01\x12\a\n" +
@@ -2612,37 +2590,37 @@ const file_google_cloud_redis_v1beta1_cloud_redis_proto_rawDesc = "" +
 	"\bONE_HOUR\x10\x03\x12\r\n" +
 	"\tSIX_HOURS\x10\x04\x12\x10\n" +
 	"\fTWELVE_HOURS\x10\x05\x12\x15\n" +
-	"\x11TWENTY_FOUR_HOURS\x10\x06\"\x86\x03\n" +
-	"\x1cRescheduleMaintenanceRequest\x129\n" +
-	"\x04name\x18\x01 \x01(\tB%\xe0A\x02\xfaA\x1f\n" +
-	"\x1dredis.googleapis.com/InstanceR\x04name\x12u\n" +
-	"\x0freschedule_type\x18\x02 \x01(\x0e2G.google.cloud.redis.v1beta1.RescheduleMaintenanceRequest.RescheduleTypeB\x03\xe0A\x02R\x0erescheduleType\x12D\n" +
-	"\rschedule_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x01R\fscheduleTime\"n\n" +
+	"\x11TWENTY_FOUR_HOURS\x10\x06\"\x89\x03\n" +
+	"\x1cRescheduleMaintenanceRequest\x12:\n" +
+	"\x04name\x18\x01 \x01(\tB&\xe2A\x01\x02\xfaA\x1f\n" +
+	"\x1dredis.googleapis.com/InstanceR\x04name\x12v\n" +
+	"\x0freschedule_type\x18\x02 \x01(\x0e2G.google.cloud.redis.v1beta1.RescheduleMaintenanceRequest.RescheduleTypeB\x04\xe2A\x01\x02R\x0erescheduleType\x12E\n" +
+	"\rschedule_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x01R\fscheduleTime\"n\n" +
 	"\x0eRescheduleType\x12\x1f\n" +
 	"\x1bRESCHEDULE_TYPE_UNSPECIFIED\x10\x00\x12\r\n" +
 	"\tIMMEDIATE\x10\x01\x12\x19\n" +
 	"\x15NEXT_AVAILABLE_WINDOW\x10\x02\x12\x11\n" +
-	"\rSPECIFIC_TIME\x10\x03\"\xb4\x02\n" +
-	"\x11MaintenancePolicy\x12@\n" +
-	"\vcreate_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12%\n" +
-	"\vdescription\x18\x03 \x01(\tB\x03\xe0A\x01R\vdescription\x12t\n" +
-	"\x19weekly_maintenance_window\x18\x04 \x03(\v23.google.cloud.redis.v1beta1.WeeklyMaintenanceWindowB\x03\xe0A\x01R\x17weeklyMaintenanceWindow\"\xc0\x01\n" +
-	"\x17WeeklyMaintenanceWindow\x12-\n" +
-	"\x03day\x18\x01 \x01(\x0e2\x16.google.type.DayOfWeekB\x03\xe0A\x02R\x03day\x12:\n" +
+	"\rSPECIFIC_TIME\x10\x03\"\xb8\x02\n" +
+	"\x11MaintenancePolicy\x12A\n" +
+	"\vcreate_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12&\n" +
+	"\vdescription\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\vdescription\x12u\n" +
+	"\x19weekly_maintenance_window\x18\x04 \x03(\v23.google.cloud.redis.v1beta1.WeeklyMaintenanceWindowB\x04\xe2A\x01\x01R\x17weeklyMaintenanceWindow\"\xc3\x01\n" +
+	"\x17WeeklyMaintenanceWindow\x12.\n" +
+	"\x03day\x18\x01 \x01(\x0e2\x16.google.type.DayOfWeekB\x04\xe2A\x01\x02R\x03day\x12;\n" +
 	"\n" +
-	"start_time\x18\x02 \x01(\v2\x16.google.type.TimeOfDayB\x03\xe0A\x02R\tstartTime\x12:\n" +
-	"\bduration\x18\x03 \x01(\v2\x19.google.protobuf.DurationB\x03\xe0A\x03R\bduration\"\x93\x02\n" +
-	"\x13MaintenanceSchedule\x12>\n" +
+	"start_time\x18\x02 \x01(\v2\x16.google.type.TimeOfDayB\x04\xe2A\x01\x02R\tstartTime\x12;\n" +
+	"\bduration\x18\x03 \x01(\v2\x19.google.protobuf.DurationB\x04\xe2A\x01\x03R\bduration\"\x96\x02\n" +
+	"\x13MaintenanceSchedule\x12?\n" +
 	"\n" +
-	"start_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tstartTime\x12:\n" +
-	"\bend_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\aendTime\x12)\n" +
-	"\x0ecan_reschedule\x18\x03 \x01(\bB\x02\x18\x01R\rcanReschedule\x12U\n" +
-	"\x16schedule_deadline_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\x14scheduleDeadlineTime\"\x95\x01\n" +
-	"\x14ListInstancesRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
+	"start_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\tstartTime\x12;\n" +
+	"\bend_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\aendTime\x12)\n" +
+	"\x0ecan_reschedule\x18\x03 \x01(\bB\x02\x18\x01R\rcanReschedule\x12V\n" +
+	"\x16schedule_deadline_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\x14scheduleDeadlineTime\"\x96\x01\n" +
+	"\x14ListInstancesRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
 	"!locations.googleapis.com/LocationR\x06parent\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
@@ -2650,70 +2628,70 @@ const file_google_cloud_redis_v1beta1_cloud_redis_proto_rawDesc = "" +
 	"\x15ListInstancesResponse\x12B\n" +
 	"\tinstances\x18\x01 \x03(\v2$.google.cloud.redis.v1beta1.InstanceR\tinstances\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x12 \n" +
-	"\vunreachable\x18\x03 \x03(\tR\vunreachable\"O\n" +
-	"\x12GetInstanceRequest\x129\n" +
-	"\x04name\x18\x01 \x01(\tB%\xe0A\x02\xfaA\x1f\n" +
-	"\x1dredis.googleapis.com/InstanceR\x04name\"Y\n" +
-	"\x1cGetInstanceAuthStringRequest\x129\n" +
-	"\x04name\x18\x01 \x01(\tB%\xe0A\x02\xfaA\x1f\n" +
+	"\vunreachable\x18\x03 \x03(\tR\vunreachable\"P\n" +
+	"\x12GetInstanceRequest\x12:\n" +
+	"\x04name\x18\x01 \x01(\tB&\xe2A\x01\x02\xfaA\x1f\n" +
+	"\x1dredis.googleapis.com/InstanceR\x04name\"Z\n" +
+	"\x1cGetInstanceAuthStringRequest\x12:\n" +
+	"\x04name\x18\x01 \x01(\tB&\xe2A\x01\x02\xfaA\x1f\n" +
 	"\x1dredis.googleapis.com/InstanceR\x04name\"5\n" +
 	"\x12InstanceAuthString\x12\x1f\n" +
 	"\vauth_string\x18\x01 \x01(\tR\n" +
-	"authString\"\xc7\x01\n" +
-	"\x15CreateInstanceRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\x06parent\x12$\n" +
-	"\vinstance_id\x18\x02 \x01(\tB\x03\xe0A\x02R\n" +
-	"instanceId\x12E\n" +
-	"\binstance\x18\x03 \x01(\v2$.google.cloud.redis.v1beta1.InstanceB\x03\xe0A\x02R\binstance\"\xa0\x01\n" +
-	"\x15UpdateInstanceRequest\x12@\n" +
-	"\vupdate_mask\x18\x01 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\x12E\n" +
-	"\binstance\x18\x02 \x01(\v2$.google.cloud.redis.v1beta1.InstanceB\x03\xe0A\x02R\binstance\"}\n" +
-	"\x16UpgradeInstanceRequest\x129\n" +
-	"\x04name\x18\x01 \x01(\tB%\xe0A\x02\xfaA\x1f\n" +
-	"\x1dredis.googleapis.com/InstanceR\x04name\x12(\n" +
-	"\rredis_version\x18\x02 \x01(\tB\x03\xe0A\x02R\fredisVersion\"R\n" +
-	"\x15DeleteInstanceRequest\x129\n" +
-	"\x04name\x18\x01 \x01(\tB%\xe0A\x02\xfaA\x1f\n" +
-	"\x1dredis.googleapis.com/InstanceR\x04name\"\"\n" +
-	"\tGcsSource\x12\x15\n" +
-	"\x03uri\x18\x01 \x01(\tB\x03\xe0A\x02R\x03uri\"_\n" +
+	"authString\"\xca\x01\n" +
+	"\x15CreateInstanceRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12%\n" +
+	"\vinstance_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\n" +
+	"instanceId\x12F\n" +
+	"\binstance\x18\x03 \x01(\v2$.google.cloud.redis.v1beta1.InstanceB\x04\xe2A\x01\x02R\binstance\"\xa2\x01\n" +
+	"\x15UpdateInstanceRequest\x12A\n" +
+	"\vupdate_mask\x18\x01 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\x12F\n" +
+	"\binstance\x18\x02 \x01(\v2$.google.cloud.redis.v1beta1.InstanceB\x04\xe2A\x01\x02R\binstance\"\x7f\n" +
+	"\x16UpgradeInstanceRequest\x12:\n" +
+	"\x04name\x18\x01 \x01(\tB&\xe2A\x01\x02\xfaA\x1f\n" +
+	"\x1dredis.googleapis.com/InstanceR\x04name\x12)\n" +
+	"\rredis_version\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\fredisVersion\"S\n" +
+	"\x15DeleteInstanceRequest\x12:\n" +
+	"\x04name\x18\x01 \x01(\tB&\xe2A\x01\x02\xfaA\x1f\n" +
+	"\x1dredis.googleapis.com/InstanceR\x04name\"#\n" +
+	"\tGcsSource\x12\x16\n" +
+	"\x03uri\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x03uri\"_\n" +
 	"\vInputConfig\x12F\n" +
 	"\n" +
 	"gcs_source\x18\x01 \x01(\v2%.google.cloud.redis.v1beta1.GcsSourceH\x00R\tgcsSourceB\b\n" +
-	"\x06source\"\x81\x01\n" +
-	"\x15ImportInstanceRequest\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x02R\x04name\x12O\n" +
-	"\finput_config\x18\x03 \x01(\v2'.google.cloud.redis.v1beta1.InputConfigB\x03\xe0A\x02R\vinputConfig\"'\n" +
-	"\x0eGcsDestination\x12\x15\n" +
-	"\x03uri\x18\x01 \x01(\tB\x03\xe0A\x02R\x03uri\"t\n" +
+	"\x06source\"\x83\x01\n" +
+	"\x15ImportInstanceRequest\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x04name\x12P\n" +
+	"\finput_config\x18\x03 \x01(\v2'.google.cloud.redis.v1beta1.InputConfigB\x04\xe2A\x01\x02R\vinputConfig\"(\n" +
+	"\x0eGcsDestination\x12\x16\n" +
+	"\x03uri\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x03uri\"t\n" +
 	"\fOutputConfig\x12U\n" +
 	"\x0fgcs_destination\x18\x01 \x01(\v2*.google.cloud.redis.v1beta1.GcsDestinationH\x00R\x0egcsDestinationB\r\n" +
-	"\vdestination\"\x84\x01\n" +
-	"\x15ExportInstanceRequest\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x02R\x04name\x12R\n" +
-	"\routput_config\x18\x03 \x01(\v2(.google.cloud.redis.v1beta1.OutputConfigB\x03\xe0A\x02R\foutputConfig\"\xbb\x02\n" +
-	"\x17FailoverInstanceRequest\x129\n" +
-	"\x04name\x18\x01 \x01(\tB%\xe0A\x02\xfaA\x1f\n" +
-	"\x1dredis.googleapis.com/InstanceR\x04name\x12}\n" +
-	"\x14data_protection_mode\x18\x02 \x01(\x0e2F.google.cloud.redis.v1beta1.FailoverInstanceRequest.DataProtectionModeB\x03\xe0A\x01R\x12dataProtectionMode\"f\n" +
+	"\vdestination\"\x86\x01\n" +
+	"\x15ExportInstanceRequest\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x04name\x12S\n" +
+	"\routput_config\x18\x03 \x01(\v2(.google.cloud.redis.v1beta1.OutputConfigB\x04\xe2A\x01\x02R\foutputConfig\"\xbd\x02\n" +
+	"\x17FailoverInstanceRequest\x12:\n" +
+	"\x04name\x18\x01 \x01(\tB&\xe2A\x01\x02\xfaA\x1f\n" +
+	"\x1dredis.googleapis.com/InstanceR\x04name\x12~\n" +
+	"\x14data_protection_mode\x18\x02 \x01(\x0e2F.google.cloud.redis.v1beta1.FailoverInstanceRequest.DataProtectionModeB\x04\xe2A\x01\x01R\x12dataProtectionMode\"f\n" +
 	"\x12DataProtectionMode\x12$\n" +
 	" DATA_PROTECTION_MODE_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11LIMITED_DATA_LOSS\x10\x01\x12\x13\n" +
-	"\x0fFORCE_DATA_LOSS\x10\x02\"\xef\x01\n" +
-	"\x10LocationMetadata\x12n\n" +
-	"\x0favailable_zones\x18\x01 \x03(\v2@.google.cloud.redis.v1beta1.LocationMetadata.AvailableZonesEntryB\x03\xe0A\x03R\x0eavailableZones\x1ak\n" +
+	"\x0fFORCE_DATA_LOSS\x10\x02\"\xf0\x01\n" +
+	"\x10LocationMetadata\x12o\n" +
+	"\x0favailable_zones\x18\x01 \x03(\v2@.google.cloud.redis.v1beta1.LocationMetadata.AvailableZonesEntryB\x04\xe2A\x01\x03R\x0eavailableZones\x1ak\n" +
 	"\x13AvailableZonesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12>\n" +
 	"\x05value\x18\x02 \x01(\v2(.google.cloud.redis.v1beta1.ZoneMetadataR\x05value:\x028\x01\"\x0e\n" +
-	"\fZoneMetadata\"\xf8\x01\n" +
+	"\fZoneMetadata\"\xfa\x01\n" +
 	"\x0eTlsCertificate\x12#\n" +
 	"\rserial_number\x18\x01 \x01(\tR\fserialNumber\x12\x12\n" +
-	"\x04cert\x18\x02 \x01(\tR\x04cert\x12@\n" +
-	"\vcreate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vexpire_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
+	"\x04cert\x18\x02 \x01(\tR\x04cert\x12A\n" +
+	"\vcreate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vexpire_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
 	"expireTime\x12)\n" +
 	"\x10sha1_fingerprint\x18\x05 \x01(\tR\x0fsha1Fingerprint2\xa8\x15\n" +
 	"\n" +

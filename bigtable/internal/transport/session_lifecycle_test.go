@@ -21,6 +21,7 @@ import (
 	"fmt"
 	"reflect"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -656,5 +657,202 @@ func TestHooks_FiredInSpecOrder(t *testing.T) {
 	want := []string{"OnStart", "OnActive", "OnClosing", "OnClose"}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("hook order = %v, want %v", got, want)
+	}
+}
+
+func TestStart_UnimplementedPreservesCodeAndCloseErr(t *testing.T) {
+	unimpl := status.Error(codes.Unimplemented, "OpenSession not implemented")
+	stream := newFakeStream()
+	stream.sendFn = func(*spb.SessionRequest) error { return unimpl }
+
+	s := NewSession("unimpl-start", stream, SessionHooks{}, SessionTypeTable)
+	err := s.Start(context.Background(), &spb.OpenSessionRequest{})
+	if err == nil {
+		t.Fatal("Start succeeded, want error")
+	}
+	if got := status.Code(err); got != codes.Unimplemented {
+		t.Errorf("status.Code(err) = %v, want %v", got, codes.Unimplemented)
+	}
+	if !errors.Is(s.closeError(), unimpl) {
+		t.Errorf("closeError() = %v, want errors.Is(_, unimpl)", s.closeError())
+	}
+}
+
+func TestForceClose_CancelsStreamContextAndUnblocksWaitGoroutines(t *testing.T) {
+	streamCtx, streamCancel := context.WithCancel(context.Background())
+	stream := newFakeStream().bindCtx(streamCtx)
+
+	s := NewSession("force-close-cancel", stream, SessionHooks{}, SessionTypeTable,
+		WithSessionStreamCancel(streamCancel))
+	if err := s.Start(context.Background(), &spb.OpenSessionRequest{}); err != nil {
+		t.Fatalf("Start: %v", err)
+	}
+	stream.recv <- recvOp{resp: &spb.SessionResponse{
+		Payload: &spb.SessionResponse_OpenSession{OpenSession: &spb.OpenSessionResponse{}},
+	}}
+	waitFor(t, time.Second, func() bool { return s.State() == StateReady }, "StateReady")
+
+	s.ForceClose(&spb.CloseSessionRequest{
+		Reason:      spb.CloseSessionRequest_CLOSE_SESSION_REASON_MISSED_HEARTBEAT,
+		Description: "heartbeat missed",
+	})
+
+	done := make(chan struct{})
+	go func() {
+		s.WaitGoroutines()
+		close(done)
+	}()
+	select {
+	case <-done:
+	case <-time.After(time.Second):
+		t.Fatal("WaitGoroutines hung after ForceClose — stream context was not cancelled")
+	}
+	if s.closeError() == nil {
+		t.Error("closeError() = nil after ForceClose with MISSED_HEARTBEAT, want non-nil cause")
+	}
+}
+
+func TestInvoke_SendErrorAfterConcurrentDrainFiresOnSlotDrainedOnce(t *testing.T) {
+	var drained atomic.Int32
+	var s *Session
+	sendErr := errors.New("broken pipe after write")
+	stream := newFakeStream()
+	stream.sendFn = func(req *spb.SessionRequest) error {
+		if vrpc := req.GetVirtualRpc(); vrpc != nil {
+			stream.recv <- recvOp{resp: &spb.SessionResponse{
+				Payload: &spb.SessionResponse_VirtualRpc{
+					VirtualRpc: &spb.VirtualRpcResponse{
+						RpcId:   vrpc.GetRpcId(),
+						Payload: []byte("ok"),
+					},
+				},
+			}}
+			waitFor(t, time.Second, func() bool { return s.activeVRPC() == nil }, "slot drained by readLoop")
+			return sendErr
+		}
+		return nil
+	}
+
+	s = NewSession("send-race", stream, SessionHooks{
+		OnSlotDrained: func() { drained.Add(1) },
+	}, SessionTypeTable)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	if err := s.Start(ctx, &spb.OpenSessionRequest{}); err != nil {
+		t.Fatalf("Start: %v", err)
+	}
+	stream.recv <- recvOp{resp: &spb.SessionResponse{
+		Payload: &spb.SessionResponse_OpenSession{OpenSession: &spb.OpenSessionResponse{}},
+	}}
+	waitFor(t, time.Second, func() bool { return s.State() == StateReady }, "StateReady")
+
+	if _, err := s.Invoke(context.Background(), newRoundTripDesc(), "req"); err == nil {
+		t.Fatal("Invoke succeeded, want Send error")
+	}
+	if got := drained.Load(); got != 1 {
+		t.Errorf("OnSlotDrained fired %d times, want 1", got)
+	}
+	stream.Close()
+	s.WaitGoroutines()
+}
+
+func TestClose_FastServerEOFDuringSendMarksWaitServerClose(t *testing.T) {
+	p := newTestPool(t, 1, 10)
+	p.consecutiveFailureThreshold.Store(1)
+
+	stream := newFakeStream()
+	var s *Session
+	stream.sendFn = func(req *spb.SessionRequest) error {
+		if req.GetCloseSession() != nil {
+			stream.Close()
+			waitFor(t, time.Second, func() bool { return s.State() == StateClosed }, "StateClosed inside Send")
+		}
+		return nil
+	}
+
+	sh := newSessionHandle(nil, time.Now())
+	s = NewSession("fast-eof", stream, SessionHooks{
+		OnStart:   p.onStart,
+		OnActive:  func(_ *Session) { p.onActive(sh) },
+		OnClosing: func(_ *Session) { p.onClosing(sh) },
+		OnClose:   func(_ *Session, err error) { p.onClose(sh, err) },
+	}, SessionTypeTable)
+	sh.session = s
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	if err := s.Start(ctx, &spb.OpenSessionRequest{}); err != nil {
+		t.Fatalf("Start: %v", err)
+	}
+	stream.recv <- recvOp{resp: &spb.SessionResponse{
+		Payload: &spb.SessionResponse_OpenSession{OpenSession: &spb.OpenSessionResponse{}},
+	}}
+	waitFor(t, time.Second, func() bool { return s.State() == StateReady }, "StateReady")
+
+	if err := s.Close(context.Background(), &spb.CloseSessionRequest{
+		Reason: spb.CloseSessionRequest_CLOSE_SESSION_REASON_USER,
+	}); err != nil {
+		t.Fatalf("Close: %v", err)
+	}
+	s.WaitGoroutines()
+
+	if got := State(s.prevStateAtClose.Load()); got != StateWaitServerClose {
+		t.Errorf("prevStateAtClose = %v, want %v", got, StateWaitServerClose)
+	}
+	if got := p.consecutiveFailures.Load(); got != 0 {
+		t.Errorf("consecutiveFailures = %d, want 0 (clean close must not count as abnormal)", got)
+	}
+}
+
+func TestClose_SendFailureStillCountsAbnormalClose(t *testing.T) {
+	p := newTestPool(t, 1, 10)
+	sendErr := status.Error(codes.Unavailable, "broken pipe")
+	stream := newFakeStream()
+	stream.sendFn = func(req *spb.SessionRequest) error {
+		if req.GetCloseSession() != nil {
+			return sendErr
+		}
+		return nil
+	}
+
+	sh := newSessionHandle(nil, time.Now())
+	s := NewSession("close-send-err", stream, SessionHooks{
+		OnStart:   p.onStart,
+		OnActive:  func(_ *Session) { p.onActive(sh) },
+		OnClosing: func(_ *Session) { p.onClosing(sh) },
+		OnClose:   func(_ *Session, err error) { p.onClose(sh, err) },
+	}, SessionTypeTable)
+	sh.session = s
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	if err := s.Start(ctx, &spb.OpenSessionRequest{}); err != nil {
+		t.Fatalf("Start: %v", err)
+	}
+	stream.recv <- recvOp{resp: &spb.SessionResponse{
+		Payload: &spb.SessionResponse_OpenSession{OpenSession: &spb.OpenSessionResponse{}},
+	}}
+	waitFor(t, time.Second, func() bool { return s.State() == StateReady }, "StateReady")
+
+	if err := s.Close(context.Background(), &spb.CloseSessionRequest{
+		Reason: spb.CloseSessionRequest_CLOSE_SESSION_REASON_USER,
+	}); err == nil {
+		t.Fatal("Close succeeded, want send error")
+	}
+	stream.Close()
+	s.WaitGoroutines()
+
+	if got := p.consecutiveFailures.Load(); got != 1 {
+		t.Errorf("consecutiveFailures = %d, want 1 after CloseSessionRequest send error", got)
+	}
+}
+
+func TestClaimSlot_RejectsNonReadySession(t *testing.T) {
+	s, _ := makeActive(t, SessionHooks{})
+	s.state.Store(int32(StateClosing))
+
+	rpc := &vrpcImpl{id: 1, method: "ReadRow", resultChan: make(chan vrpcResult, 1)}
+	if s.claimSlot(rpc) {
+		t.Fatal("claimSlot succeeded in StateClosing, want false")
 	}
 }

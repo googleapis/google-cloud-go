@@ -169,11 +169,11 @@ var File_google_cloud_aiplatform_v1_reservation_affinity_proto protoreflect.File
 
 const file_google_cloud_aiplatform_v1_reservation_affinity_proto_rawDesc = "" +
 	"\n" +
-	"5google/cloud/aiplatform/v1/reservation_affinity.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\"\xc8\x02\n" +
-	"\x13ReservationAffinity\x12u\n" +
-	"\x19reservation_affinity_type\x18\x01 \x01(\x0e24.google.cloud.aiplatform.v1.ReservationAffinity.TypeB\x03\xe0A\x02R\x17reservationAffinityType\x12\x15\n" +
-	"\x03key\x18\x02 \x01(\tB\x03\xe0A\x01R\x03key\x12B\n" +
-	"\x06values\x18\x03 \x03(\tB*\xe0A\x01\xfaA$\n" +
+	"5google/cloud/aiplatform/v1/reservation_affinity.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\"\xcb\x02\n" +
+	"\x13ReservationAffinity\x12v\n" +
+	"\x19reservation_affinity_type\x18\x01 \x01(\x0e24.google.cloud.aiplatform.v1.ReservationAffinity.TypeB\x04\xe2A\x01\x02R\x17reservationAffinityType\x12\x16\n" +
+	"\x03key\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x03key\x12C\n" +
+	"\x06values\x18\x03 \x03(\tB+\xe2A\x01\x01\xfaA$\n" +
 	"\"compute.googleapis.com/ReservationR\x06values\"_\n" +
 	"\x04Type\x12\x14\n" +
 	"\x10TYPE_UNSPECIFIED\x10\x00\x12\x12\n" +

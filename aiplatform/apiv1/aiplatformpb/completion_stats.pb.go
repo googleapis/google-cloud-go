@@ -121,12 +121,12 @@ var File_google_cloud_aiplatform_v1_completion_stats_proto protoreflect.FileDesc
 
 const file_google_cloud_aiplatform_v1_completion_stats_proto_rawDesc = "" +
 	"\n" +
-	"1google/cloud/aiplatform/v1/completion_stats.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\"\xe5\x01\n" +
-	"\x0fCompletionStats\x12.\n" +
-	"\x10successful_count\x18\x01 \x01(\x03B\x03\xe0A\x03R\x0fsuccessfulCount\x12&\n" +
-	"\ffailed_count\x18\x02 \x01(\x03B\x03\xe0A\x03R\vfailedCount\x12.\n" +
-	"\x10incomplete_count\x18\x03 \x01(\x03B\x03\xe0A\x03R\x0fincompleteCount\x12J\n" +
-	"\x1fsuccessful_forecast_point_count\x18\x05 \x01(\x03B\x03\xe0A\x03R\x1csuccessfulForecastPointCountB\xd2\x01\n" +
+	"1google/cloud/aiplatform/v1/completion_stats.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\"\xe9\x01\n" +
+	"\x0fCompletionStats\x12/\n" +
+	"\x10successful_count\x18\x01 \x01(\x03B\x04\xe2A\x01\x03R\x0fsuccessfulCount\x12'\n" +
+	"\ffailed_count\x18\x02 \x01(\x03B\x04\xe2A\x01\x03R\vfailedCount\x12/\n" +
+	"\x10incomplete_count\x18\x03 \x01(\x03B\x04\xe2A\x01\x03R\x0fincompleteCount\x12K\n" +
+	"\x1fsuccessful_forecast_point_count\x18\x05 \x01(\x03B\x04\xe2A\x01\x03R\x1csuccessfulForecastPointCountB\xd2\x01\n" +
 	"\x1ecom.google.cloud.aiplatform.v1B\x14CompletionStatsProtoP\x01Z>cloud.google.com/go/aiplatform/apiv1/aiplatformpb;aiplatformpb\xaa\x02\x1aGoogle.Cloud.AIPlatform.V1\xca\x02\x1aGoogle\\Cloud\\AIPlatform\\V1\xea\x02\x1dGoogle::Cloud::AIPlatform::V1b\x06proto3"
 
 var (

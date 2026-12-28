@@ -17,7 +17,7 @@
 // Package storageinsights is an auto-generated package for the
 // Storage Insights API.
 //
-// # Provides insights capability on Google Cloud Storage
+// Provides insights capability on Google Cloud Storage.
 //
 // # General documentation
 //

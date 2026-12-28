@@ -156,7 +156,7 @@ type TrainCustomModelRequest struct {
 	DataStore string `protobuf:"bytes,1,opt,name=data_store,json=dataStore,proto3" json:"data_store,omitempty"`
 	// Model to be trained. Supported values are:
 	//
-	//   - **search-tuning**: Fine tuning the search system based on data provided.
+	//  * **search-tuning**: Fine tuning the search system based on data provided.
 	ModelType string `protobuf:"bytes,3,opt,name=model_type,json=modelType,proto3" json:"model_type,omitempty"`
 	// The desired location of errors incurred during the data ingestion and
 	// training.
@@ -263,13 +263,13 @@ type TrainCustomModelResponse struct {
 	ErrorConfig *ImportErrorConfig `protobuf:"bytes,2,opt,name=error_config,json=errorConfig,proto3" json:"error_config,omitempty"`
 	// The trained model status. Possible values are:
 	//
-	//   - **bad-data**: The training data quality is bad.
-	//   - **no-improvement**: Tuning didn't improve performance. Won't deploy.
-	//   - **in-progress**: Model training job creation is in progress.
-	//   - **training**: Model is actively training.
-	//   - **evaluating**: The model is evaluating trained metrics.
-	//   - **indexing**: The model trained metrics are indexing.
-	//   - **ready**: The model is ready for serving.
+	//  * **bad-data**: The training data quality is bad.
+	//  * **no-improvement**: Tuning didn't improve performance. Won't deploy.
+	//  * **in-progress**: Model training job creation is in progress.
+	//  * **training**: Model is actively training.
+	//  * **evaluating**: The model is evaluating trained metrics.
+	//  * **indexing**: The model trained metrics are indexing.
+	//  * **ready**: The model is ready for serving.
 	ModelStatus string `protobuf:"bytes,3,opt,name=model_status,json=modelStatus,proto3" json:"model_status,omitempty"`
 	// The metrics of the trained model.
 	Metrics map[string]float64 `protobuf:"bytes,4,rep,name=metrics,proto3" json:"metrics,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"fixed64,2,opt,name=value"`
@@ -499,17 +499,17 @@ var File_google_cloud_discoveryengine_v1alpha_search_tuning_service_proto protor
 
 const file_google_cloud_discoveryengine_v1alpha_search_tuning_service_proto_rawDesc = "" +
 	"\n" +
-	"@google/cloud/discoveryengine/v1alpha/search_tuning_service.proto\x12$google.cloud.discoveryengine.v1alpha\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a>google/cloud/discoveryengine/v1alpha/custom_tuning_model.proto\x1a8google/cloud/discoveryengine/v1alpha/import_config.proto\x1a#google/longrunning/operations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\"j\n" +
-	"\x17ListCustomModelsRequest\x12O\n" +
+	"@google/cloud/discoveryengine/v1alpha/search_tuning_service.proto\x12$google.cloud.discoveryengine.v1alpha\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a>google/cloud/discoveryengine/v1alpha/custom_tuning_model.proto\x1a8google/cloud/discoveryengine/v1alpha/import_config.proto\x1a#google/longrunning/operations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\"k\n" +
+	"\x17ListCustomModelsRequest\x12P\n" +
 	"\n" +
-	"data_store\x18\x01 \x01(\tB0\xe0A\x02\xfaA*\n" +
+	"data_store\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
 	"(discoveryengine.googleapis.com/DataStoreR\tdataStore\"k\n" +
 	"\x18ListCustomModelsResponse\x12O\n" +
-	"\x06models\x18\x01 \x03(\v27.google.cloud.discoveryengine.v1alpha.CustomTuningModelR\x06models\"\xc7\x04\n" +
+	"\x06models\x18\x01 \x03(\v27.google.cloud.discoveryengine.v1alpha.CustomTuningModelR\x06models\"\xc8\x04\n" +
 	"\x17TrainCustomModelRequest\x12~\n" +
-	"\x12gcs_training_input\x18\x02 \x01(\v2N.google.cloud.discoveryengine.v1alpha.TrainCustomModelRequest.GcsTrainingInputH\x00R\x10gcsTrainingInput\x12O\n" +
+	"\x12gcs_training_input\x18\x02 \x01(\v2N.google.cloud.discoveryengine.v1alpha.TrainCustomModelRequest.GcsTrainingInputH\x00R\x10gcsTrainingInput\x12P\n" +
 	"\n" +
-	"data_store\x18\x01 \x01(\tB0\xe0A\x02\xfaA*\n" +
+	"data_store\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
 	"(discoveryengine.googleapis.com/DataStoreR\tdataStore\x12\x1d\n" +
 	"\n" +
 	"model_type\x18\x03 \x01(\tR\tmodelType\x12Z\n" +

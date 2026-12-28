@@ -17,32 +17,36 @@ limitations under the License.
 package spanner
 
 import (
-	"bytes"
 	"context"
-	"io"
 	"log"
+	"slices"
 	"sync/atomic"
 	"time"
 
 	"cloud.google.com/go/internal/protostruct"
 	"cloud.google.com/go/internal/trace"
 	sppb "cloud.google.com/go/spanner/apiv1/spannerpb"
+	internalstream "cloud.google.com/go/spanner/internal/stream"
 	"github.com/googleapis/gax-go/v2"
 	otcodes "go.opentelemetry.io/otel/codes"
 	otrace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/iterator"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
-	"google.golang.org/protobuf/proto"
 	proto3 "google.golang.org/protobuf/types/known/structpb"
 )
 
 // streamingReceiver is the interface for receiving data from a client side
 // stream.
-type streamingReceiver interface {
-	Recv() (*sppb.PartialResultSet, error)
-	Context() context.Context
-}
+type streamingReceiver = internalstream.Receiver
+
+// streamRPC starts a stream that resumes the results at resumeToken, if set.
+type streamRPC = internalstream.RPCFunc
+
+// receivedPartialResultSet is a PartialResultSet that was received from a
+// stream. It is a *sppb.PartialResultSet, unless the client is built with the
+// spanner_vtproto build tag. See vtproto_stream.go.
+type receivedPartialResultSet = internalstream.ReceivedPartialResultSet
 
 type streamingFinalizer interface {
 	finish()
@@ -64,44 +68,18 @@ func shouldAllowRetryResourceExhaustedWithoutDelayInStreaming(client spannerClie
 // errEarlyReadEnd returns error for read finishes when gRPC stream is still
 // active.
 func errEarlyReadEnd() error {
-	return spannerErrorf(codes.FailedPrecondition, "read completed with active stream")
-}
-
-// stream is the internal fault tolerant method for streaming data from Cloud
-// Spanner.
-func stream(
-	ctx context.Context,
-	logger *log.Logger,
-	meterTracerFactory *builtinMetricsTracerFactory,
-	rpc func(ct context.Context, resumeToken []byte, opts ...gax.CallOption) (streamingReceiver, error),
-	setTimestamp func(time.Time),
-	release func(error),
-	reqIDProvider requestIDHeaderProvider,
-) *RowIterator {
-	return streamWithTransactionCallbacks(
-		ctx,
-		logger,
-		meterTracerFactory,
-		rpc,
-		nil,
-		func(err error) error {
-			return err
-		},
-		nil,
-		setTimestamp,
-		release,
-		reqIDProvider,
-		true,
-		false,
-	)
+	return ToSpannerError(internalstream.ErrEarlyReadEnd)
 }
 
 // streamWithTransactionCallbacks creates a RowIterator for streaming results with
 // transaction-specific callbacks for setting transaction ID, updating state, and precommit tokens.
+// With borrowRows, a client built with the spanner_vtproto build tag decodes the
+// results with vtprotobuf and reuses the rows. See vtproto_stream.go.
 func streamWithTransactionCallbacks(
 	ctx context.Context,
 	logger *log.Logger,
 	meterTracerFactory *builtinMetricsTracerFactory,
+	spanTracer otrace.Tracer,
 	rpc func(ct context.Context, resumeToken []byte, opts ...gax.CallOption) (streamingReceiver, error),
 	setTransactionID func(transactionID),
 	updateTxState func(err error) error,
@@ -111,12 +89,21 @@ func streamWithTransactionCallbacks(
 	reqIDProvider requestIDHeaderProvider,
 	retryResourceExhausted bool,
 	allowRetryResourceExhaustedWithoutDelay bool,
+	borrowRows bool,
 ) *RowIterator {
-	ctx, cancel := context.WithCancel(ctx)
-	ctx, _ = startSpan(ctx, "RowIterator")
+	ctx, cancelCause := context.WithCancelCause(ctx)
+	cancel := func() { cancelCause(errStreamStoppedByReader) }
+	ctx, _ = startSpan(ctx, spanTracer, "RowIterator")
+	var vt *vtStream
+	if borrowRows {
+		vt = newVTStream()
+	}
+	if vt != nil {
+		rpc = vt.withCodec(rpc)
+	}
+	streamd := newResumableStreamDecoder(ctx, cancel, logger, rpc, reqIDProvider, retryResourceExhausted, allowRetryResourceExhaustedWithoutDelay, meterTracerFactory, vt)
 	return &RowIterator{
-		meterTracerFactory:   meterTracerFactory,
-		streamd:              newResumableStreamDecoder(ctx, cancel, logger, rpc, reqIDProvider, retryResourceExhausted, allowRetryResourceExhaustedWithoutDelay),
+		streamd:              streamd,
 		rowd:                 &partialResultSetDecoder{},
 		setTransactionID:     setTransactionID,
 		updatePrecommitToken: updatePrecommitToken,
@@ -154,8 +141,6 @@ type RowIterator struct {
 	// RowIterator.Next() returned an error that is not equal to iterator.Done.
 	Metadata *sppb.ResultSetMetadata
 
-	ctx                  context.Context
-	meterTracerFactory   *builtinMetricsTracerFactory
 	streamd              *resumableStreamDecoder
 	rowd                 *partialResultSetDecoder
 	setTransactionID     func(transactionID)
@@ -176,61 +161,30 @@ var _ rowIterator = (*RowIterator)(nil)
 // there are no more results. Once Next returns Done, all subsequent calls
 // will return Done.
 func (r *RowIterator) Next() (*Row, error) {
-	mt := r.meterTracerFactory.createBuiltinMetricsTracer(r.ctx)
+	row, err := r.next()
+	if err != nil && r.streamd != nil && r.streamd.mt != nil {
+		// The built-in metrics operation of the result stream ends when Next
+		// first returns an error or iterator.Done.
+		code := codes.OK
+		if err != iterator.Done {
+			code, _ = convertToGrpcStatusErr(err)
+		}
+		r.streamd.finishOperation(code)
+	}
+	return row, err
+}
+
+func (r *RowIterator) next() (*Row, error) {
 	if r.err != nil {
 		return nil, r.err
 	}
-	// Start new attempt
-	mt.currOp.incrementAttemptCount()
-	mt.currOp.currAttempt = &attemptTracer{
-		startTime: time.Now(),
+	if r.streamd.vt != nil {
+		return r.streamd.vt.next(r)
 	}
-	defer func() {
-		// when mt method is not empty, it means the RPC was sent to backend and native metrics attributes were captured in interceptor
-		if mt.method != "" {
-			statusCode, _ := convertToGrpcStatusErr(r.err)
-			// record the attempt completion
-			mt.currOp.currAttempt.setStatus(statusCode.String())
-			recordAttemptCompletion(&mt)
-			mt.currOp.setStatus(statusCode.String())
-			// Record operation completion.
-			// Operational_latencies metric captures the full picture of all attempts including retries.
-			recordOperationCompletion(&mt)
-			mt.currOp.currAttempt = nil
-		}
-	}()
-
-	for len(r.rows) == 0 && r.streamd.next(&mt) {
-		prs := r.streamd.get()
-		if r.setTransactionID != nil {
-			// this is when Read/Query is executed using ReadWriteTransaction
-			// and server returned the first stream response.
-			if prs.Metadata != nil && prs.Metadata.Transaction != nil {
-				r.setTransactionID(prs.Metadata.Transaction.GetId())
-			} else {
-				// This code block should never run ideally, server is expected to return a transactionID in response
-				// if request contains TransactionSelector::Begin option, this is here as fallback to retry with
-				// explicit transactionID after a retry.
-				r.setTransactionID(nil)
-				r.err = r.updateTxState(errInlineBeginTransactionFailed(nil))
-				return nil, r.err
-			}
-			r.setTransactionID = nil
-		}
-		if r.updatePrecommitToken != nil {
-			r.updatePrecommitToken(prs.GetPrecommitToken())
-		}
-		if prs.Stats != nil {
-			r.sawStats = true
-			r.QueryPlan = prs.Stats.QueryPlan
-			r.QueryStats = protostruct.DecodeToMap(prs.Stats.QueryStats)
-			if prs.Stats.RowCount != nil {
-				rc, err := extractRowCount(prs.Stats)
-				if err != nil {
-					return nil, err
-				}
-				r.RowCount = rc
-			}
+	for len(r.rows) == 0 && r.streamd.next() {
+		prs := r.streamd.get().(*sppb.PartialResultSet)
+		if err := r.handlePartialResultSet(prs.Metadata, prs.Stats, prs.GetPrecommitToken()); err != nil {
+			return nil, err
 		}
 		var metadata *sppb.ResultSetMetadata
 		r.rows, metadata, r.err = r.rowd.add(prs)
@@ -250,6 +204,48 @@ func (r *RowIterator) Next() (*Row, error) {
 		r.rows = r.rows[1:]
 		return row, nil
 	}
+	return nil, r.endOfResults()
+}
+
+// handlePartialResultSet passes the metadata, stats and precommit token of a
+// PartialResultSet to the iterator and its callbacks.
+func (r *RowIterator) handlePartialResultSet(metadata *sppb.ResultSetMetadata, stats *sppb.ResultSetStats, precommitToken *sppb.MultiplexedSessionPrecommitToken) error {
+	if r.setTransactionID != nil {
+		// this is when Read/Query is executed using ReadWriteTransaction
+		// and server returned the first stream response.
+		if metadata != nil && metadata.Transaction != nil {
+			r.setTransactionID(metadata.Transaction.GetId())
+		} else {
+			// This code block should never run ideally, server is expected to return a transactionID in response
+			// if request contains TransactionSelector::Begin option, this is here as fallback to retry with
+			// explicit transactionID after a retry.
+			r.setTransactionID(nil)
+			r.err = r.updateTxState(errInlineBeginTransactionFailed(nil))
+			return r.err
+		}
+		r.setTransactionID = nil
+	}
+	if r.updatePrecommitToken != nil {
+		r.updatePrecommitToken(precommitToken)
+	}
+	if stats != nil {
+		r.sawStats = true
+		r.QueryPlan = stats.QueryPlan
+		r.QueryStats = protostruct.DecodeToMap(stats.QueryStats)
+		if stats.RowCount != nil {
+			rc, err := extractRowCount(stats)
+			if err != nil {
+				return err
+			}
+			r.RowCount = rc
+		}
+	}
+	return nil
+}
+
+// endOfResults sets and returns the error of an iterator that has no more
+// rows.
+func (r *RowIterator) endOfResults() error {
 	if err := r.streamd.lastErr(); err != nil {
 		r.err = r.updateTxState(ToSpannerError(err))
 	} else if !r.rowd.done() {
@@ -258,7 +254,7 @@ func (r *RowIterator) Next() (*Row, error) {
 		r.cancel = nil
 		r.err = iterator.Done
 	}
-	return nil, r.err
+	return r.err
 }
 
 func extractRowCount(stats *sppb.ResultSetStats) (int64, error) {
@@ -300,9 +296,25 @@ func (r *RowIterator) Do(f func(r *Row) error) error {
 	}
 }
 
+// detach returns row, or a copy of it if r reuses its rows, so that the result
+// stays valid after the next call to Next or Stop.
+func (r *RowIterator) detach(row *Row) *Row {
+	if r.streamd == nil || r.streamd.vt == nil {
+		return row
+	}
+	return detachRow(row)
+}
+
 // Stop terminates the iteration. It should be called after you finish using the
 // iterator.
 func (r *RowIterator) Stop() {
+	if r.streamd != nil && r.err == nil {
+		// Stop before Next returned an error or iterator.Done ends the built-in
+		// metrics operation without an error, as the caller chose to stop
+		// reading. Iterators that are neither stopped nor read to the end never
+		// record their operation.
+		r.streamd.finishOperation(codes.OK)
+	}
 	if r.streamd != nil {
 		if r.err != nil && r.err != iterator.Done {
 			defer trace.EndSpan(r.streamd.ctx, r.err)
@@ -310,11 +322,15 @@ func (r *RowIterator) Stop() {
 			defer trace.EndSpan(r.streamd.ctx, nil)
 		}
 	}
+	if r.streamd != nil && r.streamd.vt != nil {
+		r.streamd.vt.stop(r.streamd)
+		r.streamd.d.ClearCurrent()
+	}
 	if r.cancel != nil {
 		r.cancel()
 	}
-	if r.streamd != nil && r.streamd.stream != nil {
-		if finalizer, ok := r.streamd.stream.(streamingFinalizer); ok {
+	if r.streamd != nil && r.streamd.d != nil {
+		if finalizer, ok := r.streamd.d.Stream().(streamingFinalizer); ok {
 			finalizer.finish()
 		}
 	}
@@ -327,178 +343,160 @@ func (r *RowIterator) Stop() {
 	}
 }
 
-// partialResultQueue implements a simple FIFO queue.  The zero value is a valid
-// queue.
+// partialResultQueue wraps internalstream.PartialResultQueue with package-local
+// release semantics for vtprotobuf buffers.
 type partialResultQueue struct {
-	q     []*sppb.PartialResultSet
-	first int
-	last  int
-	n     int // number of elements in queue
+	q *internalstream.PartialResultQueue
 }
 
-// empty returns if the partialResultQueue is empty.
-func (q *partialResultQueue) empty() bool {
-	return q.n == 0
-}
-
-// errEmptyQueue returns error for dequeuing an empty queue.
-func errEmptyQueue() error {
-	return spannerErrorf(codes.OutOfRange, "empty partialResultQueue")
-}
-
-// peekLast returns the last item in partialResultQueue; if the queue
-// is empty, it returns error.
-func (q *partialResultQueue) peekLast() (*sppb.PartialResultSet, error) {
-	if q.empty() {
-		return nil, errEmptyQueue()
-	}
-	return q.q[(q.last+cap(q.q)-1)%cap(q.q)], nil
-}
-
-// push adds an item to the tail of partialResultQueue.
-func (q *partialResultQueue) push(r *sppb.PartialResultSet) {
+func (q *partialResultQueue) pop() receivedPartialResultSet {
 	if q.q == nil {
-		q.q = make([]*sppb.PartialResultSet, 8 /* arbitrary */)
-	}
-	if q.n == cap(q.q) {
-		buf := make([]*sppb.PartialResultSet, cap(q.q)*2)
-		for i := 0; i < q.n; i++ {
-			buf[i] = q.q[(q.first+i)%cap(q.q)]
-		}
-		q.q = buf
-		q.first = 0
-		q.last = q.n
-	}
-	q.q[q.last] = r
-	q.last = (q.last + 1) % cap(q.q)
-	q.n++
-}
-
-// pop removes an item from the head of partialResultQueue and returns it.
-func (q *partialResultQueue) pop() *sppb.PartialResultSet {
-	if q.n == 0 {
 		return nil
 	}
-	r := q.q[q.first]
-	q.q[q.first] = nil
-	q.first = (q.first + 1) % cap(q.q)
-	q.n--
+	return q.q.Pop()
+}
+
+func (q *partialResultQueue) clear() {
+	if q.q == nil {
+		return
+	}
+	q.q.Clear(releasePartialResultSet)
+}
+
+func (q *partialResultQueue) dump() []receivedPartialResultSet {
+	if q.q == nil {
+		return nil
+	}
+	return q.q.Dump()
+}
+
+// resumableStreamDecoderState aliases internalstream.State for in-package tests.
+type resumableStreamDecoderState = internalstream.State
+
+const (
+	unConnected         = internalstream.UnConnected
+	queueingRetryable   = internalstream.QueueingRetryable
+	queueingUnretryable = internalstream.QueueingUnretryable
+	aborted             = internalstream.Aborted
+	finished            = internalstream.Finished
+)
+
+var (
+	// maxBytesBetweenResumeTokens is the maximum amount of bytes that
+	// resumableStreamDecoder in queueingRetryable state can use to queue
+	// PartialResultSets before getting into queueingUnretryable state.
+	maxBytesBetweenResumeTokens = internalstream.DefaultMaxBytesBetweenResumeTokens
+)
+
+// drainStreamTimeout bounds how long the background goroutine spawned after
+// PartialResultSet.Last=true waits for trailing EOF before canceling the stream
+// context.
+const drainStreamTimeout = internalstream.DrainStreamTimeout
+
+// resumableStreamDecoder adapts internalstream.ResumableDecoder for RowIterator
+// with built-in metrics, OpenTelemetry span termination, request-ID headers,
+// and optional spanner_vtproto decoding.
+type resumableStreamDecoder struct {
+	d                        *internalstream.ResumableDecoder
+	stateWitness             func(resumableStreamDecoderState)
+	witnessWired             bool
+	ctx                      context.Context
+	cancel                   func()
+	q                        partialResultQueue
+	bytesBetweenResumeTokens int32
+	np                       receivedPartialResultSet
+	resumeToken              []byte
+	backoff                  gax.Backoff
+	reqIDProvider            requestIDHeaderProvider
+	reqIDInjector            *requestIDWrap
+	vt                       *vtStream
+	streamOperationMetrics
+}
+
+func newResumableStreamDecoder(
+	ctx context.Context,
+	cancel func(),
+	logger *log.Logger,
+	rpc func(ct context.Context, restartToken []byte, opts ...gax.CallOption) (streamingReceiver, error),
+	reqIDProvider requestIDHeaderProvider,
+	retryResourceExhausted bool,
+	allowRetryResourceExhaustedWithoutDelay bool,
+	meterTracerFactory *builtinMetricsTracerFactory,
+	vt *vtStream,
+) *resumableStreamDecoder {
+	r := &resumableStreamDecoder{
+		ctx:                    ctx,
+		cancel:                 cancel,
+		backoff:                DefaultRetryBackoff,
+		reqIDProvider:          reqIDProvider,
+		vt:                     vt,
+		streamOperationMetrics: streamOperationMetrics{meterTracerFactory: meterTracerFactory},
+	}
+	hooks := internalstream.Hooks{
+		Logger:                                  logger,
+		Backoff:                                 DefaultRetryBackoff,
+		MaxBytesBetweenResumeTokens:             atomic.LoadInt32(&maxBytesBetweenResumeTokens),
+		RetryResourceExhausted:                  retryResourceExhausted,
+		AllowRetryResourceExhaustedWithoutDelay: allowRetryResourceExhaustedWithoutDelay,
+		OnAttemptStart: func(attemptCtx context.Context, attempt uint32, _ []byte) (context.Context, []gax.CallOption, error) {
+			riw, err := r.reqIDInjectorOrNew()
+			if err != nil {
+				return attemptCtx, nil, err
+			}
+			r.startAttempt(attemptCtx)
+			return contextWithBuiltinMetricsTracer(attemptCtx, r.mt), []gax.CallOption{riw.withNextRetryAttempt(attempt)}, nil
+		},
+		OnLast: func(st streamingReceiver) {
+			if span := otrace.SpanFromContext(st.Context()); span != nil && span.IsRecording() {
+				span.SetStatus(otcodes.Ok, "Stream finished successfully")
+				span.End()
+			}
+			if r.cancel != nil {
+				// Remove the cancel function to prevent iter.Stop from also calling it.
+				c := r.cancel
+				r.cancel = nil
+				go func() {
+					// A server may keep the stream open after Last=true, and the parent
+					// ctx may never end, so bound how long the drain waits for trailers.
+					timer := time.AfterFunc(drainStreamTimeout, c)
+					drainStream(vt, st)
+					timer.Stop()
+					c()
+				}()
+			}
+			r.reqIDInjector = nil
+		},
+		OnEOF: func(streamingReceiver) {
+			if r.cancel != nil {
+				r.cancel()
+			}
+			r.reqIDInjector = nil
+		},
+	}
+	if meterTracerFactory != nil && meterTracerFactory.enabled {
+		hooks.OnAttemptEnd = func(_ streamingReceiver, err error) {
+			if err == nil {
+				r.endAttempt(codes.OK)
+			} else if r.mt != nil {
+				r.endAttempt(status.Code(err))
+			}
+		}
+	}
+	if vt != nil {
+		hooks.Recv = func(st streamingReceiver) (receivedPartialResultSet, error) {
+			return recvPartialResultSet(vt, st)
+		}
+		hooks.Size = partialResultSetSize
+		hooks.Release = releasePartialResultSet
+	}
+	r.d = internalstream.NewResumableDecoder(ctx, rpc, hooks)
+	r.q.q = r.d.Queue()
 	return r
 }
 
-// clear empties partialResultQueue.
-func (q *partialResultQueue) clear() {
-	*q = partialResultQueue{}
-}
-
-// dump retrieves all items from partialResultQueue and return them in a slice.
-// It is used only in tests.
-func (q *partialResultQueue) dump() []*sppb.PartialResultSet {
-	var dq []*sppb.PartialResultSet
-	for i := q.first; len(dq) < q.n; i = (i + 1) % cap(q.q) {
-		dq = append(dq, q.q[i])
-	}
-	return dq
-}
-
-// resumableStreamDecoderState encodes resumableStreamDecoder's status. See also
-// the comments for resumableStreamDecoder.Next.
-type resumableStreamDecoderState int
-
-const (
-	unConnected         resumableStreamDecoderState = iota // 0
-	queueingRetryable                                      // 1
-	queueingUnretryable                                    // 2
-	aborted                                                // 3
-	finished                                               // 4
-)
-
-// resumableStreamDecoder provides a resumable interface for receiving
-// sppb.PartialResultSet(s) from a given query wrapped by
-// resumableStreamDecoder.rpc().
-type resumableStreamDecoder struct {
-	// state is the current status of resumableStreamDecoder, see also
-	// the comments for resumableStreamDecoder.Next.
-	state resumableStreamDecoderState
-
-	// stateWitness when non-nil is called to observe state change,
-	// used for testing.
-	stateWitness func(resumableStreamDecoderState)
-
-	// ctx is the caller's context, used for cancel/timeout Next().
-	ctx context.Context
-
-	// cancel is the function to cancel the context
-	cancel func()
-
-	// rpc is a factory of streamingReceiver, which might resume
-	// a previous stream from the point encoded in restartToken.
-	// rpc is always a wrapper of a Cloud Spanner query which is
-	// resumable.
-	rpc func(ctx context.Context, restartToken []byte, opts ...gax.CallOption) (streamingReceiver, error)
-
-	// logger is the logger to use.
-	logger *log.Logger
-
-	// stream is the current RPC streaming receiver.
-	stream streamingReceiver
-
-	// q buffers received yet undecoded partial results.
-	q partialResultQueue
-
-	// bytesBetweenResumeTokens is the proxy of the byte size of
-	// PartialResultSets being queued between two resume tokens. Once
-	// bytesBetweenResumeTokens is greater than maxBytesBetweenResumeTokens,
-	// resumableStreamDecoder goes into queueingUnretryable state.
-	bytesBetweenResumeTokens int32
-
-	// maxBytesBetweenResumeTokens is the max number of bytes that can be
-	// buffered between two resume tokens. It is always copied from the global
-	// maxBytesBetweenResumeTokens atomically.
-	maxBytesBetweenResumeTokens int32
-
-	// np is the next sppb.PartialResultSet ready to be returned
-	// to caller of resumableStreamDecoder.Get().
-	np *sppb.PartialResultSet
-
-	// resumeToken stores the resume token that resumableStreamDecoder has
-	// last revealed to caller.
-	resumeToken []byte
-
-	// err is the last error resumableStreamDecoder has encountered so far.
-	err error
-
-	// backoff is used for the retry settings
-	backoff gax.Backoff
-
-	reqIDProvider requestIDHeaderProvider
-
-	retryResourceExhausted                  bool
-	allowRetryResourceExhaustedWithoutDelay bool
-
-	// reqIDInjector is generated once per stream, unless the stream
-	// gets broken and in that case a fresh one is generated.
-	reqIDInjector *requestIDWrap
-	// retryAttempt is is incremented whenever a retry happens, and it is
-	// reset whenever a new reqIDInjector is created afresh.
-	retryAttempt uint32
-}
-
-// newResumableStreamDecoder creates a new resumeableStreamDecoder instance.
-// Parameter rpc should be a function that creates a new stream beginning at the
-// restartToken if non-nil.
-func newResumableStreamDecoder(ctx context.Context, cancel func(), logger *log.Logger, rpc func(ct context.Context, restartToken []byte, opts ...gax.CallOption) (streamingReceiver, error), reqIDProvider requestIDHeaderProvider, retryResourceExhausted bool, allowRetryResourceExhaustedWithoutDelay bool) *resumableStreamDecoder {
-	return &resumableStreamDecoder{
-		ctx:                                     ctx,
-		cancel:                                  cancel,
-		logger:                                  logger,
-		rpc:                                     rpc,
-		maxBytesBetweenResumeTokens:             atomic.LoadInt32(&maxBytesBetweenResumeTokens),
-		backoff:                                 DefaultRetryBackoff,
-		reqIDProvider:                           reqIDProvider,
-		retryResourceExhausted:                  retryResourceExhausted,
-		allowRetryResourceExhaustedWithoutDelay: allowRetryResourceExhaustedWithoutDelay,
-	}
+func (d *resumableStreamDecoder) syncState() {
+	d.resumeToken = d.d.ResumeToken()
+	d.bytesBetweenResumeTokens = d.d.BytesBetweenResumeTokens()
 }
 
 func (d *resumableStreamDecoder) reqIDInjectorOrNew() (*requestIDWrap, error) {
@@ -514,455 +512,96 @@ func (d *resumableStreamDecoder) reqIDInjectorOrNew() (*requestIDWrap, error) {
 			return nil, spannerErrorf(codes.Internal, "request-id header injector is unavailable")
 		}
 		d.reqIDInjector = riw
-		d.retryAttempt = 0
 	}
 	return d.reqIDInjector, nil
 }
 
-// changeState fulfills state transition for resumableStateDecoder.
-func (d *resumableStreamDecoder) changeState(target resumableStreamDecoderState) {
-	if d.state == queueingRetryable && d.state != target {
-		// Reset bytesBetweenResumeTokens because it is only meaningful/changed
-		// under queueingRetryable state.
-		d.bytesBetweenResumeTokens = 0
-	}
-	d.state = target
+func (d *resumableStreamDecoder) next() bool {
 	if d.stateWitness != nil {
-		d.stateWitness(target)
+		if !d.witnessWired {
+			d.witnessWired = true
+			d.d.SetStateWitness(func(s resumableStreamDecoderState) {
+				d.syncState()
+				d.stateWitness(s)
+			})
+		}
+	} else if d.witnessWired {
+		d.witnessWired = false
+		d.d.SetStateWitness(nil)
 	}
+	d.d.SetBackoff(d.backoff)
+	ok := d.d.Next()
+	d.np = d.d.Get()
+	d.syncState()
+	return ok
 }
 
-// isNewResumeToken returns if the observed resume token is different from
-// the one returned from server last time.
-func (d *resumableStreamDecoder) isNewResumeToken(rt []byte) bool {
-	if rt == nil {
-		return false
-	}
-	if bytes.Equal(rt, d.resumeToken) {
-		return false
-	}
-	return true
-}
-
-// Next advances to the next available partial result set.  If error or no
-// more, returns false, call Err to determine if an error was encountered.
-// The following diagram illustrates the state machine of resumableStreamDecoder
-// that Next() implements. Note that state transition can be only triggered by
-// RPC activities.
-/*
-        rpc() fails retryable
-      +---------+
-      |         |    rpc() fails unretryable/ctx timeouts or cancelled
-      |         |   +------------------------------------------------+
-      |         |   |                                                |
-      |         v   |                                                v
-      |     +---+---+---+                       +--------+    +------+--+
-      +-----+unConnected|                       |finished|    | aborted |<----+
-            |           |                       ++-----+-+    +------+--+     |
-            +---+----+--+                        ^     ^             ^        |
-                |    ^                           |     |             |        |
-                |    |                           |     |     recv() fails     |
-                |    |                           |     |             |        |
-                |    |recv() fails retryable     |     |             |        |
-                |    |with valid ctx             |     |             |        |
-                |    |                           |     |             |        |
-      rpc() succeeds |   +-----------------------+     |             |        |
-                |    |   |         recv EOF         recv EOF         |        |
-                |    |   |                             |             |        |
-                v    |   |     Queue size exceeds      |             |        |
-            +---+----+---+----+threshold       +-------+-----------+ |        |
-+---------->+                 +--------------->+                   +-+        |
-|           |queueingRetryable|                |queueingUnretryable|          |
-|           |                 +<---------------+                   |          |
-|           +---+----------+--+ pop() returns  +--+----+-----------+          |
-|               |          |    resume token      |    ^                      |
-|               |          |                      |    |                      |
-|               |          |                      |    |                      |
-+---------------+          |                      |    |                      |
-   recv() succeeds         |                      +----+                      |
-                           |                      recv() succeeds             |
-                           |                                                  |
-                           |                                                  |
-                           |                                                  |
-                           |                                                  |
-                           |                                                  |
-                           +--------------------------------------------------+
-                                               recv() fails unretryable
-
-*/
-var (
-	// maxBytesBetweenResumeTokens is the maximum amount of bytes that
-	// resumableStreamDecoder in queueingRetryable state can use to queue
-	// PartialResultSets before getting into queueingUnretryable state.
-	maxBytesBetweenResumeTokens = int32(128 * 1024 * 1024)
-)
-
-func (d *resumableStreamDecoder) next(mt *builtinMetricsTracer) bool {
-	retryCodes := []codes.Code{codes.Unavailable, codes.Internal}
-	if d.retryResourceExhausted {
-		retryCodes = append(retryCodes, codes.ResourceExhausted)
-	}
-	retryer := onCodesWithResourceExhaustedRetryOption(d.backoff, d.allowRetryResourceExhaustedWithoutDelay, retryCodes...)
-
-	// Setup and track x-goog-request-id in the manual retries for ExecuteStreamingSql.
-	riw, err := d.reqIDInjectorOrNew()
-	if err != nil {
-		d.err = err
-		d.changeState(aborted)
-		return false
-	}
-
-	for {
-		switch d.state {
-		case unConnected:
-			d.retryAttempt++
-			// If no gRPC stream is available, try to initiate one.
-			d.stream, d.err = d.rpc(context.WithValue(d.ctx, metricsTracerKey, mt), d.resumeToken, riw.withNextRetryAttempt(d.retryAttempt))
-			if d.err == nil {
-				d.changeState(queueingRetryable)
-				continue
-			}
-
-			delay, shouldRetry := retryer.Retry(d.err)
-			if !shouldRetry {
-				d.changeState(aborted)
-				continue
-			}
-			trace.TracePrintf(d.ctx, nil, "Backing off stream read for %s", delay)
-			if err := gax.Sleep(d.ctx, delay); err == nil {
-				// record the attempt completion
-				mt.currOp.currAttempt.setStatus(status.Code(d.err).String())
-				recordAttemptCompletion(mt)
-				mt.currOp.incrementAttemptCount()
-				mt.currOp.currAttempt = &attemptTracer{
-					startTime: time.Now(),
-				}
-				// Be explicit about state transition, although the
-				// state doesn't actually change. State transition
-				// will be triggered only by RPC activity, regardless of
-				// whether there is an actual state change or not.
-				d.changeState(unConnected)
-			} else {
-				d.err = err
-				d.changeState(aborted)
-			}
-			continue
-
-		case queueingRetryable:
-			fallthrough
-		case queueingUnretryable:
-			// Receiving queue is not empty.
-			last, err := d.q.peekLast()
-			if err != nil {
-				// Only the case that receiving queue is empty could cause
-				// peekLast to return error and in such case, we should try to
-				// receive from stream.
-				d.tryRecv(mt, retryer)
-				continue
-			}
-			if d.isNewResumeToken(last.ResumeToken) {
-				// Got new resume token, return buffered sppb.PartialResultSets
-				// to caller.
-				d.np = d.q.pop()
-				if d.q.empty() {
-					d.bytesBetweenResumeTokens = 0
-					// The new resume token was just popped out from queue,
-					// record it.
-					d.resumeToken = d.np.ResumeToken
-					d.changeState(queueingRetryable)
-				}
-				return true
-			}
-			if d.bytesBetweenResumeTokens >= d.maxBytesBetweenResumeTokens && d.state == queueingRetryable {
-				d.changeState(queueingUnretryable)
-				continue
-			}
-			if d.state == queueingUnretryable {
-				// When there is no resume token observed, only yield
-				// sppb.PartialResultSets to caller under queueingUnretryable
-				// state.
-				d.np = d.q.pop()
-				return true
-			}
-			// Needs to receive more from gRPC stream till a new resume token
-			// is observed.
-			d.tryRecv(mt, retryer)
-			continue
-		case aborted:
-			// Discard all pending items because none of them should be yield
-			// to caller.
-			d.q.clear()
-			return false
-		case finished:
-			// If query has finished, check if there are still buffered messages.
-			d.reqIDInjector = nil
-			if d.q.empty() {
-				// No buffered PartialResultSet.
-				return false
-			}
-			// Although query has finished, there are still buffered
-			// PartialResultSets.
-			d.np = d.q.pop()
-			return true
-
-		default:
-			logf(d.logger, "Unexpected resumableStreamDecoder.state: %v", d.state)
-			return false
-		}
-	}
-}
-
-// tryRecv attempts to receive a PartialResultSet from gRPC stream.
-func (d *resumableStreamDecoder) tryRecv(mt *builtinMetricsTracer, retryer gax.Retryer) {
-	var res *sppb.PartialResultSet
-	res, d.err = d.stream.Recv()
-	if d.err == nil {
-		d.q.push(res)
-		if res.GetLast() {
-			if span := otrace.SpanFromContext(d.stream.Context()); span != nil && span.IsRecording() {
-				span.SetStatus(otcodes.Ok, "Stream finished successfully")
-				span.End()
-			}
-			if d.cancel != nil {
-				// Remove the cancel function to prevent iter.Stop from also calling it.
-				cancel := d.cancel
-				d.cancel = nil
-				go func() {
-					_, _ = d.stream.Recv()
-					cancel()
-				}()
-			}
-			d.changeState(finished)
-			return
-		}
-		if d.state == queueingRetryable && !d.isNewResumeToken(res.ResumeToken) {
-			d.bytesBetweenResumeTokens += int32(proto.Size(res))
-		}
-		d.changeState(d.state)
-		return
-	}
-
-	if d.err == io.EOF {
-		d.err = nil
-		// Cancel the context after receiving trailers
-		if d.cancel != nil {
-			d.cancel()
-		}
-		d.changeState(finished)
-		return
-	}
-
-	mt.currOp.currAttempt.setStatus(status.Code(d.err).String())
-	recordAttemptCompletion(mt)
-	delay, shouldRetry := retryer.Retry(d.err)
-	if !shouldRetry || d.state != queueingRetryable {
-		d.changeState(aborted)
-		return
-	}
-	if err := gax.Sleep(d.ctx, delay); err != nil {
-		d.err = err
-		d.changeState(aborted)
-		return
-	}
-	mt.currOp.incrementAttemptCount()
-	mt.currOp.currAttempt = &attemptTracer{
-		startTime: time.Now(),
-	}
-	// Clear error and retry the stream.
-	d.err = nil
-	// Discard all queue items (none have resume tokens).
-	d.q.clear()
-	d.stream = nil
-	d.changeState(unConnected)
-	return
-}
-
-// get returns the most recent PartialResultSet generated by a call to next.
-func (d *resumableStreamDecoder) get() *sppb.PartialResultSet {
+func (d *resumableStreamDecoder) get() receivedPartialResultSet {
 	return d.np
 }
 
-// lastErr returns the last non-EOF error encountered.
 func (d *resumableStreamDecoder) lastErr() error {
-	return d.err
+	return d.d.LastErr()
 }
 
-// partialResultSetDecoder assembles PartialResultSet(s) into Cloud Spanner
-// Rows.
+// partialResultSetDecoder adapts internalstream.PartialResultSetDecoder to yield
+// *Row values for RowIterator (and exposes chunk merging for vtproto_stream.go).
+// Note: row and chunked are mutated directly by vtproto_stream.go under the
+// spanner_vtproto build tag.
 type partialResultSetDecoder struct {
+	d       internalstream.PartialResultSetDecoder
+	rawRows [][]*proto3.Value
 	row     Row
-	tx      *sppb.Transaction
-	chunked bool // if true, next value should be merged with last values
-	// entry.
-	ts time.Time // read timestamp
+	chunked bool
+	ts      time.Time
 }
 
-// yield checks we have a complete row, and if so returns it.  A row is not
-// complete if it doesn't have enough columns, or if this is a chunked response
-// and there are no further values to process.
-func (p *partialResultSetDecoder) yield(chunked, last bool) *Row {
-	if len(p.row.vals) == len(p.row.fields) && (!chunked || !last) {
-		// When partialResultSetDecoder gets enough number of Column values.
-		// There are two cases that a new Row should be yield:
-		//
-		//   1. The incoming PartialResultSet is not chunked;
-		//   2. The incoming PartialResultSet is chunked, but the
-		//      proto3.Value being merged is not the last one in
-		//      the PartialResultSet.
-		//
-		// Use a fresh Row to simplify clients that want to use yielded results
-		// after the next row is retrieved. Note that fields is never changed
-		// so it doesn't need to be copied.
-		fresh := Row{
-			fields: p.row.fields,
-			vals:   make([]*proto3.Value, len(p.row.vals)),
-		}
-		copy(fresh.vals, p.row.vals)
-		p.row.vals = p.row.vals[:0] // empty and reuse slice
-		return &fresh
-	}
-	return nil
-}
-
-// yieldTx returns transaction information via caller supplied callback.
 func errChunkedEmptyRow() error {
-	return spannerErrorf(codes.FailedPrecondition, "got invalid chunked PartialResultSet with empty Row")
+	return ToSpannerError(internalstream.ErrChunkedEmptyRow)
 }
 
-// add tries to merge a new PartialResultSet into buffered Row. It returns any
-// rows that have been completed as a result.
+func errMissingRowType() error {
+	return ToSpannerError(internalstream.ErrMissingRowType)
+}
+
 func (p *partialResultSetDecoder) add(r *sppb.PartialResultSet) ([]*Row, *sppb.ResultSetMetadata, error) {
-	var rows []*Row
-	if r.Metadata != nil {
-		// Metadata should only be returned in the first result.
-		if p.row.fields == nil {
-			p.row.fields = r.Metadata.RowType.Fields
-		}
-		if p.tx == nil && r.Metadata.Transaction != nil {
-			p.tx = r.Metadata.Transaction
-			if p.tx.ReadTimestamp != nil {
-				p.ts = time.Unix(p.tx.ReadTimestamp.Seconds, int64(p.tx.ReadTimestamp.Nanos))
-			}
-		}
+	rawRows, md, err := p.d.AppendRows(p.rawRows[:0], r)
+	defer func() {
+		clear(rawRows)
+		p.rawRows = rawRows[:0]
+	}()
+	p.ts = p.d.Timestamp()
+	fields := p.d.Fields()
+	p.row.fields = fields
+	if err != nil {
+		return nil, md, ToSpannerError(err)
 	}
-	if len(r.Values) == 0 {
-		return nil, r.Metadata, nil
+	if len(rawRows) == 0 {
+		return nil, md, nil
 	}
-	if p.chunked {
-		p.chunked = false
-		// Try to merge first value in r.Values into uncompleted row.
-		last := len(p.row.vals) - 1
-		if last < 0 { // confidence check
-			return nil, nil, errChunkedEmptyRow()
-		}
-		var err error
-		// If p is chunked, then we should always try to merge p.last with
-		// r.first.
-		if p.row.vals[last], err = p.merge(p.row.vals[last], r.Values[0]); err != nil {
-			return nil, r.Metadata, err
-		}
-		r.Values = r.Values[1:]
-		// Merge is done, try to yield a complete Row.
-		if row := p.yield(r.ChunkedValue, len(r.Values) == 0); row != nil {
-			rows = append(rows, row)
-		}
+	rows := make([]*Row, len(rawRows))
+	for i, vals := range rawRows {
+		// Clone vals so retaining a single *Row does not pin the entire
+		// PartialResultSet.Values backing array in GC.
+		rows[i] = &Row{fields: fields, vals: slices.Clone(vals)}
 	}
-	for i, v := range r.Values {
-		// The rest values in r can be appened into p directly.
-		p.row.vals = append(p.row.vals, v)
-		// Again, check to see if a complete Row can be yielded because of the
-		// newly added value.
-		if row := p.yield(r.ChunkedValue, i == len(r.Values)-1); row != nil {
-			rows = append(rows, row)
-		}
-	}
-	if r.ChunkedValue {
-		// After dealing with all values in r, if r is chunked then p must be
-		// also chunked.
-		p.chunked = true
-	}
-	return rows, r.Metadata, nil
+	return rows, md, nil
 }
 
-// isMergeable returns if a protobuf Value can be potentially merged with other
-// protobuf Values.
-func (p *partialResultSetDecoder) isMergeable(a *proto3.Value) bool {
-	switch a.Kind.(type) {
-	case *proto3.Value_StringValue:
-		return true
-	case *proto3.Value_ListValue:
-		return true
-	default:
-		return false
-	}
+func (p *partialResultSetDecoder) observeMetadata(metadata *sppb.ResultSetMetadata) {
+	p.d.ObserveMetadata(metadata)
+	p.row.fields = p.d.Fields()
+	p.ts = p.d.Timestamp()
 }
 
-// errIncompatibleMergeTypes returns error for incompatible protobuf types that
-// cannot be merged by partialResultSetDecoder.
-func errIncompatibleMergeTypes(a, b *proto3.Value) error {
-	return spannerErrorf(codes.FailedPrecondition, "incompatible type in chunked PartialResultSet. expected (%T), got (%T)", a.Kind, b.Kind)
-}
-
-// errUnsupportedMergeType returns error for protobuf type that cannot be merged
-// to other protobufs.
-func errUnsupportedMergeType(a *proto3.Value) error {
-	return spannerErrorf(codes.FailedPrecondition, "unsupported type merge (%T)", a.Kind)
-}
-
-// merge tries to combine two protobuf Values if possible.
 func (p *partialResultSetDecoder) merge(a, b *proto3.Value) (*proto3.Value, error) {
-	var err error
-	typeErr := errIncompatibleMergeTypes(a, b)
-	switch t := a.Kind.(type) {
-	case *proto3.Value_StringValue:
-		s, ok := b.Kind.(*proto3.Value_StringValue)
-		if !ok {
-			return nil, typeErr
-		}
-		return &proto3.Value{
-			Kind: &proto3.Value_StringValue{StringValue: t.StringValue + s.StringValue},
-		}, nil
-	case *proto3.Value_ListValue:
-		l, ok := b.Kind.(*proto3.Value_ListValue)
-		if !ok {
-			return nil, typeErr
-		}
-		if l.ListValue == nil || len(l.ListValue.Values) <= 0 {
-			// b is an empty list, just return a.
-			return a, nil
-		}
-		if t.ListValue == nil || len(t.ListValue.Values) <= 0 {
-			// a is an empty list, just return b.
-			return b, nil
-		}
-		if la := len(t.ListValue.Values) - 1; p.isMergeable(t.ListValue.Values[la]) {
-			// When the last item in a is of type String, List or Struct
-			// (encoded into List by Cloud Spanner), try to Merge last item in
-			// a and first item in b.
-			t.ListValue.Values[la], err = p.merge(t.ListValue.Values[la], l.ListValue.Values[0])
-			if err != nil {
-				return nil, err
-			}
-			l.ListValue.Values = l.ListValue.Values[1:]
-		}
-		return &proto3.Value{
-			Kind: &proto3.Value_ListValue{
-				ListValue: &proto3.ListValue{
-					Values: append(t.ListValue.Values, l.ListValue.Values...),
-				},
-			},
-		}, nil
-	default:
-		return nil, errUnsupportedMergeType(a)
+	merged, err := internalstream.MergeValues(a, b)
+	if err != nil {
+		return nil, ToSpannerError(err)
 	}
-
+	return merged, nil
 }
 
-// Done returns if partialResultSetDecoder has already done with all buffered
-// values.
 func (p *partialResultSetDecoder) done() bool {
-	// There is no explicit end of stream marker, but ending part way through a
-	// row is obviously bad, or ending with the last column still awaiting
-	// completion.
-	return len(p.row.vals) == 0 && !p.chunked
+	return p.d.Done() && len(p.row.vals) == 0 && !p.chunked
 }

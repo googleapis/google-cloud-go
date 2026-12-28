@@ -46,7 +46,7 @@ type CreateSnoozeRequest struct {
 	// [project](https://cloud.google.com/monitoring/api/v3#project_name) in which
 	// a `Snooze` should be created. The format is:
 	//
-	//	projects/[PROJECT_ID_OR_NUMBER]
+	//     projects/[PROJECT_ID_OR_NUMBER]
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Required. The `Snooze` to create. Omit the `name` field, as it will be
 	// filled in by the API.
@@ -107,18 +107,18 @@ type ListSnoozesRequest struct {
 	// [project](https://cloud.google.com/monitoring/api/v3#project_name) whose
 	// `Snooze`s should be listed. The format is:
 	//
-	//	projects/[PROJECT_ID_OR_NUMBER]
+	//     projects/[PROJECT_ID_OR_NUMBER]
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Optional. Optional filter to restrict results to the given criteria. The
 	// following fields are supported.
 	//
-	//   - `interval.start_time`
-	//   - `interval.end_time`
+	//   * `interval.start_time`
+	//   * `interval.end_time`
 	//
 	// For example:
 	//
-	//	interval.start_time > "2022-03-11T00:00:00-08:00" AND
-	//	    interval.end_time < "2022-03-12T00:00:00-08:00"
+	//     interval.start_time > "2022-03-11T00:00:00-08:00" AND
+	//         interval.end_time < "2022-03-12T00:00:00-08:00"
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Optional. The maximum number of results to return for a single query. The
 	// server may further constrain the maximum number of results returned in a
@@ -254,7 +254,7 @@ type GetSnoozeRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The ID of the `Snooze` to retrieve. The format is:
 	//
-	//	projects/[PROJECT_ID_OR_NUMBER]/snoozes/[SNOOZE_ID]
+	//     projects/[PROJECT_ID_OR_NUMBER]/snoozes/[SNOOZE_ID]
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -318,19 +318,19 @@ type UpdateSnoozeRequest struct {
 	//
 	// For each field listed in `update_mask`:
 	//
-	//   - If the `Snooze` object supplied in the `UpdateSnoozeRequest` has a
+	//   * If the `Snooze` object supplied in the `UpdateSnoozeRequest` has a
 	//     value for that field, the value of the field in the existing `Snooze`
 	//     will be set to the value of the field in the supplied `Snooze`.
-	//   - If the field does not have a value in the supplied `Snooze`, the field
+	//   * If the field does not have a value in the supplied `Snooze`, the field
 	//     in the existing `Snooze` is set to its default value.
 	//
 	// Fields not listed retain their existing value.
 	//
 	// The following are the field names that are accepted in `update_mask`:
 	//
-	//   - `display_name`
-	//   - `interval.start_time`
-	//   - `interval.end_time`
+	//   * `display_name`
+	//   * `interval.start_time`
+	//   * `interval.end_time`
 	//
 	// That said, the start time and end time of the `Snooze` determines which
 	// fields can legally be updated. Before attempting an update, users should
@@ -389,25 +389,25 @@ var File_google_monitoring_v3_snooze_service_proto protoreflect.FileDescriptor
 
 const file_google_monitoring_v3_snooze_service_proto_rawDesc = "" +
 	"\n" +
-	")google/monitoring/v3/snooze_service.proto\x12\x14google.monitoring.v3\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a!google/monitoring/v3/snooze.proto\x1a google/protobuf/field_mask.proto\"\x92\x01\n" +
-	"\x13CreateSnoozeRequest\x12@\n" +
-	"\x06parent\x18\x01 \x01(\tB(\xe0A\x02\xfaA\"\x12 monitoring.googleapis.com/SnoozeR\x06parent\x129\n" +
-	"\x06snooze\x18\x02 \x01(\v2\x1c.google.monitoring.v3.SnoozeB\x03\xe0A\x02R\x06snooze\"\xb9\x01\n" +
-	"\x12ListSnoozesRequest\x12@\n" +
-	"\x06parent\x18\x01 \x01(\tB(\xe0A\x02\xfaA\"\x12 monitoring.googleapis.com/SnoozeR\x06parent\x12\x1b\n" +
-	"\x06filter\x18\x02 \x01(\tB\x03\xe0A\x01R\x06filter\x12 \n" +
-	"\tpage_size\x18\x04 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	")google/monitoring/v3/snooze_service.proto\x12\x14google.monitoring.v3\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a!google/monitoring/v3/snooze.proto\x1a google/protobuf/field_mask.proto\"\x94\x01\n" +
+	"\x13CreateSnoozeRequest\x12A\n" +
+	"\x06parent\x18\x01 \x01(\tB)\xe2A\x01\x02\xfaA\"\x12 monitoring.googleapis.com/SnoozeR\x06parent\x12:\n" +
+	"\x06snooze\x18\x02 \x01(\v2\x1c.google.monitoring.v3.SnoozeB\x04\xe2A\x01\x02R\x06snooze\"\xbd\x01\n" +
+	"\x12ListSnoozesRequest\x12A\n" +
+	"\x06parent\x18\x01 \x01(\tB)\xe2A\x01\x02\xfaA\"\x12 monitoring.googleapis.com/SnoozeR\x06parent\x12\x1c\n" +
+	"\x06filter\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x06filter\x12!\n" +
+	"\tpage_size\x18\x04 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x05 \x01(\tB\x03\xe0A\x01R\tpageToken\"u\n" +
+	"page_token\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"u\n" +
 	"\x13ListSnoozesResponse\x126\n" +
 	"\asnoozes\x18\x01 \x03(\v2\x1c.google.monitoring.v3.SnoozeR\asnoozes\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"P\n" +
-	"\x10GetSnoozeRequest\x12<\n" +
-	"\x04name\x18\x01 \x01(\tB(\xe0A\x02\xfaA\"\n" +
-	" monitoring.googleapis.com/SnoozeR\x04name\"\x92\x01\n" +
-	"\x13UpdateSnoozeRequest\x129\n" +
-	"\x06snooze\x18\x01 \x01(\v2\x1c.google.monitoring.v3.SnoozeB\x03\xe0A\x02R\x06snooze\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"Q\n" +
+	"\x10GetSnoozeRequest\x12=\n" +
+	"\x04name\x18\x01 \x01(\tB)\xe2A\x01\x02\xfaA\"\n" +
+	" monitoring.googleapis.com/SnoozeR\x04name\"\x94\x01\n" +
+	"\x13UpdateSnoozeRequest\x12:\n" +
+	"\x06snooze\x18\x01 \x01(\v2\x1c.google.monitoring.v3.SnoozeB\x04\xe2A\x01\x02R\x06snooze\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
 	"updateMask2\x98\x06\n" +
 	"\rSnoozeService\x12\x98\x01\n" +
 	"\fCreateSnooze\x12).google.monitoring.v3.CreateSnoozeRequest\x1a\x1c.google.monitoring.v3.Snooze\"?\xdaA\rparent,snooze\x82\xd3\xe4\x93\x02):\x06snooze\"\x1f/v3/{parent=projects/*}/snoozes\x12\x94\x01\n" +

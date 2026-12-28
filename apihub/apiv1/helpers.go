@@ -50,6 +50,8 @@ func getVersionClient() string {
 // DefaultAuthScopes reports the default set of authentication scopes to use with this package.
 func DefaultAuthScopes() []string {
 	return []string{
+		"https://www.googleapis.com/auth/apihub.readonly",
+		"https://www.googleapis.com/auth/apihub.readwrite",
 		"https://www.googleapis.com/auth/cloud-platform",
 	}
 }
@@ -85,6 +87,7 @@ func executeStreamingHTTPRequest(ctx context.Context, client *http.Client, req *
 	}
 	logger.DebugContext(ctx, "api response", "serviceName", serviceName, "rpcName", rpc, "response", internallog.HTTPResponse(resp, nil))
 	if err = googleapi.CheckResponse(resp); err != nil {
+		resp.Body.Close()
 		return nil, err
 	}
 	return resp, nil

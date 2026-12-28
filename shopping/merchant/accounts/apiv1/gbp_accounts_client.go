@@ -256,6 +256,35 @@ func NewGbpAccountsClient(ctx context.Context, opts ...option.ClientOption) (*Gb
 		client.CallOptions.ListGbpAccounts = append(client.CallOptions.ListGbpAccounts, gax.WithClientMetrics(metrics))
 		client.CallOptions.LinkGbpAccount = append(client.CallOptions.LinkGbpAccount, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "merchantapi",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shopping/merchant/accounts/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "merchantapi.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListGbpAccounts = append(client.CallOptions.ListGbpAccounts, gax.WithClientTracing(tracing))
+		client.CallOptions.LinkGbpAccount = append(client.CallOptions.LinkGbpAccount, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "merchantapi",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shopping/merchant/accounts/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "merchantapi.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListGbpAccounts = append(client.CallOptions.ListGbpAccounts, gax.WithClientLogging(logging))
+		client.CallOptions.LinkGbpAccount = append(client.CallOptions.LinkGbpAccount, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -328,11 +357,11 @@ func NewGbpAccountsRESTClient(ctx context.Context, opts ...option.ClientOption) 
 		return nil, err
 	}
 
-	callOpts := defaultGbpAccountsRESTCallOptions()
+	client := GbpAccountsClient{CallOptions: defaultGbpAccountsRESTCallOptions()}
 	c := &gbpAccountsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -349,11 +378,41 @@ func NewGbpAccountsRESTClient(ctx context.Context, opts ...option.ClientOption) 
 			}),
 		)
 
-		callOpts.ListGbpAccounts = append(callOpts.ListGbpAccounts, gax.WithClientMetrics(metrics))
-		callOpts.LinkGbpAccount = append(callOpts.LinkGbpAccount, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListGbpAccounts = append(client.CallOptions.ListGbpAccounts, gax.WithClientMetrics(metrics))
+		client.CallOptions.LinkGbpAccount = append(client.CallOptions.LinkGbpAccount, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "merchantapi",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shopping/merchant/accounts/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "merchantapi.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListGbpAccounts = append(client.CallOptions.ListGbpAccounts, gax.WithClientTracing(tracing))
+		client.CallOptions.LinkGbpAccount = append(client.CallOptions.LinkGbpAccount, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "merchantapi",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shopping/merchant/accounts/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "merchantapi.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListGbpAccounts = append(client.CallOptions.ListGbpAccounts, gax.WithClientLogging(logging))
+		client.CallOptions.LinkGbpAccount = append(client.CallOptions.LinkGbpAccount, gax.WithClientLogging(logging))
 	}
 
-	return &GbpAccountsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultGbpAccountsRESTClientOptions() []option.ClientOption {
@@ -398,9 +457,6 @@ func (c *gbpAccountsGRPCClient) ListGbpAccounts(ctx context.Context, req *accoun
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//merchantapi.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.accounts.v1.GbpAccountsService/ListGbpAccounts")
 	}
@@ -450,9 +506,6 @@ func (c *gbpAccountsGRPCClient) LinkGbpAccount(ctx context.Context, req *account
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//merchantapi.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.accounts.v1.GbpAccountsService/LinkGbpAccount")
 	}
@@ -471,6 +524,11 @@ func (c *gbpAccountsGRPCClient) LinkGbpAccount(ctx context.Context, req *account
 
 // ListGbpAccounts list the GBP accounts for a given merchant.
 func (c *gbpAccountsRESTClient) ListGbpAccounts(ctx context.Context, req *accountspb.ListGbpAccountsRequest, opts ...gax.CallOption) *GbpAccountIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.accounts.v1.GbpAccountsService/ListGbpAccounts")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/accounts/v1/{parent=accounts/*}/gbpAccounts")
+	}
+	opts = append((*c.CallOptions).ListGbpAccounts[0:len((*c.CallOptions).ListGbpAccounts):len((*c.CallOptions).ListGbpAccounts)], opts...)
 	it := &GbpAccountIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -488,6 +546,11 @@ func (c *gbpAccountsRESTClient) ListGbpAccounts(ctx context.Context, req *accoun
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/accounts/v1/%v/gbpAccounts", req.GetParent())
 
 		params := url.Values{}
@@ -502,7 +565,10 @@ func (c *gbpAccountsRESTClient) ListGbpAccounts(ctx context.Context, req *accoun
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -512,6 +578,7 @@ func (c *gbpAccountsRESTClient) ListGbpAccounts(ctx context.Context, req *accoun
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListGbpAccounts")
@@ -563,6 +630,11 @@ func (c *gbpAccountsRESTClient) LinkGbpAccount(ctx context.Context, req *account
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/accounts/v1/%v/gbpAccounts:linkGbpAccount", req.GetParent())
 
 	params := url.Values{}
@@ -576,9 +648,6 @@ func (c *gbpAccountsRESTClient) LinkGbpAccount(ctx context.Context, req *account
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//merchantapi.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.accounts.v1.GbpAccountsService/LinkGbpAccount")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/accounts/v1/{parent=accounts/*}/gbpAccounts:linkGbpAccount")

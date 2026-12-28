@@ -691,6 +691,59 @@ func NewCatalogClient(ctx context.Context, opts ...option.ClientOption) (*Catalo
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "retail",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/retail/apiv2beta",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "retail.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListCatalogs = append(client.CallOptions.ListCatalogs, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCatalog = append(client.CallOptions.UpdateCatalog, gax.WithClientTracing(tracing))
+		client.CallOptions.SetDefaultBranch = append(client.CallOptions.SetDefaultBranch, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDefaultBranch = append(client.CallOptions.GetDefaultBranch, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCompletionConfig = append(client.CallOptions.GetCompletionConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCompletionConfig = append(client.CallOptions.UpdateCompletionConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAttributesConfig = append(client.CallOptions.GetAttributesConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAttributesConfig = append(client.CallOptions.UpdateAttributesConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.AddCatalogAttribute = append(client.CallOptions.AddCatalogAttribute, gax.WithClientTracing(tracing))
+		client.CallOptions.RemoveCatalogAttribute = append(client.CallOptions.RemoveCatalogAttribute, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchRemoveCatalogAttributes = append(client.CallOptions.BatchRemoveCatalogAttributes, gax.WithClientTracing(tracing))
+		client.CallOptions.ReplaceCatalogAttribute = append(client.CallOptions.ReplaceCatalogAttribute, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "retail",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/retail/apiv2beta",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "retail.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListCatalogs = append(client.CallOptions.ListCatalogs, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCatalog = append(client.CallOptions.UpdateCatalog, gax.WithClientLogging(logging))
+		client.CallOptions.SetDefaultBranch = append(client.CallOptions.SetDefaultBranch, gax.WithClientLogging(logging))
+		client.CallOptions.GetDefaultBranch = append(client.CallOptions.GetDefaultBranch, gax.WithClientLogging(logging))
+		client.CallOptions.GetCompletionConfig = append(client.CallOptions.GetCompletionConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCompletionConfig = append(client.CallOptions.UpdateCompletionConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetAttributesConfig = append(client.CallOptions.GetAttributesConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAttributesConfig = append(client.CallOptions.UpdateAttributesConfig, gax.WithClientLogging(logging))
+		client.CallOptions.AddCatalogAttribute = append(client.CallOptions.AddCatalogAttribute, gax.WithClientLogging(logging))
+		client.CallOptions.RemoveCatalogAttribute = append(client.CallOptions.RemoveCatalogAttribute, gax.WithClientLogging(logging))
+		client.CallOptions.BatchRemoveCatalogAttributes = append(client.CallOptions.BatchRemoveCatalogAttributes, gax.WithClientLogging(logging))
+		client.CallOptions.ReplaceCatalogAttribute = append(client.CallOptions.ReplaceCatalogAttribute, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -759,11 +812,11 @@ func NewCatalogRESTClient(ctx context.Context, opts ...option.ClientOption) (*Ca
 		return nil, err
 	}
 
-	callOpts := defaultCatalogRESTCallOptions()
+	client := CatalogClient{CallOptions: defaultCatalogRESTCallOptions()}
 	c := &catalogRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -780,23 +833,77 @@ func NewCatalogRESTClient(ctx context.Context, opts ...option.ClientOption) (*Ca
 			}),
 		)
 
-		callOpts.ListCatalogs = append(callOpts.ListCatalogs, gax.WithClientMetrics(metrics))
-		callOpts.UpdateCatalog = append(callOpts.UpdateCatalog, gax.WithClientMetrics(metrics))
-		callOpts.SetDefaultBranch = append(callOpts.SetDefaultBranch, gax.WithClientMetrics(metrics))
-		callOpts.GetDefaultBranch = append(callOpts.GetDefaultBranch, gax.WithClientMetrics(metrics))
-		callOpts.GetCompletionConfig = append(callOpts.GetCompletionConfig, gax.WithClientMetrics(metrics))
-		callOpts.UpdateCompletionConfig = append(callOpts.UpdateCompletionConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetAttributesConfig = append(callOpts.GetAttributesConfig, gax.WithClientMetrics(metrics))
-		callOpts.UpdateAttributesConfig = append(callOpts.UpdateAttributesConfig, gax.WithClientMetrics(metrics))
-		callOpts.AddCatalogAttribute = append(callOpts.AddCatalogAttribute, gax.WithClientMetrics(metrics))
-		callOpts.RemoveCatalogAttribute = append(callOpts.RemoveCatalogAttribute, gax.WithClientMetrics(metrics))
-		callOpts.BatchRemoveCatalogAttributes = append(callOpts.BatchRemoveCatalogAttributes, gax.WithClientMetrics(metrics))
-		callOpts.ReplaceCatalogAttribute = append(callOpts.ReplaceCatalogAttribute, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListCatalogs = append(client.CallOptions.ListCatalogs, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateCatalog = append(client.CallOptions.UpdateCatalog, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetDefaultBranch = append(client.CallOptions.SetDefaultBranch, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDefaultBranch = append(client.CallOptions.GetDefaultBranch, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetCompletionConfig = append(client.CallOptions.GetCompletionConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateCompletionConfig = append(client.CallOptions.UpdateCompletionConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAttributesConfig = append(client.CallOptions.GetAttributesConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateAttributesConfig = append(client.CallOptions.UpdateAttributesConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.AddCatalogAttribute = append(client.CallOptions.AddCatalogAttribute, gax.WithClientMetrics(metrics))
+		client.CallOptions.RemoveCatalogAttribute = append(client.CallOptions.RemoveCatalogAttribute, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchRemoveCatalogAttributes = append(client.CallOptions.BatchRemoveCatalogAttributes, gax.WithClientMetrics(metrics))
+		client.CallOptions.ReplaceCatalogAttribute = append(client.CallOptions.ReplaceCatalogAttribute, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "retail",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/retail/apiv2beta",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "retail.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListCatalogs = append(client.CallOptions.ListCatalogs, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCatalog = append(client.CallOptions.UpdateCatalog, gax.WithClientTracing(tracing))
+		client.CallOptions.SetDefaultBranch = append(client.CallOptions.SetDefaultBranch, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDefaultBranch = append(client.CallOptions.GetDefaultBranch, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCompletionConfig = append(client.CallOptions.GetCompletionConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCompletionConfig = append(client.CallOptions.UpdateCompletionConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAttributesConfig = append(client.CallOptions.GetAttributesConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAttributesConfig = append(client.CallOptions.UpdateAttributesConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.AddCatalogAttribute = append(client.CallOptions.AddCatalogAttribute, gax.WithClientTracing(tracing))
+		client.CallOptions.RemoveCatalogAttribute = append(client.CallOptions.RemoveCatalogAttribute, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchRemoveCatalogAttributes = append(client.CallOptions.BatchRemoveCatalogAttributes, gax.WithClientTracing(tracing))
+		client.CallOptions.ReplaceCatalogAttribute = append(client.CallOptions.ReplaceCatalogAttribute, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "retail",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/retail/apiv2beta",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "retail.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListCatalogs = append(client.CallOptions.ListCatalogs, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCatalog = append(client.CallOptions.UpdateCatalog, gax.WithClientLogging(logging))
+		client.CallOptions.SetDefaultBranch = append(client.CallOptions.SetDefaultBranch, gax.WithClientLogging(logging))
+		client.CallOptions.GetDefaultBranch = append(client.CallOptions.GetDefaultBranch, gax.WithClientLogging(logging))
+		client.CallOptions.GetCompletionConfig = append(client.CallOptions.GetCompletionConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCompletionConfig = append(client.CallOptions.UpdateCompletionConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetAttributesConfig = append(client.CallOptions.GetAttributesConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAttributesConfig = append(client.CallOptions.UpdateAttributesConfig, gax.WithClientLogging(logging))
+		client.CallOptions.AddCatalogAttribute = append(client.CallOptions.AddCatalogAttribute, gax.WithClientLogging(logging))
+		client.CallOptions.RemoveCatalogAttribute = append(client.CallOptions.RemoveCatalogAttribute, gax.WithClientLogging(logging))
+		client.CallOptions.BatchRemoveCatalogAttributes = append(client.CallOptions.BatchRemoveCatalogAttributes, gax.WithClientLogging(logging))
+		client.CallOptions.ReplaceCatalogAttribute = append(client.CallOptions.ReplaceCatalogAttribute, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
-	return &CatalogClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultCatalogRESTClientOptions() []option.ClientOption {
@@ -841,9 +948,6 @@ func (c *catalogGRPCClient) ListCatalogs(ctx context.Context, req *retailpb.List
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//retail.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2beta.CatalogService/ListCatalogs")
 	}
@@ -914,9 +1018,6 @@ func (c *catalogGRPCClient) SetDefaultBranch(ctx context.Context, req *retailpb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//retail.googleapis.com/%v", req.GetCatalog()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2beta.CatalogService/SetDefaultBranch")
 	}
@@ -934,9 +1035,6 @@ func (c *catalogGRPCClient) GetDefaultBranch(ctx context.Context, req *retailpb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//retail.googleapis.com/%v", req.GetCatalog()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2beta.CatalogService/GetDefaultBranch")
 	}
@@ -958,9 +1056,6 @@ func (c *catalogGRPCClient) GetCompletionConfig(ctx context.Context, req *retail
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//retail.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2beta.CatalogService/GetCompletionConfig")
 	}
@@ -1003,9 +1098,6 @@ func (c *catalogGRPCClient) GetAttributesConfig(ctx context.Context, req *retail
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//retail.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2beta.CatalogService/GetAttributesConfig")
 	}
@@ -1048,9 +1140,6 @@ func (c *catalogGRPCClient) AddCatalogAttribute(ctx context.Context, req *retail
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//retail.googleapis.com/%v", req.GetAttributesConfig()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2beta.CatalogService/AddCatalogAttribute")
 	}
@@ -1072,9 +1161,6 @@ func (c *catalogGRPCClient) RemoveCatalogAttribute(ctx context.Context, req *ret
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//retail.googleapis.com/%v", req.GetAttributesConfig()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2beta.CatalogService/RemoveCatalogAttribute")
 	}
@@ -1096,9 +1182,6 @@ func (c *catalogGRPCClient) BatchRemoveCatalogAttributes(ctx context.Context, re
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//retail.googleapis.com/%v", req.GetAttributesConfig()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2beta.CatalogService/BatchRemoveCatalogAttributes")
 	}
@@ -1120,9 +1203,6 @@ func (c *catalogGRPCClient) ReplaceCatalogAttribute(ctx context.Context, req *re
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//retail.googleapis.com/%v", req.GetAttributesConfig()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2beta.CatalogService/ReplaceCatalogAttribute")
 	}
@@ -1212,6 +1292,11 @@ func (c *catalogGRPCClient) ListOperations(ctx context.Context, req *longrunning
 // ListCatalogs lists all the Catalogs associated
 // with the project.
 func (c *catalogRESTClient) ListCatalogs(ctx context.Context, req *retailpb.ListCatalogsRequest, opts ...gax.CallOption) *CatalogIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2beta.CatalogService/ListCatalogs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta/{parent=projects/*/locations/*}/catalogs")
+	}
+	opts = append((*c.CallOptions).ListCatalogs[0:len((*c.CallOptions).ListCatalogs):len((*c.CallOptions).ListCatalogs)], opts...)
 	it := &CatalogIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1229,6 +1314,11 @@ func (c *catalogRESTClient) ListCatalogs(ctx context.Context, req *retailpb.List
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v2beta/%v/catalogs", req.GetParent())
 
 		params := url.Values{}
@@ -1243,7 +1333,10 @@ func (c *catalogRESTClient) ListCatalogs(ctx context.Context, req *retailpb.List
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1253,6 +1346,7 @@ func (c *catalogRESTClient) ListCatalogs(ctx context.Context, req *retailpb.List
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListCatalogs")
@@ -1299,6 +1393,11 @@ func (c *catalogRESTClient) UpdateCatalog(ctx context.Context, req *retailpb.Upd
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetCatalog().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v2beta/%v", req.GetCatalog().GetName())
@@ -1403,6 +1502,11 @@ func (c *catalogRESTClient) SetDefaultBranch(ctx context.Context, req *retailpb.
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetCatalog(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2beta/%v:setDefaultBranch", req.GetCatalog())
 
 	params := url.Values{}
@@ -1416,13 +1520,11 @@ func (c *catalogRESTClient) SetDefaultBranch(ctx context.Context, req *retailpb.
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//retail.googleapis.com/%v", req.GetCatalog()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2beta.CatalogService/SetDefaultBranch")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta/{catalog=projects/*/locations/*/catalogs/*}:setDefaultBranch")
 	}
+	opts = append((*c.CallOptions).SetDefaultBranch[0:len((*c.CallOptions).SetDefaultBranch):len((*c.CallOptions).SetDefaultBranch)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1447,6 +1549,11 @@ func (c *catalogRESTClient) GetDefaultBranch(ctx context.Context, req *retailpb.
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetCatalog(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2beta/%v:getDefaultBranch", req.GetCatalog())
 
 	params := url.Values{}
@@ -1460,9 +1567,6 @@ func (c *catalogRESTClient) GetDefaultBranch(ctx context.Context, req *retailpb.
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//retail.googleapis.com/%v", req.GetCatalog()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2beta.CatalogService/GetDefaultBranch")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta/{catalog=projects/*/locations/*/catalogs/*}:getDefaultBranch")
@@ -1504,6 +1608,11 @@ func (c *catalogRESTClient) GetCompletionConfig(ctx context.Context, req *retail
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -1517,9 +1626,6 @@ func (c *catalogRESTClient) GetCompletionConfig(ctx context.Context, req *retail
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//retail.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2beta.CatalogService/GetCompletionConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta/{name=projects/*/locations/*/catalogs/*/completionConfig}")
@@ -1567,6 +1673,11 @@ func (c *catalogRESTClient) UpdateCompletionConfig(ctx context.Context, req *ret
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetCompletionConfig().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v2beta/%v", req.GetCompletionConfig().GetName())
@@ -1630,6 +1741,11 @@ func (c *catalogRESTClient) GetAttributesConfig(ctx context.Context, req *retail
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -1643,9 +1759,6 @@ func (c *catalogRESTClient) GetAttributesConfig(ctx context.Context, req *retail
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//retail.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2beta.CatalogService/GetAttributesConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta/{name=projects/*/locations/*/catalogs/*/attributesConfig}")
@@ -1700,6 +1813,11 @@ func (c *catalogRESTClient) UpdateAttributesConfig(ctx context.Context, req *ret
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetAttributesConfig().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v2beta/%v", req.GetAttributesConfig().GetName())
@@ -1774,6 +1892,11 @@ func (c *catalogRESTClient) AddCatalogAttribute(ctx context.Context, req *retail
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetAttributesConfig(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2beta/%v:addCatalogAttribute", req.GetAttributesConfig())
 
 	params := url.Values{}
@@ -1787,9 +1910,6 @@ func (c *catalogRESTClient) AddCatalogAttribute(ctx context.Context, req *retail
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//retail.googleapis.com/%v", req.GetAttributesConfig()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2beta.CatalogService/AddCatalogAttribute")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta/{attributes_config=projects/*/locations/*/catalogs/*/attributesConfig}:addCatalogAttribute")
@@ -1842,6 +1962,11 @@ func (c *catalogRESTClient) RemoveCatalogAttribute(ctx context.Context, req *ret
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetAttributesConfig(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2beta/%v:removeCatalogAttribute", req.GetAttributesConfig())
 
 	params := url.Values{}
@@ -1855,9 +1980,6 @@ func (c *catalogRESTClient) RemoveCatalogAttribute(ctx context.Context, req *ret
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//retail.googleapis.com/%v", req.GetAttributesConfig()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2beta.CatalogService/RemoveCatalogAttribute")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta/{attributes_config=projects/*/locations/*/catalogs/*/attributesConfig}:removeCatalogAttribute")
@@ -1907,6 +2029,11 @@ func (c *catalogRESTClient) BatchRemoveCatalogAttributes(ctx context.Context, re
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetAttributesConfig(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2beta/%v:batchRemoveCatalogAttributes", req.GetAttributesConfig())
 
 	params := url.Values{}
@@ -1920,9 +2047,6 @@ func (c *catalogRESTClient) BatchRemoveCatalogAttributes(ctx context.Context, re
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//retail.googleapis.com/%v", req.GetAttributesConfig()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2beta.CatalogService/BatchRemoveCatalogAttributes")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta/{attributes_config=projects/*/locations/*/catalogs/*/attributesConfig}:batchRemoveCatalogAttributes")
@@ -1977,6 +2101,11 @@ func (c *catalogRESTClient) ReplaceCatalogAttribute(ctx context.Context, req *re
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetAttributesConfig(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2beta/%v:replaceCatalogAttribute", req.GetAttributesConfig())
 
 	params := url.Values{}
@@ -1990,9 +2119,6 @@ func (c *catalogRESTClient) ReplaceCatalogAttribute(ctx context.Context, req *re
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//retail.googleapis.com/%v", req.GetAttributesConfig()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2beta.CatalogService/ReplaceCatalogAttribute")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta/{attributes_config=projects/*/locations/*/catalogs/*/attributesConfig}:replaceCatalogAttribute")
@@ -2032,6 +2158,11 @@ func (c *catalogRESTClient) ReplaceCatalogAttribute(ctx context.Context, req *re
 func (c *catalogRESTClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v2beta/%v", req.GetName())
@@ -2084,6 +2215,11 @@ func (c *catalogRESTClient) GetOperation(ctx context.Context, req *longrunningpb
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *catalogRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta/{name=projects/*/locations/*/catalogs/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2099,6 +2235,11 @@ func (c *catalogRESTClient) ListOperations(ctx context.Context, req *longrunning
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v2beta/%v/operations", req.GetName())
@@ -2121,7 +2262,10 @@ func (c *catalogRESTClient) ListOperations(ctx context.Context, req *longrunning
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2131,6 +2275,7 @@ func (c *catalogRESTClient) ListOperations(ctx context.Context, req *longrunning
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")
