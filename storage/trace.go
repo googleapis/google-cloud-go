@@ -312,18 +312,32 @@ func endSpan(ctx context.Context, err error) {
 // this span, and the span status is set in the form of a code and a
 // description.
 func finishSpan(ctx context.Context, err error) {
+	finishSpanWithErrorType(ctx, err, "")
+}
+
+// finishSpanWithErrorType completes the span in ctx, overriding the error.type
+// attribute with errorType when err and errorType are non-empty.
+func finishSpanWithErrorType(ctx context.Context, err error, errorType string) {
 	// TODO: Remove internalTrace upon experimental launch.
 	if !isOTelTracingDevEnabled() {
 		internalTrace.EndSpan(ctx, err)
-	} else {
-		span := trace.SpanFromContext(ctx)
-		if err != nil {
-			span.SetAttributes(errorAttributes(ctx, err)...)
-			span.SetStatus(otelcodes.Error, err.Error())
-			span.RecordError(err)
-		}
-		span.End()
+		return
 	}
+	span := trace.SpanFromContext(ctx)
+	if err != nil {
+		if errorType != "" {
+			attrs := []attribute.KeyValue{attribute.String("error.type", errorType)}
+			if domain := errorDomain(err); domain != "" {
+				attrs = append(attrs, attribute.String("gcp.errors.domain", domain))
+			}
+			span.SetAttributes(attrs...)
+		} else {
+			span.SetAttributes(errorAttributes(ctx, err)...)
+		}
+		span.SetStatus(otelcodes.Error, err.Error())
+		span.RecordError(err)
+	}
+	span.End()
 }
 
 // getCommonTraceOptions makes a SpanStartOption with common attributes.
@@ -439,6 +453,7 @@ func (attemptStatsHandler) TagRPC(ctx context.Context, info *stats.RPCTagInfo) c
 	if chunkSize, ok := ctx.Value(uploadChunkSizeKey).(int64); ok && chunkSize > 0 &&
 		info != nil && strings.HasSuffix(info.FullMethodName, "/BidiWriteObject") {
 		ctx = context.WithValue(ctx, grpcUploadChunkKey, &grpcUploadChunkTracker{
+			// Keep the attempt ctx's cancel cause (stall aborts -> TIMEOUT) while parenting chunk spans to the operation span.
 			parentCtx: withSpanFrom(ctx, attempt.parentCtx),
 			chunkSize: chunkSize,
 		})
@@ -860,7 +875,7 @@ func (p *tracedTokenProvider) Token(ctx context.Context) (*auth.Token, error) {
 		return tok, err
 	}
 	ctx, _ = startSpan(ctx, "Auth.RefreshAccessToken", trace.WithTimestamp(start))
-	finishSpan(ctx, err)
+	finishSpanWithErrorType(ctx, err, credentialRefreshErrorType(ctx, err))
 	return tok, err
 }
 

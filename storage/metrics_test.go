@@ -33,7 +33,6 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
-	"testing/iotest"
 	"time"
 
 	"cloud.google.com/go/auth"
@@ -1995,6 +1994,9 @@ func TestRefineCancelled(t *testing.T) {
 	httpChunkTimeoutCtx, httpChunkTimeoutCancel := context.WithCancelCause(t.Context())
 	httpChunkTimeoutCancel(context.DeadlineExceeded)
 
+	wrappedDeadlineCtx, wrappedDeadlineCancel := context.WithCancelCause(t.Context())
+	wrappedDeadlineCancel(fmt.Errorf("app: %w", context.DeadlineExceeded))
+
 	userCtx, userCancel := context.WithCancel(t.Context())
 	userCancel()
 
@@ -2007,6 +2009,7 @@ func TestRefineCancelled(t *testing.T) {
 		{name: "read stall timeout cause", ctx: readCtx, errorType: "CANCELLED", want: "TIMEOUT"},
 		{name: "write stall timeout cause", ctx: writeCtx, errorType: "CANCELLED", want: "TIMEOUT"},
 		{name: "http chunk transfer timeout cause", ctx: httpChunkTimeoutCtx, errorType: "CANCELLED", want: "TIMEOUT"},
+		{name: "wrapped deadline cause stays cancelled", ctx: wrappedDeadlineCtx, errorType: "CANCELLED", want: "CANCELLED"},
 		{name: "user context cancel", ctx: userCtx, errorType: "CANCELLED", want: "CANCELLED"},
 		{name: "nil context", ctx: nil, errorType: "CANCELLED", want: "CANCELLED"},
 		{name: "non-cancelled error type", ctx: readCtx, errorType: "CONNECTION_ERROR", want: "CONNECTION_ERROR"},
@@ -2019,139 +2022,59 @@ func TestRefineCancelled(t *testing.T) {
 	}
 }
 
-func TestHTTPChunkTransferTimeoutCancelCause_RecordsTimeoutMetrics(t *testing.T) {
-	const uploadURL = "https://storage.googleapis.com/upload/storage/v1/b/bkt/o?uploadType=resumable&upload_id=u1"
-	respHeader := http.Header{}
-	respHeader.Set(uploadIDHeader, "test-id")
-
+func TestRecordOp_CancelCause(t *testing.T) {
 	for _, tc := range []struct {
-		name              string
-		midBody           bool
-		wantTimeoutStatus string
+		name  string
+		mkCtx func(*testing.T) context.Context
+		err   error
+		want  string
 	}{
-		{name: "pre_header_abort", wantTimeoutStatus: "0"},
-		{name: "mid_body_abort", midBody: true, wantTimeoutStatus: "200"},
+		{
+			name: "caller_deadline_cancel_cause",
+			mkCtx: func(t *testing.T) context.Context {
+				ctx, cancel := context.WithCancelCause(t.Context())
+				cancel(context.DeadlineExceeded)
+				return ctx
+			},
+			err:  context.Canceled,
+			want: "TIMEOUT",
+		},
+		{
+			name: "retry_exhausted_deadline_wrapped_cancel",
+			mkCtx: func(t *testing.T) context.Context {
+				ctx, cancel := context.WithDeadline(t.Context(), time.Now().Add(-time.Second))
+				t.Cleanup(cancel)
+				return ctx
+			},
+			err:  wrappedCallErr{ctxErr: context.DeadlineExceeded, wrappedErr: context.Canceled},
+			want: "TIMEOUT",
+		},
+		{
+			name: "caller_plain_cancel",
+			mkCtx: func(t *testing.T) context.Context {
+				ctx, cancel := context.WithCancel(t.Context())
+				cancel()
+				return ctx
+			},
+			err:  context.Canceled,
+			want: "CANCELLED",
+		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			cm, mr := newTestMetrics(t, false)
-			opCtx, _ := cm.startOperation(t.Context(), "WriteObject", true)
-
-			rt := &metricsRoundTripper{
-				metrics: cm,
-				base: roundTripFunc(func(req *http.Request) (*http.Response, error) {
-					if err := req.Context().Err(); err != nil {
-						if !tc.midBody {
-							return nil, err
-						}
-						return &http.Response{StatusCode: http.StatusOK, Header: respHeader, Body: io.NopCloser(iotest.ErrReader(err))}, nil
-					}
-					return &http.Response{StatusCode: http.StatusOK, Header: respHeader, Body: io.NopCloser(strings.NewReader(`{"name":"obj"}`))}, nil
-				}),
-			}
-			send := func(ctx context.Context, attempt int) (*http.Response, error) {
-				req, err := http.NewRequestWithContext(ctx, http.MethodPost, uploadURL, nil)
-				if err != nil {
-					t.Fatalf("NewRequestWithContext(%d): %v", attempt, err)
-				}
-				req.Header.Set(xGoogHTTPHeaderKey, fmt.Sprintf("gl-go/1.26 gdcl/0.320.0 gccl-invocation-id/inv-1 gccl-attempt-count/%d", attempt))
-				return rt.RoundTrip(req)
-			}
-
-			timeoutCtx, cancel := context.WithCancelCause(opCtx)
-			cancel(context.DeadlineExceeded)
-			resp, err := send(timeoutCtx, 1)
-			if !tc.midBody {
-				if !errors.Is(err, context.Canceled) {
-					t.Fatalf("attempt 1 err = %v, want context.Canceled", err)
-				}
-			} else {
-				if err != nil {
-					t.Fatalf("attempt 1 err = %v, want nil", err)
-				}
-				_, readErr := io.ReadAll(resp.Body)
-				_ = resp.Body.Close()
-				if !errors.Is(readErr, context.Canceled) {
-					t.Fatalf("attempt 1 body err = %v, want context.Canceled", readErr)
-				}
-			}
-			resp, err = send(opCtx, 2)
-			if err != nil {
-				t.Fatalf("attempt 2 err = %v, want nil", err)
-			}
-			if _, err := io.ReadAll(resp.Body); err != nil {
-				t.Fatalf("attempt 2 body err = %v, want nil", err)
-			}
-			_ = resp.Body.Close()
-
-			if got := sumRetryPoints(t, mr, map[string]string{
-				"error.type": "TIMEOUT", "gcp.storage.operation": "WriteObject",
-				"network.path": networkPathCloud, "rpc.system.name": "http", "server.address": "storage.googleapis.com",
-			}); got != 1 {
-				t.Errorf("retries{TIMEOUT} = %d, want 1", got)
-			}
+			opCtx, state := cm.startOperation(tc.mkCtx(t), "WriteObject", true)
+			state.recordOp(opCtx, tc.err)
 
 			got := collectMetrics(t, mr)
-			if _, ok := got["gcp.storage.client.server.unreached"]; ok {
-				t.Errorf("gcp.storage.client.server.unreached should not be recorded")
+			ops, ok := got["gcp.storage.client.operations"].Data.(metricdata.Sum[int64])
+			if !ok || len(ops.DataPoints) != 1 || getAttr(ops.DataPoints[0], "error.type") != tc.want {
+				t.Errorf("operations = %+v, want 1 %s datapoint", got["gcp.storage.client.operations"].Data, tc.want)
 			}
-			// Mid-body attempts/errors are recorded on header receipt until #21214 defers recording to body completion.
-			if !tc.midBody {
-				for _, name := range []string{"gcp.storage.client.attempts", "gcp.storage.client.errors"} {
-					sum, ok := got[name].Data.(metricdata.Sum[int64])
-					if !ok {
-						t.Errorf("%s missing or wrong type: %T", name, got[name].Data)
-						continue
-					}
-					var n int64
-					for _, dp := range sum.DataPoints {
-						if getAttr(dp, "error.type") == "TIMEOUT" {
-							n += dp.Value
-						}
-					}
-					if n != 1 {
-						t.Errorf("%s{TIMEOUT} = %d, want 1", name, n)
-					}
-				}
-			}
-			hist, ok := got["http.client.request.duration"].Data.(metricdata.Histogram[float64])
-			if !ok || len(hist.DataPoints) != 2 {
-				t.Errorf("http.client.request.duration = %+v, want 2 datapoints", got["http.client.request.duration"].Data)
-				return
-			}
-			var gotTimeout, gotOK uint64
-			for _, dp := range hist.DataPoints {
-				status := getHistAttr(dp, "http.response.status_code")
-				switch et := getHistAttr(dp, "error.type"); {
-				case et == "TIMEOUT" && status == tc.wantTimeoutStatus:
-					gotTimeout += dp.Count
-				case et == "OK" && status == "200":
-					gotOK += dp.Count
-				}
-			}
-			if gotTimeout != 1 || gotOK != 1 {
-				t.Errorf("http.client.request.duration counts: TIMEOUT(status=%s)=%d, OK(status=200)=%d; want 1, 1",
-					tc.wantTimeoutStatus, gotTimeout, gotOK)
+			dur, ok := got["gcp.client.request.duration"].Data.(metricdata.Histogram[float64])
+			if !ok || len(dur.DataPoints) != 1 || getHistAttr(dur.DataPoints[0], "error.type") != tc.want {
+				t.Errorf("request.duration = %+v, want 1 %s datapoint", got["gcp.client.request.duration"].Data, tc.want)
 			}
 		})
-	}
-}
-
-func TestRecordOp_DeadlineCancelCause(t *testing.T) {
-	cm, mr := newTestMetrics(t, false)
-	timeoutCtx, cancel := context.WithCancelCause(t.Context())
-	cancel(context.DeadlineExceeded)
-
-	opCtx, state := cm.startOperation(timeoutCtx, "WriteObject", true)
-	state.recordOp(opCtx, context.Canceled)
-
-	got := collectMetrics(t, mr)
-	ops, ok := got["gcp.storage.client.operations"].Data.(metricdata.Sum[int64])
-	if !ok || len(ops.DataPoints) != 1 || getAttr(ops.DataPoints[0], "error.type") != "TIMEOUT" {
-		t.Errorf("operations = %+v, want 1 TIMEOUT datapoint", got["gcp.storage.client.operations"].Data)
-	}
-	dur, ok := got["gcp.client.request.duration"].Data.(metricdata.Histogram[float64])
-	if !ok || len(dur.DataPoints) != 1 || getHistAttr(dur.DataPoints[0], "error.type") != "TIMEOUT" {
-		t.Errorf("request.duration = %+v, want 1 TIMEOUT datapoint", got["gcp.client.request.duration"].Data)
 	}
 }
 
@@ -2482,9 +2405,9 @@ func TestRecordCredentialRefreshDuration(t *testing.T) {
 
 	timeoutCtx, cancel := context.WithCancelCause(ctx)
 	cancel(context.DeadlineExceeded)
-	for i := 0; i < 8; i++ {
+	for i := 1; i <= 8; i++ {
 		callCtx := ctx
-		if i == 6 {
+		if i == 7 { // matches mock case 7
 			callCtx = timeoutCtx
 		}
 		_, _ = creds.TokenProvider.Token(callCtx)

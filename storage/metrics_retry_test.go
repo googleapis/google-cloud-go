@@ -101,57 +101,128 @@ func TestParseRetryInfo(t *testing.T) {
 }
 
 func TestHTTPRetryMidBodyUnexpectedEOFAttribution(t *testing.T) {
-	cm, mr := newTestMetrics(t, false)
-	ctx, state := cm.startOperation(context.Background(), "GetObject", true)
+	// The DeadlineExceeded cancel cause simulates gensupport's ChunkTransferTimeout abort (googleapis/google-api-go-client#3882).
+	for _, tc := range []struct {
+		name           string
+		cancelCause    error
+		attempt1Err    error
+		midBody        bool
+		wantErrType    string
+		wantFailStatus string
+	}{
+		{
+			name:           "mid_body_unexpected_eof",
+			attempt1Err:    io.ErrUnexpectedEOF,
+			midBody:        true,
+			wantErrType:    "CONNECTION_ERROR",
+			wantFailStatus: "200",
+		},
+		{
+			name:           "pre_header_chunk_timeout_cancel_cause",
+			cancelCause:    context.DeadlineExceeded,
+			attempt1Err:    context.Canceled,
+			wantErrType:    "TIMEOUT",
+			wantFailStatus: "0",
+		},
+		{
+			name:           "mid_body_chunk_timeout_cancel_cause",
+			cancelCause:    context.DeadlineExceeded,
+			attempt1Err:    context.Canceled,
+			midBody:        true,
+			wantErrType:    "TIMEOUT",
+			wantFailStatus: "200",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			cm, mr := newTestMetrics(t, false)
+			ctx, state := cm.startOperation(t.Context(), "GetObject", true)
 
-	var attempt int
-	rt := &metricsRoundTripper{
-		base: roundTripFunc(func(r *http.Request) (*http.Response, error) {
-			attempt++
-			if attempt == 1 {
-				return &http.Response{
-					StatusCode: http.StatusOK,
-					Header:     make(http.Header),
-					Body:       io.NopCloser(iotest.ErrReader(io.ErrUnexpectedEOF)),
-				}, nil
+			var attempt int
+			rt := &metricsRoundTripper{
+				base: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+					attempt++
+					if attempt == 1 {
+						if !tc.midBody {
+							return nil, tc.attempt1Err
+						}
+						return &http.Response{
+							StatusCode: http.StatusOK,
+							Header:     make(http.Header),
+							Body:       io.NopCloser(iotest.ErrReader(tc.attempt1Err)),
+						}, nil
+					}
+					return &http.Response{
+						StatusCode: http.StatusOK,
+						Header:     make(http.Header),
+						Body:       io.NopCloser(http.NoBody),
+					}, nil
+				}),
+				metrics: cm,
 			}
-			return &http.Response{
-				StatusCode: http.StatusOK,
-				Header:     make(http.Header),
-				Body:       io.NopCloser(http.NoBody),
-			}, nil
-		}),
-		metrics: cm,
-	}
-	for n := 1; n <= 2; n++ {
-		req, err := http.NewRequestWithContext(ctx, http.MethodGet, "https://storage.googleapis.com/storage/v1/b/bkt/o/obj", nil)
-		if err != nil {
-			t.Fatalf("NewRequest: %v", err)
-		}
-		req.Header.Set(xGoogHTTPHeaderKey, fmt.Sprintf("gccl-invocation-id/body-eof gccl-attempt-count/%d", n))
-		resp, err := rt.RoundTrip(req)
-		if err != nil {
-			t.Fatalf("RoundTrip(%d): %v", n, err)
-		}
-		_, readErr := io.ReadAll(resp.Body)
-		if n == 1 && !errors.Is(readErr, io.ErrUnexpectedEOF) {
-			t.Fatalf("attempt 1 ReadAll() err = %v, want io.ErrUnexpectedEOF", readErr)
-		}
-		if n == 2 && readErr != nil {
-			t.Fatalf("attempt 2 ReadAll() err = %v, want nil", readErr)
-		}
-		_ = resp.Body.Close()
-	}
-	state.recordOp(ctx, nil)
 
-	if got := sumRetryPoints(t, mr, map[string]string{
-		"error.type":            "CONNECTION_ERROR",
-		"gcp.storage.operation": "GetObject",
-		"network.path":          networkPathCloud,
-		"rpc.system.name":       "http",
-		"server.address":        "storage.googleapis.com",
-	}); got != 1 {
-		t.Errorf("retries{CONNECTION_ERROR} after mid-body UnexpectedEOF = %d, want 1", got)
+			for n := 1; n <= 2; n++ {
+				reqCtx := ctx
+				if n == 1 && tc.cancelCause != nil {
+					var cancel context.CancelCauseFunc
+					reqCtx, cancel = context.WithCancelCause(ctx)
+					cancel(tc.cancelCause)
+				}
+				req, err := http.NewRequestWithContext(reqCtx, http.MethodGet, "https://storage.googleapis.com/storage/v1/b/bkt/o/obj", nil)
+				if err != nil {
+					t.Fatalf("NewRequest: %v", err)
+				}
+				req.Header.Set(xGoogHTTPHeaderKey, fmt.Sprintf("gccl-invocation-id/body-eof gccl-attempt-count/%d", n))
+				resp, err := rt.RoundTrip(req)
+				if n == 1 && !tc.midBody {
+					if !errors.Is(err, tc.attempt1Err) {
+						t.Fatalf("attempt 1 RoundTrip() err = %v, want %v", err, tc.attempt1Err)
+					}
+					continue
+				}
+				if err != nil {
+					t.Fatalf("RoundTrip(%d): %v", n, err)
+				}
+				_, readErr := io.ReadAll(resp.Body)
+				if n == 1 && !errors.Is(readErr, tc.attempt1Err) {
+					t.Fatalf("attempt 1 ReadAll() err = %v, want %v", readErr, tc.attempt1Err)
+				}
+				if n == 2 && readErr != nil {
+					t.Fatalf("attempt 2 ReadAll() err = %v, want nil", readErr)
+				}
+				_ = resp.Body.Close()
+			}
+			state.recordOp(ctx, nil)
+
+			if got := sumRetryPoints(t, mr, map[string]string{
+				"error.type":            tc.wantErrType,
+				"gcp.storage.operation": "GetObject",
+				"network.path":          networkPathCloud,
+				"rpc.system.name":       "http",
+				"server.address":        "storage.googleapis.com",
+			}); got != 1 {
+				t.Errorf("retries{%s} = %d, want 1", tc.wantErrType, got)
+			}
+
+			got := collectMetrics(t, mr)
+			hist, ok := got["http.client.request.duration"].Data.(metricdata.Histogram[float64])
+			if !ok || len(hist.DataPoints) != 2 {
+				t.Fatalf("http.client.request.duration = %+v, want 2 datapoints", got["http.client.request.duration"].Data)
+			}
+			var gotFail, gotOK uint64
+			for _, dp := range hist.DataPoints {
+				status := getHistAttr(dp, "http.response.status_code")
+				switch et := getHistAttr(dp, "error.type"); {
+				case et == tc.wantErrType && status == tc.wantFailStatus:
+					gotFail += dp.Count
+				case et == "OK" && status == "200":
+					gotOK += dp.Count
+				}
+			}
+			if gotFail != 1 || gotOK != 1 {
+				t.Errorf("http.client.request.duration counts: %s(status=%s)=%d, OK(status=200)=%d; want 1, 1",
+					tc.wantErrType, tc.wantFailStatus, gotFail, gotOK)
+			}
+		})
 	}
 }
 
