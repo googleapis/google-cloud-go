@@ -112,6 +112,9 @@ func (c *Client) Close() error {
 			firstErr = err
 		}
 	}
+	// Nil pools explicitly so that resolvePool respect the closing client rather than trying
+	// to add new entries to the pool.
+	c.pools = nil
 
 	// Close the underlying client stub.
 	if err := c.rawClient.Close(); err != nil && firstErr == nil {
@@ -228,23 +231,20 @@ func (c *Client) validateOptions(ctx context.Context, ms *ManagedStream) error {
 
 // resolvePool either returns an existing connectionPool, or returns a new pool if this is the first writer in a given region.
 func (c *Client) resolvePool(ctx context.Context, settings *streamSettings, streamFunc streamClientFunc) (*connectionPool, error) {
-	// Resolve the stream's location via GetWriteStream *outside* the lock. This is
-	// a network RPC and touches no shared state (only rawClient, which is
-	// immutable after construction), so holding c.mu across it would needlessly
-	// serialize all concurrent stream opens on this client behind a single RPC.
+	// Resolve the stream's location outside c.mu so concurrent opens and Close
+	// are not serialized behind the GetWriteStream RPC.
 	resp, err := c.getWriteStream(ctx, settings.streamID, false)
 	if err != nil {
 		return nil, err
 	}
 	loc := resp.GetLocation()
 
-	// The lock guards only the pools map. The lookup and createPool remain atomic
-	// under it, exactly as before, so at most one pool per location is created
-	// even when several opens race for a not-yet-seen location: whichever caller
-	// takes the lock first creates the pool, and the rest find it in the lookup.
+	// Acquire the lock.
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if c.pools == nil {
+		// Because Close() explicitly nils the pools map, we can treat it as a signal
+		// for avoiding pool expansion and return here rather than expanding the pool map.
 		return nil, fmt.Errorf("client is closed")
 	}
 	if pool, ok := c.pools[loc]; ok {
