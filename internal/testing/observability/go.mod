@@ -3,7 +3,7 @@ module cloud.google.com/go/internal/testing/observability
 go 1.26.0
 
 require (
-	cloud.google.com/go/secretmanager v1.25.0
+	cloud.google.com/go/secretmanager v1.26.0
 	github.com/googleapis/gax-go/v2 v2.27.1
 	go.opentelemetry.io/otel v1.48.0
 	go.opentelemetry.io/otel/sdk v1.48.0
@@ -40,7 +40,7 @@ require (
 	golang.org/x/text v0.45.0 // indirect
 	golang.org/x/time v0.16.0 // indirect
 	google.golang.org/genproto v0.0.0-20261123191846-1e707ab9fbc2 // indirect
-	google.golang.org/genproto/googleapis/api v0.0.0-20261123191846-1e707ab9fbc2 // indirect
+	google.golang.org/genproto/googleapis/api v0.0.0-20261208174415-ec42e8b014cb // indirect
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20261208174415-ec42e8b014cb // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
 )

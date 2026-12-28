@@ -5,14 +5,14 @@ go 1.26.0
 require (
 	cloud.google.com/go v0.123.0
 	cloud.google.com/go/compute/metadata v0.10.0
-	cloud.google.com/go/storage v1.71.1
+	cloud.google.com/go/storage v1.72.0
 	github.com/golang/mock v1.7.0-rc.1
-	github.com/google/pprof v0.0.0-20261207092506-5fc685c84086
+	github.com/google/pprof v0.0.0-20261213200306-ca7c90aa472b
 	github.com/googleapis/gax-go/v2 v2.27.1
 	golang.org/x/oauth2 v0.38.0
 	google.golang.org/api v0.319.0
 	google.golang.org/genproto v0.0.0-20261123191846-1e707ab9fbc2
-	google.golang.org/genproto/googleapis/rpc v0.0.0-20261208174415-ec42e8b014cb
+	google.golang.org/genproto/googleapis/rpc v0.0.0-20261214173527-5f09e1c32006
 	google.golang.org/grpc v1.86.0
 	google.golang.org/protobuf v1.36.12
 )
@@ -55,5 +55,5 @@ require (
 	golang.org/x/sys v0.51.0 // indirect
 	golang.org/x/text v0.45.0 // indirect
 	golang.org/x/time v0.16.0 // indirect
-	google.golang.org/genproto/googleapis/api v0.0.0-20261123191846-1e707ab9fbc2 // indirect
+	google.golang.org/genproto/googleapis/api v0.0.0-20261208174415-ec42e8b014cb // indirect
 )

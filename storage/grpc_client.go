@@ -196,23 +196,31 @@ func newGRPCStorageClient(ctx context.Context, opts ...storageOption) (client *g
 	var exportOK bool
 	if !config.disableClientMetrics || tracingEnabled {
 		config.monitoringOpts, exportOK = monitoringClientOptions(s.clientOption, authCreds, googleCreds)
+		config.gcmExportOK = exportOK
 	}
 
-	if !config.disableClientMetrics && (exportOK || config.meterProvider != nil || config.manualReader != nil || config.metricExporter != nil) {
+	if !config.disableClientMetrics && (exportOK || config.meterProvider != nil || config.manualReader != nil || config.hasCustomMetricExporter()) {
 		// Do not fail client creation if enabling metrics fails.
 		if metricsContext, err := enableClientMetrics(ctx, project, config, !exportOK); err == nil {
 			s.metricsContext = metricsContext
 			s.clientOption = append(s.clientOption, metricsContext.clientOpts...)
 		} else {
-			log.Printf("Failed to enable client metrics: %v", err)
+			log.Printf("storage: warning: failed to enable client metrics: %v", err)
 		}
+	}
+	if s.metricsContext != nil {
+		defer func() {
+			if err != nil {
+				s.metricsContext.close()
+			}
+		}()
 	}
 
 	var clientMetrics *clientMetrics
 	var metricsCleanup func()
 	if metricsEnabled || tracingEnabled {
 		if metricsEnabled {
-			if exportOK || config.meterProvider != nil || config.metricExporter != nil {
+			if exportOK || config.meterProvider != nil || config.hasCustomMetricExporter() {
 				clientMetrics, metricsCleanup = initClientMetrics(ctx, project, "GRPC", &config)
 			}
 			if clientMetrics != nil {

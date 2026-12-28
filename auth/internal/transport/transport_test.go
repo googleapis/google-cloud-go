@@ -24,6 +24,7 @@ import (
 
 	"cloud.google.com/go/auth"
 	"cloud.google.com/go/auth/credentials"
+	"cloud.google.com/go/auth/internal"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/baggage"
 	"go.opentelemetry.io/otel/propagation"
@@ -456,4 +457,42 @@ func TestDefaultPropagator(t *testing.T) {
 			t.Errorf("snapshotted disabled Fields() = %v, want empty", got)
 		}
 	})
+}
+
+func TestResolveUniverseDomain(t *testing.T) {
+	tests := []struct {
+		name     string
+		override string
+		envVar   string
+		want     string
+	}{
+		{
+			name: "default when unset",
+			want: internal.DefaultUniverseDomain,
+		},
+		{
+			name:     "explicit override",
+			override: "example.com",
+			want:     "example.com",
+		},
+		{
+			name:   "env var fallback",
+			envVar: "env.example.com",
+			want:   "env.example.com",
+		},
+		{
+			name:     "explicit override takes precedence over env var",
+			override: "example.com",
+			envVar:   "env.example.com",
+			want:     "example.com",
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Setenv(internal.UniverseDomainEnvVar, tc.envVar)
+			if got := ResolveUniverseDomain(tc.override); got != tc.want {
+				t.Errorf("ResolveUniverseDomain(%q) = %q, want %q", tc.override, got, tc.want)
+			}
+		})
+	}
 }

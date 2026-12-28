@@ -3,13 +3,13 @@ module cloud.google.com/go/talent
 go 1.26.0
 
 require (
-	cloud.google.com/go/longrunning v1.5.0
+	cloud.google.com/go/longrunning v1.6.0
 	github.com/googleapis/gax-go/v2 v2.27.1
 	go.opentelemetry.io/otel/trace v1.48.0
 	google.golang.org/api v0.319.0
 	google.golang.org/genproto v0.0.0-20261123191846-1e707ab9fbc2
-	google.golang.org/genproto/googleapis/api v0.0.0-20261208174415-ec42e8b014cb
-	google.golang.org/genproto/googleapis/rpc v0.0.0-20261208174415-ec42e8b014cb
+	google.golang.org/genproto/googleapis/api v0.0.0-20261214173527-5f09e1c32006
+	google.golang.org/genproto/googleapis/rpc v0.0.0-20261214173527-5f09e1c32006
 	google.golang.org/grpc v1.86.0
 	google.golang.org/protobuf v1.36.12
 )

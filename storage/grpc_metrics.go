@@ -18,13 +18,15 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"strings"
+	"log"
+	"sync/atomic"
 	"time"
 
 	mexporter "github.com/GoogleCloudPlatform/opentelemetry-operations-go/exporter/metric"
 	"github.com/google/uuid"
 	"go.opentelemetry.io/contrib/detectors/gcp"
 	"go.opentelemetry.io/otel/attribute"
+	otelmetric "go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/sdk/metric"
 	"go.opentelemetry.io/otel/sdk/metric/metricdata"
 	"go.opentelemetry.io/otel/sdk/resource"
@@ -68,12 +70,47 @@ func (smr *storageMonitoredResource) exporter(monitoringOpts ...option.ClientOpt
 	return exporter, nil
 }
 
-func newStorageMonitoredResource(ctx context.Context, project, api string, opts ...resource.Option) (*storageMonitoredResource, error) {
+// grpcGCMExporterFactory creates the built-in gRPC Cloud Monitoring exporter; overridable in tests.
+var grpcGCMExporterFactory = func(smr *storageMonitoredResource, monitoringOpts ...option.ClientOption) (metric.Exporter, error) {
+	return smr.exporter(monitoringOpts...)
+}
+
+func shutdownMeterProvider(ctx context.Context, mp *metric.MeterProvider) {
+	if mp == nil {
+		return
+	}
+	shutdownCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
+	defer cancel()
+	_ = mp.Shutdown(shutdownCtx)
+}
+
+func logGCMExporterWarning(err error) {
+	log.Printf("storage: warning: failed to enable Cloud Monitoring metrics exporter: %v", err)
+}
+
+func newGRPCGCMReader(smr *storageMonitoredResource, interval time.Duration, monitoringOpts []option.ClientOption) (metric.Reader, error) {
+	gcmExporter, err := grpcGCMExporterFactory(smr, monitoringOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return metric.NewPeriodicReader(&exporterLogSuppressor{Exporter: gcmExporter}, metric.WithInterval(gcmExportInterval(interval))), nil
+}
+
+func newStorageMonitoredResource(ctx context.Context, project, api string, requireProject bool, opts ...resource.Option) (*storageMonitoredResource, error) {
 	detectedAttrs, err := resource.New(ctx, opts...)
 	if err != nil && !errors.Is(err, resource.ErrPartialResource) {
 		return nil, err
 	}
-	return buildStorageMonitoredResource(project, api, true, detectedAttrs)
+	smr, err := buildStorageMonitoredResource(project, api, requireProject, detectedAttrs)
+	if err != nil {
+		return nil, err
+	}
+	merged, err := resource.Merge(detectedAttrs, smr.resource)
+	if err != nil {
+		return nil, err
+	}
+	smr.resource = merged
+	return smr, nil
 }
 
 func buildStorageMonitoredResource(project, api string, requireProject bool, detectedAttrs *resource.Resource) (*storageMonitoredResource, error) {
@@ -141,59 +178,86 @@ type metricsConfig struct {
 }
 
 func newGRPCMetricContext(ctx context.Context, cfg metricsConfig) (*metricsContext, error) {
-	provider := cfg.meterProvider
-	var ownProvider bool
-	if provider == nil {
-		var exporter metric.Exporter
-		meterOpts := []metric.Option{}
-		if cfg.customExporter == nil || *cfg.customExporter == nil {
-			var ropts []resource.Option
-			if cfg.resourceOpts != nil {
-				ropts = cfg.resourceOpts
-			} else {
-				ropts = []resource.Option{resource.WithDetectors(gcp.NewDetector())}
-			}
-			smr, err := newStorageMonitoredResource(ctx, cfg.project, "grpc", ropts...)
+	grpcViews := metric.WithView(
+		createHistogramView("grpc.client.attempt.duration", latencyHistogramBoundaries()),
+		createHistogramView("grpc.client.attempt.rcvd_total_compressed_message_size", sizeHistogramBoundaries()),
+		createHistogramView("grpc.client.attempt.sent_total_compressed_message_size", sizeHistogramBoundaries()),
+	)
+	ropts := cfg.resourceOpts
+	if ropts == nil {
+		ropts = []resource.Option{resource.WithDetectors(gcp.NewDetector())}
+	}
+
+	var provider *metric.MeterProvider
+	var ownedProvider *metric.MeterProvider
+	var statsProvider otelmetric.MeterProvider
+
+	if cfg.meterProvider != nil {
+		provider = cfg.meterProvider
+		statsProvider = cfg.meterProvider
+		if !cfg.disableExporter {
+			smr, err := newStorageMonitoredResource(ctx, cfg.project, "grpc", false, ropts...)
 			if err != nil {
-				if !cfg.disableExporter {
-					return nil, err
+				logGCMExporterWarning(err)
+			} else if smr.project != "" {
+				if gcmReader, err := newGRPCGCMReader(smr, time.Minute, cfg.monitoringOpts); err != nil {
+					logGCMExporterWarning(err)
+				} else {
+					ownedProvider = metric.NewMeterProvider(
+						metric.WithResource(smr.resource),
+						metric.WithReader(gcmReader),
+						grpcViews,
+					)
+					statsProvider = &dualMeterProvider{primary: cfg.meterProvider, secondary: ownedProvider}
 				}
-			} else {
-				if !cfg.disableExporter {
-					exporter, err = smr.exporter(cfg.monitoringOpts...)
-					if err != nil {
-						return nil, err
-					}
-				}
-				meterOpts = append(meterOpts, metric.WithResource(smr.resource))
 			}
-		} else {
-			exporter = *cfg.customExporter
 		}
+	} else {
+		hasCustomExporter := cfg.customExporter != nil && *cfg.customExporter != nil
 		interval := time.Minute
 		if cfg.interval > 0 {
 			interval = cfg.interval
 		}
-		meterOpts = append(meterOpts,
-			// Metric views update histogram boundaries to be relevant to GCS
-			// otherwise default OTel histogram boundaries are used.
-			metric.WithView(
-				createHistogramView("grpc.client.attempt.duration", latencyHistogramBoundaries()),
-				createHistogramView("grpc.client.attempt.rcvd_total_compressed_message_size", sizeHistogramBoundaries()),
-				createHistogramView("grpc.client.attempt.sent_total_compressed_message_size", sizeHistogramBoundaries())),
-		)
+
+		var meterOpts []metric.Option
+		smr, err := newStorageMonitoredResource(ctx, cfg.project, "grpc", !hasCustomExporter, ropts...)
+		if err != nil {
+			if !cfg.disableExporter {
+				if !hasCustomExporter {
+					return nil, err
+				}
+				logGCMExporterWarning(err)
+			}
+		} else {
+			meterOpts = append(meterOpts, metric.WithResource(smr.resource))
+			if !cfg.disableExporter && smr.project != "" {
+				gcmReader, err := newGRPCGCMReader(smr, interval, cfg.monitoringOpts)
+				if err != nil {
+					if !hasCustomExporter {
+						return nil, err
+					}
+					logGCMExporterWarning(err)
+				} else {
+					meterOpts = append(meterOpts, metric.WithReader(gcmReader))
+				}
+			}
+		}
+		if hasCustomExporter {
+			meterOpts = append(meterOpts, metric.WithReader(
+				metric.NewPeriodicReader(*cfg.customExporter, metric.WithInterval(interval))))
+		}
+		meterOpts = append(meterOpts, grpcViews)
 		if cfg.manualReader != nil {
 			meterOpts = append(meterOpts, metric.WithReader(cfg.manualReader))
 		}
-		if exporter != nil {
-			meterOpts = append(meterOpts, metric.WithReader(
-				metric.NewPeriodicReader(&exporterLogSuppressor{Exporter: exporter}, metric.WithInterval(interval))))
-		}
-		provider = metric.NewMeterProvider(meterOpts...)
-		ownProvider = true
+		ownedProvider = metric.NewMeterProvider(meterOpts...)
+		provider = ownedProvider
+		statsProvider = ownedProvider
 	}
 	mo := opentelemetry.MetricsOptions{
-		MeterProvider: provider,
+		MeterProvider: statsProvider,
+		// Keep in sync with dualMeter in metrics.go, which forwards Int64Counter,
+		// Int64UpDownCounter, Float64Histogram, Int64Histogram, and Int64ObservableGauge.
 		Metrics: stats.NewMetrics(
 			"grpc.client.attempt.started",
 			"grpc.client.attempt.duration",
@@ -222,32 +286,29 @@ func newGRPCMetricContext(ctx context.Context, cfg metricsConfig) (*metricsConte
 		clientOpts: opts,
 		provider:   provider,
 		close: func() {
-			if ownProvider {
-				shutdownCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
-				defer cancel()
-				_ = provider.Shutdown(shutdownCtx)
-			}
+			shutdownMeterProvider(ctx, ownedProvider)
 		},
 	}, nil
 }
 
-// Silences permission errors after initial error is emitted to prevent
-// chatty logs.
+// exporterLogSuppressor wraps a metric.Exporter so publishing failures emit a
+// single warning instead of returning errors or spamming logs on every export.
 type exporterLogSuppressor struct {
 	metric.Exporter
-	emittedFailure bool
+	emittedFailure atomic.Bool
 }
 
-// Implements OTel SDK metric.Exporter interface to prevent noisy logs from
-// lack of credentials after initial failure.
-// https://pkg.go.dev/go.opentelemetry.io/otel/sdk/metric@v1.28.0#Exporter
+// Export delegates to the underlying exporter and logs a single warning on
+// failure so metric publishing errors never surface as application errors or
+// spam logs on subsequent periodic flushes.
 func (e *exporterLogSuppressor) Export(ctx context.Context, rm *metricdata.ResourceMetrics) error {
-	if err := e.Exporter.Export(ctx, rm); err != nil && !e.emittedFailure {
-		if strings.Contains(err.Error(), "PermissionDenied") {
-			e.emittedFailure = true
-			return fmt.Errorf("gRPC metrics failed due permission issue: %w", err)
+	if err := e.Exporter.Export(ctx, rm); err != nil {
+		if errors.Is(err, context.Canceled) || errors.Is(ctx.Err(), context.Canceled) {
+			return nil
 		}
-		return err
+		if e.emittedFailure.CompareAndSwap(false, true) {
+			log.Printf("storage: warning: failed to export client metrics (suppressing further export errors): %v", err)
+		}
 	}
 	return nil
 }
