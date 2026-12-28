@@ -1707,8 +1707,9 @@ func (p *Pipeline) AddWindowFields(fields []WindowField, opts ...AddWindowFields
 	}
 	stage, err := newAddWindowFieldsStage(fields, windowOpts, rawOpts)
 	if err != nil {
-		p.err = err
-		return p
+		newP := p.copy()
+		newP.err = err
+		return newP
 	}
 	return p.append(stage)
 }

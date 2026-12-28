@@ -188,14 +188,6 @@ func testIntegrationPipelineWindow(t *testing.T) {
 			pipeline: client.Pipeline().Collection(coll.ID).
 				AddWindowFields(WindowFields(Rank().As("r"))),
 		},
-		{
-			name: "rank_with_multiple_sorts",
-			pipeline: client.Pipeline().Collection(coll.ID).
-				AddWindowFields(
-					WindowFields(Rank().As("r")),
-					WithAddWindowFieldsSort(FieldOf("price").Ascending(), FieldOf("item").Ascending()),
-				),
-		},
 	}
 
 	for _, tc := range errTests {

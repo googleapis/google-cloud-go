@@ -247,6 +247,23 @@ func TestAddWindowFieldsClonesInputSlice(t *testing.T) {
 	}
 }
 
+func TestAddWindowFieldsErrorDoesNotMutateReceiver(t *testing.T) {
+	client := &Client{projectID: "p", databaseID: "(default)"}
+	base := client.Pipeline().Collection("books")
+
+	bad := base.AddWindowFields(nil)
+	if _, err := bad.toProto(); err == nil {
+		t.Fatal("bad.toProto() succeeded, want error")
+	}
+	if _, err := base.toProto(); err != nil {
+		t.Fatalf("base.toProto() unexpected error after failed AddWindowFields: %v", err)
+	}
+	good := base.AddWindowFields(WindowFields(CountAll().As("total")))
+	if _, err := good.toProto(); err != nil {
+		t.Fatalf("good.toProto() unexpected error after failed AddWindowFields: %v", err)
+	}
+}
+
 func TestAddWindowFieldsErrors(t *testing.T) {
 	client := &Client{projectID: "p", databaseID: "(default)"}
 	var nilAliasedAgg *AliasedAggregate
