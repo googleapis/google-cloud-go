@@ -601,7 +601,7 @@ func (c *httpStorageClient) DeleteObject(ctx context.Context, bucket, object str
 func (c *httpStorageClient) GetObject(ctx context.Context, params *getObjectParams, opts ...storageOption) (*ObjectAttrs, error) {
 	s := callSettings(c.settings, opts...)
 	projection := params.projection
-	if projection == ProjectionDefault {
+	if projection != ProjectionNoACL {
 		projection = ProjectionFull
 	}
 	req := c.raw.Objects.Get(params.bucket, params.object).Projection(projection.String()).Context(ctx)

@@ -71,6 +71,7 @@ func TestObjectAttrsProjectionGRPC(t *testing.T) {
 		{name: "no_acl", obj: obj.Projection(ProjectionNoACL)},
 		{name: "original", obj: obj, want: full},
 		{name: "full", obj: obj.Projection(ProjectionFull), want: full},
+		{name: "unknown", obj: obj.Projection(Projection(-1)), want: full},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			req = nil

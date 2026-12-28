@@ -881,11 +881,16 @@ func TestObjectAttrsProjectionHTTP(t *testing.T) {
 		{name: "no_acl", obj: noACL, want: "noAcl"},
 		{name: "original", obj: obj, want: "full"},
 		{name: "full", obj: noACL.Projection(ProjectionFull), want: "full"},
+		{name: "unknown", obj: obj.Projection(Projection(-1)), want: "full"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			mt.gotReq = nil
 			mt.addResult(&http.Response{StatusCode: http.StatusOK, Body: bodyReader(`{}`)}, nil)
 			if _, err := tc.obj.Attrs(t.Context()); err != nil {
 				t.Fatalf("Attrs() failed: %v", err)
+			}
+			if mt.gotReq == nil {
+				t.Fatal("Attrs() did not send GetObject")
 			}
 			if got := mt.gotReq.URL.Query().Get("projection"); got != tc.want {
 				t.Errorf("Attrs() projection = %q, want %q", got, tc.want)
