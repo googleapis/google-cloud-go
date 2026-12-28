@@ -2286,7 +2286,7 @@ func TestFetchBucketMetadataDisablesGAPICRetry(t *testing.T) {
 
 	_, _, err = c.fetchBucketMetadata(t.Context(), "test-bucket")
 	if status.Code(err) != codes.Unavailable {
-		t.Fatalf("fetchBucketMetadata() err = %v, want codes.Unavailable", err)
+		t.Errorf("fetchBucketMetadata() err = %v, want codes.Unavailable", err)
 	}
 	srv.mu.Lock()
 	calls := srv.calls

@@ -526,8 +526,8 @@ func TestShouldRetry(t *testing.T) {
 			shouldRetry: false,
 		},
 		{
-			desc:        "unavailable_wrapping_xds_unauthenticated_oauth2_cannot_fetch_token_400",
-			inputErr:    status.Error(codes.Unavailable, testXDSPerRPCCredsPrefix+"oauth2: cannot fetch token: 400 Bad Request\nResponse: bad request"),
+			desc:        "unavailable_wrapping_xds_unauthenticated_oauth2_cannot_fetch_token_401",
+			inputErr:    status.Error(codes.Unavailable, testXDSPerRPCCredsPrefix+"oauth2: cannot fetch token: 401 Unauthorized\nResponse: unauthorized"),
 			shouldRetry: false,
 		},
 		{
@@ -536,8 +536,8 @@ func TestShouldRetry(t *testing.T) {
 			shouldRetry: false,
 		},
 		{
-			desc:        "unavailable_wrapping_xds_unauthenticated_oauth2_invalid_grant",
-			inputErr:    status.Error(codes.Unavailable, testXDSPerRPCCredsPrefix+`oauth2: "invalid_grant" "Token has been expired or revoked."`),
+			desc:        "unavailable_wrapping_xds_unauthenticated_oauth2_unauthorized_client",
+			inputErr:    status.Error(codes.Unavailable, testXDSPerRPCCredsPrefix+`oauth2: "unauthorized_client" "Client is not authorized."`),
 			shouldRetry: false,
 		},
 		{
@@ -553,6 +553,16 @@ func TestShouldRetry(t *testing.T) {
 		{
 			desc:        "unavailable_wrapping_xds_unauthenticated_externalaccount_401",
 			inputErr:    status.Error(codes.Unavailable, testXDSPerRPCCredsPrefix+"oauth2/google/externalaccount: status code 401: unauthorized"),
+			shouldRetry: false,
+		},
+		{
+			desc:        "unavailable_wrapping_xds_unauthenticated_impersonate_source_403",
+			inputErr:    status.Error(codes.Unavailable, testXDSPerRPCCredsPrefix+`oauth2/google: unable to generate access token: Post "https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/sa@proj.iam.gserviceaccount.com:generateAccessToken": compute: Received 403 `+"`Forbidden`"),
+			shouldRetry: false,
+		},
+		{
+			desc:        "unavailable_wrapping_xds_unauthenticated_impersonate_chained_invalid_grant",
+			inputErr:    status.Error(codes.Unavailable, testXDSPerRPCCredsPrefix+`oauth2/google: unable to generate access token: Post "https://iamcredentials.googleapis.com/v1/outer": oauth2/google: unable to generate access token: Post "https://iamcredentials.googleapis.com/v1/inner": oauth2: "invalid_grant"`),
 			shouldRetry: false,
 		},
 		{
@@ -586,13 +596,13 @@ func TestShouldRetry(t *testing.T) {
 			shouldRetry: true,
 		},
 		{
-			desc:        "unavailable_wrapping_xds_transient_cannot_fetch_token_503",
-			inputErr:    status.Error(codes.Unavailable, testXDSPerRPCCredsPrefix+"oauth2: cannot fetch token: 503 Service Unavailable\nResponse: service unavailable"),
+			desc:        "unavailable_wrapping_xds_transient_cannot_fetch_token_429_quoting_invalid_grant",
+			inputErr:    status.Error(codes.Unavailable, testXDSPerRPCCredsPrefix+"oauth2: cannot fetch token: 429 Too Many Requests\nResponse: "+`{"detail":"oauth2: \"invalid_grant\""}`),
 			shouldRetry: true,
 		},
 		{
-			desc:        "unavailable_wrapping_xds_transient_cannot_fetch_token_429_quoting_invalid_grant",
-			inputErr:    status.Error(codes.Unavailable, testXDSPerRPCCredsPrefix+"oauth2: cannot fetch token: 429 Too Many Requests\nResponse: "+`{"detail":"oauth2: \"invalid_grant\""}`),
+			desc:        "unavailable_wrapping_xds_transient_impersonate_source_timeout",
+			inputErr:    status.Error(codes.Unavailable, testXDSPerRPCCredsPrefix+`oauth2/google: unable to generate access token: Post "https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/sa@proj.iam.gserviceaccount.com:generateAccessToken": context deadline exceeded`),
 			shouldRetry: true,
 		},
 		{
@@ -716,7 +726,7 @@ func TestShouldRetryXDSPerRPCCredsFormat(t *testing.T) {
 
 			rpcErr := cc.Invoke(t.Context(), "/test.Service/Method", &emptypb.Empty{}, &emptypb.Empty{})
 			if status.Code(rpcErr) != codes.Unauthenticated {
-				t.Fatalf("got status code %v (%v), want %v", status.Code(rpcErr), rpcErr, codes.Unauthenticated)
+				t.Fatalf("cc.Invoke() = %v (code %v), want code %v", rpcErr, status.Code(rpcErr), codes.Unauthenticated)
 			}
 
 			// Wrap the real grpc-go per-RPC credential error using the xDS stream

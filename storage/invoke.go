@@ -22,6 +22,7 @@ import (
 	"net"
 	"net/url"
 	"os"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -457,9 +458,9 @@ func ShouldRetry(err error) bool {
 // failure. Unrecognized Unauthenticated messages fail open so retries continue
 // if grpc-go changes the error wording.
 //
-// TODO(https://github.com/googleapis/google-cloud-go/issues/14391): Remove once
-// grpc-go preserves non-retryable auth status codes across xDS stream and
-// pickfirst resolver errors.
+// This workaround for https://github.com/googleapis/google-cloud-go/issues/14391
+// can be removed once grpc-go preserves non-retryable auth status codes across
+// xDS stream and pickfirst resolver errors.
 func isWrappedXDSAuthError(msg string) bool {
 	_, streamErr, ok := strings.Cut(msg, "xds: error received from xDS stream: ")
 	if !ok {
@@ -510,7 +511,26 @@ var permanentCredErrorPrefixes = []string{
 	"oauth2/google/externalaccount: status code 403:",
 }
 
+const impersonateSourceErrPrefix = "oauth2/google: unable to generate access token: Post "
+
 func isPermanentCredError(msg string) bool {
+	// Unwrap anchored source-credential errors wrapped by oauth2/google's
+	// ImpersonateTokenSource (which formats *url.Error as `Post "<url>": <inner>`).
+	for {
+		rest, ok := strings.CutPrefix(msg, impersonateSourceErrPrefix)
+		if !ok || !strings.HasPrefix(rest, `"`) {
+			break
+		}
+		quoted, err := strconv.QuotedPrefix(rest)
+		if err != nil {
+			break
+		}
+		next, ok := strings.CutPrefix(rest[len(quoted):], ": ")
+		if !ok {
+			break
+		}
+		msg = next
+	}
 	for _, prefix := range permanentCredErrorPrefixes {
 		if strings.HasPrefix(msg, prefix) {
 			return true
