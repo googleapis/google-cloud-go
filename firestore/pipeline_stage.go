@@ -1169,6 +1169,8 @@ type addWindowFieldsStage struct {
 	fields    []WindowField
 	partition []any
 	sort      []Ordering
+	frame     WindowFrame
+	hasFrame  bool
 	options   map[string]any
 }
 
@@ -1178,10 +1180,14 @@ func newAddWindowFieldsStage(fields []WindowField, windowOpts, options map[strin
 	}
 	partition, _ := windowOpts["partition"].([]any)
 	orders, _ := windowOpts["sort"].([]Ordering)
+	rawFrame, hasFrame := windowOpts["frame"]
+	frame, _ := rawFrame.(WindowFrame)
 	return &addWindowFieldsStage{
 		fields:    slices.Clone(fields),
 		partition: partition,
 		sort:      orders,
+		frame:     frame,
+		hasFrame:  hasFrame,
 		options:   options,
 	}, nil
 }
@@ -1258,6 +1264,17 @@ func (s *addWindowFieldsStage) toProto() (*pb.Pipeline_Stage, error) {
 				ArrayValue: &pb.ArrayValue{Values: sortVals},
 			},
 		}
+	}
+
+	if s.hasFrame {
+		if isNilInterfaceValue(s.frame) {
+			return nil, fmt.Errorf("firestore: window frame cannot be nil")
+		}
+		frameKey, framePb, err := s.frame.toWindowFrameProto()
+		if err != nil {
+			return nil, err
+		}
+		windowFields[frameKey] = framePb
 	}
 
 	windowPb := &pb.Value{

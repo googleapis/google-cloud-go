@@ -1653,16 +1653,31 @@ func WithAddWindowFieldsPartition(fields ...any) AddWindowFieldsOption {
 }
 
 // WithAddWindowFieldsSort specifies how documents are ordered within each
-// partition. If omitted, documents are unordered and aggregates evaluate across
-// the entire partition. When specified, aggregates default to a running range
-// window from the start of the partition through the current document's sort
-// value, including peers with equal sort values. Multiple calls append sort
-// orderings in order.
+// partition. Without an explicit frame (see [WithAddWindowFieldsFrame]),
+// omitting sort evaluates aggregates across the entire partition, while
+// specifying sort defaults to a running range window from the start of the
+// partition through the current document's sort value, including peers with
+// equal sort values. Multiple calls append sort orderings in order.
 func WithAddWindowFieldsSort(orders ...Ordering) AddWindowFieldsOption {
 	cloned := slices.Clone(orders)
 	return newFuncAddWindowFieldsOption(func(wo map[string]any) {
 		s, _ := wo["sort"].([]Ordering)
 		wo["sort"] = append(s, cloned...)
+	})
+}
+
+// WithAddWindowFieldsFrame specifies the [WindowFrame] ([DocumentWindowFrame]
+// or [RangeWindowFrame]) applied to all aggregate functions in the stage. If
+// omitted, the default frame covers the entire partition when unsorted, or a
+// running range from [WindowBoundUnbounded] through [WindowBoundCurrent] when
+// sorted.
+//
+// Passing a nil frame returns an error when the pipeline is executed. If called
+// multiple times, the last call wins. A stage-level frame cannot be combined
+// with [Rank] in the same stage.
+func WithAddWindowFieldsFrame(frame WindowFrame) AddWindowFieldsOption {
+	return newFuncAddWindowFieldsOption(func(wo map[string]any) {
+		wo["frame"] = frame
 	})
 }
 
@@ -1676,12 +1691,13 @@ func WithAddWindowFieldsSort(orders ...Ordering) AddWindowFieldsOption {
 // [Average], or [CountAll]) or window functions (such as [Rank]). At least one
 // field is required, and duplicate aliases return an error.
 //
-// Configure the window with [WithAddWindowFieldsPartition] and
-// [WithAddWindowFieldsSort]. If no partition is provided, all input documents
-// form a single global partition. If no sort is provided, aggregates evaluate
-// across the entire partition; if a sort is provided, aggregates default to a
-// running range window from the start of the partition through the current
-// document's sort value, including peers with equal sort values.
+// Configure the window with [WithAddWindowFieldsPartition],
+// [WithAddWindowFieldsSort], and [WithAddWindowFieldsFrame]. If no partition
+// is provided, all input documents form a single global partition. Without an
+// explicit frame, aggregates evaluate across the entire partition when no sort
+// is provided, or default to a running range window from the start of the
+// partition through the current document's sort value (including peers with
+// equal sort values) when a sort is provided.
 //
 // [RawOptions] are passed as stage options and do not override window
 // specification options such as [WithAddWindowFieldsPartition] or
@@ -1702,8 +1718,8 @@ func (p *Pipeline) AddWindowFields(fields []WindowField, opts ...AddWindowFields
 	if p.err != nil {
 		return p
 	}
-	// Keep RawOptions separate from window spec options because partition and
-	// sort serialize into stage Args[0], while RawOptions go into Stage.Options.
+	// Keep RawOptions separate from window spec options because partition, sort,
+	// and frame serialize into stage Args[0], while RawOptions go into Stage.Options.
 	// Match *funcAddWindowFieldsOption explicitly so both RawOptions and
 	// *RawOptions (or types embedding them) route to Stage.Options.
 	windowOpts := make(map[string]any)
