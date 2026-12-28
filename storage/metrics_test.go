@@ -1991,13 +1991,19 @@ func TestExecuteWithReadStallTimeout_RecordsTimeoutMetric(t *testing.T) {
 }
 
 func TestRefineCancelled(t *testing.T) {
-	readCtx, readCancel := context.WithCancelCause(context.Background())
+	readCtx, readCancel := context.WithCancelCause(t.Context())
 	readCancel(errReadStallTimeout)
 
-	writeCtx, writeCancel := context.WithCancelCause(context.Background())
+	writeCtx, writeCancel := context.WithCancelCause(t.Context())
 	writeCancel(errStallTimeout)
 
-	userCtx, userCancel := context.WithCancel(context.Background())
+	httpChunkTimeoutCtx, httpChunkTimeoutCancel := context.WithCancelCause(t.Context())
+	httpChunkTimeoutCancel(context.DeadlineExceeded)
+
+	wrappedDeadlineCtx, wrappedDeadlineCancel := context.WithCancelCause(t.Context())
+	wrappedDeadlineCancel(fmt.Errorf("app: %w", context.DeadlineExceeded))
+
+	userCtx, userCancel := context.WithCancel(t.Context())
 	userCancel()
 
 	for _, tc := range []struct {
@@ -2008,12 +2014,71 @@ func TestRefineCancelled(t *testing.T) {
 	}{
 		{name: "read stall timeout cause", ctx: readCtx, errorType: "CANCELLED", want: "TIMEOUT"},
 		{name: "write stall timeout cause", ctx: writeCtx, errorType: "CANCELLED", want: "TIMEOUT"},
+		{name: "http chunk transfer timeout cause", ctx: httpChunkTimeoutCtx, errorType: "CANCELLED", want: "TIMEOUT"},
+		{name: "wrapped deadline cause stays cancelled", ctx: wrappedDeadlineCtx, errorType: "CANCELLED", want: "CANCELLED"},
 		{name: "user context cancel", ctx: userCtx, errorType: "CANCELLED", want: "CANCELLED"},
+		{name: "nil context", ctx: nil, errorType: "CANCELLED", want: "CANCELLED"},
 		{name: "non-cancelled error type", ctx: readCtx, errorType: "CONNECTION_ERROR", want: "CONNECTION_ERROR"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if got := refineCancelled(tc.ctx, tc.errorType); got != tc.want {
 				t.Errorf("refineCancelled(ctx, %q) = %q, want %q", tc.errorType, got, tc.want)
+			}
+		})
+	}
+}
+
+func TestRecordOp_CancelCause(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		mkCtx func(*testing.T) context.Context
+		err   error
+		want  string
+	}{
+		{
+			name: "caller_deadline_cancel_cause",
+			mkCtx: func(t *testing.T) context.Context {
+				ctx, cancel := context.WithCancelCause(t.Context())
+				cancel(context.DeadlineExceeded)
+				return ctx
+			},
+			err:  context.Canceled,
+			want: "TIMEOUT",
+		},
+		{
+			name: "retry_exhausted_deadline_wrapped_cancel",
+			mkCtx: func(t *testing.T) context.Context {
+				ctx, cancel := context.WithDeadline(t.Context(), time.Now().Add(-time.Second))
+				t.Cleanup(cancel)
+				return ctx
+			},
+			err:  wrappedCallErr{ctxErr: context.DeadlineExceeded, wrappedErr: context.Canceled},
+			want: "TIMEOUT",
+		},
+		{
+			name: "caller_plain_cancel",
+			mkCtx: func(t *testing.T) context.Context {
+				ctx, cancel := context.WithCancel(t.Context())
+				cancel()
+				return ctx
+			},
+			err:  context.Canceled,
+			want: "CANCELLED",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			cm, mr := newTestMetrics(t, false)
+			opCtx, state := cm.startOperation(tc.mkCtx(t), "WriteObject", true)
+			state.recordOp(opCtx, tc.err)
+
+			got := collectMetrics(t, mr)
+			ops, ok := got["gcp.storage.client.operations"].Data.(metricdata.Sum[int64])
+			if !ok || len(ops.DataPoints) != 1 || getAttr(ops.DataPoints[0], "error.type") != tc.want {
+				t.Errorf("operations = %+v, want 1 %s datapoint", got["gcp.storage.client.operations"].Data, tc.want)
+			}
+			dur, ok := got["gcp.client.request.duration"].Data.(metricdata.Histogram[float64])
+			if !ok || len(dur.DataPoints) != 1 || getHistAttr(dur.DataPoints[0], "error.type") != tc.want {
+				t.Errorf("request.duration = %+v, want 1 %s datapoint", got["gcp.client.request.duration"].Data, tc.want)
 			}
 		})
 	}
@@ -2333,15 +2398,25 @@ func TestRecordCredentialRefreshDuration(t *testing.T) {
 					return nil, errors.New("refresh failed")
 				case 5:
 					return nil, context.DeadlineExceeded
-				default:
+				case 6:
 					return nil, context.Canceled
+				case 7:
+					return nil, context.Canceled // called with DeadlineExceeded cancel cause
+				default:
+					return nil, &url.Error{Op: "Get", URL: "http://metadata.google.internal", Err: errStallTimeout}
 				}
 			},
 		},
 	}, cm)
 
-	for i := 0; i < 6; i++ {
-		_, _ = creds.TokenProvider.Token(ctx)
+	timeoutCtx, cancel := context.WithCancelCause(ctx)
+	cancel(context.DeadlineExceeded)
+	for i := 1; i <= 8; i++ {
+		callCtx := ctx
+		if i == 7 { // matches mock case 7
+			callCtx = timeoutCtx
+		}
+		_, _ = creds.TokenProvider.Token(callCtx)
 	}
 
 	found := false
@@ -2356,9 +2431,13 @@ func TestRecordCredentialRefreshDuration(t *testing.T) {
 			if dp, ok := byType["OK"]; !ok || dp.Count != 2 {
 				t.Errorf("expected 2 OK datapoints (initial + rotated token, excluding cache hit), got %+v", dp)
 			}
-			for _, wantType := range []string{"AUTHENTICATION_ERROR", "TIMEOUT", "CANCELLED"} {
-				if dp, ok := byType[wantType]; !ok || dp.Count != 1 {
-					t.Errorf("missing or unexpected %s datapoint: %+v", wantType, dp)
+			for wantType, wantCount := range map[string]uint64{
+				"AUTHENTICATION_ERROR": 1,
+				"TIMEOUT":              3,
+				"CANCELLED":            1,
+			} {
+				if dp, ok := byType[wantType]; !ok || dp.Count != wantCount {
+					t.Errorf("missing or unexpected %s datapoint (want count %d): %+v", wantType, wantCount, dp)
 				}
 			}
 		}

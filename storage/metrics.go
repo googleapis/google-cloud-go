@@ -1042,16 +1042,17 @@ func errorTypeFromMessage(errStr string) string {
 	return ""
 }
 
-// refineCancelled labels attempts that the client aborted because of a dynamic
-// read stall timeout or write chunk transfer timeout as TIMEOUT rather than
-// CANCELLED, which would otherwise suggest that the application cancelled the
-// request. Operation-level metrics and spans (startOperation and
-// errorAttributes) do not need refineCancelled because executeWithReadStallTimeout
-// and writeLoop return context.DeadlineExceeded and *stallTimeoutError directly.
+// refineCancelled maps CANCELLED to TIMEOUT when ctx was cancelled with a
+// client stall or chunk-transfer timeout cause. context.DeadlineExceeded is
+// matched by exact equality (for gensupport's chunk-transfer timeout cause);
+// callers such as errgroup pass the first error through as-is, so a bare
+// context.DeadlineExceeded still maps siblings to TIMEOUT while wrapped app
+// errors stay CANCELLED. errors.Is matches errReadStallTimeout and
+// errStallTimeout.
 func refineCancelled(ctx context.Context, errorType string) string {
-	if errorType == "CANCELLED" {
+	if errorType == "CANCELLED" && ctx != nil {
 		cause := context.Cause(ctx)
-		if errors.Is(cause, errReadStallTimeout) || errors.Is(cause, errStallTimeout) {
+		if cause == context.DeadlineExceeded || errors.Is(cause, errReadStallTimeout) || errors.Is(cause, errStallTimeout) {
 			return "TIMEOUT"
 		}
 	}
@@ -2268,7 +2269,7 @@ func (s *metricsState) recordOp(ctx context.Context, err error) {
 	}
 	s.recordOnce.Do(func() {
 		duration := time.Since(s.startTime).Seconds()
-		errorType := computeErrorType(err, s.isHTTP, 0)
+		errorType := refineCancelled(ctx, computeErrorType(err, s.isHTTP, 0))
 		system := s.getSystemName()
 		server := stripPort(s.getTarget())
 
@@ -2920,20 +2921,26 @@ func wrapAuthCredentials(c *auth.Credentials, m *clientMetrics) *auth.Credential
 	return &clone
 }
 
+// credentialRefreshErrorType classifies a token-refresh result for both the
+// credential_refresh.duration metric and the Auth.RefreshAccessToken span.
+func credentialRefreshErrorType(ctx context.Context, err error) string {
+	if err == nil {
+		return "OK"
+	}
+	if errors.Is(err, context.Canceled) {
+		return refineCancelled(ctx, "CANCELLED")
+	}
+	if errors.Is(err, context.DeadlineExceeded) || errors.Is(err, errStallTimeout) {
+		return "TIMEOUT"
+	}
+	return "AUTHENTICATION_ERROR"
+}
+
 func (cm *clientMetrics) recordCredentialRefreshDuration(ctx context.Context, duration time.Duration, err error) {
 	if cm == nil || cm.credentialRefreshDuration == nil {
 		return
 	}
-	errorType := "OK"
-	if err != nil {
-		errorType = "AUTHENTICATION_ERROR"
-		if errors.Is(err, context.Canceled) {
-			errorType = "CANCELLED"
-		} else if errors.Is(err, context.DeadlineExceeded) {
-			errorType = "TIMEOUT"
-		}
-	}
-	attrs := []attribute.KeyValue{attribute.String("error.type", errorType)}
+	attrs := []attribute.KeyValue{attribute.String("error.type", credentialRefreshErrorType(ctx, err))}
 	cm.credentialRefreshDuration.Record(ctx, duration.Seconds(), metric.WithAttributes(attrs...))
 }
 
