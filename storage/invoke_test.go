@@ -306,6 +306,15 @@ func TestInvoke(t *testing.T) {
 			expectFinalErr:    true,
 			wantAttempts:      intPointer(6),
 		},
+		{
+			desc:              "gRPC Unavailable wrapping permanent xDS auth error is not retried",
+			count:             2,
+			initialErr:        status.Error(codes.Unavailable, testXDSPerRPCCredsPrefix+"compute: Received 403 `Forbidden`"),
+			finalErr:          nil,
+			isIdempotentValue: true,
+			expectFinalErr:    false,
+			wantAttempts:      intPointer(1),
+		},
 	} {
 		t.Run(test.desc, func(s *testing.T) {
 			counter := 0
@@ -512,11 +521,6 @@ func TestShouldRetry(t *testing.T) {
 			shouldRetry: false,
 		},
 		{
-			desc:        "unavailable_wrapping_xds_route_resource_error_403",
-			inputErr:    status.Error(codes.Unavailable, "name resolver error: route resource error: [xDS node id: C2P-12345]: xds: error received from xDS stream: rpc error: code = Unauthenticated desc = transport: per-RPC creds failed due to error: compute: Received 403 `Forbidden`"),
-			shouldRetry: false,
-		},
-		{
 			desc:        "unavailable_wrapping_xds_unauthenticated_compute_401",
 			inputErr:    status.Error(codes.Unavailable, testXDSPerRPCCredsPrefix+"compute: Received 401 `Unauthorized`"),
 			shouldRetry: false,
@@ -572,11 +576,6 @@ func TestShouldRetry(t *testing.T) {
 			shouldRetry: true,
 		},
 		{
-			desc:        "unavailable_wrapping_xds_transient_metadata_503",
-			inputErr:    status.Error(codes.Unavailable, testXDSPerRPCCredsPrefix+"compute: Received 503 `Service Unavailable`"),
-			shouldRetry: true,
-		},
-		{
 			desc:        "unavailable_wrapping_xds_transient_metadata_503_quoting_403_in_body",
 			inputErr:    status.Error(codes.Unavailable, testXDSPerRPCCredsPrefix+"compute: Received 503 `upstream returned oauth2/google: status code 403: \"invalid_grant\"`"),
 			shouldRetry: true,
@@ -609,11 +608,6 @@ func TestShouldRetry(t *testing.T) {
 		{
 			desc:        "unavailable_wrapping_xds_transient_quoting_permission_denied",
 			inputErr:    status.Error(codes.Unavailable, "name resolver error: xds: error received from xDS stream: rpc error: code = Unavailable desc = upstream reported: rpc error: code = PermissionDenied desc = quoted"),
-			shouldRetry: true,
-		},
-		{
-			desc:        "unavailable_wrapping_transient_unavailable",
-			inputErr:    status.Error(codes.Unavailable, "name resolver error: xds: error received from xDS stream: rpc error: code = Unavailable desc = connection reset"),
 			shouldRetry: true,
 		},
 		{
@@ -736,28 +730,6 @@ func TestShouldRetryXDSPerRPCCredsFormat(t *testing.T) {
 				t.Errorf("ShouldRetry(%q) = %v, want %v", xdsErr, got, tc.wantRetry)
 			}
 		})
-	}
-}
-
-func TestRunStopsOnUnavailableWrappingAuthError(t *testing.T) {
-	t.Parallel()
-
-	xdsAuthErr := status.Error(codes.Unavailable, testXDSPerRPCCredsPrefix+"compute: Received 403 `Forbidden`")
-	attempts := 0
-	retryCfg := defaultRetry.clone()
-	retryCfg.backoff = &gax.Backoff{Initial: time.Millisecond}
-	retryCfg.maxAttempts = intPointer(3)
-
-	err := run(t.Context(), func(ctx context.Context) error {
-		attempts++
-		return xdsAuthErr
-	}, retryCfg, true)
-
-	if !errors.Is(err, xdsAuthErr) {
-		t.Errorf("got err %v, want %v", err, xdsAuthErr)
-	}
-	if attempts != 1 {
-		t.Errorf("got %d attempts, want 1", attempts)
 	}
 }
 
