@@ -1772,25 +1772,19 @@ func TestPCU_PartUploadRetry(t *testing.T) {
 			// Default RetryIdempotent with no precondition on the final object:
 			// temporary part uploads must still retry transient errors.
 			obj := client.Bucket("my-bucket").Object("retry-dest")
-			w := obj.NewWriter(t.Context())
-			w.EnableParallelUpload = true
-			w.ParallelUploadConfig = ParallelUploadConfig{PartSize: minPartSize, MaxConcurrency: 1}
+			w := newTestPCUWriter(t.Context(), obj)
 
 			if _, err := w.Write(tc.payload); err != nil {
 				t.Fatalf("Writer.Write() failed: %v", err)
 			}
 
-			cleanupDone := wrapPCUCleanup(w)
+			waitCleanup := wrapPCUCleanup(t, w)
 
 			if err := w.Close(); err != nil {
 				t.Fatalf("Writer.Close() failed: %v", err)
 			}
 
-			select {
-			case <-cleanupDone:
-			case <-time.After(10 * time.Second):
-				t.Fatal("timed out waiting for best-effort cleanup delete of failed part attempt")
-			}
+			waitCleanup()
 
 			if defaultRetry.maxRetryDuration != 0 || defaultRetry.backoff != nil {
 				t.Errorf("defaultRetry mutated: maxRetryDuration=%v, backoff=%v", defaultRetry.maxRetryDuration, defaultRetry.backoff)
@@ -1890,14 +1884,29 @@ func TestPCU_PartUploadRetry(t *testing.T) {
 	}
 }
 
-func wrapPCUCleanup(w *Writer) <-chan struct{} {
+func newTestPCUWriter(ctx context.Context, obj *ObjectHandle) *Writer {
+	w := obj.NewWriter(ctx)
+	w.EnableParallelUpload = true
+	w.ParallelUploadConfig = ParallelUploadConfig{PartSize: minPartSize, MaxConcurrency: 1}
+	return w
+}
+
+func wrapPCUCleanup(t *testing.T, w *Writer) func() {
+	t.Helper()
 	cleanupDone := make(chan struct{})
 	origCleanup := w.pcu.doCleanupFn
 	w.pcu.doCleanupFn = func(s *pcuState) {
 		defer close(cleanupDone)
 		origCleanup(s)
 	}
-	return cleanupDone
+	return func() {
+		t.Helper()
+		select {
+		case <-cleanupDone:
+		case <-time.After(10 * time.Second):
+			t.Fatal("timed out waiting for background cleanup")
+		}
+	}
 }
 
 var cmpRetryConfigOpts = cmp.Options{
@@ -2016,9 +2025,7 @@ func TestPCU_PartUploadRetryPolicy(t *testing.T) {
 			wantObjRetry := obj.retry.clone()
 			wantClientRetry := client.retry.clone()
 
-			w := obj.NewWriter(t.Context())
-			w.EnableParallelUpload = true
-			w.ParallelUploadConfig = ParallelUploadConfig{PartSize: minPartSize, MaxConcurrency: 1}
+			w := newTestPCUWriter(t.Context(), obj)
 			w.ChunkRetryDeadline = tc.chunkRetryDeadline
 
 			if _, err := w.Write(bytes.Repeat([]byte("z"), 1024)); err != nil {
@@ -2028,7 +2035,7 @@ func TestPCU_PartUploadRetryPolicy(t *testing.T) {
 			// Every test case either fails or retries a failed part attempt, so
 			// close() always invokes doCleanupFn; wait on it deterministically
 			// before inspecting deleteReqs or tearing down the client.
-			cleanupDone := wrapPCUCleanup(w)
+			waitCleanup := wrapPCUCleanup(t, w)
 
 			err := w.Close()
 
@@ -2040,11 +2047,7 @@ func TestPCU_PartUploadRetryPolicy(t *testing.T) {
 				t.Fatalf("status.Code(Writer.Close()) = %v (err=%v), want %v", gotCode, err, tc.wantErrCode)
 			}
 
-			select {
-			case <-cleanupDone:
-			case <-time.After(10 * time.Second):
-				t.Fatal("timed out waiting for background cleanup")
-			}
+			waitCleanup()
 
 			srv.mu.Lock()
 			gotAttempts := len(srv.partWrites)
@@ -2078,16 +2081,14 @@ func TestPCU_PartUploadChunkRetryDeadline(t *testing.T) {
 	)
 	wantObjRetry := obj.retry.clone()
 
-	w := obj.NewWriter(t.Context())
-	w.EnableParallelUpload = true
-	w.ParallelUploadConfig = ParallelUploadConfig{PartSize: minPartSize, MaxConcurrency: 1}
+	w := newTestPCUWriter(t.Context(), obj)
 	w.ChunkRetryDeadline = 200 * time.Millisecond
 
 	if _, err := w.Write(bytes.Repeat([]byte("z"), 1024)); err != nil {
 		t.Fatalf("Writer.Write() failed: %v", err)
 	}
 
-	cleanupDone := wrapPCUCleanup(w)
+	waitCleanup := wrapPCUCleanup(t, w)
 
 	err := w.Close()
 	if gotCode := status.Code(err); gotCode != codes.Internal {
@@ -2097,11 +2098,7 @@ func TestPCU_PartUploadChunkRetryDeadline(t *testing.T) {
 		t.Errorf("Writer.Close() error = %v, want substring %q", err, "retry deadline")
 	}
 
-	select {
-	case <-cleanupDone:
-	case <-time.After(10 * time.Second):
-		t.Fatal("timed out waiting for background cleanup")
-	}
+	waitCleanup()
 
 	srv.mu.Lock()
 	gotAttempts := len(srv.partWrites)
@@ -2139,16 +2136,14 @@ func TestPCU_PartUploadRetryContextCanceledDuringBackoff(t *testing.T) {
 		}),
 	)
 
-	w := obj.NewWriter(ctx)
-	w.EnableParallelUpload = true
-	w.ParallelUploadConfig = ParallelUploadConfig{PartSize: minPartSize, MaxConcurrency: 1}
+	w := newTestPCUWriter(ctx, obj)
 	w.ChunkRetryDeadline = -1
 
 	if _, err := w.Write(bytes.Repeat([]byte("z"), 1024)); err != nil {
 		t.Fatalf("Writer.Write() failed: %v", err)
 	}
 
-	cleanupDone := wrapPCUCleanup(w)
+	waitCleanup := wrapPCUCleanup(t, w)
 
 	start := time.Now()
 	err := w.Close()
@@ -2159,11 +2154,7 @@ func TestPCU_PartUploadRetryContextCanceledDuringBackoff(t *testing.T) {
 		t.Fatalf("Writer.Close() = %v, want errors.Is(context.Canceled)", err)
 	}
 
-	select {
-	case <-cleanupDone:
-	case <-time.After(10 * time.Second):
-		t.Fatal("timed out waiting for background cleanup")
-	}
+	waitCleanup()
 
 	srv.mu.Lock()
 	defer srv.mu.Unlock()
@@ -2219,5 +2210,32 @@ func TestPCUState_UploadPartPreCanceledSkipsCleanup(t *testing.T) {
 	}
 	if len(srv.deleteReqs) != 0 {
 		t.Errorf("deleteReqs count = %d, want 0", len(srv.deleteReqs))
+	}
+}
+
+func TestPCUState_CanceledWriteDoesNotReuseBuffer(t *testing.T) {
+	ctx, cancel := context.WithCancel(t.Context())
+	buf := bytes.Repeat([]byte("a"), 16)
+	s := &pcuState{
+		ctx:      ctx,
+		cancel:   cancel,
+		started:  true,
+		config:   &ParallelUploadConfig{PartSize: 16, MaxConcurrency: 1},
+		settings: &pcuSettings{bufferPoolSize: 1},
+		bufferCh: make(chan []byte, 1),
+		uploadCh: make(chan uploadTask, 1),
+		resultCh: make(chan uploadResult, 1),
+	}
+	s.bufferCh <- buf
+	cancel()
+
+	if _, err := s.write([]byte("hello")); !errors.Is(err, context.Canceled) {
+		t.Fatalf("write() = %v, want errors.Is(context.Canceled)", err)
+	}
+	if s.currentBuffer != nil {
+		t.Errorf("currentBuffer != nil after canceled write")
+	}
+	if !bytes.Equal(buf, bytes.Repeat([]byte("a"), 16)) {
+		t.Errorf("buffer in pool was overwritten after cancellation")
 	}
 }

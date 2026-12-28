@@ -381,7 +381,7 @@ func (s *pcuState) uploadPart(task uploadTask) (*ObjectHandle, *ObjectAttrs, err
 
 		if _, err := pw.Write(task.buffer[:task.size]); err != nil {
 			opened := pw.opened
-			// Drain writer goroutines and close trace span before reusing task.buffer.
+			// Close the writer to clean up state and close its trace span.
 			_ = pw.Close()
 			failedOp = "write"
 			if opened {
@@ -453,6 +453,9 @@ func (s *pcuState) write(p []byte) (int, error) {
 	if err != nil {
 		return 0, err
 	}
+	if err := s.ctx.Err(); err != nil {
+		return 0, err
+	}
 
 	total := len(p)
 	for len(p) > 0 {
@@ -469,7 +472,13 @@ func (s *pcuState) write(p []byte) (int, error) {
 			select {
 			case <-s.ctx.Done():
 				return total - len(p), s.ctx.Err()
-			case s.currentBuffer = <-s.bufferCh:
+			case buf := <-s.bufferCh:
+				// select may pick bufferCh over ctx.Done; on cancellation, zeroCopyWrite
+				// can return while the oneshot sender is still reading the buffer.
+				if err := s.ctx.Err(); err != nil {
+					return total - len(p), err
+				}
+				s.currentBuffer = buf
 				s.bytesBuffered = 0
 			default:
 				if s.buffersAlloc < s.settings.bufferPoolSize {
@@ -480,7 +489,11 @@ func (s *pcuState) write(p []byte) (int, error) {
 					select {
 					case <-s.ctx.Done():
 						return total - len(p), s.ctx.Err()
-					case s.currentBuffer = <-s.bufferCh:
+					case buf := <-s.bufferCh:
+						if err := s.ctx.Err(); err != nil {
+							return total - len(p), err
+						}
+						s.currentBuffer = buf
 						s.bytesBuffered = 0
 					}
 				}
