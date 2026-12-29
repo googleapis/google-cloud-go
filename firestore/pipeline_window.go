@@ -121,7 +121,8 @@ var _ WindowField = (*AliasedWindowFunction)(nil)
 //
 // The enclosing [Pipeline.AddWindowFields] stage must specify exactly one sort
 // ordering via [WithAddWindowFieldsSort], and Rank cannot be combined with a
-// window frame.
+// stage-level [WithAddWindowFieldsFrame]. Sibling aggregates in the same stage
+// may still specify their own frames with [AggregateFunction.Over].
 //
 // Example:
 //

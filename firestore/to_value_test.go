@@ -157,6 +157,31 @@ func TestToProtoValue_Conversions(t *testing.T) {
 			}},
 		},
 		{
+			desc: "WindowFunction from Over",
+			in:   Sum("price").Over(DocumentWindowFrame{Preceding: 1, Following: WindowBoundCurrent}),
+			want: &pb.Value{ValueType: &pb.Value_FunctionValue{
+				FunctionValue: &pb.Function{
+					Name: "over",
+					Args: []*pb.Value{
+						{ValueType: &pb.Value_FunctionValue{
+							FunctionValue: &pb.Function{
+								Name: "sum",
+								Args: []*pb.Value{
+									{ValueType: &pb.Value_FieldReferenceValue{FieldReferenceValue: "price"}},
+								},
+							},
+						}},
+						mapval(map[string]*pb.Value{
+							"documents": mapval(map[string]*pb.Value{
+								"preceding": intval(1),
+								"following": strval("current"),
+							}),
+						}),
+					},
+				},
+			}},
+		},
+		{
 			desc: "bool",
 			in:   true,
 			want: boolval(true),
@@ -376,6 +401,9 @@ func TestToProtoValue_Errors(t *testing.T) {
 		struct{ A interface{} }{A: ServerTimestamp},
 		struct{ A interface{} }{A: ArrayUnion()},
 		struct{ A interface{} }{A: ArrayRemove()},
+
+		// WindowFunction carrying a deferred error.
+		Sum("price").Over(nil),
 	} {
 		_, _, err := toProtoValue(reflect.ValueOf(in))
 		if err == nil {
