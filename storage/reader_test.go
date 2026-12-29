@@ -1010,21 +1010,17 @@ func TestReaderAttrsStorageClass(t *testing.T) {
 	t.Parallel()
 
 	for _, tc := range []struct {
-		name             string
-		headers          map[string]string
-		wantStorageClass string
+		name               string
+		storageClassHeader string
+		wantStorageClass   string
 	}{
 		{
-			name: "populated_header",
-			headers: map[string]string{
-				"X-Goog-Storage-Class": "NEARLINE",
-			},
-			wantStorageClass: "NEARLINE",
+			name:               "populated_header",
+			storageClassHeader: "NEARLINE",
+			wantStorageClass:   "NEARLINE",
 		},
 		{
-			name:             "absent_header",
-			headers:          nil,
-			wantStorageClass: "",
+			name: "absent_header",
 		},
 	} {
 		for _, api := range []struct {
@@ -1043,8 +1039,8 @@ func TestReaderAttrsStorageClass(t *testing.T) {
 					body:          payload,
 				}}
 				client, _, _ := newRangeStepClient(t, steps, func(_ int, h http.Header) {
-					for k, v := range tc.headers {
-						h.Set(k, v)
+					if tc.storageClassHeader != "" {
+						h.Set("X-Goog-Storage-Class", tc.storageClassHeader)
 					}
 				}, api.opt)
 
