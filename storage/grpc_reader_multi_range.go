@@ -1534,7 +1534,6 @@ func readerAttrsFromObject(o *ObjectAttrs) ReaderObjectAttrs {
 		CRC32C:          o.CRC32C,
 		Unfinalized:     o.Finalized.IsZero(),
 		StorageClass:    o.StorageClass,
-		Etag:            o.Etag,
 	}
 }
 

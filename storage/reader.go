@@ -90,11 +90,6 @@ type ReaderObjectAttrs struct {
 
 	// StorageClass is the storage class of the object.
 	StorageClass string
-
-	// Etag is the HTTP/1.1 Entity tag for the object.
-	// XML reads return the XML API ETag header value (for example, a quoted MD5
-	// hash), whereas JSON and gRPC reads return the JSON/gRPC entity tag.
-	Etag string
 }
 
 // NewReader creates a new Reader to read the contents of the

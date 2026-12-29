@@ -7364,14 +7364,6 @@ func TestIntegration_ReaderAttrs(t *testing.T) {
 		}
 
 		got := rc.Attrs
-		if got.Etag == "" {
-			t.Errorf("got empty Etag, want non-empty")
-		}
-		wantEtag := attrs.Etag
-		if strings.HasSuffix(t.Name(), "/http") {
-			// XML reads return the XML API ETag header value rather than the JSON ObjectAttrs.Etag.
-			wantEtag = got.Etag
-		}
 		want := ReaderObjectAttrs{
 			Size:            attrs.Size,
 			ContentType:     attrs.ContentType,
@@ -7382,7 +7374,6 @@ func TestIntegration_ReaderAttrs(t *testing.T) {
 			Metageneration:  attrs.Metageneration,
 			CRC32C:          crc32c(c),
 			StorageClass:    attrs.StorageClass,
-			Etag:            wantEtag,
 		}
 		if diff := cmp.Diff(got, want); diff != "" {
 			t.Fatalf("diff got vs want: %v", diff)

@@ -549,9 +549,6 @@ func TestMetadataParsingWithReader(t *testing.T) {
 		if diff := cmp.Diff(rd.Metadata(), expectedMetadata); diff != "" {
 			t.Fatalf("metadata mismatch diff got vs want: %v", diff)
 		}
-		if got, want := rd.Attrs.Etag, `"c50e3e41c9bc9df34e84c94ce073f928"`; got != want {
-			t.Errorf("Attrs.Etag = %q, want %q", got, want)
-		}
 		if got, want := rd.Attrs.StorageClass, "STANDARD"; got != want {
 			t.Errorf("Attrs.StorageClass = %q, want %q", got, want)
 		}
@@ -1009,28 +1006,24 @@ func TestReaderUnfinalizedAttrs(t *testing.T) {
 	}
 }
 
-func TestReaderAttrsEtagAndStorageClass(t *testing.T) {
+func TestReaderAttrsStorageClass(t *testing.T) {
 	t.Parallel()
 
 	for _, tc := range []struct {
 		name             string
 		headers          map[string]string
-		wantEtag         string
 		wantStorageClass string
 	}{
 		{
-			name: "populated_headers",
+			name: "populated_header",
 			headers: map[string]string{
-				"ETag":                 `"etag-nearline-123"`,
 				"X-Goog-Storage-Class": "NEARLINE",
 			},
-			wantEtag:         `"etag-nearline-123"`,
 			wantStorageClass: "NEARLINE",
 		},
 		{
-			name:             "absent_headers",
+			name:             "absent_header",
 			headers:          nil,
-			wantEtag:         "",
 			wantStorageClass: "",
 		},
 	} {
@@ -1059,9 +1052,6 @@ func TestReaderAttrsEtagAndStorageClass(t *testing.T) {
 				if err != nil {
 					t.Fatalf("NewReader: %v", err)
 				}
-				if got := r.Attrs.Etag; got != tc.wantEtag {
-					t.Errorf("Attrs.Etag = %q, want %q", got, tc.wantEtag)
-				}
 				if got := r.Attrs.StorageClass; got != tc.wantStorageClass {
 					t.Errorf("Attrs.StorageClass = %q, want %q", got, tc.wantStorageClass)
 				}
@@ -1072,21 +1062,17 @@ func TestReaderAttrsEtagAndStorageClass(t *testing.T) {
 		}
 	}
 
-	t.Run("readerAttrsFromObject", func(t *testing.T) {
+	t.Run("reader_attrs_from_object", func(t *testing.T) {
 		t.Parallel()
 		got := readerAttrsFromObject(&ObjectAttrs{
 			Size:         10,
 			StorageClass: "ARCHIVE",
-			Etag:         "CL7N8o/k+vICEAE=",
 		})
 		if got.StorageClass != "ARCHIVE" {
 			t.Errorf("StorageClass = %q, want %q", got.StorageClass, "ARCHIVE")
 		}
-		if got.Etag != "CL7N8o/k+vICEAE=" {
-			t.Errorf("Etag = %q, want %q", got.Etag, "CL7N8o/k+vICEAE=")
-		}
-		if empty := readerAttrsFromObject(nil); empty.StorageClass != "" || empty.Etag != "" {
-			t.Errorf("readerAttrsFromObject(nil) = %+v, want empty Etag and StorageClass", empty)
+		if empty := readerAttrsFromObject(nil); empty.StorageClass != "" {
+			t.Errorf("readerAttrsFromObject(nil).StorageClass = %q, want empty", empty.StorageClass)
 		}
 	})
 }

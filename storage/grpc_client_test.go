@@ -2327,7 +2327,7 @@ func (s *readerAttrsServer) BidiReadObject(stream storagepb.Storage_BidiReadObje
 			return err
 		}
 		req, err = stream.Recv()
-		if err == io.EOF {
+		if errors.Is(err, io.EOF) {
 			return nil
 		}
 		if err != nil {
@@ -2336,7 +2336,7 @@ func (s *readerAttrsServer) BidiReadObject(stream storagepb.Storage_BidiReadObje
 	}
 }
 
-func TestGRPCReaderAttrsEtagAndStorageClass(t *testing.T) {
+func TestGRPCReaderAttrsStorageClass(t *testing.T) {
 	t.Parallel()
 	data := []byte("hello")
 
@@ -2345,7 +2345,6 @@ func TestGRPCReaderAttrsEtagAndStorageClass(t *testing.T) {
 		bidi             bool
 		useMRD           bool
 		obj              *storagepb.Object
-		wantEtag         string
 		wantStorageClass string
 	}{
 		{
@@ -2353,10 +2352,8 @@ func TestGRPCReaderAttrsEtagAndStorageClass(t *testing.T) {
 			obj: &storagepb.Object{
 				Size:         int64(len(data)),
 				Generation:   1,
-				Etag:         "CL7N8o/k+vICEAE=",
 				StorageClass: "NEARLINE",
 			},
-			wantEtag:         "CL7N8o/k+vICEAE=",
 			wantStorageClass: "NEARLINE",
 		},
 		{
@@ -2365,10 +2362,8 @@ func TestGRPCReaderAttrsEtagAndStorageClass(t *testing.T) {
 			obj: &storagepb.Object{
 				Size:         int64(len(data)),
 				Generation:   1,
-				Etag:         "CL7N8o/k+vICEAE=",
 				StorageClass: "ARCHIVE",
 			},
-			wantEtag:         "CL7N8o/k+vICEAE=",
 			wantStorageClass: "ARCHIVE",
 		},
 		{
@@ -2378,23 +2373,19 @@ func TestGRPCReaderAttrsEtagAndStorageClass(t *testing.T) {
 			obj: &storagepb.Object{
 				Size:         int64(len(data)),
 				Generation:   1,
-				Etag:         "CL7N8o/k+vICEAE=",
 				StorageClass: "RAPID",
 			},
-			wantEtag:         "CL7N8o/k+vICEAE=",
 			wantStorageClass: "RAPID",
 		},
 		{
 			name:             "read_object_nil_metadata",
 			obj:              nil,
-			wantEtag:         "",
 			wantStorageClass: "",
 		},
 		{
 			name:             "bidi_read_object_nil_metadata",
 			bidi:             true,
 			obj:              nil,
-			wantEtag:         "",
 			wantStorageClass: "",
 		},
 		{
@@ -2402,7 +2393,6 @@ func TestGRPCReaderAttrsEtagAndStorageClass(t *testing.T) {
 			bidi:             true,
 			useMRD:           true,
 			obj:              nil,
-			wantEtag:         "",
 			wantStorageClass: "",
 		},
 	} {
@@ -2441,9 +2431,6 @@ func TestGRPCReaderAttrsEtagAndStorageClass(t *testing.T) {
 				}
 			}
 
-			if got.Etag != tc.wantEtag {
-				t.Errorf("Attrs.Etag = %q, want %q", got.Etag, tc.wantEtag)
-			}
 			if got.StorageClass != tc.wantStorageClass {
 				t.Errorf("Attrs.StorageClass = %q, want %q", got.StorageClass, tc.wantStorageClass)
 			}
