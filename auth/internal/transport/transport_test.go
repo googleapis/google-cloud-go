@@ -314,7 +314,7 @@ func TestDefaultPropagator(t *testing.T) {
 		},
 		{
 			name:            "OTEL_PROPAGATORS with tracecontext still falls back when global is empty",
-			otelPropagators: "tracecontext,baggage",
+			otelPropagators: "TraceContext,baggage",
 			global:          propagation.NewCompositeTextMapPropagator(),
 			ctx:             bagCtx,
 			wantTraceparent: "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",

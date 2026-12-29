@@ -261,12 +261,9 @@ type InternalOptions struct {
 	// It should only be used internally by generated clients. Callers should not
 	// modify the map after it is passed in.
 	TelemetryAttributes map[string]string
-	// EnableTraceContextFallback enables fallback W3C Trace Context
-	// (traceparent and tracestate) propagation when the global OpenTelemetry
-	// propagator is nil or defines no fields. Fallback propagation is skipped
-	// when DisableTelemetry is true, when OTEL_PROPAGATORS is set and either
-	// contains "none" or omits "tracecontext" (evaluated when dialing), or when
-	// a non-empty traceparent entry is already present in outgoing metadata.
+	// EnableTraceContextFallback sends W3C Trace Context metadata when no global
+	// OpenTelemetry propagator is set. It has no effect when DisableTelemetry is
+	// true or when OTEL_PROPAGATORS disables tracecontext.
 	EnableTraceContextFallback bool
 }
 

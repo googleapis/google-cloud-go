@@ -206,6 +206,7 @@ func activeGlobalPropagator() propagation.TextMapPropagator {
 	switch p.(type) {
 	case nil:
 		return nil
+	// Fast path for standard propagators to avoid calling Fields() on every call.
 	case propagation.TraceContext, *propagation.TraceContext,
 		propagation.Baggage, *propagation.Baggage:
 		return p
