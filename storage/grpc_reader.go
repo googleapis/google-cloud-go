@@ -566,11 +566,6 @@ func (r *gRPCReadObjectReader) recv() error {
 	err := r.stream.RecvMsg(&databufs)
 
 	if err != nil && r.settings != nil && r.settings.retry.runShouldRetry(err, nil) {
-		// A zero ReadLimit means read to the end of the object. Reopening
-		// after the last requested byte would extend a bounded range.
-		if r.seen >= r.size {
-			return io.EOF
-		}
 		// This will "close" the existing stream and immediately attempt to
 		// reopen the stream, but will backoff if further attempts are necessary.
 		// Reopening the stream Recvs the first message, so if retrying is

@@ -22,6 +22,7 @@ import (
 	"hash/crc32"
 	"io"
 	"log"
+	"math"
 	"os"
 	"strconv"
 	"strings"
@@ -1574,13 +1575,22 @@ func (c *grpcStorageClient) NewRangeReader(ctx context.Context, params *newRange
 
 	finalized := obj.GetFinalizeTime() != nil
 	startOffset := params.offset
-	if params.offset < 0 && obj != nil {
+	if params.offset < 0 {
 		// Resolve suffixes once so a retry starts at the next absolute byte.
 		startOffset = max(0, size+params.offset)
-		params.offset = startOffset
-		if !finalized {
+		if obj == nil {
+			// A read handle can omit metadata. Bound the suffix even then,
+			// and use the server's resolved offset for the requested range.
+			params.length = -max(params.offset, -math.MaxInt64)
+			if ranges := msg.GetObjectDataRanges(); len(ranges) > 0 {
+				if rr := ranges[0].GetReadRange(); rr.GetReadId() == defaultReadID {
+					startOffset = max(0, rr.GetReadOffset())
+				}
+			}
+		} else if !finalized {
 			params.length = size - startOffset
 		}
+		params.offset = startOffset
 	}
 	// Only support checksums when reading an entire object, not a range.
 	var (
@@ -1983,8 +1993,6 @@ func (r *gRPCReader) WriteTo(w io.Writer) (int64, error) {
 					return r.seen - alreadySeen, err
 				}
 			}
-			// If no data was found, we still need to fetch the next message.
-			// If data was found, we also need the next message. So we always fall through.
 		}
 
 		if r.rangeComplete() {
@@ -2054,9 +2062,6 @@ func (r *gRPCReader) recv() error {
 	// If we get a mid-stream error on a recv call, reopen the stream.
 	// ABORTED could indicate a redirect so should also trigger a reopen.
 	if err != nil && ((r.settings != nil && r.settings.retry.runShouldRetry(err, nil)) || status.Code(err) == codes.Aborted) {
-		if r.rangeComplete() {
-			return io.EOF
-		}
 		// This will "close" the existing stream and immediately attempt to
 		// reopen the stream, but will backoff if further attempts are necessary.
 		// Reopening the stream Recvs the first message, so if retrying is

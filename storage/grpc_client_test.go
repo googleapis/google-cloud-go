@@ -1135,6 +1135,29 @@ func TestGRPCReaderCloseDrainOnCompletion(t *testing.T) {
 	}
 }
 
+func TestGRPCReaderCloseFreesUnreadBuffers(t *testing.T) {
+	for _, bidi := range []bool{false, true} {
+		t.Run(fmt.Sprintf("bidi_%t", bidi), func(t *testing.T) {
+			var frees int
+			buf := &trackingBuffer{Buffer: mem.SliceBuffer([]byte("unread")), frees: &frees}
+			var reader io.Closer
+			if bidi {
+				reader = &gRPCReader{currMsg: &readResponseDecoder{databufs: mem.BufferSlice{buf}}}
+			} else {
+				reader = &gRPCReadObjectReader{currMsg: &readObjectResponseDecoder{databufs: mem.BufferSlice{buf}}}
+			}
+			for i := 1; i <= 2; i++ {
+				if err := reader.Close(); err != nil {
+					t.Fatalf("Close %d: %v", i, err)
+				}
+				if frees != 1 {
+					t.Fatalf("after Close %d: frees = %d, want 1", i, frees)
+				}
+			}
+		})
+	}
+}
+
 func TestGRPCReadObjectReaderCloseDrainOnCompletion(t *testing.T) {
 	var canceled bool
 	mockCancel := func() {
@@ -2039,7 +2062,7 @@ func (s *rangeRetryServer) response(offset, limit int64) (*storagepb.ReadObjectR
 	obj.Checksums = &storagepb.ObjectChecksums{Crc32C: &crc}
 	data := s.data[offset:end]
 	var err error
-	if attempt == 1 && !s.omitMetadata {
+	if attempt == 1 {
 		data = data[:min(int64(len(data)), s.firstBytes)]
 		err = status.Error(s.failure, "transient")
 	}
@@ -2079,7 +2102,7 @@ func (s *rangeRetryServer) BidiReadObject(stream storagepb.Storage_BidiReadObjec
 			Metadata:   resp.Metadata,
 			ReadHandle: &storagepb.BidiReadHandle{Handle: []byte("handle")},
 			ObjectDataRanges: []*storagepb.ObjectRangeData{{
-				ReadRange:       rr,
+				ReadRange:       &storagepb.ReadRange{ReadId: rr.GetReadId(), ReadOffset: resp.ContentRange.Start, ReadLength: rr.GetReadLength()},
 				ChecksummedData: resp.ChecksummedData,
 			}},
 		}); sendErr != nil {
@@ -2110,7 +2133,10 @@ func TestGRPCReadRangeRetryLimit(t *testing.T) {
 		{name: "suffix", offset: -3, length: -1, firstBytes: 3, want: "789", wantStreams: 1},
 		{name: "partial_suffix", wantRetryOffset: 9, offset: -3, length: -1, firstBytes: 2, want: "789", wantStreams: 2},
 		{name: "bad_crc", length: -1, firstBytes: 10, want: "0123456789", wantStreams: 1, badCRC: true},
-		{name: "suffix_without_metadata", offset: -3, length: -1, want: "789", wantStreams: 1, omitMetadata: true},
+		{name: "suffix_without_metadata", offset: -3, length: -1, firstBytes: 3, want: "789", wantStreams: 1, omitMetadata: true},
+		{name: "partial_suffix_without_metadata", offset: -3, length: -1, firstBytes: 2, want: "789", wantStreams: 2, omitMetadata: true, wantRetryOffset: 9},
+		{name: "clamped_suffix_without_metadata", offset: -12, length: -1, firstBytes: 2, want: "0123456789", wantStreams: 2, omitMetadata: true, wantRetryOffset: 2},
+		{name: "partial_growing", initialSize: 4, offset: 2, length: 3, firstBytes: 2, want: "234", wantStreams: 2, unfinalized: true, wantRetryOffset: 4},
 		{name: "growing_open", offset: 2, length: -1, firstBytes: 3, want: "23456789", wantStreams: 2, unfinalized: true, initialSize: 4},
 		{name: "growing_suffix", offset: -3, length: -1, firstBytes: 2, want: "123", wantStreams: 2, unfinalized: true, initialSize: 4, wantRetryOffset: 3},
 		{name: "growing", initialSize: 4, offset: 2, length: 3, firstBytes: 3, want: "234", wantStreams: 1, unfinalized: true},
@@ -2142,6 +2168,11 @@ func TestGRPCReadRangeRetryLimit(t *testing.T) {
 					r, err := client.Bucket("bucket").Object("object").NewRangeReader(ctx, tc.offset, tc.length)
 					if err != nil {
 						t.Fatal(err)
+					}
+					if tc.omitMetadata {
+						if wantStart := max(0, int64(len(srv.data))+tc.offset); r.Attrs.StartOffset != wantStart {
+							t.Errorf("start offset = %d, want %d", r.Attrs.StartOffset, wantStart)
+						}
 					}
 					var wantErr error
 					if tc.badCRC {
