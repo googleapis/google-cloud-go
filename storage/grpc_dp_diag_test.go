@@ -296,7 +296,9 @@ func TestInterconnectRequested(t *testing.T) {
 		{name: "invalid env falls back to option true", envVal: stringPtr("invalid"), resOpt: true, endpoint: "storage.googleapis.com:443", want: true},
 		{name: "empty env falls back to option true", envVal: stringPtr(""), resOpt: true, endpoint: "storage.googleapis.com:443", want: true},
 		{name: "endpoint with directPathInterconnectInfix enables interconnect", envVal: nil, resOpt: false, endpoint: "storage-direct.googleapis.com:443", want: true},
+		{name: "uppercase_direct_infix_enables_interconnect", envVal: nil, resOpt: false, endpoint: "STORAGE-DIRECT.GOOGLEAPIS.COM:443", want: true},
 		{name: "endpoint with force-xds enables interconnect", envVal: nil, resOpt: false, endpoint: "google-c2p:///storage.googleapis.com?force-xds", want: true},
+		{name: "uppercase_force_xds_does_not_enable_interconnect", envVal: nil, resOpt: false, endpoint: "google-c2p:///storage.googleapis.com?FORCE-XDS", want: false},
 		{name: "env false overrides endpoint infix", envVal: stringPtr("false"), resOpt: false, endpoint: "storage-direct.googleapis.com:443", want: false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
