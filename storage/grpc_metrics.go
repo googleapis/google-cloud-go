@@ -203,11 +203,15 @@ func newGRPCMetricContext(ctx context.Context, cfg metricsConfig) (*metricsConte
 				if gcmReader, err := newGRPCGCMReader(smr, time.Minute, cfg.monitoringOpts); err != nil {
 					logGCMExporterWarning(err)
 				} else {
-					ownedProvider = metric.NewMeterProvider(
+					ownedOpts := []metric.Option{
 						metric.WithResource(smr.resource),
 						metric.WithReader(gcmReader),
 						grpcViews,
-					)
+					}
+					if cfg.manualReader != nil {
+						ownedOpts = append(ownedOpts, metric.WithReader(cfg.manualReader))
+					}
+					ownedProvider = metric.NewMeterProvider(ownedOpts...)
 					statsProvider = &dualMeterProvider{primary: cfg.meterProvider, secondary: ownedProvider}
 				}
 			}
@@ -273,6 +277,11 @@ func newGRPCMetricContext(ctx context.Context, cfg metricsConfig) (*metricsConte
 			"grpc.lb.rls.default_target_picks",
 			"grpc.lb.rls.target_picks",
 			"grpc.lb.rls.failed_picks",
+			"grpc.xds_client.connected",
+			"grpc.xds_client.server_failure",
+			"grpc.xds_client.resource_updates_valid",
+			"grpc.xds_client.resource_updates_invalid",
+			"grpc.xds_client.resources",
 		),
 		OptionalLabels: []string{"grpc.lb.locality"},
 	}
