@@ -250,6 +250,8 @@ func (c *grpcStorageClient) NewRangeReaderReadObject(ctx context.Context, params
 			Metageneration:  obj.GetMetageneration(),
 			Generation:      obj.GetGeneration(),
 			CRC32C:          wantCRC,
+			StorageClass:    obj.GetStorageClass(),
+			Etag:            obj.GetEtag(),
 		},
 		objectMetadata: &metadata,
 		reader: &gRPCReadObjectReader{

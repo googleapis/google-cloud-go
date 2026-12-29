@@ -169,8 +169,8 @@ func withDirectPathXdsOverInterconnect() option.ClientOption {
 // operations (all of which use JSON by default).
 //
 // Note that when this option is set, reads will return a zero date for
-// [ReaderObjectAttrs].LastModified and may return a different value for
-// [ReaderObjectAttrs].CacheControl.
+// [ReaderObjectAttrs].LastModified and may return different values for
+// [ReaderObjectAttrs].CacheControl and [ReaderObjectAttrs].Etag.
 func WithJSONReads() option.ClientOption {
 	return &withReadAPI{useJSON: true}
 }

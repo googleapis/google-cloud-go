@@ -549,6 +549,12 @@ func TestMetadataParsingWithReader(t *testing.T) {
 		if diff := cmp.Diff(rd.Metadata(), expectedMetadata); diff != "" {
 			t.Fatalf("metadata mismatch diff got vs want: %v", diff)
 		}
+		if got, want := rd.Attrs.Etag, `"c50e3e41c9bc9df34e84c94ce073f928"`; got != want {
+			t.Errorf("Attrs.Etag = %q, want %q", got, want)
+		}
+		if got, want := rd.Attrs.StorageClass, "STANDARD"; got != want {
+			t.Errorf("Attrs.StorageClass = %q, want %q", got, want)
+		}
 
 		got, err := io.ReadAll(rd)
 		if err != nil {
@@ -1001,6 +1007,88 @@ func TestReaderUnfinalizedAttrs(t *testing.T) {
 	if attrs := readerAttrsFromObject(&ObjectAttrs{Size: 10, Finalized: time.Now()}); attrs.Unfinalized {
 		t.Errorf("readerAttrsFromObject with non-zero Finalized: got Unfinalized=true, want false")
 	}
+}
+
+func TestReaderAttrsEtagAndStorageClass(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range []struct {
+		name             string
+		headers          map[string]string
+		wantEtag         string
+		wantStorageClass string
+	}{
+		{
+			name: "populated_headers",
+			headers: map[string]string{
+				"ETag":                 `"etag-nearline-123"`,
+				"X-Goog-Storage-Class": "NEARLINE",
+			},
+			wantEtag:         `"etag-nearline-123"`,
+			wantStorageClass: "NEARLINE",
+		},
+		{
+			name:             "absent_headers",
+			headers:          nil,
+			wantEtag:         "",
+			wantStorageClass: "",
+		},
+	} {
+		for _, api := range []struct {
+			name string
+			opt  option.ClientOption
+		}{
+			{name: "xml", opt: WithXMLReads()},
+			{name: "json", opt: WithJSONReads()},
+		} {
+			t.Run(tc.name+"_"+api.name, func(t *testing.T) {
+				t.Parallel()
+				const payload = "hello"
+				steps := []rangeReadStep{{
+					status:        http.StatusOK,
+					contentLength: int64(len(payload)),
+					body:          payload,
+				}}
+				client, _, _ := newRangeStepClient(t, steps, func(_ int, h http.Header) {
+					for k, v := range tc.headers {
+						h.Set(k, v)
+					}
+				}, api.opt)
+
+				r, err := client.Bucket("b").Object("o").NewReader(t.Context())
+				if err != nil {
+					t.Fatalf("NewReader: %v", err)
+				}
+				if got := r.Attrs.Etag; got != tc.wantEtag {
+					t.Errorf("Attrs.Etag = %q, want %q", got, tc.wantEtag)
+				}
+				if got := r.Attrs.StorageClass; got != tc.wantStorageClass {
+					t.Errorf("Attrs.StorageClass = %q, want %q", got, tc.wantStorageClass)
+				}
+				if err := r.Close(); err != nil {
+					t.Errorf("Reader.Close: %v", err)
+				}
+			})
+		}
+	}
+
+	t.Run("readerAttrsFromObject", func(t *testing.T) {
+		t.Parallel()
+		got := readerAttrsFromObject(&ObjectAttrs{
+			Size:         10,
+			StorageClass: "ARCHIVE",
+			Etag:         "CL7N8o/k+vICEAE=",
+		})
+		if got.StorageClass != "ARCHIVE" {
+			t.Errorf("StorageClass = %q, want %q", got.StorageClass, "ARCHIVE")
+		}
+		if got.Etag != "CL7N8o/k+vICEAE=" {
+			t.Errorf("Etag = %q, want %q", got.Etag, "CL7N8o/k+vICEAE=")
+		}
+		if empty := readerAttrsFromObject(nil); empty.StorageClass != "" || empty.Etag != "" {
+			t.Errorf("readerAttrsFromObject(nil) = %+v, want empty Etag and StorageClass", empty)
+		}
+	})
 }
 
 type roundTripFunc func(*http.Request) (*http.Response, error)

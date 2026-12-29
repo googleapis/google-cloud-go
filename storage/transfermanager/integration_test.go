@@ -1057,6 +1057,8 @@ func TestIntegration_DownloadShard(t *testing.T) {
 						Generation:      r.Attrs.Generation,
 						Metageneration:  r.Attrs.Metageneration,
 						CRC32C:          r.Attrs.CRC32C,
+						StorageClass:    r.Attrs.StorageClass,
+						Etag:            r.Attrs.Etag,
 					},
 				},
 			},
