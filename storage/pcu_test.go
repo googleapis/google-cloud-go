@@ -2214,28 +2214,59 @@ func TestPCUState_UploadPartPreCanceledSkipsCleanup(t *testing.T) {
 }
 
 func TestPCUState_CanceledWriteDoesNotReuseBuffer(t *testing.T) {
-	ctx, cancel := context.WithCancel(t.Context())
-	buf := bytes.Repeat([]byte("a"), 16)
-	s := &pcuState{
-		ctx:      ctx,
-		cancel:   cancel,
-		started:  true,
-		config:   &ParallelUploadConfig{PartSize: 16, MaxConcurrency: 1},
-		settings: &pcuSettings{bufferPoolSize: 1},
-		bufferCh: make(chan []byte, 1),
-		uploadCh: make(chan uploadTask, 1),
-		resultCh: make(chan uploadResult, 1),
-	}
-	s.bufferCh <- buf
-	cancel()
+	// Run multiple iterations so Go's pseudo-random select hits both
+	// <-s.ctx.Done() and <-s.bufferCh when both are ready, covering both the
+	// non-blocking (pool-not-full) and blocking (pool-full) select paths.
+	const iterations = 50
+	for _, tc := range []struct {
+		name           string
+		bufferPoolSize int
+	}{
+		{name: "pool_has_capacity", bufferPoolSize: 2},
+		{name: "pool_exhausted", bufferPoolSize: 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			for i := 0; i < iterations; i++ {
+				ctx, cancel := context.WithCancel(t.Context())
+				partBuf := bytes.Repeat([]byte("a"), 16)
+				s := &pcuState{
+					ctx:           ctx,
+					cancel:        cancel,
+					started:       true,
+					config:        &ParallelUploadConfig{PartSize: 16, MaxConcurrency: 1},
+					settings:      &pcuSettings{bufferPoolSize: tc.bufferPoolSize},
+					currentBuffer: partBuf,
+					buffersAlloc:  1,
+					bufferCh:      make(chan []byte, tc.bufferPoolSize),
+					uploadCh:      make(chan uploadTask),
+					resultCh:      make(chan uploadResult, 1),
+				}
 
-	if _, err := s.write([]byte("hello")); !errors.Is(err, context.Canceled) {
-		t.Fatalf("write() = %v, want errors.Is(context.Canceled)", err)
-	}
-	if s.currentBuffer != nil {
-		t.Errorf("currentBuffer != nil after canceled write")
-	}
-	if !bytes.Equal(buf, bytes.Repeat([]byte("a"), 16)) {
-		t.Errorf("buffer in pool was overwritten after cancellation")
+				done := make(chan struct{})
+				go func() {
+					defer close(done)
+					task := <-s.uploadCh
+					// Cancel before returning the buffer, matching worker cleanup.
+					cancel()
+					s.bufferCh <- task.buffer
+				}()
+
+				// Write 2 parts ("b" then "c"): part 1 flushes partBuf, so part 2
+				// enters buffer acquisition after ctx is alive at write() entry.
+				payload := append(bytes.Repeat([]byte("b"), 16), bytes.Repeat([]byte("c"), 16)...)
+				_, err := s.write(payload)
+				<-done
+
+				if !errors.Is(err, context.Canceled) {
+					t.Fatalf("iter %d: write() = %v, want errors.Is(context.Canceled)", i, err)
+				}
+				if s.currentBuffer != nil && &s.currentBuffer[0] == &partBuf[0] {
+					t.Fatalf("iter %d: currentBuffer reused partBuf after cancellation", i)
+				}
+				if !bytes.Equal(partBuf, bytes.Repeat([]byte("b"), 16)) {
+					t.Fatalf("iter %d: partBuf overwritten by second part after cancellation", i)
+				}
+			}
+		})
 	}
 }

@@ -469,33 +469,33 @@ func (s *pcuState) write(p []byte) (int, error) {
 				return total - len(p), err
 			}
 
-			select {
-			case <-s.ctx.Done():
-				return total - len(p), s.ctx.Err()
-			case buf := <-s.bufferCh:
-				// select may pick bufferCh over ctx.Done; on cancellation, zeroCopyWrite
-				// can return while the oneshot sender is still reading the buffer.
-				if err := s.ctx.Err(); err != nil {
-					return total - len(p), err
-				}
-				s.currentBuffer = buf
-				s.bytesBuffered = 0
-			default:
-				if s.buffersAlloc < s.settings.bufferPoolSize {
+			if s.settings != nil && s.buffersAlloc < s.settings.bufferPoolSize {
+				select {
+				case <-s.ctx.Done():
+					return total - len(p), s.ctx.Err()
+				case buf := <-s.bufferCh:
+					// select may pick bufferCh over ctx.Done; on cancellation, zeroCopyWrite
+					// can return while the oneshot sender is still reading the buffer.
+					if err := s.ctx.Err(); err != nil {
+						return total - len(p), err
+					}
+					s.currentBuffer = buf
+					s.bytesBuffered = 0
+				default:
 					s.currentBuffer = make([]byte, s.config.PartSize)
 					s.buffersAlloc++
 					s.bytesBuffered = 0
-				} else {
-					select {
-					case <-s.ctx.Done():
-						return total - len(p), s.ctx.Err()
-					case buf := <-s.bufferCh:
-						if err := s.ctx.Err(); err != nil {
-							return total - len(p), err
-						}
-						s.currentBuffer = buf
-						s.bytesBuffered = 0
+				}
+			} else {
+				select {
+				case <-s.ctx.Done():
+					return total - len(p), s.ctx.Err()
+				case buf := <-s.bufferCh:
+					if err := s.ctx.Err(); err != nil {
+						return total - len(p), err
 					}
+					s.currentBuffer = buf
+					s.bytesBuffered = 0
 				}
 			}
 		}
