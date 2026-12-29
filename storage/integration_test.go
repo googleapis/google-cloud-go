@@ -7373,6 +7373,7 @@ func TestIntegration_ReaderAttrs(t *testing.T) {
 			Generation:      attrs.Generation,
 			Metageneration:  attrs.Metageneration,
 			CRC32C:          crc32c(c),
+			StorageClass:    attrs.StorageClass,
 		}
 		if diff := cmp.Diff(got, want); diff != "" {
 			t.Fatalf("diff got vs want: %v", diff)

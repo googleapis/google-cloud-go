@@ -1964,6 +1964,7 @@ func parseReadResponse(res *http.Response, params *newRangeReaderParams, reopen 
 		Metageneration:  metaGen,
 		CRC32C:          crc,
 		Decompressed:    res.Uncompressed || uncompressedByServer(res),
+		StorageClass:    res.Header.Get("X-Goog-Storage-Class"),
 	}
 	wantBytes := remain
 	if wantBytes < 0 && rangeLen >= 0 {
