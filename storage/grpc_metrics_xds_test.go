@@ -131,66 +131,55 @@ func TestGRPCXDSClientMetricDescriptors(t *testing.T) {
 
 // TestNewGRPCMetricContext_SelectsXDSClientMetrics verifies that
 // newGRPCMetricContext enables all five xDS client metrics in grpc-go's OTel
-// stats handler across both custom-provider-only and dual-export modes.
+// stats handler with the expected instrument kinds and units.
 func TestNewGRPCMetricContext_SelectsXDSClientMetrics(t *testing.T) {
-	for _, tc := range []struct {
-		name            string
-		disableExporter bool
-	}{
-		{name: "custom_provider_only", disableExporter: true},
-		{name: "dual_export", disableExporter: false},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			var mu sync.Mutex
-			registered := make(map[string]metric.Instrument)
-			view := func(inst metric.Instrument) (metric.Stream, bool) {
-				if inst.Scope.Name == "grpc-go" {
-					mu.Lock()
-					registered[inst.Name] = inst
-					mu.Unlock()
-				}
-				return metric.Stream{}, false
-			}
-
-			userMP := metric.NewMeterProvider(
-				metric.WithReader(metric.NewManualReader()),
-				metric.WithView(view),
-			)
-			t.Cleanup(func() { _ = userMP.Shutdown(context.Background()) })
-
-			if !tc.disableExporter {
-				stubGRPCGCMExporterFactory(t, func(*storageMonitoredResource, ...option.ClientOption) (metric.Exporter, error) {
-					return &recordingMetricExporter{}, nil
-				})
-			}
-
-			mc, err := newGRPCMetricContext(t.Context(), metricsConfig{
-				project:         "test-project",
-				meterProvider:   userMP,
-				disableExporter: tc.disableExporter,
-				resourceOpts:    []resource.Option{},
-			})
-			if err != nil {
-				t.Fatalf("newGRPCMetricContext(%s) error = %v, want nil", tc.name, err)
-			}
-			defer mc.close()
-
+	var mu sync.Mutex
+	registered := make(map[string]metric.Instrument)
+	view := func(inst metric.Instrument) (metric.Stream, bool) {
+		if inst.Scope.Name == "grpc-go" {
 			mu.Lock()
-			defer mu.Unlock()
-			for _, want := range wantGRPCXDSClientMetrics {
-				inst, ok := registered[want.metricName]
-				if !ok {
-					t.Errorf("newGRPCMetricContext(%s) did not register %q on grpc-go meter", tc.name, want.metricName)
-					continue
-				}
-				if inst.Kind != want.wantInstrumentKind {
-					t.Errorf("newGRPCMetricContext(%s) registered %q kind = %v, want %v", tc.name, want.metricName, inst.Kind, want.wantInstrumentKind)
-				}
-				if inst.Unit != want.wantUnit {
-					t.Errorf("newGRPCMetricContext(%s) registered %q unit = %q, want %q", tc.name, want.metricName, inst.Unit, want.wantUnit)
-				}
-			}
-		})
+			registered[inst.Name] = inst
+			mu.Unlock()
+		}
+		return metric.Stream{}, false
+	}
+
+	userMP := metric.NewMeterProvider(
+		metric.WithReader(metric.NewManualReader()),
+		metric.WithView(view),
+	)
+	t.Cleanup(func() { _ = userMP.Shutdown(context.Background()) })
+
+	stubGRPCGCMExporterFactory(t, func(*storageMonitoredResource, ...option.ClientOption) (metric.Exporter, error) {
+		t.Error("grpcGCMExporterFactory unexpectedly called with disableExporter=true")
+		return &recordingMetricExporter{}, nil
+	})
+
+	mc, err := newGRPCMetricContext(t.Context(), metricsConfig{
+		project:         "test-project",
+		meterProvider:   userMP,
+		disableExporter: true,
+		resourceOpts:    []resource.Option{},
+	})
+	if err != nil {
+		t.Fatalf("newGRPCMetricContext() error = %v, want nil", err)
+	}
+	defer mc.close()
+
+	mu.Lock()
+	defer mu.Unlock()
+	for _, want := range wantGRPCXDSClientMetrics {
+		inst, ok := registered[want.metricName]
+		if !ok {
+			t.Errorf("newGRPCMetricContext() did not register %q on grpc-go meter", want.metricName)
+			continue
+		}
+		if inst.Kind != want.wantInstrumentKind {
+			t.Errorf("newGRPCMetricContext() registered %q kind = %v, want %v", want.metricName, inst.Kind, want.wantInstrumentKind)
+		}
+		if inst.Unit != want.wantUnit {
+			t.Errorf("newGRPCMetricContext() registered %q unit = %q, want %q", want.metricName, inst.Unit, want.wantUnit)
+		}
 	}
 }
 
@@ -202,7 +191,7 @@ func TestNewGRPCMetricContext_XDSClientDualExport_MeterProvider(t *testing.T) {
 	userMP, userReader := newTestManualMeterProvider(t)
 	// Attach a manual reader after gcmReader on the owned provider so the test
 	// waits for dualMeterProvider's secondary side before flushing gcmRec.
-	gcmReader := metric.NewManualReader()
+	secondaryReader := metric.NewManualReader()
 	gcmRec := &recordingMetricExporter{}
 	stubGRPCGCMExporterFactory(t, func(*storageMonitoredResource, ...option.ClientOption) (metric.Exporter, error) {
 		return gcmRec, nil
@@ -210,29 +199,40 @@ func TestNewGRPCMetricContext_XDSClientDualExport_MeterProvider(t *testing.T) {
 
 	const target = "xds:///test-service"
 	wantLiveSpecs := liveLoopbackXDSMetricSpecs()
-	gotMetrics := collectLoopbackXDSMetrics(t, metricsConfig{
+	collected := collectLoopbackXDSMetrics(t, metricsConfig{
 		project:       "test-project",
 		meterProvider: userMP,
-		manualReader:  gcmReader,
+		manualReader:  secondaryReader,
 		resourceOpts:  []resource.Option{},
-	}, target, wantLiveSpecs, userReader, gcmReader)
+	}, target, wantLiveSpecs, userReader, secondaryReader)
+
+	for _, reader := range []struct {
+		name string
+		got  map[string]metricdata.Metrics
+	}{
+		{name: "primary", got: collected[0]},
+		{name: "secondary", got: collected[1]},
+	} {
+		for _, spec := range wantLiveSpecs {
+			m := reader.got[spec.metricName]
+			attrs, ok := firstMetricAttrSet(m)
+			if !ok {
+				t.Errorf("newGRPCMetricContext(meterProvider) %s metric %q had no datapoints (data type %T)", reader.name, spec.metricName, m.Data)
+				continue
+			}
+			wantKeys := slices.Clone(spec.wantLabels)
+			slices.Sort(wantKeys)
+			if diff := cmp.Diff(wantKeys, sortedAttrKeys(attrs)); diff != "" {
+				t.Errorf("newGRPCMetricContext(meterProvider) %s metric %q attribute keys mismatch (-want +got):\n%s", reader.name, spec.metricName, diff)
+			}
+			if gotTarget, present := attrs.Value("grpc.target"); !present || gotTarget.AsString() != target {
+				t.Errorf("newGRPCMetricContext(meterProvider) %s metric %q grpc.target = %q (present=%t), want %q", reader.name, spec.metricName, gotTarget.AsString(), present, target)
+			}
+		}
+	}
 
 	gcmNames := exportedMetricNames(gcmRec)
 	for _, spec := range wantLiveSpecs {
-		m := gotMetrics[spec.metricName]
-		attrs, ok := firstMetricAttrSet(m)
-		if !ok {
-			t.Errorf("newGRPCMetricContext(meterProvider) metric %q had no datapoints (data type %T)", spec.metricName, m.Data)
-			continue
-		}
-		wantKeys := slices.Clone(spec.wantLabels)
-		slices.Sort(wantKeys)
-		if diff := cmp.Diff(wantKeys, sortedAttrKeys(attrs)); diff != "" {
-			t.Errorf("newGRPCMetricContext(meterProvider) metric %q attribute keys mismatch (-want +got):\n%s", spec.metricName, diff)
-		}
-		if gotTarget, present := attrs.Value("grpc.target"); !present || gotTarget.AsString() != target {
-			t.Errorf("newGRPCMetricContext(meterProvider) metric %q grpc.target = %q (present=%t), want %q", spec.metricName, gotTarget.AsString(), present, target)
-		}
 		if !gcmNames[spec.metricName] {
 			t.Errorf("newGRPCMetricContext(meterProvider) GCM exporter missing %q; exported names = %v", spec.metricName, gcmNames)
 		}
@@ -260,7 +260,7 @@ func TestNewGRPCMetricContext_XDSClientDualExport_CustomExporter(t *testing.T) {
 		customExporter: &userExp,
 		manualReader:   reader,
 		resourceOpts:   []resource.Option{},
-	}, target, wantLiveSpecs, reader)
+	}, target, wantLiveSpecs, reader)[0]
 
 	userNames := exportedMetricNames(userRec)
 	gcmNames := exportedMetricNames(gcmRec)
@@ -406,8 +406,8 @@ func liveLoopbackXDSMetricSpecs() []xdsMetricSpec {
 // collectLoopbackXDSMetrics creates a metricsContext, dials target through a
 // loopback xDS resolver, polls all readers until every reader reports all
 // wantSpecs, and flushes the context while the xDS async callbacks are still
-// registered. It returns the metrics collected from the first reader.
-func collectLoopbackXDSMetrics(t *testing.T, cfg metricsConfig, target string, wantSpecs []xdsMetricSpec, readers ...*metric.ManualReader) map[string]metricdata.Metrics {
+// registered. It returns the metrics collected from each reader in order.
+func collectLoopbackXDSMetrics(t *testing.T, cfg metricsConfig, target string, wantSpecs []xdsMetricSpec, readers ...*metric.ManualReader) []map[string]metricdata.Metrics {
 	t.Helper()
 	if len(readers) == 0 {
 		t.Fatal("collectLoopbackXDSMetrics requires at least one reader")
@@ -470,7 +470,7 @@ func collectLoopbackXDSMetrics(t *testing.T, cfg metricsConfig, target string, w
 
 	// Flush ownedProvider while the xDS async callbacks are still active.
 	closeMetrics()
-	return collected[0]
+	return collected
 }
 
 // newLoopbackXDSResolver creates an isolated xDS resolver pointing at a
