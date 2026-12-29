@@ -1159,15 +1159,7 @@ func (o *ObjectHandle) Attrs(ctx context.Context) (attrs *ObjectAttrs, err error
 		return nil, err
 	}
 	opts := makeStorageOpts(true, o.retry, o.userProject)
-	return o.c.tc.GetObject(ctx, &getObjectParams{
-		bucket:        o.bucket,
-		object:        o.object,
-		gen:           o.gen,
-		encryptionKey: o.encryptionKey,
-		conds:         o.conds,
-		softDeleted:   o.softDeleted,
-		projection:    o.projection,
-	}, opts...)
+	return o.c.tc.GetObject(ctx, &getObjectParams{o.bucket, o.object, o.gen, o.encryptionKey, o.conds, o.softDeleted, o.projection}, opts...)
 }
 
 // Update updates an object with the provided attributes. See
