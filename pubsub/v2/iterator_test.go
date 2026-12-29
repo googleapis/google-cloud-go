@@ -20,6 +20,8 @@ import (
 	"errors"
 	"fmt"
 	"reflect"
+	"slices"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -878,5 +880,98 @@ func TestStreamingPullKeepAlive_ReopenStream(t *testing.T) {
 	streamsOpened := iter.ps.openCount.Load()
 	if !(streamsOpened >= 2) {
 		t.Fatalf("expected at least 2 streams opened, got %v", streamsOpened)
+	}
+}
+
+// TestIteratorPartialAckResults exercises the iterator's retries without the
+// client's whole-RPC retry policy. Each partial reply omits successful IDs.
+func TestIteratorPartialAckResults(t *testing.T) {
+	partial := func(metadata map[string]string) error {
+		st, err := status.New(codes.Unavailable, "partial").WithDetails(&errdetails.ErrorInfo{
+			Domain:   "pubsub.googleapis.com",
+			Reason:   "EXACTLY_ONCE_ACKID_FAILURE",
+			Metadata: metadata,
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return st.Err()
+	}
+	first := partial(map[string]string{"B": permanentInvalidAckErrString, "C": "TRANSIENT_FAILURE", "D": "TRANSIENT_FAILURE"})
+	for _, tc := range []struct {
+		name       string
+		second     error
+		wantCalls  []string
+		wantReady  []string
+		wantStatus AcknowledgeStatus
+	}{
+		{"invalid", partial(map[string]string{"D": permanentInvalidAckErrString}), []string{"ABCD", "CD"}, []string{"", "AB"}, AcknowledgeStatusInvalidAckID},
+		{"transient", partial(map[string]string{"D": "TRANSIENT_FAILURE"}), []string{"ABCD", "CD", "D"}, []string{"", "AB", "ABC"}, AcknowledgeStatusSuccess},
+		// B is already complete. Its stale detail cannot make C and D succeed.
+		{"stale", partial(map[string]string{"B": permanentInvalidAckErrString}), []string{"ABCD", "CD", "CD"}, []string{"", "AB", "AB"}, AcknowledgeStatusSuccess},
+	} {
+		for _, method := range []string{"Acknowledge", "ModifyAckDeadline"} {
+			t.Run(method+"/"+tc.name, func(t *testing.T) {
+				results := make(map[string]*AckResult)
+				for _, id := range []string{"A", "B", "C", "D"} {
+					results[id] = ipubsub.NewAckResult()
+				}
+				var calls, ready []string
+				intercept := func(ctx context.Context, method string, req, reply any, cc *grpc.ClientConn, invoke grpc.UnaryInvoker, opts ...grpc.CallOption) error {
+					r, ok := req.(interface{ GetAckIds() []string })
+					if !ok {
+						return invoke(ctx, method, req, reply, cc, opts...)
+					}
+					ids := slices.Clone(r.GetAckIds())
+					slices.Sort(ids)
+					calls = append(calls, strings.Join(ids, ""))
+					var done string
+					for _, id := range []string{"A", "B", "C", "D"} {
+						select {
+						case <-results[id].Ready():
+							done += id
+						default:
+						}
+					}
+					ready = append(ready, done)
+					switch len(calls) {
+					case 1:
+						return first
+					case 2:
+						return tc.second
+					}
+					return nil
+				}
+				client, srv := newFakeWithTracing(t, option.WithGRPCDialOption(grpc.WithUnaryInterceptor(intercept)))
+				defer srv.Close()
+				defer client.Close()
+				subc := client.SubscriptionAdminClient
+				// Deliver each injected failure to the iterator exactly once.
+				subc.CallOptions.Acknowledge = nil
+				subc.CallOptions.ModifyAckDeadline = nil
+				ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+				defer cancel()
+				it := &messageIterator{ctx: ctx, subc: subc, subName: fullyQualifiedSubName, enableExactlyOnceDelivery: true}
+				if method == "Acknowledge" {
+					it.sendAck(results)
+				} else {
+					it.sendModAck(ctx, results, time.Minute, false, true)
+				}
+				wantResults := map[string]AcknowledgeStatus{
+					"A": AcknowledgeStatusSuccess,
+					"B": AcknowledgeStatusInvalidAckID,
+					"C": AcknowledgeStatusSuccess,
+					"D": tc.wantStatus,
+				}
+				for id, want := range wantResults {
+					if got, err := results[id].Get(ctx); got != want || (err == nil) != (want == AcknowledgeStatusSuccess) {
+						t.Fatalf("%s: got (%v, %v), want %v", id, got, err, want)
+					}
+				}
+				if !slices.Equal(calls, tc.wantCalls) || !slices.Equal(ready, tc.wantReady) {
+					t.Errorf("calls %q, ready %q, want calls %q, ready %q", calls, ready, tc.wantCalls, tc.wantReady)
+				}
+			})
+		}
 	}
 }
