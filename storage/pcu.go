@@ -469,7 +469,7 @@ func (s *pcuState) write(p []byte) (int, error) {
 				return total - len(p), err
 			}
 
-			if s.settings != nil && s.buffersAlloc < s.settings.bufferPoolSize {
+			if s.buffersAlloc < s.settings.bufferPoolSize {
 				select {
 				case <-s.ctx.Done():
 					return total - len(p), s.ctx.Err()

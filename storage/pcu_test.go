@@ -587,6 +587,7 @@ func TestPCUState_Write(t *testing.T) {
 				bufferCh: make(chan []byte, 5),
 				uploadCh: make(chan uploadTask, 5),
 				config:   &ParallelUploadConfig{PartSize: PartSize},
+				settings: &pcuSettings{bufferPoolSize: 5},
 			}
 
 			// Pre-fill buffer pool.
