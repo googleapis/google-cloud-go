@@ -2611,7 +2611,9 @@ func (c *grpcStorageClient) fetchBucketMetadata(ctx context.Context, bucket stri
 		Name:     bucketResourceName(globalProjectAlias, bucket),
 		ReadMask: &fieldmaskpb.FieldMask{Paths: []string{"name", "project", "location", "location_type"}},
 	}
-	resp, err := c.raw.GetBucket(ctx, req)
+	// Disable GAPIC retries so background metadata probes fail fast and let
+	// bucketMetadataCache classify errors via ShouldRetry.
+	resp, err := c.raw.GetBucket(ctx, req, gax.WithRetry(nil))
 	if err != nil {
 		return "", "", err
 	}

@@ -2273,3 +2273,25 @@ func TestDrainStreamSendEOF(t *testing.T) {
 		}
 	})
 }
+
+func TestFetchBucketMetadataDisablesGAPICRetry(t *testing.T) {
+	srv := &retryAttemptTestServer{failures: 2}
+	startFakeStorageServer(t, srv)
+
+	c, err := newGRPCStorageClient(t.Context())
+	if err != nil {
+		t.Fatalf("newGRPCStorageClient: %v", err)
+	}
+	defer c.Close()
+
+	_, _, err = c.fetchBucketMetadata(t.Context(), "test-bucket")
+	if status.Code(err) != codes.Unavailable {
+		t.Errorf("fetchBucketMetadata() err = %v, want codes.Unavailable", err)
+	}
+	srv.mu.Lock()
+	calls := srv.calls
+	srv.mu.Unlock()
+	if calls != 1 {
+		t.Errorf("GetBucket called %d times, want 1", calls)
+	}
+}

@@ -22,6 +22,7 @@ import (
 	"net"
 	"net/url"
 	"os"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -428,15 +429,112 @@ func ShouldRetry(err error) bool {
 			return true
 		}
 	}
-	// UNAVAILABLE, RESOURCE_EXHAUSTED, INTERNAL, and DEADLINE_EXCEEDED codes are all retryable for gRPC.
+	// UNAVAILABLE (except wrapped permanent xDS auth failures),
+	// RESOURCE_EXHAUSTED, INTERNAL, and DEADLINE_EXCEEDED codes are retryable
+	// for gRPC.
 	if st, ok := status.FromError(err); ok {
-		if code := st.Code(); code == codes.Unavailable || code == codes.ResourceExhausted || code == codes.Internal || code == codes.DeadlineExceeded {
+		switch st.Code() {
+		case codes.Unavailable:
+			return !isWrappedXDSAuthError(st.Message())
+		case codes.ResourceExhausted, codes.Internal, codes.DeadlineExceeded:
 			return true
 		}
 	}
 	// Unwrap is only supported in go1.13.x+
 	if e, ok := err.(interface{ Unwrap() error }); ok {
 		return ShouldRetry(e.Unwrap())
+	}
+	return false
+}
+
+// isWrappedXDSAuthError reports whether a gRPC Unavailable status description
+// wraps a permanent Unauthenticated or PermissionDenied error from an xDS
+// stream serialized as text by the xDS resolver and pickfirst balancer.
+//
+// Transient per-RPC credential errors (such as metadata server 5xx/429 or
+// network timeouts) are also converted to codes.Unauthenticated by grpc-go's
+// HTTP/2 transport, so Unauthenticated xDS stream errors only stop retries when
+// the underlying per-RPC credential error matches a known permanent auth
+// failure. Unrecognized Unauthenticated messages fail open so retries continue
+// if grpc-go changes the error wording.
+//
+// This workaround for https://github.com/googleapis/google-cloud-go/issues/14391
+// can be removed once grpc-go preserves non-retryable auth status codes across
+// xDS stream and pickfirst resolver errors.
+func isWrappedXDSAuthError(msg string) bool {
+	_, streamErr, ok := strings.Cut(msg, "xds: error received from xDS stream: ")
+	if !ok {
+		return false
+	}
+	if strings.HasPrefix(streamErr, "rpc error: code = PermissionDenied desc = ") {
+		return true
+	}
+	credErr, ok := strings.CutPrefix(
+		streamErr,
+		"rpc error: code = Unauthenticated desc = "+
+			"transport: per-RPC creds failed due to error: ",
+	)
+	if !ok {
+		return false
+	}
+	return isPermanentCredError(credErr)
+}
+
+// permanentCredErrorPrefixes lists anchored non-retryable credential error
+// prefixes emitted by cloud.google.com/go/compute/metadata and
+// golang.org/x/oauth2. Matching anchored prefixes prevents echoed HTTP response
+// bodies on transient 5xx/429 responses from falsely stopping retries.
+// Transient 404/429/5xx responses and network timeouts are intentionally
+// excluded.
+var permanentCredErrorPrefixes = []string{
+	"compute: Received 400 ",
+	"compute: Received 401 ",
+	"compute: Received 403 ",
+	"oauth2: cannot fetch token: 400 ",
+	"oauth2: cannot fetch token: 400\n",
+	"oauth2: cannot fetch token: 401 ",
+	"oauth2: cannot fetch token: 401\n",
+	"oauth2: cannot fetch token: 403 ",
+	"oauth2: cannot fetch token: 403\n",
+	`oauth2: "invalid_grant"`,
+	`oauth2: "unauthorized_client"`,
+	`oauth2: "access_denied"`,
+	`oauth2: "invalid_client"`,
+	`oauth2: "invalid_scope"`,
+	`oauth2: "invalid_request"`,
+	`oauth2: "unsupported_grant_type"`,
+	"oauth2/google: status code 400:",
+	"oauth2/google: status code 401:",
+	"oauth2/google: status code 403:",
+	"oauth2/google/externalaccount: status code 400:",
+	"oauth2/google/externalaccount: status code 401:",
+	"oauth2/google/externalaccount: status code 403:",
+}
+
+const impersonateSourceErrPrefix = "oauth2/google: unable to generate access token: Post "
+
+func isPermanentCredError(msg string) bool {
+	// Unwrap anchored source-credential errors wrapped by oauth2/google's
+	// ImpersonateTokenSource (which formats *url.Error as `Post "<url>": <inner>`).
+	for {
+		rest, ok := strings.CutPrefix(msg, impersonateSourceErrPrefix)
+		if !ok || !strings.HasPrefix(rest, `"`) {
+			break
+		}
+		quoted, err := strconv.QuotedPrefix(rest)
+		if err != nil {
+			break
+		}
+		next, ok := strings.CutPrefix(rest[len(quoted):], ": ")
+		if !ok {
+			break
+		}
+		msg = next
+	}
+	for _, prefix := range permanentCredErrorPrefixes {
+		if strings.HasPrefix(msg, prefix) {
+			return true
+		}
 	}
 	return false
 }

@@ -28,12 +28,17 @@ import (
 	"testing/synctest"
 	"time"
 
+	"cloud.google.com/go/compute/metadata"
 	"github.com/google/go-cmp/cmp"
 	"github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/callctx"
+	"golang.org/x/oauth2"
 	"google.golang.org/api/googleapi"
+	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/types/known/emptypb"
 )
 
 func TestInvoke(t *testing.T) {
@@ -301,6 +306,15 @@ func TestInvoke(t *testing.T) {
 			expectFinalErr:    true,
 			wantAttempts:      intPointer(6),
 		},
+		{
+			desc:              "gRPC Unavailable wrapping permanent xDS auth error is not retried",
+			count:             2,
+			initialErr:        status.Error(codes.Unavailable, testXDSPerRPCCredsPrefix+"compute: Received 403 `Forbidden`"),
+			finalErr:          nil,
+			isIdempotentValue: true,
+			expectFinalErr:    false,
+			wantAttempts:      intPointer(1),
+		},
 	} {
 		t.Run(test.desc, func(s *testing.T) {
 			counter := 0
@@ -496,12 +510,234 @@ func TestShouldRetry(t *testing.T) {
 			inputErr:    errReadStallTimeout,
 			shouldRetry: true,
 		},
+		{
+			desc:        "unavailable_wrapping_xds_unauthenticated_workload_identity_403_with_node_id",
+			inputErr:    status.Error(codes.Unavailable, "name resolver error: listener resource error: [xDS node id: C2P-12345]: xds: error received from xDS stream: rpc error: code = Unauthenticated desc = transport: per-RPC creds failed due to error: compute: Received 403 `Unable to generate access token; IAM returned 403 Forbidden: Permission 'iam.serviceAccounts.getAccessToken' denied`"),
+			shouldRetry: false,
+		},
+		{
+			desc:        "unavailable_wrapping_xds_nested_node_id_and_unavailable_status",
+			inputErr:    status.Error(codes.Unavailable, "name resolver error: rpc error: code = Unavailable desc = [xDS node id: C2P-12345]: listener resource error: [xDS node id: C2P-12345]: xds: error received from xDS stream: rpc error: code = Unauthenticated desc = transport: per-RPC creds failed due to error: compute: Received 403 `Forbidden`"),
+			shouldRetry: false,
+		},
+		{
+			desc:        "unavailable_wrapping_xds_unauthenticated_compute_401",
+			inputErr:    status.Error(codes.Unavailable, testXDSPerRPCCredsPrefix+"compute: Received 401 `Unauthorized`"),
+			shouldRetry: false,
+		},
+		{
+			desc:        "unavailable_wrapping_xds_unauthenticated_oauth2_cannot_fetch_token_401",
+			inputErr:    status.Error(codes.Unavailable, testXDSPerRPCCredsPrefix+"oauth2: cannot fetch token: 401 Unauthorized\nResponse: unauthorized"),
+			shouldRetry: false,
+		},
+		{
+			desc:        "unavailable_wrapping_xds_unauthenticated_oauth2_cannot_fetch_token_403_no_reason",
+			inputErr:    status.Error(codes.Unavailable, testXDSPerRPCCredsPrefix+"oauth2: cannot fetch token: 403\nResponse: forbidden"),
+			shouldRetry: false,
+		},
+		{
+			desc:        "unavailable_wrapping_xds_unauthenticated_oauth2_unauthorized_client",
+			inputErr:    status.Error(codes.Unavailable, testXDSPerRPCCredsPrefix+`oauth2: "unauthorized_client" "Client is not authorized."`),
+			shouldRetry: false,
+		},
+		{
+			desc:        "unavailable_wrapping_xds_unauthenticated_oauth2_invalid_scope",
+			inputErr:    status.Error(codes.Unavailable, testXDSPerRPCCredsPrefix+`oauth2: "invalid_scope" "Empty or missing scope not allowed."`),
+			shouldRetry: false,
+		},
+		{
+			desc:        "unavailable_wrapping_xds_unauthenticated_sts_403",
+			inputErr:    status.Error(codes.Unavailable, testXDSPerRPCCredsPrefix+"oauth2/google: status code 403: forbidden"),
+			shouldRetry: false,
+		},
+		{
+			desc:        "unavailable_wrapping_xds_unauthenticated_externalaccount_401",
+			inputErr:    status.Error(codes.Unavailable, testXDSPerRPCCredsPrefix+"oauth2/google/externalaccount: status code 401: unauthorized"),
+			shouldRetry: false,
+		},
+		{
+			desc:        "unavailable_wrapping_xds_unauthenticated_impersonate_source_403",
+			inputErr:    status.Error(codes.Unavailable, testXDSPerRPCCredsPrefix+`oauth2/google: unable to generate access token: Post "https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/sa@proj.iam.gserviceaccount.com:generateAccessToken": compute: Received 403 `+"`Forbidden`"),
+			shouldRetry: false,
+		},
+		{
+			desc:        "unavailable_wrapping_xds_unauthenticated_impersonate_chained_invalid_grant",
+			inputErr:    status.Error(codes.Unavailable, testXDSPerRPCCredsPrefix+`oauth2/google: unable to generate access token: Post "https://iamcredentials.googleapis.com/v1/outer": oauth2/google: unable to generate access token: Post "https://iamcredentials.googleapis.com/v1/inner": oauth2: "invalid_grant"`),
+			shouldRetry: false,
+		},
+		{
+			desc:        "unavailable_wrapping_xds_permission_denied",
+			inputErr:    status.Error(codes.Unavailable, "name resolver error: xds: error received from xDS stream: rpc error: code = PermissionDenied desc = caller does not have permission"),
+			shouldRetry: false,
+		},
+		{
+			desc:        "wrapped_unavailable_with_xds_unauthenticated_403",
+			inputErr:    fmt.Errorf("wrapped: %w", status.Error(codes.Unavailable, testXDSPerRPCCredsPrefix+"compute: Received 403 `Forbidden`")),
+			shouldRetry: false,
+		},
+		{
+			desc:        "unavailable_wrapping_xds_unauthenticated_server_rejected_fails_open",
+			inputErr:    status.Error(codes.Unavailable, "name resolver error: xds: error received from xDS stream: rpc error: code = Unauthenticated desc = invalid token"),
+			shouldRetry: true,
+		},
+		{
+			desc:        "unavailable_wrapping_xds_unauthenticated_reworded_transport_fails_open",
+			inputErr:    status.Error(codes.Unavailable, "name resolver error: xds: error received from xDS stream: rpc error: code = Unauthenticated desc = transport: per-RPC creds error: compute: Received 403 `Forbidden`"),
+			shouldRetry: true,
+		},
+		{
+			desc:        "unavailable_wrapping_xds_transient_metadata_503_quoting_403_in_body",
+			inputErr:    status.Error(codes.Unavailable, testXDSPerRPCCredsPrefix+"compute: Received 503 `upstream returned oauth2/google: status code 403: \"invalid_grant\"`"),
+			shouldRetry: true,
+		},
+		{
+			desc:        "unavailable_wrapping_xds_transient_metadata_not_defined_404",
+			inputErr:    status.Error(codes.Unavailable, testXDSPerRPCCredsPrefix+`metadata: GCE metadata "instance/service-accounts/default/token" not defined`),
+			shouldRetry: true,
+		},
+		{
+			desc:        "unavailable_wrapping_xds_transient_cannot_fetch_token_429_quoting_invalid_grant",
+			inputErr:    status.Error(codes.Unavailable, testXDSPerRPCCredsPrefix+"oauth2: cannot fetch token: 429 Too Many Requests\nResponse: "+`{"detail":"oauth2: \"invalid_grant\""}`),
+			shouldRetry: true,
+		},
+		{
+			desc:        "unavailable_wrapping_xds_transient_impersonate_source_timeout",
+			inputErr:    status.Error(codes.Unavailable, testXDSPerRPCCredsPrefix+`oauth2/google: unable to generate access token: Post "https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/sa@proj.iam.gserviceaccount.com:generateAccessToken": context deadline exceeded`),
+			shouldRetry: true,
+		},
+		{
+			desc:        "unavailable_wrapping_xds_transient_token_timeout",
+			inputErr:    status.Error(codes.Unavailable, testXDSPerRPCCredsPrefix+"context deadline exceeded"),
+			shouldRetry: true,
+		},
+		{
+			desc:        "unavailable_wrapping_xds_transient_sts_503_quoting_403_in_body",
+			inputErr:    status.Error(codes.Unavailable, testXDSPerRPCCredsPrefix+"oauth2/google: status code 503: upstream oauth2/google: status code 403: backend unavailable"),
+			shouldRetry: true,
+		},
+		{
+			desc:        "unavailable_wrapping_xds_transient_quoting_permission_denied",
+			inputErr:    status.Error(codes.Unavailable, "name resolver error: xds: error received from xDS stream: rpc error: code = Unavailable desc = upstream reported: rpc error: code = PermissionDenied desc = quoted"),
+			shouldRetry: true,
+		},
+		{
+			desc:        "non_xds_unavailable_matching_permission_denied_prefix",
+			inputErr:    status.Error(codes.Unavailable, "rpc error: code = PermissionDenied desc = caller does not have permission"),
+			shouldRetry: true,
+		},
+		{
+			desc:        "non_xds_unavailable_matching_per_rpc_creds_403_prefix",
+			inputErr:    status.Error(codes.Unavailable, "rpc error: code = Unauthenticated desc = transport: per-RPC creds failed due to error: compute: Received 403 `Forbidden`"),
+			shouldRetry: true,
+		},
 	} {
 		t.Run(test.desc, func(s *testing.T) {
 			got := ShouldRetry(test.inputErr)
 
 			if got != test.shouldRetry {
 				s.Errorf("got %v, want %v", got, test.shouldRetry)
+			}
+		})
+	}
+}
+
+const testXDSPerRPCCredsPrefix = "name resolver error: xds: error received from xDS stream: rpc error: code = Unauthenticated desc = transport: per-RPC creds failed due to error: "
+
+type errPerRPCCredentials struct {
+	err error
+}
+
+func (c errPerRPCCredentials) GetRequestMetadata(context.Context, ...string) (map[string]string, error) {
+	return nil, c.err
+}
+
+func (errPerRPCCredentials) RequireTransportSecurity() bool {
+	return false
+}
+
+// TestShouldRetryXDSPerRPCCredsFormat verifies that ShouldRetry matches the
+// real per-RPC credential error format emitted by grpc-go, compute/metadata,
+// and golang.org/x/oauth2 so upstream wording changes are caught in CI.
+func TestShouldRetryXDSPerRPCCredsFormat(t *testing.T) {
+	t.Parallel()
+
+	addr := startTestGRPCServer(t)
+
+	for _, tc := range []struct {
+		desc      string
+		credErr   error
+		wantRetry bool
+	}{
+		{
+			desc:      "metadata_403_permanent",
+			credErr:   &metadata.Error{Code: 403, Message: "Unable to generate access token; IAM returned 403 Forbidden"},
+			wantRetry: false,
+		},
+		{
+			desc:      "metadata_503_transient",
+			credErr:   &metadata.Error{Code: 503, Message: "Service Unavailable"},
+			wantRetry: true,
+		},
+		{
+			desc: "oauth2_invalid_grant_permanent",
+			credErr: &oauth2.RetrieveError{
+				Response:         &http.Response{Status: "400 Bad Request"},
+				ErrorCode:        "invalid_grant",
+				ErrorDescription: "Token has been expired or revoked.",
+			},
+			wantRetry: false,
+		},
+		{
+			desc: "oauth2_400_without_error_code_permanent",
+			credErr: &oauth2.RetrieveError{
+				Response: &http.Response{Status: "400 Bad Request"},
+				Body:     []byte("bad request"),
+			},
+			wantRetry: false,
+		},
+		{
+			desc: "oauth2_503_with_invalid_grant_in_body_transient",
+			credErr: &oauth2.RetrieveError{
+				Response: &http.Response{Status: "503 Service Unavailable"},
+				Body:     []byte(`{"error":"invalid_grant"}`),
+			},
+			wantRetry: true,
+		},
+		{
+			desc: "oauth2_temporarily_unavailable_error_code_transient",
+			credErr: &oauth2.RetrieveError{
+				Response:         &http.Response{Status: "503 Service Unavailable"},
+				ErrorCode:        "temporarily_unavailable",
+				ErrorDescription: "Temporary server overload.",
+			},
+			wantRetry: true,
+		},
+	} {
+		t.Run(tc.desc, func(t *testing.T) {
+			cc, err := grpc.NewClient(
+				addr,
+				grpc.WithTransportCredentials(insecure.NewCredentials()),
+				grpc.WithPerRPCCredentials(errPerRPCCredentials{err: tc.credErr}),
+			)
+			if err != nil {
+				t.Fatalf("grpc.NewClient: %v", err)
+			}
+			defer cc.Close()
+
+			rpcErr := cc.Invoke(t.Context(), "/test.Service/Method", &emptypb.Empty{}, &emptypb.Empty{})
+			if status.Code(rpcErr) != codes.Unauthenticated {
+				t.Fatalf("cc.Invoke() = %v (code %v), want code %v", rpcErr, status.Code(rpcErr), codes.Unauthenticated)
+			}
+
+			// Wrap the real grpc-go per-RPC credential error using the xDS stream
+			// and resolver framing emitted by grpc-go's authority and pickfirst.
+			xdsErr := status.Errorf(
+				codes.Unavailable,
+				"name resolver error: listener resource error: [xDS node id: C2P-test]: xds: error received from xDS stream: %v",
+				rpcErr,
+			)
+			if got := ShouldRetry(xdsErr); got != tc.wantRetry {
+				t.Errorf("ShouldRetry(%q) = %v, want %v", xdsErr, got, tc.wantRetry)
 			}
 		})
 	}
