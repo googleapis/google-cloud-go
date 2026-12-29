@@ -2348,6 +2348,7 @@ func TestDefaultSignBlobGRPCReusesHTTPClient(t *testing.T) {
 	})
 
 	t.Run("resolves_non_default_universe_domain_and_clones_creds", func(t *testing.T) {
+		t.Setenv("GOOGLE_API_USE_MTLS_ENDPOINT", "never")
 		const ud = "universe.example.com"
 		const wantHost = "iamcredentials." + ud
 		var gotHost string

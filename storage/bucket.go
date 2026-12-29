@@ -353,7 +353,7 @@ func (b *BucketHandle) defaultSignBytesFunc(email string) func([]byte) ([]byte, 
 		}
 
 		var opts []option.ClientOption
-		if b.c.hc != nil {
+		if b.c.signBytesCache == nil && b.c.hc != nil {
 			opts = append(opts, option.WithHTTPClient(b.c.hc), option.WithUniverseDomain(universeDomain))
 		} else {
 			hc, ep, cleanup, err := b.c.signBytesHTTPClient(ctx, universeDomain)
