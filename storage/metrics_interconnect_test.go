@@ -71,26 +71,6 @@ func (b *testTLSBundle) TransportCredentials() credentials.TransportCredentials 
 func (b *testTLSBundle) PerRPCCredentials() credentials.PerRPCCredentials       { return nil }
 func (b *testTLSBundle) NewWithMode(string) (credentials.Bundle, error)         { return b, nil }
 
-type staticTokenProvider string
-
-func (p staticTokenProvider) Token(context.Context) (*auth.Token, error) {
-	return &auth.Token{Value: string(p)}, nil
-}
-
-// startTestInsecureGRPCServer starts a loopback plaintext gRPC server for
-// low-level dialer and resolver tests without touching external networks.
-func startTestInsecureGRPCServer(t *testing.T) string {
-	t.Helper()
-	lis, err := net.Listen("tcp", "127.0.0.1:0")
-	if err != nil {
-		t.Fatalf("net.Listen() failed: %v", err)
-	}
-	srv := grpc.NewServer()
-	go srv.Serve(lis)
-	t.Cleanup(srv.Stop)
-	return lis.Addr().String()
-}
-
 // startTestTLSGRPCServer starts a loopback TLS gRPC server for serverNames so
 // hermetic tests exercise real TCP, TLS handshake, and socket I/O metrics
 // without touching external networks.
@@ -151,12 +131,13 @@ func waitForConnState(t *testing.T, conn *grpc.ClientConn, want connectivity.Sta
 	}
 }
 
-// The test server supplies the VM universe on GCE but no project ID, so the
-// client does not start a Cloud Monitoring exporter.
+// Only the universe lookup is expected. Resource detection is disabled to
+// keep the fake metadata server from affecting the process-wide GCE cache.
 func startTestMetadataServer(t *testing.T) string {
 	t.Helper()
 	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/computeMetadata/v1/universe/universe-domain" {
+			t.Errorf("unexpected metadata path %q", r.URL.Path)
 			w.WriteHeader(http.StatusNotFound)
 			return
 		}
@@ -561,13 +542,13 @@ func TestGRPCClient_InterconnectFallbackSkipsC2PResolver(t *testing.T) {
 
 	defaultCreds := option.WithTokenSource(oauth2.StaticTokenSource(&oauth2.Token{AccessToken: "test-token"}))
 	nonGDUCreds := option.WithAuthCredentials(auth.NewCredentials(&auth.CredentialsOptions{
-		TokenProvider: staticTokenProvider("test-token"),
+		TokenProvider: &staticAuthTokenProvider{token: &auth.Token{Value: "test-token"}},
 		UniverseDomainProvider: auth.CredentialsPropertyFunc(func(context.Context) (string, error) {
 			return "example.com", nil
 		}),
 	}))
 	errUniverseCreds := option.WithAuthCredentials(auth.NewCredentials(&auth.CredentialsOptions{
-		TokenProvider: staticTokenProvider("test-token"),
+		TokenProvider: &staticAuthTokenProvider{token: &auth.Token{Value: "test-token"}},
 		UniverseDomainProvider: auth.CredentialsPropertyFunc(func(context.Context) (string, error) {
 			return "", errors.New("universe domain lookup failed")
 		}),
@@ -673,7 +654,7 @@ func TestGRPCClient_InterconnectFallbackSkipsC2PResolver(t *testing.T) {
 // blocking (grpc.WithBlock), mTLS, plain DirectPath, non-C2P fallback, and
 // sentinel query targets.
 func TestGRPCNetworkMetricsServerAddress(t *testing.T) {
-	addr := startTestInsecureGRPCServer(t)
+	addr := startTestGRPCServer(t)
 
 	const (
 		configured = "storage.googleapis.com"
@@ -682,30 +663,34 @@ func TestGRPCNetworkMetricsServerAddress(t *testing.T) {
 	)
 
 	tests := []struct {
-		name       string
-		configured string
-		target     string
-		block      bool
-		wantHost   string
+		name         string
+		configured   string
+		target       string
+		block        bool
+		wantHost     string
+		wantObserved *string
 	}{
 		{
-			name:       "first_socket_interconnect",
-			configured: configured,
-			target:     "google-c2p:///" + direct + "?force-xds",
-			wantHost:   direct,
+			name:         "first_socket_interconnect",
+			configured:   configured,
+			target:       "google-c2p:///" + direct + "?force-xds",
+			wantHost:     direct,
+			wantObserved: stringPtr(direct),
 		},
 		{
-			name:       "blocking_dial_interconnect",
-			configured: configured,
-			target:     "google-c2p:///" + direct + "?force-xds",
-			block:      true,
-			wantHost:   direct,
+			name:         "blocking_dial_interconnect",
+			configured:   configured,
+			target:       "google-c2p:///" + direct + "?force-xds",
+			block:        true,
+			wantHost:     direct,
+			wantObserved: stringPtr(direct),
 		},
 		{
-			name:       "mtls_interconnect",
-			configured: configured,
-			target:     "google-c2p:///" + mtlsDirect + "?force-xds",
-			wantHost:   mtlsDirect,
+			name:         "mtls_interconnect",
+			configured:   configured,
+			target:       "google-c2p:///" + mtlsDirect + "?force-xds",
+			wantHost:     mtlsDirect,
+			wantObserved: stringPtr(mtlsDirect),
 		},
 		{
 			name:       "plain_directpath_unchanged",
@@ -720,10 +705,11 @@ func TestGRPCNetworkMetricsServerAddress(t *testing.T) {
 			wantHost:   configured,
 		},
 		{
-			name:       "sentinel_query_not_leaked",
-			configured: configured,
-			target:     "google-c2p:///" + direct + "?force-xds&secret=sentinel-value",
-			wantHost:   direct,
+			name:         "sentinel_query_not_leaked",
+			configured:   configured,
+			target:       "google-c2p:///" + direct + "?force-xds&secret=sentinel-value",
+			wantHost:     direct,
+			wantObserved: stringPtr(direct),
 		},
 	}
 
@@ -762,6 +748,9 @@ func TestGRPCNetworkMetricsServerAddress(t *testing.T) {
 			defer conn.Close()
 			_ = conn.Invoke(ctx, "/test.Svc/Ping", nil, nil)
 
+			if diff := cmp.Diff(tc.wantObserved, observer.observed.Load()); diff != "" {
+				t.Errorf("observed host (-want +got):\n%s", diff)
+			}
 			if err := validateNetworkMetricServerAddresses(collectMetrics(t, mr), socketMetrics, []string{tc.wantHost}); err != nil {
 				t.Errorf("grpc.DialContext(%q): %v", tc.target, err)
 			}
@@ -773,7 +762,7 @@ func TestGRPCNetworkMetricsServerAddress(t *testing.T) {
 // The dialer must still sample DNS for the configured endpoint.
 func TestGRPCNetworkMetricsServerAddress_FallbackSamplesDNS(t *testing.T) {
 	clearInterconnectMetricsTestEnv(t)
-	addr := startTestInsecureGRPCServer(t)
+	addr := startTestGRPCServer(t)
 
 	origDefault := isDefaultDNSLookupHost
 	origLookup := dnsLookupHost
@@ -856,7 +845,7 @@ func TestGRPCNetworkMetricsServerAddress_FallbackSamplesDNS(t *testing.T) {
 // leak observed hosts across channels.
 func TestGRPCNetworkMetricsServerAddress_SharedProviderIsolation(t *testing.T) {
 	clearInterconnectMetricsTestEnv(t)
-	addr := startTestInsecureGRPCServer(t)
+	addr := startTestGRPCServer(t)
 	mp, mr := newTestManualMeterProvider(t)
 
 	newSharedClientMetrics := func(t *testing.T) *clientMetrics {
@@ -923,7 +912,7 @@ func TestGRPCNetworkMetricsServerAddress_SharedProviderIsolation(t *testing.T) {
 // socket metrics attributed to the observed Interconnect host.
 func TestGRPCNetworkMetricsServerAddress_IdleExitRebuildsResolver(t *testing.T) {
 	clearInterconnectMetricsTestEnv(t)
-	addr := startTestInsecureGRPCServer(t)
+	addr := startTestGRPCServer(t)
 
 	const (
 		configured = "storage.googleapis.com"
@@ -985,9 +974,9 @@ func TestGRPCNetworkMetricsServerAddress_IdleExitRebuildsResolver(t *testing.T) 
 // reconnect keep socket metrics on the observed Interconnect host under -race.
 func TestGRPCNetworkMetricsServerAddress_ConcurrentDialsAndReconnect(t *testing.T) {
 	clearInterconnectMetricsTestEnv(t)
-	addr1 := startTestInsecureGRPCServer(t)
-	addr2 := startTestInsecureGRPCServer(t)
-	addr3 := startTestInsecureGRPCServer(t)
+	addr1 := startTestGRPCServer(t)
+	addr2 := startTestGRPCServer(t)
+	addr3 := startTestGRPCServer(t)
 
 	const (
 		configured = "storage.googleapis.com"
@@ -1020,24 +1009,38 @@ func TestGRPCNetworkMetricsServerAddress_ConcurrentDialsAndReconnect(t *testing.
 	}
 	defer conn.Close()
 
-	// Drive concurrent RPCs across both round-robin subchannels, wait until
-	// both initial TCP dials have recorded, then swap to a third listener to
-	// force a fresh reconnect dial.
-	waitTCPCount := func(want uint64, phase string) {
+	sampleCount := func(got map[string]metricdata.Metrics, name string) uint64 {
 		t.Helper()
-		deadline := time.Now().Add(3 * time.Second)
+		m, ok := got[name]
+		if !ok {
+			return 0
+		}
+		n, err := histogramTotalCount(m)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return n
+	}
+
+	// TCP is recorded before ConnBegin. Wait for both histograms before
+	// replacing the initial addresses and before checking the reconnect.
+	waitForSamples := func(want uint64, phase string) {
+		t.Helper()
+		phaseCtx, cancel := context.WithTimeout(ctx, 3*time.Second)
+		defer cancel()
 		for {
-			_ = conn.Invoke(ctx, "/test.Svc/Ping", nil, nil)
+			_ = conn.Invoke(phaseCtx, "/test.Svc/Ping", nil, nil)
 			got := collectMetrics(t, mr)
-			if m, ok := got["gcp.storage.client.network.tcp.connect.duration"]; ok {
-				if count, err := histogramTotalCount(m); err == nil && count >= want {
-					return
-				}
+			tcpCount := sampleCount(got, "gcp.storage.client.network.tcp.connect.duration")
+			tlsCount := sampleCount(got, "gcp.storage.client.network.tls.handshake.duration")
+			if tcpCount >= want && tlsCount >= want {
+				return
 			}
-			if time.Now().After(deadline) {
-				t.Fatalf("timed out waiting for >= %d TCP dials (%s)", want, phase)
+			select {
+			case <-phaseCtx.Done():
+				t.Fatalf("%s: got %d TCP and %d TLS samples, want >= %d each: %v", phase, tcpCount, tlsCount, want, phaseCtx.Err())
+			case <-time.After(10 * time.Millisecond):
 			}
-			time.Sleep(10 * time.Millisecond)
 		}
 	}
 
@@ -1050,10 +1053,10 @@ func TestGRPCNetworkMetricsServerAddress_ConcurrentDialsAndReconnect(t *testing.
 		}()
 	}
 	wg.Wait()
-	waitTCPCount(2, "initial round-robin subchannels")
+	waitForSamples(2, "initial round-robin subchannels")
 
 	base.UpdateState(resolver.State{Addresses: []resolver.Address{{Addr: addr3}}})
-	waitTCPCount(3, "reconnect to third listener")
+	waitForSamples(3, "reconnect to third listener")
 
 	got := collectMetrics(t, mr)
 	if err := validateNetworkMetricServerAddresses(got, socketMetrics, []string{direct}); err != nil {
@@ -1196,47 +1199,41 @@ func TestInterconnectMetricsResolver(t *testing.T) {
 	}
 }
 
-// TestIsOtelDebugMetricsEnabled_DisabledAndInvalidEnv verifies that
-// WithDisabledClientMetrics overrides GOOGLE_CLOUD_GO_STORAGE_ENABLE_DEBUG_METRICS
-// and that empty or non-boolean env values fall back to the config option.
-func TestIsOtelDebugMetricsEnabled_DisabledAndInvalidEnv(t *testing.T) {
-	tests := []struct {
-		name      string
-		envVal    string
-		cfg       storageConfig
-		wantState bool
+// Exercise both helpers directly so the client's early return cannot mask a
+// missing guard. Any single instrument should enable the metrics dialer.
+func TestGRPCNetworkMetricsDialOptions_Instruments(t *testing.T) {
+	clearInterconnectMetricsTestEnv(t)
+	cm, _ := newTestMetrics(t, true)
+	for _, tc := range []struct {
+		name       string
+		metrics    *clientMetrics
+		wantDialer bool
 	}{
-		{
-			name:      "disabled_client_metrics_overrides_env_true",
-			envVal:    "true",
-			cfg:       storageConfig{disableClientMetrics: true, enableOtelDebugMetrics: true},
-			wantState: false,
-		},
-		{
-			name:      "empty_env_falls_back_to_option_true",
-			envVal:    "",
-			cfg:       storageConfig{enableOtelDebugMetrics: true},
-			wantState: true,
-		},
-		{
-			name:      "invalid_env_falls_back_to_option_true",
-			envVal:    "not-a-bool",
-			cfg:       storageConfig{enableOtelDebugMetrics: true},
-			wantState: true,
-		},
-		{
-			name:      "invalid_env_falls_back_to_option_false",
-			envVal:    "not-a-bool",
-			cfg:       storageConfig{enableOtelDebugMetrics: false},
-			wantState: false,
-		},
-	}
-
-	for _, tc := range tests {
+		{name: "nil"},
+		{name: "empty", metrics: &clientMetrics{}},
+		{name: "dns", metrics: &clientMetrics{dnsLookupDuration: cm.dnsLookupDuration}, wantDialer: true},
+		{name: "tcp", metrics: &clientMetrics{tcpConnectDuration: cm.tcpConnectDuration}, wantDialer: true},
+		{name: "tls", metrics: &clientMetrics{tlsHandshakeDuration: cm.tlsHandshakeDuration}, wantDialer: true},
+		{name: "io", metrics: &clientMetrics{networkIO: cm.networkIO}, wantDialer: true},
+	} {
 		t.Run(tc.name, func(t *testing.T) {
-			t.Setenv(envOtelDebugMetrics, tc.envVal)
-			if got := isOtelDebugMetricsEnabled(&tc.cfg); got != tc.wantState {
-				t.Errorf("isOtelDebugMetricsEnabled(%+v) with %s=%q = %v, want %v", tc.cfg, envOtelDebugMetrics, tc.envVal, got, tc.wantState)
+			const host = "storage.googleapis.com"
+			early, late := grpcNetworkMetricsDialOptions(host, tc.metrics, nil, manual.NewBuilderWithScheme(directPathScheme))
+			raw, hasDialer := grpcNetworkMetricsRawDialOptionsWithTarget(host, tc.metrics, nil, nil)
+			if !tc.wantDialer {
+				if early != nil || late != nil {
+					t.Errorf("grpcNetworkMetricsDialOptions() = (%v, %v), want (nil, nil)", early, late)
+				}
+				if raw != nil || hasDialer {
+					t.Errorf("grpcNetworkMetricsRawDialOptionsWithTarget() = (%v, %t), want (nil, false)", raw, hasDialer)
+				}
+				return
+			}
+			if len(early) != 2 || late == nil {
+				t.Errorf("grpcNetworkMetricsDialOptions() returned %d early options, hasResolver = %t, want 2, true", len(early), late != nil)
+			}
+			if len(raw) != 2 || !hasDialer {
+				t.Errorf("grpcNetworkMetricsRawDialOptionsWithTarget() returned %d options, hasDialer = %t, want 2, true", len(raw), hasDialer)
 			}
 		})
 	}

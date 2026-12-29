@@ -185,6 +185,45 @@ func TestIsOtelDebugMetricsEnabled(t *testing.T) {
 	if isOtelDebugMetricsEnabled(&cfg) {
 		t.Errorf("expected Otel debug metrics to be disabled via env var override set to 0")
 	}
+
+	for _, tc := range []struct {
+		name      string
+		envVal    string
+		cfg       storageConfig
+		wantState bool
+	}{
+		{
+			name:      "disabled_client_metrics_overrides_env_true",
+			envVal:    "true",
+			cfg:       storageConfig{disableClientMetrics: true, enableOtelDebugMetrics: true},
+			wantState: false,
+		},
+		{
+			name:      "empty_env_falls_back_to_option_true",
+			envVal:    "",
+			cfg:       storageConfig{enableOtelDebugMetrics: true},
+			wantState: true,
+		},
+		{
+			name:      "invalid_env_falls_back_to_option_true",
+			envVal:    "not-a-bool",
+			cfg:       storageConfig{enableOtelDebugMetrics: true},
+			wantState: true,
+		},
+		{
+			name:      "invalid_env_falls_back_to_option_false",
+			envVal:    "not-a-bool",
+			cfg:       storageConfig{enableOtelDebugMetrics: false},
+			wantState: false,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Setenv(envOtelDebugMetrics, tc.envVal)
+			if got := isOtelDebugMetricsEnabled(&tc.cfg); got != tc.wantState {
+				t.Errorf("isOtelDebugMetricsEnabled(%+v) with %s=%q = %v, want %v", tc.cfg, envOtelDebugMetrics, tc.envVal, got, tc.wantState)
+			}
+		})
+	}
 }
 
 func TestComputeURLTemplate(t *testing.T) {
@@ -2621,6 +2660,11 @@ func TestRecordStallDuration_BidiWriteObject(t *testing.T) {
 			}
 		})
 	}
+}
+
+func grpcNetworkMetricsRawDialOptions(host string, metrics *clientMetrics, kp *experimental.GRPCKeepaliveConfig) []grpc.DialOption {
+	dialOpts, _ := grpcNetworkMetricsRawDialOptionsWithTarget(host, metrics, kp, nil)
+	return dialOpts
 }
 
 func TestGRPCNetworkMetricsDialOptions_DNSLookup(t *testing.T) {

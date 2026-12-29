@@ -2769,6 +2769,9 @@ func (cm *clientMetrics) hasGRPCNetworkMetrics() bool {
 // options) that instrument DNS, TCP, TLS handshake, and socket-level
 // network.io metrics.
 func grpcNetworkMetricsDialOptions(host string, metrics *clientMetrics, kp *experimental.GRPCKeepaliveConfig, c2pBuilder resolver.Builder) ([]option.ClientOption, option.ClientOption) {
+	if !metrics.hasGRPCNetworkMetrics() {
+		return nil, nil
+	}
 	var observer *interconnectMetricsResolver
 	var targetHost *atomic.Pointer[string]
 	if c2pBuilder != nil {
@@ -2787,17 +2790,12 @@ func grpcNetworkMetricsDialOptions(host string, metrics *clientMetrics, kp *expe
 	return early, late
 }
 
-func grpcNetworkMetricsRawDialOptions(host string, metrics *clientMetrics, kp *experimental.GRPCKeepaliveConfig) []grpc.DialOption {
-	if !metrics.hasGRPCNetworkMetrics() {
-		return nil
-	}
-	dialOpts, _ := grpcNetworkMetricsRawDialOptionsWithTarget(host, metrics, kp, nil)
-	return dialOpts
-}
-
-// grpcNetworkMetricsRawDialOptionsWithTarget requires enabled network metrics.
-// It reports whether the options include a dialer in addition to the stats handler.
+// grpcNetworkMetricsRawDialOptionsWithTarget returns no options when network
+// metrics are disabled. The bool reports whether the options include a dialer.
 func grpcNetworkMetricsRawDialOptionsWithTarget(host string, metrics *clientMetrics, kp *experimental.GRPCKeepaliveConfig, targetHost *atomic.Pointer[string]) ([]grpc.DialOption, bool) {
+	if !metrics.hasGRPCNetworkMetrics() {
+		return nil, false
+	}
 	cleanHost := stripPort(host)
 	var dialTimes sync.Map
 	var lastDNSLookup atomic.Pointer[time.Time]
