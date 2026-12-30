@@ -41,10 +41,46 @@ type WindowFunction interface {
 
 type baseWindowFunction struct {
 	pbVal *pb.Value
+	err   error
 }
 
 func (b *baseWindowFunction) toProto() (*pb.Value, error) {
+	if b.err != nil {
+		return nil, b.err
+	}
 	return b.pbVal, nil
+}
+
+func newOverWindowFunction(agg AggregateFunction, frame WindowFrame) WindowFunction {
+	if isNilInterfaceValue(agg) {
+		return &baseWindowFunction{err: errors.New("firestore: aggregate function cannot be nil")}
+	}
+	aggPb, err := agg.toProto()
+	if err != nil {
+		return &baseWindowFunction{err: err}
+	}
+	if isNilInterfaceValue(frame) {
+		return &baseWindowFunction{err: errors.New("firestore: window frame cannot be nil")}
+	}
+	frameKey, framePb, err := frame.toWindowFrameProto()
+	if err != nil {
+		return &baseWindowFunction{err: err}
+	}
+	return &baseWindowFunction{
+		pbVal: &pb.Value{
+			ValueType: &pb.Value_FunctionValue{
+				FunctionValue: &pb.Function{
+					Name: "over",
+					Args: []*pb.Value{
+						aggPb,
+						{ValueType: &pb.Value_MapValue{MapValue: &pb.MapValue{
+							Fields: map[string]*pb.Value{frameKey: framePb},
+						}}},
+					},
+				},
+			},
+		},
+	}
 }
 
 func (b *baseWindowFunction) isWindowFunction() {}
@@ -85,7 +121,8 @@ var _ WindowField = (*AliasedWindowFunction)(nil)
 //
 // The enclosing [Pipeline.AddWindowFields] stage must specify exactly one sort
 // ordering via [WithAddWindowFieldsSort], and Rank cannot be combined with a
-// window frame.
+// stage-level [WithAddWindowFieldsFrame]. Sibling aggregates in the same stage
+// may still specify their own frames with [AggregateFunction.Over].
 //
 // Example:
 //

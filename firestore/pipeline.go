@@ -1674,7 +1674,9 @@ func WithAddWindowFieldsSort(orders ...Ordering) AddWindowFieldsOption {
 //
 // Passing a nil frame returns an error when the pipeline is executed. If called
 // multiple times, the last call wins. A stage-level frame cannot be combined
-// with [Rank] in the same stage.
+// with [Rank] or [AggregateFunction.Over] in the same stage; the backend
+// rejects stages that specify both a stage-level frame and per-aggregate
+// frames.
 func WithAddWindowFieldsFrame(frame WindowFrame) AddWindowFieldsOption {
 	// Snapshot pointer frames so later caller mutations cannot alter the stage.
 	switch f := frame.(type) {
@@ -1699,8 +1701,9 @@ func WithAddWindowFieldsFrame(frame WindowFrame) AddWindowFieldsOption {
 // AddWindowFields preserves every input document and its existing fields; if an
 // output alias matches an existing field, that field is overwritten.
 // Use [WindowFields] to pass one or more aliased aggregates (such as [Sum],
-// [Average], or [CountAll]) or window functions (such as [Rank]). At least one
-// field is required, and duplicate aliases return an error.
+// [Average], or [CountAll]) or window functions (such as [Rank] or
+// [AggregateFunction.Over]). At least one field is required, and duplicate
+// aliases return an error.
 //
 // Configure the window with [WithAddWindowFieldsPartition],
 // [WithAddWindowFieldsSort], and [WithAddWindowFieldsFrame]. If no partition
