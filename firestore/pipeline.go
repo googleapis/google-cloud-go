@@ -20,6 +20,7 @@ import (
 	"fmt"
 	"maps"
 	"reflect"
+	"slices"
 
 	pb "cloud.google.com/go/firestore/apiv1/firestorepb"
 )
@@ -193,6 +194,8 @@ func (RawOptions) isDefineOption() {}
 
 func (RawOptions) isSearchOption() {}
 
+func (RawOptions) isAddWindowFieldsOption() {}
+
 func (r RawOptions) apply(eo *executeSettings) {
 	if eo.RawOptions == nil {
 		eo.RawOptions = make(map[string]any)
@@ -216,6 +219,12 @@ func Orders(o ...Ordering) []Ordering {
 // It is used to provide variadic-like ergonomics for the Aggregate pipeline stage.
 func Accumulators(a ...*AliasedAggregate) []*AliasedAggregate {
 	return []*AliasedAggregate(a)
+}
+
+// WindowFields is a helper function that returns its arguments as a slice of [WindowField].
+// It is used to provide variadic-like ergonomics for the [Pipeline.AddWindowFields] pipeline stage.
+func WindowFields(f ...WindowField) []WindowField {
+	return f
 }
 
 // Selectables is a helper function that returns its arguments as a slice of Selectable.
@@ -1601,6 +1610,119 @@ func (p *Pipeline) Define(variables []*AliasedExpression, opts ...DefineOption) 
 	if err != nil {
 		p.err = err
 		return p
+	}
+	return p.append(stage)
+}
+
+// AddWindowFieldsOption is an option for a [Pipeline.AddWindowFields] pipeline stage.
+type AddWindowFieldsOption interface {
+	StageOption
+	isAddWindowFieldsOption()
+}
+
+type funcAddWindowFieldsOption struct {
+	f func(map[string]any)
+}
+
+func (fwo *funcAddWindowFieldsOption) applyStage(wo map[string]any) {
+	fwo.f(wo)
+}
+
+func (*funcAddWindowFieldsOption) isAddWindowFieldsOption() {}
+
+func newFuncAddWindowFieldsOption(f func(map[string]any)) *funcAddWindowFieldsOption {
+	return &funcAddWindowFieldsOption{f: f}
+}
+
+// WithAddWindowFieldsPartition specifies the fields or expressions used to
+// partition input documents into independent groups. Each element can be a
+// field path string, [FieldPath], or [Expression]. If omitted, all input
+// documents are treated as a single global partition. Multiple calls append
+// partition keys in order.
+func WithAddWindowFieldsPartition(fields ...any) AddWindowFieldsOption {
+	cloned := slices.Clone(fields)
+	for i, f := range cloned {
+		if fp, ok := f.(FieldPath); ok {
+			cloned[i] = slices.Clone(fp)
+		}
+	}
+	return newFuncAddWindowFieldsOption(func(wo map[string]any) {
+		p, _ := wo["partition"].([]any)
+		wo["partition"] = append(p, cloned...)
+	})
+}
+
+// WithAddWindowFieldsSort specifies how documents are ordered within each
+// partition. If omitted, documents are unordered and aggregates evaluate across
+// the entire partition. When specified, aggregates default to a running range
+// window from the start of the partition through the current document's sort
+// value, including peers with equal sort values. Multiple calls append sort
+// orderings in order.
+func WithAddWindowFieldsSort(orders ...Ordering) AddWindowFieldsOption {
+	cloned := slices.Clone(orders)
+	return newFuncAddWindowFieldsOption(func(wo map[string]any) {
+		s, _ := wo["sort"].([]Ordering)
+		wo["sort"] = append(s, cloned...)
+	})
+}
+
+// AddWindowFields evaluates aggregate and window functions over a window of
+// documents and adds the computed fields to each input document.
+//
+// Unlike [Pipeline.Aggregate], which collapses documents into summary rows,
+// AddWindowFields preserves every input document and its existing fields; if an
+// output alias matches an existing field, that field is overwritten.
+// Use [WindowFields] to pass one or more aliased aggregates (such as [Sum],
+// [Average], or [CountAll]) or window functions (such as [Rank]). At least one
+// field is required, and duplicate aliases return an error.
+//
+// Configure the window with [WithAddWindowFieldsPartition] and
+// [WithAddWindowFieldsSort]. If no partition is provided, all input documents
+// form a single global partition. If no sort is provided, aggregates evaluate
+// across the entire partition; if a sort is provided, aggregates default to a
+// running range window from the start of the partition through the current
+// document's sort value, including peers with equal sort values.
+//
+// [RawOptions] are passed as stage options and do not override window
+// specification options such as [WithAddWindowFieldsPartition] or
+// [WithAddWindowFieldsSort].
+//
+// Example:
+//
+//	client.Pipeline().Collection("books").
+//		AddWindowFields(
+//			WindowFields(
+//				Sum("price").As("running_total"),
+//				Rank().As("pub_rank"),
+//			),
+//			WithAddWindowFieldsPartition("genre"),
+//			WithAddWindowFieldsSort(FieldOf("published").Ascending()),
+//		)
+func (p *Pipeline) AddWindowFields(fields []WindowField, opts ...AddWindowFieldsOption) *Pipeline {
+	if p.err != nil {
+		return p
+	}
+	// Keep RawOptions separate from window spec options because partition and
+	// sort serialize into stage Args[0], while RawOptions go into Stage.Options.
+	// Match *funcAddWindowFieldsOption explicitly so both RawOptions and
+	// *RawOptions (or types embedding them) route to Stage.Options.
+	windowOpts := make(map[string]any)
+	rawOpts := make(map[string]any)
+	for _, opt := range opts {
+		if isNilInterfaceValue(opt) {
+			continue
+		}
+		if fwo, ok := opt.(*funcAddWindowFieldsOption); ok {
+			fwo.applyStage(windowOpts)
+		} else {
+			opt.applyStage(rawOpts)
+		}
+	}
+	stage, err := newAddWindowFieldsStage(fields, windowOpts, rawOpts)
+	if err != nil {
+		newP := p.copy()
+		newP.err = err
+		return newP
 	}
 	return p.append(stage)
 }

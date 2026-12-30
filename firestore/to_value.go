@@ -98,6 +98,12 @@ func toProtoValue(v reflect.Value) (pbv *pb.Value, sawTransform bool, err error)
 		}
 		pbVal, err := x.toProto()
 		return pbVal, false, err
+	case WindowFunction:
+		if isNilInterfaceValue(x) {
+			return nullValue, false, nil
+		}
+		pbVal, err := x.toProto()
+		return pbVal, false, err
 	case Vector64:
 		return vectorToProtoValue(x), false, nil
 	case *latlng.LatLng:
