@@ -18,12 +18,14 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"strings"
 	"testing"
 	"time"
 
+	"cloud.google.com/go/auth"
 	"cloud.google.com/go/auth/internal"
 	"cloud.google.com/go/auth/internal/jwt"
 )
@@ -31,14 +33,17 @@ import (
 func TestNewCredentials_user(t *testing.T) {
 	ctx := context.Background()
 	tests := []struct {
-		name            string
-		targetPrincipal string
-		scopes          []string
-		lifetime        time.Duration
-		subject         string
-		wantErr         bool
-		wantTokenErr    bool
-		universeDomain  string
+		name               string
+		targetPrincipal    string
+		scopes             []string
+		lifetime           time.Duration
+		subject            string
+		creds              *auth.Credentials
+		wantErr            bool
+		wantTokenErr       bool
+		wantTokenErrIs     error
+		universeDomain     string
+		wantUniverseDomain string
 	}{
 		{
 			name:    "missing targetPrincipal",
@@ -57,10 +62,19 @@ func TestNewCredentials_user(t *testing.T) {
 			wantErr:         true,
 		},
 		{
-			name:            "works",
-			targetPrincipal: "foo@project-id.iam.gserviceaccount.com",
-			scopes:          []string{"scope"},
-			subject:         "admin@example.com",
+			name:               "works",
+			targetPrincipal:    "foo@project-id.iam.gserviceaccount.com",
+			scopes:             []string{"scope"},
+			subject:            "admin@example.com",
+			wantUniverseDomain: "googleapis.com",
+		},
+		{
+			name:               "explicit GDU universeDomain",
+			targetPrincipal:    "foo@project-id.iam.gserviceaccount.com",
+			scopes:             []string{"scope"},
+			subject:            "admin@example.com",
+			universeDomain:     "googleapis.com",
+			wantUniverseDomain: "googleapis.com",
 		},
 		{
 			name:            "universeDomain",
@@ -68,9 +82,32 @@ func TestNewCredentials_user(t *testing.T) {
 			scopes:          []string{"scope"},
 			subject:         "admin@example.com",
 			wantTokenErr:    true,
+			wantTokenErrIs:  errUniverseNotSupportedDomainWideDelegation,
 			// Non-GDU Universe Domain should result in error if
-			// CredentialsConfig.Subject is present for domain-wide delegation.
-			universeDomain: "example.com",
+			// CredentialsOptions.Subject is present for domain-wide delegation.
+			universeDomain:     "example.com",
+			wantUniverseDomain: "example.com",
+		},
+		{
+			name:               "universeDomain matching non-GDU credentials",
+			targetPrincipal:    "foo@project-id.iam.gserviceaccount.com",
+			scopes:             []string{"scope"},
+			subject:            "admin@example.com",
+			creds:              staticCredentials("example.com"),
+			universeDomain:     "example.com",
+			wantUniverseDomain: "example.com",
+			wantTokenErr:       true,
+			wantTokenErrIs:     errUniverseNotSupportedDomainWideDelegation,
+		},
+		{
+			name:               "universeDomain mismatch with GDU credentials",
+			targetPrincipal:    "foo@project-id.iam.gserviceaccount.com",
+			scopes:             []string{"scope"},
+			subject:            "admin@example.com",
+			creds:              staticCredentials("googleapis.com"),
+			universeDomain:     "example.com",
+			wantUniverseDomain: "googleapis.com",
+			wantTokenErr:       true,
 		},
 	}
 
@@ -78,8 +115,10 @@ func TestNewCredentials_user(t *testing.T) {
 		userTok := "user-token"
 		name := tt.name
 		t.Run(name, func(t *testing.T) {
+			transportCalled := false
 			client := &http.Client{
 				Transport: RoundTripFn(func(req *http.Request) *http.Response {
+					transportCalled = true
 					defer req.Body.Close()
 					if strings.Contains(req.URL.Path, "signJwt") {
 						b, err := io.ReadAll(req.Body)
@@ -145,17 +184,35 @@ func TestNewCredentials_user(t *testing.T) {
 				Scopes:          tt.scopes,
 				Lifetime:        tt.lifetime,
 				Subject:         tt.subject,
+				Credentials:     tt.creds,
 				Client:          client,
 				UniverseDomain:  tt.universeDomain,
 			})
-			if tt.wantErr && err != nil {
+			if tt.wantErr {
+				if err == nil {
+					t.Fatal("NewCredentials() = nil, want error")
+				}
 				return
 			}
 			if err != nil {
 				t.Fatal(err)
 			}
+			if got, err := ts.UniverseDomain(ctx); err != nil {
+				t.Fatalf("UniverseDomain() = %v", err)
+			} else if got != tt.wantUniverseDomain {
+				t.Errorf("UniverseDomain() = %q, want %q", got, tt.wantUniverseDomain)
+			}
 			tok, err := ts.Token(ctx)
-			if tt.wantTokenErr && err != nil {
+			if tt.wantTokenErr {
+				if err == nil {
+					t.Fatal("Token() = nil, want error")
+				}
+				if tt.wantTokenErrIs != nil && !errors.Is(err, tt.wantTokenErrIs) {
+					t.Fatalf("Token() = %v, want %v", err, tt.wantTokenErrIs)
+				}
+				if transportCalled {
+					t.Fatal("expected no HTTP request when Token() returns error")
+				}
 				return
 			}
 			if err != nil {
