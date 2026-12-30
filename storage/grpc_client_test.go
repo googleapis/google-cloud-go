@@ -29,6 +29,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
+	"testing/iotest"
 	"time"
 
 	"cloud.google.com/go/auth"
@@ -2022,6 +2023,10 @@ type rangeRetryServer struct {
 	firstBytes   int64
 	streams      atomic.Int32
 	retryOffset  atomic.Int64
+	retryLength  atomic.Int64
+	handleOnly   bool
+	echoSuffix   bool
+	rangeEnd     bool
 	omitMetadata bool
 	initialSize  int64
 	unfinalized  bool
@@ -2034,6 +2039,7 @@ func (s *rangeRetryServer) response(offset, limit int64) (*storagepb.ReadObjectR
 	attempt := s.streams.Add(1)
 	if attempt == 2 {
 		s.retryOffset.Store(offset)
+		s.retryLength.Store(limit)
 	}
 	if offset < 0 && s.initialSize > 0 {
 		size = s.initialSize
@@ -2095,6 +2101,19 @@ func (s *rangeRetryServer) BidiReadObject(stream storagepb.Storage_BidiReadObjec
 	rr := req.GetReadRanges()[0]
 	resp, err := s.response(rr.GetReadOffset(), rr.GetReadLength())
 	if resp != nil {
+		if s.handleOnly && s.streams.Load() == 1 {
+			if sendErr := stream.Send(&storagepb.BidiReadObjectResponse{
+				ReadHandle: &storagepb.BidiReadHandle{Handle: []byte("handle")},
+			}); sendErr != nil {
+				return sendErr
+			}
+			if s.firstBytes == 0 {
+				return err
+			}
+		}
+		if s.echoSuffix && s.streams.Load() == 1 {
+			resp.ContentRange.Start = rr.GetReadOffset()
+		}
 		if s.omitMetadata {
 			resp.Metadata = nil
 		}
@@ -2104,12 +2123,28 @@ func (s *rangeRetryServer) BidiReadObject(stream storagepb.Storage_BidiReadObjec
 			ObjectDataRanges: []*storagepb.ObjectRangeData{{
 				ReadRange:       &storagepb.ReadRange{ReadId: rr.GetReadId(), ReadOffset: resp.ContentRange.Start, ReadLength: rr.GetReadLength()},
 				ChecksummedData: resp.ChecksummedData,
+				RangeEnd:        s.rangeEnd,
 			}},
 		}); sendErr != nil {
 			return sendErr
 		}
 	}
 	return err
+}
+
+func TestObserveReadRange(t *testing.T) {
+	offset := int64(-3)
+	msg := &storagepb.BidiReadObjectResponse{ObjectDataRanges: []*storagepb.ObjectRangeData{
+		{ReadRange: &storagepb.ReadRange{ReadId: defaultReadID + 1, ReadOffset: 5}, RangeEnd: true},
+		{ReadRange: &storagepb.ReadRange{ReadId: defaultReadID, ReadOffset: 9}},
+	}}
+	if end := observeReadRange(msg, &offset, 2); end || offset != 7 {
+		t.Fatalf("after two bytes: end = %v, offset = %d, want false, 7", end, offset)
+	}
+	msg.ObjectDataRanges[1].RangeEnd = true
+	if end := observeReadRange(msg, &offset, 3); !end || offset != 7 {
+		t.Errorf("after pinning: end = %v, offset = %d, want true, 7", end, offset)
+	}
 }
 
 func TestGRPCReadRangeRetryLimit(t *testing.T) {
@@ -2123,28 +2158,38 @@ func TestGRPCReadRangeRetryLimit(t *testing.T) {
 		initialSize     int64
 		omitMetadata    bool
 		wantRetryOffset int64
+		wantRetryLength int64
+		handleOnly      bool
+		echoSuffix      bool
+		rangeEnd        bool
 		badCRC          bool
-		redirect        bool
+		aborted         bool
 	}{
 		{name: "complete", offset: 2, length: 3, firstBytes: 3, want: "234", wantStreams: 1},
-		{name: "partial", offset: 2, length: 3, firstBytes: 2, want: "234", wantStreams: 2},
+		{name: "retry_from_zero", offset: 0, length: 3, firstBytes: 0, want: "012", wantStreams: 2, wantRetryOffset: 0, wantRetryLength: 3},
+		{name: "partial", offset: 2, length: 3, firstBytes: 2, want: "234", wantStreams: 2, wantRetryOffset: 4, wantRetryLength: 1},
 		{name: "past_eof", offset: 7, length: 8, firstBytes: 3, want: "789", wantStreams: 1},
 		{name: "open_ended", offset: 7, length: -1, firstBytes: 3, want: "789", wantStreams: 1},
 		{name: "suffix", offset: -3, length: -1, firstBytes: 3, want: "789", wantStreams: 1},
 		{name: "partial_suffix", wantRetryOffset: 9, offset: -3, length: -1, firstBytes: 2, want: "789", wantStreams: 2},
 		{name: "bad_crc", length: -1, firstBytes: 10, want: "0123456789", wantStreams: 1, badCRC: true},
 		{name: "suffix_without_metadata", offset: -3, length: -1, firstBytes: 3, want: "789", wantStreams: 1, omitMetadata: true},
-		{name: "partial_suffix_without_metadata", offset: -3, length: -1, firstBytes: 2, want: "789", wantStreams: 2, omitMetadata: true, wantRetryOffset: 9},
-		{name: "clamped_suffix_without_metadata", offset: -12, length: -1, firstBytes: 2, want: "0123456789", wantStreams: 2, omitMetadata: true, wantRetryOffset: 2},
-		{name: "partial_growing", initialSize: 4, offset: 2, length: 3, firstBytes: 2, want: "234", wantStreams: 2, unfinalized: true, wantRetryOffset: 4},
-		{name: "growing_open", offset: 2, length: -1, firstBytes: 3, want: "23456789", wantStreams: 2, unfinalized: true, initialSize: 4},
-		{name: "growing_suffix", offset: -3, length: -1, firstBytes: 2, want: "123", wantStreams: 2, unfinalized: true, initialSize: 4, wantRetryOffset: 3},
+		{name: "partial_suffix_without_metadata", offset: -3, length: -1, firstBytes: 2, want: "789", wantStreams: 2, omitMetadata: true, wantRetryOffset: 9, wantRetryLength: 1},
+		{name: "clamped_suffix_without_metadata", offset: -12, length: -1, firstBytes: 2, want: "0123456789", wantStreams: 2, omitMetadata: true, wantRetryOffset: 2, wantRetryLength: 10},
+		{name: "handle_only_retry", offset: -3, length: -1, want: "789", wantStreams: 2, omitMetadata: true, handleOnly: true, wantRetryOffset: -3, wantRetryLength: 3},
+		{name: "handle_then_data", offset: -3, length: -1, firstBytes: 2, want: "789", wantStreams: 2, omitMetadata: true, handleOnly: true, wantRetryOffset: 9, wantRetryLength: 1},
+		{name: "negative_reply_offset", offset: -3, length: -1, firstBytes: 2, want: "789", wantStreams: 2, omitMetadata: true, echoSuffix: true, wantRetryOffset: -1, wantRetryLength: 1},
+		{name: "clamped_range_end", offset: -12, length: -1, firstBytes: 10, want: "0123456789", wantStreams: 1, omitMetadata: true, rangeEnd: true},
+		{name: "clamped_growing_suffix", offset: -12, length: -1, firstBytes: 2, want: "0123", wantStreams: 2, unfinalized: true, initialSize: 4, wantRetryOffset: 2, wantRetryLength: 2},
+		{name: "partial_growing", initialSize: 4, offset: 2, length: 3, firstBytes: 2, want: "234", wantStreams: 2, unfinalized: true, wantRetryOffset: 4, wantRetryLength: 1},
+		{name: "growing_open", offset: 2, length: -1, firstBytes: 3, want: "23456789", wantStreams: 2, unfinalized: true, initialSize: 4, wantRetryOffset: 5, wantRetryLength: 0},
+		{name: "growing_suffix", offset: -3, length: -1, firstBytes: 2, want: "123", wantStreams: 2, unfinalized: true, initialSize: 4, wantRetryOffset: 3, wantRetryLength: 1},
 		{name: "growing", initialSize: 4, offset: 2, length: 3, firstBytes: 3, want: "234", wantStreams: 1, unfinalized: true},
-		{name: "redirect", offset: 2, length: 3, firstBytes: 3, want: "234", wantStreams: 1, redirect: true},
-		{name: "partial_redirect", offset: 2, length: 3, firstBytes: 2, want: "234", wantStreams: 2, redirect: true},
+		{name: "aborted", offset: 2, length: 3, firstBytes: 3, want: "234", wantStreams: 1, aborted: true},
+		{name: "partial_aborted", offset: 2, length: 3, firstBytes: 2, want: "234", wantStreams: 2, aborted: true, wantRetryOffset: 4, wantRetryLength: 1},
 	} {
 		for _, bidi := range []bool{false, true} {
-			if !bidi && (tc.unfinalized || tc.redirect || tc.omitMetadata) {
+			if !bidi && (tc.unfinalized || tc.aborted || tc.omitMetadata) {
 				continue
 			}
 			for _, method := range []string{"Read", "WriteTo"} {
@@ -2154,11 +2199,14 @@ func TestGRPCReadRangeRetryLimit(t *testing.T) {
 						firstBytes:   tc.firstBytes,
 						initialSize:  tc.initialSize,
 						omitMetadata: tc.omitMetadata,
+						handleOnly:   tc.handleOnly,
+						echoSuffix:   tc.echoSuffix,
+						rangeEnd:     tc.rangeEnd,
 						unfinalized:  tc.unfinalized,
 						badCRC:       tc.badCRC,
 						failure:      codes.Unavailable,
 					}
-					if tc.redirect {
+					if tc.aborted {
 						srv.failure = codes.Aborted
 					}
 					client := newBufconnGRPCClient(t, srv)
@@ -2169,10 +2217,19 @@ func TestGRPCReadRangeRetryLimit(t *testing.T) {
 					if err != nil {
 						t.Fatal(err)
 					}
-					if tc.omitMetadata {
-						if wantStart := max(0, int64(len(srv.data))+tc.offset); r.Attrs.StartOffset != wantStart {
-							t.Errorf("start offset = %d, want %d", r.Attrs.StartOffset, wantStart)
+					wantStart := tc.offset
+					if tc.offset < 0 {
+						size := int64(len(srv.data))
+						if tc.initialSize > 0 {
+							size = tc.initialSize
 						}
+						wantStart = max(0, size+tc.offset)
+						if tc.handleOnly || tc.echoSuffix {
+							wantStart = 0 // No absolute offset in the opening response.
+						}
+					}
+					if r.Attrs.StartOffset != wantStart {
+						t.Errorf("start offset = %d, want %d", r.Attrs.StartOffset, wantStart)
 					}
 					var wantErr error
 					if tc.badCRC {
@@ -2186,7 +2243,7 @@ func TestGRPCReadRangeRetryLimit(t *testing.T) {
 
 					var got []byte
 					if method == "Read" {
-						got, err = io.ReadAll(r)
+						got, err = io.ReadAll(iotest.OneByteReader(r))
 					} else {
 						var buf bytes.Buffer
 						var n int64
@@ -2206,8 +2263,10 @@ func TestGRPCReadRangeRetryLimit(t *testing.T) {
 					if r.Remain() != wantRemain {
 						t.Errorf("Remain() = %d, want %d", r.Remain(), wantRemain)
 					}
-					if tc.wantRetryOffset != 0 && srv.retryOffset.Load() != tc.wantRetryOffset {
-						t.Errorf("retry offset = %d, want %d", srv.retryOffset.Load(), tc.wantRetryOffset)
+					if tc.wantStreams == 2 {
+						if off, length := srv.retryOffset.Load(), srv.retryLength.Load(); off != tc.wantRetryOffset || length != tc.wantRetryLength {
+							t.Errorf("retry (offset, length) = (%d, %d), want (%d, %d)", off, length, tc.wantRetryOffset, tc.wantRetryLength)
+						}
 					}
 					if !tc.badCRC {
 						if n, err := r.Read(make([]byte, 1)); n != 0 || err != io.EOF {

@@ -1574,24 +1574,20 @@ func (c *grpcStorageClient) NewRangeReader(ctx context.Context, params *newRange
 	size := obj.GetSize()
 
 	finalized := obj.GetFinalizeTime() != nil
-	startOffset := params.offset
 	if params.offset < 0 {
-		// Resolve suffixes once so a retry starts at the next absolute byte.
-		startOffset = max(0, size+params.offset)
 		if obj == nil {
-			// A read handle can omit metadata. Bound the suffix even then,
-			// and use the server's resolved offset for the requested range.
+			// A read handle can omit metadata. Keep the suffix relative until
+			// the server reports the absolute position of a matching range.
 			params.length = -max(params.offset, -math.MaxInt64)
-			if ranges := msg.GetObjectDataRanges(); len(ranges) > 0 {
-				if rr := ranges[0].GetReadRange(); rr.GetReadId() == defaultReadID {
-					startOffset = max(0, rr.GetReadOffset())
-				}
+		} else {
+			params.offset = max(0, size+params.offset)
+			if !finalized {
+				params.length = size - params.offset
 			}
-		} else if !finalized {
-			params.length = size - startOffset
 		}
-		params.offset = startOffset
 	}
+	rangeEnd := observeReadRange(msg, &params.offset, 0)
+	startOffset := max(0, params.offset)
 	// Only support checksums when reading an entire object, not a range.
 	var (
 		wantCRC  uint32
@@ -1649,6 +1645,8 @@ func (c *grpcStorageClient) NewRangeReader(ctx context.Context, params *newRange
 			disableCRCCheck: params.disableCRCCheck,
 			finalized:       finalized,
 			readLimit:       params.length,
+			retryOffset:     &params.offset,
+			rangeEnd:        rangeEnd,
 		},
 		checkCRC: checkCRC,
 		handle:   &handle,
@@ -1812,6 +1810,8 @@ type gRPCReader struct {
 	zeroRange       bool
 	finalized       bool // if we are reading from a finalized object; in this case, remain and size may be inaccurate
 	readLimit       int64
+	retryOffset     *int64 // Base offset shared with openRange.
+	rangeEnd        bool   // The current or last message ends this range.
 	stream          storagepb.Storage_BidiReadObjectClient
 	reopen          func(seen int64) (*readStreamResponse, context.CancelFunc, error)
 	leftovers       []byte
@@ -1828,11 +1828,30 @@ type gRPCReader struct {
 	writeErr        error // sticky error from a failed WriteTo call
 }
 
+// observeReadRange pins a suffix to the first absolute offset returned for
+// this read. openRange adds seen on retry, so store the original start.
+func observeReadRange(msg *storagepb.BidiReadObjectResponse, offset *int64, seen int64) bool {
+	for _, data := range msg.GetObjectDataRanges() {
+		rr := data.GetReadRange()
+		if rr.GetReadId() != defaultReadID {
+			continue
+		}
+		if offset != nil && *offset < 0 && rr.GetReadOffset() >= seen {
+			*offset = rr.GetReadOffset() - seen
+		}
+		if data.GetRangeEnd() {
+			return true
+		}
+	}
+	return false
+}
+
 // rangeComplete reports whether all requested bytes have been read.
 // A growing object's size is only a snapshot, so rely on the read limit
 // (including a resolved suffix) or wait for the server to finish.
 func (r *gRPCReader) rangeComplete() bool {
-	if r.zeroRange {
+	// RangeEnd may arrive with data that still needs to be consumed.
+	if r.zeroRange || (r.rangeEnd && r.currMsg == nil) {
 		return true
 	}
 	if r.finalized {
@@ -1902,7 +1921,7 @@ func (r *gRPCReader) Read(p []byte) (int, error) {
 				r.seen += int64(n)
 			}
 			// If we are done reading the current msg, validate chunk checksum and free buffers.
-			if r.currMsg.done {
+			if r.currMsg.done || !found {
 				r.currMsg.databufs.Free()
 				r.currMsg = nil
 				if err := r.checkAndResetChunkCRC(); err != nil {
@@ -1914,8 +1933,13 @@ func (r *gRPCReader) Read(p []byte) (int, error) {
 			if found {
 				return n, nil
 			}
-			// If not found, this message is exhausted for our purposes.
-			// Fall through to recv() to get a new one.
+			// A range can end with a marker and no data.
+			if r.rangeComplete() {
+				if err := r.runCRCCheck(); err != nil {
+					return 0, err
+				}
+				return 0, io.EOF
+			}
 		}
 
 		// Get the next message from the stream.
@@ -2076,6 +2100,9 @@ func (r *gRPCReader) recv() error {
 	r.currMsg = &readResponseDecoder{databufs: databufs}
 	err = r.currMsg.readFullObjectResponse()
 	recordBidiReadPayload(r.stream, r.currMsg, err)
+	if err == nil {
+		r.rangeEnd = observeReadRange(r.currMsg.msg, r.retryOffset, r.seen)
+	}
 	return err
 }
 
@@ -2621,6 +2648,7 @@ func (r *gRPCReader) reopenStream() error {
 	}
 	r.stream = res.stream
 	r.currMsg = res.decoder
+	r.rangeEnd = observeReadRange(r.currMsg.msg, r.retryOffset, r.seen)
 	r.cancel = cancel
 	return nil
 }
