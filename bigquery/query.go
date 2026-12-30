@@ -488,7 +488,7 @@ func (q *Query) probeFastPath() (*bq.QueryRequest, error) {
 		q.QueryConfig.Clustering != nil ||
 		q.QueryConfig.DestinationEncryptionConfig != nil ||
 		q.QueryConfig.SchemaUpdateOptions != nil ||
-		q.QueryConfig.JobTimeout != 0 ||
+		q.QueryConfig.JobTimeout < 0 ||
 		q.QueryConfig.Continuous ||
 		// User has defined the jobID generation behavior
 		q.JobIDConfig.JobID != "" {
@@ -504,6 +504,7 @@ func (q *Query) probeFastPath() (*bq.QueryRequest, error) {
 		RequestId:          uid.NewSpace("request", nil).New(),
 		Reservation:        q.Reservation,
 		MaxSlots:           int64(q.MaxSlots),
+		JobTimeoutMs:       q.JobTimeout.Milliseconds(),
 		Labels:             q.Labels,
 		FormatOptions: &bq.DataFormatOptions{
 			UseInt64Timestamp: defaultUseInt64Timestamp,

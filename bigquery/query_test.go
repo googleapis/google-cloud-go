@@ -538,11 +538,13 @@ func TestProbeFastPath(t *testing.T) {
 			inCfg: QueryConfig{
 				Q:               "foo",
 				JobCreationMode: JobCreationModeOptional,
+				JobTimeout:      5 * time.Second,
 			},
 			wantReq: &bq.QueryRequest{
 				Query:           "foo",
 				UseLegacySql:    &pfalse,
 				JobCreationMode: string(JobCreationModeOptional),
+				JobTimeoutMs:    5000,
 				FormatOptions: &bq.DataFormatOptions{
 					UseInt64Timestamp: defaultUseInt64Timestamp,
 				},
