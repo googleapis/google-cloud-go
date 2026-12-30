@@ -250,11 +250,11 @@ func convertArrowValue(col arrow.Array, i int, ft arrow.DataType, fs *FieldSchem
 	case *arrow.ListType:
 		arr := col.(*array.List)
 		dft := ft.(*arrow.ListType)
-		values := []Value{}
 		start, end := arr.ValueOffsets(i)
-		slice := array.NewSlice(arr.ListValues(), start, end)
-		for j := 0; j < slice.Len(); j++ {
-			v, err := convertArrowValue(slice, j, dft.Elem(), fs)
+		elems := arr.ListValues()
+		values := make([]Value, 0, end-start)
+		for j := int(start); j < int(end); j++ {
+			v, err := convertArrowValue(elems, j, dft.Elem(), fs)
 			if err != nil {
 				return nil, err
 			}
