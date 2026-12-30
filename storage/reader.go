@@ -87,6 +87,9 @@ type ReaderObjectAttrs struct {
 	// opened. For unfinalized objects, [ReaderObjectAttrs.Size] may be out of
 	// date and [Reader.Remain] returns -1.
 	Unfinalized bool
+
+	// StorageClass is the storage class of the object.
+	StorageClass string
 }
 
 // NewReader creates a new Reader to read the contents of the

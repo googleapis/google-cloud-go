@@ -80,12 +80,13 @@ type Options struct {
 }
 
 // getUniverseDomain returns the default service domain for a given Cloud
-// universe.
+// universe, falling back to GOOGLE_CLOUD_UNIVERSE_DOMAIN and then
+// internal.DefaultUniverseDomain.
 func (o *Options) getUniverseDomain() string {
-	if o.UniverseDomain == "" {
-		return internal.DefaultUniverseDomain
+	if o == nil {
+		return ResolveUniverseDomain("")
 	}
-	return o.UniverseDomain
+	return ResolveUniverseDomain(o.UniverseDomain)
 }
 
 // isUniverseDomainGDU returns true if the universe domain is the default Google

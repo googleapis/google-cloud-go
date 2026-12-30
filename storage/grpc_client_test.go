@@ -51,8 +51,52 @@ import (
 	"google.golang.org/protobuf/protoadapt"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	"google.golang.org/protobuf/testing/protocmp"
+	"google.golang.org/protobuf/types/known/fieldmaskpb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
+
+type projectionServer struct {
+	storagepb.UnimplementedStorageServer
+	req atomic.Pointer[storagepb.GetObjectRequest]
+}
+
+func (s *projectionServer) GetObject(_ context.Context, req *storagepb.GetObjectRequest) (*storagepb.Object, error) {
+	s.req.Store(req)
+	return &storagepb.Object{Name: req.GetObject()}, nil
+}
+
+func TestObjectAttrsProjectionGRPC(t *testing.T) {
+	srv := &projectionServer{}
+	client := newBufconnGRPCClient(t, srv)
+	obj := client.Bucket("bucket").Object("object")
+	noACL := obj.Projection(ProjectionNoACL)
+	full := &fieldmaskpb.FieldMask{Paths: []string{"*"}}
+	for _, tc := range []struct {
+		name string
+		obj  *ObjectHandle
+		want *fieldmaskpb.FieldMask
+	}{
+		{name: "no_acl", obj: noACL},
+		{name: "original", obj: obj, want: full},
+		{name: "full", obj: noACL.Projection(ProjectionFull), want: full},
+		{name: "default", obj: noACL.Projection(ProjectionDefault), want: full},
+		{name: "unknown", obj: obj.Projection(Projection(-1)), want: full},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			srv.req.Store(nil)
+			if _, err := tc.obj.Attrs(t.Context()); err != nil {
+				t.Fatalf("Attrs() failed: %v", err)
+			}
+			req := srv.req.Load()
+			if req == nil {
+				t.Fatal("Attrs() did not send GetObject")
+			}
+			if diff := cmp.Diff(tc.want, req.GetReadMask(), protocmp.Transform()); diff != "" {
+				t.Errorf("Attrs() read mask mismatch (-want +got):\n%s", diff)
+			}
+		})
+	}
+}
 
 func TestBytesCodecV2(t *testing.T) {
 	// Generate some random content.
@@ -2566,4 +2610,168 @@ func TestDrainStreamSendEOF(t *testing.T) {
 			t.Errorf("databufs = %v, want nil after drain", databufs)
 		}
 	})
+}
+
+func TestFetchBucketMetadataDisablesGAPICRetry(t *testing.T) {
+	srv := &retryAttemptTestServer{failures: 2}
+	startFakeStorageServer(t, srv)
+
+	c, err := newGRPCStorageClient(t.Context())
+	if err != nil {
+		t.Fatalf("newGRPCStorageClient: %v", err)
+	}
+	defer c.Close()
+
+	_, _, err = c.fetchBucketMetadata(t.Context(), "test-bucket")
+	if status.Code(err) != codes.Unavailable {
+		t.Errorf("fetchBucketMetadata() err = %v, want codes.Unavailable", err)
+	}
+	srv.mu.Lock()
+	calls := srv.calls
+	srv.mu.Unlock()
+	if calls != 1 {
+		t.Errorf("GetBucket called %d times, want 1", calls)
+	}
+}
+
+type readerAttrsServer struct {
+	storagepb.UnimplementedStorageServer
+	obj  *storagepb.Object
+	data []byte
+}
+
+func (s *readerAttrsServer) ReadObject(req *storagepb.ReadObjectRequest, stream storagepb.Storage_ReadObjectServer) error {
+	crc := crc32.Checksum(s.data, crc32cTable)
+	return stream.Send(&storagepb.ReadObjectResponse{
+		Metadata:        s.obj,
+		ChecksummedData: &storagepb.ChecksummedData{Content: s.data, Crc32C: &crc},
+		ContentRange:    &storagepb.ContentRange{Start: 0, End: int64(len(s.data)), CompleteLength: int64(len(s.data))},
+	})
+}
+
+func (s *readerAttrsServer) BidiReadObject(stream storagepb.Storage_BidiReadObjectServer) error {
+	req, err := stream.Recv()
+	if err != nil {
+		return err
+	}
+	if err := stream.Send(&storagepb.BidiReadObjectResponse{
+		Metadata:   s.obj,
+		ReadHandle: &storagepb.BidiReadHandle{Handle: []byte("handle")},
+	}); err != nil {
+		return err
+	}
+	for {
+		if err := sendBidiReadRanges(stream, s.data, req.GetReadRanges()); err != nil {
+			return err
+		}
+		req, err = stream.Recv()
+		if errors.Is(err, io.EOF) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+	}
+}
+
+func TestGRPCReaderAttrsStorageClass(t *testing.T) {
+	t.Parallel()
+	data := []byte("hello")
+
+	for _, tc := range []struct {
+		name             string
+		bidi             bool
+		useMRD           bool
+		obj              *storagepb.Object
+		wantStorageClass string
+	}{
+		{
+			name: "read_object_populated",
+			obj: &storagepb.Object{
+				Size:         int64(len(data)),
+				Generation:   1,
+				StorageClass: "NEARLINE",
+			},
+			wantStorageClass: "NEARLINE",
+		},
+		{
+			name: "bidi_read_object_populated",
+			bidi: true,
+			obj: &storagepb.Object{
+				Size:         int64(len(data)),
+				Generation:   1,
+				StorageClass: "ARCHIVE",
+			},
+			wantStorageClass: "ARCHIVE",
+		},
+		{
+			name:   "multi_range_downloader_populated",
+			bidi:   true,
+			useMRD: true,
+			obj: &storagepb.Object{
+				Size:         int64(len(data)),
+				Generation:   1,
+				StorageClass: "RAPID",
+			},
+			wantStorageClass: "RAPID",
+		},
+		{
+			name:             "read_object_nil_metadata",
+			obj:              nil,
+			wantStorageClass: "",
+		},
+		{
+			name:             "bidi_read_object_nil_metadata",
+			bidi:             true,
+			obj:              nil,
+			wantStorageClass: "",
+		},
+		{
+			name:             "multi_range_downloader_nil_metadata",
+			bidi:             true,
+			useMRD:           true,
+			obj:              nil,
+			wantStorageClass: "",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			srv := &readerAttrsServer{obj: tc.obj, data: data}
+			client := newBufconnGRPCClient(t, srv)
+			gc, ok := client.tc.(*grpcStorageClient)
+			if !ok {
+				t.Fatalf("client.tc has type %T, want *grpcStorageClient", client.tc)
+			}
+			gc.config.grpcBidiReads = tc.bidi
+
+			ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+			defer cancel()
+
+			obj := client.Bucket("b").Object("o")
+			var got ReaderObjectAttrs
+			if tc.useMRD {
+				mrd, err := obj.NewMultiRangeDownloader(ctx)
+				if err != nil {
+					t.Fatalf("NewMultiRangeDownloader: %v", err)
+				}
+				got = mrd.Attrs
+				if err := mrd.Close(); err != nil {
+					t.Errorf("MultiRangeDownloader.Close: %v", err)
+				}
+			} else {
+				r, err := obj.NewReader(ctx)
+				if err != nil {
+					t.Fatalf("NewReader: %v", err)
+				}
+				got = r.Attrs
+				if err := r.Close(); err != nil {
+					t.Errorf("Reader.Close: %v", err)
+				}
+			}
+
+			if got.StorageClass != tc.wantStorageClass {
+				t.Errorf("Attrs.StorageClass = %q, want %q", got.StorageClass, tc.wantStorageClass)
+			}
+		})
+	}
 }

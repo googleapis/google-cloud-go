@@ -549,6 +549,9 @@ func TestMetadataParsingWithReader(t *testing.T) {
 		if diff := cmp.Diff(rd.Metadata(), expectedMetadata); diff != "" {
 			t.Fatalf("metadata mismatch diff got vs want: %v", diff)
 		}
+		if got, want := rd.Attrs.StorageClass, "STANDARD"; got != want {
+			t.Errorf("Attrs.StorageClass = %q, want %q", got, want)
+		}
 
 		got, err := io.ReadAll(rd)
 		if err != nil {
@@ -1001,6 +1004,73 @@ func TestReaderUnfinalizedAttrs(t *testing.T) {
 	if attrs := readerAttrsFromObject(&ObjectAttrs{Size: 10, Finalized: time.Now()}); attrs.Unfinalized {
 		t.Errorf("readerAttrsFromObject with non-zero Finalized: got Unfinalized=true, want false")
 	}
+}
+
+func TestReaderAttrsStorageClass(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range []struct {
+		name               string
+		storageClassHeader string
+		wantStorageClass   string
+	}{
+		{
+			name:               "populated_header",
+			storageClassHeader: "NEARLINE",
+			wantStorageClass:   "NEARLINE",
+		},
+		{
+			name: "absent_header",
+		},
+	} {
+		for _, api := range []struct {
+			name string
+			opt  option.ClientOption
+		}{
+			{name: "xml", opt: WithXMLReads()},
+			{name: "json", opt: WithJSONReads()},
+		} {
+			t.Run(tc.name+"_"+api.name, func(t *testing.T) {
+				t.Parallel()
+				const payload = "hello"
+				steps := []rangeReadStep{{
+					status:        http.StatusOK,
+					contentLength: int64(len(payload)),
+					body:          payload,
+				}}
+				client, _, _ := newRangeStepClient(t, steps, func(_ int, h http.Header) {
+					if tc.storageClassHeader != "" {
+						h.Set("X-Goog-Storage-Class", tc.storageClassHeader)
+					}
+				}, api.opt)
+
+				r, err := client.Bucket("b").Object("o").NewReader(t.Context())
+				if err != nil {
+					t.Fatalf("NewReader: %v", err)
+				}
+				if got := r.Attrs.StorageClass; got != tc.wantStorageClass {
+					t.Errorf("Attrs.StorageClass = %q, want %q", got, tc.wantStorageClass)
+				}
+				if err := r.Close(); err != nil {
+					t.Errorf("Reader.Close: %v", err)
+				}
+			})
+		}
+	}
+
+	t.Run("reader_attrs_from_object", func(t *testing.T) {
+		t.Parallel()
+		got := readerAttrsFromObject(&ObjectAttrs{
+			Size:         10,
+			StorageClass: "ARCHIVE",
+		})
+		if got.StorageClass != "ARCHIVE" {
+			t.Errorf("StorageClass = %q, want %q", got.StorageClass, "ARCHIVE")
+		}
+		if empty := readerAttrsFromObject(nil); empty.StorageClass != "" {
+			t.Errorf("readerAttrsFromObject(nil).StorageClass = %q, want empty", empty.StorageClass)
+		}
+	})
 }
 
 type roundTripFunc func(*http.Request) (*http.Response, error)

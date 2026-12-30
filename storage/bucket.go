@@ -338,20 +338,12 @@ func (b *BucketHandle) defaultSignBytesFunc(email string) func([]byte) ([]byte, 
 	return func(in []byte) ([]byte, error) {
 		ctx := context.Background()
 
-		var opts []option.ClientOption
-		if b.c.hc != nil {
-			opts = append(opts, option.WithHTTPClient(b.c.hc))
-		} else if b.c.creds != nil {
-			credsCopy := *b.c.creds
-			opts = append(opts, option.WithAuthCredentials(&credsCopy))
-		}
-
 		universeDomain := b.c.universeDomain
 		if universeDomain == "" {
 			universeDomain = defaultUniverseDomainFromEnv()
 		}
-		if b.c.creds != nil && !b.c.customHTTPClient {
-			credUniverseDomain, err := b.c.creds.UniverseDomain(ctx)
+		if creds := b.c.signBytesCreds(); creds != nil && !b.c.customHTTPClient {
+			credUniverseDomain, err := creds.UniverseDomain(ctx)
 			if err != nil {
 				return nil, err
 			}
@@ -359,11 +351,30 @@ func (b *BucketHandle) defaultSignBytesFunc(email string) func([]byte) ([]byte, 
 				return nil, fmt.Errorf("storage: configured universe domain %q does not match credentials universe domain %q", universeDomain, credUniverseDomain)
 			}
 		}
-		opts = append(opts, option.WithUniverseDomain(universeDomain))
 
-		// Recreate the iamcredentials service per call. HTTP clients reuse b.c.hc
-		// to avoid recreating the transport layer; gRPC clients (where b.c.hc is nil)
-		// pass a copy of b.c.creds.
+		var opts []option.ClientOption
+		if b.c.signBytesCache == nil && b.c.hc != nil {
+			opts = append(opts, option.WithHTTPClient(b.c.hc), option.WithUniverseDomain(universeDomain))
+		} else {
+			hc, ep, cleanup, err := b.c.signBytesHTTPClient(ctx, universeDomain)
+			if err != nil {
+				return nil, fmt.Errorf("unable to create iamcredentials client: %w", err)
+			}
+			if cleanup != nil {
+				defer cleanup()
+			}
+			opts = append(opts, option.WithHTTPClient(hc))
+			if ep != "" {
+				// Forward the pre-resolved endpoint so iamcredentials.NewService stays
+				// aligned with hc's resolved mTLS and universe-domain transport.
+				opts = append(opts, option.WithEndpoint(ep))
+			} else {
+				opts = append(opts, option.WithUniverseDomain(universeDomain))
+			}
+		}
+
+		// Reuse b.c.hc for HTTP clients and the lazily cached HTTP client for gRPC
+		// clients so SignBlob calls share the underlying connection pool.
 		svc, err := iamcredentials.NewService(ctx, opts...)
 		if err != nil {
 			return nil, fmt.Errorf("unable to create iamcredentials client: %w", err)

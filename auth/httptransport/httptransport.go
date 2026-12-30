@@ -113,6 +113,13 @@ func (o *Options) logger() *slog.Logger {
 	return internallog.New(o.Logger)
 }
 
+func (o *Options) clientUniverseDomain() string {
+	if o == nil {
+		return transport.ResolveUniverseDomain("")
+	}
+	return transport.ResolveUniverseDomain(o.UniverseDomain)
+}
+
 func (o *Options) resolveDetectOptions() *detect.DetectOptions {
 	io := o.InternalOptions
 	// soft-clone these so we are not updating a ref the user holds and may reuse
@@ -221,7 +228,7 @@ func NewClient(opts *Options) (*http.Client, error) {
 		Endpoint:           opts.Endpoint,
 		ClientCertProvider: opts.ClientCertProvider,
 		Client:             opts.client(),
-		UniverseDomain:     opts.UniverseDomain,
+		UniverseDomain:     opts.clientUniverseDomain(),
 		Logger:             opts.logger(),
 	}
 	if io := opts.InternalOptions; io != nil {

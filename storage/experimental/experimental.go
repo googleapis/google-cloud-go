@@ -163,7 +163,7 @@ func WithBufferPool(pool BufferPool) option.ClientOption {
 }
 
 // WithGRPCKeepalive provides an [option.ClientOption] that may be passed to
-// [storage.NewGRPCClient] to configure HTTP/2 keepalive pings on the client's
+// [cloud.google.com/go/storage.NewGRPCClient] to configure HTTP/2 keepalive pings on the client's
 // gRPC connections.
 //
 // Use this option when long-running or streaming RPCs (such as object reads and
@@ -196,8 +196,8 @@ func WithBufferPool(pool BufferPool) option.ClientOption {
 //		},
 //	))
 //
-// This option is only supported for gRPC clients ([storage.NewGRPCClient]) and
-// is ignored by HTTP clients ([storage.NewClient]). It takes precedence over
+// This option is only supported for gRPC clients ([cloud.google.com/go/storage.NewGRPCClient]) and
+// is ignored by HTTP clients ([cloud.google.com/go/storage.NewClient]). It takes precedence over
 // keepalive parameters passed via [option.WithGRPCDialOption].
 func WithGRPCKeepalive(cfg GRPCKeepaliveConfig) option.ClientOption {
 	return internal.WithGRPCKeepalive.(func(GRPCKeepaliveConfig) option.ClientOption)(cfg)

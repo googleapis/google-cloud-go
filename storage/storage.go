@@ -35,6 +35,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 	"unicode/utf8"
 
@@ -47,6 +48,7 @@ import (
 	"go.opentelemetry.io/otel/sdk/metric"
 	"go.opentelemetry.io/otel/sdk/metric/metricdata"
 	"google.golang.org/api/googleapi"
+	"google.golang.org/api/iamcredentials/v1"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
 	raw "google.golang.org/api/storage/v1"
@@ -79,6 +81,8 @@ var (
 	// errChecksumMismatch is wrapped by the errors returned when a checksum
 	// computed by the client does not match the expected value.
 	errChecksumMismatch = errors.New("storage: checksum mismatch")
+	// errClientClosed indicates that an operation was attempted on a closed client.
+	errClientClosed = errors.New("storage: client is closed")
 )
 
 var userAgent = fmt.Sprintf("gcloud-golang-storage/%s", internal.Version)
@@ -126,8 +130,9 @@ type Client struct {
 	// customHTTPClient reports whether the caller supplied option.WithHTTPClient.
 	customHTTPClient bool
 	// May be nil.
-	creds *auth.Credentials
-	retry *retryConfig
+	creds          *auth.Credentials
+	signBytesCache *signBytesClientCache
+	retry          *retryConfig
 
 	// tc is the transport-agnostic client implemented with either gRPC or HTTP.
 	tc storageClient
@@ -310,6 +315,7 @@ func NewGRPCClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	c := &Client{
 		tc:                    tcWrapped,
 		creds:                 tc.creds,
+		signBytesCache:        &signBytesClientCache{creds: tc.creds},
 		universeDomain:        universeDomain,
 		grpcAppendableUploads: tc.config.grpcAppendableUploads,
 		rpcSystem:             rpcSystemGRPC,
@@ -380,6 +386,9 @@ func CheckDirectConnectivitySupported(ctx context.Context, bucket string, opts .
 //
 // Close need not be called at program exit.
 func (c *Client) Close() error {
+	if c.signBytesCache != nil {
+		c.signBytesCache.close()
+	}
 	// Set fields to nil so that subsequent uses will panic.
 	c.hc = nil
 	c.raw = nil
@@ -389,6 +398,124 @@ func (c *Client) Close() error {
 		return c.tc.Close()
 	}
 	return nil
+}
+
+// newSignBytesHTTPClient creates the HTTP client and resolved endpoint used by
+// iamcredentials on gRPC storage clients; overridable in tests.
+var newSignBytesHTTPClient = htransport.NewClient
+
+// signBytesCreds returns the credentials used for defaultSignBytesFunc.
+// When signBytesCache is present, creds is read under cache.mu to avoid racing
+// with Client.Close.
+func (c *Client) signBytesCreds() *auth.Credentials {
+	if cache := c.signBytesCache; cache != nil {
+		cache.mu.Lock()
+		creds := cache.creds
+		cache.mu.Unlock()
+		return creds
+	}
+	return c.creds
+}
+
+// signBytesHTTPClient lazily creates and caches an authenticated HTTP client
+// and resolved endpoint for iamcredentials SignBlob calls on gRPC storage
+// clients. When c.signBytesCache is nil, cleanup closes idle connections on
+// the uncached client after the call completes.
+func (c *Client) signBytesHTTPClient(ctx context.Context, universeDomain string) (*http.Client, string, func(), error) {
+	cache := c.signBytesCache
+	var creds *auth.Credentials
+	if cache != nil {
+		cache.mu.Lock()
+		if cache.closed {
+			cache.mu.Unlock()
+			return nil, "", nil, errClientClosed
+		}
+		if cache.hc != nil {
+			hc, ep := cache.hc, cache.endpoint
+			cache.mu.Unlock()
+			return hc, ep, nil, nil
+		}
+		cache.mu.Unlock()
+
+		cache.initMu.Lock()
+		defer cache.initMu.Unlock()
+
+		cache.mu.Lock()
+		if cache.closed {
+			cache.mu.Unlock()
+			return nil, "", nil, errClientClosed
+		}
+		if cache.hc != nil {
+			hc, ep := cache.hc, cache.endpoint
+			cache.mu.Unlock()
+			return hc, ep, nil, nil
+		}
+		creds = cache.creds
+		cache.mu.Unlock()
+	} else {
+		creds = c.creds
+	}
+
+	// Mirror iamcredentials.NewService defaults so htransport.NewClient resolves
+	// scopes, mTLS, and universe-domain endpoints identically.
+	opts := []option.ClientOption{
+		internaloption.WithDefaultScopes(iamcredentials.CloudPlatformScope),
+		internaloption.WithDefaultEndpoint("https://iamcredentials.googleapis.com/"),
+		internaloption.WithDefaultEndpointTemplate("https://iamcredentials.UNIVERSE_DOMAIN/"),
+		internaloption.WithDefaultMTLSEndpoint("https://iamcredentials.mtls.googleapis.com/"),
+		internaloption.WithDefaultUniverseDomain(defaultUniverseDomain),
+		option.WithUniverseDomain(universeDomain),
+		internaloption.EnableNewAuthLibrary(),
+	}
+	if creds != nil {
+		credsCopy := *creds
+		opts = append(opts, option.WithAuthCredentials(&credsCopy))
+	}
+	hc, ep, err := newSignBytesHTTPClient(ctx, opts...)
+	if err != nil {
+		return nil, "", nil, err
+	}
+	if cache == nil {
+		return hc, ep, hc.CloseIdleConnections, nil
+	}
+	cache.mu.Lock()
+	if cache.closed {
+		cache.mu.Unlock()
+		hc.CloseIdleConnections()
+		return nil, "", nil, errClientClosed
+	}
+	cache.hc = hc
+	cache.endpoint = ep
+	cache.mu.Unlock()
+	return hc, ep, nil, nil
+}
+
+// signBytesClientCache lazily caches an authenticated HTTP client and endpoint
+// for iamcredentials SignBlob calls on gRPC storage clients.
+type signBytesClientCache struct {
+	// initMu serializes cold-start HTTP client creation on cache misses.
+	// close acquires only mu so Client.Close never blocks on an in-flight dial.
+	initMu sync.Mutex
+
+	// mu guards hc, endpoint, creds, and closed.
+	mu       sync.Mutex
+	hc       *http.Client
+	endpoint string
+	creds    *auth.Credentials
+	closed   bool
+}
+
+func (sc *signBytesClientCache) close() {
+	sc.mu.Lock()
+	sc.closed = true
+	hc := sc.hc
+	sc.hc = nil
+	sc.endpoint = ""
+	sc.creds = nil
+	sc.mu.Unlock()
+	if hc != nil {
+		hc.CloseIdleConnections()
+	}
 }
 
 // SigningScheme determines the API version to use when signing URLs.
@@ -1079,6 +1206,7 @@ type ObjectHandle struct {
 	retry             *retryConfig
 	overrideRetention *bool
 	softDeleted       bool
+	projection        Projection
 	readHandle        ReadHandle
 }
 
@@ -1140,7 +1268,17 @@ func (o *ObjectHandle) Key(encryptionKey []byte) *ObjectHandle {
 	return &o2
 }
 
-// Attrs returns meta information about the object.
+// Projection returns a new ObjectHandle that uses p for [ObjectHandle.Attrs].
+// Other operations ignore p. [ProjectionDefault] and [ProjectionFull] request
+// all fields. [ProjectionNoACL] omits ACL and Owner.
+func (o *ObjectHandle) Projection(p Projection) *ObjectHandle {
+	o2 := *o
+	o2.projection = p
+	return &o2
+}
+
+// Attrs returns meta information about the object. By default, it requests
+// all fields. Use [ObjectHandle.Projection] to omit ACL and Owner.
 // ErrObjectNotExist will be returned if the object is not found.
 func (o *ObjectHandle) Attrs(ctx context.Context) (attrs *ObjectAttrs, err error) {
 	ctx, _ = startSpanWithObject(ctx, o.c, o.bucket, o.object, "Object.Attrs")
@@ -1150,7 +1288,15 @@ func (o *ObjectHandle) Attrs(ctx context.Context) (attrs *ObjectAttrs, err error
 		return nil, err
 	}
 	opts := makeStorageOpts(true, o.retry, o.userProject)
-	return o.c.tc.GetObject(ctx, &getObjectParams{o.bucket, o.object, o.gen, o.encryptionKey, o.conds, o.softDeleted}, opts...)
+	return o.c.tc.GetObject(ctx, &getObjectParams{
+		bucket:        o.bucket,
+		object:        o.object,
+		gen:           o.gen,
+		encryptionKey: o.encryptionKey,
+		conds:         o.conds,
+		softDeleted:   o.softDeleted,
+		projection:    o.projection,
+	}, opts...)
 }
 
 // Update updates an object with the provided attributes. See
@@ -1999,7 +2145,8 @@ func encodeUint32(u uint32) string {
 	return base64.StdEncoding.EncodeToString(b)
 }
 
-// Projection is enumerated type for Query.Projection.
+// Projection specifies which object fields to return for [Query.Projection]
+// and [ObjectHandle.Projection].
 type Projection int
 
 const (

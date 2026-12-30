@@ -24,7 +24,6 @@ import (
 	"maps"
 	"net"
 	"net/http"
-	"os"
 	"strconv"
 	"sync"
 	"time"
@@ -104,7 +103,7 @@ func newTransport(base http.RoundTripper, opts *Options) (http.RoundTripper, err
 		trans = &authTransport{
 			base:                         trans,
 			creds:                        creds,
-			clientUniverseDomain:         opts.UniverseDomain,
+			clientUniverseDomain:         opts.clientUniverseDomain(),
 			skipUniverseDomainValidation: skipUD,
 		}
 	}
@@ -508,13 +507,7 @@ type authTransport struct {
 // This is the universe domain configured for the client, which will be compared
 // to the universe domain that is separately configured for the credentials.
 func (t *authTransport) getClientUniverseDomain() string {
-	if t.clientUniverseDomain != "" {
-		return t.clientUniverseDomain
-	}
-	if envUD := os.Getenv(internal.UniverseDomainEnvVar); envUD != "" {
-		return envUD
-	}
-	return internal.DefaultUniverseDomain
+	return transport.ResolveUniverseDomain(t.clientUniverseDomain)
 }
 
 // RoundTrip authorizes and authenticates the request with an

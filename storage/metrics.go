@@ -58,6 +58,7 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/peer"
+	"google.golang.org/grpc/resolver"
 	"google.golang.org/grpc/stats"
 	"google.golang.org/grpc/status"
 )
@@ -1042,16 +1043,17 @@ func errorTypeFromMessage(errStr string) string {
 	return ""
 }
 
-// refineCancelled labels attempts that the client aborted because of a dynamic
-// read stall timeout or write chunk transfer timeout as TIMEOUT rather than
-// CANCELLED, which would otherwise suggest that the application cancelled the
-// request. Operation-level metrics and spans (startOperation and
-// errorAttributes) do not need refineCancelled because executeWithReadStallTimeout
-// and writeLoop return context.DeadlineExceeded and *stallTimeoutError directly.
+// refineCancelled maps CANCELLED to TIMEOUT when ctx was cancelled with a
+// client stall or chunk-transfer timeout cause. context.DeadlineExceeded is
+// matched by exact equality (for gensupport's chunk-transfer timeout cause);
+// callers such as errgroup pass the first error through as-is, so a bare
+// context.DeadlineExceeded still maps siblings to TIMEOUT while wrapped app
+// errors stay CANCELLED. errors.Is matches errReadStallTimeout and
+// errStallTimeout.
 func refineCancelled(ctx context.Context, errorType string) string {
-	if errorType == "CANCELLED" {
+	if errorType == "CANCELLED" && ctx != nil {
 		cause := context.Cause(ctx)
-		if errors.Is(cause, errReadStallTimeout) || errors.Is(cause, errStallTimeout) {
+		if cause == context.DeadlineExceeded || errors.Is(cause, errReadStallTimeout) || errors.Is(cause, errStallTimeout) {
 			return "TIMEOUT"
 		}
 	}
@@ -1173,8 +1175,33 @@ func (cm *clientMetrics) recordHTTP(ctx context.Context, req *http.Request, resp
 		statusCode = int64(resp.StatusCode)
 	}
 
+	logicalMethod := operationName(ctx, "Unknown")
+	host := stripPort(req.URL.Host)
 	urlTemplate := computeURLTemplate(req.URL.Path, req.URL.Host)
 	errorType := refineCancelled(ctx, computeErrorType(err, true, statusCode))
+
+	attemptOpts := cm.attrCache.get(metricAttrKey{
+		shape:       attrShapeHTTPAttempt,
+		system:      "http",
+		op:          logicalMethod,
+		statusCode:  statusCode,
+		server:      host,
+		networkPath: networkPathCloud,
+		errorType:   errorType,
+	})
+	cm.attempts.Add(ctx, 1, attemptOpts.add...)
+
+	if errorType != "OK" {
+		errOpts := cm.attrCache.get(metricAttrKey{
+			shape:       attrShapeErrorPath,
+			system:      "http",
+			op:          logicalMethod,
+			server:      host,
+			networkPath: networkPathCloud,
+			errorType:   errorType,
+		})
+		cm.errors.Add(ctx, 1, errOpts.add...)
+	}
 
 	opts := cm.attrCache.get(metricAttrKey{
 		shape:       attrShapeHTTPDuration,
@@ -1182,7 +1209,7 @@ func (cm *clientMetrics) recordHTTP(ctx context.Context, req *http.Request, resp
 		httpMethod:  req.Method,
 		urlTemplate: urlTemplate,
 		statusCode:  statusCode,
-		server:      stripPort(req.URL.Host),
+		server:      host,
 		networkPath: networkPathCloud,
 		errorType:   errorType,
 	})
@@ -1450,30 +1477,6 @@ func (rt *metricsRoundTripper) RoundTrip(req *http.Request) (*http.Response, err
 	errorType := refineCancelled(req.Context(), computeErrorType(err, true, statusCode))
 
 	if rt.metrics != nil {
-		// Record attempt.
-		attemptOpts := rt.metrics.attrCache.get(metricAttrKey{
-			shape:       attrShapeHTTPAttempt,
-			system:      "http",
-			op:          logicalMethod,
-			statusCode:  statusCode,
-			server:      host,
-			networkPath: networkPathCloud,
-			errorType:   errorType,
-		})
-		rt.metrics.attempts.Add(req.Context(), 1, attemptOpts.add...)
-
-		// Record error if failed.
-		if err != nil || (resp != nil && resp.StatusCode >= 400) {
-			errOpts := rt.metrics.attrCache.get(metricAttrKey{
-				shape:       attrShapeErrorPath,
-				system:      "http",
-				op:          logicalMethod,
-				server:      host,
-				networkPath: networkPathCloud,
-				errorType:   errorType,
-			})
-			rt.metrics.errors.Add(req.Context(), 1, errOpts.add...)
-		}
 		rt.metrics.recordRetry(req.Context(), "http", logicalMethod, host, networkPathCloud, parseRetryInfo(req.Header.Values(xGoogHTTPHeaderKey)), errorType)
 
 		rt.metrics.recordHTTPServerMetrics(req.Context(), resp, logicalMethod, host, errorType)
@@ -1560,19 +1563,34 @@ func (w *wrappedResponseBody) Close() error {
 }
 
 func (w *wrappedResponseBody) record(err error) {
-	if w.recorded.CompareAndSwap(false, true) {
-		duration := time.Since(w.startTime).Seconds()
-		errorType := w.metrics.recordHTTP(w.req.Context(), w.req, w.resp, duration, err)
-		if err != nil && !errors.Is(err, io.EOF) {
-			// Remember mid-body read/decode failures so a subsequent attempt within
-			// the same run() invocation (e.g. metadata JSON decode retries) is
-			// attributed to this error rather than "UNKNOWN".
-			metricsStateFromContext(w.req.Context()).retryState().recordFailure(parseRetryInfo(w.req.Header.Values(xGoogHTTPHeaderKey)), errorType)
+	if !w.recorded.CompareAndSwap(false, true) {
+		return
+	}
+	ctx := w.req.Context()
+	if err != io.EOF {
+		cause := context.Cause(ctx)
+		if errors.Is(cause, errReadStallTimeout) {
+			// Promote any non-bare-EOF outcome (nil on Close or a racing transport
+			// error like net.ErrClosed) to errReadStallTimeout when stallReader
+			// already canceled the attempt for a mid-stream stall.
+			err = cause
+		} else if err != nil && errors.Is(cause, errStreamDrainTimeout) {
+			// drainEOF cancels the attempt after all expected bytes were already
+			// delivered cleanly, so record the attempt as OK rather than CANCELLED.
+			err = io.EOF
 		}
+	}
+	duration := time.Since(w.startTime).Seconds()
+	errorType := w.metrics.recordHTTP(ctx, w.req, w.resp, duration, err)
+	if err != nil && !errors.Is(err, io.EOF) {
+		// Remember mid-body read/decode failures so a subsequent attempt within
+		// the same run() invocation (e.g. metadata JSON decode retries) is
+		// attributed to this error rather than "UNKNOWN".
+		metricsStateFromContext(ctx).retryState().recordFailure(parseRetryInfo(w.req.Header.Values(xGoogHTTPHeaderKey)), errorType)
+	}
 
-		if w.metrics.activeRequests != nil {
-			w.metrics.activeRequests.Add(w.req.Context(), -1, w.activeOpts...)
-		}
+	if w.metrics.activeRequests != nil {
+		w.metrics.activeRequests.Add(ctx, -1, w.activeOpts...)
 	}
 }
 
@@ -2252,7 +2270,7 @@ func (s *metricsState) recordOp(ctx context.Context, err error) {
 	}
 	s.recordOnce.Do(func() {
 		duration := time.Since(s.startTime).Seconds()
-		errorType := computeErrorType(err, s.isHTTP, 0)
+		errorType := refineCancelled(ctx, computeErrorType(err, s.isHTTP, 0))
 		system := s.getSystemName()
 		server := stripPort(s.getTarget())
 
@@ -2734,36 +2752,86 @@ func resolveGRPCTCPUserTimeout(kp *experimental.GRPCKeepaliveConfig, path string
 	return 0
 }
 
-// grpcNetworkMetricsDialOptions returns dial options that instrument DNS, TCP,
-// TLS handshake, and socket-level network.io metrics.
-func grpcNetworkMetricsDialOptions(host string, metrics *clientMetrics, kp *experimental.GRPCKeepaliveConfig) []option.ClientOption {
-	dialOpts := grpcNetworkMetricsRawDialOptions(host, metrics, kp)
-	if len(dialOpts) == 0 {
-		return nil
-	}
-	opts := make([]option.ClientOption, 0, len(dialOpts))
-	for _, do := range dialOpts {
-		opts = append(opts, option.WithGRPCDialOption(do))
-	}
-	return opts
+// interconnectMetricsResolver wraps grpc-go's google-c2p resolver builder on
+// a single channel to capture the logical Interconnect host selected by
+// auth/grpctransport before the first TCP dial. It forwards all arguments and
+// results unchanged without modifying target resolution.
+type interconnectMetricsResolver struct {
+	resolver.Builder
+	observed atomic.Pointer[string]
 }
 
-func grpcNetworkMetricsRawDialOptions(host string, metrics *clientMetrics, kp *experimental.GRPCKeepaliveConfig) []grpc.DialOption {
-	if metrics == nil || (metrics.dnsLookupDuration == nil && metrics.tcpConnectDuration == nil && metrics.tlsHandshakeDuration == nil && metrics.networkIO == nil) {
-		return nil
+func (r *interconnectMetricsResolver) Build(target resolver.Target, cc resolver.ClientConn, opts resolver.BuildOptions) (resolver.Resolver, error) {
+	// Mirror grpc-go's empty-authority rule and auth's force-xds marker so
+	// plain google-c2p DirectPath targets keep their configured host.
+	if target.URL.Host == "" && target.URL.Query().Has(forceXDSQueryKey) {
+		if host := stripPort(target.Endpoint()); host != "" {
+			// Publish once before delegating so the first TCP dial observes the host.
+			r.observed.CompareAndSwap(nil, &host)
+		}
+	}
+	return r.Builder.Build(target, cc, opts)
+}
+
+func (cm *clientMetrics) hasGRPCNetworkMetrics() bool {
+	if cm == nil {
+		return false
+	}
+	return cm.dnsLookupDuration != nil || cm.tcpConnectDuration != nil ||
+		cm.tlsHandshakeDuration != nil || cm.networkIO != nil
+}
+
+// grpcNetworkMetricsDialOptions returns early dial options (to prepend before
+// caller options) and an optional late resolver option (to append after caller
+// options) that instrument DNS, TCP, TLS handshake, and socket-level
+// network.io metrics.
+func grpcNetworkMetricsDialOptions(host string, metrics *clientMetrics, kp *experimental.GRPCKeepaliveConfig, c2pBuilder resolver.Builder) ([]option.ClientOption, option.ClientOption) {
+	if !metrics.hasGRPCNetworkMetrics() {
+		return nil, nil
+	}
+	var observer *interconnectMetricsResolver
+	var targetHost *atomic.Pointer[string]
+	if c2pBuilder != nil {
+		observer = &interconnectMetricsResolver{Builder: c2pBuilder}
+		targetHost = &observer.observed
+	}
+	dialOpts, hasDialer := grpcNetworkMetricsRawDialOptionsWithTarget(host, metrics, kp, targetHost)
+	early := make([]option.ClientOption, 0, len(dialOpts))
+	for _, do := range dialOpts {
+		early = append(early, option.WithGRPCDialOption(do))
+	}
+	var late option.ClientOption
+	if observer != nil && hasDialer {
+		late = option.WithGRPCDialOption(grpc.WithResolvers(observer))
+	}
+	return early, late
+}
+
+// grpcNetworkMetricsRawDialOptionsWithTarget returns no options when network
+// metrics are disabled. The bool reports whether the options include a dialer.
+func grpcNetworkMetricsRawDialOptionsWithTarget(host string, metrics *clientMetrics, kp *experimental.GRPCKeepaliveConfig, targetHost *atomic.Pointer[string]) ([]grpc.DialOption, bool) {
+	if !metrics.hasGRPCNetworkMetrics() {
+		return nil, false
 	}
 	cleanHost := stripPort(host)
 	var dialTimes sync.Map
 	var lastDNSLookup atomic.Pointer[time.Time]
 
 	dialer := func(ctx context.Context, addr string) (net.Conn, error) {
-		// On CloudPath (non-DirectPath IP), sample DNS lookup duration for the
-		// configured host asynchronously with a 60s cooldown so connection
+		// An observed Interconnect target uses xDS. A lookup of the configured
+		// host would measure an unrelated DNS query. On fallback the observer
+		// has no value, so the usual CloudPath sampling rules still apply.
+		var observed *string
+		if targetHost != nil {
+			observed = targetHost.Load()
+		}
+
+		// Sample the configured host asynchronously with a 60s cooldown so connection
 		// bursts do not re-resolve on every socket dial and DNS probes never
 		// delay the caller's TCP dial. Skip loopback dials when dnsLookupHost
 		// is the default resolver so local test servers do not trigger external
 		// DNS lookups.
-		if metrics.dnsLookupDuration != nil && cleanHost != "" && net.ParseIP(cleanHost) == nil {
+		if observed == nil && metrics.dnsLookupDuration != nil && cleanHost != "" && net.ParseIP(cleanHost) == nil {
 			ip := parseHostIP(addr)
 			if !isDirectPathIP(ip) && (!ip.IsLoopback() || !isDefaultDNSLookupHost) {
 				now := dnsNow()
@@ -2789,18 +2857,22 @@ func grpcNetworkMetricsRawDialOptions(host string, metrics *clientMetrics, kp *e
 		conn, err := d.DialContext(ctx, "tcp", addr)
 		if err == nil {
 			path := networkPathOfAddr(conn.RemoteAddr())
+			socketHost := cleanHost
+			if observed != nil {
+				socketHost = *observed
+			}
 			if metrics.tcpConnectDuration != nil {
 				tcpDuration := time.Since(tcpStart).Seconds()
 				metrics.tcpConnectDuration.Record(ctx, tcpDuration, metric.WithAttributes(
 					attribute.String("rpc.system.name", "grpc"),
-					attribute.String("server.address", cleanHost),
+					attribute.String("server.address", socketHost),
 					attribute.String(networkPathAttr, path),
 				))
 			}
 			var onClose func()
 			if metrics.tlsHandshakeDuration != nil {
 				connKey := dialConnKey(conn.LocalAddr(), conn.RemoteAddr())
-				dialTimes.Store(connKey, dialInfo{doneTime: time.Now(), host: cleanHost, networkPath: path})
+				dialTimes.Store(connKey, dialInfo{doneTime: time.Now(), host: socketHost, networkPath: path})
 				onClose = func() {
 					dialTimes.Delete(connKey)
 				}
@@ -2809,7 +2881,7 @@ func grpcNetworkMetricsRawDialOptions(host string, metrics *clientMetrics, kp *e
 				if timeout := resolveGRPCTCPUserTimeout(kp, path); timeout > 0 {
 					_ = setTCPUserTimeout(conn, timeout)
 				}
-				conn = newCountingConn(conn, metrics.networkIO, cleanHost, path, onClose)
+				conn = newCountingConn(conn, metrics.networkIO, socketHost, path, onClose)
 			}
 		}
 
@@ -2824,13 +2896,13 @@ func grpcNetworkMetricsRawDialOptions(host string, metrics *clientMetrics, kp *e
 	// Installing a custom grpc.WithContextDialer disables gRPC's built-in HTTP
 	// proxy handling, so omit it when a proxy is configured for the target host.
 	if hasProxyForTarget(host) {
-		return []grpc.DialOption{grpc.WithStatsHandler(sh)}
+		return []grpc.DialOption{grpc.WithStatsHandler(sh)}, false
 	}
 
 	return []grpc.DialOption{
 		grpc.WithContextDialer(dialer),
 		grpc.WithStatsHandler(sh),
-	}
+	}, true
 }
 
 func hasProxyForTarget(target string) bool {
@@ -2904,20 +2976,26 @@ func wrapAuthCredentials(c *auth.Credentials, m *clientMetrics) *auth.Credential
 	return &clone
 }
 
+// credentialRefreshErrorType classifies a token-refresh result for both the
+// credential_refresh.duration metric and the Auth.RefreshAccessToken span.
+func credentialRefreshErrorType(ctx context.Context, err error) string {
+	if err == nil {
+		return "OK"
+	}
+	if errors.Is(err, context.Canceled) {
+		return refineCancelled(ctx, "CANCELLED")
+	}
+	if errors.Is(err, context.DeadlineExceeded) || errors.Is(err, errStallTimeout) {
+		return "TIMEOUT"
+	}
+	return "AUTHENTICATION_ERROR"
+}
+
 func (cm *clientMetrics) recordCredentialRefreshDuration(ctx context.Context, duration time.Duration, err error) {
 	if cm == nil || cm.credentialRefreshDuration == nil {
 		return
 	}
-	errorType := "OK"
-	if err != nil {
-		errorType = "AUTHENTICATION_ERROR"
-		if errors.Is(err, context.Canceled) {
-			errorType = "CANCELLED"
-		} else if errors.Is(err, context.DeadlineExceeded) {
-			errorType = "TIMEOUT"
-		}
-	}
-	attrs := []attribute.KeyValue{attribute.String("error.type", errorType)}
+	attrs := []attribute.KeyValue{attribute.String("error.type", credentialRefreshErrorType(ctx, err))}
 	cm.credentialRefreshDuration.Record(ctx, duration.Seconds(), metric.WithAttributes(attrs...))
 }
 

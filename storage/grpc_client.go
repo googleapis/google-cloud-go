@@ -46,6 +46,7 @@ import (
 	"google.golang.org/grpc/keepalive"
 	"google.golang.org/grpc/mem"
 	"google.golang.org/grpc/metadata"
+	"google.golang.org/grpc/resolver"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/encoding/protowire"
 	"google.golang.org/protobuf/proto"
@@ -80,8 +81,16 @@ const (
 	directConnectivityHeaderKey           = "force_direct_connectivity"
 	directConnectivityDiagnosticHeaderKey = "direct_connectivity_diagnostic"
 	requestParamsHeaderKey                = "x-goog-request-params"
-	directPathEndpointPrefix              = "google-c2p:///"
+	directPathScheme                      = "google-c2p"
+	directPathEndpointPrefix              = directPathScheme + ":///"
 )
+
+// defaultC2PResolverBuilder returns the globally registered google-c2p resolver
+// builder. Tests override it to supply a loopback resolver without triggering
+// caller grpc.WithResolvers precedence.
+var defaultC2PResolverBuilder = func() resolver.Builder {
+	return resolver.Get(directPathScheme)
+}
 
 // defaultGRPCOptions returns a set of the default client options
 // for gRPC client initialization.
@@ -155,6 +164,7 @@ func enableClientMetrics(ctx context.Context, project string, config storageConf
 		manualReader:    config.manualReader,
 		meterProvider:   config.meterProvider,
 		disableExporter: disableExporter,
+		resourceOpts:    config.resourceOpts,
 		monitoringOpts:  config.monitoringOpts,
 	},
 	)
@@ -231,15 +241,7 @@ func newGRPCStorageClient(ctx context.Context, opts ...storageOption) (client *g
 					option.WithGRPCDialOption(grpc.WithChainUnaryInterceptor(unaryInt)),
 					option.WithGRPCDialOption(grpc.WithChainStreamInterceptor(streamInt)),
 				)
-				endpoint := "storage.googleapis.com"
-				if res, err := internaloption.NewUnsafeResolver(s.clientOption...); err == nil {
-					if ep, err := res.ResolvedGRPCEndpoint(); err == nil && ep != "" {
-						endpoint = ep
-					}
-				}
-				// Prepend network metrics dial options so any caller-supplied custom
-				// dialer option applied later takes precedence.
-				s.clientOption = append(grpcNetworkMetricsDialOptions(endpoint, clientMetrics, config.grpcKeepalive), s.clientOption...)
+				s.clientOption = applyGRPCNetworkMetricsOptions(s.clientOption, clientMetrics, config.grpcKeepalive, defaultC2PResolverBuilder)
 			}
 		}
 		if tracingEnabled {
@@ -322,6 +324,79 @@ func newGRPCStorageClient(ctx context.Context, opts ...storageOption) (client *g
 		c.dpDiag = directPathDiagnostic(ctx, s.clientOption...)
 	}
 	return c, nil
+}
+
+// applyGRPCNetworkMetricsOptions preserves caller-supplied dialers and resolvers
+// while instrumenting connections for clients with debug network metrics.
+func applyGRPCNetworkMetricsOptions(clientOpts []option.ClientOption, metrics *clientMetrics, kp *experimental.GRPCKeepaliveConfig, lookupC2P func() resolver.Builder) []option.ClientOption {
+	if !metrics.hasGRPCNetworkMetrics() {
+		return clientOpts
+	}
+	endpoint := "storage.googleapis.com"
+	var observerBase resolver.Builder
+	if res, err := internaloption.NewUnsafeResolver(clientOpts...); err == nil { // if NO error
+		if ep, epErr := res.ResolvedGRPCEndpoint(); epErr == nil { // if NO error
+			if ep != "" {
+				endpoint = ep
+			}
+			if canObserveInterconnectTarget(res, ep) {
+				// The builder may be nil with disable_grpc_modules. Wrapping a
+				// builder with an authority override would hide that override.
+				builder := lookupC2P()
+				if _, overrides := builder.(resolver.AuthorityOverrider); !overrides {
+					observerBase = builder
+				}
+			}
+		}
+	}
+
+	early, late := grpcNetworkMetricsDialOptions(endpoint, metrics, kp, observerBase)
+	extra := len(early)
+	if late != nil {
+		extra++
+	}
+	out := make([]option.ClientOption, 0, len(clientOpts)+extra)
+	// Prepend network metrics dial options so any caller-supplied custom
+	// dialer option applied later takes precedence.
+	out = append(out, early...)
+	out = append(out, clientOpts...)
+	if late != nil {
+		// Append after caller options because grpc-go selects the first matching
+		// local resolver builder, preserving caller-supplied google-c2p resolvers.
+		out = append(out, late)
+	}
+	return out
+}
+
+// canObserveInterconnectTarget reports whether client options and local
+// environment variables permit a single-channel DirectPath over Interconnect
+// dial. Multi-channel pools are excluded because auth/grpctransport shares one
+// dial-option slice across pool members while re-evaluating DirectPath per
+// member.
+func canObserveInterconnectTarget(res *internaloption.UnsafeResolver, endpoint string) bool {
+	if disabled, _ := strconv.ParseBool(os.Getenv(directPathDisableEnvVar)); disabled {
+		return false
+	}
+	if !res.ResolvedEnableDirectPath() {
+		return false
+	}
+	if res.ResolvedGRPCConnIsCustom() {
+		return false
+	}
+	if res.ResolvedWithoutAuthentication() || res.ResolvedWithAPIKeyIsCustom() {
+		return false
+	}
+	if res.ResolvedUniverseDomain() != defaultUniverseDomain {
+		return false
+	}
+	if endpoint != "" && !isDirectPathCompatible(endpoint) {
+		return false
+	}
+	poolSize := res.ResolvedGRPCConnPoolSize()
+	if poolSize != 0 && poolSize != 1 {
+		return false
+	}
+	return interconnectRequested(res, endpoint)
 }
 
 func resolveGRPCAuthCredentials(ctx context.Context, s *settings, needProject bool) (*auth.Credentials, *google.Credentials, string) {
@@ -821,8 +896,10 @@ func (c *grpcStorageClient) GetObject(ctx context.Context, params *getObjectPara
 	req := &storagepb.GetObjectRequest{
 		Bucket: bucketResourceName(globalProjectAlias, params.bucket),
 		Object: params.object,
-		// ProjectionFull by default.
-		ReadMask: &fieldmaskpb.FieldMask{Paths: []string{"*"}},
+	}
+	// Without a read mask, GetObject omits ACL and Owner.
+	if params.projection != ProjectionNoACL {
+		req.ReadMask = &fieldmaskpb.FieldMask{Paths: []string{"*"}}
 	}
 	if err := applyCondsProto("grpcStorageClient.GetObject", params.gen, params.conds, req); err != nil {
 		return nil, err
@@ -1145,7 +1222,7 @@ func (c *grpcStorageClient) UpdateBucketACL(ctx context.Context, bucket string, 
 func (c *grpcStorageClient) DeleteObjectACL(ctx context.Context, bucket, object string, entity ACLEntity, opts ...storageOption) error {
 	// There is no separate API for PATCH in gRPC.
 	// Make a GET call first to retrieve ObjectAttrs.
-	attrs, err := c.GetObject(ctx, &getObjectParams{bucket, object, defaultGen, nil, nil, false}, opts...)
+	attrs, err := c.GetObject(ctx, &getObjectParams{bucket: bucket, object: object, gen: defaultGen}, opts...)
 	if err != nil {
 		return err
 	}
@@ -1178,7 +1255,7 @@ func (c *grpcStorageClient) DeleteObjectACL(ctx context.Context, bucket, object 
 // ListObjectACLs retrieves object ACL entries. By default, it operates on the latest generation of this object.
 // Selecting a specific generation of this object is not currently supported by the client.
 func (c *grpcStorageClient) ListObjectACLs(ctx context.Context, bucket, object string, opts ...storageOption) ([]ACLRule, error) {
-	o, err := c.GetObject(ctx, &getObjectParams{bucket, object, defaultGen, nil, nil, false}, opts...)
+	o, err := c.GetObject(ctx, &getObjectParams{bucket: bucket, object: object, gen: defaultGen}, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -1188,7 +1265,7 @@ func (c *grpcStorageClient) ListObjectACLs(ctx context.Context, bucket, object s
 func (c *grpcStorageClient) UpdateObjectACL(ctx context.Context, bucket, object string, entity ACLEntity, role ACLRole, opts ...storageOption) error {
 	// There is no separate API for PATCH in gRPC.
 	// Make a GET call first to retrieve ObjectAttrs.
-	attrs, err := c.GetObject(ctx, &getObjectParams{bucket, object, defaultGen, nil, nil, false}, opts...)
+	attrs, err := c.GetObject(ctx, &getObjectParams{bucket: bucket, object: object, gen: defaultGen}, opts...)
 	if err != nil {
 		return err
 	}
@@ -1627,6 +1704,7 @@ func (c *grpcStorageClient) NewRangeReader(ctx context.Context, params *newRange
 			Generation:      obj.GetGeneration(),
 			CRC32C:          wantCRC,
 			Unfinalized:     !finalized,
+			StorageClass:    obj.GetStorageClass(),
 		},
 		objectMetadata: &metadata,
 		reader: &gRPCReader{
@@ -2658,7 +2736,9 @@ func (c *grpcStorageClient) fetchBucketMetadata(ctx context.Context, bucket stri
 		Name:     bucketResourceName(globalProjectAlias, bucket),
 		ReadMask: &fieldmaskpb.FieldMask{Paths: []string{"name", "project", "location", "location_type"}},
 	}
-	resp, err := c.raw.GetBucket(ctx, req)
+	// Disable GAPIC retries so background metadata probes fail fast and let
+	// bucketMetadataCache classify errors via ShouldRetry.
+	resp, err := c.raw.GetBucket(ctx, req, gax.WithRetry(nil))
 	if err != nil {
 		return "", "", err
 	}

@@ -2776,6 +2776,43 @@ func TestIntegration_ConditionalDownload(t *testing.T) {
 	})
 }
 
+func TestIntegration_ObjectAttrsProjection(t *testing.T) {
+	ctx := skipExtraReadAPIs(t.Context(), "no downloads in test")
+	multiTransportTest(ctx, t, func(t *testing.T, ctx context.Context, bucket, _ string, client *Client) {
+		h := testHelper{t}
+		bkt := client.Bucket(bucket)
+		uniform := h.mustBucketAttrs(bkt).UniformBucketLevelAccess.Enabled
+		obj := bkt.Object("attrs-projection")
+		w := obj.NewWriter(ctx)
+		h.mustWrite(w, []byte("data"))
+		defer h.mustDeleteObject(obj)
+		for _, tc := range []struct {
+			name    string
+			obj     *ObjectHandle
+			wantACL bool
+		}{
+			{name: "default", obj: obj, wantACL: true},
+			{name: "full", obj: obj.Projection(ProjectionFull), wantACL: true},
+			{name: "no_acl", obj: obj.Projection(ProjectionNoACL), wantACL: false},
+		} {
+			attrs, err := tc.obj.Attrs(ctx)
+			if err != nil {
+				t.Errorf("%s: Attrs() failed: %v", tc.name, err)
+				continue
+			}
+			if attrs.Name != obj.ObjectName() || attrs.Generation != w.Attrs().Generation {
+				t.Errorf("%s: Attrs() returned (%q, %d), want (%q, %d)", tc.name, attrs.Name, attrs.Generation, obj.ObjectName(), w.Attrs().Generation)
+			}
+			if uniform && tc.wantACL {
+				continue
+			}
+			if (len(attrs.ACL) > 0) != tc.wantACL || (attrs.Owner != "") != tc.wantACL {
+				t.Errorf("%s: Attrs() returned %d ACL rules and owner %q, want both present: %t", tc.name, len(attrs.ACL), attrs.Owner, tc.wantACL)
+			}
+		}
+	})
+}
+
 func TestIntegration_ObjectIteration(t *testing.T) {
 	t.Skip("b/453096525")
 	ctx := skipExtraReadAPIs(context.Background(), "no reads in test")
@@ -6803,6 +6840,8 @@ func TestIntegration_ObjectMove(t *testing.T) {
 func TestIntegration_KMS(t *testing.T) {
 	multiTransportTest(skipZonalBucket(context.Background(), "ZB does not support KMS"), t, func(t *testing.T, ctx context.Context, bucket, prefix string, client *Client) {
 		h := testHelper{t}
+		// Retry transient 503/Internal errors on non-idempotent copy and compose.
+		client.SetRetry(WithPolicy(RetryAlways))
 
 		keyRingName := os.Getenv("GCLOUD_TESTS_GOLANG_KEYRING")
 		if keyRingName == "" {
@@ -6833,30 +6872,33 @@ func TestIntegration_KMS(t *testing.T) {
 
 		// Write an object with a key, then read it to verify its contents and the presence of the key name.
 		bkt := client.Bucket(bucket)
-		obj := bkt.Object("kms")
+		obj := bkt.Object("kms-" + uidSpaceObjects.New())
+		defer h.mustDeleteObject(obj)
 		write(obj, true)
 		checkRead(obj)
-		h.mustDeleteObject(obj)
 
 		// Encrypt an object with a CSEK, then copy it using a CMEK.
-		src := bkt.Object("csek").Key(testEncryptionKey)
+		src := bkt.Object("csek-" + uidSpaceObjects.New()).Key(testEncryptionKey)
+		defer h.mustDeleteObject(src)
 		if err := writeObject(ctx, src, "text/plain", contents); err != nil {
 			t.Fatal(err)
 		}
-		dest := bkt.Object("cmek")
+		dest := bkt.Object("cmek-" + uidSpaceObjects.New())
+		defer h.mustDeleteObject(dest)
 		c := dest.CopierFrom(src)
 		c.DestinationKMSKeyName = keyName1
 		if _, err := c.Run(ctx); err != nil {
 			t.Fatal(err)
 		}
 		checkRead(dest)
-		src.Delete(ctx)
-		dest.Delete(ctx)
 
 		// Compose two objects into a destination encrypted with a CMEK.
-		compSrc1 := bkt.Object("kms-compose-src1")
-		compSrc2 := bkt.Object("kms-compose-src2")
-		compDst := bkt.Object("kms-compose-dst")
+		compSrc1 := bkt.Object("kms-compose-src1-" + uidSpaceObjects.New())
+		defer h.mustDeleteObject(compSrc1)
+		compSrc2 := bkt.Object("kms-compose-src2-" + uidSpaceObjects.New())
+		defer h.mustDeleteObject(compSrc2)
+		compDst := bkt.Object("kms-compose-dst-" + uidSpaceObjects.New())
+		defer h.mustDeleteObject(compDst)
 		write(compSrc1, true)
 		write(compSrc2, true)
 		comp := compDst.ComposerFrom(compSrc1, compSrc2)
@@ -6868,9 +6910,6 @@ func TestIntegration_KMS(t *testing.T) {
 		if !strings.HasPrefix(compAttrs.KMSKeyName, keyName1) {
 			t.Errorf("compAttrs.KMSKeyName = %q, want prefix %q", compAttrs.KMSKeyName, keyName1)
 		}
-		compSrc1.Delete(ctx)
-		compSrc2.Delete(ctx)
-		compDst.Delete(ctx)
 
 		// Create a bucket with a default key, then write and read an object.
 		bkt = client.Bucket(prefix + uidSpace.New())
@@ -6885,9 +6924,9 @@ func TestIntegration_KMS(t *testing.T) {
 			t.Fatalf("got %q, want %q", got, want)
 		}
 		obj = bkt.Object("kms")
+		defer h.mustDeleteObject(obj)
 		write(obj, false)
 		checkRead(obj)
-		h.mustDeleteObject(obj)
 
 		// Update the bucket's default key to a different name.
 		// (This key doesn't have to exist.)
@@ -7373,6 +7412,7 @@ func TestIntegration_ReaderAttrs(t *testing.T) {
 			Generation:      attrs.Generation,
 			Metageneration:  attrs.Metageneration,
 			CRC32C:          crc32c(c),
+			StorageClass:    attrs.StorageClass,
 		}
 		if diff := cmp.Diff(got, want); diff != "" {
 			t.Fatalf("diff got vs want: %v", diff)
