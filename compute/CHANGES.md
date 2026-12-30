@@ -1,5 +1,12 @@
 # Changes
 
+## [1.77.1](https://github.com/googleapis/google-cloud-go/compare/compute/v1.77.0...compute/v1.77.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **test:** Update integration test org policies ([#21263](https://github.com/googleapis/google-cloud-go/issues/21263)) ([4b74e18](https://github.com/googleapis/google-cloud-go/commit/4b74e181ee981fb411194d50b717694a538f49f5))
+
 ## [1.77.0](https://github.com/googleapis/google-cloud-go/compare/compute/v1.76.0...compute/v1.77.0) (2026-12-16)
 
 
