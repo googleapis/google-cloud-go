@@ -1158,6 +1158,7 @@ func TestGRPCWriter_SessionRecoveryRetries(t *testing.T) {
 		idempotent   bool
 		append       bool
 		canResume    bool
+		maxAttempts  int
 		firstErr     error
 		wantAttempts int
 		wantErr      bool
@@ -1236,6 +1237,32 @@ func TestGRPCWriter_SessionRecoveryRetries(t *testing.T) {
 			wantAttempts: 2,
 			wantErr:      false,
 		},
+		{
+			name:         "RetryNever_NotAppend_DoesNotRetryRedirect",
+			policy:       RetryNever,
+			firstErr:     redirectErr,
+			wantAttempts: 1,
+			wantErr:      true,
+		},
+		{
+			name:         "MaxAttempts1_Append_RetriesRedirect",
+			policy:       RetryAlways,
+			append:       true,
+			maxAttempts:  1,
+			firstErr:     redirectErr,
+			wantAttempts: 2,
+			wantErr:      false,
+		},
+		{
+			name:         "RetryNever_Append_MaxAttempts1_DoesNotRetryTransient",
+			policy:       RetryNever,
+			append:       true,
+			canResume:    true,
+			maxAttempts:  1,
+			firstErr:     transientErr,
+			wantAttempts: 1,
+			wantErr:      true,
+		},
 	}
 
 	for _, tt := range tests {
@@ -1256,6 +1283,9 @@ func TestGRPCWriter_SessionRecoveryRetries(t *testing.T) {
 					},
 				},
 			}
+			if tt.maxAttempts != 0 {
+				w.settings.retry.maxAttempts = &tt.maxAttempts
+			}
 
 			calls := 0
 			err := run(context.Background(), func(ctx context.Context) error {
@@ -1264,10 +1294,15 @@ func TestGRPCWriter_SessionRecoveryRetries(t *testing.T) {
 					return tt.firstErr
 				}
 				return nil
-			}, w.writerRetryConfig(), w.settings.idempotent, withOperation("WriteObject"))
+			}, w.writerRetryConfig(), w.settings.idempotent, withOperation("WriteObject"), w.redirectRunOption())
 
 			if (err != nil) != tt.wantErr {
 				t.Fatalf("run() error = %v, wantErr %v", err, tt.wantErr)
+			}
+			// Errors that are not retried are returned as is, not wrapped in
+			// "retry failed after N attempts".
+			if tt.wantErr && err != tt.firstErr {
+				t.Errorf("run() error = %v, want %v", err, tt.firstErr)
 			}
 			if calls != tt.wantAttempts {
 				t.Fatalf("got %d attempts, want %d", calls, tt.wantAttempts)
@@ -1708,23 +1743,17 @@ func TestGRPCWriter_ChunkRetryDeadlineError_IsTerminal(t *testing.T) {
 		t.Errorf("status.Code(err) = %v, want %v (wrapped status must stay visible)", got, codes.Unavailable)
 	}
 
-	// The guard must hold for every writerRetryConfig shape, including the
-	// append + RetryNever path that otherwise retries redirections.
+	// The guard must hold for every writerRetryConfig shape.
 	t.Run("shouldRetry refuses deadline errors under every policy", func(t *testing.T) {
 		for _, tc := range []struct {
-			name    string
-			policy  RetryPolicy
-			append  bool
-			wrapped error
+			name   string
+			policy RetryPolicy
 		}{
-			{"RetryAlways wrapping Unavailable", RetryAlways, false, transientErr},
-			{"RetryIdempotent wrapping Unavailable", RetryIdempotent, false, transientErr},
-			{"RetryNever append wrapping redirection", RetryNever, true, bidiWriteObjectRedirectionError{}},
-			{"RetryAlways append wrapping redirection", RetryAlways, true, bidiWriteObjectRedirectionError{}},
+			{"RetryAlways", RetryAlways},
+			{"RetryIdempotent", RetryIdempotent},
 		} {
 			t.Run(tc.name, func(t *testing.T) {
 				w := &gRPCWriter{
-					append:       tc.append,
 					streamSender: &instantFailSender{canResume: true},
 					settings: &settings{
 						idempotent: true,
@@ -1735,15 +1764,26 @@ func TestGRPCWriter_ChunkRetryDeadlineError_IsTerminal(t *testing.T) {
 				if cfg.shouldRetry == nil {
 					t.Fatal("writerRetryConfig() returned no shouldRetry predicate")
 				}
-				err := &chunkRetryDeadlineError{deadline: deadline, attempts: 3, err: tc.wrapped}
+				err := &chunkRetryDeadlineError{deadline: deadline, attempts: 3, err: transientErr}
 				if cfg.shouldRetry(err, &RetryContext{}) {
 					t.Errorf("shouldRetry(%v) = true, want false", err)
 				}
 				// Sanity check: the same predicate does retry the bare wrapped error.
-				if !cfg.shouldRetry(tc.wrapped, &RetryContext{}) {
-					t.Errorf("shouldRetry(%v) = false, want true; the guard should only affect deadline errors", tc.wrapped)
+				if !cfg.shouldRetry(transientErr, &RetryContext{}) {
+					t.Errorf("shouldRetry(%v) = false, want true; the guard should only affect deadline errors", transientErr)
 				}
 			})
+		}
+	})
+
+	t.Run("redirects are not followed after a deadline error", func(t *testing.T) {
+		redirect := bidiWriteObjectRedirectionError{}
+		if !isAppendRedirect(redirect) {
+			t.Errorf("isAppendRedirect(%v) = false, want true", redirect)
+		}
+		err := &chunkRetryDeadlineError{deadline: deadline, attempts: 3, err: redirect}
+		if isAppendRedirect(err) {
+			t.Errorf("isAppendRedirect(%v) = true, want false", err)
 		}
 	})
 
@@ -1756,15 +1796,12 @@ func TestGRPCWriter_ChunkRetryDeadlineError_IsTerminal(t *testing.T) {
 		for _, tc := range []struct {
 			name   string
 			policy RetryPolicy
-			append bool
 		}{
-			{"RetryAlways", RetryAlways, false},
-			{"RetryIdempotent", RetryIdempotent, false},
-			{"RetryAlways append", RetryAlways, true},
+			{"RetryAlways", RetryAlways},
+			{"RetryIdempotent", RetryIdempotent},
 		} {
 			t.Run(tc.name, func(t *testing.T) {
 				w := &gRPCWriter{
-					append:       tc.append,
 					streamSender: &instantFailSender{canResume: true},
 					settings: &settings{
 						idempotent: true,
@@ -4302,7 +4339,7 @@ func TestGRPCWriter_TerminalWriteErrorsNotRetried(t *testing.T) {
 					return tc.firstErr
 				}
 				return nil
-			}, w.writerRetryConfig(), w.settings.idempotent, withOperation("WriteObject"))
+			}, w.writerRetryConfig(), w.settings.idempotent, withOperation("WriteObject"), w.redirectRunOption())
 			if !errors.Is(err, tc.wantErr) {
 				t.Errorf("run() error = %v, want %v", err, tc.wantErr)
 			}
@@ -4885,7 +4922,7 @@ func TestGRPCWriter_IdleDormancyUnit(t *testing.T) {
 				go func() {
 					err := run(w.preRunCtx, func(ctx context.Context) error {
 						return attemptWriteLoop(ctx, w)
-					}, w.writerRetryConfig(), w.settings.idempotent, withProgressReset(w.budget.consumeProgress))
+					}, w.writerRetryConfig(), w.settings.idempotent, withProgressReset(w.budget.consumeProgress), w.redirectRunOption())
 					w.streamResult = err
 					close(w.donec)
 					runDone <- err
