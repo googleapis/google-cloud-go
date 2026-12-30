@@ -53,31 +53,39 @@ import (
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 )
 
+type projectionServer struct {
+	storagepb.UnimplementedStorageServer
+	req atomic.Pointer[storagepb.GetObjectRequest]
+}
+
+func (s *projectionServer) GetObject(_ context.Context, req *storagepb.GetObjectRequest) (*storagepb.Object, error) {
+	s.req.Store(req)
+	return &storagepb.Object{Name: req.GetObject()}, nil
+}
+
 func TestObjectAttrsProjectionGRPC(t *testing.T) {
-	var req *storagepb.GetObjectRequest
-	capture := func(_ context.Context, _ string, in, _ any, _ *grpc.ClientConn, _ grpc.UnaryInvoker, _ ...grpc.CallOption) error {
-		req = in.(*storagepb.GetObjectRequest)
-		return nil
-	}
-	client := newBufconnGRPCClient(t, &storagepb.UnimplementedStorageServer{},
-		option.WithGRPCDialOption(grpc.WithChainUnaryInterceptor(capture)))
+	srv := &projectionServer{}
+	client := newBufconnGRPCClient(t, srv)
 	obj := client.Bucket("bucket").Object("object")
+	noACL := obj.Projection(ProjectionNoACL)
 	full := &fieldmaskpb.FieldMask{Paths: []string{"*"}}
 	for _, tc := range []struct {
 		name string
 		obj  *ObjectHandle
 		want *fieldmaskpb.FieldMask
 	}{
-		{name: "no_acl", obj: obj.Projection(ProjectionNoACL)},
+		{name: "no_acl", obj: noACL},
 		{name: "original", obj: obj, want: full},
-		{name: "full", obj: obj.Projection(ProjectionFull), want: full},
+		{name: "full", obj: noACL.Projection(ProjectionFull), want: full},
+		{name: "default", obj: noACL.Projection(ProjectionDefault), want: full},
 		{name: "unknown", obj: obj.Projection(Projection(-1)), want: full},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			req = nil
+			srv.req.Store(nil)
 			if _, err := tc.obj.Attrs(t.Context()); err != nil {
 				t.Fatalf("Attrs() failed: %v", err)
 			}
+			req := srv.req.Load()
 			if req == nil {
 				t.Fatal("Attrs() did not send GetObject")
 			}

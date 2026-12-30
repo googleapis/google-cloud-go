@@ -868,31 +868,39 @@ func dummyKey(kind string) []byte {
 }
 
 func TestObjectAttrsProjectionHTTP(t *testing.T) {
-	mt := &mockTransport{}
-	client := mockClient(t, mt)
-	defer client.Close()
-	obj := client.Bucket("bucket").Object("object")
-	noACL := obj.Projection(ProjectionNoACL)
 	for _, tc := range []struct {
-		name string
-		obj  *ObjectHandle
-		want string
+		name       string
+		projection *Projection
+		want       string
 	}{
-		{name: "no_acl", obj: noACL, want: "noAcl"},
-		{name: "original", obj: obj, want: "full"},
-		{name: "full", obj: noACL.Projection(ProjectionFull), want: "full"},
-		{name: "unknown", obj: obj.Projection(Projection(-1)), want: "full"},
+		{name: "no_acl", projection: new(ProjectionNoACL), want: "noAcl"},
+		{name: "original", want: "full"},
+		{name: "full", projection: new(ProjectionFull), want: "full"},
+		{name: "default", projection: new(ProjectionDefault), want: "full"},
+		{name: "unknown", projection: new(Projection(-1)), want: "full"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			mt.gotReq = nil
-			mt.addResult(&http.Response{StatusCode: http.StatusOK, Body: bodyReader(`{}`)}, nil)
-			if _, err := tc.obj.Attrs(t.Context()); err != nil {
+			var got string
+			rt := roundTripFunc(func(req *http.Request) (*http.Response, error) {
+				if req.Method == http.MethodGet && req.URL.Path == "/storage/v1/b/bucket/o/object" {
+					got = req.URL.Query().Get("projection")
+				}
+				return &http.Response{StatusCode: http.StatusOK, Body: bodyReader(`{}`)}, nil
+			})
+			client, err := NewClient(t.Context(), option.WithHTTPClient(&http.Client{Transport: rt}))
+			if err != nil {
+				t.Fatalf("NewClient() failed: %v", err)
+			}
+			defer client.Close()
+			obj := client.Bucket("bucket").Object("object")
+			noACL := obj.Projection(ProjectionNoACL)
+			if tc.projection != nil {
+				obj = noACL.Projection(*tc.projection)
+			}
+			if _, err := obj.Attrs(t.Context()); err != nil {
 				t.Fatalf("Attrs() failed: %v", err)
 			}
-			if mt.gotReq == nil {
-				t.Fatal("Attrs() did not send GetObject")
-			}
-			if got := mt.gotReq.URL.Query().Get("projection"); got != tc.want {
+			if got != tc.want {
 				t.Errorf("Attrs() projection = %q, want %q", got, tc.want)
 			}
 		})

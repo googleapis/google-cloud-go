@@ -1142,14 +1142,16 @@ func (o *ObjectHandle) Key(encryptionKey []byte) *ObjectHandle {
 }
 
 // Projection returns a new ObjectHandle that uses p for [ObjectHandle.Attrs].
-// By default, Attrs requests all fields. [ProjectionNoACL] omits ACL and Owner.
+// Other operations ignore p. [ProjectionDefault] and [ProjectionFull] request
+// all fields. [ProjectionNoACL] omits ACL and Owner.
 func (o *ObjectHandle) Projection(p Projection) *ObjectHandle {
 	o2 := *o
 	o2.projection = p
 	return &o2
 }
 
-// Attrs returns meta information about the object.
+// Attrs returns meta information about the object. By default, it requests
+// all fields. Use [ObjectHandle.Projection] to omit ACL and Owner.
 // ErrObjectNotExist will be returned if the object is not found.
 func (o *ObjectHandle) Attrs(ctx context.Context) (attrs *ObjectAttrs, err error) {
 	ctx, _ = startSpanWithObject(ctx, o.c, o.bucket, o.object, "Object.Attrs")
@@ -1159,7 +1161,15 @@ func (o *ObjectHandle) Attrs(ctx context.Context) (attrs *ObjectAttrs, err error
 		return nil, err
 	}
 	opts := makeStorageOpts(true, o.retry, o.userProject)
-	return o.c.tc.GetObject(ctx, &getObjectParams{o.bucket, o.object, o.gen, o.encryptionKey, o.conds, o.softDeleted, o.projection}, opts...)
+	return o.c.tc.GetObject(ctx, &getObjectParams{
+		bucket:        o.bucket,
+		object:        o.object,
+		gen:           o.gen,
+		encryptionKey: o.encryptionKey,
+		conds:         o.conds,
+		softDeleted:   o.softDeleted,
+		projection:    o.projection,
+	}, opts...)
 }
 
 // Update updates an object with the provided attributes. See
