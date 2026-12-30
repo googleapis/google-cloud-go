@@ -6803,6 +6803,8 @@ func TestIntegration_ObjectMove(t *testing.T) {
 func TestIntegration_KMS(t *testing.T) {
 	multiTransportTest(skipZonalBucket(context.Background(), "ZB does not support KMS"), t, func(t *testing.T, ctx context.Context, bucket, prefix string, client *Client) {
 		h := testHelper{t}
+		// Retry transient 503/Internal errors on non-idempotent copy and compose.
+		client.SetRetry(WithPolicy(RetryAlways))
 
 		keyRingName := os.Getenv("GCLOUD_TESTS_GOLANG_KEYRING")
 		if keyRingName == "" {
@@ -6833,30 +6835,33 @@ func TestIntegration_KMS(t *testing.T) {
 
 		// Write an object with a key, then read it to verify its contents and the presence of the key name.
 		bkt := client.Bucket(bucket)
-		obj := bkt.Object("kms")
+		obj := bkt.Object("kms-" + uidSpaceObjects.New())
+		defer h.mustDeleteObject(obj)
 		write(obj, true)
 		checkRead(obj)
-		h.mustDeleteObject(obj)
 
 		// Encrypt an object with a CSEK, then copy it using a CMEK.
-		src := bkt.Object("csek").Key(testEncryptionKey)
+		src := bkt.Object("csek-" + uidSpaceObjects.New()).Key(testEncryptionKey)
+		defer h.mustDeleteObject(src)
 		if err := writeObject(ctx, src, "text/plain", contents); err != nil {
 			t.Fatal(err)
 		}
-		dest := bkt.Object("cmek")
+		dest := bkt.Object("cmek-" + uidSpaceObjects.New())
+		defer h.mustDeleteObject(dest)
 		c := dest.CopierFrom(src)
 		c.DestinationKMSKeyName = keyName1
 		if _, err := c.Run(ctx); err != nil {
 			t.Fatal(err)
 		}
 		checkRead(dest)
-		src.Delete(ctx)
-		dest.Delete(ctx)
 
 		// Compose two objects into a destination encrypted with a CMEK.
-		compSrc1 := bkt.Object("kms-compose-src1")
-		compSrc2 := bkt.Object("kms-compose-src2")
-		compDst := bkt.Object("kms-compose-dst")
+		compSrc1 := bkt.Object("kms-compose-src1-" + uidSpaceObjects.New())
+		defer h.mustDeleteObject(compSrc1)
+		compSrc2 := bkt.Object("kms-compose-src2-" + uidSpaceObjects.New())
+		defer h.mustDeleteObject(compSrc2)
+		compDst := bkt.Object("kms-compose-dst-" + uidSpaceObjects.New())
+		defer h.mustDeleteObject(compDst)
 		write(compSrc1, true)
 		write(compSrc2, true)
 		comp := compDst.ComposerFrom(compSrc1, compSrc2)
@@ -6868,9 +6873,6 @@ func TestIntegration_KMS(t *testing.T) {
 		if !strings.HasPrefix(compAttrs.KMSKeyName, keyName1) {
 			t.Errorf("compAttrs.KMSKeyName = %q, want prefix %q", compAttrs.KMSKeyName, keyName1)
 		}
-		compSrc1.Delete(ctx)
-		compSrc2.Delete(ctx)
-		compDst.Delete(ctx)
 
 		// Create a bucket with a default key, then write and read an object.
 		bkt = client.Bucket(prefix + uidSpace.New())
@@ -6885,9 +6887,9 @@ func TestIntegration_KMS(t *testing.T) {
 			t.Fatalf("got %q, want %q", got, want)
 		}
 		obj = bkt.Object("kms")
+		defer h.mustDeleteObject(obj)
 		write(obj, false)
 		checkRead(obj)
-		h.mustDeleteObject(obj)
 
 		// Update the bucket's default key to a different name.
 		// (This key doesn't have to exist.)
