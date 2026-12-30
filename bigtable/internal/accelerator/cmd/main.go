@@ -18,7 +18,8 @@
 // session transport.
 //
 // One daemon serves one GCP project (and optionally a pinned instance /
-// appProfile). Cross-language clients spawn the binary, wait for the UDS to
+// appProfile), or any project when --project is omitted. Cross-language
+// clients spawn the binary, wait for the UDS to
 // become connectable, then talk standard Bigtable V2 protos over it.
 package main
 
@@ -47,8 +48,8 @@ const identityResolveTimeout = 15 * time.Second
 
 func main() {
 	udsPath := flag.String("uds-path", "", "path to unix domain socket (required)")
-	project := flag.String("project", "", "GCP project ID (required)")
-	instance := flag.String("instance", "", "Bigtable instance ID (optional; resolved per RPC when omitted)")
+	project := flag.String("project", "", "GCP project ID (optional; resolved per RPC when omitted)")
+	instance := flag.String("instance", "", "Bigtable instance ID (optional, requires --project; resolved per RPC when omitted)")
 	appProfile := flag.String("app-profile", "", "Bigtable app profile (optional; resolved per RPC when omitted)")
 	// Fallback flag defaults to true so the daemon handles session_load < 1 and
 	// falls back whenever session backend returns unimplemented.
@@ -70,8 +71,10 @@ func main() {
 	if *udsPath == "" {
 		log.Fatal("Missing required flag: --uds-path")
 	}
-	if *project == "" {
-		log.Fatal("Missing required flag: --project")
+	// Instance IDs are only unique within a project, so a pinned instance needs
+	// a pinned project.
+	if *project == "" && *instance != "" {
+		log.Fatal("--instance requires --project")
 	}
 
 	// Only forward overrides that were actually set; leaving them unset lets
@@ -141,7 +144,7 @@ func main() {
 	} else {
 		srv = accelerator.NewServer(*udsPath, channel)
 	}
-	log.Printf("Starting accelerator daemon on UDS=%s project=%s instance=%s app-profile=%q data-endpoint=%q universe-domain=%q scopes=%q quota-project=%q user-agent=%q",
+	log.Printf("Starting accelerator daemon on UDS=%s project=%q instance=%q app-profile=%q data-endpoint=%q universe-domain=%q scopes=%q quota-project=%q user-agent=%q",
 		*udsPath, *project, *instance, *appProfile, *dataEndpoint, *universeDomain, *scopesFlag, *quotaProject, accelerator.ComposeUserAgent(*userAgent))
 
 	// Resolve and publish the daemon's identity BEFORE binding the socket, so
