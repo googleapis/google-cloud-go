@@ -188,21 +188,6 @@ func TestSigningV4Conformance(t *testing.T) {
 					t.Fatalf("NewClient: %v", err)
 				}
 
-				gotURL, err := c.Bucket(tc.Bucket).SignedURL(tc.Object, &SignedURLOptions{
-					GoogleAccessID:  googleAccessID,
-					PrivateKey:      []byte(privateKey),
-					Method:          tc.Method,
-					Expires:         utcNow().Add(time.Duration(tc.Expiration) * time.Second),
-					Scheme:          SigningSchemeV4,
-					Headers:         headersAsSlice(tc.Headers),
-					QueryParameters: qp,
-					Style:           style,
-					Insecure:        tc.Scheme == "http",
-					Hostname:        tc.Hostname,
-				})
-				if err != nil {
-					t.Fatal(err)
-				}
 				wantURL, err := url.Parse(tc.ExpectedUrl)
 				if err != nil {
 					t.Fatal(err)
@@ -210,8 +195,34 @@ func TestSigningV4Conformance(t *testing.T) {
 				// Sort the headers.
 				wantURL.RawQuery = wantURL.Query().Encode()
 
-				if gotURL != wantURL.String() {
-					t.Fatalf("\nwant:\t%s\ngot:\t%s", wantURL.String(), gotURL)
+				schemes := []struct {
+					name   string
+					scheme SigningScheme
+				}{
+					{name: "v4", scheme: SigningSchemeV4},
+					{name: "default", scheme: SigningSchemeDefault},
+				}
+				for _, sc := range schemes {
+					t.Run(sc.name, func(t *testing.T) {
+						gotURL, err := c.Bucket(tc.Bucket).SignedURL(tc.Object, &SignedURLOptions{
+							GoogleAccessID:  googleAccessID,
+							PrivateKey:      []byte(privateKey),
+							Method:          tc.Method,
+							Expires:         utcNow().Add(time.Duration(tc.Expiration) * time.Second),
+							Scheme:          sc.scheme,
+							Headers:         headersAsSlice(tc.Headers),
+							QueryParameters: qp,
+							Style:           style,
+							Insecure:        tc.Scheme == "http",
+							Hostname:        tc.Hostname,
+						})
+						if err != nil {
+							t.Fatalf("Bucket(%q).SignedURL(%q, scheme=%v) err = %v, want nil", tc.Bucket, tc.Object, sc.scheme, err)
+						}
+						if gotURL != wantURL.String() {
+							t.Fatalf("Bucket(%q).SignedURL(%q, scheme=%v) =\n\tgot:\t%s\n\twant:\t%s", tc.Bucket, tc.Object, sc.scheme, gotURL, wantURL.String())
+						}
+					})
 				}
 			})
 		}
