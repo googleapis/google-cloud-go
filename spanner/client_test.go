@@ -5082,6 +5082,112 @@ func TestClient_ReadWriteTransaction_CommitAborted(t *testing.T) {
 	}
 }
 
+func TestClient_ReadWriteTransaction_CommitStreamReset(t *testing.T) {
+	t.Parallel()
+	interceptorTracker := newInterceptorTracker()
+	server, client, teardown := setupMockedTestServerWithConfigAndClientOptions(t, ClientConfig{DisableNativeMetrics: true}, []option.ClientOption{
+		option.WithGRPCDialOption(grpc.WithUnaryInterceptor(interceptorTracker.unaryClientInterceptor)),
+	})
+	defer teardown()
+	reset := status.Error(codes.Internal, "stream terminated by RST_STREAM with error code: INTERNAL_ERROR")
+	server.TestSpanner.PutExecutionTime(MethodCommitTransaction, SimulatedExecutionTime{
+		Errors: []error{reset, status.Error(codes.Unavailable, "Unavailable"), reset},
+	})
+	attempts := 0
+	_, err := client.ReadWriteTransaction(context.Background(), func(ctx context.Context, tx *ReadWriteTransaction) error {
+		attempts++
+		if _, err := tx.Update(ctx, Statement{SQL: UpdateBarSetFoo}); err != nil {
+			return err
+		}
+		return tx.BufferWrite([]*Mutation{Insert("FOO", []string{"ID"}, []interface{}{int64(1)})})
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The transaction may have been committed before the stream was reset, so
+	// the function must not run again.
+	if g, w := attempts, 1; g != w {
+		t.Fatalf("attempt count mismatch\nGot: %v\nWant: %v", g, w)
+	}
+	var commits []*sppb.CommitRequest
+	for _, req := range drainRequestsFromServer(server.TestSpanner) {
+		if c, ok := req.(*sppb.CommitRequest); ok {
+			commits = append(commits, c)
+		}
+	}
+	if g, w := len(commits), 4; g != w {
+		t.Fatalf("commit count mismatch\nGot: %v\nWant: %v", g, w)
+	}
+	for _, c := range commits[1:] {
+		if !proto.Equal(c, commits[0]) {
+			t.Fatalf("commit request changed on retry\nGot: %v\nWant: %v", c, commits[0])
+		}
+	}
+	// The retries keep the request number and only increase the attempt number.
+	ids := interceptorTracker.unaryClientRequestIDSegments
+	ids = ids[len(ids)-len(commits):]
+	for i, id := range ids {
+		want := *ids[0]
+		want.RPCNo = uint32(i + 1)
+		if g, w := *id, want; g != w {
+			t.Fatalf("request ID mismatch for commit %d\nGot: %v\nWant: %v", i+1, &g, &w)
+		}
+	}
+}
+
+func TestClient_ReadWriteTransaction_CommitStreamResetUntilTimeout(t *testing.T) {
+	t.Parallel()
+	server, client, teardown := setupMockedTestServer(t)
+	defer teardown()
+	server.TestSpanner.PutExecutionTime(MethodCommitTransaction, SimulatedExecutionTime{
+		Errors:    []error{status.Error(codes.Internal, "stream terminated by RST_STREAM with error code: INTERNAL_ERROR")},
+		KeepError: true,
+	})
+	ctx, cancel := context.WithTimeout(context.Background(), 200*time.Millisecond)
+	defer cancel()
+	attempts := 0
+	_, err := client.ReadWriteTransaction(ctx, func(ctx context.Context, tx *ReadWriteTransaction) error {
+		attempts++
+		return tx.BufferWrite([]*Mutation{Insert("FOO", []string{"ID"}, []interface{}{int64(1)})})
+	})
+	var outcome *TransactionOutcomeUnknownError
+	if !errors.As(err, &outcome) {
+		t.Fatalf("error mismatch\nGot: %v\nWant: TransactionOutcomeUnknownError", err)
+	}
+	if g, w := attempts, 1; g != w {
+		t.Fatalf("attempt count mismatch\nGot: %v\nWant: %v", g, w)
+	}
+}
+
+func TestClient_ReadWriteTransaction_CommitOtherInternalError(t *testing.T) {
+	t.Parallel()
+	server, client, teardown := setupMockedTestServer(t)
+	defer teardown()
+	server.TestSpanner.PutExecutionTime(MethodCommitTransaction, SimulatedExecutionTime{
+		Errors: []error{status.Error(codes.Internal, "some other internal error")},
+	})
+	attempts := 0
+	_, err := client.ReadWriteTransaction(context.Background(), func(ctx context.Context, tx *ReadWriteTransaction) error {
+		attempts++
+		return tx.BufferWrite([]*Mutation{Insert("FOO", []string{"ID"}, []interface{}{int64(1)})})
+	})
+	if g, w := ErrCode(err), codes.Internal; g != w {
+		t.Fatalf("error code mismatch\nGot: %v\nWant: %v", g, w)
+	}
+	if g, w := attempts, 1; g != w {
+		t.Fatalf("attempt count mismatch\nGot: %v\nWant: %v", g, w)
+	}
+	commits := 0
+	for _, req := range drainRequestsFromServer(server.TestSpanner) {
+		if _, ok := req.(*sppb.CommitRequest); ok {
+			commits++
+		}
+	}
+	if g, w := commits, 1; g != w {
+		t.Fatalf("commit count mismatch\nGot: %v\nWant: %v", g, w)
+	}
+}
+
 func TestClient_ReadWriteTransaction_DMLAborted(t *testing.T) {
 	t.Parallel()
 	server, client, teardown := setupMockedTestServer(t)
