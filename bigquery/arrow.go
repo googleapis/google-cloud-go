@@ -214,6 +214,10 @@ func convertArrowValue(col arrow.Array, i int, ft arrow.DataType, fs *FieldSchem
 		return convertBasicType(fmt.Sprintf("%v", v), fs.Type)
 	case *arrow.BinaryType:
 		v := col.(*array.Binary).Value(i)
+		if fs.Type == BytesFieldType {
+			// Copy, because v points into the Arrow buffer of the record.
+			return append([]byte{}, v...), nil
+		}
 		encoded := base64.StdEncoding.EncodeToString(v)
 		return convertBasicType(encoded, fs.Type)
 	case *arrow.StringType:
