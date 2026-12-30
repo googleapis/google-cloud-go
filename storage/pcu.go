@@ -375,12 +375,19 @@ func (s *pcuState) uploadPart(task uploadTask) (*ObjectHandle, *ObjectAttrs, err
 	var (
 		partHandle *ObjectHandle
 		partAttrs  *ObjectAttrs
+		// maxSent is the most bytes any attempt handed to the stream; retries
+		// resend the same bytes, so it is not summed across attempts.
+		maxSent int64
 	)
+	// Carry userProject on part handles so compose sources and cleanup deletes
+	// work on Requester Pays buckets.
+	bkt := s.w.o.c.Bucket(s.w.o.bucket).UserProject(s.w.o.userProject)
 	err := run(ctx, func(ctx context.Context) error {
-		h := s.w.o.c.Bucket(s.w.o.bucket).Object(newPartName(tmpObjectPrefix, s.w.o.object, task.partNumber))
+		h := bkt.Object(newPartName(tmpObjectPrefix, s.w.o.object, task.partNumber))
 		attrs, sent, err := s.writePartOnce(ctx, gc, h.object, buf)
+		maxSent = max(maxSent, sent)
 		if err != nil {
-			if sent {
+			if sent > 0 {
 				s.recordFailedPartAttempt(h, err)
 			}
 			return err
@@ -391,11 +398,15 @@ func (s *pcuState) uploadPart(task uploadTask) (*ObjectHandle, *ObjectAttrs, err
 	// Map a gRPC Canceled status to context.Canceled only when the upload was
 	// really canceled: setError ignores context.Canceled, so mapping a
 	// server-sent CANCELLED would silently drop the part.
-	if err != nil && s.ctx.Err() != nil {
+	if err != nil && errors.Is(s.ctx.Err(), context.Canceled) {
 		err = checkCanceled(err)
 	}
 
-	op.recordRequestBodySize(ctx, "WriteObject", task.size, err)
+	bodySize := task.size
+	if err != nil {
+		bodySize = maxSent
+	}
+	op.recordRequestBodySize(ctx, "WriteObject", bodySize, err)
 	op.recordOp(ctx, err)
 	endSpan(ctx, err)
 	if err != nil {
@@ -405,9 +416,9 @@ func (s *pcuState) uploadPart(task uploadTask) (*ObjectHandle, *ObjectAttrs, err
 }
 
 // writePartOnce uploads buf as a new object named name in one BidiWriteObject
-// stream, without retries. sent reports whether any request reached the
-// stream, in which case the object may exist even if an error is returned.
-func (s *pcuState) writePartOnce(ctx context.Context, gc *grpcStorageClient, name string, buf []byte) (_ *ObjectAttrs, sent bool, _ error) {
+// stream, without retries. sent is the number of bytes handed to the stream;
+// if it is non-zero, the object may exist even if an error is returned.
+func (s *pcuState) writePartOnce(ctx context.Context, gc *grpcStorageClient, name string, buf []byte) (_ *ObjectAttrs, sent int64, _ error) {
 	attrs := &ObjectAttrs{
 		Name:          name,
 		Size:          int64(len(buf)),
@@ -423,7 +434,7 @@ func (s *pcuState) writePartOnce(ctx context.Context, gc *grpcStorageClient, nam
 	}
 	// DoesNotExist makes each attempt idempotent and never overwrites an object.
 	if err := applyCondsProto("WriteObject", defaultGen, &Conditions{DoesNotExist: true}, spec); err != nil {
-		return nil, false, err
+		return nil, 0, err
 	}
 
 	ctx, cancel := context.WithCancel(ctx)
@@ -434,7 +445,7 @@ func (s *pcuState) writePartOnce(ctx context.Context, gc *grpcStorageClient, nam
 	ctx = gRPCWriteRequestParams{bucket: s.w.o.bucket}.apply(ctx)
 	stream, err := gc.raw.BidiWriteObject(ctx, gc.settings.gax...)
 	if err != nil {
-		return nil, false, err
+		return nil, 0, err
 	}
 
 	var fullCRC uint32
@@ -453,8 +464,13 @@ func (s *pcuState) writePartOnce(ctx context.Context, gc *grpcStorageClient, nam
 			req.CommonObjectRequestParams = toProtoCommonObjectRequestParams(s.w.o.encryptionKey)
 		}
 		if !s.w.DisableAutoChecksum {
-			req.GetChecksummedData().Crc32C = proto.Uint32(crc32.Checksum(chunk, crc32cTable))
-			fullCRC = crc32.Update(fullCRC, crc32cTable, chunk)
+			chunkCRC := crc32.Checksum(chunk, crc32cTable)
+			req.GetChecksummedData().Crc32C = proto.Uint32(chunkCRC)
+			if off == 0 {
+				fullCRC = chunkCRC
+			} else {
+				fullCRC = crc32.Update(fullCRC, crc32cTable, chunk)
+			}
 			if req.FinishWrite {
 				req.ObjectChecksums = &storagepb.ObjectChecksums{Crc32C: proto.Uint32(fullCRC)}
 			}
@@ -466,14 +482,14 @@ func (s *pcuState) writePartOnce(ctx context.Context, gc *grpcStorageClient, nam
 			}
 			return nil, sent, err
 		}
-		sent = true
+		sent += int64(len(chunk))
 		if req.FinishWrite {
+			// CloseSend never fails in grpc-go; Recv reports the stream status.
+			_ = stream.CloseSend()
 			break
 		}
 		off = end
 	}
-	// CloseSend never fails in grpc-go; let Recv report the stream status.
-	_ = stream.CloseSend()
 
 	var resource *storagepb.Object
 	for {
@@ -489,6 +505,9 @@ func (s *pcuState) writePartOnce(ctx context.Context, gc *grpcStorageClient, nam
 		}
 	}
 	if resource == nil {
+		// The stream ended cleanly, so the interceptor recorded this attempt as
+		// OK; attribute the retry to a connection error instead of UNKNOWN.
+		metricsStateFromContext(ctx).retryState().recordFailure(grpcRetryInfo(ctx), "CONNECTION_ERROR")
 		return nil, sent, fmt.Errorf("storage: part upload ended without an object resource: %w", io.ErrUnexpectedEOF)
 	}
 	if resource.GetSize() != int64(len(buf)) {
@@ -763,7 +782,7 @@ func (s *pcuState) composeParts() error {
 				h := hex.EncodeToString(generateRandomBytes(4))
 				compName := path.Join(tmpObjectPrefix, fmt.Sprintf("int-%s-lv%d-%d", h, level, idx))
 
-				interHandle := s.w.o.c.Bucket(s.w.o.bucket).Object(compName)
+				interHandle := s.w.o.c.Bucket(s.w.o.bucket).UserProject(s.w.o.userProject).Object(compName)
 				// DoesNotExist makes the compose idempotent so transient errors are retried.
 				// It's set on a copy so interHandle (later used as a compose source and
 				// cleanup target) carries no precondition.

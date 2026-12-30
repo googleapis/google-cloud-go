@@ -37,6 +37,8 @@ import (
 	"github.com/google/go-cmp/cmp/cmpopts"
 	gax "github.com/googleapis/gax-go/v2"
 	"go.opentelemetry.io/otel/sdk/metric/metricdata"
+	"google.golang.org/api/option"
+	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
@@ -1318,7 +1320,23 @@ type pcuRecordedPartWrite struct {
 	idempotencyTokens []string
 	apiClientHeaders  []string
 	failed            bool
+	// Wire shape of the stream, checked by the direct BidiWriteObject tests.
+	maxChunk      int
+	offsetsOK     bool
+	appendable    bool
+	chunkCRCs     int
+	chunkCRCsOK   bool
+	objectCRC     *uint32
+	requestParams []string
+	userProject   []string
 }
+
+// Sentinel partWriteErrs values: errFakeNoResource ends the stream cleanly
+// without a resource, and errFakeWrongSize returns a resource with a wrong size.
+var (
+	errFakeNoResource = errors.New("fake: no resource")
+	errFakeWrongSize  = errors.New("fake: wrong size")
+)
 
 type pcuFakeGRPCServer struct {
 	storagepb.UnimplementedStorageServer
@@ -1328,6 +1346,7 @@ type pcuFakeGRPCServer struct {
 	partWrites            []pcuRecordedPartWrite
 	composeReqs           []*storagepb.ComposeObjectRequest
 	deleteReqs            []*storagepb.DeleteObjectRequest
+	deleteUserProjects    []string
 	wantDeletes           int
 	deletesDone           chan struct{}
 	failFirstIntermediate bool
@@ -1354,10 +1373,15 @@ func (s *pcuFakeGRPCServer) BidiWriteObject(stream storagepb.Storage_BidiWriteOb
 	var csek *storagepb.CommonObjectRequestParams
 	var totalSize int64
 	var crc uint32
+	var maxChunk, chunkCRCs int
+	offsetsOK, chunkCRCsOK := true, true
+	var objectCRC *uint32
 
 	md, _ := metadata.FromIncomingContext(stream.Context())
 	idempotencyTokens := append([]string(nil), md.Get(idempotencyHeaderKey)...)
 	apiClientHeaders := append([]string(nil), md.Get(xGoogHeaderKey)...)
+	requestParams := append([]string(nil), md.Get("x-goog-request-params")...)
+	userProject := append([]string(nil), md.Get("x-goog-user-project")...)
 
 	s.mu.Lock()
 	injectErr := s.nextPartWriteErrLocked()
@@ -1382,6 +1406,14 @@ func (s *pcuFakeGRPCServer) BidiWriteObject(stream storagepb.Storage_BidiWriteOb
 			idempotencyTokens: idempotencyTokens,
 			apiClientHeaders:  apiClientHeaders,
 			failed:            failed,
+			maxChunk:          maxChunk,
+			offsetsOK:         offsetsOK,
+			appendable:        spec.GetAppendable(),
+			chunkCRCs:         chunkCRCs,
+			chunkCRCsOK:       chunkCRCsOK,
+			objectCRC:         objectCRC,
+			requestParams:     requestParams,
+			userProject:       userProject,
 		})
 	}
 
@@ -1398,8 +1430,19 @@ func (s *pcuFakeGRPCServer) BidiWriteObject(stream storagepb.Storage_BidiWriteOb
 			csek = req.GetCommonObjectRequestParams()
 		}
 		if data := req.GetChecksummedData().GetContent(); len(data) > 0 {
+			if req.GetWriteOffset() != totalSize {
+				offsetsOK = false
+			}
+			maxChunk = max(maxChunk, len(data))
+			if c := req.GetChecksummedData().Crc32C; c != nil {
+				chunkCRCs++
+				chunkCRCsOK = chunkCRCsOK && *c == crc32.Checksum(data, crc32cTable)
+			}
 			totalSize += int64(len(data))
 			crc = crc32.Update(crc, crc32cTable, data)
+		}
+		if oc := req.GetObjectChecksums(); oc != nil && oc.Crc32C != nil {
+			objectCRC = oc.Crc32C
 		}
 
 		if injectErr != nil && failEarly {
@@ -1414,14 +1457,23 @@ func (s *pcuFakeGRPCServer) BidiWriteObject(stream storagepb.Storage_BidiWriteOb
 				return status.Error(codes.InvalidArgument, "missing WriteObjectSpec")
 			}
 			s.mu.Lock()
-			if injectErr != nil {
+			if errors.Is(injectErr, errFakeNoResource) {
+				recordPartWriteLocked(0, true)
+				s.mu.Unlock()
+				return nil
+			}
+			size := totalSize
+			failed := false
+			if errors.Is(injectErr, errFakeWrongSize) {
+				size, failed = totalSize+1, true
+			} else if injectErr != nil {
 				recordPartWriteLocked(0, true)
 				s.mu.Unlock()
 				return injectErr
 			}
 			s.nextGen++
 			gen := s.nextGen
-			recordPartWriteLocked(gen, false)
+			recordPartWriteLocked(gen, failed)
 			s.mu.Unlock()
 
 			return stream.Send(&storagepb.BidiWriteObjectResponse{
@@ -1429,7 +1481,7 @@ func (s *pcuFakeGRPCServer) BidiWriteObject(stream storagepb.Storage_BidiWriteOb
 					Resource: &storagepb.Object{
 						Bucket:     spec.GetResource().GetBucket(),
 						Name:       spec.GetResource().GetName(),
-						Size:       totalSize,
+						Size:       size,
 						Generation: gen,
 						KmsKey:     spec.GetResource().GetKmsKey(),
 					},
@@ -1466,6 +1518,8 @@ func (s *pcuFakeGRPCServer) DeleteObject(ctx context.Context, req *storagepb.Del
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.deleteReqs = append(s.deleteReqs, req)
+	md, _ := metadata.FromIncomingContext(ctx)
+	s.deleteUserProjects = append(s.deleteUserProjects, strings.Join(md.Get("x-goog-user-project"), ","))
 	if s.deletesDone != nil && len(s.deleteReqs) == s.wantDeletes {
 		close(s.deletesDone)
 	}
@@ -1744,6 +1798,7 @@ func TestPCU_PartUploadRetry(t *testing.T) {
 		maxConcurrency       int
 		partWriteErrs        []error
 		failPartBeforeFinish bool
+		disableAutoChecksum  bool
 		wantPartWrites       int
 		wantWinningParts     int
 	}{
@@ -1770,6 +1825,21 @@ func TestPCU_PartUploadRetry(t *testing.T) {
 			wantPartWrites:   5, // first two streams fail, then all 3 parts succeed
 			wantWinningParts: 3,
 		},
+		{
+			name:             "no_resource_retried",
+			payload:          bytes.Repeat([]byte("f"), minPartSize),
+			partWriteErrs:    []error{errFakeNoResource},
+			wantPartWrites:   2, // stream ends without a resource, retry succeeds
+			wantWinningParts: 1,
+		},
+		{
+			name:                "disable_auto_checksum",
+			payload:             bytes.Repeat([]byte("g"), minPartSize),
+			partWriteErrs:       []error{status.Error(codes.Internal, "transient")},
+			disableAutoChecksum: true,
+			wantPartWrites:      2,
+			wantWinningParts:    1,
+		},
 	}
 
 	for _, tc := range tests {
@@ -1779,14 +1849,16 @@ func TestPCU_PartUploadRetry(t *testing.T) {
 				partWriteErrs:        append([]error(nil), tc.partWriteErrs...),
 				failPartBeforeFinish: tc.failPartBeforeFinish,
 			}
-			client := newBufconnGRPCClient(t, srv)
 			cm, mr := newTestMetrics(t, false)
+			_, streamInt := metricsInterceptors(cm)
+			client := newBufconnGRPCClient(t, srv, option.WithGRPCDialOption(grpc.WithChainStreamInterceptor(streamInt)))
 			client.tc = &metricsStorageClient{storageClient: client.tc, metrics: cm}
 
 			// Default RetryIdempotent with no precondition on the final object:
 			// temporary part uploads must still retry transient errors.
-			obj := client.Bucket("my-bucket").Object("retry-dest")
+			obj := client.Bucket("my-bucket").UserProject("my-project").Object("retry-dest")
 			w := newTestPCUWriter(t.Context(), obj)
+			w.DisableAutoChecksum = tc.disableAutoChecksum
 			if tc.maxConcurrency > 0 {
 				w.ParallelUploadConfig.MaxConcurrency = tc.maxConcurrency
 			}
@@ -1808,20 +1880,50 @@ func TestPCU_PartUploadRetry(t *testing.T) {
 			}
 
 			// Each part records exactly one successful WriteObject operation and one
-			// request body size, no matter how many attempts it took.
-			got := collectMetrics(t, mr)
-			ops, _ := got["gcp.storage.client.operations"].Data.(metricdata.Sum[int64])
-			gotOps := map[string]int64{}
-			for _, dp := range ops.DataPoints {
-				if op, _ := dp.Attributes.Value(storageOperationAttr); op.AsString() == "WriteObject" {
-					errType, _ := dp.Attributes.Value("error.type")
-					gotOps[errType.AsString()] += dp.Value
+			// request body size, no matter how many attempts it took. Per-attempt
+			// metrics come from the stream interceptor.
+			wantFailed := tc.wantPartWrites - tc.wantWinningParts
+			rpcErrs := 0
+			for _, e := range tc.partWriteErrs {
+				if e != nil && !errors.Is(e, errFakeNoResource) {
+					rpcErrs++
 				}
 			}
-			if diff := cmp.Diff(map[string]int64{"OK": int64(tc.wantWinningParts)}, gotOps); diff != "" {
+			got := collectMetrics(t, mr)
+			if diff := cmp.Diff(map[string]int64{"OK": int64(tc.wantWinningParts)}, writeObjectCounts(t, got, "gcp.storage.client.operations")); diff != "" {
 				t.Errorf("WriteObject operations by error.type mismatch (-want +got):\n%s", diff)
 			}
-			sizes, _ := got["gcp.storage.client.request.body.size"].Data.(metricdata.Histogram[int64])
+			sumCounts := func(m map[string]int64) (n int64) {
+				for _, v := range m {
+					n += v
+				}
+				return n
+			}
+			if n := sumCounts(writeObjectCounts(t, got, "gcp.storage.client.attempts")); n != int64(tc.wantPartWrites) {
+				t.Errorf("WriteObject attempts = %d, want %d", n, tc.wantPartWrites)
+			}
+			if n := sumCounts(writeObjectCounts(t, got, "gcp.storage.client.errors")); n != int64(rpcErrs) {
+				t.Errorf("WriteObject errors = %d, want %d", n, rpcErrs)
+			}
+			retries := writeObjectCounts(t, got, "gcp.storage.client.retries")
+			if n := sumCounts(retries); n != int64(wantFailed) || retries["UNKNOWN"] != 0 {
+				t.Errorf("WriteObject retries by error.type = %v, want %d total and none UNKNOWN", retries, wantFailed)
+			}
+			durations, ok := got["gcp.client.request.duration"].Data.(metricdata.Histogram[float64])
+			if !ok {
+				t.Fatalf("gcp.client.request.duration data = %T, want Histogram[float64]", got["gcp.client.request.duration"].Data)
+			}
+			for _, dp := range durations.DataPoints {
+				if op, _ := dp.Attributes.Value(storageOperationAttr); op.AsString() == "WriteObject" {
+					if m, _ := dp.Attributes.Value("rpc.method"); m.AsString() != "google.storage.v2.Storage/BidiWriteObject" {
+						t.Errorf("WriteObject request.duration rpc.method = %q, want BidiWriteObject", m.AsString())
+					}
+				}
+			}
+			sizes, ok := got["gcp.storage.client.request.body.size"].Data.(metricdata.Histogram[int64])
+			if !ok {
+				t.Fatalf("request.body.size data = %T, want Histogram[int64]", got["gcp.storage.client.request.body.size"].Data)
+			}
 			var sizeCount uint64
 			var sizeSum int64
 			for _, dp := range sizes.DataPoints {
@@ -1874,6 +1976,26 @@ func TestPCU_PartUploadRetry(t *testing.T) {
 				attempt, _ := strconv.Atoi(m[0][2])
 				attemptsByToken[m[0][1]] = append(attemptsByToken[m[0][1]], attempt)
 
+				// Wire shape of the direct BidiWriteObject stream.
+				if pw.maxChunk > maxPerMessageWriteSize || !pw.offsetsOK || pw.appendable {
+					t.Errorf("partWrites[%d] maxChunk=%d offsetsOK=%v appendable=%v, want <= %d, contiguous, false", i, pw.maxChunk, pw.offsetsOK, pw.appendable, maxPerMessageWriteSize)
+				}
+				if !strings.Contains(strings.Join(pw.requestParams, "&"), "bucket=projects/_/buckets/my-bucket") {
+					t.Errorf("partWrites[%d] x-goog-request-params = %v, want bucket routing", i, pw.requestParams)
+				}
+				if !slices.Equal(pw.userProject, []string{"my-project"}) {
+					t.Errorf("partWrites[%d] x-goog-user-project = %v, want [my-project]", i, pw.userProject)
+				}
+				if tc.disableAutoChecksum {
+					if pw.chunkCRCs != 0 || pw.objectCRC != nil {
+						t.Errorf("partWrites[%d] sent %d chunk CRCs and object CRC %v with DisableAutoChecksum, want none", i, pw.chunkCRCs, pw.objectCRC)
+					}
+				} else if !pw.chunkCRCsOK || pw.chunkCRCs == 0 {
+					t.Errorf("partWrites[%d] chunk CRCs = %d (valid=%v), want all chunks checksummed", i, pw.chunkCRCs, pw.chunkCRCsOK)
+				} else if !pw.failed && (pw.objectCRC == nil || *pw.objectCRC != pw.payloadCRC) {
+					t.Errorf("partWrites[%d] object CRC = %v, want %#x", i, pw.objectCRC, pw.payloadCRC)
+				}
+
 				if pw.failed {
 					failedNames = append(failedNames, pw.name)
 				} else {
@@ -1895,7 +2017,6 @@ func TestPCU_PartUploadRetry(t *testing.T) {
 				}
 			}
 
-			wantFailed := tc.wantPartWrites - tc.wantWinningParts
 			if len(failedNames) != wantFailed {
 				t.Fatalf("failed part writes = %d, want %d", len(failedNames), wantFailed)
 			}
@@ -1937,11 +2058,37 @@ func TestPCU_PartUploadRetry(t *testing.T) {
 			if diff := cmp.Diff(failedNames, gotDeleted, cmpopts.SortSlices(func(a, b string) bool { return a < b })); diff != "" {
 				t.Errorf("cleanup deletes mismatch, want only failed part attempts (-want +got):\n%s", diff)
 			}
+			for i, up := range srv.deleteUserProjects {
+				if up != "my-project" {
+					t.Errorf("deleteReqs[%d] x-goog-user-project = %q, want my-project", i, up)
+				}
+			}
 		})
 	}
 }
 
 var invocationHeaderRE = regexp.MustCompile(`gccl-invocation-id/(\S+) gccl-attempt-count/(\d+)`)
+
+// writeObjectCounts sums the int64 counter name for the WriteObject
+// operation, keyed by error.type.
+func writeObjectCounts(t *testing.T, got map[string]metricdata.Metrics, name string) map[string]int64 {
+	t.Helper()
+	counts := map[string]int64{}
+	if got[name].Data == nil {
+		return counts // Counters with no recordings are not exported.
+	}
+	sum, ok := got[name].Data.(metricdata.Sum[int64])
+	if !ok {
+		t.Fatalf("%s data = %T, want Sum[int64]", name, got[name].Data)
+	}
+	for _, dp := range sum.DataPoints {
+		if op, _ := dp.Attributes.Value(storageOperationAttr); op.AsString() == "WriteObject" {
+			errType, _ := dp.Attributes.Value("error.type")
+			counts[errType.AsString()] += dp.Value
+		}
+	}
+	return counts
+}
 
 func newTestPCUWriter(ctx context.Context, obj *ObjectHandle) *Writer {
 	w := obj.NewWriter(ctx)
@@ -2036,6 +2183,7 @@ func TestPCU_PartUploadRetryPolicy(t *testing.T) {
 		partWriteErrs      []error
 		partWriteAlwaysErr error
 		wantErrCode        codes.Code
+		wantErr            error
 		wantAttempts       int
 		wantDeletes        int
 	}{
@@ -2114,6 +2262,24 @@ func TestPCU_PartUploadRetryPolicy(t *testing.T) {
 			wantAttempts:  1,
 			wantDeletes:   0,
 		},
+		{
+			// A server-sent CANCELLED with a live upload context must fail the
+			// upload instead of being dropped as context.Canceled.
+			name:          "server_canceled_with_active_context",
+			objRetryOpts:  []RetryOption{WithBackoff(fastBackoff)},
+			partWriteErrs: []error{status.Error(codes.Canceled, "server cancelled")},
+			wantErrCode:   codes.Canceled,
+			wantAttempts:  1,
+			wantDeletes:   1,
+		},
+		{
+			name:          "size_mismatch_not_retried",
+			objRetryOpts:  []RetryOption{WithBackoff(fastBackoff)},
+			partWriteErrs: []error{errFakeWrongSize},
+			wantErr:       errFinalizedSizeMismatch,
+			wantAttempts:  1,
+			wantDeletes:   1,
+		},
 	}
 
 	for _, tc := range tests {
@@ -2150,12 +2316,19 @@ func TestPCU_PartUploadRetryPolicy(t *testing.T) {
 
 			err := w.Close()
 
-			if tc.wantErrCode == codes.OK {
+			switch {
+			case tc.wantErr != nil:
+				if !errors.Is(err, tc.wantErr) {
+					t.Fatalf("Writer.Close() = %v, want errors.Is(%v)", err, tc.wantErr)
+				}
+			case tc.wantErrCode == codes.OK:
 				if err != nil {
 					t.Fatalf("Writer.Close() = %v, want nil", err)
 				}
-			} else if gotCode := status.Code(err); gotCode != tc.wantErrCode {
-				t.Fatalf("status.Code(Writer.Close()) = %v (err=%v), want %v", gotCode, err, tc.wantErrCode)
+			default:
+				if gotCode := status.Code(err); gotCode != tc.wantErrCode {
+					t.Fatalf("status.Code(Writer.Close()) = %v (err=%v), want %v", gotCode, err, tc.wantErrCode)
+				}
 			}
 
 			waitCleanup()
@@ -2163,7 +2336,12 @@ func TestPCU_PartUploadRetryPolicy(t *testing.T) {
 			srv.mu.Lock()
 			gotAttempts := len(srv.partWrites)
 			gotDeletes := len(srv.deleteReqs)
+			gotComposes := len(srv.composeReqs)
 			srv.mu.Unlock()
+
+			if err != nil && gotComposes != 0 {
+				t.Errorf("composeReqs = %d after failed upload, want 0", gotComposes)
+			}
 
 			if gotAttempts != tc.wantAttempts {
 				t.Errorf("part upload attempts = %d, want %d", gotAttempts, tc.wantAttempts)
