@@ -22,7 +22,9 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"cloud.google.com/go/auth/internal/jwt"
@@ -541,76 +543,130 @@ func TestNew2LOTokenProvider_Validate(t *testing.T) {
 }
 
 type countingTestProvider struct {
+	mu    sync.Mutex
 	count int
+	calls int
+	block <-chan struct{}
+}
+
+func (tp *countingTestProvider) setBlock(ch <-chan struct{}) {
+	tp.mu.Lock()
+	defer tp.mu.Unlock()
+	tp.block = ch
+}
+
+func (tp *countingTestProvider) callCount() int {
+	tp.mu.Lock()
+	defer tp.mu.Unlock()
+	return tp.calls
 }
 
 func (tp *countingTestProvider) Token(ctx context.Context) (*Token, error) {
+	tp.mu.Lock()
+	block := tp.block
+	tp.mu.Unlock()
+	if block != nil {
+		select {
+		case <-block:
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		}
+	}
+
+	tp.mu.Lock()
+	defer tp.mu.Unlock()
 	tok := &Token{
 		Value: fmt.Sprint(tp.count),
 		// Set expiry to count times seconds from now, so that as count increases
 		// to 2, token state changes from stale to fresh.
-		Expiry: time.Now().Add(time.Duration(tp.count) * time.Second),
+		Expiry: timeNow().Add(time.Duration(tp.count) * time.Second),
 	}
 	tp.count++
+	tp.calls++
 	return tok, nil
 }
 
 func TestComputeTokenProvider_NonBlockingRefresh(t *testing.T) {
-	// Freeze now for consistent results.
-	now := time.Now()
-	timeNow = func() time.Time { return now }
-	defer func() { timeNow = time.Now }()
-	tp := NewCachedTokenProvider(&countingTestProvider{count: 1}, &CachedTokenProviderOptions{
-		// EarlyTokenRefresh ensures that token with early expiry just less than 2 seconds before now is already stale.
-		ExpireEarly: 1990 * time.Millisecond,
+	synctest.Test(t, func(t *testing.T) {
+		// Freeze now for consistent results.
+		now := time.Now()
+		timeNow = func() time.Time { return now }
+		defer func() { timeNow = time.Now }()
+
+		provider := &countingTestProvider{count: 1}
+		tp := NewCachedTokenProvider(provider, &CachedTokenProviderOptions{
+			// ExpireEarly ensures that token with early expiry just less than 2 seconds before now is already stale.
+			ExpireEarly: 1990 * time.Millisecond,
+		})
+		ctp := tp.(*cachedTokenProvider)
+		if state := ctp.tokenState(); state != invalid {
+			t.Errorf("initial tokenState() = %d, want %d", state, invalid)
+		}
+		freshToken, err := tp.Token(t.Context())
+		if err != nil {
+			t.Fatalf("initial tp.Token() failed: %v", err)
+		}
+		if state := ctp.tokenState(); state != stale {
+			t.Errorf("post-initial tokenState() = %d, want %d", state, stale)
+		}
+		if want := "1"; freshToken.Value != want {
+			t.Errorf("initial tp.Token().Value = %q, want %q", freshToken.Value, want)
+		}
+
+		// Block the async refresh so Token must return the stale token
+		// immediately without racing the background update.
+		block := make(chan struct{})
+		var unblockOnce sync.Once
+		unblock := func() { unblockOnce.Do(func() { close(block) }) }
+		defer func() {
+			unblock()
+			synctest.Wait()
+		}()
+		provider.setBlock(block)
+
+		staleToken, err := tp.Token(t.Context())
+		if err != nil {
+			t.Fatalf("stale tp.Token() failed: %v", err)
+		}
+		synctest.Wait()
+		if state := ctp.tokenState(); state != stale {
+			t.Errorf("while refreshing tokenState() = %d, want %d", state, stale)
+		}
+		if want := "1"; staleToken.Value != want {
+			t.Errorf("stale tp.Token().Value = %q, want %q", staleToken.Value, want)
+		}
+
+		// Allow async refresh to complete and update the cached token.
+		unblock()
+		synctest.Wait()
+
+		freshToken2, err := tp.Token(t.Context())
+		if err != nil {
+			t.Fatalf("post-refresh tp.Token() failed: %v", err)
+		}
+		if state := ctp.tokenState(); state != fresh {
+			t.Errorf("post-refresh tokenState() = %d, want %d", state, fresh)
+		}
+		if want := "2"; freshToken2.Value != want {
+			t.Errorf("post-refresh tp.Token().Value = %q, want %q", freshToken2.Value, want)
+		}
+
+		// Verify a subsequent call on a fresh token does not trigger another refresh.
+		freshToken3, err := tp.Token(t.Context())
+		if err != nil {
+			t.Fatalf("second post-refresh tp.Token() failed: %v", err)
+		}
+		synctest.Wait()
+		if state := ctp.tokenState(); state != fresh {
+			t.Errorf("second post-refresh tokenState() = %d, want %d", state, fresh)
+		}
+		if want := "2"; freshToken3.Value != want {
+			t.Errorf("second post-refresh tp.Token().Value = %q, want %q", freshToken3.Value, want)
+		}
+		if got, want := provider.callCount(), 2; got != want {
+			t.Errorf("provider.callCount() = %d, want %d", got, want)
+		}
 	})
-	if state := tp.(*cachedTokenProvider).tokenState(); state != invalid {
-		t.Errorf("got %d, want %d", state, invalid)
-	}
-	freshToken, err := tp.Token(context.Background())
-	if err != nil {
-		t.Fatal(err)
-	}
-	if state := tp.(*cachedTokenProvider).tokenState(); state != stale {
-		t.Errorf("got %d, want %d", state, stale)
-	}
-	if want := "1"; freshToken.Value != want {
-		t.Errorf("got %q, want %q", freshToken.Value, want)
-	}
-	staleToken, err := tp.Token(context.Background())
-	if err != nil {
-		t.Fatal(err)
-	}
-	if state := tp.(*cachedTokenProvider).tokenState(); state != stale {
-		t.Errorf("got %d, want %d", state, stale)
-	}
-	if want := "1"; staleToken.Value != want {
-		t.Errorf("got %q, want %q", staleToken.Value, want)
-	}
-	// Allow time for async refresh.
-	time.Sleep(100 * time.Millisecond)
-	freshToken2, err := tp.Token(context.Background())
-	if err != nil {
-		t.Fatal(err)
-	}
-	if state := tp.(*cachedTokenProvider).tokenState(); state != fresh {
-		t.Errorf("got %d, want %d", state, fresh)
-	}
-	if want := "2"; freshToken2.Value != want {
-		t.Errorf("got %q, want %q", freshToken2.Value, want)
-	}
-	// Allow time for 2nd async refresh.
-	time.Sleep(100 * time.Millisecond)
-	freshToken3, err := tp.Token(context.Background())
-	if err != nil {
-		t.Fatal(err)
-	}
-	if state := tp.(*cachedTokenProvider).tokenState(); state != fresh {
-		t.Errorf("got %d, want %d", state, fresh)
-	}
-	if want := "2"; freshToken3.Value != want {
-		t.Errorf("got %q, want %q", freshToken3.Value, want)
-	}
 }
 
 func TestComputeTokenProvider_BlockingRefresh(t *testing.T) {
