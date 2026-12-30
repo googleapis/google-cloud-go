@@ -17,16 +17,21 @@
 package transport
 
 import (
+	"context"
 	"crypto/tls"
 	"fmt"
 	"net"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 
 	"cloud.google.com/go/auth/credentials"
 	"cloud.google.com/go/auth/internal"
+	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/propagation"
+	"go.opentelemetry.io/otel/trace"
 )
 
 // knownKeys provides keys for reading telemetry attributes from Context.
@@ -157,4 +162,99 @@ func BaseTransport() *http.Transport {
 		TLSHandshakeTimeout:   10 * time.Second,
 		ExpectContinueTimeout: 1 * time.Second,
 	}
+}
+
+// DefaultPropagator returns a [propagation.TextMapPropagator] that checks the
+// global OpenTelemetry propagator on every call and delegates to it when it is
+// non-nil and defines at least one field. Otherwise, unless OTEL_PROPAGATORS is
+// set (non-empty) and either contains "none" or omits "tracecontext"
+// (case-insensitive, comma-separated, evaluated when DefaultPropagator is
+// called), it falls back to W3C Trace Context ([propagation.TraceContext]). In
+// fallback mode, Inject skips writing both traceparent and tracestate when a
+// non-empty traceparent entry is already present on the carrier.
+func DefaultPropagator() propagation.TextMapPropagator {
+	return defaultPropagator{envDisabled: isPropagatorDisabledByEnv()}
+}
+
+type defaultPropagator struct {
+	envDisabled bool
+}
+
+func isPropagatorDisabledByEnv() bool {
+	hasToken := false
+	hasTraceContext := false
+	for part := range strings.SplitSeq(os.Getenv("OTEL_PROPAGATORS"), ",") {
+		token := strings.TrimSpace(part)
+		if token == "" {
+			continue
+		}
+		hasToken = true
+		if strings.EqualFold(token, "none") {
+			return true
+		}
+		if strings.EqualFold(token, "tracecontext") {
+			hasTraceContext = true
+		}
+	}
+	return hasToken && !hasTraceContext
+}
+
+// activeGlobalPropagator returns the global OpenTelemetry propagator if it is
+// non-nil and defines at least one field, or nil otherwise.
+func activeGlobalPropagator() propagation.TextMapPropagator {
+	p := otel.GetTextMapPropagator()
+	switch p.(type) {
+	case nil:
+		return nil
+	// Fast path for standard propagators to avoid calling Fields() on every call.
+	case propagation.TraceContext, *propagation.TraceContext,
+		propagation.Baggage, *propagation.Baggage:
+		return p
+	}
+	if len(p.Fields()) > 0 {
+		return p
+	}
+	return nil
+}
+
+func hasTraceparent(carrier propagation.TextMapCarrier) bool {
+	// Use canonical "Traceparent" on HeaderCarrier to avoid per-request
+	// textproto.CanonicalMIMEHeaderKey allocations on HTTP requests.
+	if hc, ok := carrier.(propagation.HeaderCarrier); ok {
+		return hc.Get("Traceparent") != ""
+	}
+	return carrier.Get("traceparent") != ""
+}
+
+func (d defaultPropagator) Inject(ctx context.Context, carrier propagation.TextMapCarrier) {
+	if p := activeGlobalPropagator(); p != nil {
+		p.Inject(ctx, carrier)
+		return
+	}
+	if d.envDisabled || !trace.SpanContextFromContext(ctx).IsValid() || hasTraceparent(carrier) {
+		return
+	}
+	propagation.TraceContext{}.Inject(ctx, carrier)
+}
+
+func (d defaultPropagator) Extract(ctx context.Context, carrier propagation.TextMapCarrier) context.Context {
+	if p := activeGlobalPropagator(); p != nil {
+		return p.Extract(ctx, carrier)
+	}
+	if d.envDisabled {
+		return ctx
+	}
+	return propagation.TraceContext{}.Extract(ctx, carrier)
+}
+
+func (d defaultPropagator) Fields() []string {
+	if p := otel.GetTextMapPropagator(); p != nil {
+		if fields := p.Fields(); len(fields) > 0 {
+			return fields
+		}
+	}
+	if d.envDisabled {
+		return nil
+	}
+	return propagation.TraceContext{}.Fields()
 }

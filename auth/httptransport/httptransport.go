@@ -185,6 +185,10 @@ type InternalOptions struct {
 	// It should only be used internally by generated clients. Callers should not
 	// modify the map after it is passed in.
 	TelemetryAttributes map[string]string
+	// EnableTraceContextFallback sends W3C Trace Context headers when no global
+	// OpenTelemetry propagator is set. It has no effect when DisableTelemetry is
+	// true or when OTEL_PROPAGATORS disables tracecontext.
+	EnableTraceContextFallback bool
 }
 
 // AddAuthorizationMiddleware adds a middleware to the provided client's

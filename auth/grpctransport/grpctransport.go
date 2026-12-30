@@ -261,6 +261,10 @@ type InternalOptions struct {
 	// It should only be used internally by generated clients. Callers should not
 	// modify the map after it is passed in.
 	TelemetryAttributes map[string]string
+	// EnableTraceContextFallback sends W3C Trace Context metadata when no global
+	// OpenTelemetry propagator is set. It has no effect when DisableTelemetry is
+	// true or when OTEL_PROPAGATORS disables tracecontext.
+	EnableTraceContextFallback bool
 }
 
 // Dial returns a GRPCClientConnPool that can be used to communicate with a
@@ -386,9 +390,10 @@ func dial(ctx context.Context, secure bool, opts *Options) (*grpc.ClientConn, er
 		}
 	}
 
-	// Add tracing, but before the other options, so that clients can override the
-	// gRPC stats handler.
-	// This assumes that gRPC options are processed in order, left to right.
+	// Add tracing before caller options. grpc.WithStatsHandler appends handlers
+	// into a combined handler rather than overriding them, so callers adding a
+	// custom stats handler or per-client propagator via GRPCDialOpts should set
+	// DisableTelemetry to avoid running this default handler alongside it.
 	grpcOpts = addOpenTelemetryStatsHandler(grpcOpts, opts, transportCreds.Endpoint)
 	grpcOpts = append(grpcOpts, opts.GRPCDialOpts...)
 
@@ -474,8 +479,12 @@ func addOpenTelemetryStatsHandler(dialOpts []grpc.DialOption, opts *Options, end
 		host, port := extractHostPort(endpoint)
 		dialOpts = append(dialOpts, grpc.WithChainUnaryInterceptor(openTelemetryUnaryClientInterceptor(host, port)))
 	}
+	var otelOpts []otelgrpc.Option
+	if opts.InternalOptions != nil && opts.InternalOptions.EnableTraceContextFallback {
+		otelOpts = append(otelOpts, otelgrpc.WithPropagators(transport.DefaultPropagator()))
+	}
 	if !gax.IsFeatureEnabled("TRACING") && !gax.IsFeatureEnabled("LOGGING") {
-		return append(dialOpts, grpc.WithStatsHandler(otelgrpc.NewClientHandler()))
+		return append(dialOpts, grpc.WithStatsHandler(otelgrpc.NewClientHandler(otelOpts...)))
 	}
 	var staticAttrs []attribute.KeyValue
 	var scopedLogger *slog.Logger
@@ -494,7 +503,6 @@ func addOpenTelemetryStatsHandler(dialOpts []grpc.DialOption, opts *Options, end
 			scopedLogger = scopedLogger.With(staticLogAttrs...)
 		}
 	}
-	var otelOpts []otelgrpc.Option
 	if gax.IsFeatureEnabled("TRACING") {
 		otelOpts = append(otelOpts, otelgrpc.WithSpanAttributes(staticAttrs...))
 	}
