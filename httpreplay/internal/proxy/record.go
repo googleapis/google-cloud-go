@@ -51,6 +51,7 @@ type Proxy struct {
 	Initial []byte
 
 	mproxy        *martian.Proxy
+	listener      net.Listener
 	filename      string          // for log
 	logger        *Logger         // for recording only
 	ignoreHeaders map[string]bool // headers the user has asked to ignore
@@ -136,6 +137,7 @@ func (p *Proxy) start(port int) error {
 		return err
 	}
 	p.URL = &url.URL{Scheme: "http", Host: l.Addr().String()}
+	p.listener = l
 	go p.mproxy.Serve(l)
 	return nil
 }
@@ -203,6 +205,10 @@ func (p *Proxy) IgnoreHeader(h string) {
 // Close closes the proxy. If the proxy is recording, it also writes the log.
 func (p *Proxy) Close() error {
 	p.mproxy.Close()
+	p.listener.Close()
+	if tr, ok := p.mproxy.GetRoundTripper().(*http.Transport); ok {
+		tr.CloseIdleConnections()
+	}
 	if p.logger != nil {
 		return p.writeLog()
 	}
