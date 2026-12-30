@@ -380,12 +380,14 @@ func (s *pcuState) uploadPart(task uploadTask) (*ObjectHandle, *ObjectAttrs, err
 		pw.ChunkSize = 0 // Force single-shot upload for parts.
 
 		if _, err := pw.Write(task.buffer[:task.size]); err != nil {
-			opened := pw.opened
-			// Close the writer to clean up state and close its trace span.
-			_ = pw.Close()
 			failedOp = "write"
-			if opened {
+			if pw.opened {
+				_ = pw.Close()
 				s.recordFailedPartAttempt(h, err)
+			} else {
+				// Close would call openWriter again and could upload an untracked
+				// 0-byte part, so only end the span.
+				pw.markClosed(err)
 			}
 			return err
 		}
@@ -596,6 +598,11 @@ func (s *pcuState) close() error {
 		s.mu.Unlock()
 
 		if err != nil {
+			return
+		}
+		// setError ignores context.Canceled, so a cancellation during part
+		// retries leaves firstErr nil; don't compose or create an empty object.
+		if err = s.ctx.Err(); err != nil {
 			return
 		}
 
