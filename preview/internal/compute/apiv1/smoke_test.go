@@ -36,7 +36,7 @@ import (
 
 var projectId = testutil.ProjID()
 var defaultZone = "us-central1-a"
-var image = "projects/debian-cloud/global/images/family/debian-12"
+var image = "projects/ubuntu-os-cloud/global/images/family/ubuntu-2404-lts-amd64"
 
 func TestCreateGetPutPatchListInstance(t *testing.T) {
 	if testing.Short() {
