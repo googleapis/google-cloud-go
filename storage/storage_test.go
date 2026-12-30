@@ -867,6 +867,46 @@ func dummyKey(kind string) []byte {
 	return slurp
 }
 
+func TestObjectAttrsProjectionHTTP(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		projection *Projection
+		want       string
+	}{
+		{name: "no_acl", projection: new(ProjectionNoACL), want: "noAcl"},
+		{name: "original", want: "full"},
+		{name: "full", projection: new(ProjectionFull), want: "full"},
+		{name: "default", projection: new(ProjectionDefault), want: "full"},
+		{name: "unknown", projection: new(Projection(-1)), want: "full"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var got string
+			rt := roundTripFunc(func(req *http.Request) (*http.Response, error) {
+				if req.Method == http.MethodGet && req.URL.Path == "/storage/v1/b/bucket/o/object" {
+					got = req.URL.Query().Get("projection")
+				}
+				return &http.Response{StatusCode: http.StatusOK, Body: bodyReader(`{}`)}, nil
+			})
+			client, err := NewClient(t.Context(), option.WithHTTPClient(&http.Client{Transport: rt}))
+			if err != nil {
+				t.Fatalf("NewClient() failed: %v", err)
+			}
+			defer client.Close()
+			obj := client.Bucket("bucket").Object("object")
+			noACL := obj.Projection(ProjectionNoACL)
+			if tc.projection != nil {
+				obj = noACL.Projection(*tc.projection)
+			}
+			if _, err := obj.Attrs(t.Context()); err != nil {
+				t.Fatalf("Attrs() failed: %v", err)
+			}
+			if got != tc.want {
+				t.Errorf("Attrs() projection = %q, want %q", got, tc.want)
+			}
+		})
+	}
+}
+
 func TestObjectNames(t *testing.T) {
 	t.Parallel()
 	// Naming requirements: https://cloud.google.com/storage/docs/bucket-naming

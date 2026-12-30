@@ -2776,6 +2776,43 @@ func TestIntegration_ConditionalDownload(t *testing.T) {
 	})
 }
 
+func TestIntegration_ObjectAttrsProjection(t *testing.T) {
+	ctx := skipExtraReadAPIs(t.Context(), "no downloads in test")
+	multiTransportTest(ctx, t, func(t *testing.T, ctx context.Context, bucket, _ string, client *Client) {
+		h := testHelper{t}
+		bkt := client.Bucket(bucket)
+		uniform := h.mustBucketAttrs(bkt).UniformBucketLevelAccess.Enabled
+		obj := bkt.Object("attrs-projection")
+		w := obj.NewWriter(ctx)
+		h.mustWrite(w, []byte("data"))
+		defer h.mustDeleteObject(obj)
+		for _, tc := range []struct {
+			name    string
+			obj     *ObjectHandle
+			wantACL bool
+		}{
+			{name: "default", obj: obj, wantACL: true},
+			{name: "full", obj: obj.Projection(ProjectionFull), wantACL: true},
+			{name: "no_acl", obj: obj.Projection(ProjectionNoACL), wantACL: false},
+		} {
+			attrs, err := tc.obj.Attrs(ctx)
+			if err != nil {
+				t.Errorf("%s: Attrs() failed: %v", tc.name, err)
+				continue
+			}
+			if attrs.Name != obj.ObjectName() || attrs.Generation != w.Attrs().Generation {
+				t.Errorf("%s: Attrs() returned (%q, %d), want (%q, %d)", tc.name, attrs.Name, attrs.Generation, obj.ObjectName(), w.Attrs().Generation)
+			}
+			if uniform && tc.wantACL {
+				continue
+			}
+			if (len(attrs.ACL) > 0) != tc.wantACL || (attrs.Owner != "") != tc.wantACL {
+				t.Errorf("%s: Attrs() returned %d ACL rules and owner %q, want both present: %t", tc.name, len(attrs.ACL), attrs.Owner, tc.wantACL)
+			}
+		}
+	})
+}
+
 func TestIntegration_ObjectIteration(t *testing.T) {
 	t.Skip("b/453096525")
 	ctx := skipExtraReadAPIs(context.Background(), "no reads in test")

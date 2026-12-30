@@ -350,6 +350,7 @@ type getObjectParams struct {
 	encryptionKey  []byte
 	conds          *Conditions
 	softDeleted    bool
+	projection     Projection
 }
 
 type updateObjectParams struct {
