@@ -42,11 +42,11 @@ Two `OpenTable("t")` calls dedup on this key and return handles backed by the sa
 
 ### 2. All Session Pools on a `SessionClient` share one channel pool
 
-- `sessionClient` owns exactly one `ChannelPool` (`client.go:126-160`), one gRPC stub bound to that pool, and one `ClientConfigurationManager` polling through the same stub.
-- Every `*SessionPoolImpl` constructed by that `SessionClient` — regardless of resource (table/AV/MatView) or direction (read/write) — dials via that single channel pool. Session traffic is fanned out **inside** the pool (across sub-channels sized by `ChannelPool.MinServerCount` / `MaxServerCount` / `PerServerSessionCount`), not per-pool.
+- `sessionClient` owns one logical session channel pool (`client.go`), one gRPC stub bound to that pool, and one `ClientConfigurationManager` polling through the same stub. When DirectAccess is compatible at startup, that logical pool is a `*FallbackChannelPool` wrapping the primary DirectAccess `ManagedSessionChannelPool` and a lazily initialized CloudPath `ManagedSessionChannelPool` fallback (zero idle CloudPath connections while DirectAccess remains healthy); otherwise it is a single CloudPath `ManagedSessionChannelPool`.
+- Every `*SessionPoolImpl` constructed by that `SessionClient` — regardless of resource (table/AV/MatView) or direction (read/write) — dials via that single logical channel pool. Session traffic is fanned out **inside** the active pool (across sub-channels sized by `ChannelPool.MinServerCount` / `MaxServerCount` / `PerServerSessionCount`), not per-pool.
 - The session channel pool is **distinct from the classic (data-plane) channel pool**. Mixed-mode `bigtable.Client` holds both: the classic pool warmed with pingAndWarm, and the session pool warmed with `getClientConfigDirectAccessChecker` (no priming). The `Diverter` (`SESSION_POOL_SPEC.md #3`) is what routes each user call to one or the other.
-- Standalone `NewSessionClient` skips the classic pool entirely — one channel pool per client, one stub, one config manager. All session traffic — vRPC, `GetClientConfiguration` polls, `OpenSession` streams — goes through it.
-- Teardown: `SessionClient.Close()` closes every `SessionPoolImpl`, then the shared channel pool, then the metrics factory. `backgroundCancel` unwinds every per-pool goroutine parented on the client's background ctx.
+- Standalone `NewSessionClient` skips the classic pool entirely — one logical channel pool per client, one stub, one config manager. All session traffic — vRPC, `GetClientConfiguration` polls, `OpenSession` streams — goes through it.
+- Teardown: `SessionClient.Close()` detaches channel-pool config listeners, stops `ClientConfigurationManager`, closes every `SessionPoolImpl`, then closes the shared channel pool (stopping `FallbackChannelPool`'s check loop and every attached scale monitor before closing primary and any lazily created fallback pools), then shuts down the metrics factory. `backgroundCancel` unwinds every remaining client-scoped goroutine parented on the client's background ctx.
 
 ### 3. `GetClientConfiguration` is the authoritative source for pool load and shape
 
@@ -57,7 +57,7 @@ Every knob that governs a session pool's **size, admission, load-balancing, and 
 | `Session.SessionDiversionConfiguration` (`GlobalDiversion` or `PerScopeDiversion` for `"method:Bigtable.<Method>"`) | Fraction of traffic (globally or per served method scope) the `Diverter` sends via session pools vs classic, emitted via `AddSessionDiversionListener` → `Diverter.ApplySessionClientConfiguration`. Deprecated `Session.SessionLoad` is ignored; absent or empty `SessionDiversionConfiguration` resolves to `0` across all served scopes. |
 | `Session.ChannelPool.MinServerCount` / `MaxServerCount` | Channel-pool sizing bounds. |
 | `Session.ChannelPool.PerServerSessionCount` | Target sessions per sub-channel; drives the pool's steady-state session count. |
-| `Session.ChannelPool.DirectAccessCheckInterval` / `DirectAccessErrorThreshold` | DirectAccess health probe cadence + trip threshold. |
+| `Session.ChannelPool.Mode` (`DirectAccessWithFallback` / `DirectAccessOnly`) | Controls `FallbackChannelPool`: `DirectAccessWithFallback` (`ErrorRateThreshold`, `CheckInterval`) enables periodic primary→fallback switching on session-open failure rate; `DirectAccessOnly` disables fallback and switches back to primary (`FALLBACK_DISABLE`). |
 | `Session.SessionPool.Headroom` (0.0–1.0) | Slack above in-use count that `PoolSizer` maintains; drives scale-up decisions. |
 | `Session.SessionPool.MinSessionCount` / `MaxSessionCount` | Hard bounds on the pool's active session count. |
 | `Session.SessionPool.NewSessionCreationBudget` / `NewSessionCreationPenalty` | Concurrency gate + failure back-off on new `OpenSession` calls (feeds `AdaptiveSessionThrottler`). |

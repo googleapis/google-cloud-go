@@ -114,6 +114,20 @@ Four OTel histograms live on a **separate tracer type** — `sessionTracer` (`bi
 - **Session-tracer metrics have different observability semantics from attempt-scoped metrics.** They answer "how healthy are my sessions?" (uptime, close reasons, open latency), not "how healthy was this operation?" Dashboards mixing them need explicit cross-join documentation — invariant #1's axes don't transitively cover invariant #3.
 - **The four histograms are declared and registered together** in `InitializeSessionMetrics` even though `transport_latencies` is per-vRPC and the other three are per-session-lifetime. Java parity: `MetricRegistry` groups them the same way. Splitting them across two init paths would just add a race window without buying anything.
 
+---
+
+### 4. `channel_fallback_count` is emitted exclusively by `PoolFallbackListener` on `FallbackChannelPool` transitions
+
+`FallbackChannelPool` (`bigtable/internal/transport/fallback_channel_pool.go`) reports pool switches via `NewChannelFallbackMetricListener(meterProvider, logger)` (`bigtable/internal/transport/fallback_metrics.go`), registering an `Int64Counter` named `channel_fallback_count` under `clientMeterName` (`bigtable.googleapis.com/internal/client/`), unit `"1"`, description `"Number of fallback occurrences."` (exported as `bigtable.googleapis.com/internal/client/channel_fallback_count`, matching Java's `ClientChannelPoolFallbackCount`).
+
+| Label | Values |
+|---|---|
+| `from` | Transport type name of the pool being left (`"session_directpath"` or `"session_cloudpath"`) |
+| `to` | Transport type name of the pool being entered (`"session_cloudpath"` or `"session_directpath"`) |
+| `reason` | `"ERROR_RATE"` (primary→fallback) or `"FALLBACK_DISABLE"` (fallback→primary on disable) |
+
+- **No duplicate startup metrics on lazy fallback pools:** Lazily created secondary CloudPath pools MUST use `NewNoOpDirectAccessChecker()` and `WithSuppressStartupMetrics()` so they never re-emit `direct_access/compatible`, `startup_time`, or duplicate `Pacemaker` samples already owned by the primary pool.
+
 Ownership matrix additions live in `SESSION_COMPONENT_SPEC.md` Part C.
 
 ---
