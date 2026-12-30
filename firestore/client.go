@@ -82,6 +82,7 @@ type Client struct {
 	databaseID               string        // A client is tied to a single database.
 	readSettings             *readSettings // readSettings allows setting a snapshot time to read the database
 	UsesEmulator             bool          // a boolean that indicates if the client is using the emulator
+	isREST                   bool          // whether this client uses the REST transport
 	alwaysUseImplicitOrderBy bool          // configuration flag to always append implicit OrderBy clauses
 }
 
@@ -96,7 +97,7 @@ func normalizeEmulatorAddress(addr string) string {
 }
 
 // newClient creates a new Firestore client, using the given createClient function to create the underlying client.
-func newClient(ctx context.Context, projectID string, createClient func(ctx context.Context, opts ...option.ClientOption) (*vkit.Client, error), supportsEmulator bool, opts ...option.ClientOption) (*Client, error) {
+func newClient(ctx context.Context, projectID string, createClient func(ctx context.Context, opts ...option.ClientOption) (*vkit.Client, error), isREST bool, opts ...option.ClientOption) (*Client, error) {
 	if projectID == "" {
 		return nil, errors.New("firestore: projectID was empty")
 	}
@@ -104,7 +105,7 @@ func newClient(ctx context.Context, projectID string, createClient func(ctx cont
 	var usesEmulator bool
 	// If this environment variable is defined, configure the client to talk to the emulator.
 	if addr := os.Getenv("FIRESTORE_EMULATOR_HOST"); addr != "" {
-		if !supportsEmulator {
+		if isREST {
 			return nil, fmt.Errorf("firestore: emulator is not supported for this client type")
 		}
 
@@ -127,7 +128,7 @@ func newClient(ctx context.Context, projectID string, createClient func(ctx cont
 		if projectID == "" {
 			projectID = "dummy-emulator-firestore-project"
 		}
-	} else {
+	} else if !isREST {
 		o = []option.ClientOption{
 			option.WithGRPCDialOption(grpc.WithDefaultCallOptions(
 				grpc.MaxCallRecvMsgSize(math.MaxInt32),
@@ -154,18 +155,19 @@ func newClient(ctx context.Context, projectID string, createClient func(ctx cont
 		databaseID:   DefaultDatabaseID,
 		readSettings: &readSettings{},
 		UsesEmulator: usesEmulator,
+		isREST:       isREST,
 	}
 	return c, nil
 }
 
 // NewClient creates a new Firestore client that uses the given project.
 func NewClient(ctx context.Context, projectID string, opts ...option.ClientOption) (*Client, error) {
-	return newClient(ctx, projectID, vkit.NewClient, true, opts...)
+	return newClient(ctx, projectID, vkit.NewClient, false, opts...)
 }
 
 // NewRESTClient creates a new Firestore client that uses the REST API.
 func NewRESTClient(ctx context.Context, projectID string, opts ...option.ClientOption) (*Client, error) {
-	return newClient(ctx, projectID, vkit.NewRESTClient, false, opts...)
+	return newClient(ctx, projectID, vkit.NewRESTClient, true, opts...)
 }
 
 // NewClientWithDatabase creates a new Firestore client that accesses the
