@@ -21,7 +21,10 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"hash/crc32"
+	"io"
 	"log"
+	"net/http"
 	"path"
 	"runtime"
 	"sort"
@@ -29,9 +32,12 @@ import (
 	"time"
 
 	"cloud.google.com/go/storage/experimental"
+	"cloud.google.com/go/storage/internal/apiv2/storagepb"
 	gax "github.com/googleapis/gax-go/v2"
+	"go.opentelemetry.io/otel/attribute"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/proto"
 )
 
 const (
@@ -348,65 +354,147 @@ func (s *pcuState) recordFailedPartAttempt(h *ObjectHandle, err error) {
 	s.mu.Unlock()
 }
 
+// uploadPart uploads one part as a single WriteObject operation. run() retries
+// failed attempts under a fresh part name, so every attempt shares one metrics
+// operation, span, and invocation ID.
 func (s *pcuState) uploadPart(task uploadTask) (*ObjectHandle, *ObjectAttrs, error) {
+	gc := s.w.grpcClient()
+	if gc == nil {
+		return nil, nil, errors.New("storage: parallel upload requires a gRPC client")
+	}
+	ctx, _ := startSpanWithObject(s.ctx, s.w.o.c, s.w.o.bucket, s.w.o.object, "Object.Writer")
+	if span, ok := recordingSpan(ctx); ok {
+		span.SetAttributes(attribute.String("gcp.storage.write.mode", "oneshot"))
+	}
+	var op *metricsState
+	if mc, ok := s.w.o.c.tc.(*metricsStorageClient); ok {
+		ctx, op = mc.metrics.startOperation(ctx, "WriteObject", mc.isHTTP)
+	}
+
+	buf := task.buffer[:task.size]
 	var (
 		partHandle *ObjectHandle
 		partAttrs  *ObjectAttrs
 	)
-	failedOp := "upload"
-
-	retryCfg := s.partRetryConfig()
-	err := run(s.ctx, func(_ context.Context) error {
-		partName := newPartName(tmpObjectPrefix, s.w.o.object, task.partNumber)
-		h := s.w.o.c.Bucket(s.w.o.bucket).Object(partName)
-
-		// Configure preconditions, encryption, and RetryNever on a copy so h
-		// remains clean for compose sources and cleanup deletes.
-		writeHandle := h.If(Conditions{DoesNotExist: true}).Key(s.w.o.encryptionKey)
-		// ChunkSize=0 uses zero-copy oneshot writes that cannot retry inside
-		// gRPCWriter; outer run() owns retries with a fresh part name. Assign a
-		// fresh retryConfig rather than calling Retryer(), which mutates in place.
-		writeHandle.retry = &retryConfig{policy: RetryNever}
-
-		// Pass s.ctx rather than run's callback ctx so setInvocationHeaders is
-		// applied only once by the inner Writer without stacking duplicate headers.
-		pw := writeHandle.NewWriter(s.ctx)
-		pw.ObjectAttrs.Name = partName
-		pw.ObjectAttrs.Size = task.size
-		pw.ObjectAttrs.KMSKeyName = s.w.ObjectAttrs.KMSKeyName
-		pw.ObjectAttrs.ACL = s.w.ObjectAttrs.ACL
-		pw.ObjectAttrs.PredefinedACL = s.w.ObjectAttrs.PredefinedACL
-		pw.DisableAutoChecksum = s.w.DisableAutoChecksum
-		pw.ChunkSize = 0 // Force single-shot upload for parts.
-
-		if _, err := pw.Write(task.buffer[:task.size]); err != nil {
-			failedOp = "write"
-			if pw.opened {
-				_ = pw.Close()
+	err := run(ctx, func(ctx context.Context) error {
+		h := s.w.o.c.Bucket(s.w.o.bucket).Object(newPartName(tmpObjectPrefix, s.w.o.object, task.partNumber))
+		attrs, sent, err := s.writePartOnce(ctx, gc, h.object, buf)
+		if err != nil {
+			if sent {
 				s.recordFailedPartAttempt(h, err)
-			} else {
-				// Close would call openWriter again and could upload an untracked
-				// 0-byte part, so only end the span.
-				pw.markClosed(err)
 			}
 			return err
 		}
-
-		if err := pw.Close(); err != nil {
-			failedOp = "close"
-			s.recordFailedPartAttempt(h, err)
-			return err
-		}
-
-		partHandle = h
-		partAttrs = pw.Attrs()
+		partHandle, partAttrs = h, attrs
 		return nil
-	}, retryCfg, true, withOperation("WriteObject"), withBucket(s.w.o.bucket), withObject(s.w.o.object))
-	if err != nil {
-		return nil, nil, fmt.Errorf("failed to %s part %d: %w", failedOp, task.partNumber, err)
+	}, s.partRetryConfig(), true, withOperation("WriteObject"), withBucket(s.w.o.bucket), withObject(s.w.o.object))
+	// Map a gRPC Canceled status to context.Canceled only when the upload was
+	// really canceled: setError ignores context.Canceled, so mapping a
+	// server-sent CANCELLED would silently drop the part.
+	if err != nil && s.ctx.Err() != nil {
+		err = checkCanceled(err)
 	}
 
+	op.recordRequestBodySize(ctx, "WriteObject", task.size, err)
+	op.recordOp(ctx, err)
+	endSpan(ctx, err)
+	if err != nil {
+		return nil, nil, fmt.Errorf("failed to upload part %d: %w", task.partNumber, err)
+	}
 	return partHandle, partAttrs, nil
+}
+
+// writePartOnce uploads buf as a new object named name in one BidiWriteObject
+// stream, without retries. sent reports whether any request reached the
+// stream, in which case the object may exist even if an error is returned.
+func (s *pcuState) writePartOnce(ctx context.Context, gc *grpcStorageClient, name string, buf []byte) (_ *ObjectAttrs, sent bool, _ error) {
+	attrs := &ObjectAttrs{
+		Name:          name,
+		Size:          int64(len(buf)),
+		ContentType:   http.DetectContentType(buf),
+		KMSKeyName:    s.w.ObjectAttrs.KMSKeyName,
+		ACL:           s.w.ObjectAttrs.ACL,
+		PredefinedACL: s.w.ObjectAttrs.PredefinedACL,
+	}
+	spec := &storagepb.WriteObjectSpec{
+		Resource:      attrs.toProtoObject(s.w.o.bucket),
+		PredefinedAcl: attrs.PredefinedACL,
+		Appendable:    proto.Bool(false),
+	}
+	// DoesNotExist makes each attempt idempotent and never overwrites an object.
+	if err := applyCondsProto("WriteObject", defaultGen, &Conditions{DoesNotExist: true}, spec); err != nil {
+		return nil, false, err
+	}
+
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	if s.w.o.userProject != "" {
+		ctx = setUserProjectMetadata(ctx, s.w.o.userProject)
+	}
+	ctx = gRPCWriteRequestParams{bucket: s.w.o.bucket}.apply(ctx)
+	stream, err := gc.raw.BidiWriteObject(ctx, gc.settings.gax...)
+	if err != nil {
+		return nil, false, err
+	}
+
+	var fullCRC uint32
+	for off := 0; ; {
+		end := min(off+maxPerMessageWriteSize, len(buf))
+		chunk := buf[off:end]
+		req := &storagepb.BidiWriteObjectRequest{
+			WriteOffset: int64(off),
+			Data: &storagepb.BidiWriteObjectRequest_ChecksummedData{
+				ChecksummedData: &storagepb.ChecksummedData{Content: chunk},
+			},
+			FinishWrite: end == len(buf),
+		}
+		if off == 0 {
+			req.FirstMessage = &storagepb.BidiWriteObjectRequest_WriteObjectSpec{WriteObjectSpec: spec}
+			req.CommonObjectRequestParams = toProtoCommonObjectRequestParams(s.w.o.encryptionKey)
+		}
+		if !s.w.DisableAutoChecksum {
+			req.GetChecksummedData().Crc32C = proto.Uint32(crc32.Checksum(chunk, crc32cTable))
+			fullCRC = crc32.Update(fullCRC, crc32cTable, chunk)
+			if req.FinishWrite {
+				req.ObjectChecksums = &storagepb.ObjectChecksums{Crc32C: proto.Uint32(fullCRC)}
+			}
+		}
+		if err := stream.Send(req); err != nil {
+			if errors.Is(err, io.EOF) {
+				// The server ended the stream; Recv returns its status.
+				break
+			}
+			return nil, sent, err
+		}
+		sent = true
+		if req.FinishWrite {
+			break
+		}
+		off = end
+	}
+	// CloseSend never fails in grpc-go; let Recv report the stream status.
+	_ = stream.CloseSend()
+
+	var resource *storagepb.Object
+	for {
+		resp, err := stream.Recv()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return nil, sent, err
+		}
+		if r := resp.GetResource(); r != nil {
+			resource = r
+		}
+	}
+	if resource == nil {
+		return nil, sent, fmt.Errorf("storage: part upload ended without an object resource: %w", io.ErrUnexpectedEOF)
+	}
+	if resource.GetSize() != int64(len(buf)) {
+		return nil, sent, fmt.Errorf("storage: part upload persisted %d bytes, want %d: %w", resource.GetSize(), len(buf), errFinalizedSizeMismatch)
+	}
+	return newObjectFromProto(resource), sent, nil
 }
 
 func (s *pcuState) resultCollector() {
@@ -476,8 +564,9 @@ func (s *pcuState) write(p []byte) (int, error) {
 				case <-s.ctx.Done():
 					return total - len(p), s.ctx.Err()
 				case buf := <-s.bufferCh:
-					// select may pick bufferCh over ctx.Done; on cancellation, zeroCopyWrite
-					// can return while the oneshot sender is still reading the buffer.
+					// select may pick bufferCh over ctx.Done; don't reuse a pooled
+					// buffer once canceled, since gRPC stats handlers may still read
+					// sent messages lazily.
 					if err := s.ctx.Err(); err != nil {
 						return total - len(p), err
 					}

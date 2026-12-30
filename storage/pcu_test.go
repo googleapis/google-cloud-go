@@ -26,6 +26,7 @@ import (
 	"regexp"
 	"runtime"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -35,6 +36,7 @@ import (
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
 	gax "github.com/googleapis/gax-go/v2"
+	"go.opentelemetry.io/otel/sdk/metric/metricdata"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
@@ -1746,7 +1748,7 @@ func TestPCU_PartUploadRetry(t *testing.T) {
 		wantWinningParts     int
 	}{
 		{
-			name:             "transient_internal_on_tail_part_close",
+			name:             "transient_internal_on_tail_part",
 			payload:          append(bytes.Repeat([]byte("a"), minPartSize), bytes.Repeat([]byte("b"), 2<<20)...),
 			partWriteErrs:    []error{nil, status.Error(codes.Internal, "simulated transient internal error")},
 			wantPartWrites:   3, // part 1 ok, part 2 attempt 1 failed, part 2 attempt 2 ok
@@ -1778,6 +1780,8 @@ func TestPCU_PartUploadRetry(t *testing.T) {
 				failPartBeforeFinish: tc.failPartBeforeFinish,
 			}
 			client := newBufconnGRPCClient(t, srv)
+			cm, mr := newTestMetrics(t, false)
+			client.tc = &metricsStorageClient{storageClient: client.tc, metrics: cm}
 
 			// Default RetryIdempotent with no precondition on the final object:
 			// temporary part uploads must still retry transient errors.
@@ -1803,6 +1807,33 @@ func TestPCU_PartUploadRetry(t *testing.T) {
 				t.Errorf("defaultRetry mutated: maxRetryDuration=%v, backoff=%v", defaultRetry.maxRetryDuration, defaultRetry.backoff)
 			}
 
+			// Each part records exactly one successful WriteObject operation and one
+			// request body size, no matter how many attempts it took.
+			got := collectMetrics(t, mr)
+			ops, _ := got["gcp.storage.client.operations"].Data.(metricdata.Sum[int64])
+			gotOps := map[string]int64{}
+			for _, dp := range ops.DataPoints {
+				if op, _ := dp.Attributes.Value(storageOperationAttr); op.AsString() == "WriteObject" {
+					errType, _ := dp.Attributes.Value("error.type")
+					gotOps[errType.AsString()] += dp.Value
+				}
+			}
+			if diff := cmp.Diff(map[string]int64{"OK": int64(tc.wantWinningParts)}, gotOps); diff != "" {
+				t.Errorf("WriteObject operations by error.type mismatch (-want +got):\n%s", diff)
+			}
+			sizes, _ := got["gcp.storage.client.request.body.size"].Data.(metricdata.Histogram[int64])
+			var sizeCount uint64
+			var sizeSum int64
+			for _, dp := range sizes.DataPoints {
+				if op, _ := dp.Attributes.Value(storageOperationAttr); op.AsString() == "WriteObject" {
+					sizeCount += dp.Count
+					sizeSum += dp.Sum
+				}
+			}
+			if sizeCount != uint64(tc.wantWinningParts) || sizeSum != int64(len(tc.payload)) {
+				t.Errorf("WriteObject request.body.size count/sum = %d/%d, want %d/%d", sizeCount, sizeSum, tc.wantWinningParts, len(tc.payload))
+			}
+
 			srv.mu.Lock()
 			defer srv.mu.Unlock()
 
@@ -1811,7 +1842,8 @@ func TestPCU_PartUploadRetry(t *testing.T) {
 			}
 
 			seenNames := make(map[string]bool, len(srv.partWrites))
-			seenTokens := make(map[string]bool, len(srv.partWrites))
+			// attemptsByToken collects gccl-attempt-count values per invocation ID.
+			attemptsByToken := make(map[string][]int)
 			var failedNames []string
 			winning := make(map[string]pcuRecordedPartWrite)
 			for i, pw := range srv.partWrites {
@@ -1825,36 +1857,41 @@ func TestPCU_PartUploadRetry(t *testing.T) {
 				} else if *pw.ifGenMatch != 0 {
 					t.Errorf("partWrites[%d].ifGenMatch = %d, want 0 (DoesNotExist)", i, *pw.ifGenMatch)
 				}
-				if len(pw.idempotencyTokens) == 0 {
-					t.Errorf("partWrites[%d] missing %s header", i, idempotencyHeaderKey)
-				} else {
-					tok := pw.idempotencyTokens[0]
-					for _, got := range pw.idempotencyTokens[1:] {
-						if got != tok {
-							t.Errorf("partWrites[%d] stacked distinct %s values %v, want single invocation token", i, idempotencyHeaderKey, pw.idempotencyTokens)
-						}
-					}
-					if seenTokens[tok] {
-						t.Errorf("partWrites[%d] reused idempotency token %q across distinct part names", i, tok)
-					}
-					seenTokens[tok] = true
+				// Exactly one invocation header per attempt, matching the idempotency
+				// token (gapic may repeat the identical token value).
+				if len(pw.apiClientHeaders) != 1 || len(pw.idempotencyTokens) == 0 {
+					t.Fatalf("partWrites[%d] headers %s=%v %s=%v, want one invocation header and a token", i, xGoogHeaderKey, pw.apiClientHeaders, idempotencyHeaderKey, pw.idempotencyTokens)
 				}
-				if len(pw.apiClientHeaders) != 1 {
-					t.Errorf("partWrites[%d] %s count = %d (%v), want 1", i, xGoogHeaderKey, len(pw.apiClientHeaders), pw.apiClientHeaders)
-				} else {
-					hdr := pw.apiClientHeaders[0]
-					if got := strings.Count(hdr, "gccl-invocation-id/"); got != 1 {
-						t.Errorf("partWrites[%d] %s gccl-invocation-id count = %d (%q), want 1", i, xGoogHeaderKey, got, hdr)
-					}
-					if got := strings.Count(hdr, "gccl-attempt-count/"); got != 1 {
-						t.Errorf("partWrites[%d] %s gccl-attempt-count count = %d (%q), want 1", i, xGoogHeaderKey, got, hdr)
+				for _, tok := range pw.idempotencyTokens[1:] {
+					if tok != pw.idempotencyTokens[0] {
+						t.Errorf("partWrites[%d] stacked distinct %s values %v, want one token", i, idempotencyHeaderKey, pw.idempotencyTokens)
 					}
 				}
+				m := invocationHeaderRE.FindAllStringSubmatch(pw.apiClientHeaders[0], -1)
+				if len(m) != 1 || m[0][1] != pw.idempotencyTokens[0] {
+					t.Fatalf("partWrites[%d] %s = %q, want one invocation ID matching token %q", i, xGoogHeaderKey, pw.apiClientHeaders[0], pw.idempotencyTokens[0])
+				}
+				attempt, _ := strconv.Atoi(m[0][2])
+				attemptsByToken[m[0][1]] = append(attemptsByToken[m[0][1]], attempt)
 
 				if pw.failed {
 					failedNames = append(failedNames, pw.name)
 				} else {
 					winning[pw.name] = pw
+				}
+			}
+
+			// Retries of a part share one invocation ID and count attempts 1..n.
+			if len(attemptsByToken) != tc.wantWinningParts {
+				t.Errorf("distinct invocation IDs = %d, want one per part (%d)", len(attemptsByToken), tc.wantWinningParts)
+			}
+			for tok, got := range attemptsByToken {
+				slices.Sort(got)
+				for j, a := range got {
+					if a != j+1 {
+						t.Errorf("invocation %q attempt counts = %v, want 1..%d", tok, got, len(got))
+						break
+					}
 				}
 			}
 
@@ -1903,6 +1940,8 @@ func TestPCU_PartUploadRetry(t *testing.T) {
 		})
 	}
 }
+
+var invocationHeaderRE = regexp.MustCompile(`gccl-invocation-id/(\S+) gccl-attempt-count/(\d+)`)
 
 func newTestPCUWriter(ctx context.Context, obj *ObjectHandle) *Writer {
 	w := obj.NewWriter(ctx)
