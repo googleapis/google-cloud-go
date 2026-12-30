@@ -856,3 +856,57 @@ func TestStreamingPullKeepAlive_ReopenStream(t *testing.T) {
 		t.Fatalf("expected at least 2 streams opened, got %v", streamsOpened)
 	}
 }
+
+// When the server responds to keep alive pings but nothing is reading from the
+// stream, because Receive is blocked on flow control, test that the client
+// keeps the stream open.
+func TestStreamingPullKeepAlive_BlockedReceiveKeepsStream(t *testing.T) {
+	oldClient := clientPingInterval
+	oldServerPing := serverPingTimeoutDuration
+	oldServerMonitor := serverMonitorInterval
+
+	clientPingInterval = 100 * time.Millisecond
+	serverPingTimeoutDuration = 50 * time.Millisecond
+	serverMonitorInterval = 80 * time.Millisecond
+
+	t.Cleanup(func() {
+		clientPingInterval = oldClient
+		serverPingTimeoutDuration = oldServerPing
+		serverMonitorInterval = oldServerMonitor
+	})
+
+	c, srv := newFake(t)
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+
+	srv.Publish(fullyQualifiedTopicName, []byte("creating a topic"), nil)
+	_, err := c.SubscriptionAdminClient.CreateSubscription(ctx, &pb.Subscription{
+		Name:  fullyQualifiedSubName,
+		Topic: fullyQualifiedTopicName,
+	})
+	if err != nil {
+		t.Fatalf("failed to create subscription: %v", err)
+	}
+	srv.Publish(fullyQualifiedTopicName, []byte("msg"), nil)
+
+	iter := newMessageIterator(c.SubscriptionAdminClient, fullyQualifiedSubName, &pullOptions{
+		maxExtension: time.Minute,
+	})
+	var msgs []*Message
+	for len(msgs) == 0 {
+		if msgs, err = iter.receive(); err != nil {
+			t.Fatalf("receive: %v", err)
+		}
+	}
+
+	// Don't call receive again, like Receive does while it waits on flow control.
+	time.Sleep(3 * time.Second)
+	if got := iter.ps.openCount.Load(); got != 1 {
+		t.Errorf("got %d streams opened, want 1", got)
+	}
+
+	for _, m := range msgs {
+		m.Ack()
+	}
+	iter.stop()
+}

@@ -98,7 +98,10 @@ type messageIterator struct {
 	pingMu             sync.RWMutex
 	lastServerResponse time.Time
 	lastClientPing     time.Time
-	serverTimeout      time.Duration
+	// recvStart is when the current read from the stream began. It is zero when
+	// nothing is reading, such as when Receive is blocked on flow control.
+	recvStart     time.Time
+	serverTimeout time.Duration
 
 	// This mutex guards the structs related to lease extension.
 	mu          sync.Mutex
@@ -424,14 +427,21 @@ func (it *messageIterator) receive() ([]*Message, error) {
 // recvMessages pulls messages from the iterator's underlying pull stream.
 // It must not be called concurrently.
 func (it *messageIterator) recvMessages() ([]*pb.ReceivedMessage, error) {
+	it.pingMu.Lock()
+	it.recvStart = time.Now()
+	it.pingMu.Unlock()
+
 	res, err := it.ps.Recv()
+
+	it.pingMu.Lock()
+	it.recvStart = time.Time{}
+	if err == nil {
+		it.lastServerResponse = time.Now()
+	}
+	it.pingMu.Unlock()
 	if err != nil {
 		return nil, err
 	}
-
-	it.pingMu.Lock()
-	it.lastServerResponse = time.Now()
-	it.pingMu.Unlock()
 
 	// If the new exactly once settings are different than the current settings, update it.
 	it.eoMu.RLock()
@@ -1103,6 +1113,7 @@ func (it *messageIterator) checkServer() {
 	it.pingMu.RLock()
 	lastResponse := it.lastServerResponse
 	lastPing := it.lastClientPing
+	recvStart := it.recvStart
 	it.pingMu.RUnlock()
 
 	// if the latest ping happened recently (before server ping),
@@ -1113,6 +1124,13 @@ func (it *messageIterator) checkServer() {
 
 	// if the lastPing happened within the timeout, we pass this check.
 	if time.Since(lastPing) < it.serverTimeout {
+		return
+	}
+
+	// A response only counts once it has been read. If no read has been waiting
+	// for the whole timeout, such as when Receive is blocked on flow control, the
+	// response may be buffered but unread, so we pass this check.
+	if recvStart.IsZero() || time.Since(recvStart) < it.serverTimeout {
 		return
 	}
 
