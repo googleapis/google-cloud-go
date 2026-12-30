@@ -616,10 +616,69 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.UpdateApiConfig = append(client.CallOptions.UpdateApiConfig, gax.WithClientMetrics(metrics))
 		client.CallOptions.DeleteApiConfig = append(client.CallOptions.DeleteApiConfig, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "apigateway",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/apigateway/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "apigateway.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListGateways = append(client.CallOptions.ListGateways, gax.WithClientTracing(tracing))
+		client.CallOptions.GetGateway = append(client.CallOptions.GetGateway, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateGateway = append(client.CallOptions.CreateGateway, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateGateway = append(client.CallOptions.UpdateGateway, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteGateway = append(client.CallOptions.DeleteGateway, gax.WithClientTracing(tracing))
+		client.CallOptions.ListApis = append(client.CallOptions.ListApis, gax.WithClientTracing(tracing))
+		client.CallOptions.GetApi = append(client.CallOptions.GetApi, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateApi = append(client.CallOptions.CreateApi, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateApi = append(client.CallOptions.UpdateApi, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteApi = append(client.CallOptions.DeleteApi, gax.WithClientTracing(tracing))
+		client.CallOptions.ListApiConfigs = append(client.CallOptions.ListApiConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.GetApiConfig = append(client.CallOptions.GetApiConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateApiConfig = append(client.CallOptions.CreateApiConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateApiConfig = append(client.CallOptions.UpdateApiConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteApiConfig = append(client.CallOptions.DeleteApiConfig, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "apigateway",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/apigateway/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "apigateway.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListGateways = append(client.CallOptions.ListGateways, gax.WithClientLogging(logging))
+		client.CallOptions.GetGateway = append(client.CallOptions.GetGateway, gax.WithClientLogging(logging))
+		client.CallOptions.CreateGateway = append(client.CallOptions.CreateGateway, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateGateway = append(client.CallOptions.UpdateGateway, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteGateway = append(client.CallOptions.DeleteGateway, gax.WithClientLogging(logging))
+		client.CallOptions.ListApis = append(client.CallOptions.ListApis, gax.WithClientLogging(logging))
+		client.CallOptions.GetApi = append(client.CallOptions.GetApi, gax.WithClientLogging(logging))
+		client.CallOptions.CreateApi = append(client.CallOptions.CreateApi, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateApi = append(client.CallOptions.UpdateApi, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteApi = append(client.CallOptions.DeleteApi, gax.WithClientLogging(logging))
+		client.CallOptions.ListApiConfigs = append(client.CallOptions.ListApiConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.GetApiConfig = append(client.CallOptions.GetApiConfig, gax.WithClientLogging(logging))
+		client.CallOptions.CreateApiConfig = append(client.CallOptions.CreateApiConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateApiConfig = append(client.CallOptions.UpdateApiConfig, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteApiConfig = append(client.CallOptions.DeleteApiConfig, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -700,11 +759,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -721,26 +780,82 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListGateways = append(callOpts.ListGateways, gax.WithClientMetrics(metrics))
-		callOpts.GetGateway = append(callOpts.GetGateway, gax.WithClientMetrics(metrics))
-		callOpts.CreateGateway = append(callOpts.CreateGateway, gax.WithClientMetrics(metrics))
-		callOpts.UpdateGateway = append(callOpts.UpdateGateway, gax.WithClientMetrics(metrics))
-		callOpts.DeleteGateway = append(callOpts.DeleteGateway, gax.WithClientMetrics(metrics))
-		callOpts.ListApis = append(callOpts.ListApis, gax.WithClientMetrics(metrics))
-		callOpts.GetApi = append(callOpts.GetApi, gax.WithClientMetrics(metrics))
-		callOpts.CreateApi = append(callOpts.CreateApi, gax.WithClientMetrics(metrics))
-		callOpts.UpdateApi = append(callOpts.UpdateApi, gax.WithClientMetrics(metrics))
-		callOpts.DeleteApi = append(callOpts.DeleteApi, gax.WithClientMetrics(metrics))
-		callOpts.ListApiConfigs = append(callOpts.ListApiConfigs, gax.WithClientMetrics(metrics))
-		callOpts.GetApiConfig = append(callOpts.GetApiConfig, gax.WithClientMetrics(metrics))
-		callOpts.CreateApiConfig = append(callOpts.CreateApiConfig, gax.WithClientMetrics(metrics))
-		callOpts.UpdateApiConfig = append(callOpts.UpdateApiConfig, gax.WithClientMetrics(metrics))
-		callOpts.DeleteApiConfig = append(callOpts.DeleteApiConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListGateways = append(client.CallOptions.ListGateways, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetGateway = append(client.CallOptions.GetGateway, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateGateway = append(client.CallOptions.CreateGateway, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateGateway = append(client.CallOptions.UpdateGateway, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteGateway = append(client.CallOptions.DeleteGateway, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListApis = append(client.CallOptions.ListApis, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetApi = append(client.CallOptions.GetApi, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateApi = append(client.CallOptions.CreateApi, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateApi = append(client.CallOptions.UpdateApi, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteApi = append(client.CallOptions.DeleteApi, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListApiConfigs = append(client.CallOptions.ListApiConfigs, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetApiConfig = append(client.CallOptions.GetApiConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateApiConfig = append(client.CallOptions.CreateApiConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateApiConfig = append(client.CallOptions.UpdateApiConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteApiConfig = append(client.CallOptions.DeleteApiConfig, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "apigateway",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/apigateway/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "apigateway.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListGateways = append(client.CallOptions.ListGateways, gax.WithClientTracing(tracing))
+		client.CallOptions.GetGateway = append(client.CallOptions.GetGateway, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateGateway = append(client.CallOptions.CreateGateway, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateGateway = append(client.CallOptions.UpdateGateway, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteGateway = append(client.CallOptions.DeleteGateway, gax.WithClientTracing(tracing))
+		client.CallOptions.ListApis = append(client.CallOptions.ListApis, gax.WithClientTracing(tracing))
+		client.CallOptions.GetApi = append(client.CallOptions.GetApi, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateApi = append(client.CallOptions.CreateApi, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateApi = append(client.CallOptions.UpdateApi, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteApi = append(client.CallOptions.DeleteApi, gax.WithClientTracing(tracing))
+		client.CallOptions.ListApiConfigs = append(client.CallOptions.ListApiConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.GetApiConfig = append(client.CallOptions.GetApiConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateApiConfig = append(client.CallOptions.CreateApiConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateApiConfig = append(client.CallOptions.UpdateApiConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteApiConfig = append(client.CallOptions.DeleteApiConfig, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "apigateway",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/apigateway/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "apigateway.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListGateways = append(client.CallOptions.ListGateways, gax.WithClientLogging(logging))
+		client.CallOptions.GetGateway = append(client.CallOptions.GetGateway, gax.WithClientLogging(logging))
+		client.CallOptions.CreateGateway = append(client.CallOptions.CreateGateway, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateGateway = append(client.CallOptions.UpdateGateway, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteGateway = append(client.CallOptions.DeleteGateway, gax.WithClientLogging(logging))
+		client.CallOptions.ListApis = append(client.CallOptions.ListApis, gax.WithClientLogging(logging))
+		client.CallOptions.GetApi = append(client.CallOptions.GetApi, gax.WithClientLogging(logging))
+		client.CallOptions.CreateApi = append(client.CallOptions.CreateApi, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateApi = append(client.CallOptions.UpdateApi, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteApi = append(client.CallOptions.DeleteApi, gax.WithClientLogging(logging))
+		client.CallOptions.ListApiConfigs = append(client.CallOptions.ListApiConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.GetApiConfig = append(client.CallOptions.GetApiConfig, gax.WithClientLogging(logging))
+		client.CallOptions.CreateApiConfig = append(client.CallOptions.CreateApiConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateApiConfig = append(client.CallOptions.UpdateApiConfig, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteApiConfig = append(client.CallOptions.DeleteApiConfig, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -748,7 +863,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	}
 	c.LROClient = &opClient
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -793,9 +909,6 @@ func (c *gRPCClient) ListGateways(ctx context.Context, req *apigatewaypb.ListGat
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//apigateway.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.apigateway.v1.ApiGatewayService/ListGateways")
 	}
@@ -845,9 +958,6 @@ func (c *gRPCClient) GetGateway(ctx context.Context, req *apigatewaypb.GetGatewa
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//apigateway.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.apigateway.v1.ApiGatewayService/GetGateway")
 	}
@@ -869,9 +979,6 @@ func (c *gRPCClient) CreateGateway(ctx context.Context, req *apigatewaypb.Create
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//apigateway.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.apigateway.v1.ApiGatewayService/CreateGateway")
 	}
@@ -926,9 +1033,6 @@ func (c *gRPCClient) DeleteGateway(ctx context.Context, req *apigatewaypb.Delete
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//apigateway.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.apigateway.v1.ApiGatewayService/DeleteGateway")
 	}
@@ -956,9 +1060,6 @@ func (c *gRPCClient) ListApis(ctx context.Context, req *apigatewaypb.ListApisReq
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//apigateway.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.apigateway.v1.ApiGatewayService/ListApis")
 	}
@@ -1008,9 +1109,6 @@ func (c *gRPCClient) GetApi(ctx context.Context, req *apigatewaypb.GetApiRequest
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//apigateway.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.apigateway.v1.ApiGatewayService/GetApi")
 	}
@@ -1032,9 +1130,6 @@ func (c *gRPCClient) CreateApi(ctx context.Context, req *apigatewaypb.CreateApiR
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//apigateway.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.apigateway.v1.ApiGatewayService/CreateApi")
 	}
@@ -1089,9 +1184,6 @@ func (c *gRPCClient) DeleteApi(ctx context.Context, req *apigatewaypb.DeleteApiR
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//apigateway.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.apigateway.v1.ApiGatewayService/DeleteApi")
 	}
@@ -1119,9 +1211,6 @@ func (c *gRPCClient) ListApiConfigs(ctx context.Context, req *apigatewaypb.ListA
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//apigateway.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.apigateway.v1.ApiGatewayService/ListApiConfigs")
 	}
@@ -1171,9 +1260,6 @@ func (c *gRPCClient) GetApiConfig(ctx context.Context, req *apigatewaypb.GetApiC
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//apigateway.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.apigateway.v1.ApiGatewayService/GetApiConfig")
 	}
@@ -1195,9 +1281,6 @@ func (c *gRPCClient) CreateApiConfig(ctx context.Context, req *apigatewaypb.Crea
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//apigateway.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.apigateway.v1.ApiGatewayService/CreateApiConfig")
 	}
@@ -1252,9 +1335,6 @@ func (c *gRPCClient) DeleteApiConfig(ctx context.Context, req *apigatewaypb.Dele
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//apigateway.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.apigateway.v1.ApiGatewayService/DeleteApiConfig")
 	}
@@ -1279,6 +1359,11 @@ func (c *gRPCClient) DeleteApiConfig(ctx context.Context, req *apigatewaypb.Dele
 
 // ListGateways lists Gateways in a given project and location.
 func (c *restClient) ListGateways(ctx context.Context, req *apigatewaypb.ListGatewaysRequest, opts ...gax.CallOption) *GatewayIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.apigateway.v1.ApiGatewayService/ListGateways")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/gateways")
+	}
+	opts = append((*c.CallOptions).ListGateways[0:len((*c.CallOptions).ListGateways):len((*c.CallOptions).ListGateways)], opts...)
 	it := &GatewayIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1294,6 +1379,11 @@ func (c *restClient) ListGateways(ctx context.Context, req *apigatewaypb.ListGat
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/gateways", req.GetParent())
@@ -1316,7 +1406,10 @@ func (c *restClient) ListGateways(ctx context.Context, req *apigatewaypb.ListGat
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1326,6 +1419,7 @@ func (c *restClient) ListGateways(ctx context.Context, req *apigatewaypb.ListGat
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListGateways")
@@ -1367,6 +1461,11 @@ func (c *restClient) GetGateway(ctx context.Context, req *apigatewaypb.GetGatewa
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -1380,9 +1479,6 @@ func (c *restClient) GetGateway(ctx context.Context, req *apigatewaypb.GetGatewa
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//apigateway.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.apigateway.v1.ApiGatewayService/GetGateway")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/gateways/*}")
@@ -1431,6 +1527,11 @@ func (c *restClient) CreateGateway(ctx context.Context, req *apigatewaypb.Create
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/gateways", req.GetParent())
 
 	params := url.Values{}
@@ -1445,13 +1546,11 @@ func (c *restClient) CreateGateway(ctx context.Context, req *apigatewaypb.Create
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//apigateway.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.apigateway.v1.ApiGatewayService/CreateGateway")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/gateways")
 	}
+	opts = append((*c.CallOptions).CreateGateway[0:len((*c.CallOptions).CreateGateway):len((*c.CallOptions).CreateGateway)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1503,6 +1602,11 @@ func (c *restClient) UpdateGateway(ctx context.Context, req *apigatewaypb.Update
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetGateway().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetGateway().GetName())
 
 	params := url.Values{}
@@ -1527,6 +1631,7 @@ func (c *restClient) UpdateGateway(ctx context.Context, req *apigatewaypb.Update
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.apigateway.v1.ApiGatewayService/UpdateGateway")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{gateway.name=projects/*/locations/*/gateways/*}")
 	}
+	opts = append((*c.CallOptions).UpdateGateway[0:len((*c.CallOptions).UpdateGateway):len((*c.CallOptions).UpdateGateway)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1571,6 +1676,11 @@ func (c *restClient) DeleteGateway(ctx context.Context, req *apigatewaypb.Delete
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -1584,13 +1694,11 @@ func (c *restClient) DeleteGateway(ctx context.Context, req *apigatewaypb.Delete
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//apigateway.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.apigateway.v1.ApiGatewayService/DeleteGateway")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/gateways/*}")
 	}
+	opts = append((*c.CallOptions).DeleteGateway[0:len((*c.CallOptions).DeleteGateway):len((*c.CallOptions).DeleteGateway)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1631,6 +1739,11 @@ func (c *restClient) DeleteGateway(ctx context.Context, req *apigatewaypb.Delete
 
 // ListApis lists Apis in a given project and location.
 func (c *restClient) ListApis(ctx context.Context, req *apigatewaypb.ListApisRequest, opts ...gax.CallOption) *ApiIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.apigateway.v1.ApiGatewayService/ListApis")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/apis")
+	}
+	opts = append((*c.CallOptions).ListApis[0:len((*c.CallOptions).ListApis):len((*c.CallOptions).ListApis)], opts...)
 	it := &ApiIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1646,6 +1759,11 @@ func (c *restClient) ListApis(ctx context.Context, req *apigatewaypb.ListApisReq
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/apis", req.GetParent())
@@ -1668,7 +1786,10 @@ func (c *restClient) ListApis(ctx context.Context, req *apigatewaypb.ListApisReq
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1678,6 +1799,7 @@ func (c *restClient) ListApis(ctx context.Context, req *apigatewaypb.ListApisReq
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListApis")
@@ -1719,6 +1841,11 @@ func (c *restClient) GetApi(ctx context.Context, req *apigatewaypb.GetApiRequest
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -1732,9 +1859,6 @@ func (c *restClient) GetApi(ctx context.Context, req *apigatewaypb.GetApiRequest
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//apigateway.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.apigateway.v1.ApiGatewayService/GetApi")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/apis/*}")
@@ -1783,6 +1907,11 @@ func (c *restClient) CreateApi(ctx context.Context, req *apigatewaypb.CreateApiR
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/apis", req.GetParent())
 
 	params := url.Values{}
@@ -1797,13 +1926,11 @@ func (c *restClient) CreateApi(ctx context.Context, req *apigatewaypb.CreateApiR
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//apigateway.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.apigateway.v1.ApiGatewayService/CreateApi")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/apis")
 	}
+	opts = append((*c.CallOptions).CreateApi[0:len((*c.CallOptions).CreateApi):len((*c.CallOptions).CreateApi)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1855,6 +1982,11 @@ func (c *restClient) UpdateApi(ctx context.Context, req *apigatewaypb.UpdateApiR
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetApi().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetApi().GetName())
 
 	params := url.Values{}
@@ -1879,6 +2011,7 @@ func (c *restClient) UpdateApi(ctx context.Context, req *apigatewaypb.UpdateApiR
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.apigateway.v1.ApiGatewayService/UpdateApi")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{api.name=projects/*/locations/*/apis/*}")
 	}
+	opts = append((*c.CallOptions).UpdateApi[0:len((*c.CallOptions).UpdateApi):len((*c.CallOptions).UpdateApi)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1923,6 +2056,11 @@ func (c *restClient) DeleteApi(ctx context.Context, req *apigatewaypb.DeleteApiR
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -1936,13 +2074,11 @@ func (c *restClient) DeleteApi(ctx context.Context, req *apigatewaypb.DeleteApiR
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//apigateway.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.apigateway.v1.ApiGatewayService/DeleteApi")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/apis/*}")
 	}
+	opts = append((*c.CallOptions).DeleteApi[0:len((*c.CallOptions).DeleteApi):len((*c.CallOptions).DeleteApi)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1983,6 +2119,11 @@ func (c *restClient) DeleteApi(ctx context.Context, req *apigatewaypb.DeleteApiR
 
 // ListApiConfigs lists ApiConfigs in a given project and location.
 func (c *restClient) ListApiConfigs(ctx context.Context, req *apigatewaypb.ListApiConfigsRequest, opts ...gax.CallOption) *ApiConfigIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.apigateway.v1.ApiGatewayService/ListApiConfigs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/apis/*}/configs")
+	}
+	opts = append((*c.CallOptions).ListApiConfigs[0:len((*c.CallOptions).ListApiConfigs):len((*c.CallOptions).ListApiConfigs)], opts...)
 	it := &ApiConfigIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1998,6 +2139,11 @@ func (c *restClient) ListApiConfigs(ctx context.Context, req *apigatewaypb.ListA
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/configs", req.GetParent())
@@ -2020,7 +2166,10 @@ func (c *restClient) ListApiConfigs(ctx context.Context, req *apigatewaypb.ListA
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2030,6 +2179,7 @@ func (c *restClient) ListApiConfigs(ctx context.Context, req *apigatewaypb.ListA
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListApiConfigs")
@@ -2071,12 +2221,17 @@ func (c *restClient) GetApiConfig(ctx context.Context, req *apigatewaypb.GetApiC
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
 	params.Add("$alt", "json;enum-encoding=int")
 	if req.GetView() != 0 {
-		params.Add("view", fmt.Sprintf("%v", req.GetView()))
+		params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 	}
 
 	baseUrl.RawQuery = params.Encode()
@@ -2087,9 +2242,6 @@ func (c *restClient) GetApiConfig(ctx context.Context, req *apigatewaypb.GetApiC
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//apigateway.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.apigateway.v1.ApiGatewayService/GetApiConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/apis/*/configs/*}")
@@ -2138,6 +2290,11 @@ func (c *restClient) CreateApiConfig(ctx context.Context, req *apigatewaypb.Crea
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/configs", req.GetParent())
 
 	params := url.Values{}
@@ -2152,13 +2309,11 @@ func (c *restClient) CreateApiConfig(ctx context.Context, req *apigatewaypb.Crea
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//apigateway.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.apigateway.v1.ApiGatewayService/CreateApiConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/apis/*}/configs")
 	}
+	opts = append((*c.CallOptions).CreateApiConfig[0:len((*c.CallOptions).CreateApiConfig):len((*c.CallOptions).CreateApiConfig)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2210,6 +2365,11 @@ func (c *restClient) UpdateApiConfig(ctx context.Context, req *apigatewaypb.Upda
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetApiConfig().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetApiConfig().GetName())
 
 	params := url.Values{}
@@ -2234,6 +2394,7 @@ func (c *restClient) UpdateApiConfig(ctx context.Context, req *apigatewaypb.Upda
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.apigateway.v1.ApiGatewayService/UpdateApiConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{api_config.name=projects/*/locations/*/apis/*/configs/*}")
 	}
+	opts = append((*c.CallOptions).UpdateApiConfig[0:len((*c.CallOptions).UpdateApiConfig):len((*c.CallOptions).UpdateApiConfig)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2278,6 +2439,11 @@ func (c *restClient) DeleteApiConfig(ctx context.Context, req *apigatewaypb.Dele
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2291,13 +2457,11 @@ func (c *restClient) DeleteApiConfig(ctx context.Context, req *apigatewaypb.Dele
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//apigateway.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.apigateway.v1.ApiGatewayService/DeleteApiConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/apis/*/configs/*}")
 	}
+	opts = append((*c.CallOptions).DeleteApiConfig[0:len((*c.CallOptions).DeleteApiConfig):len((*c.CallOptions).DeleteApiConfig)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {

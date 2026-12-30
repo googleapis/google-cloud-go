@@ -17,7 +17,7 @@
 // Package sql is an auto-generated package for the
 // Cloud SQL Admin API.
 //
-// Cloud SQL Admin API
+// Cloud SQL Admin API.
 //
 //	NOTE: This package is in beta. It is not stable, and may be subject to changes.
 //

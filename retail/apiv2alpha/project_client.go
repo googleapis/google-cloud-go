@@ -312,7 +312,7 @@ func defaultProjectRESTCallOptions() *ProjectCallOptions {
 	}
 }
 
-// internalProjectClient is an interface that defines the methods available from Vertex AI Search for commerce API.
+// internalProjectClient is an interface that defines the methods available from AI Commerce Search API.
 type internalProjectClient interface {
 	Close() error
 	setGoogleClientInfo(...string)
@@ -330,7 +330,7 @@ type internalProjectClient interface {
 	ListOperations(context.Context, *longrunningpb.ListOperationsRequest, ...gax.CallOption) *OperationIterator
 }
 
-// ProjectClient is a client for interacting with Vertex AI Search for commerce API.
+// ProjectClient is a client for interacting with AI Commerce Search API.
 // Methods, except Close, may be called concurrently. However, fields must not be modified concurrently with method calls.
 //
 // Service for settings at Project level.
@@ -442,7 +442,7 @@ func (c *ProjectClient) ListOperations(ctx context.Context, req *longrunningpb.L
 	return c.internalClient.ListOperations(ctx, req, opts...)
 }
 
-// projectGRPCClient is a client for interacting with Vertex AI Search for commerce API over gRPC transport.
+// projectGRPCClient is a client for interacting with AI Commerce Search API over gRPC transport.
 //
 // Methods, except Close, may be called concurrently. However, fields must not be modified concurrently with method calls.
 type projectGRPCClient struct {
@@ -529,10 +529,59 @@ func NewProjectClient(ctx context.Context, opts ...option.ClientOption) (*Projec
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "retail",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/retail/apiv2alpha",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "retail.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetProject = append(client.CallOptions.GetProject, gax.WithClientTracing(tracing))
+		client.CallOptions.AcceptTerms = append(client.CallOptions.AcceptTerms, gax.WithClientTracing(tracing))
+		client.CallOptions.EnrollSolution = append(client.CallOptions.EnrollSolution, gax.WithClientTracing(tracing))
+		client.CallOptions.ListEnrolledSolutions = append(client.CallOptions.ListEnrolledSolutions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLoggingConfig = append(client.CallOptions.GetLoggingConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateLoggingConfig = append(client.CallOptions.UpdateLoggingConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAlertConfig = append(client.CallOptions.GetAlertConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAlertConfig = append(client.CallOptions.UpdateAlertConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "retail",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/retail/apiv2alpha",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "retail.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetProject = append(client.CallOptions.GetProject, gax.WithClientLogging(logging))
+		client.CallOptions.AcceptTerms = append(client.CallOptions.AcceptTerms, gax.WithClientLogging(logging))
+		client.CallOptions.EnrollSolution = append(client.CallOptions.EnrollSolution, gax.WithClientLogging(logging))
+		client.CallOptions.ListEnrolledSolutions = append(client.CallOptions.ListEnrolledSolutions, gax.WithClientLogging(logging))
+		client.CallOptions.GetLoggingConfig = append(client.CallOptions.GetLoggingConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateLoggingConfig = append(client.CallOptions.UpdateLoggingConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetAlertConfig = append(client.CallOptions.GetAlertConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAlertConfig = append(client.CallOptions.UpdateAlertConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -613,11 +662,11 @@ func NewProjectRESTClient(ctx context.Context, opts ...option.ClientOption) (*Pr
 		return nil, err
 	}
 
-	callOpts := defaultProjectRESTCallOptions()
+	client := ProjectClient{CallOptions: defaultProjectRESTCallOptions()}
 	c := &projectRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -634,21 +683,67 @@ func NewProjectRESTClient(ctx context.Context, opts ...option.ClientOption) (*Pr
 			}),
 		)
 
-		callOpts.GetProject = append(callOpts.GetProject, gax.WithClientMetrics(metrics))
-		callOpts.AcceptTerms = append(callOpts.AcceptTerms, gax.WithClientMetrics(metrics))
-		callOpts.EnrollSolution = append(callOpts.EnrollSolution, gax.WithClientMetrics(metrics))
-		callOpts.ListEnrolledSolutions = append(callOpts.ListEnrolledSolutions, gax.WithClientMetrics(metrics))
-		callOpts.GetLoggingConfig = append(callOpts.GetLoggingConfig, gax.WithClientMetrics(metrics))
-		callOpts.UpdateLoggingConfig = append(callOpts.UpdateLoggingConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetAlertConfig = append(callOpts.GetAlertConfig, gax.WithClientMetrics(metrics))
-		callOpts.UpdateAlertConfig = append(callOpts.UpdateAlertConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetProject = append(client.CallOptions.GetProject, gax.WithClientMetrics(metrics))
+		client.CallOptions.AcceptTerms = append(client.CallOptions.AcceptTerms, gax.WithClientMetrics(metrics))
+		client.CallOptions.EnrollSolution = append(client.CallOptions.EnrollSolution, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListEnrolledSolutions = append(client.CallOptions.ListEnrolledSolutions, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLoggingConfig = append(client.CallOptions.GetLoggingConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateLoggingConfig = append(client.CallOptions.UpdateLoggingConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAlertConfig = append(client.CallOptions.GetAlertConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateAlertConfig = append(client.CallOptions.UpdateAlertConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "retail",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/retail/apiv2alpha",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "retail.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetProject = append(client.CallOptions.GetProject, gax.WithClientTracing(tracing))
+		client.CallOptions.AcceptTerms = append(client.CallOptions.AcceptTerms, gax.WithClientTracing(tracing))
+		client.CallOptions.EnrollSolution = append(client.CallOptions.EnrollSolution, gax.WithClientTracing(tracing))
+		client.CallOptions.ListEnrolledSolutions = append(client.CallOptions.ListEnrolledSolutions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLoggingConfig = append(client.CallOptions.GetLoggingConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateLoggingConfig = append(client.CallOptions.UpdateLoggingConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAlertConfig = append(client.CallOptions.GetAlertConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAlertConfig = append(client.CallOptions.UpdateAlertConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "retail",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/retail/apiv2alpha",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "retail.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetProject = append(client.CallOptions.GetProject, gax.WithClientLogging(logging))
+		client.CallOptions.AcceptTerms = append(client.CallOptions.AcceptTerms, gax.WithClientLogging(logging))
+		client.CallOptions.EnrollSolution = append(client.CallOptions.EnrollSolution, gax.WithClientLogging(logging))
+		client.CallOptions.ListEnrolledSolutions = append(client.CallOptions.ListEnrolledSolutions, gax.WithClientLogging(logging))
+		client.CallOptions.GetLoggingConfig = append(client.CallOptions.GetLoggingConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateLoggingConfig = append(client.CallOptions.UpdateLoggingConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetAlertConfig = append(client.CallOptions.GetAlertConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAlertConfig = append(client.CallOptions.UpdateAlertConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -656,7 +751,8 @@ func NewProjectRESTClient(ctx context.Context, opts ...option.ClientOption) (*Pr
 	}
 	c.LROClient = &opClient
 
-	return &ProjectClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultProjectRESTClientOptions() []option.ClientOption {
@@ -701,9 +797,6 @@ func (c *projectGRPCClient) GetProject(ctx context.Context, req *retailpb.GetPro
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//retail.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2alpha.ProjectService/GetProject")
 	}
@@ -725,9 +818,6 @@ func (c *projectGRPCClient) AcceptTerms(ctx context.Context, req *retailpb.Accep
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//retail.googleapis.com/%v", req.GetProject()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2alpha.ProjectService/AcceptTerms")
 	}
@@ -749,9 +839,6 @@ func (c *projectGRPCClient) EnrollSolution(ctx context.Context, req *retailpb.En
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//retail.googleapis.com/%v", req.GetProject()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2alpha.ProjectService/EnrollSolution")
 	}
@@ -779,9 +866,6 @@ func (c *projectGRPCClient) ListEnrolledSolutions(ctx context.Context, req *reta
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//retail.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2alpha.ProjectService/ListEnrolledSolutions")
 	}
@@ -803,9 +887,6 @@ func (c *projectGRPCClient) GetLoggingConfig(ctx context.Context, req *retailpb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//retail.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2alpha.ProjectService/GetLoggingConfig")
 	}
@@ -848,9 +929,6 @@ func (c *projectGRPCClient) GetAlertConfig(ctx context.Context, req *retailpb.Ge
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//retail.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2alpha.ProjectService/GetAlertConfig")
 	}
@@ -967,6 +1045,11 @@ func (c *projectRESTClient) GetProject(ctx context.Context, req *retailpb.GetPro
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2alpha/%v", req.GetName())
 
 	params := url.Values{}
@@ -980,9 +1063,6 @@ func (c *projectRESTClient) GetProject(ctx context.Context, req *retailpb.GetPro
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//retail.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2alpha.ProjectService/GetProject")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2alpha/{name=projects/*/retailProject}")
@@ -1033,6 +1113,11 @@ func (c *projectRESTClient) AcceptTerms(ctx context.Context, req *retailpb.Accep
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetProject(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2alpha/%v:acceptTerms", req.GetProject())
 
 	params := url.Values{}
@@ -1046,9 +1131,6 @@ func (c *projectRESTClient) AcceptTerms(ctx context.Context, req *retailpb.Accep
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//retail.googleapis.com/%v", req.GetProject()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2alpha.ProjectService/AcceptTerms")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2alpha/{project=projects/*/retailProject}:acceptTerms")
@@ -1103,6 +1185,11 @@ func (c *projectRESTClient) EnrollSolution(ctx context.Context, req *retailpb.En
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetProject(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2alpha/%v:enrollSolution", req.GetProject())
 
 	params := url.Values{}
@@ -1116,13 +1203,11 @@ func (c *projectRESTClient) EnrollSolution(ctx context.Context, req *retailpb.En
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//retail.googleapis.com/%v", req.GetProject()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2alpha.ProjectService/EnrollSolution")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2alpha/{project=projects/*}:enrollSolution")
 	}
+	opts = append((*c.CallOptions).EnrollSolution[0:len((*c.CallOptions).EnrollSolution):len((*c.CallOptions).EnrollSolution)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1167,6 +1252,11 @@ func (c *projectRESTClient) ListEnrolledSolutions(ctx context.Context, req *reta
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2alpha/%v:enrolledSolutions", req.GetParent())
 
 	params := url.Values{}
@@ -1180,9 +1270,6 @@ func (c *projectRESTClient) ListEnrolledSolutions(ctx context.Context, req *reta
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//retail.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2alpha.ProjectService/ListEnrolledSolutions")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2alpha/{parent=projects/*}:enrolledSolutions")
@@ -1225,6 +1312,11 @@ func (c *projectRESTClient) GetLoggingConfig(ctx context.Context, req *retailpb.
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2alpha/%v", req.GetName())
 
 	params := url.Values{}
@@ -1238,9 +1330,6 @@ func (c *projectRESTClient) GetLoggingConfig(ctx context.Context, req *retailpb.
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//retail.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2alpha.ProjectService/GetLoggingConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2alpha/{name=projects/*/loggingConfig}")
@@ -1288,6 +1377,11 @@ func (c *projectRESTClient) UpdateLoggingConfig(ctx context.Context, req *retail
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetLoggingConfig().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v2alpha/%v", req.GetLoggingConfig().GetName())
@@ -1352,6 +1446,11 @@ func (c *projectRESTClient) GetAlertConfig(ctx context.Context, req *retailpb.Ge
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2alpha/%v", req.GetName())
 
 	params := url.Values{}
@@ -1365,9 +1464,6 @@ func (c *projectRESTClient) GetAlertConfig(ctx context.Context, req *retailpb.Ge
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//retail.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2alpha.ProjectService/GetAlertConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2alpha/{name=projects/*/alertConfig}")
@@ -1414,6 +1510,11 @@ func (c *projectRESTClient) UpdateAlertConfig(ctx context.Context, req *retailpb
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetAlertConfig().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v2alpha/%v", req.GetAlertConfig().GetName())
@@ -1477,6 +1578,11 @@ func (c *projectRESTClient) GetOperation(ctx context.Context, req *longrunningpb
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2alpha/%v", req.GetName())
 
 	params := url.Values{}
@@ -1527,6 +1633,11 @@ func (c *projectRESTClient) GetOperation(ctx context.Context, req *longrunningpb
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *projectRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2alpha/{name=projects/*/locations/*/catalogs/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1542,6 +1653,11 @@ func (c *projectRESTClient) ListOperations(ctx context.Context, req *longrunning
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v2alpha/%v/operations", req.GetName())
@@ -1564,7 +1680,10 @@ func (c *projectRESTClient) ListOperations(ctx context.Context, req *longrunning
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1574,6 +1693,7 @@ func (c *projectRESTClient) ListOperations(ctx context.Context, req *longrunning
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

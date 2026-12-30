@@ -310,6 +310,47 @@ func NewIdentityAwareProxyOAuthClient(ctx context.Context, opts ...option.Client
 		client.CallOptions.ResetIdentityAwareProxyClientSecret = append(client.CallOptions.ResetIdentityAwareProxyClientSecret, gax.WithClientMetrics(metrics))
 		client.CallOptions.DeleteIdentityAwareProxyClient = append(client.CallOptions.DeleteIdentityAwareProxyClient, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "iap",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/iap/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "iap.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListBrands = append(client.CallOptions.ListBrands, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateBrand = append(client.CallOptions.CreateBrand, gax.WithClientTracing(tracing))
+		client.CallOptions.GetBrand = append(client.CallOptions.GetBrand, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateIdentityAwareProxyClient = append(client.CallOptions.CreateIdentityAwareProxyClient, gax.WithClientTracing(tracing))
+		client.CallOptions.ListIdentityAwareProxyClients = append(client.CallOptions.ListIdentityAwareProxyClients, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIdentityAwareProxyClient = append(client.CallOptions.GetIdentityAwareProxyClient, gax.WithClientTracing(tracing))
+		client.CallOptions.ResetIdentityAwareProxyClientSecret = append(client.CallOptions.ResetIdentityAwareProxyClientSecret, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteIdentityAwareProxyClient = append(client.CallOptions.DeleteIdentityAwareProxyClient, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "iap",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/iap/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "iap.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListBrands = append(client.CallOptions.ListBrands, gax.WithClientLogging(logging))
+		client.CallOptions.CreateBrand = append(client.CallOptions.CreateBrand, gax.WithClientLogging(logging))
+		client.CallOptions.GetBrand = append(client.CallOptions.GetBrand, gax.WithClientLogging(logging))
+		client.CallOptions.CreateIdentityAwareProxyClient = append(client.CallOptions.CreateIdentityAwareProxyClient, gax.WithClientLogging(logging))
+		client.CallOptions.ListIdentityAwareProxyClients = append(client.CallOptions.ListIdentityAwareProxyClients, gax.WithClientLogging(logging))
+		client.CallOptions.GetIdentityAwareProxyClient = append(client.CallOptions.GetIdentityAwareProxyClient, gax.WithClientLogging(logging))
+		client.CallOptions.ResetIdentityAwareProxyClientSecret = append(client.CallOptions.ResetIdentityAwareProxyClientSecret, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteIdentityAwareProxyClient = append(client.CallOptions.DeleteIdentityAwareProxyClient, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -380,11 +421,11 @@ func NewIdentityAwareProxyOAuthRESTClient(ctx context.Context, opts ...option.Cl
 		return nil, err
 	}
 
-	callOpts := defaultIdentityAwareProxyOAuthRESTCallOptions()
+	client := IdentityAwareProxyOAuthClient{CallOptions: defaultIdentityAwareProxyOAuthRESTCallOptions()}
 	c := &identityAwareProxyOAuthRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -401,17 +442,59 @@ func NewIdentityAwareProxyOAuthRESTClient(ctx context.Context, opts ...option.Cl
 			}),
 		)
 
-		callOpts.ListBrands = append(callOpts.ListBrands, gax.WithClientMetrics(metrics))
-		callOpts.CreateBrand = append(callOpts.CreateBrand, gax.WithClientMetrics(metrics))
-		callOpts.GetBrand = append(callOpts.GetBrand, gax.WithClientMetrics(metrics))
-		callOpts.CreateIdentityAwareProxyClient = append(callOpts.CreateIdentityAwareProxyClient, gax.WithClientMetrics(metrics))
-		callOpts.ListIdentityAwareProxyClients = append(callOpts.ListIdentityAwareProxyClients, gax.WithClientMetrics(metrics))
-		callOpts.GetIdentityAwareProxyClient = append(callOpts.GetIdentityAwareProxyClient, gax.WithClientMetrics(metrics))
-		callOpts.ResetIdentityAwareProxyClientSecret = append(callOpts.ResetIdentityAwareProxyClientSecret, gax.WithClientMetrics(metrics))
-		callOpts.DeleteIdentityAwareProxyClient = append(callOpts.DeleteIdentityAwareProxyClient, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListBrands = append(client.CallOptions.ListBrands, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateBrand = append(client.CallOptions.CreateBrand, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetBrand = append(client.CallOptions.GetBrand, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateIdentityAwareProxyClient = append(client.CallOptions.CreateIdentityAwareProxyClient, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListIdentityAwareProxyClients = append(client.CallOptions.ListIdentityAwareProxyClients, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIdentityAwareProxyClient = append(client.CallOptions.GetIdentityAwareProxyClient, gax.WithClientMetrics(metrics))
+		client.CallOptions.ResetIdentityAwareProxyClientSecret = append(client.CallOptions.ResetIdentityAwareProxyClientSecret, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteIdentityAwareProxyClient = append(client.CallOptions.DeleteIdentityAwareProxyClient, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "iap",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/iap/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "iap.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListBrands = append(client.CallOptions.ListBrands, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateBrand = append(client.CallOptions.CreateBrand, gax.WithClientTracing(tracing))
+		client.CallOptions.GetBrand = append(client.CallOptions.GetBrand, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateIdentityAwareProxyClient = append(client.CallOptions.CreateIdentityAwareProxyClient, gax.WithClientTracing(tracing))
+		client.CallOptions.ListIdentityAwareProxyClients = append(client.CallOptions.ListIdentityAwareProxyClients, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIdentityAwareProxyClient = append(client.CallOptions.GetIdentityAwareProxyClient, gax.WithClientTracing(tracing))
+		client.CallOptions.ResetIdentityAwareProxyClientSecret = append(client.CallOptions.ResetIdentityAwareProxyClientSecret, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteIdentityAwareProxyClient = append(client.CallOptions.DeleteIdentityAwareProxyClient, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "iap",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/iap/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "iap.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListBrands = append(client.CallOptions.ListBrands, gax.WithClientLogging(logging))
+		client.CallOptions.CreateBrand = append(client.CallOptions.CreateBrand, gax.WithClientLogging(logging))
+		client.CallOptions.GetBrand = append(client.CallOptions.GetBrand, gax.WithClientLogging(logging))
+		client.CallOptions.CreateIdentityAwareProxyClient = append(client.CallOptions.CreateIdentityAwareProxyClient, gax.WithClientLogging(logging))
+		client.CallOptions.ListIdentityAwareProxyClients = append(client.CallOptions.ListIdentityAwareProxyClients, gax.WithClientLogging(logging))
+		client.CallOptions.GetIdentityAwareProxyClient = append(client.CallOptions.GetIdentityAwareProxyClient, gax.WithClientLogging(logging))
+		client.CallOptions.ResetIdentityAwareProxyClientSecret = append(client.CallOptions.ResetIdentityAwareProxyClientSecret, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteIdentityAwareProxyClient = append(client.CallOptions.DeleteIdentityAwareProxyClient, gax.WithClientLogging(logging))
 	}
 
-	return &IdentityAwareProxyOAuthClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultIdentityAwareProxyOAuthRESTClientOptions() []option.ClientOption {
@@ -649,6 +732,11 @@ func (c *identityAwareProxyOAuthRESTClient) ListBrands(ctx context.Context, req 
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/brands", req.GetParent())
 
 	params := url.Values{}
@@ -717,6 +805,11 @@ func (c *identityAwareProxyOAuthRESTClient) CreateBrand(ctx context.Context, req
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/brands", req.GetParent())
 
 	params := url.Values{}
@@ -769,6 +862,11 @@ func (c *identityAwareProxyOAuthRESTClient) CreateBrand(ctx context.Context, req
 func (c *identityAwareProxyOAuthRESTClient) GetBrand(ctx context.Context, req *iappb.GetBrandRequest, opts ...gax.CallOption) (*iappb.Brand, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -834,6 +932,11 @@ func (c *identityAwareProxyOAuthRESTClient) CreateIdentityAwareProxyClient(ctx c
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/identityAwareProxyClients", req.GetParent())
 
 	params := url.Values{}
@@ -884,6 +987,11 @@ func (c *identityAwareProxyOAuthRESTClient) CreateIdentityAwareProxyClient(ctx c
 
 // ListIdentityAwareProxyClients lists the existing clients for the brand.
 func (c *identityAwareProxyOAuthRESTClient) ListIdentityAwareProxyClients(ctx context.Context, req *iappb.ListIdentityAwareProxyClientsRequest, opts ...gax.CallOption) *IdentityAwareProxyClientIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.iap.v1.IdentityAwareProxyOAuthService/ListIdentityAwareProxyClients")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/brands/*}/identityAwareProxyClients")
+	}
+	opts = append((*c.CallOptions).ListIdentityAwareProxyClients[0:len((*c.CallOptions).ListIdentityAwareProxyClients):len((*c.CallOptions).ListIdentityAwareProxyClients)], opts...)
 	it := &IdentityAwareProxyClientIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -901,6 +1009,11 @@ func (c *identityAwareProxyOAuthRESTClient) ListIdentityAwareProxyClients(ctx co
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/identityAwareProxyClients", req.GetParent())
 
 		params := url.Values{}
@@ -915,7 +1028,10 @@ func (c *identityAwareProxyOAuthRESTClient) ListIdentityAwareProxyClients(ctx co
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -925,6 +1041,7 @@ func (c *identityAwareProxyOAuthRESTClient) ListIdentityAwareProxyClients(ctx co
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListIdentityAwareProxyClients")
@@ -965,6 +1082,11 @@ func (c *identityAwareProxyOAuthRESTClient) ListIdentityAwareProxyClients(ctx co
 func (c *identityAwareProxyOAuthRESTClient) GetIdentityAwareProxyClient(ctx context.Context, req *iappb.GetIdentityAwareProxyClientRequest, opts ...gax.CallOption) (*iappb.IdentityAwareProxyClient, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -1028,6 +1150,11 @@ func (c *identityAwareProxyOAuthRESTClient) ResetIdentityAwareProxyClientSecret(
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:resetSecret", req.GetName())
 
 	params := url.Values{}
@@ -1084,6 +1211,11 @@ func (c *identityAwareProxyOAuthRESTClient) DeleteIdentityAwareProxyClient(ctx c
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -1101,6 +1233,7 @@ func (c *identityAwareProxyOAuthRESTClient) DeleteIdentityAwareProxyClient(ctx c
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.iap.v1.IdentityAwareProxyOAuthService/DeleteIdentityAwareProxyClient")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/brands/*/identityAwareProxyClients/*}")
 	}
+	opts = append((*c.CallOptions).DeleteIdentityAwareProxyClient[0:len((*c.CallOptions).DeleteIdentityAwareProxyClient):len((*c.CallOptions).DeleteIdentityAwareProxyClient)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path

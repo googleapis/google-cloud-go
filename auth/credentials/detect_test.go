@@ -20,12 +20,15 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"io"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"path/filepath"
 	"reflect"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -40,6 +43,12 @@ type tokResp struct {
 	AccessToken string `json:"access_token"`
 	TokenType   string `json:"token_type"`
 	ExpiresIn   int    `json:"expires_in"`
+}
+
+type roundTripFunc func(*http.Request) (*http.Response, error)
+
+func (f roundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) {
+	return f(r)
 }
 
 func TestDefaultCredentials_GdchServiceAccountKey(t *testing.T) {
@@ -788,6 +797,183 @@ func TestDefaultCredentials_ExternalAccountAuthorizedUserKey(t *testing.T) {
 	}
 }
 
+func TestDefaultCredentials_DisableAsyncRefresh(t *testing.T) {
+	impersonatePath := "/v1/projects/-/serviceAccounts/impersonated-sa@fake_project.iam.gserviceaccount.com:generateAccessToken"
+	tests := []struct {
+		name string
+		// opts returns options that point the credentials at the test
+		// server at url.
+		opts func(t *testing.T, url string) *DetectOptions
+		want []string
+		// wantImpersonateAuth is the Authorization header of each call to
+		// the impersonation endpoint.
+		wantImpersonateAuth []string
+	}{
+		{
+			name: "service account",
+			opts: func(t *testing.T, url string) *DetectOptions {
+				f, err := credsfile.ParseServiceAccount(readTestFile(t, "../internal/testdata/sa.json"))
+				if err != nil {
+					t.Fatal(err)
+				}
+				f.TokenURL = url + "/token"
+				return &DetectOptions{CredentialsJSON: marshalTestFile(t, f)}
+			},
+			want: []string{"token_1", "token_2"},
+		},
+		{
+			name: "authorized user",
+			opts: func(t *testing.T, url string) *DetectOptions {
+				return &DetectOptions{
+					CredentialsJSON: readTestFile(t, "../internal/testdata/user.json"),
+					TokenURL:        url + "/token",
+				}
+			},
+			want: []string{"token_1", "token_2"},
+		},
+		{
+			name: "client credentials",
+			opts: func(t *testing.T, url string) *DetectOptions {
+				f, err := credsfile.ParseClientCredentials(readTestFile(t, "../internal/testdata/clientcreds_installed.json"))
+				if err != nil {
+					t.Fatal(err)
+				}
+				f.Installed.TokenURI = url + "/token"
+				return &DetectOptions{
+					CredentialsJSON: marshalTestFile(t, f),
+					AuthHandlerOptions: &auth.AuthorizationHandlerOptions{
+						Handler: func(authCodeURL string) (code string, state string, err error) {
+							return "code", "state", nil
+						},
+						State: "state",
+					},
+				}
+			},
+			want: []string{"token_1", "token_2"},
+		},
+		{
+			name: "external account",
+			opts: func(t *testing.T, url string) *DetectOptions {
+				f, err := credsfile.ParseExternalAccount(readTestFile(t, "../internal/testdata/exaccount_url.json"))
+				if err != nil {
+					t.Fatal(err)
+				}
+				f.ServiceAccountImpersonationURL = ""
+				f.CredentialSource.URL = url + "/subject"
+				f.TokenURL = url + "/token"
+				return &DetectOptions{CredentialsJSON: marshalTestFile(t, f)}
+			},
+			want: []string{"token_1", "token_2"},
+		},
+		{
+			name: "external account with impersonation",
+			opts: func(t *testing.T, url string) *DetectOptions {
+				f, err := credsfile.ParseExternalAccount(readTestFile(t, "../internal/testdata/exaccount_url.json"))
+				if err != nil {
+					t.Fatal(err)
+				}
+				f.ServiceAccountImpersonationURL = url + impersonatePath
+				f.CredentialSource.URL = url + "/subject"
+				f.TokenURL = url + "/token"
+				return &DetectOptions{CredentialsJSON: marshalTestFile(t, f)}
+			},
+			want: []string{"impersonated_1", "impersonated_2"},
+			// The source token must be refreshed too, not reused while stale.
+			wantImpersonateAuth: []string{"Bearer token_1", "Bearer token_2"},
+		},
+		{
+			name: "external account authorized user",
+			opts: func(t *testing.T, url string) *DetectOptions {
+				f, err := credsfile.ParseExternalAccountAuthorizedUser(readTestFile(t, "../internal/testdata/exaccount_user.json"))
+				if err != nil {
+					t.Fatal(err)
+				}
+				f.TokenURL = url + "/token"
+				return &DetectOptions{CredentialsJSON: marshalTestFile(t, f)}
+			},
+			want: []string{"token_1", "token_2"},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			ctx := context.Background()
+			var mu sync.Mutex
+			calls := map[string]int{}
+			var impersonateAuth []string
+			ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				mu.Lock()
+				calls[r.URL.Path]++
+				n := calls[r.URL.Path]
+				if r.URL.Path == impersonatePath {
+					impersonateAuth = append(impersonateAuth, r.Header.Get("Authorization"))
+				}
+				mu.Unlock()
+				// Every token lives 10 minutes: outside the default early
+				// refresh window, inside the one configured below.
+				var resp any
+				switch r.URL.Path {
+				case "/token":
+					resp = &tokResp{
+						AccessToken: fmt.Sprintf("token_%d", n),
+						TokenType:   internal.TokenTypeBearer,
+						ExpiresIn:   600,
+					}
+				case "/subject":
+					resp = map[string]string{"id_token": "subject_token"}
+				case impersonatePath:
+					resp = map[string]string{
+						"accessToken": fmt.Sprintf("impersonated_%d", n),
+						"expireTime":  time.Now().Add(10 * time.Minute).UTC().Format(time.RFC3339),
+					}
+				default:
+					t.Errorf("unexpected call to %q", r.URL.Path)
+					return
+				}
+				w.Header().Set("Content-Type", "application/json")
+				if err := json.NewEncoder(w).Encode(resp); err != nil {
+					t.Error(err)
+				}
+			}))
+			defer ts.Close()
+
+			opts := tt.opts(t, ts.URL)
+			opts.Scopes = []string{"https://www.googleapis.com/auth/cloud-platform"}
+			opts.EarlyTokenRefresh = 15 * time.Minute
+			opts.DisableAsyncRefresh = true
+			creds, err := DetectDefault(opts)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, want := range tt.want {
+				tok, err := creds.Token(ctx)
+				if err != nil {
+					t.Fatalf("creds.Token() = %v", err)
+				}
+				// With a blocking refresh a token inside the early refresh
+				// window is replaced before it is returned instead of being
+				// handed out while a refresh runs.
+				if tok.Value != want {
+					t.Fatalf("got %q, want %q", tok.Value, want)
+				}
+			}
+			mu.Lock()
+			defer mu.Unlock()
+			if !reflect.DeepEqual(impersonateAuth, tt.wantImpersonateAuth) {
+				t.Errorf("impersonation Authorization headers: got %q, want %q", impersonateAuth, tt.wantImpersonateAuth)
+			}
+		})
+	}
+}
+
+func marshalTestFile(t *testing.T, v any) []byte {
+	t.Helper()
+	b, err := json.Marshal(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return b
+}
+
 func TestDefaultCredentials_Fails(t *testing.T) {
 	t.Setenv(credsfile.GoogleAppCredsEnvVar, "")
 	t.Setenv("HOME", "nothingToSeeHere")
@@ -1055,9 +1241,147 @@ func TestDefaultCredentials_UniverseDomain(t *testing.T) {
 	}
 }
 
+func TestDefaultCredentials_ExternalAccountKey_TokenURLUniverseDomain(t *testing.T) {
+	ctx := context.Background()
+	tokenFile := filepath.Join(t.TempDir(), "subject-token")
+	if err := os.WriteFile(tokenFile, []byte("subject-token-value"), 0600); err != nil {
+		t.Fatal(err)
+	}
+
+	tests := []struct {
+		name     string
+		fileUD   string
+		optsUD   string
+		tokenURL string
+		wantURL  string
+		wantUD   string
+	}{
+		{
+			name:    "file universe domain",
+			fileUD:  "example.com",
+			wantURL: "https://sts.example.com/v1/token",
+			wantUD:  "example.com",
+		},
+		{
+			name:    "options universe domain",
+			optsUD:  "foo.com",
+			wantURL: "https://sts.foo.com/v1/token",
+			wantUD:  "foo.com",
+		},
+		{
+			name:    "options overrides file universe domain",
+			fileUD:  "example.com",
+			optsUD:  "foo.com",
+			wantURL: "https://sts.foo.com/v1/token",
+			wantUD:  "foo.com",
+		},
+		{
+			name:     "explicit token url overrides universe domain",
+			fileUD:   "example.com",
+			tokenURL: "https://sts.custom.example/v1/token",
+			wantURL:  "https://sts.custom.example/v1/token",
+			wantUD:   "example.com",
+		},
+		{
+			name:    "default universe domain",
+			wantURL: "https://sts.googleapis.com/v1/token",
+			wantUD:  "googleapis.com",
+		},
+	}
+
+	for _, tt := range tests {
+		cfg := map[string]any{
+			"type":               "external_account",
+			"audience":           "//iam.googleapis.com/projects/123/locations/global/workloadIdentityPools/pool/providers/provider",
+			"subject_token_type": "urn:ietf:params:oauth:token-type:jwt",
+			"credential_source": map[string]any{
+				"file": tokenFile,
+			},
+		}
+		if tt.fileUD != "" {
+			cfg["universe_domain"] = tt.fileUD
+		}
+		if tt.tokenURL != "" {
+			cfg["token_url"] = tt.tokenURL
+		}
+		b := marshalTestFile(t, cfg)
+
+		loaders := []struct {
+			name string
+			load func(opts *DetectOptions) (*auth.Credentials, error)
+		}{
+			{
+				name: "DetectDefault",
+				load: func(opts *DetectOptions) (*auth.Credentials, error) {
+					opts.CredentialsJSON = b
+					return DetectDefault(opts)
+				},
+			},
+			{
+				name: "NewCredentialsFromJSON",
+				load: func(opts *DetectOptions) (*auth.Credentials, error) {
+					return NewCredentialsFromJSON(ExternalAccount, b, opts)
+				},
+			},
+		}
+
+		for _, loader := range loaders {
+			t.Run(loader.name+"/"+tt.name, func(t *testing.T) {
+				var gotURL string
+				client := &http.Client{
+					Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+						gotURL = r.URL.String()
+						if r.Method != http.MethodPost {
+							t.Errorf("got method %q, want %q", r.Method, http.MethodPost)
+						}
+						if got := r.FormValue("subject_token"); got != "subject-token-value" {
+							t.Errorf("got subject_token %q, want %q", got, "subject-token-value")
+						}
+						return &http.Response{
+							StatusCode: http.StatusOK,
+							Header:     http.Header{"Content-Type": []string{"application/json"}},
+							Body:       io.NopCloser(strings.NewReader(`{"access_token":"a_fake_token","token_type":"Bearer","expires_in":3600}`)),
+							Request:    r,
+						}, nil
+					}),
+				}
+
+				creds, err := loader.load(&DetectOptions{
+					Scopes:         []string{"https://www.googleapis.com/auth/cloud-platform"},
+					UniverseDomain: tt.optsUD,
+					Client:         client,
+				})
+				if err != nil {
+					t.Fatalf("%s() = %v", loader.name, err)
+				}
+				ud, err := creds.UniverseDomain(ctx)
+				if err != nil {
+					t.Fatalf("creds.UniverseDomain() = %v", err)
+				}
+				if ud != tt.wantUD {
+					t.Errorf("got universe domain %q, want %q", ud, tt.wantUD)
+				}
+				tok, err := creds.Token(ctx)
+				if err != nil {
+					t.Fatalf("creds.Token() = %v", err)
+				}
+				if tok.Value != "a_fake_token" {
+					t.Errorf("got token %q, want %q", tok.Value, "a_fake_token")
+				}
+				if gotURL != tt.wantURL {
+					t.Errorf("got token URL %q, want %q", gotURL, tt.wantURL)
+				}
+			})
+		}
+	}
+}
+
 func TestDefaultCredentials_OnGCE(t *testing.T) {
 	ctx := context.Background()
 	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if got, want := r.Header.Get("Metadata-Flavor"), "Google"; got != want {
+			t.Errorf("Metadata-Flavor header: got %q, want %q", got, want)
+		}
 		switch r.URL.Path {
 		case "/computeMetadata/v1/project/project-id":
 			fmt.Fprint(w, "fake-project")

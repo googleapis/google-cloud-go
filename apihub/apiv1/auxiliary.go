@@ -18,12 +18,14 @@ package apihub
 
 import (
 	"context"
+	"iter"
 	"time"
 
 	apihubpb "cloud.google.com/go/apihub/apiv1/apihubpb"
 	"cloud.google.com/go/longrunning"
 	longrunningpb "cloud.google.com/go/longrunning/autogen/longrunningpb"
 	gax "github.com/googleapis/gax-go/v2"
+	gaxiter "github.com/googleapis/gax-go/v2/iterator"
 	"google.golang.org/api/iterator"
 	locationpb "google.golang.org/genproto/googleapis/cloud/location"
 )
@@ -89,6 +91,70 @@ func (op *CollectApiDataOperation) Done() bool {
 // Name returns the name of the long-running operation.
 // The name is assigned by the server and is unique within the service from which the operation is created.
 func (op *CollectApiDataOperation) Name() string {
+	return op.lro.Name()
+}
+
+// ConfigureAndDeployServerOperation manages a long-running operation from ConfigureAndDeployServer.
+type ConfigureAndDeployServerOperation struct {
+	lro      *longrunning.Operation
+	pollPath string
+}
+
+// Wait blocks until the long-running operation is completed, returning the response and any errors encountered.
+//
+// See documentation of Poll for error-handling information.
+func (op *ConfigureAndDeployServerOperation) Wait(ctx context.Context, opts ...gax.CallOption) (*apihubpb.ConfigureAndDeployServerResponse, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp apihubpb.ConfigureAndDeployServerResponse
+	if err := op.lro.WaitWithInterval(ctx, &resp, time.Minute, opts...); err != nil {
+		return nil, err
+	}
+	return &resp, nil
+}
+
+// Poll fetches the latest state of the long-running operation.
+//
+// Poll also fetches the latest metadata, which can be retrieved by Metadata.
+//
+// If Poll fails, the error is returned and op is unmodified. If Poll succeeds and
+// the operation has completed with failure, the error is returned and op.Done will return true.
+// If Poll succeeds and the operation has completed successfully,
+// op.Done will return true, and the response of the operation is returned.
+// If Poll succeeds and the operation has not completed, the returned response and error are both nil.
+func (op *ConfigureAndDeployServerOperation) Poll(ctx context.Context, opts ...gax.CallOption) (*apihubpb.ConfigureAndDeployServerResponse, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp apihubpb.ConfigureAndDeployServerResponse
+	if err := op.lro.Poll(ctx, &resp, opts...); err != nil {
+		return nil, err
+	}
+	if !op.Done() {
+		return nil, nil
+	}
+	return &resp, nil
+}
+
+// Metadata returns metadata associated with the long-running operation.
+// Metadata itself does not contact the server, but Poll does.
+// To get the latest metadata, call this method after a successful call to Poll.
+// If the metadata is not available, the returned metadata and error are both nil.
+func (op *ConfigureAndDeployServerOperation) Metadata() (*apihubpb.OperationMetadata, error) {
+	var meta apihubpb.OperationMetadata
+	if err := op.lro.Metadata(&meta); err == longrunning.ErrNoMetadata {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	return &meta, nil
+}
+
+// Done reports whether the long-running operation has completed.
+func (op *ConfigureAndDeployServerOperation) Done() bool {
+	return op.lro.Done()
+}
+
+// Name returns the name of the long-running operation.
+// The name is assigned by the server and is unique within the service from which the operation is created.
+func (op *ConfigureAndDeployServerOperation) Name() string {
 	return op.lro.Name()
 }
 
@@ -571,6 +637,193 @@ func (op *ExecutePluginInstanceActionOperation) Name() string {
 	return op.lro.Name()
 }
 
+// ManageAddonConfigOperation manages a long-running operation from ManageAddonConfig.
+type ManageAddonConfigOperation struct {
+	lro      *longrunning.Operation
+	pollPath string
+}
+
+// Wait blocks until the long-running operation is completed, returning the response and any errors encountered.
+//
+// See documentation of Poll for error-handling information.
+func (op *ManageAddonConfigOperation) Wait(ctx context.Context, opts ...gax.CallOption) (*apihubpb.Addon, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp apihubpb.Addon
+	if err := op.lro.WaitWithInterval(ctx, &resp, time.Minute, opts...); err != nil {
+		return nil, err
+	}
+	return &resp, nil
+}
+
+// Poll fetches the latest state of the long-running operation.
+//
+// Poll also fetches the latest metadata, which can be retrieved by Metadata.
+//
+// If Poll fails, the error is returned and op is unmodified. If Poll succeeds and
+// the operation has completed with failure, the error is returned and op.Done will return true.
+// If Poll succeeds and the operation has completed successfully,
+// op.Done will return true, and the response of the operation is returned.
+// If Poll succeeds and the operation has not completed, the returned response and error are both nil.
+func (op *ManageAddonConfigOperation) Poll(ctx context.Context, opts ...gax.CallOption) (*apihubpb.Addon, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp apihubpb.Addon
+	if err := op.lro.Poll(ctx, &resp, opts...); err != nil {
+		return nil, err
+	}
+	if !op.Done() {
+		return nil, nil
+	}
+	return &resp, nil
+}
+
+// Metadata returns metadata associated with the long-running operation.
+// Metadata itself does not contact the server, but Poll does.
+// To get the latest metadata, call this method after a successful call to Poll.
+// If the metadata is not available, the returned metadata and error are both nil.
+func (op *ManageAddonConfigOperation) Metadata() (*apihubpb.OperationMetadata, error) {
+	var meta apihubpb.OperationMetadata
+	if err := op.lro.Metadata(&meta); err == longrunning.ErrNoMetadata {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	return &meta, nil
+}
+
+// Done reports whether the long-running operation has completed.
+func (op *ManageAddonConfigOperation) Done() bool {
+	return op.lro.Done()
+}
+
+// Name returns the name of the long-running operation.
+// The name is assigned by the server and is unique within the service from which the operation is created.
+func (op *ManageAddonConfigOperation) Name() string {
+	return op.lro.Name()
+}
+
+// UpdateApiHubInstanceOperation manages a long-running operation from UpdateApiHubInstance.
+type UpdateApiHubInstanceOperation struct {
+	lro      *longrunning.Operation
+	pollPath string
+}
+
+// Wait blocks until the long-running operation is completed, returning the response and any errors encountered.
+//
+// See documentation of Poll for error-handling information.
+func (op *UpdateApiHubInstanceOperation) Wait(ctx context.Context, opts ...gax.CallOption) (*apihubpb.ApiHubInstance, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp apihubpb.ApiHubInstance
+	if err := op.lro.WaitWithInterval(ctx, &resp, time.Minute, opts...); err != nil {
+		return nil, err
+	}
+	return &resp, nil
+}
+
+// Poll fetches the latest state of the long-running operation.
+//
+// Poll also fetches the latest metadata, which can be retrieved by Metadata.
+//
+// If Poll fails, the error is returned and op is unmodified. If Poll succeeds and
+// the operation has completed with failure, the error is returned and op.Done will return true.
+// If Poll succeeds and the operation has completed successfully,
+// op.Done will return true, and the response of the operation is returned.
+// If Poll succeeds and the operation has not completed, the returned response and error are both nil.
+func (op *UpdateApiHubInstanceOperation) Poll(ctx context.Context, opts ...gax.CallOption) (*apihubpb.ApiHubInstance, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp apihubpb.ApiHubInstance
+	if err := op.lro.Poll(ctx, &resp, opts...); err != nil {
+		return nil, err
+	}
+	if !op.Done() {
+		return nil, nil
+	}
+	return &resp, nil
+}
+
+// Metadata returns metadata associated with the long-running operation.
+// Metadata itself does not contact the server, but Poll does.
+// To get the latest metadata, call this method after a successful call to Poll.
+// If the metadata is not available, the returned metadata and error are both nil.
+func (op *UpdateApiHubInstanceOperation) Metadata() (*apihubpb.OperationMetadata, error) {
+	var meta apihubpb.OperationMetadata
+	if err := op.lro.Metadata(&meta); err == longrunning.ErrNoMetadata {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	return &meta, nil
+}
+
+// Done reports whether the long-running operation has completed.
+func (op *UpdateApiHubInstanceOperation) Done() bool {
+	return op.lro.Done()
+}
+
+// Name returns the name of the long-running operation.
+// The name is assigned by the server and is unique within the service from which the operation is created.
+func (op *UpdateApiHubInstanceOperation) Name() string {
+	return op.lro.Name()
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *AddonIterator) All() iter.Seq2[*apihubpb.Addon, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
+// AddonIterator manages a stream of *apihubpb.Addon.
+type AddonIterator struct {
+	items    []*apihubpb.Addon
+	pageInfo *iterator.PageInfo
+	nextFunc func() error
+
+	// Response is the raw response for the current page.
+	// It must be cast to the RPC response type.
+	// Calling Next() or InternalFetch() updates this value.
+	Response interface{}
+
+	// InternalFetch is for use by the Google Cloud Libraries only.
+	// It is not part of the stable interface of this package.
+	//
+	// InternalFetch returns results from a single call to the underlying RPC.
+	// The number of results is no greater than pageSize.
+	// If there are no more results, nextPageToken is empty and err is nil.
+	InternalFetch func(pageSize int, pageToken string) (results []*apihubpb.Addon, nextPageToken string, err error)
+}
+
+// PageInfo supports pagination. See the [google.golang.org/api/iterator] package for details.
+func (it *AddonIterator) PageInfo() *iterator.PageInfo {
+	return it.pageInfo
+}
+
+// Next returns the next result. Its second return value is iterator.Done if there are no more
+// results. Once Next returns Done, all subsequent calls will return Done.
+func (it *AddonIterator) Next() (*apihubpb.Addon, error) {
+	var item *apihubpb.Addon
+	if err := it.nextFunc(); err != nil {
+		return item, err
+	}
+	item = it.items[0]
+	it.items = it.items[1:]
+	return item, nil
+}
+
+func (it *AddonIterator) bufLen() int {
+	return len(it.items)
+}
+
+func (it *AddonIterator) takeBuf() interface{} {
+	b := it.items
+	it.items = nil
+	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *ApiIterator) All() iter.Seq2[*apihubpb.Api, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // ApiIterator manages a stream of *apihubpb.Api.
 type ApiIterator struct {
 	items    []*apihubpb.Api
@@ -616,6 +869,12 @@ func (it *ApiIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *ApiOperationIterator) All() iter.Seq2[*apihubpb.ApiOperation, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // ApiOperationIterator manages a stream of *apihubpb.ApiOperation.
@@ -665,6 +924,65 @@ func (it *ApiOperationIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *ApiViewIterator) All() iter.Seq2[*apihubpb.ApiView, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
+// ApiViewIterator manages a stream of *apihubpb.ApiView.
+type ApiViewIterator struct {
+	items    []*apihubpb.ApiView
+	pageInfo *iterator.PageInfo
+	nextFunc func() error
+
+	// Response is the raw response for the current page.
+	// It must be cast to the RPC response type.
+	// Calling Next() or InternalFetch() updates this value.
+	Response interface{}
+
+	// InternalFetch is for use by the Google Cloud Libraries only.
+	// It is not part of the stable interface of this package.
+	//
+	// InternalFetch returns results from a single call to the underlying RPC.
+	// The number of results is no greater than pageSize.
+	// If there are no more results, nextPageToken is empty and err is nil.
+	InternalFetch func(pageSize int, pageToken string) (results []*apihubpb.ApiView, nextPageToken string, err error)
+}
+
+// PageInfo supports pagination. See the [google.golang.org/api/iterator] package for details.
+func (it *ApiViewIterator) PageInfo() *iterator.PageInfo {
+	return it.pageInfo
+}
+
+// Next returns the next result. Its second return value is iterator.Done if there are no more
+// results. Once Next returns Done, all subsequent calls will return Done.
+func (it *ApiViewIterator) Next() (*apihubpb.ApiView, error) {
+	var item *apihubpb.ApiView
+	if err := it.nextFunc(); err != nil {
+		return item, err
+	}
+	item = it.items[0]
+	it.items = it.items[1:]
+	return item, nil
+}
+
+func (it *ApiViewIterator) bufLen() int {
+	return len(it.items)
+}
+
+func (it *ApiViewIterator) takeBuf() interface{} {
+	b := it.items
+	it.items = nil
+	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *AttributeIterator) All() iter.Seq2[*apihubpb.Attribute, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // AttributeIterator manages a stream of *apihubpb.Attribute.
 type AttributeIterator struct {
 	items    []*apihubpb.Attribute
@@ -710,6 +1028,12 @@ func (it *AttributeIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *CurationIterator) All() iter.Seq2[*apihubpb.Curation, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // CurationIterator manages a stream of *apihubpb.Curation.
@@ -759,6 +1083,12 @@ func (it *CurationIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *DependencyIterator) All() iter.Seq2[*apihubpb.Dependency, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // DependencyIterator manages a stream of *apihubpb.Dependency.
 type DependencyIterator struct {
 	items    []*apihubpb.Dependency
@@ -804,6 +1134,12 @@ func (it *DependencyIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *DeploymentIterator) All() iter.Seq2[*apihubpb.Deployment, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // DeploymentIterator manages a stream of *apihubpb.Deployment.
@@ -853,6 +1189,12 @@ func (it *DeploymentIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *DiscoveredApiObservationIterator) All() iter.Seq2[*apihubpb.DiscoveredApiObservation, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // DiscoveredApiObservationIterator manages a stream of *apihubpb.DiscoveredApiObservation.
 type DiscoveredApiObservationIterator struct {
 	items    []*apihubpb.DiscoveredApiObservation
@@ -898,6 +1240,12 @@ func (it *DiscoveredApiObservationIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *DiscoveredApiOperationIterator) All() iter.Seq2[*apihubpb.DiscoveredApiOperation, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // DiscoveredApiOperationIterator manages a stream of *apihubpb.DiscoveredApiOperation.
@@ -947,6 +1295,12 @@ func (it *DiscoveredApiOperationIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *ExternalApiIterator) All() iter.Seq2[*apihubpb.ExternalApi, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // ExternalApiIterator manages a stream of *apihubpb.ExternalApi.
 type ExternalApiIterator struct {
 	items    []*apihubpb.ExternalApi
@@ -992,6 +1346,12 @@ func (it *ExternalApiIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *HostProjectRegistrationIterator) All() iter.Seq2[*apihubpb.HostProjectRegistration, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // HostProjectRegistrationIterator manages a stream of *apihubpb.HostProjectRegistration.
@@ -1041,6 +1401,12 @@ func (it *HostProjectRegistrationIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *LocationIterator) All() iter.Seq2[*locationpb.Location, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // LocationIterator manages a stream of *locationpb.Location.
 type LocationIterator struct {
 	items    []*locationpb.Location
@@ -1086,6 +1452,12 @@ func (it *LocationIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *OperationIterator) All() iter.Seq2[*longrunningpb.Operation, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // OperationIterator manages a stream of *longrunningpb.Operation.
@@ -1135,6 +1507,12 @@ func (it *OperationIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *PluginInstanceIterator) All() iter.Seq2[*apihubpb.PluginInstance, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // PluginInstanceIterator manages a stream of *apihubpb.PluginInstance.
 type PluginInstanceIterator struct {
 	items    []*apihubpb.PluginInstance
@@ -1180,6 +1558,12 @@ func (it *PluginInstanceIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *PluginIterator) All() iter.Seq2[*apihubpb.Plugin, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // PluginIterator manages a stream of *apihubpb.Plugin.
@@ -1229,6 +1613,12 @@ func (it *PluginIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *RuntimeProjectAttachmentIterator) All() iter.Seq2[*apihubpb.RuntimeProjectAttachment, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // RuntimeProjectAttachmentIterator manages a stream of *apihubpb.RuntimeProjectAttachment.
 type RuntimeProjectAttachmentIterator struct {
 	items    []*apihubpb.RuntimeProjectAttachment
@@ -1274,6 +1664,12 @@ func (it *RuntimeProjectAttachmentIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *SearchResultIterator) All() iter.Seq2[*apihubpb.SearchResult, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // SearchResultIterator manages a stream of *apihubpb.SearchResult.
@@ -1323,6 +1719,12 @@ func (it *SearchResultIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *SpecIterator) All() iter.Seq2[*apihubpb.Spec, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // SpecIterator manages a stream of *apihubpb.Spec.
 type SpecIterator struct {
 	items    []*apihubpb.Spec
@@ -1368,6 +1770,12 @@ func (it *SpecIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *VersionIterator) All() iter.Seq2[*apihubpb.Version, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // VersionIterator manages a stream of *apihubpb.Version.

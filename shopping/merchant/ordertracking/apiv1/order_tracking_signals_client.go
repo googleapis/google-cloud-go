@@ -211,6 +211,33 @@ func NewOrderTrackingSignalsClient(ctx context.Context, opts ...option.ClientOpt
 
 		client.CallOptions.CreateOrderTrackingSignal = append(client.CallOptions.CreateOrderTrackingSignal, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "merchantapi",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shopping/merchant/ordertracking/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "merchantapi.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateOrderTrackingSignal = append(client.CallOptions.CreateOrderTrackingSignal, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "merchantapi",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shopping/merchant/ordertracking/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "merchantapi.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateOrderTrackingSignal = append(client.CallOptions.CreateOrderTrackingSignal, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -279,11 +306,11 @@ func NewOrderTrackingSignalsRESTClient(ctx context.Context, opts ...option.Clien
 		return nil, err
 	}
 
-	callOpts := defaultOrderTrackingSignalsRESTCallOptions()
+	client := OrderTrackingSignalsClient{CallOptions: defaultOrderTrackingSignalsRESTCallOptions()}
 	c := &orderTrackingSignalsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -300,10 +327,38 @@ func NewOrderTrackingSignalsRESTClient(ctx context.Context, opts ...option.Clien
 			}),
 		)
 
-		callOpts.CreateOrderTrackingSignal = append(callOpts.CreateOrderTrackingSignal, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateOrderTrackingSignal = append(client.CallOptions.CreateOrderTrackingSignal, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "merchantapi",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shopping/merchant/ordertracking/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "merchantapi.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateOrderTrackingSignal = append(client.CallOptions.CreateOrderTrackingSignal, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "merchantapi",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shopping/merchant/ordertracking/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "merchantapi.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateOrderTrackingSignal = append(client.CallOptions.CreateOrderTrackingSignal, gax.WithClientLogging(logging))
 	}
 
-	return &OrderTrackingSignalsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultOrderTrackingSignalsRESTClientOptions() []option.ClientOption {
@@ -348,9 +403,6 @@ func (c *orderTrackingSignalsGRPCClient) CreateOrderTrackingSignal(ctx context.C
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//merchantapi.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.ordertracking.v1.OrderTrackingSignalsService/CreateOrderTrackingSignal")
 	}
@@ -380,6 +432,11 @@ func (c *orderTrackingSignalsRESTClient) CreateOrderTrackingSignal(ctx context.C
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/ordertracking/v1/%v/orderTrackingSignals", req.GetParent())
 
 	params := url.Values{}
@@ -396,9 +453,6 @@ func (c *orderTrackingSignalsRESTClient) CreateOrderTrackingSignal(ctx context.C
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//merchantapi.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.ordertracking.v1.OrderTrackingSignalsService/CreateOrderTrackingSignal")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ordertracking/v1/{parent=accounts/*}/orderTrackingSignals")

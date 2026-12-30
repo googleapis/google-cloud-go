@@ -44,7 +44,7 @@ type GetServiceAccountRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The relative resource name of the service account resource.
 	// Format:
-	//   - `organizations/{organization}/serviceAccount`
+	//  * `organizations/{organization}/serviceAccount`
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -93,7 +93,7 @@ type ServiceAccount struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The relative resource name of the service account resource.
 	// Format:
-	//   - `organizations/{organization}/serviceAccount`
+	//  * `organizations/{organization}/serviceAccount`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Security Center managed service account for the organization
 	// example service-org-1234@scc.iam.gserviceaccount.com
@@ -153,12 +153,12 @@ type GetSettingsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The name of the settings to retrieve.
 	// Formats:
-	//   - `organizations/{organization}/settings`
-	//   - `folders/{folder}/settings`
-	//   - `projects/{project}/settings`
-	//   - `projects/{project}/locations/{location}/clusters/{cluster}/settings`
-	//   - `projects/{project}/regions/{region}/clusters/{cluster}/settings`
-	//   - `projects/{project}/zones/{zone}/clusters/{cluster}/settings`
+	//  * `organizations/{organization}/settings`
+	//  * `folders/{folder}/settings`
+	//  * `projects/{project}/settings`
+	//  * `projects/{project}/locations/{location}/clusters/{cluster}/settings`
+	//  * `projects/{project}/regions/{region}/clusters/{cluster}/settings`
+	//  * `projects/{project}/zones/{zone}/clusters/{cluster}/settings`
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -208,12 +208,12 @@ type UpdateSettingsRequest struct {
 	//
 	// The settings' `name` field is used to identify the settings to be updated.
 	// Formats:
-	//   - `organizations/{organization}/settings`
-	//   - `folders/{folder}/settings`
-	//   - `projects/{project}/settings`
-	//   - `projects/{project}/locations/{location}/clusters/{cluster}/settings`
-	//   - `projects/{project}/regions/{region}/clusters/{cluster}/settings`
-	//   - `projects/{project}/zones/{zone}/clusters/{cluster}/settings`
+	//  * `organizations/{organization}/settings`
+	//  * `folders/{folder}/settings`
+	//  * `projects/{project}/settings`
+	//  * `projects/{project}/locations/{location}/clusters/{cluster}/settings`
+	//  * `projects/{project}/regions/{region}/clusters/{cluster}/settings`
+	//  * `projects/{project}/zones/{zone}/clusters/{cluster}/settings`
 	Settings *Settings `protobuf:"bytes,1,opt,name=settings,proto3" json:"settings,omitempty"`
 	// The list of fields to be updated on the settings.
 	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
@@ -270,12 +270,12 @@ type ResetSettingsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The name of the settings to reset.
 	// Formats:
-	//   - `organizations/{organization}/settings`
-	//   - `folders/{folder}/settings`
-	//   - `projects/{project}/settings`
-	//   - `projects/{project}/locations/{location}/clusters/{cluster}/settings`
-	//   - `projects/{project}/regions/{region}/clusters/{cluster}/settings`
-	//   - `projects/{project}/zones/{zone}/clusters/{cluster}/settings`
+	//  * `organizations/{organization}/settings`
+	//  * `folders/{folder}/settings`
+	//  * `projects/{project}/settings`
+	//  * `projects/{project}/locations/{location}/clusters/{cluster}/settings`
+	//  * `projects/{project}/regions/{region}/clusters/{cluster}/settings`
+	//  * `projects/{project}/zones/{zone}/clusters/{cluster}/settings`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// A fingerprint used for optimistic concurrency. If none is provided,
 	// then the existing settings will be blindly overwritten.
@@ -334,17 +334,17 @@ type BatchGetSettingsRequest struct {
 	// Required. The relative resource name of the organization shared by all of the
 	// settings being retrieved.
 	// Format:
-	//   - `organizations/{organization}`
+	//  * `organizations/{organization}`
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// The names of the settings to retrieve.
 	// A maximum of 1000 settings can be retrieved in a batch.
 	// Formats:
-	//   - `organizations/{organization}/settings`
-	//   - `folders/{folder}/settings`
-	//   - `projects/{project}/settings`
-	//   - `projects/{project}/locations/{location}/clusters/{cluster}/settings`
-	//   - `projects/{project}/regions/{region}/clusters/{cluster}/settings`
-	//   - `projects/{project}/zones/{zone}/clusters/{cluster}/settings`
+	//  * `organizations/{organization}/settings`
+	//  * `folders/{folder}/settings`
+	//  * `projects/{project}/settings`
+	//  * `projects/{project}/locations/{location}/clusters/{cluster}/settings`
+	//  * `projects/{project}/regions/{region}/clusters/{cluster}/settings`
+	//  * `projects/{project}/zones/{zone}/clusters/{cluster}/settings`
 	Names         []string `protobuf:"bytes,2,rep,name=names,proto3" json:"names,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -445,12 +445,12 @@ type CalculateEffectiveSettingsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The name of the effective settings to retrieve.
 	// Formats:
-	//   - `organizations/{organization}/effectiveSettings`
-	//   - `folders/{folder}/effectiveSettings`
-	//   - `projects/{project}/effectiveSettings`
-	//   - `projects/{project}/locations/{location}/clusters/{cluster}/effectiveSettings`
-	//   - `projects/{project}/regions/{region}/clusters/{cluster}/effectiveSettings`
-	//   - `projects/{project}/zones/{zone}/clusters/{cluster}/effectiveSettings`
+	//  * `organizations/{organization}/effectiveSettings`
+	//  * `folders/{folder}/effectiveSettings`
+	//  * `projects/{project}/effectiveSettings`
+	//  * `projects/{project}/locations/{location}/clusters/{cluster}/effectiveSettings`
+	//  * `projects/{project}/regions/{region}/clusters/{cluster}/effectiveSettings`
+	//  * `projects/{project}/zones/{zone}/clusters/{cluster}/effectiveSettings`
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -499,7 +499,7 @@ type BatchCalculateEffectiveSettingsRequest struct {
 	// Required. The relative resource name of the organization shared by all of the
 	// settings being retrieved.
 	// Format:
-	//   - `organizations/{organization}`
+	//  * `organizations/{organization}`
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// The requests specifying the effective settings to retrieve.
 	// A maximum of 1000 effective settings can be retrieved in a batch.
@@ -604,12 +604,12 @@ type GetComponentSettingsRequest struct {
 	// Required. The component settings to retrieve.
 	//
 	// Formats:
-	//   - `organizations/{organization}/components/{component}/settings`
-	//   - `folders/{folder}/components/{component}/settings`
-	//   - `projects/{project}/components/{component}/settings`
-	//   - `projects/{project}/locations/{location}/clusters/{cluster}/components/{component}/settings`
-	//   - `projects/{project}/regions/{region}/clusters/{cluster}/components/{component}/settings`
-	//   - `projects/{project}/zones/{zone}/clusters/{cluster}/components/{component}/settings`
+	//  * `organizations/{organization}/components/{component}/settings`
+	//  * `folders/{folder}/components/{component}/settings`
+	//  * `projects/{project}/components/{component}/settings`
+	//  * `projects/{project}/locations/{location}/clusters/{cluster}/components/{component}/settings`
+	//  * `projects/{project}/regions/{region}/clusters/{cluster}/components/{component}/settings`
+	//  * `projects/{project}/zones/{zone}/clusters/{cluster}/components/{component}/settings`
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -659,12 +659,12 @@ type UpdateComponentSettingsRequest struct {
 	//
 	// The component settings' `name` field is used to identify the component
 	// settings to be updated. Formats:
-	//   - `organizations/{organization}/components/{component}/settings`
-	//   - `folders/{folder}/components/{component}/settings`
-	//   - `projects/{project}/components/{component}/settings`
-	//   - `projects/{project}/locations/{location}/clusters/{cluster}/components/{component}/settings`
-	//   - `projects/{project}/regions/{region}/clusters/{cluster}/components/{component}/settings`
-	//   - `projects/{project}/zones/{zone}/clusters/{cluster}/components/{component}/settings`
+	//  * `organizations/{organization}/components/{component}/settings`
+	//  * `folders/{folder}/components/{component}/settings`
+	//  * `projects/{project}/components/{component}/settings`
+	//  * `projects/{project}/locations/{location}/clusters/{cluster}/components/{component}/settings`
+	//  * `projects/{project}/regions/{region}/clusters/{cluster}/components/{component}/settings`
+	//  * `projects/{project}/zones/{zone}/clusters/{cluster}/components/{component}/settings`
 	ComponentSettings *ComponentSettings `protobuf:"bytes,1,opt,name=component_settings,json=componentSettings,proto3" json:"component_settings,omitempty"`
 	// The list of fields to be updated on the component settings resource.
 	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
@@ -722,12 +722,12 @@ type ResetComponentSettingsRequest struct {
 	// Required. The component settings to reset.
 	//
 	// Formats:
-	//   - `organizations/{organization}/components/{component}/settings`
-	//   - `folders/{folder}/components/{component}/settings`
-	//   - `projects/{project}/components/{component}/settings`
-	//   - `projects/{project}/locations/{location}/clusters/{cluster}/components/{component}/settings`
-	//   - `projects/{project}/regions/{region}/clusters/{cluster}/components/{component}/settings`
-	//   - `projects/{project}/zones/{zone}/clusters/{cluster}/components/{component}/settings`
+	//  * `organizations/{organization}/components/{component}/settings`
+	//  * `folders/{folder}/components/{component}/settings`
+	//  * `projects/{project}/components/{component}/settings`
+	//  * `projects/{project}/locations/{location}/clusters/{cluster}/components/{component}/settings`
+	//  * `projects/{project}/regions/{region}/clusters/{cluster}/components/{component}/settings`
+	//  * `projects/{project}/zones/{zone}/clusters/{cluster}/components/{component}/settings`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// An fingerprint used for optimistic concurrency. If none is provided,
 	// then the existing settings will be blindly overwritten.
@@ -786,12 +786,12 @@ type CalculateEffectiveComponentSettingsRequest struct {
 	// Required. The effective component settings to retrieve.
 	//
 	// Formats:
-	//   - `organizations/{organization}/components/{component}/settings`
-	//   - `folders/{folder}/components/{component}/settings`
-	//   - `projects/{project}/components/{component}/settings`
-	//   - `projects/{project}/locations/{location}/clusters/{cluster}/components/{component}/settings`
-	//   - `projects/{project}/regions/{region}/clusters/{cluster}/components/{component}/settings`
-	//   - `projects/{project}/zones/{zone}/clusters/{cluster}/components/{component}/settings`
+	//  * `organizations/{organization}/components/{component}/settings`
+	//  * `folders/{folder}/components/{component}/settings`
+	//  * `projects/{project}/components/{component}/settings`
+	//  * `projects/{project}/locations/{location}/clusters/{cluster}/components/{component}/settings`
+	//  * `projects/{project}/regions/{region}/clusters/{cluster}/components/{component}/settings`
+	//  * `projects/{project}/zones/{zone}/clusters/{cluster}/components/{component}/settings`
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -839,12 +839,12 @@ type ListDetectorsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The parent, which owns this collection of detectors.
 	// Format:
-	//   - `organizations/{organization}`
+	//  * `organizations/{organization}`
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Filters to apply on the response. Filters can be applied on:
-	//   - components
-	//   - labels
-	//   - billing tiers
+	//  * components
+	//  * labels
+	//  * billing tiers
 	//
 	// Component filters will retrieve only detectors for the components
 	// specified. Label filters will retrieve only detectors that match one of the
@@ -986,7 +986,7 @@ type ListComponentsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The parent, which owns this collection of components.
 	// Format:
-	//   - `organizations/{organization}`
+	//  * `organizations/{organization}`
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// The maximum number of components to return. The service may return fewer
 	// than this value. If unspecified, at most 100 components will be returned.
@@ -1113,56 +1113,56 @@ var File_google_cloud_securitycenter_settings_v1beta1_securitycenter_settings_se
 
 const file_google_cloud_securitycenter_settings_v1beta1_securitycenter_settings_service_proto_rawDesc = "" +
 	"\n" +
-	"Rgoogle/cloud/securitycenter/settings/v1beta1/securitycenter_settings_service.proto\x12,google.cloud.securitycenter.settings.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1aEgoogle/cloud/securitycenter/settings/v1beta1/component_settings.proto\x1a;google/cloud/securitycenter/settings/v1beta1/detector.proto\x1a;google/cloud/securitycenter/settings/v1beta1/settings.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"d\n" +
-	"\x18GetServiceAccountRequest\x12H\n" +
-	"\x04name\x18\x01 \x01(\tB4\xe0A\x02\xfaA.\n" +
+	"Rgoogle/cloud/securitycenter/settings/v1beta1/securitycenter_settings_service.proto\x12,google.cloud.securitycenter.settings.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1aEgoogle/cloud/securitycenter/settings/v1beta1/component_settings.proto\x1a;google/cloud/securitycenter/settings/v1beta1/detector.proto\x1a;google/cloud/securitycenter/settings/v1beta1/settings.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"e\n" +
+	"\x18GetServiceAccountRequest\x12I\n" +
+	"\x04name\x18\x01 \x01(\tB5\xe2A\x01\x02\xfaA.\n" +
 	",securitycenter.googleapis.com/ServiceAccountR\x04name\"\xad\x01\n" +
 	"\x0eServiceAccount\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12'\n" +
 	"\x0fservice_account\x18\x02 \x01(\tR\x0eserviceAccount:^\xeaA[\n" +
-	",securitycenter.googleapis.com/ServiceAccount\x12+organizations/{organization}/serviceAccount\"X\n" +
-	"\x12GetSettingsRequest\x12B\n" +
-	"\x04name\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\n" +
-	"&securitycenter.googleapis.com/SettingsR\x04name\"\xad\x01\n" +
-	"\x15UpdateSettingsRequest\x12W\n" +
-	"\bsettings\x18\x01 \x01(\v26.google.cloud.securitycenter.settings.v1beta1.SettingsB\x03\xe0A\x02R\bsettings\x12;\n" +
+	",securitycenter.googleapis.com/ServiceAccount\x12+organizations/{organization}/serviceAccount\"Y\n" +
+	"\x12GetSettingsRequest\x12C\n" +
+	"\x04name\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\n" +
+	"&securitycenter.googleapis.com/SettingsR\x04name\"\xae\x01\n" +
+	"\x15UpdateSettingsRequest\x12X\n" +
+	"\bsettings\x18\x01 \x01(\v26.google.cloud.securitycenter.settings.v1beta1.SettingsB\x04\xe2A\x01\x02R\bsettings\x12;\n" +
 	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
-	"updateMask\"n\n" +
-	"\x14ResetSettingsRequest\x12B\n" +
-	"\x04name\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\n" +
+	"updateMask\"o\n" +
+	"\x14ResetSettingsRequest\x12C\n" +
+	"\x04name\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\n" +
 	"&securitycenter.googleapis.com/SettingsR\x04name\x12\x12\n" +
-	"\x04etag\x18\x02 \x01(\tR\x04etag\"\x81\x01\n" +
-	"\x17BatchGetSettingsRequest\x12P\n" +
-	"\x06parent\x18\x01 \x01(\tB8\xe0A\x02\xfaA2\n" +
+	"\x04etag\x18\x02 \x01(\tR\x04etag\"\x82\x01\n" +
+	"\x17BatchGetSettingsRequest\x12Q\n" +
+	"\x06parent\x18\x01 \x01(\tB9\xe2A\x01\x02\xfaA2\n" +
 	"0cloudresourcemanager.googleapis.com/OrganizationR\x06parent\x12\x14\n" +
 	"\x05names\x18\x02 \x03(\tR\x05names\"n\n" +
 	"\x18BatchGetSettingsResponse\x12R\n" +
-	"\bsettings\x18\x01 \x03(\v26.google.cloud.securitycenter.settings.v1beta1.SettingsR\bsettings\"g\n" +
-	"!CalculateEffectiveSettingsRequest\x12B\n" +
-	"\x04name\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\n" +
-	"&securitycenter.googleapis.com/SettingsR\x04name\"\xe7\x01\n" +
-	"&BatchCalculateEffectiveSettingsRequest\x12P\n" +
-	"\x06parent\x18\x01 \x01(\tB8\xe0A\x02\xfaA2\n" +
+	"\bsettings\x18\x01 \x03(\v26.google.cloud.securitycenter.settings.v1beta1.SettingsR\bsettings\"h\n" +
+	"!CalculateEffectiveSettingsRequest\x12C\n" +
+	"\x04name\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\n" +
+	"&securitycenter.googleapis.com/SettingsR\x04name\"\xe8\x01\n" +
+	"&BatchCalculateEffectiveSettingsRequest\x12Q\n" +
+	"\x06parent\x18\x01 \x01(\tB9\xe2A\x01\x02\xfaA2\n" +
 	"0cloudresourcemanager.googleapis.com/OrganizationR\x06parent\x12k\n" +
 	"\brequests\x18\x02 \x03(\v2O.google.cloud.securitycenter.settings.v1beta1.CalculateEffectiveSettingsRequestR\brequests\"}\n" +
 	"'BatchCalculateEffectiveSettingsResponse\x12R\n" +
-	"\bsettings\x18\x01 \x03(\v26.google.cloud.securitycenter.settings.v1beta1.SettingsR\bsettings\"j\n" +
-	"\x1bGetComponentSettingsRequest\x12K\n" +
-	"\x04name\x18\x01 \x01(\tB7\xe0A\x02\xfaA1\n" +
-	"/securitycenter.googleapis.com/ComponentSettingsR\x04name\"\xd2\x01\n" +
-	"\x1eUpdateComponentSettingsRequest\x12s\n" +
-	"\x12component_settings\x18\x01 \x01(\v2?.google.cloud.securitycenter.settings.v1beta1.ComponentSettingsB\x03\xe0A\x02R\x11componentSettings\x12;\n" +
+	"\bsettings\x18\x01 \x03(\v26.google.cloud.securitycenter.settings.v1beta1.SettingsR\bsettings\"k\n" +
+	"\x1bGetComponentSettingsRequest\x12L\n" +
+	"\x04name\x18\x01 \x01(\tB8\xe2A\x01\x02\xfaA1\n" +
+	"/securitycenter.googleapis.com/ComponentSettingsR\x04name\"\xd3\x01\n" +
+	"\x1eUpdateComponentSettingsRequest\x12t\n" +
+	"\x12component_settings\x18\x01 \x01(\v2?.google.cloud.securitycenter.settings.v1beta1.ComponentSettingsB\x04\xe2A\x01\x02R\x11componentSettings\x12;\n" +
 	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
-	"updateMask\"\x80\x01\n" +
-	"\x1dResetComponentSettingsRequest\x12K\n" +
-	"\x04name\x18\x01 \x01(\tB7\xe0A\x02\xfaA1\n" +
+	"updateMask\"\x81\x01\n" +
+	"\x1dResetComponentSettingsRequest\x12L\n" +
+	"\x04name\x18\x01 \x01(\tB8\xe2A\x01\x02\xfaA1\n" +
 	"/securitycenter.googleapis.com/ComponentSettingsR\x04name\x12\x12\n" +
-	"\x04etag\x18\x02 \x01(\tR\x04etag\"y\n" +
-	"*CalculateEffectiveComponentSettingsRequest\x12K\n" +
-	"\x04name\x18\x01 \x01(\tB7\xe0A\x02\xfaA1\n" +
-	"/securitycenter.googleapis.com/ComponentSettingsR\x04name\"\xbc\x01\n" +
-	"\x14ListDetectorsRequest\x12P\n" +
-	"\x06parent\x18\x01 \x01(\tB8\xe0A\x02\xfaA2\n" +
+	"\x04etag\x18\x02 \x01(\tR\x04etag\"z\n" +
+	"*CalculateEffectiveComponentSettingsRequest\x12L\n" +
+	"\x04name\x18\x01 \x01(\tB8\xe2A\x01\x02\xfaA1\n" +
+	"/securitycenter.googleapis.com/ComponentSettingsR\x04name\"\xbd\x01\n" +
+	"\x14ListDetectorsRequest\x12Q\n" +
+	"\x06parent\x18\x01 \x01(\tB9\xe2A\x01\x02\xfaA2\n" +
 	"0cloudresourcemanager.googleapis.com/OrganizationR\x06parent\x12\x16\n" +
 	"\x06filter\x18\x02 \x01(\tR\x06filter\x12\x1b\n" +
 	"\tpage_size\x18\x03 \x01(\x05R\bpageSize\x12\x1d\n" +
@@ -1170,9 +1170,9 @@ const file_google_cloud_securitycenter_settings_v1beta1_securitycenter_settings_
 	"page_token\x18\x04 \x01(\tR\tpageToken\"\x95\x01\n" +
 	"\x15ListDetectorsResponse\x12T\n" +
 	"\tdetectors\x18\x01 \x03(\v26.google.cloud.securitycenter.settings.v1beta1.DetectorR\tdetectors\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xa5\x01\n" +
-	"\x15ListComponentsRequest\x12P\n" +
-	"\x06parent\x18\x01 \x01(\tB8\xe0A\x02\xfaA2\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xa6\x01\n" +
+	"\x15ListComponentsRequest\x12Q\n" +
+	"\x06parent\x18\x01 \x01(\tB9\xe2A\x01\x02\xfaA2\n" +
 	"0cloudresourcemanager.googleapis.com/OrganizationR\x06parent\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +

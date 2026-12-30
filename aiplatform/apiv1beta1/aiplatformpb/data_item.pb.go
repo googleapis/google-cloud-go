@@ -168,19 +168,19 @@ var File_google_cloud_aiplatform_v1beta1_data_item_proto protoreflect.FileDescri
 
 const file_google_cloud_aiplatform_v1beta1_data_item_proto_rawDesc = "" +
 	"\n" +
-	"/google/cloud/aiplatform/v1beta1/data_item.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd5\x04\n" +
-	"\bDataItem\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x03R\x04name\x12@\n" +
-	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12R\n" +
-	"\x06labels\x18\x03 \x03(\v25.google.cloud.aiplatform.v1beta1.DataItem.LabelsEntryB\x03\xe0A\x01R\x06labels\x125\n" +
-	"\apayload\x18\x04 \x01(\v2\x16.google.protobuf.ValueB\x03\xe0A\x02R\apayload\x12\x17\n" +
-	"\x04etag\x18\a \x01(\tB\x03\xe0A\x01R\x04etag\x12(\n" +
+	"/google/cloud/aiplatform/v1beta1/data_item.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xdd\x04\n" +
+	"\bDataItem\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04name\x12A\n" +
+	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12S\n" +
+	"\x06labels\x18\x03 \x03(\v25.google.cloud.aiplatform.v1beta1.DataItem.LabelsEntryB\x04\xe2A\x01\x01R\x06labels\x126\n" +
+	"\apayload\x18\x04 \x01(\v2\x16.google.protobuf.ValueB\x04\xe2A\x01\x02R\apayload\x12\x18\n" +
+	"\x04etag\x18\a \x01(\tB\x04\xe2A\x01\x01R\x04etag\x12)\n" +
 	"\rsatisfies_pzs\x18\n" +
-	" \x01(\bB\x03\xe0A\x03R\fsatisfiesPzs\x12(\n" +
-	"\rsatisfies_pzi\x18\v \x01(\bB\x03\xe0A\x03R\fsatisfiesPzi\x1a9\n" +
+	" \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzs\x12)\n" +
+	"\rsatisfies_pzi\x18\v \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzi\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:y\xeaAv\n" +

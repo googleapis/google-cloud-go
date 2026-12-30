@@ -39,6 +39,74 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// The identity type to use for the Reasoning Engine.
+type ReasoningEngineSpec_IdentityType int32
+
+const (
+	// Default value. Use a custom service account if the `service_account`
+	// field is set, otherwise use the default Vertex AI Reasoning Engine
+	// Service Agent in the project. Same behavior as `SERVICE_ACCOUNT`.
+	//
+	// WARNING: The default service agent is shared across all Reasoning
+	// Engines in the project that do not specify an isolated identity or
+	// custom service account; see `identity_type` for security guidance.
+	ReasoningEngineSpec_IDENTITY_TYPE_UNSPECIFIED ReasoningEngineSpec_IdentityType = 0
+	// Use a custom service account if the `service_account` field is set,
+	// otherwise use the default Vertex AI Reasoning Engine Service Agent in the
+	// project.
+	//
+	// WARNING: The default service agent is shared across all Reasoning
+	// Engines in the project that do not specify an isolated identity or
+	// custom service account; see `identity_type` for security guidance.
+	ReasoningEngineSpec_SERVICE_ACCOUNT ReasoningEngineSpec_IdentityType = 2
+	// Use Agent Identity. The `service_account` field must not be set.
+	// Restrict `aiplatform.reasoningEngines.update` permissions on the engine
+	// because any principal permitted to update it can run code as its
+	// identity.
+	ReasoningEngineSpec_AGENT_IDENTITY ReasoningEngineSpec_IdentityType = 3
+)
+
+// Enum value maps for ReasoningEngineSpec_IdentityType.
+var (
+	ReasoningEngineSpec_IdentityType_name = map[int32]string{
+		0: "IDENTITY_TYPE_UNSPECIFIED",
+		2: "SERVICE_ACCOUNT",
+		3: "AGENT_IDENTITY",
+	}
+	ReasoningEngineSpec_IdentityType_value = map[string]int32{
+		"IDENTITY_TYPE_UNSPECIFIED": 0,
+		"SERVICE_ACCOUNT":           2,
+		"AGENT_IDENTITY":            3,
+	}
+)
+
+func (x ReasoningEngineSpec_IdentityType) Enum() *ReasoningEngineSpec_IdentityType {
+	p := new(ReasoningEngineSpec_IdentityType)
+	*p = x
+	return p
+}
+
+func (x ReasoningEngineSpec_IdentityType) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ReasoningEngineSpec_IdentityType) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_aiplatform_v1_reasoning_engine_proto_enumTypes[0].Descriptor()
+}
+
+func (ReasoningEngineSpec_IdentityType) Type() protoreflect.EnumType {
+	return &file_google_cloud_aiplatform_v1_reasoning_engine_proto_enumTypes[0]
+}
+
+func (x ReasoningEngineSpec_IdentityType) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ReasoningEngineSpec_IdentityType.Descriptor instead.
+func (ReasoningEngineSpec_IdentityType) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1_reasoning_engine_proto_rawDescGZIP(), []int{0, 0}
+}
+
 // ReasoningEngine configurations
 type ReasoningEngineSpec struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -54,8 +122,19 @@ type ReasoningEngineSpec struct {
 	// Optional. The service account that the Reasoning Engine artifact runs as.
 	// It should have "roles/storage.objectViewer" for reading the user project's
 	// Cloud Storage and "roles/aiplatform.user" for using Vertex extensions. If
-	// not specified, the Vertex AI Reasoning Engine Service Agent in the project
-	// will be used.
+	// not specified and `identity_type` is not `AGENT_IDENTITY`, the default
+	// Vertex AI Reasoning Engine Service Agent in the project will be used.
+	//
+	// WARNING: The default Vertex AI Reasoning Engine Service Agent
+	// (`service-{project_number}@gcp-sa-aiplatform-re.iam.gserviceaccount.com`)
+	// is shared across all Reasoning Engines in the project that do not specify
+	// an isolated identity or custom service account. Any permissions or secrets
+	// granted to it can be accessed by any principal permitted to deploy or
+	// update agents in the project (even without using `secret_env`, by calling
+	// APIs directly from agent code). For sensitive resources such as Secret
+	// Manager secrets, use `identity_type = AGENT_IDENTITY` (restricting
+	// `aiplatform.reasoningEngines.update` access to that engine) or a dedicated
+	// custom `service_account`.
 	ServiceAccount *string `protobuf:"bytes,1,opt,name=service_account,json=serviceAccount,proto3,oneof" json:"service_account,omitempty"`
 	// Optional. User provided package spec of the ReasoningEngine.
 	// Ignored when users directly specify a deployment image through
@@ -73,8 +152,26 @@ type ReasoningEngineSpec struct {
 	// Currently supported values: "google-adk", "langchain", "langgraph", "ag2",
 	// "llama-index", "custom".
 	AgentFramework string `protobuf:"bytes,5,opt,name=agent_framework,json=agentFramework,proto3" json:"agent_framework,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// Optional. The identity type to use for the Reasoning Engine. If not
+	// specified, the `service_account` field will be used if set, otherwise the
+	// default Vertex AI Reasoning Engine Service Agent in the project will be
+	// used.
+	//
+	// WARNING: The default Vertex AI Reasoning Engine Service Agent
+	// (`service-{project_number}@gcp-sa-aiplatform-re.iam.gserviceaccount.com`)
+	// is shared across all Reasoning Engines in the project that do not specify
+	// an isolated identity or custom service account. Any permissions or secrets
+	// granted to it can be accessed by any principal permitted to deploy or
+	// update agents in the project (even without using `secret_env`, by calling
+	// APIs directly from agent code). Prefer `AGENT_IDENTITY` (and restrict
+	// `aiplatform.reasoningEngines.update` permissions on the engine) or a
+	// dedicated custom `service_account` when granting access to sensitive
+	// resources such as Secret Manager secrets.
+	IdentityType ReasoningEngineSpec_IdentityType `protobuf:"varint,12,opt,name=identity_type,json=identityType,proto3,enum=google.cloud.aiplatform.v1.ReasoningEngineSpec_IdentityType" json:"identity_type,omitempty"`
+	// Optional. Configuration for building container image.
+	BuildSpec     *ReasoningEngineSpec_BuildSpec `protobuf:"bytes,16,opt,name=build_spec,json=buildSpec,proto3" json:"build_spec,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ReasoningEngineSpec) Reset() {
@@ -165,6 +262,20 @@ func (x *ReasoningEngineSpec) GetAgentFramework() string {
 		return x.AgentFramework
 	}
 	return ""
+}
+
+func (x *ReasoningEngineSpec) GetIdentityType() ReasoningEngineSpec_IdentityType {
+	if x != nil {
+		return x.IdentityType
+	}
+	return ReasoningEngineSpec_IDENTITY_TYPE_UNSPECIFIED
+}
+
+func (x *ReasoningEngineSpec) GetBuildSpec() *ReasoningEngineSpec_BuildSpec {
+	if x != nil {
+		return x.BuildSpec
+	}
+	return nil
 }
 
 type isReasoningEngineSpec_DeploymentSource interface {
@@ -392,11 +503,33 @@ type ReasoningEngineSpec_DeploymentSpec struct {
 	// deployment. The environment variables can be updated through the
 	// UpdateReasoningEngine API.
 	Env []*EnvVar `protobuf:"bytes,1,rep,name=env,proto3" json:"env,omitempty"`
-	// Optional. Environment variables where the value is a secret in Cloud
-	// Secret Manager.
-	// To use this feature, add 'Secret Manager Secret Accessor' role
-	// (roles/secretmanager.secretAccessor) to AI Platform Reasoning Engine
-	// Service Agent.
+	// Optional. Environment variables where the value is a secret in Secret
+	// Manager. Secrets must be global secrets in the same project as the
+	// Reasoning Engine.
+	//
+	// At startup (and during deployment validation for service-account-based
+	// deployments), the Reasoning Engine accesses the referenced secrets using
+	// its configured runtime identity. Grant the Secret Manager Secret Accessor
+	// role (`roles/secretmanager.secretAccessor`) on the specific secret to an
+	// isolated per-agent identity (`identity_type = AGENT_IDENTITY`) or a
+	// dedicated custom `service_account`. When using `AGENT_IDENTITY`, create
+	// the Reasoning Engine first without `secret_env`, grant access to its
+	// provisioned agent identity (prepend `principal://` to the
+	// `effective_identity` value returned by the SDK/CLI, e.g.,
+	// `principal://agents.global...`), and then update the Reasoning Engine to
+	// add `secret_env`.
+	//
+	// WARNING: Avoid granting secret access to the default Vertex AI Reasoning
+	// Engine Service Agent
+	// (`service-{project_number}@gcp-sa-aiplatform-re.iam.gserviceaccount.com`).
+	// That service agent is shared across all Reasoning Engines in the project
+	// that do not specify an isolated identity or custom service account, so
+	// any principal with permission to deploy or update agents in the project
+	// can access secrets granted to it (including without `secret_env`, by
+	// calling Secret Manager directly from agent code). Note also that any
+	// principal with `aiplatform.reasoningEngines.update` permission on an
+	// `AGENT_IDENTITY` engine can run code as that agent's identity; restrict
+	// update permissions accordingly.
 	SecretEnv []*SecretEnvVar `protobuf:"bytes,2,rep,name=secret_env,json=secretEnv,proto3" json:"secret_env,omitempty"`
 	// Optional. Configuration for PSC-I.
 	PscInterfaceConfig *PscInterfaceConfig `protobuf:"bytes,4,opt,name=psc_interface_config,json=pscInterfaceConfig,proto3" json:"psc_interface_config,omitempty"`
@@ -411,12 +544,12 @@ type ReasoningEngineSpec_DeploymentSpec struct {
 	// Optional. Resource limits for each container. Only 'cpu' and 'memory'
 	// keys are supported. Defaults to {"cpu": "4", "memory": "4Gi"}.
 	//
-	//   - The only supported values for CPU are '1', '2', '4', '6' and '8'. For
-	//     more information, go to
-	//     https://cloud.google.com/run/docs/configuring/cpu.
-	//   - The only supported values for memory are '1Gi', '2Gi', ... '32 Gi'.
-	//   - For required cpu on different memory values, go to
-	//     https://cloud.google.com/run/docs/configuring/memory-limits
+	//   * The only supported values for CPU are '1', '2', '4', '6' and '8'. For
+	//   more information, go to
+	//   https://cloud.google.com/run/docs/configuring/cpu.
+	//   * The only supported values for memory are '1Gi', '2Gi', ... '32 Gi'.
+	//   * For required cpu on different memory values, go to
+	//   https://cloud.google.com/run/docs/configuring/memory-limits
 	ResourceLimits map[string]string `protobuf:"bytes,7,rep,name=resource_limits,json=resourceLimits,proto3" json:"resource_limits,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Optional. Concurrency for each container and agent server. Recommended
 	// value: 2 * cpu + 1. Defaults to 9.
@@ -513,6 +646,7 @@ type ReasoningEngineSpec_SourceCodeSpec struct {
 	//
 	//	*ReasoningEngineSpec_SourceCodeSpec_InlineSource_
 	//	*ReasoningEngineSpec_SourceCodeSpec_DeveloperConnectSource_
+	//	*ReasoningEngineSpec_SourceCodeSpec_GitSource_
 	Source isReasoningEngineSpec_SourceCodeSpec_Source `protobuf_oneof:"source"`
 	// Specifies the language-specific configuration for building and running
 	// the code.
@@ -581,6 +715,15 @@ func (x *ReasoningEngineSpec_SourceCodeSpec) GetDeveloperConnectSource() *Reason
 	return nil
 }
 
+func (x *ReasoningEngineSpec_SourceCodeSpec) GetGitSource() *ReasoningEngineSpec_SourceCodeSpec_GitSource {
+	if x != nil {
+		if x, ok := x.Source.(*ReasoningEngineSpec_SourceCodeSpec_GitSource_); ok {
+			return x.GitSource
+		}
+	}
+	return nil
+}
+
 func (x *ReasoningEngineSpec_SourceCodeSpec) GetLanguageSpec() isReasoningEngineSpec_SourceCodeSpec_LanguageSpec {
 	if x != nil {
 		return x.LanguageSpec
@@ -620,11 +763,18 @@ type ReasoningEngineSpec_SourceCodeSpec_DeveloperConnectSource_ struct {
 	DeveloperConnectSource *ReasoningEngineSpec_SourceCodeSpec_DeveloperConnectSource `protobuf:"bytes,3,opt,name=developer_connect_source,json=developerConnectSource,proto3,oneof"`
 }
 
+type ReasoningEngineSpec_SourceCodeSpec_GitSource_ struct {
+	// Source code is in a public Git repository.
+	GitSource *ReasoningEngineSpec_SourceCodeSpec_GitSource `protobuf:"bytes,6,opt,name=git_source,json=gitSource,proto3,oneof"`
+}
+
 func (*ReasoningEngineSpec_SourceCodeSpec_InlineSource_) isReasoningEngineSpec_SourceCodeSpec_Source() {
 }
 
 func (*ReasoningEngineSpec_SourceCodeSpec_DeveloperConnectSource_) isReasoningEngineSpec_SourceCodeSpec_Source() {
 }
+
+func (*ReasoningEngineSpec_SourceCodeSpec_GitSource_) isReasoningEngineSpec_SourceCodeSpec_Source() {}
 
 type isReasoningEngineSpec_SourceCodeSpec_LanguageSpec interface {
 	isReasoningEngineSpec_SourceCodeSpec_LanguageSpec()
@@ -694,6 +844,71 @@ func (x *ReasoningEngineSpec_ContainerSpec) GetImageUri() string {
 	return ""
 }
 
+// Specification for building container image.
+type ReasoningEngineSpec_BuildSpec struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. The resource name of the Cloud Build WorkerPool to use for
+	// the build.
+	// Format:
+	// `projects/{project}/locations/{location}/workerPools/{worker_pool}`
+	WorkerPool string `protobuf:"bytes,1,opt,name=worker_pool,json=workerPool,proto3" json:"worker_pool,omitempty"`
+	// Optional. The service account that Cloud Build uses to run the build.
+	//
+	// This field is only applicable when `worker_pool` is specified (i.e., for
+	// custom worker pools). If `worker_pool` is not specified, this field is
+	// ignored and the build runs using the Google-managed service agent.
+	//
+	// Format: `projects/{project}/serviceAccounts/{service_account}` or
+	// `{service_account}@{project}.iam.gserviceaccount.com`
+	ServiceAccount string `protobuf:"bytes,2,opt,name=service_account,json=serviceAccount,proto3" json:"service_account,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *ReasoningEngineSpec_BuildSpec) Reset() {
+	*x = ReasoningEngineSpec_BuildSpec{}
+	mi := &file_google_cloud_aiplatform_v1_reasoning_engine_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReasoningEngineSpec_BuildSpec) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReasoningEngineSpec_BuildSpec) ProtoMessage() {}
+
+func (x *ReasoningEngineSpec_BuildSpec) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1_reasoning_engine_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReasoningEngineSpec_BuildSpec.ProtoReflect.Descriptor instead.
+func (*ReasoningEngineSpec_BuildSpec) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1_reasoning_engine_proto_rawDescGZIP(), []int{0, 4}
+}
+
+func (x *ReasoningEngineSpec_BuildSpec) GetWorkerPool() string {
+	if x != nil {
+		return x.WorkerPool
+	}
+	return ""
+}
+
+func (x *ReasoningEngineSpec_BuildSpec) GetServiceAccount() string {
+	if x != nil {
+		return x.ServiceAccount
+	}
+	return ""
+}
+
 // Specifies source code provided as a byte stream.
 type ReasoningEngineSpec_SourceCodeSpec_InlineSource struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -706,7 +921,7 @@ type ReasoningEngineSpec_SourceCodeSpec_InlineSource struct {
 
 func (x *ReasoningEngineSpec_SourceCodeSpec_InlineSource) Reset() {
 	*x = ReasoningEngineSpec_SourceCodeSpec_InlineSource{}
-	mi := &file_google_cloud_aiplatform_v1_reasoning_engine_proto_msgTypes[7]
+	mi := &file_google_cloud_aiplatform_v1_reasoning_engine_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -718,7 +933,7 @@ func (x *ReasoningEngineSpec_SourceCodeSpec_InlineSource) String() string {
 func (*ReasoningEngineSpec_SourceCodeSpec_InlineSource) ProtoMessage() {}
 
 func (x *ReasoningEngineSpec_SourceCodeSpec_InlineSource) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1_reasoning_engine_proto_msgTypes[7]
+	mi := &file_google_cloud_aiplatform_v1_reasoning_engine_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -754,7 +969,7 @@ type ReasoningEngineSpec_SourceCodeSpec_ImageSpec struct {
 
 func (x *ReasoningEngineSpec_SourceCodeSpec_ImageSpec) Reset() {
 	*x = ReasoningEngineSpec_SourceCodeSpec_ImageSpec{}
-	mi := &file_google_cloud_aiplatform_v1_reasoning_engine_proto_msgTypes[8]
+	mi := &file_google_cloud_aiplatform_v1_reasoning_engine_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -766,7 +981,7 @@ func (x *ReasoningEngineSpec_SourceCodeSpec_ImageSpec) String() string {
 func (*ReasoningEngineSpec_SourceCodeSpec_ImageSpec) ProtoMessage() {}
 
 func (x *ReasoningEngineSpec_SourceCodeSpec_ImageSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1_reasoning_engine_proto_msgTypes[8]
+	mi := &file_google_cloud_aiplatform_v1_reasoning_engine_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -809,7 +1024,7 @@ type ReasoningEngineSpec_SourceCodeSpec_DeveloperConnectConfig struct {
 
 func (x *ReasoningEngineSpec_SourceCodeSpec_DeveloperConnectConfig) Reset() {
 	*x = ReasoningEngineSpec_SourceCodeSpec_DeveloperConnectConfig{}
-	mi := &file_google_cloud_aiplatform_v1_reasoning_engine_proto_msgTypes[9]
+	mi := &file_google_cloud_aiplatform_v1_reasoning_engine_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -821,7 +1036,7 @@ func (x *ReasoningEngineSpec_SourceCodeSpec_DeveloperConnectConfig) String() str
 func (*ReasoningEngineSpec_SourceCodeSpec_DeveloperConnectConfig) ProtoMessage() {}
 
 func (x *ReasoningEngineSpec_SourceCodeSpec_DeveloperConnectConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1_reasoning_engine_proto_msgTypes[9]
+	mi := &file_google_cloud_aiplatform_v1_reasoning_engine_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -872,7 +1087,7 @@ type ReasoningEngineSpec_SourceCodeSpec_DeveloperConnectSource struct {
 
 func (x *ReasoningEngineSpec_SourceCodeSpec_DeveloperConnectSource) Reset() {
 	*x = ReasoningEngineSpec_SourceCodeSpec_DeveloperConnectSource{}
-	mi := &file_google_cloud_aiplatform_v1_reasoning_engine_proto_msgTypes[10]
+	mi := &file_google_cloud_aiplatform_v1_reasoning_engine_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -884,7 +1099,7 @@ func (x *ReasoningEngineSpec_SourceCodeSpec_DeveloperConnectSource) String() str
 func (*ReasoningEngineSpec_SourceCodeSpec_DeveloperConnectSource) ProtoMessage() {}
 
 func (x *ReasoningEngineSpec_SourceCodeSpec_DeveloperConnectSource) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1_reasoning_engine_proto_msgTypes[10]
+	mi := &file_google_cloud_aiplatform_v1_reasoning_engine_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -905,6 +1120,72 @@ func (x *ReasoningEngineSpec_SourceCodeSpec_DeveloperConnectSource) GetConfig() 
 		return x.Config
 	}
 	return nil
+}
+
+// Specifies source code to be fetched from a public Git repository.
+type ReasoningEngineSpec_SourceCodeSpec_GitSource struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The HTTPS URL of the public Git repository to clone.
+	Url string `protobuf:"bytes,1,opt,name=url,proto3" json:"url,omitempty"`
+	// Optional. Directory, relative to the source root, in which to run the
+	// build.
+	Dir string `protobuf:"bytes,2,opt,name=dir,proto3" json:"dir,omitempty"`
+	// Required. The revision to fetch from the Git repository: a branch, a
+	// tag, or a full commit SHA. Abbreviated commit SHAs are not supported.
+	Revision      string `protobuf:"bytes,3,opt,name=revision,proto3" json:"revision,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReasoningEngineSpec_SourceCodeSpec_GitSource) Reset() {
+	*x = ReasoningEngineSpec_SourceCodeSpec_GitSource{}
+	mi := &file_google_cloud_aiplatform_v1_reasoning_engine_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReasoningEngineSpec_SourceCodeSpec_GitSource) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReasoningEngineSpec_SourceCodeSpec_GitSource) ProtoMessage() {}
+
+func (x *ReasoningEngineSpec_SourceCodeSpec_GitSource) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1_reasoning_engine_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReasoningEngineSpec_SourceCodeSpec_GitSource.ProtoReflect.Descriptor instead.
+func (*ReasoningEngineSpec_SourceCodeSpec_GitSource) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1_reasoning_engine_proto_rawDescGZIP(), []int{0, 2, 4}
+}
+
+func (x *ReasoningEngineSpec_SourceCodeSpec_GitSource) GetUrl() string {
+	if x != nil {
+		return x.Url
+	}
+	return ""
+}
+
+func (x *ReasoningEngineSpec_SourceCodeSpec_GitSource) GetDir() string {
+	if x != nil {
+		return x.Dir
+	}
+	return ""
+}
+
+func (x *ReasoningEngineSpec_SourceCodeSpec_GitSource) GetRevision() string {
+	if x != nil {
+		return x.Revision
+	}
+	return ""
 }
 
 // Specification for running a Python application from source.
@@ -934,7 +1215,7 @@ type ReasoningEngineSpec_SourceCodeSpec_PythonSpec struct {
 
 func (x *ReasoningEngineSpec_SourceCodeSpec_PythonSpec) Reset() {
 	*x = ReasoningEngineSpec_SourceCodeSpec_PythonSpec{}
-	mi := &file_google_cloud_aiplatform_v1_reasoning_engine_proto_msgTypes[11]
+	mi := &file_google_cloud_aiplatform_v1_reasoning_engine_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -946,7 +1227,7 @@ func (x *ReasoningEngineSpec_SourceCodeSpec_PythonSpec) String() string {
 func (*ReasoningEngineSpec_SourceCodeSpec_PythonSpec) ProtoMessage() {}
 
 func (x *ReasoningEngineSpec_SourceCodeSpec_PythonSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1_reasoning_engine_proto_msgTypes[11]
+	mi := &file_google_cloud_aiplatform_v1_reasoning_engine_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -959,7 +1240,7 @@ func (x *ReasoningEngineSpec_SourceCodeSpec_PythonSpec) ProtoReflect() protorefl
 
 // Deprecated: Use ReasoningEngineSpec_SourceCodeSpec_PythonSpec.ProtoReflect.Descriptor instead.
 func (*ReasoningEngineSpec_SourceCodeSpec_PythonSpec) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1_reasoning_engine_proto_rawDescGZIP(), []int{0, 2, 4}
+	return file_google_cloud_aiplatform_v1_reasoning_engine_proto_rawDescGZIP(), []int{0, 2, 5}
 }
 
 func (x *ReasoningEngineSpec_SourceCodeSpec_PythonSpec) GetVersion() string {
@@ -994,80 +1275,96 @@ var File_google_cloud_aiplatform_v1_reasoning_engine_proto protoreflect.FileDesc
 
 const file_google_cloud_aiplatform_v1_reasoning_engine_proto_rawDesc = "" +
 	"\n" +
-	"1google/cloud/aiplatform/v1/reasoning_engine.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a0google/cloud/aiplatform/v1/encryption_spec.proto\x1a(google/cloud/aiplatform/v1/env_var.proto\x1a3google/cloud/aiplatform/v1/service_networking.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf6\x16\n" +
+	"1google/cloud/aiplatform/v1/reasoning_engine.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a0google/cloud/aiplatform/v1/encryption_spec.proto\x1a(google/cloud/aiplatform/v1/env_var.proto\x1a3google/cloud/aiplatform/v1/service_networking.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xde\x1b\n" +
 	"\x13ReasoningEngineSpec\x12j\n" +
 	"\x10source_code_spec\x18\v \x01(\v2>.google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpecH\x00R\x0esourceCodeSpec\x12f\n" +
-	"\x0econtainer_spec\x18\x0f \x01(\v2=.google.cloud.aiplatform.v1.ReasoningEngineSpec.ContainerSpecH\x00R\rcontainerSpec\x121\n" +
-	"\x0fservice_account\x18\x01 \x01(\tB\x03\xe0A\x01H\x01R\x0eserviceAccount\x88\x01\x01\x12c\n" +
-	"\fpackage_spec\x18\x02 \x01(\v2;.google.cloud.aiplatform.v1.ReasoningEngineSpec.PackageSpecB\x03\xe0A\x01R\vpackageSpec\x12l\n" +
-	"\x0fdeployment_spec\x18\x04 \x01(\v2>.google.cloud.aiplatform.v1.ReasoningEngineSpec.DeploymentSpecB\x03\xe0A\x01R\x0edeploymentSpec\x12A\n" +
-	"\rclass_methods\x18\x03 \x03(\v2\x17.google.protobuf.StructB\x03\xe0A\x01R\fclassMethods\x12,\n" +
-	"\x0fagent_framework\x18\x05 \x01(\tB\x03\xe0A\x01R\x0eagentFramework\x1a\xe6\x01\n" +
-	"\vPackageSpec\x126\n" +
-	"\x15pickle_object_gcs_uri\x18\x01 \x01(\tB\x03\xe0A\x01R\x12pickleObjectGcsUri\x12<\n" +
-	"\x18dependency_files_gcs_uri\x18\x02 \x01(\tB\x03\xe0A\x01R\x15dependencyFilesGcsUri\x125\n" +
-	"\x14requirements_gcs_uri\x18\x03 \x01(\tB\x03\xe0A\x01R\x12requirementsGcsUri\x12*\n" +
-	"\x0epython_version\x18\x04 \x01(\tB\x03\xe0A\x01R\rpythonVersion\x1a\xa1\x05\n" +
-	"\x0eDeploymentSpec\x129\n" +
-	"\x03env\x18\x01 \x03(\v2\".google.cloud.aiplatform.v1.EnvVarB\x03\xe0A\x01R\x03env\x12L\n" +
+	"\x0econtainer_spec\x18\x0f \x01(\v2=.google.cloud.aiplatform.v1.ReasoningEngineSpec.ContainerSpecH\x00R\rcontainerSpec\x122\n" +
+	"\x0fservice_account\x18\x01 \x01(\tB\x04\xe2A\x01\x01H\x01R\x0eserviceAccount\x88\x01\x01\x12d\n" +
+	"\fpackage_spec\x18\x02 \x01(\v2;.google.cloud.aiplatform.v1.ReasoningEngineSpec.PackageSpecB\x04\xe2A\x01\x01R\vpackageSpec\x12m\n" +
+	"\x0fdeployment_spec\x18\x04 \x01(\v2>.google.cloud.aiplatform.v1.ReasoningEngineSpec.DeploymentSpecB\x04\xe2A\x01\x01R\x0edeploymentSpec\x12B\n" +
+	"\rclass_methods\x18\x03 \x03(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x01R\fclassMethods\x12-\n" +
+	"\x0fagent_framework\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\x0eagentFramework\x12g\n" +
+	"\ridentity_type\x18\f \x01(\x0e2<.google.cloud.aiplatform.v1.ReasoningEngineSpec.IdentityTypeB\x04\xe2A\x01\x01R\fidentityType\x12^\n" +
 	"\n" +
-	"secret_env\x18\x02 \x03(\v2(.google.cloud.aiplatform.v1.SecretEnvVarB\x03\xe0A\x01R\tsecretEnv\x12e\n" +
-	"\x14psc_interface_config\x18\x04 \x01(\v2..google.cloud.aiplatform.v1.PscInterfaceConfigB\x03\xe0A\x01R\x12pscInterfaceConfig\x12-\n" +
-	"\rmin_instances\x18\x05 \x01(\x05B\x03\xe0A\x01H\x00R\fminInstances\x88\x01\x01\x12-\n" +
-	"\rmax_instances\x18\x06 \x01(\x05B\x03\xe0A\x01H\x01R\fmaxInstances\x88\x01\x01\x12\x80\x01\n" +
-	"\x0fresource_limits\x18\a \x03(\v2R.google.cloud.aiplatform.v1.ReasoningEngineSpec.DeploymentSpec.ResourceLimitsEntryB\x03\xe0A\x01R\x0eresourceLimits\x12=\n" +
-	"\x15container_concurrency\x18\b \x01(\x05B\x03\xe0A\x01H\x02R\x14containerConcurrency\x88\x01\x01\x1aA\n" +
+	"build_spec\x18\x10 \x01(\v29.google.cloud.aiplatform.v1.ReasoningEngineSpec.BuildSpecB\x04\xe2A\x01\x01R\tbuildSpec\x1a\xea\x01\n" +
+	"\vPackageSpec\x127\n" +
+	"\x15pickle_object_gcs_uri\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\x12pickleObjectGcsUri\x12=\n" +
+	"\x18dependency_files_gcs_uri\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x15dependencyFilesGcsUri\x126\n" +
+	"\x14requirements_gcs_uri\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\x12requirementsGcsUri\x12+\n" +
+	"\x0epython_version\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\rpythonVersion\x1a\xa8\x05\n" +
+	"\x0eDeploymentSpec\x12:\n" +
+	"\x03env\x18\x01 \x03(\v2\".google.cloud.aiplatform.v1.EnvVarB\x04\xe2A\x01\x01R\x03env\x12M\n" +
+	"\n" +
+	"secret_env\x18\x02 \x03(\v2(.google.cloud.aiplatform.v1.SecretEnvVarB\x04\xe2A\x01\x01R\tsecretEnv\x12f\n" +
+	"\x14psc_interface_config\x18\x04 \x01(\v2..google.cloud.aiplatform.v1.PscInterfaceConfigB\x04\xe2A\x01\x01R\x12pscInterfaceConfig\x12.\n" +
+	"\rmin_instances\x18\x05 \x01(\x05B\x04\xe2A\x01\x01H\x00R\fminInstances\x88\x01\x01\x12.\n" +
+	"\rmax_instances\x18\x06 \x01(\x05B\x04\xe2A\x01\x01H\x01R\fmaxInstances\x88\x01\x01\x12\x81\x01\n" +
+	"\x0fresource_limits\x18\a \x03(\v2R.google.cloud.aiplatform.v1.ReasoningEngineSpec.DeploymentSpec.ResourceLimitsEntryB\x04\xe2A\x01\x01R\x0eresourceLimits\x12>\n" +
+	"\x15container_concurrency\x18\b \x01(\x05B\x04\xe2A\x01\x01H\x02R\x14containerConcurrency\x88\x01\x01\x1aA\n" +
 	"\x13ResourceLimitsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x10\n" +
 	"\x0e_min_instancesB\x10\n" +
 	"\x0e_max_instancesB\x18\n" +
-	"\x16_container_concurrency\x1a\xaa\n" +
-	"\n" +
+	"\x16_container_concurrency\x1a\xfd\v\n" +
 	"\x0eSourceCodeSpec\x12r\n" +
 	"\rinline_source\x18\x01 \x01(\v2K.google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.InlineSourceH\x00R\finlineSource\x12\x91\x01\n" +
-	"\x18developer_connect_source\x18\x03 \x01(\v2U.google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.DeveloperConnectSourceH\x00R\x16developerConnectSource\x12l\n" +
+	"\x18developer_connect_source\x18\x03 \x01(\v2U.google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.DeveloperConnectSourceH\x00R\x16developerConnectSource\x12i\n" +
+	"\n" +
+	"git_source\x18\x06 \x01(\v2H.google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.GitSourceH\x00R\tgitSource\x12l\n" +
 	"\vpython_spec\x18\x02 \x01(\v2I.google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.PythonSpecH\x01R\n" +
-	"pythonSpec\x12n\n" +
+	"pythonSpec\x12o\n" +
 	"\n" +
-	"image_spec\x18\x05 \x01(\v2H.google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.ImageSpecB\x03\xe0A\x01H\x01R\timageSpec\x1a=\n" +
-	"\fInlineSource\x12-\n" +
-	"\x0esource_archive\x18\x01 \x01(\fB\x06\xe0A\x02\xe0A\x04R\rsourceArchive\x1a\xc6\x01\n" +
-	"\tImageSpec\x12{\n" +
+	"image_spec\x18\x05 \x01(\v2H.google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.ImageSpecB\x04\xe2A\x01\x01H\x01R\timageSpec\x1a<\n" +
+	"\fInlineSource\x12,\n" +
+	"\x0esource_archive\x18\x01 \x01(\fB\x05\xe2A\x02\x02\x04R\rsourceArchive\x1a\xc7\x01\n" +
+	"\tImageSpec\x12|\n" +
 	"\n" +
-	"build_args\x18\x01 \x03(\v2W.google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.ImageSpec.BuildArgsEntryB\x03\xe0A\x01R\tbuildArgs\x1a<\n" +
+	"build_args\x18\x01 \x03(\v2W.google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.ImageSpec.BuildArgsEntryB\x04\xe2A\x01\x01R\tbuildArgs\x1a<\n" +
 	"\x0eBuildArgsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a\xbb\x01\n" +
-	"\x16DeveloperConnectConfig\x12i\n" +
-	"\x13git_repository_link\x18\x01 \x01(\tB9\xe0A\x02\xfaA3\n" +
-	"1developerconnect.googleapis.com/GitRepositoryLinkR\x11gitRepositoryLink\x12\x15\n" +
-	"\x03dir\x18\x02 \x01(\tB\x03\xe0A\x02R\x03dir\x12\x1f\n" +
-	"\brevision\x18\x03 \x01(\tB\x03\xe0A\x02R\brevision\x1a\x8c\x01\n" +
-	"\x16DeveloperConnectSource\x12r\n" +
-	"\x06config\x18\x01 \x01(\v2U.google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.DeveloperConnectConfigB\x03\xe0A\x02R\x06config\x1a\xc1\x01\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a\xbe\x01\n" +
+	"\x16DeveloperConnectConfig\x12j\n" +
+	"\x13git_repository_link\x18\x01 \x01(\tB:\xe2A\x01\x02\xfaA3\n" +
+	"1developerconnect.googleapis.com/GitRepositoryLinkR\x11gitRepositoryLink\x12\x16\n" +
+	"\x03dir\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x03dir\x12 \n" +
+	"\brevision\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\brevision\x1a\x8d\x01\n" +
+	"\x16DeveloperConnectSource\x12s\n" +
+	"\x06config\x18\x01 \x01(\v2U.google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.DeveloperConnectConfigB\x04\xe2A\x01\x02R\x06config\x1a]\n" +
+	"\tGitSource\x12\x16\n" +
+	"\x03url\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x03url\x12\x16\n" +
+	"\x03dir\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x03dir\x12 \n" +
+	"\brevision\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\brevision\x1a\xc5\x01\n" +
 	"\n" +
-	"PythonSpec\x12\x1d\n" +
-	"\aversion\x18\x01 \x01(\tB\x03\xe0A\x01R\aversion\x120\n" +
-	"\x11entrypoint_module\x18\x02 \x01(\tB\x03\xe0A\x01R\x10entrypointModule\x120\n" +
-	"\x11entrypoint_object\x18\x03 \x01(\tB\x03\xe0A\x01R\x10entrypointObject\x120\n" +
-	"\x11requirements_file\x18\x04 \x01(\tB\x03\xe0A\x01R\x10requirementsFileB\b\n" +
+	"PythonSpec\x12\x1e\n" +
+	"\aversion\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\aversion\x121\n" +
+	"\x11entrypoint_module\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x10entrypointModule\x121\n" +
+	"\x11entrypoint_object\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\x10entrypointObject\x121\n" +
+	"\x11requirements_file\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\x10requirementsFileB\b\n" +
 	"\x06sourceB\x0f\n" +
-	"\rlanguage_spec\x1a1\n" +
-	"\rContainerSpec\x12 \n" +
-	"\timage_uri\x18\x01 \x01(\tB\x03\xe0A\x02R\bimageUriB\x13\n" +
+	"\rlanguage_spec\x1a2\n" +
+	"\rContainerSpec\x12!\n" +
+	"\timage_uri\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\bimageUri\x1aa\n" +
+	"\tBuildSpec\x12%\n" +
+	"\vworker_pool\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\n" +
+	"workerPool\x12-\n" +
+	"\x0fservice_account\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x0eserviceAccount\"V\n" +
+	"\fIdentityType\x12\x1d\n" +
+	"\x19IDENTITY_TYPE_UNSPECIFIED\x10\x00\x12\x13\n" +
+	"\x0fSERVICE_ACCOUNT\x10\x02\x12\x12\n" +
+	"\x0eAGENT_IDENTITY\x10\x03B\x13\n" +
 	"\x11deployment_sourceB\x12\n" +
-	"\x10_service_account\"\xe3\x05\n" +
-	"\x0fReasoningEngine\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12&\n" +
-	"\fdisplay_name\x18\x02 \x01(\tB\x03\xe0A\x02R\vdisplayName\x12%\n" +
-	"\vdescription\x18\a \x01(\tB\x03\xe0A\x01R\vdescription\x12H\n" +
-	"\x04spec\x18\x03 \x01(\v2/.google.cloud.aiplatform.v1.ReasoningEngineSpecB\x03\xe0A\x01R\x04spec\x12@\n" +
-	"\vcreate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12\x17\n" +
-	"\x04etag\x18\x06 \x01(\tB\x03\xe0A\x01R\x04etag\x12S\n" +
+	"\x10_service_account\"\xea\x05\n" +
+	"\x0fReasoningEngine\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12'\n" +
+	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\vdisplayName\x12&\n" +
+	"\vdescription\x18\a \x01(\tB\x04\xe2A\x01\x01R\vdescription\x12I\n" +
+	"\x04spec\x18\x03 \x01(\v2/.google.cloud.aiplatform.v1.ReasoningEngineSpecB\x04\xe2A\x01\x01R\x04spec\x12A\n" +
+	"\vcreate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12\x18\n" +
+	"\x04etag\x18\x06 \x01(\tB\x04\xe2A\x01\x01R\x04etag\x12S\n" +
 	"\x0fencryption_spec\x18\v \x01(\v2*.google.cloud.aiplatform.v1.EncryptionSpecR\x0eencryptionSpec\x12O\n" +
 	"\x06labels\x18\x11 \x03(\v27.google.cloud.aiplatform.v1.ReasoningEngine.LabelsEntryR\x06labels\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
@@ -1089,55 +1386,62 @@ func file_google_cloud_aiplatform_v1_reasoning_engine_proto_rawDescGZIP() []byte
 	return file_google_cloud_aiplatform_v1_reasoning_engine_proto_rawDescData
 }
 
-var file_google_cloud_aiplatform_v1_reasoning_engine_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
+var file_google_cloud_aiplatform_v1_reasoning_engine_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_google_cloud_aiplatform_v1_reasoning_engine_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
 var file_google_cloud_aiplatform_v1_reasoning_engine_proto_goTypes = []any{
-	(*ReasoningEngineSpec)(nil),                // 0: google.cloud.aiplatform.v1.ReasoningEngineSpec
-	(*ReasoningEngine)(nil),                    // 1: google.cloud.aiplatform.v1.ReasoningEngine
-	(*ReasoningEngineSpec_PackageSpec)(nil),    // 2: google.cloud.aiplatform.v1.ReasoningEngineSpec.PackageSpec
-	(*ReasoningEngineSpec_DeploymentSpec)(nil), // 3: google.cloud.aiplatform.v1.ReasoningEngineSpec.DeploymentSpec
-	(*ReasoningEngineSpec_SourceCodeSpec)(nil), // 4: google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec
-	(*ReasoningEngineSpec_ContainerSpec)(nil),  // 5: google.cloud.aiplatform.v1.ReasoningEngineSpec.ContainerSpec
-	nil, // 6: google.cloud.aiplatform.v1.ReasoningEngineSpec.DeploymentSpec.ResourceLimitsEntry
-	(*ReasoningEngineSpec_SourceCodeSpec_InlineSource)(nil),           // 7: google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.InlineSource
-	(*ReasoningEngineSpec_SourceCodeSpec_ImageSpec)(nil),              // 8: google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.ImageSpec
-	(*ReasoningEngineSpec_SourceCodeSpec_DeveloperConnectConfig)(nil), // 9: google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.DeveloperConnectConfig
-	(*ReasoningEngineSpec_SourceCodeSpec_DeveloperConnectSource)(nil), // 10: google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.DeveloperConnectSource
-	(*ReasoningEngineSpec_SourceCodeSpec_PythonSpec)(nil),             // 11: google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.PythonSpec
-	nil,                           // 12: google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.ImageSpec.BuildArgsEntry
-	nil,                           // 13: google.cloud.aiplatform.v1.ReasoningEngine.LabelsEntry
-	(*structpb.Struct)(nil),       // 14: google.protobuf.Struct
-	(*timestamppb.Timestamp)(nil), // 15: google.protobuf.Timestamp
-	(*EncryptionSpec)(nil),        // 16: google.cloud.aiplatform.v1.EncryptionSpec
-	(*EnvVar)(nil),                // 17: google.cloud.aiplatform.v1.EnvVar
-	(*SecretEnvVar)(nil),          // 18: google.cloud.aiplatform.v1.SecretEnvVar
-	(*PscInterfaceConfig)(nil),    // 19: google.cloud.aiplatform.v1.PscInterfaceConfig
+	(ReasoningEngineSpec_IdentityType)(0),                             // 0: google.cloud.aiplatform.v1.ReasoningEngineSpec.IdentityType
+	(*ReasoningEngineSpec)(nil),                                       // 1: google.cloud.aiplatform.v1.ReasoningEngineSpec
+	(*ReasoningEngine)(nil),                                           // 2: google.cloud.aiplatform.v1.ReasoningEngine
+	(*ReasoningEngineSpec_PackageSpec)(nil),                           // 3: google.cloud.aiplatform.v1.ReasoningEngineSpec.PackageSpec
+	(*ReasoningEngineSpec_DeploymentSpec)(nil),                        // 4: google.cloud.aiplatform.v1.ReasoningEngineSpec.DeploymentSpec
+	(*ReasoningEngineSpec_SourceCodeSpec)(nil),                        // 5: google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec
+	(*ReasoningEngineSpec_ContainerSpec)(nil),                         // 6: google.cloud.aiplatform.v1.ReasoningEngineSpec.ContainerSpec
+	(*ReasoningEngineSpec_BuildSpec)(nil),                             // 7: google.cloud.aiplatform.v1.ReasoningEngineSpec.BuildSpec
+	nil,                                                               // 8: google.cloud.aiplatform.v1.ReasoningEngineSpec.DeploymentSpec.ResourceLimitsEntry
+	(*ReasoningEngineSpec_SourceCodeSpec_InlineSource)(nil),           // 9: google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.InlineSource
+	(*ReasoningEngineSpec_SourceCodeSpec_ImageSpec)(nil),              // 10: google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.ImageSpec
+	(*ReasoningEngineSpec_SourceCodeSpec_DeveloperConnectConfig)(nil), // 11: google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.DeveloperConnectConfig
+	(*ReasoningEngineSpec_SourceCodeSpec_DeveloperConnectSource)(nil), // 12: google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.DeveloperConnectSource
+	(*ReasoningEngineSpec_SourceCodeSpec_GitSource)(nil),              // 13: google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.GitSource
+	(*ReasoningEngineSpec_SourceCodeSpec_PythonSpec)(nil),             // 14: google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.PythonSpec
+	nil,                           // 15: google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.ImageSpec.BuildArgsEntry
+	nil,                           // 16: google.cloud.aiplatform.v1.ReasoningEngine.LabelsEntry
+	(*structpb.Struct)(nil),       // 17: google.protobuf.Struct
+	(*timestamppb.Timestamp)(nil), // 18: google.protobuf.Timestamp
+	(*EncryptionSpec)(nil),        // 19: google.cloud.aiplatform.v1.EncryptionSpec
+	(*EnvVar)(nil),                // 20: google.cloud.aiplatform.v1.EnvVar
+	(*SecretEnvVar)(nil),          // 21: google.cloud.aiplatform.v1.SecretEnvVar
+	(*PscInterfaceConfig)(nil),    // 22: google.cloud.aiplatform.v1.PscInterfaceConfig
 }
 var file_google_cloud_aiplatform_v1_reasoning_engine_proto_depIdxs = []int32{
-	4,  // 0: google.cloud.aiplatform.v1.ReasoningEngineSpec.source_code_spec:type_name -> google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec
-	5,  // 1: google.cloud.aiplatform.v1.ReasoningEngineSpec.container_spec:type_name -> google.cloud.aiplatform.v1.ReasoningEngineSpec.ContainerSpec
-	2,  // 2: google.cloud.aiplatform.v1.ReasoningEngineSpec.package_spec:type_name -> google.cloud.aiplatform.v1.ReasoningEngineSpec.PackageSpec
-	3,  // 3: google.cloud.aiplatform.v1.ReasoningEngineSpec.deployment_spec:type_name -> google.cloud.aiplatform.v1.ReasoningEngineSpec.DeploymentSpec
-	14, // 4: google.cloud.aiplatform.v1.ReasoningEngineSpec.class_methods:type_name -> google.protobuf.Struct
-	0,  // 5: google.cloud.aiplatform.v1.ReasoningEngine.spec:type_name -> google.cloud.aiplatform.v1.ReasoningEngineSpec
-	15, // 6: google.cloud.aiplatform.v1.ReasoningEngine.create_time:type_name -> google.protobuf.Timestamp
-	15, // 7: google.cloud.aiplatform.v1.ReasoningEngine.update_time:type_name -> google.protobuf.Timestamp
-	16, // 8: google.cloud.aiplatform.v1.ReasoningEngine.encryption_spec:type_name -> google.cloud.aiplatform.v1.EncryptionSpec
-	13, // 9: google.cloud.aiplatform.v1.ReasoningEngine.labels:type_name -> google.cloud.aiplatform.v1.ReasoningEngine.LabelsEntry
-	17, // 10: google.cloud.aiplatform.v1.ReasoningEngineSpec.DeploymentSpec.env:type_name -> google.cloud.aiplatform.v1.EnvVar
-	18, // 11: google.cloud.aiplatform.v1.ReasoningEngineSpec.DeploymentSpec.secret_env:type_name -> google.cloud.aiplatform.v1.SecretEnvVar
-	19, // 12: google.cloud.aiplatform.v1.ReasoningEngineSpec.DeploymentSpec.psc_interface_config:type_name -> google.cloud.aiplatform.v1.PscInterfaceConfig
-	6,  // 13: google.cloud.aiplatform.v1.ReasoningEngineSpec.DeploymentSpec.resource_limits:type_name -> google.cloud.aiplatform.v1.ReasoningEngineSpec.DeploymentSpec.ResourceLimitsEntry
-	7,  // 14: google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.inline_source:type_name -> google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.InlineSource
-	10, // 15: google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.developer_connect_source:type_name -> google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.DeveloperConnectSource
-	11, // 16: google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.python_spec:type_name -> google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.PythonSpec
-	8,  // 17: google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.image_spec:type_name -> google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.ImageSpec
-	12, // 18: google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.ImageSpec.build_args:type_name -> google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.ImageSpec.BuildArgsEntry
-	9,  // 19: google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.DeveloperConnectSource.config:type_name -> google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.DeveloperConnectConfig
-	20, // [20:20] is the sub-list for method output_type
-	20, // [20:20] is the sub-list for method input_type
-	20, // [20:20] is the sub-list for extension type_name
-	20, // [20:20] is the sub-list for extension extendee
-	0,  // [0:20] is the sub-list for field type_name
+	5,  // 0: google.cloud.aiplatform.v1.ReasoningEngineSpec.source_code_spec:type_name -> google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec
+	6,  // 1: google.cloud.aiplatform.v1.ReasoningEngineSpec.container_spec:type_name -> google.cloud.aiplatform.v1.ReasoningEngineSpec.ContainerSpec
+	3,  // 2: google.cloud.aiplatform.v1.ReasoningEngineSpec.package_spec:type_name -> google.cloud.aiplatform.v1.ReasoningEngineSpec.PackageSpec
+	4,  // 3: google.cloud.aiplatform.v1.ReasoningEngineSpec.deployment_spec:type_name -> google.cloud.aiplatform.v1.ReasoningEngineSpec.DeploymentSpec
+	17, // 4: google.cloud.aiplatform.v1.ReasoningEngineSpec.class_methods:type_name -> google.protobuf.Struct
+	0,  // 5: google.cloud.aiplatform.v1.ReasoningEngineSpec.identity_type:type_name -> google.cloud.aiplatform.v1.ReasoningEngineSpec.IdentityType
+	7,  // 6: google.cloud.aiplatform.v1.ReasoningEngineSpec.build_spec:type_name -> google.cloud.aiplatform.v1.ReasoningEngineSpec.BuildSpec
+	1,  // 7: google.cloud.aiplatform.v1.ReasoningEngine.spec:type_name -> google.cloud.aiplatform.v1.ReasoningEngineSpec
+	18, // 8: google.cloud.aiplatform.v1.ReasoningEngine.create_time:type_name -> google.protobuf.Timestamp
+	18, // 9: google.cloud.aiplatform.v1.ReasoningEngine.update_time:type_name -> google.protobuf.Timestamp
+	19, // 10: google.cloud.aiplatform.v1.ReasoningEngine.encryption_spec:type_name -> google.cloud.aiplatform.v1.EncryptionSpec
+	16, // 11: google.cloud.aiplatform.v1.ReasoningEngine.labels:type_name -> google.cloud.aiplatform.v1.ReasoningEngine.LabelsEntry
+	20, // 12: google.cloud.aiplatform.v1.ReasoningEngineSpec.DeploymentSpec.env:type_name -> google.cloud.aiplatform.v1.EnvVar
+	21, // 13: google.cloud.aiplatform.v1.ReasoningEngineSpec.DeploymentSpec.secret_env:type_name -> google.cloud.aiplatform.v1.SecretEnvVar
+	22, // 14: google.cloud.aiplatform.v1.ReasoningEngineSpec.DeploymentSpec.psc_interface_config:type_name -> google.cloud.aiplatform.v1.PscInterfaceConfig
+	8,  // 15: google.cloud.aiplatform.v1.ReasoningEngineSpec.DeploymentSpec.resource_limits:type_name -> google.cloud.aiplatform.v1.ReasoningEngineSpec.DeploymentSpec.ResourceLimitsEntry
+	9,  // 16: google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.inline_source:type_name -> google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.InlineSource
+	12, // 17: google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.developer_connect_source:type_name -> google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.DeveloperConnectSource
+	13, // 18: google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.git_source:type_name -> google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.GitSource
+	14, // 19: google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.python_spec:type_name -> google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.PythonSpec
+	10, // 20: google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.image_spec:type_name -> google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.ImageSpec
+	15, // 21: google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.ImageSpec.build_args:type_name -> google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.ImageSpec.BuildArgsEntry
+	11, // 22: google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.DeveloperConnectSource.config:type_name -> google.cloud.aiplatform.v1.ReasoningEngineSpec.SourceCodeSpec.DeveloperConnectConfig
+	23, // [23:23] is the sub-list for method output_type
+	23, // [23:23] is the sub-list for method input_type
+	23, // [23:23] is the sub-list for extension type_name
+	23, // [23:23] is the sub-list for extension extendee
+	0,  // [0:23] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_aiplatform_v1_reasoning_engine_proto_init() }
@@ -1156,6 +1460,7 @@ func file_google_cloud_aiplatform_v1_reasoning_engine_proto_init() {
 	file_google_cloud_aiplatform_v1_reasoning_engine_proto_msgTypes[4].OneofWrappers = []any{
 		(*ReasoningEngineSpec_SourceCodeSpec_InlineSource_)(nil),
 		(*ReasoningEngineSpec_SourceCodeSpec_DeveloperConnectSource_)(nil),
+		(*ReasoningEngineSpec_SourceCodeSpec_GitSource_)(nil),
 		(*ReasoningEngineSpec_SourceCodeSpec_PythonSpec_)(nil),
 		(*ReasoningEngineSpec_SourceCodeSpec_ImageSpec_)(nil),
 	}
@@ -1164,13 +1469,14 @@ func file_google_cloud_aiplatform_v1_reasoning_engine_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_aiplatform_v1_reasoning_engine_proto_rawDesc), len(file_google_cloud_aiplatform_v1_reasoning_engine_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   14,
+			NumEnums:      1,
+			NumMessages:   16,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
 		GoTypes:           file_google_cloud_aiplatform_v1_reasoning_engine_proto_goTypes,
 		DependencyIndexes: file_google_cloud_aiplatform_v1_reasoning_engine_proto_depIdxs,
+		EnumInfos:         file_google_cloud_aiplatform_v1_reasoning_engine_proto_enumTypes,
 		MessageInfos:      file_google_cloud_aiplatform_v1_reasoning_engine_proto_msgTypes,
 	}.Build()
 	File_google_cloud_aiplatform_v1_reasoning_engine_proto = out.File

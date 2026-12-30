@@ -30,6 +30,7 @@ import (
 	longrunningpb "cloud.google.com/go/longrunning/autogen/longrunningpb"
 	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/callctx"
+	trace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/iterator"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
@@ -178,7 +179,7 @@ type NotebookClient struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *NotebookClient) Close() error {
 	return c.internalClient.Close()
@@ -504,10 +505,91 @@ func NewNotebookClient(ctx context.Context, opts ...option.ClientOption) (*Noteb
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "aiplatform",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/aiplatform/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "aiplatform.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateNotebookRuntimeTemplate = append(client.CallOptions.CreateNotebookRuntimeTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.GetNotebookRuntimeTemplate = append(client.CallOptions.GetNotebookRuntimeTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.ListNotebookRuntimeTemplates = append(client.CallOptions.ListNotebookRuntimeTemplates, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteNotebookRuntimeTemplate = append(client.CallOptions.DeleteNotebookRuntimeTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateNotebookRuntimeTemplate = append(client.CallOptions.UpdateNotebookRuntimeTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.AssignNotebookRuntime = append(client.CallOptions.AssignNotebookRuntime, gax.WithClientTracing(tracing))
+		client.CallOptions.GetNotebookRuntime = append(client.CallOptions.GetNotebookRuntime, gax.WithClientTracing(tracing))
+		client.CallOptions.ListNotebookRuntimes = append(client.CallOptions.ListNotebookRuntimes, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteNotebookRuntime = append(client.CallOptions.DeleteNotebookRuntime, gax.WithClientTracing(tracing))
+		client.CallOptions.UpgradeNotebookRuntime = append(client.CallOptions.UpgradeNotebookRuntime, gax.WithClientTracing(tracing))
+		client.CallOptions.StartNotebookRuntime = append(client.CallOptions.StartNotebookRuntime, gax.WithClientTracing(tracing))
+		client.CallOptions.StopNotebookRuntime = append(client.CallOptions.StopNotebookRuntime, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateNotebookExecutionJob = append(client.CallOptions.CreateNotebookExecutionJob, gax.WithClientTracing(tracing))
+		client.CallOptions.GetNotebookExecutionJob = append(client.CallOptions.GetNotebookExecutionJob, gax.WithClientTracing(tracing))
+		client.CallOptions.ListNotebookExecutionJobs = append(client.CallOptions.ListNotebookExecutionJobs, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteNotebookExecutionJob = append(client.CallOptions.DeleteNotebookExecutionJob, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "aiplatform",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/aiplatform/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "aiplatform.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateNotebookRuntimeTemplate = append(client.CallOptions.CreateNotebookRuntimeTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.GetNotebookRuntimeTemplate = append(client.CallOptions.GetNotebookRuntimeTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.ListNotebookRuntimeTemplates = append(client.CallOptions.ListNotebookRuntimeTemplates, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteNotebookRuntimeTemplate = append(client.CallOptions.DeleteNotebookRuntimeTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateNotebookRuntimeTemplate = append(client.CallOptions.UpdateNotebookRuntimeTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.AssignNotebookRuntime = append(client.CallOptions.AssignNotebookRuntime, gax.WithClientLogging(logging))
+		client.CallOptions.GetNotebookRuntime = append(client.CallOptions.GetNotebookRuntime, gax.WithClientLogging(logging))
+		client.CallOptions.ListNotebookRuntimes = append(client.CallOptions.ListNotebookRuntimes, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteNotebookRuntime = append(client.CallOptions.DeleteNotebookRuntime, gax.WithClientLogging(logging))
+		client.CallOptions.UpgradeNotebookRuntime = append(client.CallOptions.UpgradeNotebookRuntime, gax.WithClientLogging(logging))
+		client.CallOptions.StartNotebookRuntime = append(client.CallOptions.StartNotebookRuntime, gax.WithClientLogging(logging))
+		client.CallOptions.StopNotebookRuntime = append(client.CallOptions.StopNotebookRuntime, gax.WithClientLogging(logging))
+		client.CallOptions.CreateNotebookExecutionJob = append(client.CallOptions.CreateNotebookExecutionJob, gax.WithClientLogging(logging))
+		client.CallOptions.GetNotebookExecutionJob = append(client.CallOptions.GetNotebookExecutionJob, gax.WithClientLogging(logging))
+		client.CallOptions.ListNotebookExecutionJobs = append(client.CallOptions.ListNotebookExecutionJobs, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteNotebookExecutionJob = append(client.CallOptions.DeleteNotebookExecutionJob, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -540,7 +622,7 @@ func (c *notebookGRPCClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *notebookGRPCClient) Close() error {
 	return c.connPool.Close()
@@ -551,9 +633,6 @@ func (c *notebookGRPCClient) CreateNotebookRuntimeTemplate(ctx context.Context, 
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1.NotebookService/CreateNotebookRuntimeTemplate")
 	}
@@ -567,8 +646,12 @@ func (c *notebookGRPCClient) CreateNotebookRuntimeTemplate(ctx context.Context, 
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.CreateNotebookRuntimeTemplateOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateNotebookRuntimeTemplateOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -577,9 +660,6 @@ func (c *notebookGRPCClient) GetNotebookRuntimeTemplate(ctx context.Context, req
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1.NotebookService/GetNotebookRuntimeTemplate")
 	}
@@ -601,15 +681,12 @@ func (c *notebookGRPCClient) ListNotebookRuntimeTemplates(ctx context.Context, r
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1.NotebookService/ListNotebookRuntimeTemplates")
 	}
 	opts = append((*c.CallOptions).ListNotebookRuntimeTemplates[0:len((*c.CallOptions).ListNotebookRuntimeTemplates):len((*c.CallOptions).ListNotebookRuntimeTemplates)], opts...)
 	it := &NotebookRuntimeTemplateIterator{}
-	req = proto.Clone(req).(*aiplatformpb.ListNotebookRuntimeTemplatesRequest)
+	req = proto.CloneOf(req)
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*aiplatformpb.NotebookRuntimeTemplate, string, error) {
 		resp := &aiplatformpb.ListNotebookRuntimeTemplatesResponse{}
 		if pageToken != "" {
@@ -653,9 +730,6 @@ func (c *notebookGRPCClient) DeleteNotebookRuntimeTemplate(ctx context.Context, 
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1.NotebookService/DeleteNotebookRuntimeTemplate")
 	}
@@ -669,8 +743,12 @@ func (c *notebookGRPCClient) DeleteNotebookRuntimeTemplate(ctx context.Context, 
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.DeleteNotebookRuntimeTemplateOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteNotebookRuntimeTemplateOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -700,9 +778,6 @@ func (c *notebookGRPCClient) AssignNotebookRuntime(ctx context.Context, req *aip
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1.NotebookService/AssignNotebookRuntime")
 	}
@@ -716,8 +791,12 @@ func (c *notebookGRPCClient) AssignNotebookRuntime(ctx context.Context, req *aip
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.AssignNotebookRuntimeOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &AssignNotebookRuntimeOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -726,9 +805,6 @@ func (c *notebookGRPCClient) GetNotebookRuntime(ctx context.Context, req *aiplat
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1.NotebookService/GetNotebookRuntime")
 	}
@@ -750,15 +826,12 @@ func (c *notebookGRPCClient) ListNotebookRuntimes(ctx context.Context, req *aipl
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1.NotebookService/ListNotebookRuntimes")
 	}
 	opts = append((*c.CallOptions).ListNotebookRuntimes[0:len((*c.CallOptions).ListNotebookRuntimes):len((*c.CallOptions).ListNotebookRuntimes)], opts...)
 	it := &NotebookRuntimeIterator{}
-	req = proto.Clone(req).(*aiplatformpb.ListNotebookRuntimesRequest)
+	req = proto.CloneOf(req)
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*aiplatformpb.NotebookRuntime, string, error) {
 		resp := &aiplatformpb.ListNotebookRuntimesResponse{}
 		if pageToken != "" {
@@ -802,9 +875,6 @@ func (c *notebookGRPCClient) DeleteNotebookRuntime(ctx context.Context, req *aip
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1.NotebookService/DeleteNotebookRuntime")
 	}
@@ -818,8 +888,12 @@ func (c *notebookGRPCClient) DeleteNotebookRuntime(ctx context.Context, req *aip
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.DeleteNotebookRuntimeOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteNotebookRuntimeOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -828,9 +902,6 @@ func (c *notebookGRPCClient) UpgradeNotebookRuntime(ctx context.Context, req *ai
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1.NotebookService/UpgradeNotebookRuntime")
 	}
@@ -844,8 +915,12 @@ func (c *notebookGRPCClient) UpgradeNotebookRuntime(ctx context.Context, req *ai
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.UpgradeNotebookRuntimeOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpgradeNotebookRuntimeOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -854,9 +929,6 @@ func (c *notebookGRPCClient) StartNotebookRuntime(ctx context.Context, req *aipl
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1.NotebookService/StartNotebookRuntime")
 	}
@@ -870,8 +942,12 @@ func (c *notebookGRPCClient) StartNotebookRuntime(ctx context.Context, req *aipl
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.StartNotebookRuntimeOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &StartNotebookRuntimeOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -880,9 +956,6 @@ func (c *notebookGRPCClient) StopNotebookRuntime(ctx context.Context, req *aipla
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1.NotebookService/StopNotebookRuntime")
 	}
@@ -896,8 +969,12 @@ func (c *notebookGRPCClient) StopNotebookRuntime(ctx context.Context, req *aipla
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.StopNotebookRuntimeOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &StopNotebookRuntimeOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -906,9 +983,6 @@ func (c *notebookGRPCClient) CreateNotebookExecutionJob(ctx context.Context, req
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1.NotebookService/CreateNotebookExecutionJob")
 	}
@@ -922,8 +996,12 @@ func (c *notebookGRPCClient) CreateNotebookExecutionJob(ctx context.Context, req
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.CreateNotebookExecutionJobOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateNotebookExecutionJobOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -932,9 +1010,6 @@ func (c *notebookGRPCClient) GetNotebookExecutionJob(ctx context.Context, req *a
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1.NotebookService/GetNotebookExecutionJob")
 	}
@@ -956,15 +1031,12 @@ func (c *notebookGRPCClient) ListNotebookExecutionJobs(ctx context.Context, req 
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1.NotebookService/ListNotebookExecutionJobs")
 	}
 	opts = append((*c.CallOptions).ListNotebookExecutionJobs[0:len((*c.CallOptions).ListNotebookExecutionJobs):len((*c.CallOptions).ListNotebookExecutionJobs)], opts...)
 	it := &NotebookExecutionJobIterator{}
-	req = proto.Clone(req).(*aiplatformpb.ListNotebookExecutionJobsRequest)
+	req = proto.CloneOf(req)
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*aiplatformpb.NotebookExecutionJob, string, error) {
 		resp := &aiplatformpb.ListNotebookExecutionJobsResponse{}
 		if pageToken != "" {
@@ -1008,9 +1080,6 @@ func (c *notebookGRPCClient) DeleteNotebookExecutionJob(ctx context.Context, req
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1.NotebookService/DeleteNotebookExecutionJob")
 	}
@@ -1024,8 +1093,12 @@ func (c *notebookGRPCClient) DeleteNotebookExecutionJob(ctx context.Context, req
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.DeleteNotebookExecutionJobOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteNotebookExecutionJobOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1060,7 +1133,7 @@ func (c *notebookGRPCClient) ListLocations(ctx context.Context, req *locationpb.
 	}
 	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
-	req = proto.Clone(req).(*locationpb.ListLocationsRequest)
+	req = proto.CloneOf(req)
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*locationpb.Location, string, error) {
 		resp := &locationpb.ListLocationsResponse{}
 		if pageToken != "" {
@@ -1104,9 +1177,6 @@ func (c *notebookGRPCClient) GetIamPolicy(ctx context.Context, req *iampb.GetIam
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/GetIamPolicy")
 	}
@@ -1128,9 +1198,6 @@ func (c *notebookGRPCClient) SetIamPolicy(ctx context.Context, req *iampb.SetIam
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/SetIamPolicy")
 	}
@@ -1152,9 +1219,6 @@ func (c *notebookGRPCClient) TestIamPermissions(ctx context.Context, req *iampb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/TestIamPermissions")
 	}
@@ -1236,7 +1300,7 @@ func (c *notebookGRPCClient) ListOperations(ctx context.Context, req *longrunnin
 	}
 	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
-	req = proto.Clone(req).(*longrunningpb.ListOperationsRequest)
+	req = proto.CloneOf(req)
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*longrunningpb.Operation, string, error) {
 		resp := &longrunningpb.ListOperationsResponse{}
 		if pageToken != "" {
@@ -1300,7 +1364,7 @@ func (c *notebookGRPCClient) WaitOperation(ctx context.Context, req *longrunning
 // The name must be that of a previously created AssignNotebookRuntimeOperation, possibly from a different process.
 func (c *notebookGRPCClient) AssignNotebookRuntimeOperation(name string) *AssignNotebookRuntimeOperation {
 	return &AssignNotebookRuntimeOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.AssignNotebookRuntimeOperation"),
 	}
 }
 
@@ -1308,7 +1372,7 @@ func (c *notebookGRPCClient) AssignNotebookRuntimeOperation(name string) *Assign
 // The name must be that of a previously created CreateNotebookExecutionJobOperation, possibly from a different process.
 func (c *notebookGRPCClient) CreateNotebookExecutionJobOperation(name string) *CreateNotebookExecutionJobOperation {
 	return &CreateNotebookExecutionJobOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.CreateNotebookExecutionJobOperation"),
 	}
 }
 
@@ -1316,7 +1380,7 @@ func (c *notebookGRPCClient) CreateNotebookExecutionJobOperation(name string) *C
 // The name must be that of a previously created CreateNotebookRuntimeTemplateOperation, possibly from a different process.
 func (c *notebookGRPCClient) CreateNotebookRuntimeTemplateOperation(name string) *CreateNotebookRuntimeTemplateOperation {
 	return &CreateNotebookRuntimeTemplateOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.CreateNotebookRuntimeTemplateOperation"),
 	}
 }
 
@@ -1324,7 +1388,7 @@ func (c *notebookGRPCClient) CreateNotebookRuntimeTemplateOperation(name string)
 // The name must be that of a previously created DeleteNotebookExecutionJobOperation, possibly from a different process.
 func (c *notebookGRPCClient) DeleteNotebookExecutionJobOperation(name string) *DeleteNotebookExecutionJobOperation {
 	return &DeleteNotebookExecutionJobOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.DeleteNotebookExecutionJobOperation"),
 	}
 }
 
@@ -1332,7 +1396,7 @@ func (c *notebookGRPCClient) DeleteNotebookExecutionJobOperation(name string) *D
 // The name must be that of a previously created DeleteNotebookRuntimeOperation, possibly from a different process.
 func (c *notebookGRPCClient) DeleteNotebookRuntimeOperation(name string) *DeleteNotebookRuntimeOperation {
 	return &DeleteNotebookRuntimeOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.DeleteNotebookRuntimeOperation"),
 	}
 }
 
@@ -1340,7 +1404,7 @@ func (c *notebookGRPCClient) DeleteNotebookRuntimeOperation(name string) *Delete
 // The name must be that of a previously created DeleteNotebookRuntimeTemplateOperation, possibly from a different process.
 func (c *notebookGRPCClient) DeleteNotebookRuntimeTemplateOperation(name string) *DeleteNotebookRuntimeTemplateOperation {
 	return &DeleteNotebookRuntimeTemplateOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.DeleteNotebookRuntimeTemplateOperation"),
 	}
 }
 
@@ -1348,7 +1412,7 @@ func (c *notebookGRPCClient) DeleteNotebookRuntimeTemplateOperation(name string)
 // The name must be that of a previously created StartNotebookRuntimeOperation, possibly from a different process.
 func (c *notebookGRPCClient) StartNotebookRuntimeOperation(name string) *StartNotebookRuntimeOperation {
 	return &StartNotebookRuntimeOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.StartNotebookRuntimeOperation"),
 	}
 }
 
@@ -1356,7 +1420,7 @@ func (c *notebookGRPCClient) StartNotebookRuntimeOperation(name string) *StartNo
 // The name must be that of a previously created StopNotebookRuntimeOperation, possibly from a different process.
 func (c *notebookGRPCClient) StopNotebookRuntimeOperation(name string) *StopNotebookRuntimeOperation {
 	return &StopNotebookRuntimeOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.StopNotebookRuntimeOperation"),
 	}
 }
 
@@ -1364,6 +1428,6 @@ func (c *notebookGRPCClient) StopNotebookRuntimeOperation(name string) *StopNote
 // The name must be that of a previously created UpgradeNotebookRuntimeOperation, possibly from a different process.
 func (c *notebookGRPCClient) UpgradeNotebookRuntimeOperation(name string) *UpgradeNotebookRuntimeOperation {
 	return &UpgradeNotebookRuntimeOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.UpgradeNotebookRuntimeOperation"),
 	}
 }

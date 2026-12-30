@@ -305,10 +305,10 @@ type TraceSpan struct {
 	// Some predefined label keys exist, or you may create your own. When creating
 	// your own, we recommend the following formats:
 	//
-	//   - `/category/product/key` for agents of well-known products (e.g.
-	//     `/db/mongodb/read_size`).
-	//   - `short_host/path/key` for domain-specific keys (e.g.
-	//     `foo.com/myproduct/bar`)
+	// * `/category/product/key` for agents of well-known products (e.g.
+	//   `/db/mongodb/read_size`).
+	// * `short_host/path/key` for domain-specific keys (e.g.
+	//   `foo.com/myproduct/bar`)
 	//
 	// Predefined labels include:
 	//
@@ -445,39 +445,39 @@ type ListTracesRequest struct {
 	// a plus symbol (`+`) to the search term.
 	// Multiple terms are ANDed. Syntax:
 	//
-	//   - `root:NAME_PREFIX` or `NAME_PREFIX`: Return traces where any root
+	// *   `root:NAME_PREFIX` or `NAME_PREFIX`: Return traces where any root
 	//     span starts with `NAME_PREFIX`.
-	//   - `+root:NAME` or `+NAME`: Return traces where any root span's name is
+	// *   `+root:NAME` or `+NAME`: Return traces where any root span's name is
 	//     exactly `NAME`.
-	//   - `span:NAME_PREFIX`: Return traces where any span starts with
+	// *   `span:NAME_PREFIX`: Return traces where any span starts with
 	//     `NAME_PREFIX`.
-	//   - `+span:NAME`: Return traces where any span's name is exactly
+	// *   `+span:NAME`: Return traces where any span's name is exactly
 	//     `NAME`.
-	//   - `latency:DURATION`: Return traces whose overall latency is
+	// *   `latency:DURATION`: Return traces whose overall latency is
 	//     greater or equal to than `DURATION`. Accepted units are nanoseconds
 	//     (`ns`), milliseconds (`ms`), and seconds (`s`). Default is `ms`. For
 	//     example, `latency:24ms` returns traces whose overall latency
 	//     is greater than or equal to 24 milliseconds.
-	//   - `label:LABEL_KEY`: Return all traces containing the specified
+	// *   `label:LABEL_KEY`: Return all traces containing the specified
 	//     label key (exact match, case-sensitive) regardless of the key:value
 	//     pair's value (including empty values).
-	//   - `LABEL_KEY:VALUE_PREFIX`: Return all traces containing the specified
+	// *   `LABEL_KEY:VALUE_PREFIX`: Return all traces containing the specified
 	//     label key (exact match, case-sensitive) whose value starts with
 	//     `VALUE_PREFIX`. Both a key and a value must be specified.
-	//   - `+LABEL_KEY:VALUE`: Return all traces containing a key:value pair
+	// *   `+LABEL_KEY:VALUE`: Return all traces containing a key:value pair
 	//     exactly matching the specified text. Both a key and a value must be
 	//     specified.
-	//   - `method:VALUE`: Equivalent to `/http/method:VALUE`.
-	//   - `url:VALUE`: Equivalent to `/http/url:VALUE`.
+	// *   `method:VALUE`: Equivalent to `/http/method:VALUE`.
+	// *   `url:VALUE`: Equivalent to `/http/url:VALUE`.
 	Filter string `protobuf:"bytes,7,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Optional. Field used to sort the returned traces.
 	// Can be one of the following:
 	//
-	//   - `trace_id`
-	//   - `name` (`name` field of root span in the trace)
-	//   - `duration` (difference between `end_time` and `start_time` fields of
-	//     the root span)
-	//   - `start` (`start_time` field of the root span)
+	// *   `trace_id`
+	// *   `name` (`name` field of root span in the trace)
+	// *   `duration` (difference between `end_time` and `start_time` fields of
+	//      the root span)
+	// *   `start` (`start_time` field of the root span)
 	//
 	// Descending order can be specified by appending `desc` to the sort field
 	// (for example, `name desc`).
@@ -752,15 +752,15 @@ const file_google_devtools_cloudtrace_v1_trace_proto_rawDesc = "" +
 	"\btrace_id\x18\x02 \x01(\tR\atraceId\x12>\n" +
 	"\x05spans\x18\x03 \x03(\v2(.google.devtools.cloudtrace.v1.TraceSpanR\x05spans\"F\n" +
 	"\x06Traces\x12<\n" +
-	"\x06traces\x18\x01 \x03(\v2$.google.devtools.cloudtrace.v1.TraceR\x06traces\"\xec\x03\n" +
+	"\x06traces\x18\x01 \x03(\v2$.google.devtools.cloudtrace.v1.TraceR\x06traces\"\xed\x03\n" +
 	"\tTraceSpan\x12\x17\n" +
 	"\aspan_id\x18\x01 \x01(\x06R\x06spanId\x12E\n" +
 	"\x04kind\x18\x02 \x01(\x0e21.google.devtools.cloudtrace.v1.TraceSpan.SpanKindR\x04kind\x12\x12\n" +
 	"\x04name\x18\x03 \x01(\tR\x04name\x129\n" +
 	"\n" +
 	"start_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\tstartTime\x125\n" +
-	"\bend_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\aendTime\x12)\n" +
-	"\x0eparent_span_id\x18\x06 \x01(\x06B\x03\xe0A\x01R\fparentSpanId\x12L\n" +
+	"\bend_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\aendTime\x12*\n" +
+	"\x0eparent_span_id\x18\x06 \x01(\x06B\x04\xe2A\x01\x01R\fparentSpanId\x12L\n" +
 	"\x06labels\x18\a \x03(\v24.google.devtools.cloudtrace.v1.TraceSpan.LabelsEntryR\x06labels\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
@@ -770,19 +770,19 @@ const file_google_devtools_cloudtrace_v1_trace_proto_rawDesc = "" +
 	"\n" +
 	"RPC_SERVER\x10\x01\x12\x0e\n" +
 	"\n" +
-	"RPC_CLIENT\x10\x02\"\xcb\x03\n" +
-	"\x11ListTracesRequest\x12\"\n" +
+	"RPC_CLIENT\x10\x02\"\xd0\x03\n" +
+	"\x11ListTracesRequest\x12#\n" +
 	"\n" +
-	"project_id\x18\x01 \x01(\tB\x03\xe0A\x02R\tprojectId\x12R\n" +
-	"\x04view\x18\x02 \x01(\x0e29.google.devtools.cloudtrace.v1.ListTracesRequest.ViewTypeB\x03\xe0A\x01R\x04view\x12 \n" +
-	"\tpage_size\x18\x03 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\x1d\n" +
+	"project_id\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\tprojectId\x12S\n" +
+	"\x04view\x18\x02 \x01(\x0e29.google.devtools.cloudtrace.v1.ListTracesRequest.ViewTypeB\x04\xe2A\x01\x01R\x04view\x12!\n" +
+	"\tpage_size\x18\x03 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12\x1d\n" +
 	"\n" +
 	"page_token\x18\x04 \x01(\tR\tpageToken\x129\n" +
 	"\n" +
 	"start_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\tstartTime\x125\n" +
-	"\bend_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\aendTime\x12\x1b\n" +
-	"\x06filter\x18\a \x01(\tB\x03\xe0A\x01R\x06filter\x12\x1e\n" +
-	"\border_by\x18\b \x01(\tB\x03\xe0A\x01R\aorderBy\"N\n" +
+	"\bend_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\aendTime\x12\x1c\n" +
+	"\x06filter\x18\a \x01(\tB\x04\xe2A\x01\x01R\x06filter\x12\x1f\n" +
+	"\border_by\x18\b \x01(\tB\x04\xe2A\x01\x01R\aorderBy\"N\n" +
 	"\bViewType\x12\x19\n" +
 	"\x15VIEW_TYPE_UNSPECIFIED\x10\x00\x12\v\n" +
 	"\aMINIMAL\x10\x01\x12\f\n" +
@@ -790,15 +790,15 @@ const file_google_devtools_cloudtrace_v1_trace_proto_rawDesc = "" +
 	"\bCOMPLETE\x10\x03\"z\n" +
 	"\x12ListTracesResponse\x12<\n" +
 	"\x06traces\x18\x01 \x03(\v2$.google.devtools.cloudtrace.v1.TraceR\x06traces\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"U\n" +
-	"\x0fGetTraceRequest\x12\"\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"W\n" +
+	"\x0fGetTraceRequest\x12#\n" +
 	"\n" +
-	"project_id\x18\x01 \x01(\tB\x03\xe0A\x02R\tprojectId\x12\x1e\n" +
-	"\btrace_id\x18\x02 \x01(\tB\x03\xe0A\x02R\atraceId\"|\n" +
-	"\x12PatchTracesRequest\x12\"\n" +
+	"project_id\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\tprojectId\x12\x1f\n" +
+	"\btrace_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\atraceId\"~\n" +
+	"\x12PatchTracesRequest\x12#\n" +
 	"\n" +
-	"project_id\x18\x01 \x01(\tB\x03\xe0A\x02R\tprojectId\x12B\n" +
-	"\x06traces\x18\x02 \x01(\v2%.google.devtools.cloudtrace.v1.TracesB\x03\xe0A\x02R\x06traces2\xb5\x05\n" +
+	"project_id\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\tprojectId\x12C\n" +
+	"\x06traces\x18\x02 \x01(\v2%.google.devtools.cloudtrace.v1.TracesB\x04\xe2A\x01\x02R\x06traces2\xb5\x05\n" +
 	"\fTraceService\x12\xa8\x01\n" +
 	"\n" +
 	"ListTraces\x120.google.devtools.cloudtrace.v1.ListTracesRequest\x1a1.google.devtools.cloudtrace.v1.ListTracesResponse\"5\xdaA\n" +

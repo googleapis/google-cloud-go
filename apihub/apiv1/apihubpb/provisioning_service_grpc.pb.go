@@ -1,4 +1,4 @@
-// Copyright 2025 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -38,6 +38,7 @@ const (
 	Provisioning_CreateApiHubInstance_FullMethodName = "/google.cloud.apihub.v1.Provisioning/CreateApiHubInstance"
 	Provisioning_DeleteApiHubInstance_FullMethodName = "/google.cloud.apihub.v1.Provisioning/DeleteApiHubInstance"
 	Provisioning_GetApiHubInstance_FullMethodName    = "/google.cloud.apihub.v1.Provisioning/GetApiHubInstance"
+	Provisioning_UpdateApiHubInstance_FullMethodName = "/google.cloud.apihub.v1.Provisioning/UpdateApiHubInstance"
 	Provisioning_LookupApiHubInstance_FullMethodName = "/google.cloud.apihub.v1.Provisioning/LookupApiHubInstance"
 )
 
@@ -48,11 +49,25 @@ type ProvisioningClient interface {
 	// Provisions instance resources for the API Hub.
 	CreateApiHubInstance(ctx context.Context, in *CreateApiHubInstanceRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
 	// Deletes the API hub instance.
+	// Deleting the API hub instance will also result in the removal of all
+	// associated runtime project attachments and the host project registration.
 	DeleteApiHubInstance(ctx context.Context, in *DeleteApiHubInstanceRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
 	// Gets details of a single API Hub instance.
 	GetApiHubInstance(ctx context.Context, in *GetApiHubInstanceRequest, opts ...grpc.CallOption) (*ApiHubInstance, error)
-	// Looks up an Api Hub instance in a given GCP project. There will always be
-	// only one Api Hub instance for a GCP project across all locations.
+	// Update an Api Hub instance. The following fields in the
+	// [ApiHubInstance][google.cloud.apihub.v1.ApiHubInstance] can be updated:
+	//
+	// * [disable_search][ApiHubInstance.config.disable_search]
+	// * [vertex_location][ApiHubInstance.config.vertex_location]
+	// * [agent_registry_sync_config][ApiHubInstance.config.agent_registry_sync_config]
+	//
+	// The
+	// [update_mask][google.cloud.apihub.v1.UpdateApiHubInstanceRequest.update_mask]
+	// should be used to specify the fields being updated.
+	UpdateApiHubInstance(ctx context.Context, in *UpdateApiHubInstanceRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
+	// Looks up an Api Hub instance in a given Google Cloud project. There will
+	// always be only one Api Hub instance for a Google Cloud project across all
+	// locations.
 	LookupApiHubInstance(ctx context.Context, in *LookupApiHubInstanceRequest, opts ...grpc.CallOption) (*LookupApiHubInstanceResponse, error)
 }
 
@@ -91,6 +106,15 @@ func (c *provisioningClient) GetApiHubInstance(ctx context.Context, in *GetApiHu
 	return out, nil
 }
 
+func (c *provisioningClient) UpdateApiHubInstance(ctx context.Context, in *UpdateApiHubInstanceRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
+	out := new(longrunningpb.Operation)
+	err := c.cc.Invoke(ctx, Provisioning_UpdateApiHubInstance_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *provisioningClient) LookupApiHubInstance(ctx context.Context, in *LookupApiHubInstanceRequest, opts ...grpc.CallOption) (*LookupApiHubInstanceResponse, error) {
 	out := new(LookupApiHubInstanceResponse)
 	err := c.cc.Invoke(ctx, Provisioning_LookupApiHubInstance_FullMethodName, in, out, opts...)
@@ -107,11 +131,25 @@ type ProvisioningServer interface {
 	// Provisions instance resources for the API Hub.
 	CreateApiHubInstance(context.Context, *CreateApiHubInstanceRequest) (*longrunningpb.Operation, error)
 	// Deletes the API hub instance.
+	// Deleting the API hub instance will also result in the removal of all
+	// associated runtime project attachments and the host project registration.
 	DeleteApiHubInstance(context.Context, *DeleteApiHubInstanceRequest) (*longrunningpb.Operation, error)
 	// Gets details of a single API Hub instance.
 	GetApiHubInstance(context.Context, *GetApiHubInstanceRequest) (*ApiHubInstance, error)
-	// Looks up an Api Hub instance in a given GCP project. There will always be
-	// only one Api Hub instance for a GCP project across all locations.
+	// Update an Api Hub instance. The following fields in the
+	// [ApiHubInstance][google.cloud.apihub.v1.ApiHubInstance] can be updated:
+	//
+	// * [disable_search][ApiHubInstance.config.disable_search]
+	// * [vertex_location][ApiHubInstance.config.vertex_location]
+	// * [agent_registry_sync_config][ApiHubInstance.config.agent_registry_sync_config]
+	//
+	// The
+	// [update_mask][google.cloud.apihub.v1.UpdateApiHubInstanceRequest.update_mask]
+	// should be used to specify the fields being updated.
+	UpdateApiHubInstance(context.Context, *UpdateApiHubInstanceRequest) (*longrunningpb.Operation, error)
+	// Looks up an Api Hub instance in a given Google Cloud project. There will
+	// always be only one Api Hub instance for a Google Cloud project across all
+	// locations.
 	LookupApiHubInstance(context.Context, *LookupApiHubInstanceRequest) (*LookupApiHubInstanceResponse, error)
 }
 
@@ -127,6 +165,9 @@ func (UnimplementedProvisioningServer) DeleteApiHubInstance(context.Context, *De
 }
 func (UnimplementedProvisioningServer) GetApiHubInstance(context.Context, *GetApiHubInstanceRequest) (*ApiHubInstance, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetApiHubInstance not implemented")
+}
+func (UnimplementedProvisioningServer) UpdateApiHubInstance(context.Context, *UpdateApiHubInstanceRequest) (*longrunningpb.Operation, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateApiHubInstance not implemented")
 }
 func (UnimplementedProvisioningServer) LookupApiHubInstance(context.Context, *LookupApiHubInstanceRequest) (*LookupApiHubInstanceResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method LookupApiHubInstance not implemented")
@@ -197,6 +238,24 @@ func _Provisioning_GetApiHubInstance_Handler(srv interface{}, ctx context.Contex
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Provisioning_UpdateApiHubInstance_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateApiHubInstanceRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ProvisioningServer).UpdateApiHubInstance(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Provisioning_UpdateApiHubInstance_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ProvisioningServer).UpdateApiHubInstance(ctx, req.(*UpdateApiHubInstanceRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _Provisioning_LookupApiHubInstance_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(LookupApiHubInstanceRequest)
 	if err := dec(in); err != nil {
@@ -233,6 +292,10 @@ var Provisioning_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetApiHubInstance",
 			Handler:    _Provisioning_GetApiHubInstance_Handler,
+		},
+		{
+			MethodName: "UpdateApiHubInstance",
+			Handler:    _Provisioning_UpdateApiHubInstance_Handler,
 		},
 		{
 			MethodName: "LookupApiHubInstance",

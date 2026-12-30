@@ -60,7 +60,7 @@ func (p *controllableTokenProvider) getCount() int {
 }
 
 func TestCachedTokenProvider_TokenAsyncRace(t *testing.T) {
-	for i := 0; i < 10; i++ {
+	for i := range 10 {
 		t.Run(fmt.Sprintf("attempt-%d", i), func(t *testing.T) {
 			now := time.Now()
 			timeNow = func() time.Time { return now }
@@ -91,7 +91,7 @@ func TestCachedTokenProvider_TokenAsyncRace(t *testing.T) {
 			var wg sync.WaitGroup
 			numGoroutines := 20 * (i + 1)
 			wg.Add(numGoroutines)
-			for i := 0; i < numGoroutines; i++ {
+			for range numGoroutines {
 				go func() {
 					defer wg.Done()
 					runtime.Gosched()
@@ -144,7 +144,7 @@ func TestCachedTokenProvider_TokenSyncRace(t *testing.T) {
 			var wg sync.WaitGroup
 			numGoroutines := 20
 			wg.Add(numGoroutines)
-			for i := 0; i < numGoroutines; i++ {
+			for range numGoroutines {
 				go func() {
 					defer wg.Done()
 					_, _ = ctp.Token(context.Background())

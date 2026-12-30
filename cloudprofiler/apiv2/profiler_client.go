@@ -261,6 +261,37 @@ func NewProfilerClient(ctx context.Context, opts ...option.ClientOption) (*Profi
 		client.CallOptions.CreateOfflineProfile = append(client.CallOptions.CreateOfflineProfile, gax.WithClientMetrics(metrics))
 		client.CallOptions.UpdateProfile = append(client.CallOptions.UpdateProfile, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "cloudprofiler",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/cloudprofiler/apiv2",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "cloudprofiler.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateProfile = append(client.CallOptions.CreateProfile, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateOfflineProfile = append(client.CallOptions.CreateOfflineProfile, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateProfile = append(client.CallOptions.UpdateProfile, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "cloudprofiler",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/cloudprofiler/apiv2",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "cloudprofiler.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateProfile = append(client.CallOptions.CreateProfile, gax.WithClientLogging(logging))
+		client.CallOptions.CreateOfflineProfile = append(client.CallOptions.CreateOfflineProfile, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateProfile = append(client.CallOptions.UpdateProfile, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -333,11 +364,11 @@ func NewProfilerRESTClient(ctx context.Context, opts ...option.ClientOption) (*P
 		return nil, err
 	}
 
-	callOpts := defaultProfilerRESTCallOptions()
+	client := ProfilerClient{CallOptions: defaultProfilerRESTCallOptions()}
 	c := &profilerRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -354,12 +385,44 @@ func NewProfilerRESTClient(ctx context.Context, opts ...option.ClientOption) (*P
 			}),
 		)
 
-		callOpts.CreateProfile = append(callOpts.CreateProfile, gax.WithClientMetrics(metrics))
-		callOpts.CreateOfflineProfile = append(callOpts.CreateOfflineProfile, gax.WithClientMetrics(metrics))
-		callOpts.UpdateProfile = append(callOpts.UpdateProfile, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateProfile = append(client.CallOptions.CreateProfile, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateOfflineProfile = append(client.CallOptions.CreateOfflineProfile, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateProfile = append(client.CallOptions.UpdateProfile, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "cloudprofiler",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/cloudprofiler/apiv2",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "cloudprofiler.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateProfile = append(client.CallOptions.CreateProfile, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateOfflineProfile = append(client.CallOptions.CreateOfflineProfile, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateProfile = append(client.CallOptions.UpdateProfile, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "cloudprofiler",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/cloudprofiler/apiv2",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "cloudprofiler.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateProfile = append(client.CallOptions.CreateProfile, gax.WithClientLogging(logging))
+		client.CallOptions.CreateOfflineProfile = append(client.CallOptions.CreateOfflineProfile, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateProfile = append(client.CallOptions.UpdateProfile, gax.WithClientLogging(logging))
 	}
 
-	return &ProfilerClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultProfilerRESTClientOptions() []option.ClientOption {
@@ -404,9 +467,6 @@ func (c *profilerGRPCClient) CreateProfile(ctx context.Context, req *cloudprofil
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//cloudprofiler.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.cloudprofiler.v2.ProfilerService/CreateProfile")
 	}
@@ -428,9 +488,6 @@ func (c *profilerGRPCClient) CreateOfflineProfile(ctx context.Context, req *clou
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//cloudprofiler.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.cloudprofiler.v2.ProfilerService/CreateOfflineProfile")
 	}
@@ -497,6 +554,11 @@ func (c *profilerRESTClient) CreateProfile(ctx context.Context, req *cloudprofil
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v/profiles", req.GetParent())
 
 	params := url.Values{}
@@ -510,9 +572,6 @@ func (c *profilerRESTClient) CreateProfile(ctx context.Context, req *cloudprofil
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//cloudprofiler.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.cloudprofiler.v2.ProfilerService/CreateProfile")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*}/profiles")
@@ -568,6 +627,11 @@ func (c *profilerRESTClient) CreateOfflineProfile(ctx context.Context, req *clou
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v/profiles:createOffline", req.GetParent())
 
 	params := url.Values{}
@@ -581,9 +645,6 @@ func (c *profilerRESTClient) CreateOfflineProfile(ctx context.Context, req *clou
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//cloudprofiler.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.cloudprofiler.v2.ProfilerService/CreateOfflineProfile")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*}/profiles:createOffline")
@@ -638,6 +699,11 @@ func (c *profilerRESTClient) UpdateProfile(ctx context.Context, req *cloudprofil
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetProfile().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetProfile().GetName())

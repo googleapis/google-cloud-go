@@ -444,10 +444,57 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "assuredworkloads",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/assuredworkloads/apiv1beta1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "assuredworkloads.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateWorkload = append(client.CallOptions.CreateWorkload, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateWorkload = append(client.CallOptions.UpdateWorkload, gax.WithClientTracing(tracing))
+		client.CallOptions.RestrictAllowedResources = append(client.CallOptions.RestrictAllowedResources, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteWorkload = append(client.CallOptions.DeleteWorkload, gax.WithClientTracing(tracing))
+		client.CallOptions.GetWorkload = append(client.CallOptions.GetWorkload, gax.WithClientTracing(tracing))
+		client.CallOptions.AnalyzeWorkloadMove = append(client.CallOptions.AnalyzeWorkloadMove, gax.WithClientTracing(tracing))
+		client.CallOptions.ListWorkloads = append(client.CallOptions.ListWorkloads, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "assuredworkloads",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/assuredworkloads/apiv1beta1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "assuredworkloads.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateWorkload = append(client.CallOptions.CreateWorkload, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateWorkload = append(client.CallOptions.UpdateWorkload, gax.WithClientLogging(logging))
+		client.CallOptions.RestrictAllowedResources = append(client.CallOptions.RestrictAllowedResources, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteWorkload = append(client.CallOptions.DeleteWorkload, gax.WithClientLogging(logging))
+		client.CallOptions.GetWorkload = append(client.CallOptions.GetWorkload, gax.WithClientLogging(logging))
+		client.CallOptions.AnalyzeWorkloadMove = append(client.CallOptions.AnalyzeWorkloadMove, gax.WithClientLogging(logging))
+		client.CallOptions.ListWorkloads = append(client.CallOptions.ListWorkloads, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -528,11 +575,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -549,20 +596,64 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateWorkload = append(callOpts.CreateWorkload, gax.WithClientMetrics(metrics))
-		callOpts.UpdateWorkload = append(callOpts.UpdateWorkload, gax.WithClientMetrics(metrics))
-		callOpts.RestrictAllowedResources = append(callOpts.RestrictAllowedResources, gax.WithClientMetrics(metrics))
-		callOpts.DeleteWorkload = append(callOpts.DeleteWorkload, gax.WithClientMetrics(metrics))
-		callOpts.GetWorkload = append(callOpts.GetWorkload, gax.WithClientMetrics(metrics))
-		callOpts.AnalyzeWorkloadMove = append(callOpts.AnalyzeWorkloadMove, gax.WithClientMetrics(metrics))
-		callOpts.ListWorkloads = append(callOpts.ListWorkloads, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateWorkload = append(client.CallOptions.CreateWorkload, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateWorkload = append(client.CallOptions.UpdateWorkload, gax.WithClientMetrics(metrics))
+		client.CallOptions.RestrictAllowedResources = append(client.CallOptions.RestrictAllowedResources, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteWorkload = append(client.CallOptions.DeleteWorkload, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetWorkload = append(client.CallOptions.GetWorkload, gax.WithClientMetrics(metrics))
+		client.CallOptions.AnalyzeWorkloadMove = append(client.CallOptions.AnalyzeWorkloadMove, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListWorkloads = append(client.CallOptions.ListWorkloads, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "assuredworkloads",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/assuredworkloads/apiv1beta1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "assuredworkloads.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateWorkload = append(client.CallOptions.CreateWorkload, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateWorkload = append(client.CallOptions.UpdateWorkload, gax.WithClientTracing(tracing))
+		client.CallOptions.RestrictAllowedResources = append(client.CallOptions.RestrictAllowedResources, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteWorkload = append(client.CallOptions.DeleteWorkload, gax.WithClientTracing(tracing))
+		client.CallOptions.GetWorkload = append(client.CallOptions.GetWorkload, gax.WithClientTracing(tracing))
+		client.CallOptions.AnalyzeWorkloadMove = append(client.CallOptions.AnalyzeWorkloadMove, gax.WithClientTracing(tracing))
+		client.CallOptions.ListWorkloads = append(client.CallOptions.ListWorkloads, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "assuredworkloads",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/assuredworkloads/apiv1beta1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "assuredworkloads.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateWorkload = append(client.CallOptions.CreateWorkload, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateWorkload = append(client.CallOptions.UpdateWorkload, gax.WithClientLogging(logging))
+		client.CallOptions.RestrictAllowedResources = append(client.CallOptions.RestrictAllowedResources, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteWorkload = append(client.CallOptions.DeleteWorkload, gax.WithClientLogging(logging))
+		client.CallOptions.GetWorkload = append(client.CallOptions.GetWorkload, gax.WithClientLogging(logging))
+		client.CallOptions.AnalyzeWorkloadMove = append(client.CallOptions.AnalyzeWorkloadMove, gax.WithClientLogging(logging))
+		client.CallOptions.ListWorkloads = append(client.CallOptions.ListWorkloads, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -570,7 +661,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	}
 	c.LROClient = &opClient
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -615,9 +707,6 @@ func (c *gRPCClient) CreateWorkload(ctx context.Context, req *assuredworkloadspb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//assuredworkloads.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.assuredworkloads.v1beta1.AssuredWorkloadsService/CreateWorkload")
 	}
@@ -684,9 +773,6 @@ func (c *gRPCClient) DeleteWorkload(ctx context.Context, req *assuredworkloadspb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//assuredworkloads.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.assuredworkloads.v1beta1.AssuredWorkloadsService/DeleteWorkload")
 	}
@@ -864,6 +950,11 @@ func (c *restClient) CreateWorkload(ctx context.Context, req *assuredworkloadspb
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v/workloads", req.GetParent())
 
 	params := url.Values{}
@@ -880,13 +971,11 @@ func (c *restClient) CreateWorkload(ctx context.Context, req *assuredworkloadspb
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//assuredworkloads.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.assuredworkloads.v1beta1.AssuredWorkloadsService/CreateWorkload")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=organizations/*/locations/*}/workloads")
 	}
+	opts = append((*c.CallOptions).CreateWorkload[0:len((*c.CallOptions).CreateWorkload):len((*c.CallOptions).CreateWorkload)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -962,7 +1051,7 @@ func (c *restClient) UpdateWorkload(ctx context.Context, req *assuredworkloadspb
 		}
 		params.Add("workload.cjisSettings.kmsSettings.rotationPeriod", string(field[1:len(field)-1]))
 	}
-	params.Add("workload.complianceRegime", fmt.Sprintf("%v", req.GetWorkload().GetComplianceRegime()))
+	params.Add("workload.complianceRegime", fmt.Sprintf("%v", int32(req.GetWorkload().GetComplianceRegime())))
 	if items := req.GetWorkload().GetCompliantButDisallowedServices(); len(items) > 0 {
 		for _, item := range items {
 			params.Add("workload.compliantButDisallowedServices", fmt.Sprintf("%v", item))
@@ -1025,7 +1114,7 @@ func (c *restClient) UpdateWorkload(ctx context.Context, req *assuredworkloadspb
 		params.Add("workload.il4Settings.kmsSettings.rotationPeriod", string(field[1:len(field)-1]))
 	}
 	if req.GetWorkload().GetKajEnrollmentState() != 0 {
-		params.Add("workload.kajEnrollmentState", fmt.Sprintf("%v", req.GetWorkload().GetKajEnrollmentState()))
+		params.Add("workload.kajEnrollmentState", fmt.Sprintf("%v", int32(req.GetWorkload().GetKajEnrollmentState())))
 	}
 	if req.GetWorkload().GetKmsSettings().GetNextRotationTime() != nil {
 		field, err := protojson.Marshal(req.GetWorkload().GetKmsSettings().GetNextRotationTime())
@@ -1049,11 +1138,11 @@ func (c *restClient) UpdateWorkload(ctx context.Context, req *assuredworkloadspb
 	}
 	if items := req.GetWorkload().GetSaaEnrollmentResponse().GetSetupErrors(); len(items) > 0 {
 		for _, item := range items {
-			params.Add("workload.saaEnrollmentResponse.setupErrors", fmt.Sprintf("%v", item))
+			params.Add("workload.saaEnrollmentResponse.setupErrors", fmt.Sprintf("%v", int32(item)))
 		}
 	}
 	if req.GetWorkload().GetSaaEnrollmentResponse() != nil && req.GetWorkload().GetSaaEnrollmentResponse().SetupStatus != nil {
-		params.Add("workload.saaEnrollmentResponse.setupStatus", fmt.Sprintf("%v", req.GetWorkload().GetSaaEnrollmentResponse().GetSetupStatus()))
+		params.Add("workload.saaEnrollmentResponse.setupStatus", fmt.Sprintf("%v", int32(req.GetWorkload().GetSaaEnrollmentResponse().GetSetupStatus())))
 	}
 
 	baseUrl.RawQuery = params.Encode()
@@ -1110,6 +1199,11 @@ func (c *restClient) RestrictAllowedResources(ctx context.Context, req *assuredw
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v:restrictAllowedResources", req.GetName())
@@ -1171,6 +1265,11 @@ func (c *restClient) DeleteWorkload(ctx context.Context, req *assuredworkloadspb
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v", req.GetName())
 
 	params := url.Values{}
@@ -1187,13 +1286,11 @@ func (c *restClient) DeleteWorkload(ctx context.Context, req *assuredworkloadspb
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//assuredworkloads.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.assuredworkloads.v1beta1.AssuredWorkloadsService/DeleteWorkload")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=organizations/*/locations/*/workloads/*}")
 	}
+	opts = append((*c.CallOptions).DeleteWorkload[0:len((*c.CallOptions).DeleteWorkload):len((*c.CallOptions).DeleteWorkload)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1321,6 +1418,10 @@ func (c *restClient) AnalyzeWorkloadMove(ctx context.Context, req *assuredworklo
 
 // ListWorkloads lists Assured Workloads under a CRM Node.
 func (c *restClient) ListWorkloads(ctx context.Context, req *assuredworkloadspb.ListWorkloadsRequest, opts ...gax.CallOption) *WorkloadIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.assuredworkloads.v1beta1.AssuredWorkloadsService/ListWorkloads")
+	}
+	opts = append((*c.CallOptions).ListWorkloads[0:len((*c.CallOptions).ListWorkloads):len((*c.CallOptions).ListWorkloads)], opts...)
 	it := &WorkloadIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1366,6 +1467,7 @@ func (c *restClient) ListWorkloads(ctx context.Context, req *assuredworkloadspb.
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListWorkloads")
@@ -1405,6 +1507,11 @@ func (c *restClient) ListWorkloads(ctx context.Context, req *assuredworkloadspb.
 func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v", req.GetName())
@@ -1457,6 +1564,11 @@ func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOpe
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=organizations/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1472,6 +1584,11 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta1/%v/operations", req.GetName())
@@ -1494,7 +1611,10 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1504,6 +1624,7 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

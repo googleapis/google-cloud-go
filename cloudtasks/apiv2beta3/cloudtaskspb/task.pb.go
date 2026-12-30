@@ -124,19 +124,19 @@ type Task struct {
 	// The task name must have the following format:
 	// `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID/tasks/TASK_ID`
 	//
-	//   - `PROJECT_ID` can contain letters ([A-Za-z]), numbers ([0-9]),
-	//     hyphens (-), colons (:), or periods (.).
-	//     For more information, see
-	//     [Identifying
-	//     projects](https://cloud.google.com/resource-manager/docs/creating-managing-projects#identifying_projects)
-	//   - `LOCATION_ID` is the canonical ID for the task's location.
-	//     The list of available locations can be obtained by calling
-	//     [ListLocations][google.cloud.location.Locations.ListLocations].
-	//     For more information, see https://cloud.google.com/about/locations/.
-	//   - `QUEUE_ID` can contain letters ([A-Za-z]), numbers ([0-9]), or
-	//     hyphens (-). The maximum length is 100 characters.
-	//   - `TASK_ID` can contain only letters ([A-Za-z]), numbers ([0-9]),
-	//     hyphens (-), or underscores (_). The maximum length is 500 characters.
+	// * `PROJECT_ID` can contain letters ([A-Za-z]), numbers ([0-9]),
+	//    hyphens (-), colons (:), or periods (.).
+	//    For more information, see
+	//    [Identifying
+	//    projects](https://cloud.google.com/resource-manager/docs/creating-managing-projects#identifying_projects)
+	// * `LOCATION_ID` is the canonical ID for the task's location.
+	//    The list of available locations can be obtained by calling
+	//    [ListLocations][google.cloud.location.Locations.ListLocations].
+	//    For more information, see https://cloud.google.com/about/locations/.
+	// * `QUEUE_ID` can contain letters ([A-Za-z]), numbers ([0-9]), or
+	//   hyphens (-). The maximum length is 100 characters.
+	// * `TASK_ID` can contain only letters ([A-Za-z]), numbers ([0-9]),
+	//   hyphens (-), or underscores (_). The maximum length is 500 characters.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Required. The message to send to the worker.
 	//
@@ -171,24 +171,22 @@ type Task struct {
 	//
 	// * For [HTTP tasks][google.cloud.tasks.v2beta3.HttpRequest], the default is
 	// 10 minutes. The deadline
-	//
-	//	must be in the interval [15 seconds, 30 minutes].
+	//   must be in the interval [15 seconds, 30 minutes].
 	//
 	// * For [App Engine tasks][google.cloud.tasks.v2beta3.AppEngineHttpRequest],
 	// 0 indicates that the
-	//
-	//	request has the default deadline. The default deadline depends on the
-	//	[scaling
-	//	type](https://cloud.google.com/appengine/docs/standard/go/how-instances-are-managed#instance_scaling)
-	//	of the service: 10 minutes for standard apps with automatic scaling, 24
-	//	hours for standard apps with manual and basic scaling, and 60 minutes for
-	//	flex apps. If the request deadline is set, it must be in the interval [15
-	//	seconds, 24 hours 15 seconds]. Regardless of the task's
-	//	`dispatch_deadline`, the app handler will not run for longer than than
-	//	the service's timeout. We recommend setting the `dispatch_deadline` to
-	//	at most a few seconds more than the app handler's timeout. For more
-	//	information see
-	//	[Timeouts](https://cloud.google.com/tasks/docs/creating-appengine-handlers#timeouts).
+	//   request has the default deadline. The default deadline depends on the
+	//   [scaling
+	//   type](https://cloud.google.com/appengine/docs/standard/go/how-instances-are-managed#instance_scaling)
+	//   of the service: 10 minutes for standard apps with automatic scaling, 24
+	//   hours for standard apps with manual and basic scaling, and 60 minutes for
+	//   flex apps. If the request deadline is set, it must be in the interval [15
+	//   seconds, 24 hours 15 seconds]. Regardless of the task's
+	//   `dispatch_deadline`, the app handler will not run for longer than than
+	//   the service's timeout. We recommend setting the `dispatch_deadline` to
+	//   at most a few seconds more than the app handler's timeout. For more
+	//   information see
+	//   [Timeouts](https://cloud.google.com/tasks/docs/creating-appengine-handlers#timeouts).
 	//
 	// The value must be given as a string that indicates the length of time
 	// (in seconds) followed by `s` (for "seconds"). For more information on the
@@ -481,7 +479,7 @@ var File_google_cloud_tasks_v2beta3_task_proto protoreflect.FileDescriptor
 
 const file_google_cloud_tasks_v2beta3_task_proto_rawDesc = "" +
 	"\n" +
-	"%google/cloud/tasks/v2beta3/task.proto\x12\x1agoogle.cloud.tasks.v2beta3\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a&google/cloud/tasks/v2beta3/queue.proto\x1a'google/cloud/tasks/v2beta3/target.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\"\x80\b\n" +
+	"%google/cloud/tasks/v2beta3/task.proto\x12\x1agoogle.cloud.tasks.v2beta3\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a&google/cloud/tasks/v2beta3/queue.proto\x1a'google/cloud/tasks/v2beta3/target.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\"\x81\b\n" +
 	"\x04Task\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12i\n" +
 	"\x17app_engine_http_request\x18\x03 \x01(\v20.google.cloud.tasks.v2beta3.AppEngineHttpRequestH\x00R\x14appEngineHttpRequest\x12L\n" +
@@ -496,8 +494,8 @@ const file_google_cloud_tasks_v2beta3_task_proto_rawDesc = "" +
 	"\rfirst_attempt\x18\b \x01(\v2#.google.cloud.tasks.v2beta3.AttemptR\ffirstAttempt\x12F\n" +
 	"\flast_attempt\x18\t \x01(\v2#.google.cloud.tasks.v2beta3.AttemptR\vlastAttempt\x129\n" +
 	"\x04view\x18\n" +
-	" \x01(\x0e2%.google.cloud.tasks.v2beta3.Task.ViewR\x04view\x12O\n" +
-	"\fretry_config\x18\x0e \x01(\v2'.google.cloud.tasks.v2beta3.RetryConfigB\x03\xe0A\x01R\vretryConfig\"1\n" +
+	" \x01(\x0e2%.google.cloud.tasks.v2beta3.Task.ViewR\x04view\x12P\n" +
+	"\fretry_config\x18\x0e \x01(\v2'.google.cloud.tasks.v2beta3.RetryConfigB\x04\xe2A\x01\x01R\vretryConfig\"1\n" +
 	"\x04View\x12\x14\n" +
 	"\x10VIEW_UNSPECIFIED\x10\x00\x12\t\n" +
 	"\x05BASIC\x10\x01\x12\b\n" +

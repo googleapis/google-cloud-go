@@ -88,14 +88,290 @@ func (AggregationMethod) EnumDescriptor() ([]byte, []int) {
 	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{0}
 }
 
-// Defines a output fields struct for data in DataObject.
+// The direction in which to sort.
+type TextSearch_SortSpec_Direction int32
+
+const (
+	// Defaults to `ASC` for a `field` key and `DESC` for a `relevance` key.
+	TextSearch_SortSpec_DIRECTION_UNSPECIFIED TextSearch_SortSpec_Direction = 0
+	// Ascending order.
+	TextSearch_SortSpec_ASC TextSearch_SortSpec_Direction = 1
+	// Descending order.
+	TextSearch_SortSpec_DESC TextSearch_SortSpec_Direction = 2
+)
+
+// Enum value maps for TextSearch_SortSpec_Direction.
+var (
+	TextSearch_SortSpec_Direction_name = map[int32]string{
+		0: "DIRECTION_UNSPECIFIED",
+		1: "ASC",
+		2: "DESC",
+	}
+	TextSearch_SortSpec_Direction_value = map[string]int32{
+		"DIRECTION_UNSPECIFIED": 0,
+		"ASC":                   1,
+		"DESC":                  2,
+	}
+)
+
+func (x TextSearch_SortSpec_Direction) Enum() *TextSearch_SortSpec_Direction {
+	p := new(TextSearch_SortSpec_Direction)
+	*p = x
+	return p
+}
+
+func (x TextSearch_SortSpec_Direction) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (TextSearch_SortSpec_Direction) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_enumTypes[1].Descriptor()
+}
+
+func (TextSearch_SortSpec_Direction) Type() protoreflect.EnumType {
+	return &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_enumTypes[1]
+}
+
+func (x TextSearch_SortSpec_Direction) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use TextSearch_SortSpec_Direction.Descriptor instead.
+func (TextSearch_SortSpec_Direction) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{5, 0, 0}
+}
+
+// The matching strategy to apply when comparing `text` against the content
+// of `fields`.
+type TextQuery_MatchType int32
+
+const (
+	// Defaults to `TEXT`.
+	TextQuery_MATCH_TYPE_UNSPECIFIED TextQuery_MatchType = 0
+	// Treats `text` as individual search terms combined with an implicit
+	// AND: every term must appear in the field, in any order and any
+	// position. Case-insensitive.
+	TextQuery_TEXT TextQuery_MatchType = 1
+	// Matches only when the entire field value is exactly equal to `text`.
+	TextQuery_EXACT TextQuery_MatchType = 2
+)
+
+// Enum value maps for TextQuery_MatchType.
+var (
+	TextQuery_MatchType_name = map[int32]string{
+		0: "MATCH_TYPE_UNSPECIFIED",
+		1: "TEXT",
+		2: "EXACT",
+	}
+	TextQuery_MatchType_value = map[string]int32{
+		"MATCH_TYPE_UNSPECIFIED": 0,
+		"TEXT":                   1,
+		"EXACT":                  2,
+	}
+)
+
+func (x TextQuery_MatchType) Enum() *TextQuery_MatchType {
+	p := new(TextQuery_MatchType)
+	*p = x
+	return p
+}
+
+func (x TextQuery_MatchType) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (TextQuery_MatchType) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_enumTypes[2].Descriptor()
+}
+
+func (TextQuery_MatchType) Type() protoreflect.EnumType {
+	return &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_enumTypes[2]
+}
+
+func (x TextQuery_MatchType) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use TextQuery_MatchType.Descriptor instead.
+func (TextQuery_MatchType) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{7, 0}
+}
+
+// Unary operators applicable to a sub-query.
+type UnaryQuery_Operator int32
+
+const (
+	// Default value. This value is unused.
+	UnaryQuery_OPERATOR_UNSPECIFIED UnaryQuery_Operator = 0
+	// Negates the sub-query.
+	UnaryQuery_NOT UnaryQuery_Operator = 1
+)
+
+// Enum value maps for UnaryQuery_Operator.
+var (
+	UnaryQuery_Operator_name = map[int32]string{
+		0: "OPERATOR_UNSPECIFIED",
+		1: "NOT",
+	}
+	UnaryQuery_Operator_value = map[string]int32{
+		"OPERATOR_UNSPECIFIED": 0,
+		"NOT":                  1,
+	}
+)
+
+func (x UnaryQuery_Operator) Enum() *UnaryQuery_Operator {
+	p := new(UnaryQuery_Operator)
+	*p = x
+	return p
+}
+
+func (x UnaryQuery_Operator) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (UnaryQuery_Operator) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_enumTypes[3].Descriptor()
+}
+
+func (UnaryQuery_Operator) Type() protoreflect.EnumType {
+	return &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_enumTypes[3]
+}
+
+func (x UnaryQuery_Operator) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use UnaryQuery_Operator.Descriptor instead.
+func (UnaryQuery_Operator) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{9, 0}
+}
+
+// Boolean operators used to combine sub-queries.
+type CombinedQuery_Operator int32
+
+const (
+	// Default value. This value is unused.
+	CombinedQuery_OPERATOR_UNSPECIFIED CombinedQuery_Operator = 0
+	// All sub-queries must match.
+	CombinedQuery_AND CombinedQuery_Operator = 1
+	// At least one sub-query must match.
+	CombinedQuery_OR CombinedQuery_Operator = 2
+)
+
+// Enum value maps for CombinedQuery_Operator.
+var (
+	CombinedQuery_Operator_name = map[int32]string{
+		0: "OPERATOR_UNSPECIFIED",
+		1: "AND",
+		2: "OR",
+	}
+	CombinedQuery_Operator_value = map[string]int32{
+		"OPERATOR_UNSPECIFIED": 0,
+		"AND":                  1,
+		"OR":                   2,
+	}
+)
+
+func (x CombinedQuery_Operator) Enum() *CombinedQuery_Operator {
+	p := new(CombinedQuery_Operator)
+	*p = x
+	return p
+}
+
+func (x CombinedQuery_Operator) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (CombinedQuery_Operator) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_enumTypes[4].Descriptor()
+}
+
+func (CombinedQuery_Operator) Type() protoreflect.EnumType {
+	return &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_enumTypes[4]
+}
+
+func (x CombinedQuery_Operator) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use CombinedQuery_Operator.Descriptor instead.
+func (CombinedQuery_Operator) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{10, 0}
+}
+
+// The direction in which to sort.
+type BatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec_Direction int32
+
+const (
+	// Defaults to `ASC` for a `field` key.
+	BatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec_DIRECTION_UNSPECIFIED BatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec_Direction = 0
+	// Ascending order.
+	BatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec_ASC BatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec_Direction = 1
+	// Descending order.
+	BatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec_DESC BatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec_Direction = 2
+)
+
+// Enum value maps for BatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec_Direction.
+var (
+	BatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec_Direction_name = map[int32]string{
+		0: "DIRECTION_UNSPECIFIED",
+		1: "ASC",
+		2: "DESC",
+	}
+	BatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec_Direction_value = map[string]int32{
+		"DIRECTION_UNSPECIFIED": 0,
+		"ASC":                   1,
+		"DESC":                  2,
+	}
+)
+
+func (x BatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec_Direction) Enum() *BatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec_Direction {
+	p := new(BatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec_Direction)
+	*p = x
+	return p
+}
+
+func (x BatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec_Direction) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (BatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec_Direction) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_enumTypes[5].Descriptor()
+}
+
+func (BatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec_Direction) Type() protoreflect.EnumType {
+	return &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_enumTypes[5]
+}
+
+func (x BatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec_Direction) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use BatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec_Direction.Descriptor instead.
+func (BatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec_Direction) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{22, 0, 0, 0}
+}
+
+// Defines an output fields struct for data in DataObject.
+//
+// Output fields are opt-in. A search or query result contains only the data
+// object name and ID, plus the fields listed here. If this message is unset or
+// a list is empty, the corresponding part of the data object (`data`,
+// `vectors` or metadata) is omitted from the result; it is not an indication
+// that the stored data object is empty. Use `"*"` in a list to return all
+// fields of that kind.
 type OutputFields struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Optional. The fields from the data fields to include in the output.
+	// Optional. The fields from the data fields to include in the output. Use
+	// `"*"` to include all data fields. If empty, `data` is omitted from results.
 	DataFields []string `protobuf:"bytes,1,rep,name=data_fields,json=dataFields,proto3" json:"data_fields,omitempty"`
-	// Optional. The fields from the vector fields to include in the output.
+	// Optional. The fields from the vector fields to include in the output. Use
+	// `"*"` to include all vector fields. If empty, `vectors` is omitted from
+	// results.
 	VectorFields []string `protobuf:"bytes,2,rep,name=vector_fields,json=vectorFields,proto3" json:"vector_fields,omitempty"`
-	// Optional. The fields from the DataObject metadata to include in the output.
+	// Optional. The DataObject metadata fields to include in the output:
+	// `create_time`, `update_time` and `etag`. Use `"*"` to include all metadata
+	// fields. If empty, these fields are omitted from results.
 	MetadataFields []string `protobuf:"bytes,3,rep,name=metadata_fields,json=metadataFields,proto3" json:"metadata_fields,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
@@ -399,8 +675,34 @@ type VectorSearch struct {
 	VectorType isVectorSearch_VectorType `protobuf_oneof:"vector_type"`
 	// Required. The vector field to search.
 	SearchField string `protobuf:"bytes,8,opt,name=search_field,json=searchField,proto3" json:"search_field,omitempty"`
-	// Optional. A JSON filter expression, e.g. {"genre": {"$eq": "sci-fi"}},
-	// represented as a google.protobuf.Struct.
+	// Optional. A JSON filter expression, e.g. `{"genre": {"$eq": "sci-fi"}}`,
+	// represented as a `google.protobuf.Struct`.
+	//
+	// An empty filter (`{}`) matches all data objects. Otherwise, each JSON
+	// object in the filter must have exactly one key: either a field name mapped
+	// to one operator (`{"price": {"$lt": 100}}`), or a logical operator: `$and`
+	// or `$or` with a list of filters, or `$not` with one filter. Field
+	// operators and their values: `$eq` and `$ne` take a string, number or bool;
+	// `$lt`, `$lte`, `$gt` and `$gte` take a number; `$in`, `$nin` and `$all`
+	// take a list of strings; `$exists` takes a bool. Several keys in one object
+	// (implicit AND) and implicit equality (`{"genre": "sci-fi"}`) are rejected;
+	// use `$and` and `$eq` instead.
+	//
+	// Logical operators can be nested at most 2 levels deep, e.g.
+	// `{"$and": [{"$or": [{"a": {"$eq": 1}}, {"b": {"$eq": 2}}]}]}`. Deeper
+	// filters are rejected with `INVALID_ARGUMENT`.
+	//
+	// Which filters are accepted depends on how the search is served. If it is
+	// served by an approximate nearest neighbor (ANN) index (by default when a
+	// ready index exists on `search_field`, or when one is selected via
+	// `search_hint.index_hint`), every filtered field must be listed in
+	// `Index.filter_fields` at index creation, `$or` and `$all` are accepted
+	// only at the top level of the filter, and `$not` and `$exists` are not
+	// supported. Not every unsupported filter is rejected: most produce
+	// `INVALID_ARGUMENT`, but some are silently ignored, so do not rely on the
+	// error. If no ready index exists on `search_field`, or if
+	// `search_hint.knn_hint` is set, the search is served by K-Nearest Neighbor
+	// (KNN) search, which has none of these filter restrictions.
 	Filter *structpb.Struct `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Optional. The number of nearest neighbors to return.
 	TopK *int32 `protobuf:"varint,5,opt,name=top_k,json=topK,proto3,oneof" json:"top_k,omitempty"`
@@ -535,17 +837,49 @@ func (*VectorSearch_SparseVector) isVectorSearch_VectorType() {}
 // Defines a semantic search operation.
 type SemanticSearch struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The query text, which is used to generate an embedding according
+	// Optional. The query text, which is used to generate an embedding according
 	// to the embedding model specified in the collection config.
+	//
+	// Required when using the text search mode.
 	SearchText string `protobuf:"bytes,1,opt,name=search_text,json=searchText,proto3" json:"search_text,omitempty"`
 	// Required. The vector field to search.
 	SearchField string `protobuf:"bytes,2,opt,name=search_field,json=searchField,proto3" json:"search_field,omitempty"`
-	// Required. The task type of the query embedding.
+	// Optional. The task type of the query embedding. Must be specified for
+	// text-only embedding models, see
+	// <https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/embeddings/task-types>
+	// Not needed for multi modal embedding models, see
+	// <https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/embeddings/get-multimodal-embeddings#specify-task-instructions>
 	TaskType EmbeddingTaskType `protobuf:"varint,5,opt,name=task_type,json=taskType,proto3,enum=google.cloud.vectorsearch.v1beta.EmbeddingTaskType" json:"task_type,omitempty"`
 	// Optional. The fields to return in the search results.
 	OutputFields *OutputFields `protobuf:"bytes,3,opt,name=output_fields,json=outputFields,proto3" json:"output_fields,omitempty"`
-	// Optional. A JSON filter expression, e.g. {"genre": {"$eq": "sci-fi"}},
-	// represented as a google.protobuf.Struct.
+	// Optional. A JSON filter expression, e.g. `{"genre": {"$eq": "sci-fi"}}`,
+	// represented as a `google.protobuf.Struct`.
+	//
+	// An empty filter (`{}`) matches all data objects. Otherwise, each JSON
+	// object in the filter must have exactly one key: either a field name mapped
+	// to one operator (`{"price": {"$lt": 100}}`), or a logical operator: `$and`
+	// or `$or` with a list of filters, or `$not` with one filter. Field
+	// operators and their values: `$eq` and `$ne` take a string, number or bool;
+	// `$lt`, `$lte`, `$gt` and `$gte` take a number; `$in`, `$nin` and `$all`
+	// take a list of strings; `$exists` takes a bool. Several keys in one object
+	// (implicit AND) and implicit equality (`{"genre": "sci-fi"}`) are rejected;
+	// use `$and` and `$eq` instead.
+	//
+	// Logical operators can be nested at most 2 levels deep, e.g.
+	// `{"$and": [{"$or": [{"a": {"$eq": 1}}, {"b": {"$eq": 2}}]}]}`. Deeper
+	// filters are rejected with `INVALID_ARGUMENT`.
+	//
+	// Which filters are accepted depends on how the search is served. If it is
+	// served by an approximate nearest neighbor (ANN) index (by default when a
+	// ready index exists on `search_field`, or when one is selected via
+	// `search_hint.index_hint`), every filtered field must be listed in
+	// `Index.filter_fields` at index creation, `$or` and `$all` are accepted
+	// only at the top level of the filter, and `$not` and `$exists` are not
+	// supported. Not every unsupported filter is rejected: most produce
+	// `INVALID_ARGUMENT`, but some are silently ignored, so do not rely on the
+	// error. If no ready index exists on `search_field`, or if
+	// `search_hint.knn_hint` is set, the search is served by K-Nearest Neighbor
+	// (KNN) search, which has none of these filter restrictions.
 	Filter *structpb.Struct `protobuf:"bytes,6,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Optional. The number of data objects to return.
 	TopK *int32 `protobuf:"varint,4,opt,name=top_k,json=topK,proto3,oneof" json:"top_k,omitempty"`
@@ -650,9 +984,41 @@ type TextSearch struct {
 	TopK *int32 `protobuf:"varint,4,opt,name=top_k,json=topK,proto3,oneof" json:"top_k,omitempty"`
 	// Optional. A JSON filter expression, e.g. `{"genre": {"$eq": "sci-fi"}}`,
 	// represented as a `google.protobuf.Struct`.
-	Filter        *structpb.Struct `protobuf:"bytes,5,opt,name=filter,proto3" json:"filter,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	//
+	// An empty filter (`{}`) matches all data objects. Otherwise, each JSON
+	// object in the filter must have exactly one key: either a field name mapped
+	// to one operator (`{"price": {"$lt": 100}}`), or a logical operator: `$and`
+	// or `$or` with a list of filters, or `$not` with one filter. Field
+	// operators and their values: `$eq` and `$ne` take a string, number or bool;
+	// `$lt`, `$lte`, `$gt` and `$gte` take a number; `$in`, `$nin` and `$all`
+	// take a list of strings; `$exists` takes a bool. Several keys in one object
+	// (implicit AND) and implicit equality (`{"genre": "sci-fi"}`) are rejected;
+	// use `$and` and `$eq` instead.
+	//
+	// Logical operators can be nested at most 2 levels deep, e.g.
+	// `{"$and": [{"$or": [{"a": {"$eq": 1}}, {"b": {"$eq": 2}}]}]}`. Deeper
+	// filters are rejected with `INVALID_ARGUMENT`.
+	Filter *structpb.Struct `protobuf:"bytes,5,opt,name=filter,proto3" json:"filter,omitempty"`
+	// Optional. Structured query definition. When set, `search_text` and
+	// `data_field_names` must be left empty; otherwise the request will be
+	// rejected with an `INVALID_ARGUMENT` error. Conversely, when
+	// `structured_query` is unset, both `search_text` and `data_field_names`
+	// are required.
+	StructuredQuery *StructuredQuery `protobuf:"bytes,6,opt,name=structured_query,json=structuredQuery,proto3" json:"structured_query,omitempty"`
+	// Optional. The order in which to sort the search results. Each entry is
+	// applied as a successive tie-breaker. If empty, results are sorted by
+	// relevance score.
+	Sorts []*TextSearch_SortSpec `protobuf:"bytes,7,rep,name=sorts,proto3" json:"sorts,omitempty"`
+	// Optional. The facets to compute over the matched results. Facets are
+	// computed over the full match set, independent of `top_k`. By default, at
+	// most 10 facets are allowed per request; more returns `INVALID_ARGUMENT`.
+	Facets []*TextSearch_FacetSpec `protobuf:"bytes,8,rep,name=facets,proto3" json:"facets,omitempty"`
+	// Optional. If true, the total number of matched results is returned in
+	// `SearchDataObjectsResponse.total_count`, computed over the full match set,
+	// independent of `top_k`.
+	ReturnTotalCount bool `protobuf:"varint,9,opt,name=return_total_count,json=returnTotalCount,proto3" json:"return_total_count,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *TextSearch) Reset() {
@@ -720,6 +1086,493 @@ func (x *TextSearch) GetFilter() *structpb.Struct {
 	return nil
 }
 
+func (x *TextSearch) GetStructuredQuery() *StructuredQuery {
+	if x != nil {
+		return x.StructuredQuery
+	}
+	return nil
+}
+
+func (x *TextSearch) GetSorts() []*TextSearch_SortSpec {
+	if x != nil {
+		return x.Sorts
+	}
+	return nil
+}
+
+func (x *TextSearch) GetFacets() []*TextSearch_FacetSpec {
+	if x != nil {
+		return x.Facets
+	}
+	return nil
+}
+
+func (x *TextSearch) GetReturnTotalCount() bool {
+	if x != nil {
+		return x.ReturnTotalCount
+	}
+	return false
+}
+
+// A structured query for text search. Allows expressing field-targeted text
+// queries combined via boolean operators, with optional per-node boosting.
+type StructuredQuery struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The type of query to execute.
+	//
+	// Types that are valid to be assigned to QueryType:
+	//
+	//	*StructuredQuery_Text
+	//	*StructuredQuery_Unary
+	//	*StructuredQuery_Combine
+	QueryType isStructuredQuery_QueryType `protobuf_oneof:"query_type"`
+	// Optional. Optional multiplier applied to this query node's contribution to
+	// the final relevance score. Must be non-negative; if unset or 0, defaults
+	// to 1.0. Values greater than 1.0 increase its influence on ranking, values
+	// between 0.0 and 1.0 decrease it.
+	Boost         float32 `protobuf:"fixed32,4,opt,name=boost,proto3" json:"boost,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StructuredQuery) Reset() {
+	*x = StructuredQuery{}
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StructuredQuery) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StructuredQuery) ProtoMessage() {}
+
+func (x *StructuredQuery) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StructuredQuery.ProtoReflect.Descriptor instead.
+func (*StructuredQuery) Descriptor() ([]byte, []int) {
+	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *StructuredQuery) GetQueryType() isStructuredQuery_QueryType {
+	if x != nil {
+		return x.QueryType
+	}
+	return nil
+}
+
+func (x *StructuredQuery) GetText() *TextQuery {
+	if x != nil {
+		if x, ok := x.QueryType.(*StructuredQuery_Text); ok {
+			return x.Text
+		}
+	}
+	return nil
+}
+
+func (x *StructuredQuery) GetUnary() *UnaryQuery {
+	if x != nil {
+		if x, ok := x.QueryType.(*StructuredQuery_Unary); ok {
+			return x.Unary
+		}
+	}
+	return nil
+}
+
+func (x *StructuredQuery) GetCombine() *CombinedQuery {
+	if x != nil {
+		if x, ok := x.QueryType.(*StructuredQuery_Combine); ok {
+			return x.Combine
+		}
+	}
+	return nil
+}
+
+func (x *StructuredQuery) GetBoost() float32 {
+	if x != nil {
+		return x.Boost
+	}
+	return 0
+}
+
+type isStructuredQuery_QueryType interface {
+	isStructuredQuery_QueryType()
+}
+
+type StructuredQuery_Text struct {
+	// Optional. A leaf-level text query.
+	Text *TextQuery `protobuf:"bytes,1,opt,name=text,proto3,oneof"`
+}
+
+type StructuredQuery_Unary struct {
+	// Optional. A query that applies a unary operator to a sub-query.
+	Unary *UnaryQuery `protobuf:"bytes,2,opt,name=unary,proto3,oneof"`
+}
+
+type StructuredQuery_Combine struct {
+	// Optional. A query that combines multiple sub-queries with a boolean
+	// operator.
+	Combine *CombinedQuery `protobuf:"bytes,3,opt,name=combine,proto3,oneof"`
+}
+
+func (*StructuredQuery_Text) isStructuredQuery_QueryType() {}
+
+func (*StructuredQuery_Unary) isStructuredQuery_QueryType() {}
+
+func (*StructuredQuery_Combine) isStructuredQuery_QueryType() {}
+
+// A leaf-level text query targeting one or more data fields. When multiple
+// fields are specified, this is equivalent to combining per-field matches with
+// an OR operator (i.e. the query matches if the text is found in any of the
+// listed fields).
+type TextQuery struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The text to search for.
+	Text string `protobuf:"bytes,1,opt,name=text,proto3" json:"text,omitempty"`
+	// Required. The data fields to search against.
+	Fields []string `protobuf:"bytes,2,rep,name=fields,proto3" json:"fields,omitempty"`
+	// Optional. The matching strategy to apply for this query. If unset, defaults
+	// to `TEXT`.
+	MatchType TextQuery_MatchType `protobuf:"varint,3,opt,name=match_type,json=matchType,proto3,enum=google.cloud.vectorsearch.v1beta.TextQuery_MatchType" json:"match_type,omitempty"`
+	// Optional. The query enhancement settings to apply for this query.
+	QueryEnhancement *QueryEnhancement `protobuf:"bytes,4,opt,name=query_enhancement,json=queryEnhancement,proto3" json:"query_enhancement,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *TextQuery) Reset() {
+	*x = TextQuery{}
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TextQuery) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TextQuery) ProtoMessage() {}
+
+func (x *TextQuery) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TextQuery.ProtoReflect.Descriptor instead.
+func (*TextQuery) Descriptor() ([]byte, []int) {
+	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *TextQuery) GetText() string {
+	if x != nil {
+		return x.Text
+	}
+	return ""
+}
+
+func (x *TextQuery) GetFields() []string {
+	if x != nil {
+		return x.Fields
+	}
+	return nil
+}
+
+func (x *TextQuery) GetMatchType() TextQuery_MatchType {
+	if x != nil {
+		return x.MatchType
+	}
+	return TextQuery_MATCH_TYPE_UNSPECIFIED
+}
+
+func (x *TextQuery) GetQueryEnhancement() *QueryEnhancement {
+	if x != nil {
+		return x.QueryEnhancement
+	}
+	return nil
+}
+
+// Query enhancement settings. When enabled, expands the search terms with
+// stemming, synonyms, and spelling corrections, and removes stop words.
+type QueryEnhancement struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. Whether query enhancement is enabled.
+	Enabled bool `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	// Optional. The IETF BCP 47 language tag, such as "en-US", for query
+	// enhancement. If unset, the language is detected automatically. See
+	// <https://en.wikipedia.org/wiki/IETF_language_tag>.
+	LanguageCode  string `protobuf:"bytes,2,opt,name=language_code,json=languageCode,proto3" json:"language_code,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *QueryEnhancement) Reset() {
+	*x = QueryEnhancement{}
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *QueryEnhancement) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*QueryEnhancement) ProtoMessage() {}
+
+func (x *QueryEnhancement) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use QueryEnhancement.ProtoReflect.Descriptor instead.
+func (*QueryEnhancement) Descriptor() ([]byte, []int) {
+	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *QueryEnhancement) GetEnabled() bool {
+	if x != nil {
+		return x.Enabled
+	}
+	return false
+}
+
+func (x *QueryEnhancement) GetLanguageCode() string {
+	if x != nil {
+		return x.LanguageCode
+	}
+	return ""
+}
+
+// A query that applies a unary operator to a sub-query.
+type UnaryQuery struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The unary operator to apply.
+	Op UnaryQuery_Operator `protobuf:"varint,1,opt,name=op,proto3,enum=google.cloud.vectorsearch.v1beta.UnaryQuery_Operator" json:"op,omitempty"`
+	// Required. The sub-query the operator is applied to.
+	SubQuery      *StructuredQuery `protobuf:"bytes,2,opt,name=sub_query,json=subQuery,proto3" json:"sub_query,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UnaryQuery) Reset() {
+	*x = UnaryQuery{}
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UnaryQuery) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UnaryQuery) ProtoMessage() {}
+
+func (x *UnaryQuery) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UnaryQuery.ProtoReflect.Descriptor instead.
+func (*UnaryQuery) Descriptor() ([]byte, []int) {
+	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *UnaryQuery) GetOp() UnaryQuery_Operator {
+	if x != nil {
+		return x.Op
+	}
+	return UnaryQuery_OPERATOR_UNSPECIFIED
+}
+
+func (x *UnaryQuery) GetSubQuery() *StructuredQuery {
+	if x != nil {
+		return x.SubQuery
+	}
+	return nil
+}
+
+// A query that combines multiple sub-queries with a boolean operator.
+type CombinedQuery struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The boolean operator used to combine the sub-queries.
+	Op CombinedQuery_Operator `protobuf:"varint,1,opt,name=op,proto3,enum=google.cloud.vectorsearch.v1beta.CombinedQuery_Operator" json:"op,omitempty"`
+	// Required. The sub-queries to be combined.
+	SubQueries    []*StructuredQuery `protobuf:"bytes,2,rep,name=sub_queries,json=subQueries,proto3" json:"sub_queries,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CombinedQuery) Reset() {
+	*x = CombinedQuery{}
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CombinedQuery) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CombinedQuery) ProtoMessage() {}
+
+func (x *CombinedQuery) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CombinedQuery.ProtoReflect.Descriptor instead.
+func (*CombinedQuery) Descriptor() ([]byte, []int) {
+	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *CombinedQuery) GetOp() CombinedQuery_Operator {
+	if x != nil {
+		return x.Op
+	}
+	return CombinedQuery_OPERATOR_UNSPECIFIED
+}
+
+func (x *CombinedQuery) GetSubQueries() []*StructuredQuery {
+	if x != nil {
+		return x.SubQueries
+	}
+	return nil
+}
+
+// A facet that groups results by distinct field value and counts each.
+type ValueFacet struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. Maximum number of buckets to return, in [0, 1000]; 0 defaults to
+	// 1000. Buckets are ordered by count descending, keeping the highest-count
+	// buckets.
+	MaxBucketCount int32 `protobuf:"varint,1,opt,name=max_bucket_count,json=maxBucketCount,proto3" json:"max_bucket_count,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *ValueFacet) Reset() {
+	*x = ValueFacet{}
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ValueFacet) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ValueFacet) ProtoMessage() {}
+
+func (x *ValueFacet) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ValueFacet.ProtoReflect.Descriptor instead.
+func (*ValueFacet) Descriptor() ([]byte, []int) {
+	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *ValueFacet) GetMaxBucketCount() int32 {
+	if x != nil {
+		return x.MaxBucketCount
+	}
+	return 0
+}
+
+// A facet that groups results into buckets over numeric ranges and counts
+// each.
+type RangeFacet struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The ranges to bucket into. At most 1000; more returns
+	// `INVALID_ARGUMENT`.
+	Ranges        []*RangeFacet_Range `protobuf:"bytes,1,rep,name=ranges,proto3" json:"ranges,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RangeFacet) Reset() {
+	*x = RangeFacet{}
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RangeFacet) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RangeFacet) ProtoMessage() {}
+
+func (x *RangeFacet) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RangeFacet.ProtoReflect.Descriptor instead.
+func (*RangeFacet) Descriptor() ([]byte, []int) {
+	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *RangeFacet) GetRanges() []*RangeFacet_Range {
+	if x != nil {
+		return x.Ranges
+	}
+	return nil
+}
+
 // Request for performing a single search.
 type SearchDataObjectsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -751,7 +1604,7 @@ type SearchDataObjectsRequest struct {
 
 func (x *SearchDataObjectsRequest) Reset() {
 	*x = SearchDataObjectsRequest{}
-	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[6]
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -763,7 +1616,7 @@ func (x *SearchDataObjectsRequest) String() string {
 func (*SearchDataObjectsRequest) ProtoMessage() {}
 
 func (x *SearchDataObjectsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[6]
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -776,7 +1629,7 @@ func (x *SearchDataObjectsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchDataObjectsRequest.ProtoReflect.Descriptor instead.
 func (*SearchDataObjectsRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{6}
+	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *SearchDataObjectsRequest) GetSearchType() isSearchDataObjectsRequest_SearchType {
@@ -866,14 +1719,18 @@ type SearchResult struct {
 	DataObject *DataObject `protobuf:"bytes,1,opt,name=data_object,json=dataObject,proto3" json:"data_object,omitempty"`
 	// Output only. Similarity distance or ranker score returned by
 	// BatchSearchDataObjects.
-	Distance      *float64 `protobuf:"fixed64,2,opt,name=distance,proto3,oneof" json:"distance,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Distance *float64 `protobuf:"fixed64,2,opt,name=distance,proto3,oneof" json:"distance,omitempty"`
+	// Output only. Quality signals for this result. Only populated when
+	// [BatchSearchDataObjectsRequest.BatchSearchMetadataOptions.search_signals_enabled][google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.BatchSearchMetadataOptions.search_signals_enabled]
+	// is `true`.
+	SearchResultMetadata *SearchResult_SearchResultMetadata `protobuf:"bytes,3,opt,name=search_result_metadata,json=searchResultMetadata,proto3" json:"search_result_metadata,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *SearchResult) Reset() {
 	*x = SearchResult{}
-	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[7]
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -885,7 +1742,7 @@ func (x *SearchResult) String() string {
 func (*SearchResult) ProtoMessage() {}
 
 func (x *SearchResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[7]
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -898,7 +1755,7 @@ func (x *SearchResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchResult.ProtoReflect.Descriptor instead.
 func (*SearchResult) Descriptor() ([]byte, []int) {
-	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{7}
+	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *SearchResult) GetDataObject() *DataObject {
@@ -913,6 +1770,13 @@ func (x *SearchResult) GetDistance() float64 {
 		return *x.Distance
 	}
 	return 0
+}
+
+func (x *SearchResult) GetSearchResultMetadata() *SearchResult_SearchResultMetadata {
+	if x != nil {
+		return x.SearchResultMetadata
+	}
+	return nil
 }
 
 // Metadata about the search execution.
@@ -933,7 +1797,7 @@ type SearchResponseMetadata struct {
 
 func (x *SearchResponseMetadata) Reset() {
 	*x = SearchResponseMetadata{}
-	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[8]
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -945,7 +1809,7 @@ func (x *SearchResponseMetadata) String() string {
 func (*SearchResponseMetadata) ProtoMessage() {}
 
 func (x *SearchResponseMetadata) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[8]
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -958,7 +1822,7 @@ func (x *SearchResponseMetadata) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchResponseMetadata.ProtoReflect.Descriptor instead.
 func (*SearchResponseMetadata) Descriptor() ([]byte, []int) {
-	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{8}
+	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *SearchResponseMetadata) GetIndexType() isSearchResponseMetadata_IndexType {
@@ -1012,6 +1876,62 @@ func (*SearchResponseMetadata_UsedIndex) isSearchResponseMetadata_IndexType() {}
 
 func (*SearchResponseMetadata_UsedKnn) isSearchResponseMetadata_IndexType() {}
 
+// The computed facet counts for a single field.
+type FacetResult struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Output only. The data field these facets are computed over.
+	Field string `protobuf:"bytes,1,opt,name=field,proto3" json:"field,omitempty"`
+	// Output only. The computed buckets. Value facets: ordered by count
+	// descending. Range facets: one bucket per requested range, in request order.
+	Buckets       []*FacetResult_Bucket `protobuf:"bytes,2,rep,name=buckets,proto3" json:"buckets,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *FacetResult) Reset() {
+	*x = FacetResult{}
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FacetResult) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FacetResult) ProtoMessage() {}
+
+func (x *FacetResult) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FacetResult.ProtoReflect.Descriptor instead.
+func (*FacetResult) Descriptor() ([]byte, []int) {
+	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *FacetResult) GetField() string {
+	if x != nil {
+		return x.Field
+	}
+	return ""
+}
+
+func (x *FacetResult) GetBuckets() []*FacetResult_Bucket {
+	if x != nil {
+		return x.Buckets
+	}
+	return nil
+}
+
 // Response for a search request.
 type SearchDataObjectsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1023,13 +1943,18 @@ type SearchDataObjectsResponse struct {
 	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
 	// Output only. Metadata about the search execution.
 	SearchResponseMetadata *SearchResponseMetadata `protobuf:"bytes,3,opt,name=search_response_metadata,json=searchResponseMetadata,proto3" json:"search_response_metadata,omitempty"`
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	// Output only. The computed facets, one per requested `FacetSpec`.
+	FacetResults []*FacetResult `protobuf:"bytes,4,rep,name=facet_results,json=facetResults,proto3" json:"facet_results,omitempty"`
+	// Output only. The total number of results matching the query, populated only
+	// when `return_total_count` was set on the request.
+	TotalCount    int64 `protobuf:"varint,5,opt,name=total_count,json=totalCount,proto3" json:"total_count,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SearchDataObjectsResponse) Reset() {
 	*x = SearchDataObjectsResponse{}
-	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[9]
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1041,7 +1966,7 @@ func (x *SearchDataObjectsResponse) String() string {
 func (*SearchDataObjectsResponse) ProtoMessage() {}
 
 func (x *SearchDataObjectsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[9]
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1054,7 +1979,7 @@ func (x *SearchDataObjectsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchDataObjectsResponse.ProtoReflect.Descriptor instead.
 func (*SearchDataObjectsResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{9}
+	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *SearchDataObjectsResponse) GetResults() []*SearchResult {
@@ -1078,6 +2003,20 @@ func (x *SearchDataObjectsResponse) GetSearchResponseMetadata() *SearchResponseM
 	return nil
 }
 
+func (x *SearchDataObjectsResponse) GetFacetResults() []*FacetResult {
+	if x != nil {
+		return x.FacetResults
+	}
+	return nil
+}
+
+func (x *SearchDataObjectsResponse) GetTotalCount() int64 {
+	if x != nil {
+		return x.TotalCount
+	}
+	return 0
+}
+
 // Request message for
 // [DataObjectSearchService.AggregateDataObjects][google.cloud.vectorsearch.v1beta.DataObjectSearchService.AggregateDataObjects].
 type AggregateDataObjectsRequest struct {
@@ -1085,8 +2024,22 @@ type AggregateDataObjectsRequest struct {
 	// Required. The resource name of the Collection for which to query.
 	// Format: `projects/{project}/locations/{location}/collections/{collection}`
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
-	// Optional. A JSON filter expression, e.g. {"genre": {"$eq": "sci-fi"}},
-	// represented as a google.protobuf.Struct.
+	// Optional. A JSON filter expression, e.g. `{"genre": {"$eq": "sci-fi"}}`,
+	// represented as a `google.protobuf.Struct`.
+	//
+	// An empty filter (`{}`) matches all data objects. Otherwise, each JSON
+	// object in the filter must have exactly one key: either a field name mapped
+	// to one operator (`{"price": {"$lt": 100}}`), or a logical operator: `$and`
+	// or `$or` with a list of filters, or `$not` with one filter. Field
+	// operators and their values: `$eq` and `$ne` take a string, number or bool;
+	// `$lt`, `$lte`, `$gt` and `$gte` take a number; `$in`, `$nin` and `$all`
+	// take a list of strings; `$exists` takes a bool. Several keys in one object
+	// (implicit AND) and implicit equality (`{"genre": "sci-fi"}`) are rejected;
+	// use `$and` and `$eq` instead.
+	//
+	// Logical operators can be nested at most 2 levels deep, e.g.
+	// `{"$and": [{"$or": [{"a": {"$eq": 1}}, {"b": {"$eq": 2}}]}]}`. Deeper
+	// filters are rejected with `INVALID_ARGUMENT`.
 	Filter *structpb.Struct `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Required. The aggregation method to apply to the query.
 	Aggregate     AggregationMethod `protobuf:"varint,3,opt,name=aggregate,proto3,enum=google.cloud.vectorsearch.v1beta.AggregationMethod" json:"aggregate,omitempty"`
@@ -1096,7 +2049,7 @@ type AggregateDataObjectsRequest struct {
 
 func (x *AggregateDataObjectsRequest) Reset() {
 	*x = AggregateDataObjectsRequest{}
-	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[10]
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1108,7 +2061,7 @@ func (x *AggregateDataObjectsRequest) String() string {
 func (*AggregateDataObjectsRequest) ProtoMessage() {}
 
 func (x *AggregateDataObjectsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[10]
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1121,7 +2074,7 @@ func (x *AggregateDataObjectsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AggregateDataObjectsRequest.ProtoReflect.Descriptor instead.
 func (*AggregateDataObjectsRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{10}
+	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *AggregateDataObjectsRequest) GetParent() string {
@@ -1157,7 +2110,7 @@ type AggregateDataObjectsResponse struct {
 
 func (x *AggregateDataObjectsResponse) Reset() {
 	*x = AggregateDataObjectsResponse{}
-	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[11]
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1169,7 +2122,7 @@ func (x *AggregateDataObjectsResponse) String() string {
 func (*AggregateDataObjectsResponse) ProtoMessage() {}
 
 func (x *AggregateDataObjectsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[11]
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1182,7 +2135,7 @@ func (x *AggregateDataObjectsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AggregateDataObjectsResponse.ProtoReflect.Descriptor instead.
 func (*AggregateDataObjectsResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{11}
+	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *AggregateDataObjectsResponse) GetAggregateResults() []*structpb.Struct {
@@ -1199,8 +2152,22 @@ type QueryDataObjectsRequest struct {
 	// Required. The resource name of the Collection for which to query.
 	// Format: `projects/{project}/locations/{location}/collections/{collection}`
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
-	// Optional. A JSON filter expression, e.g. {"genre": {"$eq": "sci-fi"}},
-	// represented as a google.protobuf.Struct.
+	// Optional. A JSON filter expression, e.g. `{"genre": {"$eq": "sci-fi"}}`,
+	// represented as a `google.protobuf.Struct`.
+	//
+	// An empty filter (`{}`) matches all data objects. Otherwise, each JSON
+	// object in the filter must have exactly one key: either a field name mapped
+	// to one operator (`{"price": {"$lt": 100}}`), or a logical operator: `$and`
+	// or `$or` with a list of filters, or `$not` with one filter. Field
+	// operators and their values: `$eq` and `$ne` take a string, number or bool;
+	// `$lt`, `$lte`, `$gt` and `$gte` take a number; `$in`, `$nin` and `$all`
+	// take a list of strings; `$exists` takes a bool. Several keys in one object
+	// (implicit AND) and implicit equality (`{"genre": "sci-fi"}`) are rejected;
+	// use `$and` and `$eq` instead.
+	//
+	// Logical operators can be nested at most 2 levels deep, e.g.
+	// `{"$and": [{"$or": [{"a": {"$eq": 1}}, {"b": {"$eq": 2}}]}]}`. Deeper
+	// filters are rejected with `INVALID_ARGUMENT`.
 	Filter *structpb.Struct `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Optional. Mask specifying which fields to return.
 	OutputFields *OutputFields `protobuf:"bytes,7,opt,name=output_fields,json=outputFields,proto3" json:"output_fields,omitempty"`
@@ -1220,7 +2187,7 @@ type QueryDataObjectsRequest struct {
 
 func (x *QueryDataObjectsRequest) Reset() {
 	*x = QueryDataObjectsRequest{}
-	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[12]
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1232,7 +2199,7 @@ func (x *QueryDataObjectsRequest) String() string {
 func (*QueryDataObjectsRequest) ProtoMessage() {}
 
 func (x *QueryDataObjectsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[12]
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1245,7 +2212,7 @@ func (x *QueryDataObjectsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QueryDataObjectsRequest.ProtoReflect.Descriptor instead.
 func (*QueryDataObjectsRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{12}
+	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *QueryDataObjectsRequest) GetParent() string {
@@ -1299,7 +2266,7 @@ type QueryDataObjectsResponse struct {
 
 func (x *QueryDataObjectsResponse) Reset() {
 	*x = QueryDataObjectsResponse{}
-	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[13]
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1311,7 +2278,7 @@ func (x *QueryDataObjectsResponse) String() string {
 func (*QueryDataObjectsResponse) ProtoMessage() {}
 
 func (x *QueryDataObjectsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[13]
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1324,7 +2291,7 @@ func (x *QueryDataObjectsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QueryDataObjectsResponse.ProtoReflect.Descriptor instead.
 func (*QueryDataObjectsResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{13}
+	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *QueryDataObjectsResponse) GetDataObjects() []*DataObject {
@@ -1350,14 +2317,17 @@ type BatchSearchDataObjectsRequest struct {
 	// Required. A list of search requests to execute in parallel.
 	Searches []*Search `protobuf:"bytes,2,rep,name=searches,proto3" json:"searches,omitempty"`
 	// Optional. Options for combining the results of the batch search operations.
-	Combine       *BatchSearchDataObjectsRequest_CombineResultsOptions `protobuf:"bytes,3,opt,name=combine,proto3" json:"combine,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Combine *BatchSearchDataObjectsRequest_CombineResultsOptions `protobuf:"bytes,3,opt,name=combine,proto3" json:"combine,omitempty"`
+	// Optional. Options controlling which metadata is included in the search
+	// results.
+	MetadataOptions *BatchSearchDataObjectsRequest_BatchSearchMetadataOptions `protobuf:"bytes,4,opt,name=metadata_options,json=metadataOptions,proto3" json:"metadata_options,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *BatchSearchDataObjectsRequest) Reset() {
 	*x = BatchSearchDataObjectsRequest{}
-	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[14]
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1369,7 +2339,7 @@ func (x *BatchSearchDataObjectsRequest) String() string {
 func (*BatchSearchDataObjectsRequest) ProtoMessage() {}
 
 func (x *BatchSearchDataObjectsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[14]
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1382,7 +2352,7 @@ func (x *BatchSearchDataObjectsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchSearchDataObjectsRequest.ProtoReflect.Descriptor instead.
 func (*BatchSearchDataObjectsRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{14}
+	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *BatchSearchDataObjectsRequest) GetParent() string {
@@ -1402,6 +2372,13 @@ func (x *BatchSearchDataObjectsRequest) GetSearches() []*Search {
 func (x *BatchSearchDataObjectsRequest) GetCombine() *BatchSearchDataObjectsRequest_CombineResultsOptions {
 	if x != nil {
 		return x.Combine
+	}
+	return nil
+}
+
+func (x *BatchSearchDataObjectsRequest) GetMetadataOptions() *BatchSearchDataObjectsRequest_BatchSearchMetadataOptions {
+	if x != nil {
+		return x.MetadataOptions
 	}
 	return nil
 }
@@ -1428,7 +2405,7 @@ type Ranker struct {
 
 func (x *Ranker) Reset() {
 	*x = Ranker{}
-	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[15]
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1440,7 +2417,7 @@ func (x *Ranker) String() string {
 func (*Ranker) ProtoMessage() {}
 
 func (x *Ranker) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[15]
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1453,7 +2430,7 @@ func (x *Ranker) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Ranker.ProtoReflect.Descriptor instead.
 func (*Ranker) Descriptor() ([]byte, []int) {
-	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{15}
+	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *Ranker) GetRanker() isRanker_Ranker {
@@ -1521,7 +2498,7 @@ type ReciprocalRankFusion struct {
 
 func (x *ReciprocalRankFusion) Reset() {
 	*x = ReciprocalRankFusion{}
-	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[16]
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1533,7 +2510,7 @@ func (x *ReciprocalRankFusion) String() string {
 func (*ReciprocalRankFusion) ProtoMessage() {}
 
 func (x *ReciprocalRankFusion) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[16]
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1546,7 +2523,7 @@ func (x *ReciprocalRankFusion) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReciprocalRankFusion.ProtoReflect.Descriptor instead.
 func (*ReciprocalRankFusion) Descriptor() ([]byte, []int) {
-	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{16}
+	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *ReciprocalRankFusion) GetWeights() []float64 {
@@ -1557,7 +2534,7 @@ func (x *ReciprocalRankFusion) GetWeights() []float64 {
 }
 
 // Defines a ranker using the Vertex AI ranking service.
-// See https://cloud.google.com/generative-ai-app-builder/docs/ranking for
+// See <https://cloud.google.com/generative-ai-app-builder/docs/ranking> for
 // details.
 type VertexRanker struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1570,7 +2547,7 @@ type VertexRanker struct {
 	RecordSpec isVertexRanker_RecordSpec `protobuf_oneof:"record_spec"`
 	// Required. The model used for ranking documents. The list of available
 	// models is described in
-	// https://docs.cloud.google.com/generative-ai-app-builder/docs/ranking#models.
+	// <https://docs.cloud.google.com/generative-ai-app-builder/docs/ranking#models>.
 	// Currently, only `semantic-ranker-fast@latest` is supported.
 	Model string `protobuf:"bytes,4,opt,name=model,proto3" json:"model,omitempty"`
 	// Required. The number of documents to be processed for ranking.
@@ -1581,7 +2558,7 @@ type VertexRanker struct {
 
 func (x *VertexRanker) Reset() {
 	*x = VertexRanker{}
-	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[17]
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1593,7 +2570,7 @@ func (x *VertexRanker) String() string {
 func (*VertexRanker) ProtoMessage() {}
 
 func (x *VertexRanker) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[17]
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1606,7 +2583,7 @@ func (x *VertexRanker) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VertexRanker.ProtoReflect.Descriptor instead.
 func (*VertexRanker) Descriptor() ([]byte, []int) {
-	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{17}
+	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *VertexRanker) GetRecordSpec() isVertexRanker_RecordSpec {
@@ -1662,7 +2639,7 @@ type BatchSearchDataObjectsResponse struct {
 
 func (x *BatchSearchDataObjectsResponse) Reset() {
 	*x = BatchSearchDataObjectsResponse{}
-	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[18]
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1674,7 +2651,7 @@ func (x *BatchSearchDataObjectsResponse) String() string {
 func (*BatchSearchDataObjectsResponse) ProtoMessage() {}
 
 func (x *BatchSearchDataObjectsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[18]
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1687,7 +2664,7 @@ func (x *BatchSearchDataObjectsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchSearchDataObjectsResponse.ProtoReflect.Descriptor instead.
 func (*BatchSearchDataObjectsResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{18}
+	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *BatchSearchDataObjectsResponse) GetResults() []*SearchDataObjectsResponse {
@@ -1717,7 +2694,7 @@ type SearchHint_IndexHint struct {
 
 func (x *SearchHint_IndexHint) Reset() {
 	*x = SearchHint_IndexHint{}
-	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[19]
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1729,7 +2706,7 @@ func (x *SearchHint_IndexHint) String() string {
 func (*SearchHint_IndexHint) ProtoMessage() {}
 
 func (x *SearchHint_IndexHint) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[19]
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1789,7 +2766,7 @@ type SearchHint_KnnHint struct {
 
 func (x *SearchHint_KnnHint) Reset() {
 	*x = SearchHint_KnnHint{}
-	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[20]
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1801,7 +2778,7 @@ func (x *SearchHint_KnnHint) String() string {
 func (*SearchHint_KnnHint) ProtoMessage() {}
 
 func (x *SearchHint_KnnHint) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[20]
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1822,17 +2799,24 @@ type SearchHint_IndexHint_DenseScannParams struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Optional. Dense ANN param overrides to control recall and latency.
 	// The percentage of leaves to search, in the range [0, 100].
+	// Not supported for `STORAGE_OPTIMIZED` indexes.
+	// Cannot be set together with `target_recall`.
 	SearchLeavesPct int32 `protobuf:"varint,1,opt,name=search_leaves_pct,json=searchLeavesPct,proto3" json:"search_leaves_pct,omitempty"`
 	// Optional. The number of initial candidates. Must be a positive integer
-	// (> 0).
+	// (> 0). Not supported for `STORAGE_OPTIMIZED` indexes. Cannot be set
+	// together with `target_recall`.
 	InitialCandidateCount int32 `protobuf:"varint,2,opt,name=initial_candidate_count,json=initialCandidateCount,proto3" json:"initial_candidate_count,omitempty"`
-	unknownFields         protoimpl.UnknownFields
-	sizeCache             protoimpl.SizeCache
+	// Optional. The target recall for the search. Must be a double in the
+	// range [0, 1]. While the search aims to achieve this level of recall, it
+	// is not guaranteed.
+	TargetRecall  *float64 `protobuf:"fixed64,3,opt,name=target_recall,json=targetRecall,proto3,oneof" json:"target_recall,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SearchHint_IndexHint_DenseScannParams) Reset() {
 	*x = SearchHint_IndexHint_DenseScannParams{}
-	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[21]
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1844,7 +2828,7 @@ func (x *SearchHint_IndexHint_DenseScannParams) String() string {
 func (*SearchHint_IndexHint_DenseScannParams) ProtoMessage() {}
 
 func (x *SearchHint_IndexHint_DenseScannParams) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[21]
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1874,6 +2858,520 @@ func (x *SearchHint_IndexHint_DenseScannParams) GetInitialCandidateCount() int32
 	return 0
 }
 
+func (x *SearchHint_IndexHint_DenseScannParams) GetTargetRecall() float64 {
+	if x != nil && x.TargetRecall != nil {
+		return *x.TargetRecall
+	}
+	return 0
+}
+
+// Specifies how to sort search results by a single key. Multiple specs on a
+// request act as successive tie-breakers.
+type TextSearch_SortSpec struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The key to sort by.
+	//
+	// Types that are valid to be assigned to Key:
+	//
+	//	*TextSearch_SortSpec_Field
+	//	*TextSearch_SortSpec_Relevance
+	Key isTextSearch_SortSpec_Key `protobuf_oneof:"key"`
+	// Optional. The sort direction. If unset, defaults to `ASC` when sorting by
+	// `field` and `DESC` when sorting by `relevance`. Note that `relevance`
+	// must be sorted in descending order; specifying `ASC` with `relevance`
+	// returns an `INVALID_ARGUMENT` error.
+	Direction     TextSearch_SortSpec_Direction `protobuf:"varint,3,opt,name=direction,proto3,enum=google.cloud.vectorsearch.v1beta.TextSearch_SortSpec_Direction" json:"direction,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TextSearch_SortSpec) Reset() {
+	*x = TextSearch_SortSpec{}
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TextSearch_SortSpec) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TextSearch_SortSpec) ProtoMessage() {}
+
+func (x *TextSearch_SortSpec) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TextSearch_SortSpec.ProtoReflect.Descriptor instead.
+func (*TextSearch_SortSpec) Descriptor() ([]byte, []int) {
+	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{5, 0}
+}
+
+func (x *TextSearch_SortSpec) GetKey() isTextSearch_SortSpec_Key {
+	if x != nil {
+		return x.Key
+	}
+	return nil
+}
+
+func (x *TextSearch_SortSpec) GetField() string {
+	if x != nil {
+		if x, ok := x.Key.(*TextSearch_SortSpec_Field); ok {
+			return x.Field
+		}
+	}
+	return ""
+}
+
+func (x *TextSearch_SortSpec) GetRelevance() bool {
+	if x != nil {
+		if x, ok := x.Key.(*TextSearch_SortSpec_Relevance); ok {
+			return x.Relevance
+		}
+	}
+	return false
+}
+
+func (x *TextSearch_SortSpec) GetDirection() TextSearch_SortSpec_Direction {
+	if x != nil {
+		return x.Direction
+	}
+	return TextSearch_SortSpec_DIRECTION_UNSPECIFIED
+}
+
+type isTextSearch_SortSpec_Key interface {
+	isTextSearch_SortSpec_Key()
+}
+
+type TextSearch_SortSpec_Field struct {
+	// Optional. The data field to sort by.
+	Field string `protobuf:"bytes,1,opt,name=field,proto3,oneof"`
+}
+
+type TextSearch_SortSpec_Relevance struct {
+	// Optional. If `true`, sort by the relevance score.
+	Relevance bool `protobuf:"varint,2,opt,name=relevance,proto3,oneof"`
+}
+
+func (*TextSearch_SortSpec_Field) isTextSearch_SortSpec_Key() {}
+
+func (*TextSearch_SortSpec_Relevance) isTextSearch_SortSpec_Key() {}
+
+// Specifies a facet to compute over the matched results. `value` facets
+// require a scalar string, number, integer or boolean field; `range` facets
+// require a scalar number or integer field. Other field types are rejected
+// with `FAILED_PRECONDITION`, and fields not in the collection's
+// `data_schema` with `INVALID_ARGUMENT`.
+type TextSearch_FacetSpec struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The type of facet to compute.
+	//
+	// Types that are valid to be assigned to FacetType:
+	//
+	//	*TextSearch_FacetSpec_Value
+	//	*TextSearch_FacetSpec_Range
+	FacetType isTextSearch_FacetSpec_FacetType `protobuf_oneof:"facet_type"`
+	// Required. The data field to group by.
+	Field         string `protobuf:"bytes,1,opt,name=field,proto3" json:"field,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TextSearch_FacetSpec) Reset() {
+	*x = TextSearch_FacetSpec{}
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TextSearch_FacetSpec) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TextSearch_FacetSpec) ProtoMessage() {}
+
+func (x *TextSearch_FacetSpec) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TextSearch_FacetSpec.ProtoReflect.Descriptor instead.
+func (*TextSearch_FacetSpec) Descriptor() ([]byte, []int) {
+	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{5, 1}
+}
+
+func (x *TextSearch_FacetSpec) GetFacetType() isTextSearch_FacetSpec_FacetType {
+	if x != nil {
+		return x.FacetType
+	}
+	return nil
+}
+
+func (x *TextSearch_FacetSpec) GetValue() *ValueFacet {
+	if x != nil {
+		if x, ok := x.FacetType.(*TextSearch_FacetSpec_Value); ok {
+			return x.Value
+		}
+	}
+	return nil
+}
+
+func (x *TextSearch_FacetSpec) GetRange() *RangeFacet {
+	if x != nil {
+		if x, ok := x.FacetType.(*TextSearch_FacetSpec_Range); ok {
+			return x.Range
+		}
+	}
+	return nil
+}
+
+func (x *TextSearch_FacetSpec) GetField() string {
+	if x != nil {
+		return x.Field
+	}
+	return ""
+}
+
+type isTextSearch_FacetSpec_FacetType interface {
+	isTextSearch_FacetSpec_FacetType()
+}
+
+type TextSearch_FacetSpec_Value struct {
+	// Optional. Counts of distinct field values.
+	Value *ValueFacet `protobuf:"bytes,2,opt,name=value,proto3,oneof"`
+}
+
+type TextSearch_FacetSpec_Range struct {
+	// Optional. Counts over bucketed numeric ranges.
+	Range *RangeFacet `protobuf:"bytes,3,opt,name=range,proto3,oneof"`
+}
+
+func (*TextSearch_FacetSpec_Value) isTextSearch_FacetSpec_FacetType() {}
+
+func (*TextSearch_FacetSpec_Range) isTextSearch_FacetSpec_FacetType() {}
+
+// A numeric range bucket, `[start_value, end_value)`.
+type RangeFacet_Range struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. The inclusive start value. If unset, the range is unbounded
+	// below.
+	StartValue *float64 `protobuf:"fixed64,1,opt,name=start_value,json=startValue,proto3,oneof" json:"start_value,omitempty"`
+	// Optional. The exclusive end value. If unset, the range is unbounded
+	// above.
+	EndValue      *float64 `protobuf:"fixed64,2,opt,name=end_value,json=endValue,proto3,oneof" json:"end_value,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RangeFacet_Range) Reset() {
+	*x = RangeFacet_Range{}
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RangeFacet_Range) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RangeFacet_Range) ProtoMessage() {}
+
+func (x *RangeFacet_Range) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RangeFacet_Range.ProtoReflect.Descriptor instead.
+func (*RangeFacet_Range) Descriptor() ([]byte, []int) {
+	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{12, 0}
+}
+
+func (x *RangeFacet_Range) GetStartValue() float64 {
+	if x != nil && x.StartValue != nil {
+		return *x.StartValue
+	}
+	return 0
+}
+
+func (x *RangeFacet_Range) GetEndValue() float64 {
+	if x != nil && x.EndValue != nil {
+		return *x.EndValue
+	}
+	return 0
+}
+
+// Quality signals describing how this result was retrieved, combined and
+// re-ranked. Only populated when
+// [BatchSearchDataObjectsRequest.BatchSearchMetadataOptions.search_signals_enabled][google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.BatchSearchMetadataOptions.search_signals_enabled]
+// is `true`.
+type SearchResult_SearchResultMetadata struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Output only. The per-search distances for this data object, one entry per
+	// batch search that returned it.
+	SearchDistances []*SearchResult_SearchResultMetadata_SearchDistance `protobuf:"bytes,1,rep,name=search_distances,json=searchDistances,proto3" json:"search_distances,omitempty"`
+	// Output only. The RRF combination signals for this data object. Only set
+	// when the request combines results using RRF.
+	RrfRankerResult *SearchResult_SearchResultMetadata_RrfRankerResult `protobuf:"bytes,2,opt,name=rrf_ranker_result,json=rrfRankerResult,proto3" json:"rrf_ranker_result,omitempty"`
+	// Output only. The Vertex re-ranking signals for this data object. Only set
+	// when the request re-ranks results using the Vertex ranker.
+	VertexRankerResult *SearchResult_SearchResultMetadata_VertexRankerResult `protobuf:"bytes,3,opt,name=vertex_ranker_result,json=vertexRankerResult,proto3" json:"vertex_ranker_result,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *SearchResult_SearchResultMetadata) Reset() {
+	*x = SearchResult_SearchResultMetadata{}
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchResult_SearchResultMetadata) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchResult_SearchResultMetadata) ProtoMessage() {}
+
+func (x *SearchResult_SearchResultMetadata) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchResult_SearchResultMetadata.ProtoReflect.Descriptor instead.
+func (*SearchResult_SearchResultMetadata) Descriptor() ([]byte, []int) {
+	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{14, 0}
+}
+
+func (x *SearchResult_SearchResultMetadata) GetSearchDistances() []*SearchResult_SearchResultMetadata_SearchDistance {
+	if x != nil {
+		return x.SearchDistances
+	}
+	return nil
+}
+
+func (x *SearchResult_SearchResultMetadata) GetRrfRankerResult() *SearchResult_SearchResultMetadata_RrfRankerResult {
+	if x != nil {
+		return x.RrfRankerResult
+	}
+	return nil
+}
+
+func (x *SearchResult_SearchResultMetadata) GetVertexRankerResult() *SearchResult_SearchResultMetadata_VertexRankerResult {
+	if x != nil {
+		return x.VertexRankerResult
+	}
+	return nil
+}
+
+// The rank and distance of this data object within a single search of the
+// batch.
+type SearchResult_SearchResultMetadata_SearchDistance struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Output only. The index of the search in the
+	// [BatchSearchDataObjectsRequest.searches][google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.searches]
+	// this distance corresponds to.
+	SearchIndex *int32 `protobuf:"varint,1,opt,name=search_index,json=searchIndex,proto3,oneof" json:"search_index,omitempty"`
+	// Output only. The order of this data object in the search's result list,
+	// starting at 1 for the top (best-ranked) result.
+	Rank *int32 `protobuf:"varint,2,opt,name=rank,proto3,oneof" json:"rank,omitempty"`
+	// Output only. The similarity distance of this data object for the
+	// search.
+	Distance      *float64 `protobuf:"fixed64,3,opt,name=distance,proto3,oneof" json:"distance,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchResult_SearchResultMetadata_SearchDistance) Reset() {
+	*x = SearchResult_SearchResultMetadata_SearchDistance{}
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchResult_SearchResultMetadata_SearchDistance) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchResult_SearchResultMetadata_SearchDistance) ProtoMessage() {}
+
+func (x *SearchResult_SearchResultMetadata_SearchDistance) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchResult_SearchResultMetadata_SearchDistance.ProtoReflect.Descriptor instead.
+func (*SearchResult_SearchResultMetadata_SearchDistance) Descriptor() ([]byte, []int) {
+	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{14, 0, 0}
+}
+
+func (x *SearchResult_SearchResultMetadata_SearchDistance) GetSearchIndex() int32 {
+	if x != nil && x.SearchIndex != nil {
+		return *x.SearchIndex
+	}
+	return 0
+}
+
+func (x *SearchResult_SearchResultMetadata_SearchDistance) GetRank() int32 {
+	if x != nil && x.Rank != nil {
+		return *x.Rank
+	}
+	return 0
+}
+
+func (x *SearchResult_SearchResultMetadata_SearchDistance) GetDistance() float64 {
+	if x != nil && x.Distance != nil {
+		return *x.Distance
+	}
+	return 0
+}
+
+// The rank and score assigned by the Reciprocal Rank Fusion ranker when
+// combining the results of the batch searches.
+type SearchResult_SearchResultMetadata_RrfRankerResult struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Output only. The rank of this data object after RRF combination.
+	Rank *int32 `protobuf:"varint,1,opt,name=rank,proto3,oneof" json:"rank,omitempty"`
+	// Output only. The score of this data object after RRF combination.
+	Score         *float64 `protobuf:"fixed64,2,opt,name=score,proto3,oneof" json:"score,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchResult_SearchResultMetadata_RrfRankerResult) Reset() {
+	*x = SearchResult_SearchResultMetadata_RrfRankerResult{}
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[35]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchResult_SearchResultMetadata_RrfRankerResult) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchResult_SearchResultMetadata_RrfRankerResult) ProtoMessage() {}
+
+func (x *SearchResult_SearchResultMetadata_RrfRankerResult) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[35]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchResult_SearchResultMetadata_RrfRankerResult.ProtoReflect.Descriptor instead.
+func (*SearchResult_SearchResultMetadata_RrfRankerResult) Descriptor() ([]byte, []int) {
+	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{14, 0, 1}
+}
+
+func (x *SearchResult_SearchResultMetadata_RrfRankerResult) GetRank() int32 {
+	if x != nil && x.Rank != nil {
+		return *x.Rank
+	}
+	return 0
+}
+
+func (x *SearchResult_SearchResultMetadata_RrfRankerResult) GetScore() float64 {
+	if x != nil && x.Score != nil {
+		return *x.Score
+	}
+	return 0
+}
+
+// The rank and score assigned by the Vertex re-ranker.
+type SearchResult_SearchResultMetadata_VertexRankerResult struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Output only. The rank of this data object after Vertex re-ranking.
+	Rank *int32 `protobuf:"varint,1,opt,name=rank,proto3,oneof" json:"rank,omitempty"`
+	// Output only. The score of this data object after Vertex re-ranking.
+	Score         *float64 `protobuf:"fixed64,2,opt,name=score,proto3,oneof" json:"score,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchResult_SearchResultMetadata_VertexRankerResult) Reset() {
+	*x = SearchResult_SearchResultMetadata_VertexRankerResult{}
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[36]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchResult_SearchResultMetadata_VertexRankerResult) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchResult_SearchResultMetadata_VertexRankerResult) ProtoMessage() {}
+
+func (x *SearchResult_SearchResultMetadata_VertexRankerResult) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[36]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchResult_SearchResultMetadata_VertexRankerResult.ProtoReflect.Descriptor instead.
+func (*SearchResult_SearchResultMetadata_VertexRankerResult) Descriptor() ([]byte, []int) {
+	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{14, 0, 2}
+}
+
+func (x *SearchResult_SearchResultMetadata_VertexRankerResult) GetRank() int32 {
+	if x != nil && x.Rank != nil {
+		return *x.Rank
+	}
+	return 0
+}
+
+func (x *SearchResult_SearchResultMetadata_VertexRankerResult) GetScore() float64 {
+	if x != nil && x.Score != nil {
+		return *x.Score
+	}
+	return 0
+}
+
 // Message that indicates the index used for the search.
 type SearchResponseMetadata_IndexInfo struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1887,7 +3385,7 @@ type SearchResponseMetadata_IndexInfo struct {
 
 func (x *SearchResponseMetadata_IndexInfo) Reset() {
 	*x = SearchResponseMetadata_IndexInfo{}
-	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[22]
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1899,7 +3397,7 @@ func (x *SearchResponseMetadata_IndexInfo) String() string {
 func (*SearchResponseMetadata_IndexInfo) ProtoMessage() {}
 
 func (x *SearchResponseMetadata_IndexInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[22]
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1912,7 +3410,7 @@ func (x *SearchResponseMetadata_IndexInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchResponseMetadata_IndexInfo.ProtoReflect.Descriptor instead.
 func (*SearchResponseMetadata_IndexInfo) Descriptor() ([]byte, []int) {
-	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{8, 0}
+	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{15, 0}
 }
 
 func (x *SearchResponseMetadata_IndexInfo) GetName() string {
@@ -1921,6 +3419,102 @@ func (x *SearchResponseMetadata_IndexInfo) GetName() string {
 	}
 	return ""
 }
+
+// A single facet bucket and its count.
+type FacetResult_Bucket struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The bucket key.
+	//
+	// Types that are valid to be assigned to Key:
+	//
+	//	*FacetResult_Bucket_Value
+	//	*FacetResult_Bucket_Range
+	Key isFacetResult_Bucket_Key `protobuf_oneof:"key"`
+	// Output only. The number of matched results in this bucket.
+	Count         int64 `protobuf:"varint,3,opt,name=count,proto3" json:"count,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *FacetResult_Bucket) Reset() {
+	*x = FacetResult_Bucket{}
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[38]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FacetResult_Bucket) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FacetResult_Bucket) ProtoMessage() {}
+
+func (x *FacetResult_Bucket) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[38]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FacetResult_Bucket.ProtoReflect.Descriptor instead.
+func (*FacetResult_Bucket) Descriptor() ([]byte, []int) {
+	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{16, 0}
+}
+
+func (x *FacetResult_Bucket) GetKey() isFacetResult_Bucket_Key {
+	if x != nil {
+		return x.Key
+	}
+	return nil
+}
+
+func (x *FacetResult_Bucket) GetValue() string {
+	if x != nil {
+		if x, ok := x.Key.(*FacetResult_Bucket_Value); ok {
+			return x.Value
+		}
+	}
+	return ""
+}
+
+func (x *FacetResult_Bucket) GetRange() *RangeFacet_Range {
+	if x != nil {
+		if x, ok := x.Key.(*FacetResult_Bucket_Range); ok {
+			return x.Range
+		}
+	}
+	return nil
+}
+
+func (x *FacetResult_Bucket) GetCount() int64 {
+	if x != nil {
+		return x.Count
+	}
+	return 0
+}
+
+type isFacetResult_Bucket_Key interface {
+	isFacetResult_Bucket_Key()
+}
+
+type FacetResult_Bucket_Value struct {
+	// Output only. A distinct field value, for value facets.
+	Value string `protobuf:"bytes,1,opt,name=value,proto3,oneof"`
+}
+
+type FacetResult_Bucket_Range struct {
+	// Output only. A numeric range, for range facets.
+	Range *RangeFacet_Range `protobuf:"bytes,2,opt,name=range,proto3,oneof"`
+}
+
+func (*FacetResult_Bucket_Value) isFacetResult_Bucket_Key() {}
+
+func (*FacetResult_Bucket_Range) isFacetResult_Bucket_Key() {}
 
 // Options for combining the results of the batch search operations.
 type BatchSearchDataObjectsRequest_CombineResultsOptions struct {
@@ -1931,14 +3525,18 @@ type BatchSearchDataObjectsRequest_CombineResultsOptions struct {
 	OutputFields *OutputFields `protobuf:"bytes,2,opt,name=output_fields,json=outputFields,proto3" json:"output_fields,omitempty"`
 	// Optional. The number of results to return. If not set, a default value
 	// will be used.
-	TopK          int32 `protobuf:"varint,3,opt,name=top_k,json=topK,proto3" json:"top_k,omitempty"`
+	TopK int32 `protobuf:"varint,3,opt,name=top_k,json=topK,proto3" json:"top_k,omitempty"`
+	// Optional. Ordered list of sort keys applied to merged results before
+	// `top_k` truncation. Ties on `sorts[i]` are broken by `sorts[i+1]`; the
+	// final deterministic tie-break is `data_object_id` ascending.
+	Sorts         []*BatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec `protobuf:"bytes,4,rep,name=sorts,proto3" json:"sorts,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *BatchSearchDataObjectsRequest_CombineResultsOptions) Reset() {
 	*x = BatchSearchDataObjectsRequest_CombineResultsOptions{}
-	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[23]
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1950,7 +3548,7 @@ func (x *BatchSearchDataObjectsRequest_CombineResultsOptions) String() string {
 func (*BatchSearchDataObjectsRequest_CombineResultsOptions) ProtoMessage() {}
 
 func (x *BatchSearchDataObjectsRequest_CombineResultsOptions) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[23]
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1963,7 +3561,7 @@ func (x *BatchSearchDataObjectsRequest_CombineResultsOptions) ProtoReflect() pro
 
 // Deprecated: Use BatchSearchDataObjectsRequest_CombineResultsOptions.ProtoReflect.Descriptor instead.
 func (*BatchSearchDataObjectsRequest_CombineResultsOptions) Descriptor() ([]byte, []int) {
-	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{14, 0}
+	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{22, 0}
 }
 
 func (x *BatchSearchDataObjectsRequest_CombineResultsOptions) GetRanker() *Ranker {
@@ -1987,6 +3585,150 @@ func (x *BatchSearchDataObjectsRequest_CombineResultsOptions) GetTopK() int32 {
 	return 0
 }
 
+func (x *BatchSearchDataObjectsRequest_CombineResultsOptions) GetSorts() []*BatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec {
+	if x != nil {
+		return x.Sorts
+	}
+	return nil
+}
+
+// Options controlling which metadata is included in the search results.
+type BatchSearchDataObjectsRequest_BatchSearchMetadataOptions struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. If `true`, per-result quality signals are returned in
+	// [SearchResult.search_result_metadata][google.cloud.vectorsearch.v1beta.SearchResult.search_result_metadata].
+	SearchSignalsEnabled bool `protobuf:"varint,1,opt,name=search_signals_enabled,json=searchSignalsEnabled,proto3" json:"search_signals_enabled,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
+}
+
+func (x *BatchSearchDataObjectsRequest_BatchSearchMetadataOptions) Reset() {
+	*x = BatchSearchDataObjectsRequest_BatchSearchMetadataOptions{}
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[40]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchSearchDataObjectsRequest_BatchSearchMetadataOptions) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchSearchDataObjectsRequest_BatchSearchMetadataOptions) ProtoMessage() {}
+
+func (x *BatchSearchDataObjectsRequest_BatchSearchMetadataOptions) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[40]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchSearchDataObjectsRequest_BatchSearchMetadataOptions.ProtoReflect.Descriptor instead.
+func (*BatchSearchDataObjectsRequest_BatchSearchMetadataOptions) Descriptor() ([]byte, []int) {
+	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{22, 1}
+}
+
+func (x *BatchSearchDataObjectsRequest_BatchSearchMetadataOptions) GetSearchSignalsEnabled() bool {
+	if x != nil {
+		return x.SearchSignalsEnabled
+	}
+	return false
+}
+
+// Sort specification applied to the merged combine results, before
+// `top_k` truncation. Sorting runs after the ranker and reranker, so
+// their scoring quality is unaffected.
+type BatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The key to sort by.
+	//
+	// Types that are valid to be assigned to Key:
+	//
+	//	*BatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec_Field
+	Key isBatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec_Key `protobuf_oneof:"key"`
+	// Optional. The sort direction. If unset, defaults to `ASC` when sorting
+	// by `field`.
+	Direction     BatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec_Direction `protobuf:"varint,2,opt,name=direction,proto3,enum=google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec_Direction" json:"direction,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec) Reset() {
+	*x = BatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec{}
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[41]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec) ProtoMessage() {}
+
+func (x *BatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[41]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec.ProtoReflect.Descriptor instead.
+func (*BatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec) Descriptor() ([]byte, []int) {
+	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{22, 0, 0}
+}
+
+func (x *BatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec) GetKey() isBatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec_Key {
+	if x != nil {
+		return x.Key
+	}
+	return nil
+}
+
+func (x *BatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec) GetField() string {
+	if x != nil {
+		if x, ok := x.Key.(*BatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec_Field); ok {
+			return x.Field
+		}
+	}
+	return ""
+}
+
+func (x *BatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec) GetDirection() BatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec_Direction {
+	if x != nil {
+		return x.Direction
+	}
+	return BatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec_DIRECTION_UNSPECIFIED
+}
+
+type isBatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec_Key interface {
+	isBatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec_Key()
+}
+
+type BatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec_Field struct {
+	// Optional. The data field to sort by, resolved against the
+	// collection's data schema. Supports nested (dotted) paths, e.g.
+	// `"product.price"`.
+	//
+	// String values are compared in UTF-8 lexicographic (case-sensitive)
+	// order; numeric values are compared as doubles; boolean values as
+	// `false < true`. Missing values sort to the end regardless of
+	// `direction`.
+	Field string `protobuf:"bytes,1,opt,name=field,proto3,oneof"`
+}
+
+func (*BatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec_Field) isBatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec_Key() {
+}
+
 // The record spec for text search.
 type VertexRanker_TextRecordSpec struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -2002,7 +3744,7 @@ type VertexRanker_TextRecordSpec struct {
 
 func (x *VertexRanker_TextRecordSpec) Reset() {
 	*x = VertexRanker_TextRecordSpec{}
-	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[24]
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2014,7 +3756,7 @@ func (x *VertexRanker_TextRecordSpec) String() string {
 func (*VertexRanker_TextRecordSpec) ProtoMessage() {}
 
 func (x *VertexRanker_TextRecordSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[24]
+	mi := &file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2027,7 +3769,7 @@ func (x *VertexRanker_TextRecordSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VertexRanker_TextRecordSpec.ProtoReflect.Descriptor instead.
 func (*VertexRanker_TextRecordSpec) Descriptor() ([]byte, []int) {
-	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{17, 0}
+	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescGZIP(), []int{25, 0}
 }
 
 func (x *VertexRanker_TextRecordSpec) GetQuery() string {
@@ -2055,26 +3797,28 @@ var File_google_cloud_vectorsearch_v1beta_data_object_search_service_proto proto
 
 const file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDesc = "" +
 	"\n" +
-	"Agoogle/cloud/vectorsearch/v1beta/data_object_search_service.proto\x12 google.cloud.vectorsearch.v1beta\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a-google/cloud/vectorsearch/v1beta/common.proto\x1a2google/cloud/vectorsearch/v1beta/data_object.proto\x1a7google/cloud/vectorsearch/v1beta/embedding_config.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x17google/rpc/status.proto\"\x8c\x01\n" +
-	"\fOutputFields\x12$\n" +
-	"\vdata_fields\x18\x01 \x03(\tB\x03\xe0A\x01R\n" +
-	"dataFields\x12(\n" +
-	"\rvector_fields\x18\x02 \x03(\tB\x03\xe0A\x01R\fvectorFields\x12,\n" +
-	"\x0fmetadata_fields\x18\x03 \x03(\tB\x03\xe0A\x01R\x0emetadataFields\"\xb3\x05\n" +
+	"Agoogle/cloud/vectorsearch/v1beta/data_object_search_service.proto\x12 google.cloud.vectorsearch.v1beta\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a-google/cloud/vectorsearch/v1beta/common.proto\x1a2google/cloud/vectorsearch/v1beta/data_object.proto\x1a7google/cloud/vectorsearch/v1beta/embedding_config.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x17google/rpc/status.proto\"\x8f\x01\n" +
+	"\fOutputFields\x12%\n" +
+	"\vdata_fields\x18\x01 \x03(\tB\x04\xe2A\x01\x01R\n" +
+	"dataFields\x12)\n" +
+	"\rvector_fields\x18\x02 \x03(\tB\x04\xe2A\x01\x01R\fvectorFields\x12-\n" +
+	"\x0fmetadata_fields\x18\x03 \x03(\tB\x04\xe2A\x01\x01R\x0emetadataFields\"\xfd\x05\n" +
 	"\n" +
-	"SearchHint\x12\\\n" +
-	"\tuse_index\x18\x01 \x01(\v26.google.cloud.vectorsearch.v1beta.SearchHint.IndexHintB\x05\xe0A\x01\x18\x01H\x00R\buseIndex\x12 \n" +
-	"\ause_knn\x18\x02 \x01(\bB\x05\xe0A\x01\x18\x01H\x00R\x06useKnn\x12V\n" +
-	"\bknn_hint\x18\x03 \x01(\v24.google.cloud.vectorsearch.v1beta.SearchHint.KnnHintB\x03\xe0A\x01H\x00R\aknnHint\x12\\\n" +
+	"SearchHint\x12]\n" +
+	"\tuse_index\x18\x01 \x01(\v26.google.cloud.vectorsearch.v1beta.SearchHint.IndexHintB\x06\xe2A\x01\x01\x18\x01H\x00R\buseIndex\x12!\n" +
+	"\ause_knn\x18\x02 \x01(\bB\x06\xe2A\x01\x01\x18\x01H\x00R\x06useKnn\x12W\n" +
+	"\bknn_hint\x18\x03 \x01(\v24.google.cloud.vectorsearch.v1beta.SearchHint.KnnHintB\x04\xe2A\x01\x01H\x00R\aknnHint\x12]\n" +
 	"\n" +
-	"index_hint\x18\x04 \x01(\v26.google.cloud.vectorsearch.v1beta.SearchHint.IndexHintB\x03\xe0A\x01H\x00R\tindexHint\x1a\xd5\x02\n" +
-	"\tIndexHint\x12|\n" +
-	"\x12dense_scann_params\x18\x02 \x01(\v2G.google.cloud.vectorsearch.v1beta.SearchHint.IndexHint.DenseScannParamsB\x03\xe0A\x01H\x00R\x10denseScannParams\x12=\n" +
-	"\x04name\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!vectorsearch.googleapis.com/IndexR\x04name\x1a\x80\x01\n" +
-	"\x10DenseScannParams\x12/\n" +
-	"\x11search_leaves_pct\x18\x01 \x01(\x05B\x03\xe0A\x01R\x0fsearchLeavesPct\x12;\n" +
-	"\x17initial_candidate_count\x18\x02 \x01(\x05B\x03\xe0A\x01R\x15initialCandidateCountB\b\n" +
+	"index_hint\x18\x04 \x01(\v26.google.cloud.vectorsearch.v1beta.SearchHint.IndexHintB\x04\xe2A\x01\x01H\x00R\tindexHint\x1a\x9b\x03\n" +
+	"\tIndexHint\x12}\n" +
+	"\x12dense_scann_params\x18\x02 \x01(\v2G.google.cloud.vectorsearch.v1beta.SearchHint.IndexHint.DenseScannParamsB\x04\xe2A\x01\x01H\x00R\x10denseScannParams\x12>\n" +
+	"\x04name\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!vectorsearch.googleapis.com/IndexR\x04name\x1a\xc4\x01\n" +
+	"\x10DenseScannParams\x120\n" +
+	"\x11search_leaves_pct\x18\x01 \x01(\x05B\x04\xe2A\x01\x01R\x0fsearchLeavesPct\x12<\n" +
+	"\x17initial_candidate_count\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\x15initialCandidateCount\x12.\n" +
+	"\rtarget_recall\x18\x03 \x01(\x01B\x04\xe2A\x01\x01H\x00R\ftargetRecall\x88\x01\x01B\x10\n" +
+	"\x0e_target_recallB\b\n" +
 	"\x06params\x1a\t\n" +
 	"\aKnnHintB\f\n" +
 	"\n" +
@@ -2084,123 +3828,235 @@ const file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_raw
 	"\x0fsemantic_search\x18\x02 \x01(\v20.google.cloud.vectorsearch.v1beta.SemanticSearchH\x00R\x0esemanticSearch\x12O\n" +
 	"\vtext_search\x18\x03 \x01(\v2,.google.cloud.vectorsearch.v1beta.TextSearchH\x00R\n" +
 	"textSearchB\r\n" +
-	"\vsearch_type\"\xd2\x04\n" +
+	"\vsearch_type\"\xd8\x04\n" +
 	"\fVectorSearch\x12G\n" +
 	"\x06vector\x18\x01 \x01(\v2-.google.cloud.vectorsearch.v1beta.DenseVectorH\x00R\x06vector\x12U\n" +
-	"\rsparse_vector\x18\x02 \x01(\v2..google.cloud.vectorsearch.v1beta.SparseVectorH\x00R\fsparseVector\x12&\n" +
-	"\fsearch_field\x18\b \x01(\tB\x03\xe0A\x02R\vsearchField\x124\n" +
-	"\x06filter\x18\x04 \x01(\v2\x17.google.protobuf.StructB\x03\xe0A\x01R\x06filter\x12\x1d\n" +
-	"\x05top_k\x18\x05 \x01(\x05B\x03\xe0A\x01H\x01R\x04topK\x88\x01\x01\x12X\n" +
-	"\routput_fields\x18\a \x01(\v2..google.cloud.vectorsearch.v1beta.OutputFieldsB\x03\xe0A\x01R\foutputFields\x12R\n" +
-	"\vsearch_hint\x18\t \x01(\v2,.google.cloud.vectorsearch.v1beta.SearchHintB\x03\xe0A\x01R\n" +
-	"searchHint\x12^\n" +
-	"\x0fdistance_metric\x18\v \x01(\x0e20.google.cloud.vectorsearch.v1beta.DistanceMetricB\x03\xe0A\x01R\x0edistanceMetricB\r\n" +
+	"\rsparse_vector\x18\x02 \x01(\v2..google.cloud.vectorsearch.v1beta.SparseVectorH\x00R\fsparseVector\x12'\n" +
+	"\fsearch_field\x18\b \x01(\tB\x04\xe2A\x01\x02R\vsearchField\x125\n" +
+	"\x06filter\x18\x04 \x01(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x01R\x06filter\x12\x1e\n" +
+	"\x05top_k\x18\x05 \x01(\x05B\x04\xe2A\x01\x01H\x01R\x04topK\x88\x01\x01\x12Y\n" +
+	"\routput_fields\x18\a \x01(\v2..google.cloud.vectorsearch.v1beta.OutputFieldsB\x04\xe2A\x01\x01R\foutputFields\x12S\n" +
+	"\vsearch_hint\x18\t \x01(\v2,.google.cloud.vectorsearch.v1beta.SearchHintB\x04\xe2A\x01\x01R\n" +
+	"searchHint\x12_\n" +
+	"\x0fdistance_metric\x18\v \x01(\x0e20.google.cloud.vectorsearch.v1beta.DistanceMetricB\x04\xe2A\x01\x01R\x0edistanceMetricB\r\n" +
 	"\vvector_typeB\b\n" +
-	"\x06_top_k\"\xc2\x03\n" +
-	"\x0eSemanticSearch\x12$\n" +
-	"\vsearch_text\x18\x01 \x01(\tB\x03\xe0A\x02R\n" +
-	"searchText\x12&\n" +
-	"\fsearch_field\x18\x02 \x01(\tB\x03\xe0A\x02R\vsearchField\x12U\n" +
-	"\ttask_type\x18\x05 \x01(\x0e23.google.cloud.vectorsearch.v1beta.EmbeddingTaskTypeB\x03\xe0A\x02R\btaskType\x12X\n" +
-	"\routput_fields\x18\x03 \x01(\v2..google.cloud.vectorsearch.v1beta.OutputFieldsB\x03\xe0A\x01R\foutputFields\x124\n" +
-	"\x06filter\x18\x06 \x01(\v2\x17.google.protobuf.StructB\x03\xe0A\x01R\x06filter\x12\x1d\n" +
-	"\x05top_k\x18\x04 \x01(\x05B\x03\xe0A\x01H\x00R\x04topK\x88\x01\x01\x12R\n" +
-	"\vsearch_hint\x18\a \x01(\v2,.google.cloud.vectorsearch.v1beta.SearchHintB\x03\xe0A\x01R\n" +
+	"\x06_top_k\"\xc9\x03\n" +
+	"\x0eSemanticSearch\x12%\n" +
+	"\vsearch_text\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\n" +
+	"searchText\x12'\n" +
+	"\fsearch_field\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\vsearchField\x12V\n" +
+	"\ttask_type\x18\x05 \x01(\x0e23.google.cloud.vectorsearch.v1beta.EmbeddingTaskTypeB\x04\xe2A\x01\x01R\btaskType\x12Y\n" +
+	"\routput_fields\x18\x03 \x01(\v2..google.cloud.vectorsearch.v1beta.OutputFieldsB\x04\xe2A\x01\x01R\foutputFields\x125\n" +
+	"\x06filter\x18\x06 \x01(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x01R\x06filter\x12\x1e\n" +
+	"\x05top_k\x18\x04 \x01(\x05B\x04\xe2A\x01\x01H\x00R\x04topK\x88\x01\x01\x12S\n" +
+	"\vsearch_hint\x18\a \x01(\v2,.google.cloud.vectorsearch.v1beta.SearchHintB\x04\xe2A\x01\x01R\n" +
 	"searchHintB\b\n" +
-	"\x06_top_k\"\x9a\x02\n" +
+	"\x06_top_k\"\xa8\b\n" +
 	"\n" +
-	"TextSearch\x12$\n" +
-	"\vsearch_text\x18\x01 \x01(\tB\x03\xe0A\x01R\n" +
-	"searchText\x12-\n" +
-	"\x10data_field_names\x18\x02 \x03(\tB\x03\xe0A\x01R\x0edataFieldNames\x12X\n" +
-	"\routput_fields\x18\x03 \x01(\v2..google.cloud.vectorsearch.v1beta.OutputFieldsB\x03\xe0A\x01R\foutputFields\x12\x1d\n" +
-	"\x05top_k\x18\x04 \x01(\x05B\x03\xe0A\x01H\x00R\x04topK\x88\x01\x01\x124\n" +
-	"\x06filter\x18\x05 \x01(\v2\x17.google.protobuf.StructB\x03\xe0A\x01R\x06filterB\b\n" +
-	"\x06_top_k\"\xc1\x03\n" +
+	"TextSearch\x12%\n" +
+	"\vsearch_text\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\n" +
+	"searchText\x12.\n" +
+	"\x10data_field_names\x18\x02 \x03(\tB\x04\xe2A\x01\x01R\x0edataFieldNames\x12Y\n" +
+	"\routput_fields\x18\x03 \x01(\v2..google.cloud.vectorsearch.v1beta.OutputFieldsB\x04\xe2A\x01\x01R\foutputFields\x12\x1e\n" +
+	"\x05top_k\x18\x04 \x01(\x05B\x04\xe2A\x01\x01H\x00R\x04topK\x88\x01\x01\x125\n" +
+	"\x06filter\x18\x05 \x01(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x01R\x06filter\x12b\n" +
+	"\x10structured_query\x18\x06 \x01(\v21.google.cloud.vectorsearch.v1beta.StructuredQueryB\x04\xe2A\x01\x01R\x0fstructuredQuery\x12Q\n" +
+	"\x05sorts\x18\a \x03(\v25.google.cloud.vectorsearch.v1beta.TextSearch.SortSpecB\x04\xe2A\x01\x01R\x05sorts\x12T\n" +
+	"\x06facets\x18\b \x03(\v26.google.cloud.vectorsearch.v1beta.TextSearch.FacetSpecB\x04\xe2A\x01\x01R\x06facets\x122\n" +
+	"\x12return_total_count\x18\t \x01(\bB\x04\xe2A\x01\x01R\x10returnTotalCount\x1a\xf5\x01\n" +
+	"\bSortSpec\x12\x1c\n" +
+	"\x05field\x18\x01 \x01(\tB\x04\xe2A\x01\x01H\x00R\x05field\x12$\n" +
+	"\trelevance\x18\x02 \x01(\bB\x04\xe2A\x01\x01H\x00R\trelevance\x12c\n" +
+	"\tdirection\x18\x03 \x01(\x0e2?.google.cloud.vectorsearch.v1beta.TextSearch.SortSpec.DirectionB\x04\xe2A\x01\x01R\tdirection\"9\n" +
+	"\tDirection\x12\x19\n" +
+	"\x15DIRECTION_UNSPECIFIED\x10\x00\x12\a\n" +
+	"\x03ASC\x10\x01\x12\b\n" +
+	"\x04DESC\x10\x02B\x05\n" +
+	"\x03key\x1a\xcd\x01\n" +
+	"\tFacetSpec\x12J\n" +
+	"\x05value\x18\x02 \x01(\v2,.google.cloud.vectorsearch.v1beta.ValueFacetB\x04\xe2A\x01\x01H\x00R\x05value\x12J\n" +
+	"\x05range\x18\x03 \x01(\v2,.google.cloud.vectorsearch.v1beta.RangeFacetB\x04\xe2A\x01\x01H\x00R\x05range\x12\x1a\n" +
+	"\x05field\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x05fieldB\f\n" +
+	"\n" +
+	"facet_typeB\b\n" +
+	"\x06_top_k\"\xa3\x02\n" +
+	"\x0fStructuredQuery\x12G\n" +
+	"\x04text\x18\x01 \x01(\v2+.google.cloud.vectorsearch.v1beta.TextQueryB\x04\xe2A\x01\x01H\x00R\x04text\x12J\n" +
+	"\x05unary\x18\x02 \x01(\v2,.google.cloud.vectorsearch.v1beta.UnaryQueryB\x04\xe2A\x01\x01H\x00R\x05unary\x12Q\n" +
+	"\acombine\x18\x03 \x01(\v2/.google.cloud.vectorsearch.v1beta.CombinedQueryB\x04\xe2A\x01\x01H\x00R\acombine\x12\x1a\n" +
+	"\x05boost\x18\x04 \x01(\x02B\x04\xe2A\x01\x01R\x05boostB\f\n" +
+	"\n" +
+	"query_type\"\xc4\x02\n" +
+	"\tTextQuery\x12\x18\n" +
+	"\x04text\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x04text\x12\x1c\n" +
+	"\x06fields\x18\x02 \x03(\tB\x04\xe2A\x01\x02R\x06fields\x12Z\n" +
+	"\n" +
+	"match_type\x18\x03 \x01(\x0e25.google.cloud.vectorsearch.v1beta.TextQuery.MatchTypeB\x04\xe2A\x01\x01R\tmatchType\x12e\n" +
+	"\x11query_enhancement\x18\x04 \x01(\v22.google.cloud.vectorsearch.v1beta.QueryEnhancementB\x04\xe2A\x01\x01R\x10queryEnhancement\"<\n" +
+	"\tMatchType\x12\x1a\n" +
+	"\x16MATCH_TYPE_UNSPECIFIED\x10\x00\x12\b\n" +
+	"\x04TEXT\x10\x01\x12\t\n" +
+	"\x05EXACT\x10\x02\"]\n" +
+	"\x10QueryEnhancement\x12\x1e\n" +
+	"\aenabled\x18\x01 \x01(\bB\x04\xe2A\x01\x01R\aenabled\x12)\n" +
+	"\rlanguage_code\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\flanguageCode\"\xde\x01\n" +
+	"\n" +
+	"UnaryQuery\x12K\n" +
+	"\x02op\x18\x01 \x01(\x0e25.google.cloud.vectorsearch.v1beta.UnaryQuery.OperatorB\x04\xe2A\x01\x02R\x02op\x12T\n" +
+	"\tsub_query\x18\x02 \x01(\v21.google.cloud.vectorsearch.v1beta.StructuredQueryB\x04\xe2A\x01\x02R\bsubQuery\"-\n" +
+	"\bOperator\x12\x18\n" +
+	"\x14OPERATOR_UNSPECIFIED\x10\x00\x12\a\n" +
+	"\x03NOT\x10\x01\"\xf0\x01\n" +
+	"\rCombinedQuery\x12N\n" +
+	"\x02op\x18\x01 \x01(\x0e28.google.cloud.vectorsearch.v1beta.CombinedQuery.OperatorB\x04\xe2A\x01\x02R\x02op\x12X\n" +
+	"\vsub_queries\x18\x02 \x03(\v21.google.cloud.vectorsearch.v1beta.StructuredQueryB\x04\xe2A\x01\x02R\n" +
+	"subQueries\"5\n" +
+	"\bOperator\x12\x18\n" +
+	"\x14OPERATOR_UNSPECIFIED\x10\x00\x12\a\n" +
+	"\x03AND\x10\x01\x12\x06\n" +
+	"\x02OR\x10\x02\"<\n" +
+	"\n" +
+	"ValueFacet\x12.\n" +
+	"\x10max_bucket_count\x18\x01 \x01(\x05B\x04\xe2A\x01\x01R\x0emaxBucketCount\"\xd9\x01\n" +
+	"\n" +
+	"RangeFacet\x12P\n" +
+	"\x06ranges\x18\x01 \x03(\v22.google.cloud.vectorsearch.v1beta.RangeFacet.RangeB\x04\xe2A\x01\x02R\x06ranges\x1ay\n" +
+	"\x05Range\x12*\n" +
+	"\vstart_value\x18\x01 \x01(\x01B\x04\xe2A\x01\x01H\x00R\n" +
+	"startValue\x88\x01\x01\x12&\n" +
+	"\tend_value\x18\x02 \x01(\x01B\x04\xe2A\x01\x01H\x01R\bendValue\x88\x01\x01B\x0e\n" +
+	"\f_start_valueB\f\n" +
+	"\n" +
+	"_end_value\"\xc5\x03\n" +
 	"\x18SearchDataObjectsRequest\x12U\n" +
 	"\rvector_search\x18\x02 \x01(\v2..google.cloud.vectorsearch.v1beta.VectorSearchH\x00R\fvectorSearch\x12[\n" +
-	"\x0fsemantic_search\x18\x04 \x01(\v20.google.cloud.vectorsearch.v1beta.SemanticSearchH\x00R\x0esemanticSearch\x12T\n" +
-	"\vtext_search\x18\a \x01(\v2,.google.cloud.vectorsearch.v1beta.TextSearchB\x03\xe0A\x01H\x00R\n" +
-	"textSearch\x12F\n" +
-	"\x06parent\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\n" +
-	"&vectorsearch.googleapis.com/CollectionR\x06parent\x12 \n" +
-	"\tpage_size\x18\x05 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\x0fsemantic_search\x18\x04 \x01(\v20.google.cloud.vectorsearch.v1beta.SemanticSearchH\x00R\x0esemanticSearch\x12U\n" +
+	"\vtext_search\x18\a \x01(\v2,.google.cloud.vectorsearch.v1beta.TextSearchB\x04\xe2A\x01\x01H\x00R\n" +
+	"textSearch\x12G\n" +
+	"\x06parent\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\n" +
+	"&vectorsearch.googleapis.com/CollectionR\x06parent\x12!\n" +
+	"\tpage_size\x18\x05 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x06 \x01(\tB\x03\xe0A\x01R\tpageTokenB\r\n" +
-	"\vsearch_type\"\x95\x01\n" +
-	"\fSearchResult\x12R\n" +
-	"\vdata_object\x18\x01 \x01(\v2,.google.cloud.vectorsearch.v1beta.DataObjectB\x03\xe0A\x03R\n" +
-	"dataObject\x12$\n" +
-	"\bdistance\x18\x02 \x01(\x01B\x03\xe0A\x03H\x00R\bdistance\x88\x01\x01B\v\n" +
-	"\t_distance\"\xae\x02\n" +
+	"page_token\x18\x06 \x01(\tB\x04\xe2A\x01\x01R\tpageTokenB\r\n" +
+	"\vsearch_type\"\xcd\b\n" +
+	"\fSearchResult\x12S\n" +
+	"\vdata_object\x18\x01 \x01(\v2,.google.cloud.vectorsearch.v1beta.DataObjectB\x04\xe2A\x01\x03R\n" +
+	"dataObject\x12%\n" +
+	"\bdistance\x18\x02 \x01(\x01B\x04\xe2A\x01\x03H\x00R\bdistance\x88\x01\x01\x12\x7f\n" +
+	"\x16search_result_metadata\x18\x03 \x01(\v2C.google.cloud.vectorsearch.v1beta.SearchResult.SearchResultMetadataB\x04\xe2A\x01\x03R\x14searchResultMetadata\x1a\xb2\x06\n" +
+	"\x14SearchResultMetadata\x12\x83\x01\n" +
+	"\x10search_distances\x18\x01 \x03(\v2R.google.cloud.vectorsearch.v1beta.SearchResult.SearchResultMetadata.SearchDistanceB\x04\xe2A\x01\x03R\x0fsearchDistances\x12\x85\x01\n" +
+	"\x11rrf_ranker_result\x18\x02 \x01(\v2S.google.cloud.vectorsearch.v1beta.SearchResult.SearchResultMetadata.RrfRankerResultB\x04\xe2A\x01\x03R\x0frrfRankerResult\x12\x8e\x01\n" +
+	"\x14vertex_ranker_result\x18\x03 \x01(\v2V.google.cloud.vectorsearch.v1beta.SearchResult.SearchResultMetadata.VertexRankerResultB\x04\xe2A\x01\x03R\x12vertexRankerResult\x1a\xab\x01\n" +
+	"\x0eSearchDistance\x12,\n" +
+	"\fsearch_index\x18\x01 \x01(\x05B\x04\xe2A\x01\x03H\x00R\vsearchIndex\x88\x01\x01\x12\x1d\n" +
+	"\x04rank\x18\x02 \x01(\x05B\x04\xe2A\x01\x03H\x01R\x04rank\x88\x01\x01\x12%\n" +
+	"\bdistance\x18\x03 \x01(\x01B\x04\xe2A\x01\x03H\x02R\bdistance\x88\x01\x01B\x0f\n" +
+	"\r_search_indexB\a\n" +
+	"\x05_rankB\v\n" +
+	"\t_distance\x1ad\n" +
+	"\x0fRrfRankerResult\x12\x1d\n" +
+	"\x04rank\x18\x01 \x01(\x05B\x04\xe2A\x01\x03H\x00R\x04rank\x88\x01\x01\x12\x1f\n" +
+	"\x05score\x18\x02 \x01(\x01B\x04\xe2A\x01\x03H\x01R\x05score\x88\x01\x01B\a\n" +
+	"\x05_rankB\b\n" +
+	"\x06_score\x1ag\n" +
+	"\x12VertexRankerResult\x12\x1d\n" +
+	"\x04rank\x18\x01 \x01(\x05B\x04\xe2A\x01\x03H\x00R\x04rank\x88\x01\x01\x12\x1f\n" +
+	"\x05score\x18\x02 \x01(\x01B\x04\xe2A\x01\x03H\x01R\x05score\x88\x01\x01B\a\n" +
+	"\x05_rankB\b\n" +
+	"\x06_scoreB\v\n" +
+	"\t_distance\"\xb1\x02\n" +
 	"\x16SearchResponseMetadata\x12c\n" +
 	"\n" +
-	"used_index\x18\x01 \x01(\v2B.google.cloud.vectorsearch.v1beta.SearchResponseMetadata.IndexInfoH\x00R\tusedIndex\x12 \n" +
-	"\bused_knn\x18\x02 \x01(\bB\x03\xe0A\x03H\x00R\ausedKnn\x123\n" +
-	"\bwarnings\x18\x03 \x03(\v2\x12.google.rpc.StatusB\x03\xe0A\x03R\bwarnings\x1aJ\n" +
-	"\tIndexInfo\x12=\n" +
-	"\x04name\x18\x01 \x01(\tB)\xe0A\x03\xfaA#\n" +
+	"used_index\x18\x01 \x01(\v2B.google.cloud.vectorsearch.v1beta.SearchResponseMetadata.IndexInfoH\x00R\tusedIndex\x12!\n" +
+	"\bused_knn\x18\x02 \x01(\bB\x04\xe2A\x01\x03H\x00R\ausedKnn\x124\n" +
+	"\bwarnings\x18\x03 \x03(\v2\x12.google.rpc.StatusB\x04\xe2A\x01\x03R\bwarnings\x1aK\n" +
+	"\tIndexInfo\x12>\n" +
+	"\x04name\x18\x01 \x01(\tB*\xe2A\x01\x03\xfaA#\n" +
 	"!vectorsearch.googleapis.com/IndexR\x04nameB\f\n" +
 	"\n" +
-	"index_type\"\x90\x02\n" +
-	"\x19SearchDataObjectsResponse\x12M\n" +
-	"\aresults\x18\x01 \x03(\v2..google.cloud.vectorsearch.v1beta.SearchResultB\x03\xe0A\x03R\aresults\x12+\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tB\x03\xe0A\x03R\rnextPageToken\x12w\n" +
-	"\x18search_response_metadata\x18\x03 \x01(\v28.google.cloud.vectorsearch.v1beta.SearchResponseMetadataB\x03\xe0A\x03R\x16searchResponseMetadata\"\xf3\x01\n" +
-	"\x1bAggregateDataObjectsRequest\x12F\n" +
-	"\x06parent\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\n" +
-	"&vectorsearch.googleapis.com/CollectionR\x06parent\x124\n" +
-	"\x06filter\x18\x02 \x01(\v2\x17.google.protobuf.StructB\x03\xe0A\x01R\x06filter\x12V\n" +
-	"\taggregate\x18\x03 \x01(\x0e23.google.cloud.vectorsearch.v1beta.AggregationMethodB\x03\xe0A\x02R\taggregate\"i\n" +
-	"\x1cAggregateDataObjectsResponse\x12I\n" +
-	"\x11aggregate_results\x18\x01 \x03(\v2\x17.google.protobuf.StructB\x03\xe0A\x03R\x10aggregateResults\"\xb7\x02\n" +
-	"\x17QueryDataObjectsRequest\x12F\n" +
-	"\x06parent\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\n" +
-	"&vectorsearch.googleapis.com/CollectionR\x06parent\x124\n" +
-	"\x06filter\x18\x02 \x01(\v2\x17.google.protobuf.StructB\x03\xe0A\x01R\x06filter\x12X\n" +
-	"\routput_fields\x18\a \x01(\v2..google.cloud.vectorsearch.v1beta.OutputFieldsB\x03\xe0A\x01R\foutputFields\x12 \n" +
-	"\tpage_size\x18\x05 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"index_type\"\x9d\x02\n" +
+	"\vFacetResult\x12\x1a\n" +
+	"\x05field\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x05field\x12T\n" +
+	"\abuckets\x18\x02 \x03(\v24.google.cloud.vectorsearch.v1beta.FacetResult.BucketB\x04\xe2A\x01\x03R\abuckets\x1a\x9b\x01\n" +
+	"\x06Bucket\x12\x1c\n" +
+	"\x05value\x18\x01 \x01(\tB\x04\xe2A\x01\x03H\x00R\x05value\x12P\n" +
+	"\x05range\x18\x02 \x01(\v22.google.cloud.vectorsearch.v1beta.RangeFacet.RangeB\x04\xe2A\x01\x03H\x00R\x05range\x12\x1a\n" +
+	"\x05count\x18\x03 \x01(\x03B\x04\xe2A\x01\x03R\x05countB\x05\n" +
+	"\x03key\"\x94\x03\n" +
+	"\x19SearchDataObjectsResponse\x12N\n" +
+	"\aresults\x18\x01 \x03(\v2..google.cloud.vectorsearch.v1beta.SearchResultB\x04\xe2A\x01\x03R\aresults\x12,\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\rnextPageToken\x12x\n" +
+	"\x18search_response_metadata\x18\x03 \x01(\v28.google.cloud.vectorsearch.v1beta.SearchResponseMetadataB\x04\xe2A\x01\x03R\x16searchResponseMetadata\x12X\n" +
+	"\rfacet_results\x18\x04 \x03(\v2-.google.cloud.vectorsearch.v1beta.FacetResultB\x04\xe2A\x01\x03R\ffacetResults\x12%\n" +
+	"\vtotal_count\x18\x05 \x01(\x03B\x04\xe2A\x01\x03R\n" +
+	"totalCount\"\xf6\x01\n" +
+	"\x1bAggregateDataObjectsRequest\x12G\n" +
+	"\x06parent\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\n" +
+	"&vectorsearch.googleapis.com/CollectionR\x06parent\x125\n" +
+	"\x06filter\x18\x02 \x01(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x01R\x06filter\x12W\n" +
+	"\taggregate\x18\x03 \x01(\x0e23.google.cloud.vectorsearch.v1beta.AggregationMethodB\x04\xe2A\x01\x02R\taggregate\"j\n" +
+	"\x1cAggregateDataObjectsResponse\x12J\n" +
+	"\x11aggregate_results\x18\x01 \x03(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x03R\x10aggregateResults\"\xbc\x02\n" +
+	"\x17QueryDataObjectsRequest\x12G\n" +
+	"\x06parent\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\n" +
+	"&vectorsearch.googleapis.com/CollectionR\x06parent\x125\n" +
+	"\x06filter\x18\x02 \x01(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x01R\x06filter\x12Y\n" +
+	"\routput_fields\x18\a \x01(\v2..google.cloud.vectorsearch.v1beta.OutputFieldsB\x04\xe2A\x01\x01R\foutputFields\x12!\n" +
+	"\tpage_size\x18\x05 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x06 \x01(\tB\x03\xe0A\x01R\tpageToken\"\x9d\x01\n" +
-	"\x18QueryDataObjectsResponse\x12T\n" +
-	"\fdata_objects\x18\x04 \x03(\v2,.google.cloud.vectorsearch.v1beta.DataObjectB\x03\xe0A\x03R\vdataObjects\x12+\n" +
-	"\x0fnext_page_token\x18\x03 \x01(\tB\x03\xe0A\x03R\rnextPageToken\"\xfd\x03\n" +
-	"\x1dBatchSearchDataObjectsRequest\x12F\n" +
-	"\x06parent\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\n" +
-	"&vectorsearch.googleapis.com/CollectionR\x06parent\x12I\n" +
-	"\bsearches\x18\x02 \x03(\v2(.google.cloud.vectorsearch.v1beta.SearchB\x03\xe0A\x02R\bsearches\x12t\n" +
-	"\acombine\x18\x03 \x01(\v2U.google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.CombineResultsOptionsB\x03\xe0A\x01R\acombine\x1a\xd2\x01\n" +
-	"\x15CombineResultsOptions\x12E\n" +
-	"\x06ranker\x18\x01 \x01(\v2(.google.cloud.vectorsearch.v1beta.RankerB\x03\xe0A\x02R\x06ranker\x12X\n" +
-	"\routput_fields\x18\x02 \x01(\v2..google.cloud.vectorsearch.v1beta.OutputFieldsB\x03\xe0A\x01R\foutputFields\x12\x18\n" +
-	"\x05top_k\x18\x03 \x01(\x05B\x03\xe0A\x01R\x04topK\"\xc6\x01\n" +
+	"page_token\x18\x06 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\x9f\x01\n" +
+	"\x18QueryDataObjectsResponse\x12U\n" +
+	"\fdata_objects\x18\x04 \x03(\v2,.google.cloud.vectorsearch.v1beta.DataObjectB\x04\xe2A\x01\x03R\vdataObjects\x12,\n" +
+	"\x0fnext_page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x03R\rnextPageToken\"\xe3\b\n" +
+	"\x1dBatchSearchDataObjectsRequest\x12G\n" +
+	"\x06parent\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\n" +
+	"&vectorsearch.googleapis.com/CollectionR\x06parent\x12J\n" +
+	"\bsearches\x18\x02 \x03(\v2(.google.cloud.vectorsearch.v1beta.SearchB\x04\xe2A\x01\x02R\bsearches\x12u\n" +
+	"\acombine\x18\x03 \x01(\v2U.google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.CombineResultsOptionsB\x04\xe2A\x01\x01R\acombine\x12\x8b\x01\n" +
+	"\x10metadata_options\x18\x04 \x01(\v2Z.google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.BatchSearchMetadataOptionsB\x04\xe2A\x01\x01R\x0fmetadataOptions\x1a\xcd\x04\n" +
+	"\x15CombineResultsOptions\x12F\n" +
+	"\x06ranker\x18\x01 \x01(\v2(.google.cloud.vectorsearch.v1beta.RankerB\x04\xe2A\x01\x02R\x06ranker\x12Y\n" +
+	"\routput_fields\x18\x02 \x01(\v2..google.cloud.vectorsearch.v1beta.OutputFieldsB\x04\xe2A\x01\x01R\foutputFields\x12\x19\n" +
+	"\x05top_k\x18\x03 \x01(\x05B\x04\xe2A\x01\x01R\x04topK\x12z\n" +
+	"\x05sorts\x18\x04 \x03(\v2^.google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.CombineResultsOptions.SortSpecB\x04\xe2A\x01\x01R\x05sorts\x1a\xf9\x01\n" +
+	"\bSortSpec\x12\x1c\n" +
+	"\x05field\x18\x01 \x01(\tB\x04\xe2A\x01\x01H\x00R\x05field\x12\x8c\x01\n" +
+	"\tdirection\x18\x02 \x01(\x0e2h.google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.CombineResultsOptions.SortSpec.DirectionB\x04\xe2A\x01\x01R\tdirection\"9\n" +
+	"\tDirection\x12\x19\n" +
+	"\x15DIRECTION_UNSPECIFIED\x10\x00\x12\a\n" +
+	"\x03ASC\x10\x01\x12\b\n" +
+	"\x04DESC\x10\x02B\x05\n" +
+	"\x03key\x1aX\n" +
+	"\x1aBatchSearchMetadataOptions\x12:\n" +
+	"\x16search_signals_enabled\x18\x01 \x01(\bB\x04\xe2A\x01\x01R\x14searchSignalsEnabled\"\xc7\x01\n" +
 	"\x06Ranker\x12J\n" +
-	"\x03rrf\x18\x01 \x01(\v26.google.cloud.vectorsearch.v1beta.ReciprocalRankFusionH\x00R\x03rrf\x12Z\n" +
-	"\rvertex_ranker\x18\x02 \x01(\v2..google.cloud.vectorsearch.v1beta.VertexRankerB\x03\xe0A\x01H\x01R\fvertexRankerB\b\n" +
+	"\x03rrf\x18\x01 \x01(\v26.google.cloud.vectorsearch.v1beta.ReciprocalRankFusionH\x00R\x03rrf\x12[\n" +
+	"\rvertex_ranker\x18\x02 \x01(\v2..google.cloud.vectorsearch.v1beta.VertexRankerB\x04\xe2A\x01\x01H\x01R\fvertexRankerB\b\n" +
 	"\x06rankerB\n" +
 	"\n" +
-	"\breranker\"5\n" +
-	"\x14ReciprocalRankFusion\x12\x1d\n" +
-	"\aweights\x18\x01 \x03(\x01B\x03\xe0A\x02R\aweights\"\xc7\x02\n" +
+	"\breranker\"6\n" +
+	"\x14ReciprocalRankFusion\x12\x1e\n" +
+	"\aweights\x18\x01 \x03(\x01B\x04\xe2A\x01\x02R\aweights\"\xcc\x02\n" +
 	"\fVertexRanker\x12i\n" +
-	"\x10text_record_spec\x18\x06 \x01(\v2=.google.cloud.vectorsearch.v1beta.VertexRanker.TextRecordSpecH\x00R\x0etextRecordSpec\x12\x19\n" +
-	"\x05model\x18\x04 \x01(\tB\x03\xe0A\x02R\x05model\x12\x18\n" +
-	"\x05top_n\x18\x05 \x01(\x05B\x03\xe0A\x02R\x04topN\x1a\x87\x01\n" +
-	"\x0eTextRecordSpec\x12\x19\n" +
-	"\x05query\x18\x01 \x01(\tB\x03\xe0A\x02R\x05query\x12*\n" +
-	"\x0etitle_template\x18\x02 \x01(\tB\x03\xe0A\x01R\rtitleTemplate\x12.\n" +
-	"\x10content_template\x18\x03 \x01(\tB\x03\xe0A\x01R\x0fcontentTemplateB\r\n" +
-	"\vrecord_spec\"|\n" +
-	"\x1eBatchSearchDataObjectsResponse\x12Z\n" +
-	"\aresults\x18\x01 \x03(\v2;.google.cloud.vectorsearch.v1beta.SearchDataObjectsResponseB\x03\xe0A\x03R\aresults*B\n" +
+	"\x10text_record_spec\x18\x06 \x01(\v2=.google.cloud.vectorsearch.v1beta.VertexRanker.TextRecordSpecH\x00R\x0etextRecordSpec\x12\x1a\n" +
+	"\x05model\x18\x04 \x01(\tB\x04\xe2A\x01\x02R\x05model\x12\x19\n" +
+	"\x05top_n\x18\x05 \x01(\x05B\x04\xe2A\x01\x02R\x04topN\x1a\x8a\x01\n" +
+	"\x0eTextRecordSpec\x12\x1a\n" +
+	"\x05query\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x05query\x12+\n" +
+	"\x0etitle_template\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\rtitleTemplate\x12/\n" +
+	"\x10content_template\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\x0fcontentTemplateB\r\n" +
+	"\vrecord_spec\"}\n" +
+	"\x1eBatchSearchDataObjectsResponse\x12[\n" +
+	"\aresults\x18\x01 \x03(\v2;.google.cloud.vectorsearch.v1beta.SearchDataObjectsResponseB\x04\xe2A\x01\x03R\aresults*B\n" +
 	"\x11AggregationMethod\x12\"\n" +
 	"\x1eAGGREGATION_METHOD_UNSPECIFIED\x10\x00\x12\t\n" +
-	"\x05COUNT\x10\x012\x96\b\n" +
+	"\x05COUNT\x10\x012\xfb\b\n" +
 	"\x17DataObjectSearchService\x12\xe1\x01\n" +
 	"\x11SearchDataObjects\x12:.google.cloud.vectorsearch.v1beta.SearchDataObjectsRequest\x1a;.google.cloud.vectorsearch.v1beta.SearchDataObjectsResponse\"S\x82\xd3\xe4\x93\x02M:\x01*\"H/v1beta/{parent=projects/*/locations/*/collections/*}/dataObjects:search\x12\xdd\x01\n" +
 	"\x10QueryDataObjects\x129.google.cloud.vectorsearch.v1beta.QueryDataObjectsRequest\x1a:.google.cloud.vectorsearch.v1beta.QueryDataObjectsResponse\"R\x82\xd3\xe4\x93\x02L:\x01*\"G/v1beta/{parent=projects/*/locations/*/collections/*}/dataObjects:query\x12\xed\x01\n" +
 	"\x14AggregateDataObjects\x12=.google.cloud.vectorsearch.v1beta.AggregateDataObjectsRequest\x1a>.google.cloud.vectorsearch.v1beta.AggregateDataObjectsResponse\"V\x82\xd3\xe4\x93\x02P:\x01*\"K/v1beta/{parent=projects/*/locations/*/collections/*}/dataObjects:aggregate\x12\xf5\x01\n" +
-	"\x16BatchSearchDataObjects\x12?.google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest\x1a@.google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsResponse\"X\x82\xd3\xe4\x93\x02R:\x01*\"M/v1beta/{parent=projects/*/locations/*/collections/*}/dataObjects:batchSearch\x1aO\xcaA\x1bvectorsearch.googleapis.com\xd2A.https://www.googleapis.com/auth/cloud-platformB\xfc\x01\n" +
+	"\x16BatchSearchDataObjects\x12?.google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest\x1a@.google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsResponse\"X\x82\xd3\xe4\x93\x02R:\x01*\"M/v1beta/{parent=projects/*/locations/*/collections/*}/dataObjects:batchSearch\x1a\xb3\x01\xcaA\x1bvectorsearch.googleapis.com\xd2A\x91\x01https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/vectorsearch,https://www.googleapis.com/auth/vectorsearch.readonlyB\xfc\x01\n" +
 	"$com.google.cloud.vectorsearch.v1betaB\x1cDataObjectSearchServiceProtoP\x01ZHcloud.google.com/go/vectorsearch/apiv1beta/vectorsearchpb;vectorsearchpb\xaa\x02 Google.Cloud.VectorSearch.V1Beta\xca\x02 Google\\Cloud\\VectorSearch\\V1beta\xea\x02#Google::Cloud::VectorSearch::V1betab\x06proto3"
 
 var (
@@ -2215,98 +4071,147 @@ func file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawD
 	return file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDescData
 }
 
-var file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes = make([]protoimpl.MessageInfo, 25)
+var file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
+var file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes = make([]protoimpl.MessageInfo, 43)
 var file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_goTypes = []any{
-	(AggregationMethod)(0),                                      // 0: google.cloud.vectorsearch.v1beta.AggregationMethod
-	(*OutputFields)(nil),                                        // 1: google.cloud.vectorsearch.v1beta.OutputFields
-	(*SearchHint)(nil),                                          // 2: google.cloud.vectorsearch.v1beta.SearchHint
-	(*Search)(nil),                                              // 3: google.cloud.vectorsearch.v1beta.Search
-	(*VectorSearch)(nil),                                        // 4: google.cloud.vectorsearch.v1beta.VectorSearch
-	(*SemanticSearch)(nil),                                      // 5: google.cloud.vectorsearch.v1beta.SemanticSearch
-	(*TextSearch)(nil),                                          // 6: google.cloud.vectorsearch.v1beta.TextSearch
-	(*SearchDataObjectsRequest)(nil),                            // 7: google.cloud.vectorsearch.v1beta.SearchDataObjectsRequest
-	(*SearchResult)(nil),                                        // 8: google.cloud.vectorsearch.v1beta.SearchResult
-	(*SearchResponseMetadata)(nil),                              // 9: google.cloud.vectorsearch.v1beta.SearchResponseMetadata
-	(*SearchDataObjectsResponse)(nil),                           // 10: google.cloud.vectorsearch.v1beta.SearchDataObjectsResponse
-	(*AggregateDataObjectsRequest)(nil),                         // 11: google.cloud.vectorsearch.v1beta.AggregateDataObjectsRequest
-	(*AggregateDataObjectsResponse)(nil),                        // 12: google.cloud.vectorsearch.v1beta.AggregateDataObjectsResponse
-	(*QueryDataObjectsRequest)(nil),                             // 13: google.cloud.vectorsearch.v1beta.QueryDataObjectsRequest
-	(*QueryDataObjectsResponse)(nil),                            // 14: google.cloud.vectorsearch.v1beta.QueryDataObjectsResponse
-	(*BatchSearchDataObjectsRequest)(nil),                       // 15: google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest
-	(*Ranker)(nil),                                              // 16: google.cloud.vectorsearch.v1beta.Ranker
-	(*ReciprocalRankFusion)(nil),                                // 17: google.cloud.vectorsearch.v1beta.ReciprocalRankFusion
-	(*VertexRanker)(nil),                                        // 18: google.cloud.vectorsearch.v1beta.VertexRanker
-	(*BatchSearchDataObjectsResponse)(nil),                      // 19: google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsResponse
-	(*SearchHint_IndexHint)(nil),                                // 20: google.cloud.vectorsearch.v1beta.SearchHint.IndexHint
-	(*SearchHint_KnnHint)(nil),                                  // 21: google.cloud.vectorsearch.v1beta.SearchHint.KnnHint
-	(*SearchHint_IndexHint_DenseScannParams)(nil),               // 22: google.cloud.vectorsearch.v1beta.SearchHint.IndexHint.DenseScannParams
-	(*SearchResponseMetadata_IndexInfo)(nil),                    // 23: google.cloud.vectorsearch.v1beta.SearchResponseMetadata.IndexInfo
-	(*BatchSearchDataObjectsRequest_CombineResultsOptions)(nil), // 24: google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.CombineResultsOptions
-	(*VertexRanker_TextRecordSpec)(nil),                         // 25: google.cloud.vectorsearch.v1beta.VertexRanker.TextRecordSpec
-	(*DenseVector)(nil),                                         // 26: google.cloud.vectorsearch.v1beta.DenseVector
-	(*SparseVector)(nil),                                        // 27: google.cloud.vectorsearch.v1beta.SparseVector
-	(*structpb.Struct)(nil),                                     // 28: google.protobuf.Struct
-	(DistanceMetric)(0),                                         // 29: google.cloud.vectorsearch.v1beta.DistanceMetric
-	(EmbeddingTaskType)(0),                                      // 30: google.cloud.vectorsearch.v1beta.EmbeddingTaskType
-	(*DataObject)(nil),                                          // 31: google.cloud.vectorsearch.v1beta.DataObject
-	(*status.Status)(nil),                                       // 32: google.rpc.Status
+	(AggregationMethod)(0),             // 0: google.cloud.vectorsearch.v1beta.AggregationMethod
+	(TextSearch_SortSpec_Direction)(0), // 1: google.cloud.vectorsearch.v1beta.TextSearch.SortSpec.Direction
+	(TextQuery_MatchType)(0),           // 2: google.cloud.vectorsearch.v1beta.TextQuery.MatchType
+	(UnaryQuery_Operator)(0),           // 3: google.cloud.vectorsearch.v1beta.UnaryQuery.Operator
+	(CombinedQuery_Operator)(0),        // 4: google.cloud.vectorsearch.v1beta.CombinedQuery.Operator
+	(BatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec_Direction)(0), // 5: google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.CombineResultsOptions.SortSpec.Direction
+	(*OutputFields)(nil),                                                 // 6: google.cloud.vectorsearch.v1beta.OutputFields
+	(*SearchHint)(nil),                                                   // 7: google.cloud.vectorsearch.v1beta.SearchHint
+	(*Search)(nil),                                                       // 8: google.cloud.vectorsearch.v1beta.Search
+	(*VectorSearch)(nil),                                                 // 9: google.cloud.vectorsearch.v1beta.VectorSearch
+	(*SemanticSearch)(nil),                                               // 10: google.cloud.vectorsearch.v1beta.SemanticSearch
+	(*TextSearch)(nil),                                                   // 11: google.cloud.vectorsearch.v1beta.TextSearch
+	(*StructuredQuery)(nil),                                              // 12: google.cloud.vectorsearch.v1beta.StructuredQuery
+	(*TextQuery)(nil),                                                    // 13: google.cloud.vectorsearch.v1beta.TextQuery
+	(*QueryEnhancement)(nil),                                             // 14: google.cloud.vectorsearch.v1beta.QueryEnhancement
+	(*UnaryQuery)(nil),                                                   // 15: google.cloud.vectorsearch.v1beta.UnaryQuery
+	(*CombinedQuery)(nil),                                                // 16: google.cloud.vectorsearch.v1beta.CombinedQuery
+	(*ValueFacet)(nil),                                                   // 17: google.cloud.vectorsearch.v1beta.ValueFacet
+	(*RangeFacet)(nil),                                                   // 18: google.cloud.vectorsearch.v1beta.RangeFacet
+	(*SearchDataObjectsRequest)(nil),                                     // 19: google.cloud.vectorsearch.v1beta.SearchDataObjectsRequest
+	(*SearchResult)(nil),                                                 // 20: google.cloud.vectorsearch.v1beta.SearchResult
+	(*SearchResponseMetadata)(nil),                                       // 21: google.cloud.vectorsearch.v1beta.SearchResponseMetadata
+	(*FacetResult)(nil),                                                  // 22: google.cloud.vectorsearch.v1beta.FacetResult
+	(*SearchDataObjectsResponse)(nil),                                    // 23: google.cloud.vectorsearch.v1beta.SearchDataObjectsResponse
+	(*AggregateDataObjectsRequest)(nil),                                  // 24: google.cloud.vectorsearch.v1beta.AggregateDataObjectsRequest
+	(*AggregateDataObjectsResponse)(nil),                                 // 25: google.cloud.vectorsearch.v1beta.AggregateDataObjectsResponse
+	(*QueryDataObjectsRequest)(nil),                                      // 26: google.cloud.vectorsearch.v1beta.QueryDataObjectsRequest
+	(*QueryDataObjectsResponse)(nil),                                     // 27: google.cloud.vectorsearch.v1beta.QueryDataObjectsResponse
+	(*BatchSearchDataObjectsRequest)(nil),                                // 28: google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest
+	(*Ranker)(nil),                                                       // 29: google.cloud.vectorsearch.v1beta.Ranker
+	(*ReciprocalRankFusion)(nil),                                         // 30: google.cloud.vectorsearch.v1beta.ReciprocalRankFusion
+	(*VertexRanker)(nil),                                                 // 31: google.cloud.vectorsearch.v1beta.VertexRanker
+	(*BatchSearchDataObjectsResponse)(nil),                               // 32: google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsResponse
+	(*SearchHint_IndexHint)(nil),                                         // 33: google.cloud.vectorsearch.v1beta.SearchHint.IndexHint
+	(*SearchHint_KnnHint)(nil),                                           // 34: google.cloud.vectorsearch.v1beta.SearchHint.KnnHint
+	(*SearchHint_IndexHint_DenseScannParams)(nil),                        // 35: google.cloud.vectorsearch.v1beta.SearchHint.IndexHint.DenseScannParams
+	(*TextSearch_SortSpec)(nil),                                          // 36: google.cloud.vectorsearch.v1beta.TextSearch.SortSpec
+	(*TextSearch_FacetSpec)(nil),                                         // 37: google.cloud.vectorsearch.v1beta.TextSearch.FacetSpec
+	(*RangeFacet_Range)(nil),                                             // 38: google.cloud.vectorsearch.v1beta.RangeFacet.Range
+	(*SearchResult_SearchResultMetadata)(nil),                            // 39: google.cloud.vectorsearch.v1beta.SearchResult.SearchResultMetadata
+	(*SearchResult_SearchResultMetadata_SearchDistance)(nil),             // 40: google.cloud.vectorsearch.v1beta.SearchResult.SearchResultMetadata.SearchDistance
+	(*SearchResult_SearchResultMetadata_RrfRankerResult)(nil),            // 41: google.cloud.vectorsearch.v1beta.SearchResult.SearchResultMetadata.RrfRankerResult
+	(*SearchResult_SearchResultMetadata_VertexRankerResult)(nil),         // 42: google.cloud.vectorsearch.v1beta.SearchResult.SearchResultMetadata.VertexRankerResult
+	(*SearchResponseMetadata_IndexInfo)(nil),                             // 43: google.cloud.vectorsearch.v1beta.SearchResponseMetadata.IndexInfo
+	(*FacetResult_Bucket)(nil),                                           // 44: google.cloud.vectorsearch.v1beta.FacetResult.Bucket
+	(*BatchSearchDataObjectsRequest_CombineResultsOptions)(nil),          // 45: google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.CombineResultsOptions
+	(*BatchSearchDataObjectsRequest_BatchSearchMetadataOptions)(nil),     // 46: google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.BatchSearchMetadataOptions
+	(*BatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec)(nil), // 47: google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.CombineResultsOptions.SortSpec
+	(*VertexRanker_TextRecordSpec)(nil),                                  // 48: google.cloud.vectorsearch.v1beta.VertexRanker.TextRecordSpec
+	(*DenseVector)(nil),                                                  // 49: google.cloud.vectorsearch.v1beta.DenseVector
+	(*SparseVector)(nil),                                                 // 50: google.cloud.vectorsearch.v1beta.SparseVector
+	(*structpb.Struct)(nil),                                              // 51: google.protobuf.Struct
+	(DistanceMetric)(0),                                                  // 52: google.cloud.vectorsearch.v1beta.DistanceMetric
+	(EmbeddingTaskType)(0),                                               // 53: google.cloud.vectorsearch.v1beta.EmbeddingTaskType
+	(*DataObject)(nil),                                                   // 54: google.cloud.vectorsearch.v1beta.DataObject
+	(*status.Status)(nil),                                                // 55: google.rpc.Status
 }
 var file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_depIdxs = []int32{
-	20, // 0: google.cloud.vectorsearch.v1beta.SearchHint.use_index:type_name -> google.cloud.vectorsearch.v1beta.SearchHint.IndexHint
-	21, // 1: google.cloud.vectorsearch.v1beta.SearchHint.knn_hint:type_name -> google.cloud.vectorsearch.v1beta.SearchHint.KnnHint
-	20, // 2: google.cloud.vectorsearch.v1beta.SearchHint.index_hint:type_name -> google.cloud.vectorsearch.v1beta.SearchHint.IndexHint
-	4,  // 3: google.cloud.vectorsearch.v1beta.Search.vector_search:type_name -> google.cloud.vectorsearch.v1beta.VectorSearch
-	5,  // 4: google.cloud.vectorsearch.v1beta.Search.semantic_search:type_name -> google.cloud.vectorsearch.v1beta.SemanticSearch
-	6,  // 5: google.cloud.vectorsearch.v1beta.Search.text_search:type_name -> google.cloud.vectorsearch.v1beta.TextSearch
-	26, // 6: google.cloud.vectorsearch.v1beta.VectorSearch.vector:type_name -> google.cloud.vectorsearch.v1beta.DenseVector
-	27, // 7: google.cloud.vectorsearch.v1beta.VectorSearch.sparse_vector:type_name -> google.cloud.vectorsearch.v1beta.SparseVector
-	28, // 8: google.cloud.vectorsearch.v1beta.VectorSearch.filter:type_name -> google.protobuf.Struct
-	1,  // 9: google.cloud.vectorsearch.v1beta.VectorSearch.output_fields:type_name -> google.cloud.vectorsearch.v1beta.OutputFields
-	2,  // 10: google.cloud.vectorsearch.v1beta.VectorSearch.search_hint:type_name -> google.cloud.vectorsearch.v1beta.SearchHint
-	29, // 11: google.cloud.vectorsearch.v1beta.VectorSearch.distance_metric:type_name -> google.cloud.vectorsearch.v1beta.DistanceMetric
-	30, // 12: google.cloud.vectorsearch.v1beta.SemanticSearch.task_type:type_name -> google.cloud.vectorsearch.v1beta.EmbeddingTaskType
-	1,  // 13: google.cloud.vectorsearch.v1beta.SemanticSearch.output_fields:type_name -> google.cloud.vectorsearch.v1beta.OutputFields
-	28, // 14: google.cloud.vectorsearch.v1beta.SemanticSearch.filter:type_name -> google.protobuf.Struct
-	2,  // 15: google.cloud.vectorsearch.v1beta.SemanticSearch.search_hint:type_name -> google.cloud.vectorsearch.v1beta.SearchHint
-	1,  // 16: google.cloud.vectorsearch.v1beta.TextSearch.output_fields:type_name -> google.cloud.vectorsearch.v1beta.OutputFields
-	28, // 17: google.cloud.vectorsearch.v1beta.TextSearch.filter:type_name -> google.protobuf.Struct
-	4,  // 18: google.cloud.vectorsearch.v1beta.SearchDataObjectsRequest.vector_search:type_name -> google.cloud.vectorsearch.v1beta.VectorSearch
-	5,  // 19: google.cloud.vectorsearch.v1beta.SearchDataObjectsRequest.semantic_search:type_name -> google.cloud.vectorsearch.v1beta.SemanticSearch
-	6,  // 20: google.cloud.vectorsearch.v1beta.SearchDataObjectsRequest.text_search:type_name -> google.cloud.vectorsearch.v1beta.TextSearch
-	31, // 21: google.cloud.vectorsearch.v1beta.SearchResult.data_object:type_name -> google.cloud.vectorsearch.v1beta.DataObject
-	23, // 22: google.cloud.vectorsearch.v1beta.SearchResponseMetadata.used_index:type_name -> google.cloud.vectorsearch.v1beta.SearchResponseMetadata.IndexInfo
-	32, // 23: google.cloud.vectorsearch.v1beta.SearchResponseMetadata.warnings:type_name -> google.rpc.Status
-	8,  // 24: google.cloud.vectorsearch.v1beta.SearchDataObjectsResponse.results:type_name -> google.cloud.vectorsearch.v1beta.SearchResult
-	9,  // 25: google.cloud.vectorsearch.v1beta.SearchDataObjectsResponse.search_response_metadata:type_name -> google.cloud.vectorsearch.v1beta.SearchResponseMetadata
-	28, // 26: google.cloud.vectorsearch.v1beta.AggregateDataObjectsRequest.filter:type_name -> google.protobuf.Struct
-	0,  // 27: google.cloud.vectorsearch.v1beta.AggregateDataObjectsRequest.aggregate:type_name -> google.cloud.vectorsearch.v1beta.AggregationMethod
-	28, // 28: google.cloud.vectorsearch.v1beta.AggregateDataObjectsResponse.aggregate_results:type_name -> google.protobuf.Struct
-	28, // 29: google.cloud.vectorsearch.v1beta.QueryDataObjectsRequest.filter:type_name -> google.protobuf.Struct
-	1,  // 30: google.cloud.vectorsearch.v1beta.QueryDataObjectsRequest.output_fields:type_name -> google.cloud.vectorsearch.v1beta.OutputFields
-	31, // 31: google.cloud.vectorsearch.v1beta.QueryDataObjectsResponse.data_objects:type_name -> google.cloud.vectorsearch.v1beta.DataObject
-	3,  // 32: google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.searches:type_name -> google.cloud.vectorsearch.v1beta.Search
-	24, // 33: google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.combine:type_name -> google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.CombineResultsOptions
-	17, // 34: google.cloud.vectorsearch.v1beta.Ranker.rrf:type_name -> google.cloud.vectorsearch.v1beta.ReciprocalRankFusion
-	18, // 35: google.cloud.vectorsearch.v1beta.Ranker.vertex_ranker:type_name -> google.cloud.vectorsearch.v1beta.VertexRanker
-	25, // 36: google.cloud.vectorsearch.v1beta.VertexRanker.text_record_spec:type_name -> google.cloud.vectorsearch.v1beta.VertexRanker.TextRecordSpec
-	10, // 37: google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsResponse.results:type_name -> google.cloud.vectorsearch.v1beta.SearchDataObjectsResponse
-	22, // 38: google.cloud.vectorsearch.v1beta.SearchHint.IndexHint.dense_scann_params:type_name -> google.cloud.vectorsearch.v1beta.SearchHint.IndexHint.DenseScannParams
-	16, // 39: google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.CombineResultsOptions.ranker:type_name -> google.cloud.vectorsearch.v1beta.Ranker
-	1,  // 40: google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.CombineResultsOptions.output_fields:type_name -> google.cloud.vectorsearch.v1beta.OutputFields
-	7,  // 41: google.cloud.vectorsearch.v1beta.DataObjectSearchService.SearchDataObjects:input_type -> google.cloud.vectorsearch.v1beta.SearchDataObjectsRequest
-	13, // 42: google.cloud.vectorsearch.v1beta.DataObjectSearchService.QueryDataObjects:input_type -> google.cloud.vectorsearch.v1beta.QueryDataObjectsRequest
-	11, // 43: google.cloud.vectorsearch.v1beta.DataObjectSearchService.AggregateDataObjects:input_type -> google.cloud.vectorsearch.v1beta.AggregateDataObjectsRequest
-	15, // 44: google.cloud.vectorsearch.v1beta.DataObjectSearchService.BatchSearchDataObjects:input_type -> google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest
-	10, // 45: google.cloud.vectorsearch.v1beta.DataObjectSearchService.SearchDataObjects:output_type -> google.cloud.vectorsearch.v1beta.SearchDataObjectsResponse
-	14, // 46: google.cloud.vectorsearch.v1beta.DataObjectSearchService.QueryDataObjects:output_type -> google.cloud.vectorsearch.v1beta.QueryDataObjectsResponse
-	12, // 47: google.cloud.vectorsearch.v1beta.DataObjectSearchService.AggregateDataObjects:output_type -> google.cloud.vectorsearch.v1beta.AggregateDataObjectsResponse
-	19, // 48: google.cloud.vectorsearch.v1beta.DataObjectSearchService.BatchSearchDataObjects:output_type -> google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsResponse
-	45, // [45:49] is the sub-list for method output_type
-	41, // [41:45] is the sub-list for method input_type
-	41, // [41:41] is the sub-list for extension type_name
-	41, // [41:41] is the sub-list for extension extendee
-	0,  // [0:41] is the sub-list for field type_name
+	33, // 0: google.cloud.vectorsearch.v1beta.SearchHint.use_index:type_name -> google.cloud.vectorsearch.v1beta.SearchHint.IndexHint
+	34, // 1: google.cloud.vectorsearch.v1beta.SearchHint.knn_hint:type_name -> google.cloud.vectorsearch.v1beta.SearchHint.KnnHint
+	33, // 2: google.cloud.vectorsearch.v1beta.SearchHint.index_hint:type_name -> google.cloud.vectorsearch.v1beta.SearchHint.IndexHint
+	9,  // 3: google.cloud.vectorsearch.v1beta.Search.vector_search:type_name -> google.cloud.vectorsearch.v1beta.VectorSearch
+	10, // 4: google.cloud.vectorsearch.v1beta.Search.semantic_search:type_name -> google.cloud.vectorsearch.v1beta.SemanticSearch
+	11, // 5: google.cloud.vectorsearch.v1beta.Search.text_search:type_name -> google.cloud.vectorsearch.v1beta.TextSearch
+	49, // 6: google.cloud.vectorsearch.v1beta.VectorSearch.vector:type_name -> google.cloud.vectorsearch.v1beta.DenseVector
+	50, // 7: google.cloud.vectorsearch.v1beta.VectorSearch.sparse_vector:type_name -> google.cloud.vectorsearch.v1beta.SparseVector
+	51, // 8: google.cloud.vectorsearch.v1beta.VectorSearch.filter:type_name -> google.protobuf.Struct
+	6,  // 9: google.cloud.vectorsearch.v1beta.VectorSearch.output_fields:type_name -> google.cloud.vectorsearch.v1beta.OutputFields
+	7,  // 10: google.cloud.vectorsearch.v1beta.VectorSearch.search_hint:type_name -> google.cloud.vectorsearch.v1beta.SearchHint
+	52, // 11: google.cloud.vectorsearch.v1beta.VectorSearch.distance_metric:type_name -> google.cloud.vectorsearch.v1beta.DistanceMetric
+	53, // 12: google.cloud.vectorsearch.v1beta.SemanticSearch.task_type:type_name -> google.cloud.vectorsearch.v1beta.EmbeddingTaskType
+	6,  // 13: google.cloud.vectorsearch.v1beta.SemanticSearch.output_fields:type_name -> google.cloud.vectorsearch.v1beta.OutputFields
+	51, // 14: google.cloud.vectorsearch.v1beta.SemanticSearch.filter:type_name -> google.protobuf.Struct
+	7,  // 15: google.cloud.vectorsearch.v1beta.SemanticSearch.search_hint:type_name -> google.cloud.vectorsearch.v1beta.SearchHint
+	6,  // 16: google.cloud.vectorsearch.v1beta.TextSearch.output_fields:type_name -> google.cloud.vectorsearch.v1beta.OutputFields
+	51, // 17: google.cloud.vectorsearch.v1beta.TextSearch.filter:type_name -> google.protobuf.Struct
+	12, // 18: google.cloud.vectorsearch.v1beta.TextSearch.structured_query:type_name -> google.cloud.vectorsearch.v1beta.StructuredQuery
+	36, // 19: google.cloud.vectorsearch.v1beta.TextSearch.sorts:type_name -> google.cloud.vectorsearch.v1beta.TextSearch.SortSpec
+	37, // 20: google.cloud.vectorsearch.v1beta.TextSearch.facets:type_name -> google.cloud.vectorsearch.v1beta.TextSearch.FacetSpec
+	13, // 21: google.cloud.vectorsearch.v1beta.StructuredQuery.text:type_name -> google.cloud.vectorsearch.v1beta.TextQuery
+	15, // 22: google.cloud.vectorsearch.v1beta.StructuredQuery.unary:type_name -> google.cloud.vectorsearch.v1beta.UnaryQuery
+	16, // 23: google.cloud.vectorsearch.v1beta.StructuredQuery.combine:type_name -> google.cloud.vectorsearch.v1beta.CombinedQuery
+	2,  // 24: google.cloud.vectorsearch.v1beta.TextQuery.match_type:type_name -> google.cloud.vectorsearch.v1beta.TextQuery.MatchType
+	14, // 25: google.cloud.vectorsearch.v1beta.TextQuery.query_enhancement:type_name -> google.cloud.vectorsearch.v1beta.QueryEnhancement
+	3,  // 26: google.cloud.vectorsearch.v1beta.UnaryQuery.op:type_name -> google.cloud.vectorsearch.v1beta.UnaryQuery.Operator
+	12, // 27: google.cloud.vectorsearch.v1beta.UnaryQuery.sub_query:type_name -> google.cloud.vectorsearch.v1beta.StructuredQuery
+	4,  // 28: google.cloud.vectorsearch.v1beta.CombinedQuery.op:type_name -> google.cloud.vectorsearch.v1beta.CombinedQuery.Operator
+	12, // 29: google.cloud.vectorsearch.v1beta.CombinedQuery.sub_queries:type_name -> google.cloud.vectorsearch.v1beta.StructuredQuery
+	38, // 30: google.cloud.vectorsearch.v1beta.RangeFacet.ranges:type_name -> google.cloud.vectorsearch.v1beta.RangeFacet.Range
+	9,  // 31: google.cloud.vectorsearch.v1beta.SearchDataObjectsRequest.vector_search:type_name -> google.cloud.vectorsearch.v1beta.VectorSearch
+	10, // 32: google.cloud.vectorsearch.v1beta.SearchDataObjectsRequest.semantic_search:type_name -> google.cloud.vectorsearch.v1beta.SemanticSearch
+	11, // 33: google.cloud.vectorsearch.v1beta.SearchDataObjectsRequest.text_search:type_name -> google.cloud.vectorsearch.v1beta.TextSearch
+	54, // 34: google.cloud.vectorsearch.v1beta.SearchResult.data_object:type_name -> google.cloud.vectorsearch.v1beta.DataObject
+	39, // 35: google.cloud.vectorsearch.v1beta.SearchResult.search_result_metadata:type_name -> google.cloud.vectorsearch.v1beta.SearchResult.SearchResultMetadata
+	43, // 36: google.cloud.vectorsearch.v1beta.SearchResponseMetadata.used_index:type_name -> google.cloud.vectorsearch.v1beta.SearchResponseMetadata.IndexInfo
+	55, // 37: google.cloud.vectorsearch.v1beta.SearchResponseMetadata.warnings:type_name -> google.rpc.Status
+	44, // 38: google.cloud.vectorsearch.v1beta.FacetResult.buckets:type_name -> google.cloud.vectorsearch.v1beta.FacetResult.Bucket
+	20, // 39: google.cloud.vectorsearch.v1beta.SearchDataObjectsResponse.results:type_name -> google.cloud.vectorsearch.v1beta.SearchResult
+	21, // 40: google.cloud.vectorsearch.v1beta.SearchDataObjectsResponse.search_response_metadata:type_name -> google.cloud.vectorsearch.v1beta.SearchResponseMetadata
+	22, // 41: google.cloud.vectorsearch.v1beta.SearchDataObjectsResponse.facet_results:type_name -> google.cloud.vectorsearch.v1beta.FacetResult
+	51, // 42: google.cloud.vectorsearch.v1beta.AggregateDataObjectsRequest.filter:type_name -> google.protobuf.Struct
+	0,  // 43: google.cloud.vectorsearch.v1beta.AggregateDataObjectsRequest.aggregate:type_name -> google.cloud.vectorsearch.v1beta.AggregationMethod
+	51, // 44: google.cloud.vectorsearch.v1beta.AggregateDataObjectsResponse.aggregate_results:type_name -> google.protobuf.Struct
+	51, // 45: google.cloud.vectorsearch.v1beta.QueryDataObjectsRequest.filter:type_name -> google.protobuf.Struct
+	6,  // 46: google.cloud.vectorsearch.v1beta.QueryDataObjectsRequest.output_fields:type_name -> google.cloud.vectorsearch.v1beta.OutputFields
+	54, // 47: google.cloud.vectorsearch.v1beta.QueryDataObjectsResponse.data_objects:type_name -> google.cloud.vectorsearch.v1beta.DataObject
+	8,  // 48: google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.searches:type_name -> google.cloud.vectorsearch.v1beta.Search
+	45, // 49: google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.combine:type_name -> google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.CombineResultsOptions
+	46, // 50: google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.metadata_options:type_name -> google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.BatchSearchMetadataOptions
+	30, // 51: google.cloud.vectorsearch.v1beta.Ranker.rrf:type_name -> google.cloud.vectorsearch.v1beta.ReciprocalRankFusion
+	31, // 52: google.cloud.vectorsearch.v1beta.Ranker.vertex_ranker:type_name -> google.cloud.vectorsearch.v1beta.VertexRanker
+	48, // 53: google.cloud.vectorsearch.v1beta.VertexRanker.text_record_spec:type_name -> google.cloud.vectorsearch.v1beta.VertexRanker.TextRecordSpec
+	23, // 54: google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsResponse.results:type_name -> google.cloud.vectorsearch.v1beta.SearchDataObjectsResponse
+	35, // 55: google.cloud.vectorsearch.v1beta.SearchHint.IndexHint.dense_scann_params:type_name -> google.cloud.vectorsearch.v1beta.SearchHint.IndexHint.DenseScannParams
+	1,  // 56: google.cloud.vectorsearch.v1beta.TextSearch.SortSpec.direction:type_name -> google.cloud.vectorsearch.v1beta.TextSearch.SortSpec.Direction
+	17, // 57: google.cloud.vectorsearch.v1beta.TextSearch.FacetSpec.value:type_name -> google.cloud.vectorsearch.v1beta.ValueFacet
+	18, // 58: google.cloud.vectorsearch.v1beta.TextSearch.FacetSpec.range:type_name -> google.cloud.vectorsearch.v1beta.RangeFacet
+	40, // 59: google.cloud.vectorsearch.v1beta.SearchResult.SearchResultMetadata.search_distances:type_name -> google.cloud.vectorsearch.v1beta.SearchResult.SearchResultMetadata.SearchDistance
+	41, // 60: google.cloud.vectorsearch.v1beta.SearchResult.SearchResultMetadata.rrf_ranker_result:type_name -> google.cloud.vectorsearch.v1beta.SearchResult.SearchResultMetadata.RrfRankerResult
+	42, // 61: google.cloud.vectorsearch.v1beta.SearchResult.SearchResultMetadata.vertex_ranker_result:type_name -> google.cloud.vectorsearch.v1beta.SearchResult.SearchResultMetadata.VertexRankerResult
+	38, // 62: google.cloud.vectorsearch.v1beta.FacetResult.Bucket.range:type_name -> google.cloud.vectorsearch.v1beta.RangeFacet.Range
+	29, // 63: google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.CombineResultsOptions.ranker:type_name -> google.cloud.vectorsearch.v1beta.Ranker
+	6,  // 64: google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.CombineResultsOptions.output_fields:type_name -> google.cloud.vectorsearch.v1beta.OutputFields
+	47, // 65: google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.CombineResultsOptions.sorts:type_name -> google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.CombineResultsOptions.SortSpec
+	5,  // 66: google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.CombineResultsOptions.SortSpec.direction:type_name -> google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.CombineResultsOptions.SortSpec.Direction
+	19, // 67: google.cloud.vectorsearch.v1beta.DataObjectSearchService.SearchDataObjects:input_type -> google.cloud.vectorsearch.v1beta.SearchDataObjectsRequest
+	26, // 68: google.cloud.vectorsearch.v1beta.DataObjectSearchService.QueryDataObjects:input_type -> google.cloud.vectorsearch.v1beta.QueryDataObjectsRequest
+	24, // 69: google.cloud.vectorsearch.v1beta.DataObjectSearchService.AggregateDataObjects:input_type -> google.cloud.vectorsearch.v1beta.AggregateDataObjectsRequest
+	28, // 70: google.cloud.vectorsearch.v1beta.DataObjectSearchService.BatchSearchDataObjects:input_type -> google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest
+	23, // 71: google.cloud.vectorsearch.v1beta.DataObjectSearchService.SearchDataObjects:output_type -> google.cloud.vectorsearch.v1beta.SearchDataObjectsResponse
+	27, // 72: google.cloud.vectorsearch.v1beta.DataObjectSearchService.QueryDataObjects:output_type -> google.cloud.vectorsearch.v1beta.QueryDataObjectsResponse
+	25, // 73: google.cloud.vectorsearch.v1beta.DataObjectSearchService.AggregateDataObjects:output_type -> google.cloud.vectorsearch.v1beta.AggregateDataObjectsResponse
+	32, // 74: google.cloud.vectorsearch.v1beta.DataObjectSearchService.BatchSearchDataObjects:output_type -> google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsResponse
+	71, // [71:75] is the sub-list for method output_type
+	67, // [67:71] is the sub-list for method input_type
+	67, // [67:67] is the sub-list for extension type_name
+	67, // [67:67] is the sub-list for extension extendee
+	0,  // [0:67] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_init() }
@@ -2335,32 +4240,57 @@ func file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_init
 	file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[4].OneofWrappers = []any{}
 	file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[5].OneofWrappers = []any{}
 	file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[6].OneofWrappers = []any{
+		(*StructuredQuery_Text)(nil),
+		(*StructuredQuery_Unary)(nil),
+		(*StructuredQuery_Combine)(nil),
+	}
+	file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[13].OneofWrappers = []any{
 		(*SearchDataObjectsRequest_VectorSearch)(nil),
 		(*SearchDataObjectsRequest_SemanticSearch)(nil),
 		(*SearchDataObjectsRequest_TextSearch)(nil),
 	}
-	file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[7].OneofWrappers = []any{}
-	file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[8].OneofWrappers = []any{
+	file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[14].OneofWrappers = []any{}
+	file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[15].OneofWrappers = []any{
 		(*SearchResponseMetadata_UsedIndex)(nil),
 		(*SearchResponseMetadata_UsedKnn)(nil),
 	}
-	file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[15].OneofWrappers = []any{
+	file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[23].OneofWrappers = []any{
 		(*Ranker_Rrf)(nil),
 		(*Ranker_VertexRanker)(nil),
 	}
-	file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[17].OneofWrappers = []any{
+	file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[25].OneofWrappers = []any{
 		(*VertexRanker_TextRecordSpec_)(nil),
 	}
-	file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[19].OneofWrappers = []any{
+	file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[27].OneofWrappers = []any{
 		(*SearchHint_IndexHint_DenseScannParams_)(nil),
+	}
+	file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[29].OneofWrappers = []any{}
+	file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[30].OneofWrappers = []any{
+		(*TextSearch_SortSpec_Field)(nil),
+		(*TextSearch_SortSpec_Relevance)(nil),
+	}
+	file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[31].OneofWrappers = []any{
+		(*TextSearch_FacetSpec_Value)(nil),
+		(*TextSearch_FacetSpec_Range)(nil),
+	}
+	file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[32].OneofWrappers = []any{}
+	file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[34].OneofWrappers = []any{}
+	file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[35].OneofWrappers = []any{}
+	file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[36].OneofWrappers = []any{}
+	file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[38].OneofWrappers = []any{
+		(*FacetResult_Bucket_Value)(nil),
+		(*FacetResult_Bucket_Range)(nil),
+	}
+	file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_msgTypes[41].OneofWrappers = []any{
+		(*BatchSearchDataObjectsRequest_CombineResultsOptions_SortSpec_Field)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDesc), len(file_google_cloud_vectorsearch_v1beta_data_object_search_service_proto_rawDesc)),
-			NumEnums:      1,
-			NumMessages:   25,
+			NumEnums:      6,
+			NumMessages:   43,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

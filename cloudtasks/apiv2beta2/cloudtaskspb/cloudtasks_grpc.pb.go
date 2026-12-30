@@ -199,9 +199,7 @@ type CloudTasksClient interface {
 	//
 	// * For [App Engine queues][google.cloud.tasks.v2beta2.AppEngineHttpTarget],
 	// the maximum task size is
-	//
-	//	100KB.
-	//
+	//   100KB.
 	// * For [pull queues][google.cloud.tasks.v2beta2.PullTarget], the maximum
 	// task size is 1MB.
 	CreateTask(ctx context.Context, in *CreateTaskRequest, opts ...grpc.CallOption) (*Task, error)
@@ -634,9 +632,7 @@ type CloudTasksServer interface {
 	//
 	// * For [App Engine queues][google.cloud.tasks.v2beta2.AppEngineHttpTarget],
 	// the maximum task size is
-	//
-	//	100KB.
-	//
+	//   100KB.
 	// * For [pull queues][google.cloud.tasks.v2beta2.PullTarget], the maximum
 	// task size is 1MB.
 	CreateTask(context.Context, *CreateTaskRequest) (*Task, error)

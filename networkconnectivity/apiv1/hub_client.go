@@ -46,38 +46,43 @@ var newHubClientHook clientHook
 
 // HubCallOptions contains the retry settings for each method of HubClient.
 type HubCallOptions struct {
-	ListHubs           []gax.CallOption
-	GetHub             []gax.CallOption
-	CreateHub          []gax.CallOption
-	UpdateHub          []gax.CallOption
-	DeleteHub          []gax.CallOption
-	ListHubSpokes      []gax.CallOption
-	QueryHubStatus     []gax.CallOption
-	ListSpokes         []gax.CallOption
-	GetSpoke           []gax.CallOption
-	CreateSpoke        []gax.CallOption
-	UpdateSpoke        []gax.CallOption
-	RejectHubSpoke     []gax.CallOption
-	AcceptHubSpoke     []gax.CallOption
-	AcceptSpokeUpdate  []gax.CallOption
-	RejectSpokeUpdate  []gax.CallOption
-	DeleteSpoke        []gax.CallOption
-	GetRouteTable      []gax.CallOption
-	GetRoute           []gax.CallOption
-	ListRoutes         []gax.CallOption
-	ListRouteTables    []gax.CallOption
-	GetGroup           []gax.CallOption
-	ListGroups         []gax.CallOption
-	UpdateGroup        []gax.CallOption
-	GetLocation        []gax.CallOption
-	ListLocations      []gax.CallOption
-	GetIamPolicy       []gax.CallOption
-	SetIamPolicy       []gax.CallOption
-	TestIamPermissions []gax.CallOption
-	CancelOperation    []gax.CallOption
-	DeleteOperation    []gax.CallOption
-	GetOperation       []gax.CallOption
-	ListOperations     []gax.CallOption
+	ListHubs                     []gax.CallOption
+	GetHub                       []gax.CallOption
+	CreateHub                    []gax.CallOption
+	UpdateHub                    []gax.CallOption
+	DeleteHub                    []gax.CallOption
+	ListHubSpokes                []gax.CallOption
+	QueryHubStatus               []gax.CallOption
+	ListSpokes                   []gax.CallOption
+	GetSpoke                     []gax.CallOption
+	CreateSpoke                  []gax.CallOption
+	UpdateSpoke                  []gax.CallOption
+	RejectHubSpoke               []gax.CallOption
+	AcceptHubSpoke               []gax.CallOption
+	AcceptSpokeUpdate            []gax.CallOption
+	RejectSpokeUpdate            []gax.CallOption
+	DeleteSpoke                  []gax.CallOption
+	GetRouteTable                []gax.CallOption
+	GetRoute                     []gax.CallOption
+	ListRoutes                   []gax.CallOption
+	ListRouteTables              []gax.CallOption
+	GetGroup                     []gax.CallOption
+	ListGroups                   []gax.CallOption
+	UpdateGroup                  []gax.CallOption
+	CreateGatewayAdvertisedRoute []gax.CallOption
+	GetGatewayAdvertisedRoute    []gax.CallOption
+	ListGatewayAdvertisedRoutes  []gax.CallOption
+	UpdateGatewayAdvertisedRoute []gax.CallOption
+	DeleteGatewayAdvertisedRoute []gax.CallOption
+	GetLocation                  []gax.CallOption
+	ListLocations                []gax.CallOption
+	GetIamPolicy                 []gax.CallOption
+	SetIamPolicy                 []gax.CallOption
+	TestIamPermissions           []gax.CallOption
+	CancelOperation              []gax.CallOption
+	DeleteOperation              []gax.CallOption
+	GetOperation                 []gax.CallOption
+	ListOperations               []gax.CallOption
 }
 
 func defaultHubGRPCClientOptions() []option.ClientOption {
@@ -319,6 +324,66 @@ func defaultHubCallOptions() *HubCallOptions {
 				})
 			}),
 		},
+		CreateGatewayAdvertisedRoute: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnCodes([]codes.Code{
+					codes.Unavailable,
+				}, gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				})
+			}),
+		},
+		GetGatewayAdvertisedRoute: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnCodes([]codes.Code{
+					codes.Unavailable,
+				}, gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				})
+			}),
+		},
+		ListGatewayAdvertisedRoutes: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnCodes([]codes.Code{
+					codes.Unavailable,
+				}, gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				})
+			}),
+		},
+		UpdateGatewayAdvertisedRoute: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnCodes([]codes.Code{
+					codes.Unavailable,
+				}, gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				})
+			}),
+		},
+		DeleteGatewayAdvertisedRoute: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnCodes([]codes.Code{
+					codes.Unavailable,
+				}, gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				})
+			}),
+		},
 		GetLocation:        []gax.CallOption{},
 		ListLocations:      []gax.CallOption{},
 		GetIamPolicy:       []gax.CallOption{},
@@ -370,6 +435,14 @@ type internalHubClient interface {
 	ListGroups(context.Context, *networkconnectivitypb.ListGroupsRequest, ...gax.CallOption) *GroupIterator
 	UpdateGroup(context.Context, *networkconnectivitypb.UpdateGroupRequest, ...gax.CallOption) (*UpdateGroupOperation, error)
 	UpdateGroupOperation(name string) *UpdateGroupOperation
+	CreateGatewayAdvertisedRoute(context.Context, *networkconnectivitypb.CreateGatewayAdvertisedRouteRequest, ...gax.CallOption) (*CreateGatewayAdvertisedRouteOperation, error)
+	CreateGatewayAdvertisedRouteOperation(name string) *CreateGatewayAdvertisedRouteOperation
+	GetGatewayAdvertisedRoute(context.Context, *networkconnectivitypb.GetGatewayAdvertisedRouteRequest, ...gax.CallOption) (*networkconnectivitypb.GatewayAdvertisedRoute, error)
+	ListGatewayAdvertisedRoutes(context.Context, *networkconnectivitypb.ListGatewayAdvertisedRoutesRequest, ...gax.CallOption) *GatewayAdvertisedRouteIterator
+	UpdateGatewayAdvertisedRoute(context.Context, *networkconnectivitypb.UpdateGatewayAdvertisedRouteRequest, ...gax.CallOption) (*UpdateGatewayAdvertisedRouteOperation, error)
+	UpdateGatewayAdvertisedRouteOperation(name string) *UpdateGatewayAdvertisedRouteOperation
+	DeleteGatewayAdvertisedRoute(context.Context, *networkconnectivitypb.DeleteGatewayAdvertisedRouteRequest, ...gax.CallOption) (*DeleteGatewayAdvertisedRouteOperation, error)
+	DeleteGatewayAdvertisedRouteOperation(name string) *DeleteGatewayAdvertisedRouteOperation
 	GetLocation(context.Context, *locationpb.GetLocationRequest, ...gax.CallOption) (*locationpb.Location, error)
 	ListLocations(context.Context, *locationpb.ListLocationsRequest, ...gax.CallOption) *LocationIterator
 	GetIamPolicy(context.Context, *iampb.GetIamPolicyRequest, ...gax.CallOption) (*iampb.Policy, error)
@@ -613,6 +686,49 @@ func (c *HubClient) UpdateGroupOperation(name string) *UpdateGroupOperation {
 	return c.internalClient.UpdateGroupOperation(name)
 }
 
+// CreateGatewayAdvertisedRoute create a GatewayAdvertisedRoute
+func (c *HubClient) CreateGatewayAdvertisedRoute(ctx context.Context, req *networkconnectivitypb.CreateGatewayAdvertisedRouteRequest, opts ...gax.CallOption) (*CreateGatewayAdvertisedRouteOperation, error) {
+	return c.internalClient.CreateGatewayAdvertisedRoute(ctx, req, opts...)
+}
+
+// CreateGatewayAdvertisedRouteOperation returns a new CreateGatewayAdvertisedRouteOperation from a given name.
+// The name must be that of a previously created CreateGatewayAdvertisedRouteOperation, possibly from a different process.
+func (c *HubClient) CreateGatewayAdvertisedRouteOperation(name string) *CreateGatewayAdvertisedRouteOperation {
+	return c.internalClient.CreateGatewayAdvertisedRouteOperation(name)
+}
+
+// GetGatewayAdvertisedRoute get a GatewayAdvertisedRoute
+func (c *HubClient) GetGatewayAdvertisedRoute(ctx context.Context, req *networkconnectivitypb.GetGatewayAdvertisedRouteRequest, opts ...gax.CallOption) (*networkconnectivitypb.GatewayAdvertisedRoute, error) {
+	return c.internalClient.GetGatewayAdvertisedRoute(ctx, req, opts...)
+}
+
+// ListGatewayAdvertisedRoutes list GatewayAdvertisedRoutes
+func (c *HubClient) ListGatewayAdvertisedRoutes(ctx context.Context, req *networkconnectivitypb.ListGatewayAdvertisedRoutesRequest, opts ...gax.CallOption) *GatewayAdvertisedRouteIterator {
+	return c.internalClient.ListGatewayAdvertisedRoutes(ctx, req, opts...)
+}
+
+// UpdateGatewayAdvertisedRoute update a GatewayAdvertisedRoute
+func (c *HubClient) UpdateGatewayAdvertisedRoute(ctx context.Context, req *networkconnectivitypb.UpdateGatewayAdvertisedRouteRequest, opts ...gax.CallOption) (*UpdateGatewayAdvertisedRouteOperation, error) {
+	return c.internalClient.UpdateGatewayAdvertisedRoute(ctx, req, opts...)
+}
+
+// UpdateGatewayAdvertisedRouteOperation returns a new UpdateGatewayAdvertisedRouteOperation from a given name.
+// The name must be that of a previously created UpdateGatewayAdvertisedRouteOperation, possibly from a different process.
+func (c *HubClient) UpdateGatewayAdvertisedRouteOperation(name string) *UpdateGatewayAdvertisedRouteOperation {
+	return c.internalClient.UpdateGatewayAdvertisedRouteOperation(name)
+}
+
+// DeleteGatewayAdvertisedRoute delete a GatewayAdvertisedRoute
+func (c *HubClient) DeleteGatewayAdvertisedRoute(ctx context.Context, req *networkconnectivitypb.DeleteGatewayAdvertisedRouteRequest, opts ...gax.CallOption) (*DeleteGatewayAdvertisedRouteOperation, error) {
+	return c.internalClient.DeleteGatewayAdvertisedRoute(ctx, req, opts...)
+}
+
+// DeleteGatewayAdvertisedRouteOperation returns a new DeleteGatewayAdvertisedRouteOperation from a given name.
+// The name must be that of a previously created DeleteGatewayAdvertisedRouteOperation, possibly from a different process.
+func (c *HubClient) DeleteGatewayAdvertisedRouteOperation(name string) *DeleteGatewayAdvertisedRouteOperation {
+	return c.internalClient.DeleteGatewayAdvertisedRouteOperation(name)
+}
+
 // GetLocation gets information about a location.
 func (c *HubClient) GetLocation(ctx context.Context, req *locationpb.GetLocationRequest, opts ...gax.CallOption) (*locationpb.Location, error) {
 	return c.internalClient.GetLocation(ctx, req, opts...)
@@ -776,6 +892,11 @@ func NewHubClient(ctx context.Context, opts ...option.ClientOption) (*HubClient,
 		client.CallOptions.GetGroup = append(client.CallOptions.GetGroup, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListGroups = append(client.CallOptions.ListGroups, gax.WithClientMetrics(metrics))
 		client.CallOptions.UpdateGroup = append(client.CallOptions.UpdateGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateGatewayAdvertisedRoute = append(client.CallOptions.CreateGatewayAdvertisedRoute, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetGatewayAdvertisedRoute = append(client.CallOptions.GetGatewayAdvertisedRoute, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListGatewayAdvertisedRoutes = append(client.CallOptions.ListGatewayAdvertisedRoutes, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateGatewayAdvertisedRoute = append(client.CallOptions.UpdateGatewayAdvertisedRoute, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteGatewayAdvertisedRoute = append(client.CallOptions.DeleteGatewayAdvertisedRoute, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
@@ -786,10 +907,113 @@ func NewHubClient(ctx context.Context, opts ...option.ClientOption) (*HubClient,
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "networkconnectivity",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/networkconnectivity/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "networkconnectivity.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListHubs = append(client.CallOptions.ListHubs, gax.WithClientTracing(tracing))
+		client.CallOptions.GetHub = append(client.CallOptions.GetHub, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateHub = append(client.CallOptions.CreateHub, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateHub = append(client.CallOptions.UpdateHub, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteHub = append(client.CallOptions.DeleteHub, gax.WithClientTracing(tracing))
+		client.CallOptions.ListHubSpokes = append(client.CallOptions.ListHubSpokes, gax.WithClientTracing(tracing))
+		client.CallOptions.QueryHubStatus = append(client.CallOptions.QueryHubStatus, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSpokes = append(client.CallOptions.ListSpokes, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSpoke = append(client.CallOptions.GetSpoke, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSpoke = append(client.CallOptions.CreateSpoke, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSpoke = append(client.CallOptions.UpdateSpoke, gax.WithClientTracing(tracing))
+		client.CallOptions.RejectHubSpoke = append(client.CallOptions.RejectHubSpoke, gax.WithClientTracing(tracing))
+		client.CallOptions.AcceptHubSpoke = append(client.CallOptions.AcceptHubSpoke, gax.WithClientTracing(tracing))
+		client.CallOptions.AcceptSpokeUpdate = append(client.CallOptions.AcceptSpokeUpdate, gax.WithClientTracing(tracing))
+		client.CallOptions.RejectSpokeUpdate = append(client.CallOptions.RejectSpokeUpdate, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSpoke = append(client.CallOptions.DeleteSpoke, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRouteTable = append(client.CallOptions.GetRouteTable, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRoute = append(client.CallOptions.GetRoute, gax.WithClientTracing(tracing))
+		client.CallOptions.ListRoutes = append(client.CallOptions.ListRoutes, gax.WithClientTracing(tracing))
+		client.CallOptions.ListRouteTables = append(client.CallOptions.ListRouteTables, gax.WithClientTracing(tracing))
+		client.CallOptions.GetGroup = append(client.CallOptions.GetGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.ListGroups = append(client.CallOptions.ListGroups, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateGroup = append(client.CallOptions.UpdateGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateGatewayAdvertisedRoute = append(client.CallOptions.CreateGatewayAdvertisedRoute, gax.WithClientTracing(tracing))
+		client.CallOptions.GetGatewayAdvertisedRoute = append(client.CallOptions.GetGatewayAdvertisedRoute, gax.WithClientTracing(tracing))
+		client.CallOptions.ListGatewayAdvertisedRoutes = append(client.CallOptions.ListGatewayAdvertisedRoutes, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateGatewayAdvertisedRoute = append(client.CallOptions.UpdateGatewayAdvertisedRoute, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteGatewayAdvertisedRoute = append(client.CallOptions.DeleteGatewayAdvertisedRoute, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "networkconnectivity",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/networkconnectivity/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "networkconnectivity.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListHubs = append(client.CallOptions.ListHubs, gax.WithClientLogging(logging))
+		client.CallOptions.GetHub = append(client.CallOptions.GetHub, gax.WithClientLogging(logging))
+		client.CallOptions.CreateHub = append(client.CallOptions.CreateHub, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateHub = append(client.CallOptions.UpdateHub, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteHub = append(client.CallOptions.DeleteHub, gax.WithClientLogging(logging))
+		client.CallOptions.ListHubSpokes = append(client.CallOptions.ListHubSpokes, gax.WithClientLogging(logging))
+		client.CallOptions.QueryHubStatus = append(client.CallOptions.QueryHubStatus, gax.WithClientLogging(logging))
+		client.CallOptions.ListSpokes = append(client.CallOptions.ListSpokes, gax.WithClientLogging(logging))
+		client.CallOptions.GetSpoke = append(client.CallOptions.GetSpoke, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSpoke = append(client.CallOptions.CreateSpoke, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSpoke = append(client.CallOptions.UpdateSpoke, gax.WithClientLogging(logging))
+		client.CallOptions.RejectHubSpoke = append(client.CallOptions.RejectHubSpoke, gax.WithClientLogging(logging))
+		client.CallOptions.AcceptHubSpoke = append(client.CallOptions.AcceptHubSpoke, gax.WithClientLogging(logging))
+		client.CallOptions.AcceptSpokeUpdate = append(client.CallOptions.AcceptSpokeUpdate, gax.WithClientLogging(logging))
+		client.CallOptions.RejectSpokeUpdate = append(client.CallOptions.RejectSpokeUpdate, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSpoke = append(client.CallOptions.DeleteSpoke, gax.WithClientLogging(logging))
+		client.CallOptions.GetRouteTable = append(client.CallOptions.GetRouteTable, gax.WithClientLogging(logging))
+		client.CallOptions.GetRoute = append(client.CallOptions.GetRoute, gax.WithClientLogging(logging))
+		client.CallOptions.ListRoutes = append(client.CallOptions.ListRoutes, gax.WithClientLogging(logging))
+		client.CallOptions.ListRouteTables = append(client.CallOptions.ListRouteTables, gax.WithClientLogging(logging))
+		client.CallOptions.GetGroup = append(client.CallOptions.GetGroup, gax.WithClientLogging(logging))
+		client.CallOptions.ListGroups = append(client.CallOptions.ListGroups, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateGroup = append(client.CallOptions.UpdateGroup, gax.WithClientLogging(logging))
+		client.CallOptions.CreateGatewayAdvertisedRoute = append(client.CallOptions.CreateGatewayAdvertisedRoute, gax.WithClientLogging(logging))
+		client.CallOptions.GetGatewayAdvertisedRoute = append(client.CallOptions.GetGatewayAdvertisedRoute, gax.WithClientLogging(logging))
+		client.CallOptions.ListGatewayAdvertisedRoutes = append(client.CallOptions.ListGatewayAdvertisedRoutes, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateGatewayAdvertisedRoute = append(client.CallOptions.UpdateGatewayAdvertisedRoute, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteGatewayAdvertisedRoute = append(client.CallOptions.DeleteGatewayAdvertisedRoute, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -833,9 +1057,6 @@ func (c *hubGRPCClient) ListHubs(ctx context.Context, req *networkconnectivitypb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networkconnectivity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1.HubService/ListHubs")
 	}
@@ -885,9 +1106,6 @@ func (c *hubGRPCClient) GetHub(ctx context.Context, req *networkconnectivitypb.G
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networkconnectivity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1.HubService/GetHub")
 	}
@@ -909,9 +1127,6 @@ func (c *hubGRPCClient) CreateHub(ctx context.Context, req *networkconnectivityp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networkconnectivity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1.HubService/CreateHub")
 	}
@@ -966,9 +1181,6 @@ func (c *hubGRPCClient) DeleteHub(ctx context.Context, req *networkconnectivityp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networkconnectivity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1.HubService/DeleteHub")
 	}
@@ -996,9 +1208,6 @@ func (c *hubGRPCClient) ListHubSpokes(ctx context.Context, req *networkconnectiv
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networkconnectivity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1.HubService/ListHubSpokes")
 	}
@@ -1048,9 +1257,6 @@ func (c *hubGRPCClient) QueryHubStatus(ctx context.Context, req *networkconnecti
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networkconnectivity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1.HubService/QueryHubStatus")
 	}
@@ -1100,9 +1306,6 @@ func (c *hubGRPCClient) ListSpokes(ctx context.Context, req *networkconnectivity
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networkconnectivity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1.HubService/ListSpokes")
 	}
@@ -1152,9 +1355,6 @@ func (c *hubGRPCClient) GetSpoke(ctx context.Context, req *networkconnectivitypb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networkconnectivity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1.HubService/GetSpoke")
 	}
@@ -1176,9 +1376,6 @@ func (c *hubGRPCClient) CreateSpoke(ctx context.Context, req *networkconnectivit
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networkconnectivity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1.HubService/CreateSpoke")
 	}
@@ -1233,9 +1430,6 @@ func (c *hubGRPCClient) RejectHubSpoke(ctx context.Context, req *networkconnecti
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networkconnectivity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1.HubService/RejectHubSpoke")
 	}
@@ -1263,9 +1457,6 @@ func (c *hubGRPCClient) AcceptHubSpoke(ctx context.Context, req *networkconnecti
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networkconnectivity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1.HubService/AcceptHubSpoke")
 	}
@@ -1293,9 +1484,6 @@ func (c *hubGRPCClient) AcceptSpokeUpdate(ctx context.Context, req *networkconne
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networkconnectivity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1.HubService/AcceptSpokeUpdate")
 	}
@@ -1323,9 +1511,6 @@ func (c *hubGRPCClient) RejectSpokeUpdate(ctx context.Context, req *networkconne
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networkconnectivity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1.HubService/RejectSpokeUpdate")
 	}
@@ -1353,9 +1538,6 @@ func (c *hubGRPCClient) DeleteSpoke(ctx context.Context, req *networkconnectivit
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networkconnectivity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1.HubService/DeleteSpoke")
 	}
@@ -1383,9 +1565,6 @@ func (c *hubGRPCClient) GetRouteTable(ctx context.Context, req *networkconnectiv
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networkconnectivity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1.HubService/GetRouteTable")
 	}
@@ -1407,9 +1586,6 @@ func (c *hubGRPCClient) GetRoute(ctx context.Context, req *networkconnectivitypb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networkconnectivity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1.HubService/GetRoute")
 	}
@@ -1431,9 +1607,6 @@ func (c *hubGRPCClient) ListRoutes(ctx context.Context, req *networkconnectivity
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networkconnectivity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1.HubService/ListRoutes")
 	}
@@ -1483,9 +1656,6 @@ func (c *hubGRPCClient) ListRouteTables(ctx context.Context, req *networkconnect
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networkconnectivity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1.HubService/ListRouteTables")
 	}
@@ -1535,9 +1705,6 @@ func (c *hubGRPCClient) GetGroup(ctx context.Context, req *networkconnectivitypb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networkconnectivity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1.HubService/GetGroup")
 	}
@@ -1559,9 +1726,6 @@ func (c *hubGRPCClient) ListGroups(ctx context.Context, req *networkconnectivity
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networkconnectivity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1.HubService/ListGroups")
 	}
@@ -1629,6 +1793,157 @@ func (c *hubGRPCClient) UpdateGroup(ctx context.Context, req *networkconnectivit
 		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
 	}
 	return &UpdateGroupOperation{
+		lro: lro,
+	}, nil
+}
+
+func (c *hubGRPCClient) CreateGatewayAdvertisedRoute(ctx context.Context, req *networkconnectivitypb.CreateGatewayAdvertisedRouteRequest, opts ...gax.CallOption) (*CreateGatewayAdvertisedRouteOperation, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1.HubService/CreateGatewayAdvertisedRoute")
+	}
+	opts = append((*c.CallOptions).CreateGatewayAdvertisedRoute[0:len((*c.CallOptions).CreateGatewayAdvertisedRoute):len((*c.CallOptions).CreateGatewayAdvertisedRoute)], opts...)
+	var resp *longrunningpb.Operation
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.hubClient.CreateGatewayAdvertisedRoute, req, settings.GRPC, c.logger, "CreateGatewayAdvertisedRoute")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*networkconnectivity.CreateGatewayAdvertisedRouteOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &CreateGatewayAdvertisedRouteOperation{
+		lro: lro,
+	}, nil
+}
+
+func (c *hubGRPCClient) GetGatewayAdvertisedRoute(ctx context.Context, req *networkconnectivitypb.GetGatewayAdvertisedRouteRequest, opts ...gax.CallOption) (*networkconnectivitypb.GatewayAdvertisedRoute, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1.HubService/GetGatewayAdvertisedRoute")
+	}
+	opts = append((*c.CallOptions).GetGatewayAdvertisedRoute[0:len((*c.CallOptions).GetGatewayAdvertisedRoute):len((*c.CallOptions).GetGatewayAdvertisedRoute)], opts...)
+	var resp *networkconnectivitypb.GatewayAdvertisedRoute
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.hubClient.GetGatewayAdvertisedRoute, req, settings.GRPC, c.logger, "GetGatewayAdvertisedRoute")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+func (c *hubGRPCClient) ListGatewayAdvertisedRoutes(ctx context.Context, req *networkconnectivitypb.ListGatewayAdvertisedRoutesRequest, opts ...gax.CallOption) *GatewayAdvertisedRouteIterator {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1.HubService/ListGatewayAdvertisedRoutes")
+	}
+	opts = append((*c.CallOptions).ListGatewayAdvertisedRoutes[0:len((*c.CallOptions).ListGatewayAdvertisedRoutes):len((*c.CallOptions).ListGatewayAdvertisedRoutes)], opts...)
+	it := &GatewayAdvertisedRouteIterator{}
+	req = proto.CloneOf(req)
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*networkconnectivitypb.GatewayAdvertisedRoute, string, error) {
+		resp := &networkconnectivitypb.ListGatewayAdvertisedRoutesResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			var err error
+			resp, err = executeRPC(ctx, c.hubClient.ListGatewayAdvertisedRoutes, req, settings.GRPC, c.logger, "ListGatewayAdvertisedRoutes")
+			return err
+		}, opts...)
+		if err != nil {
+			return nil, "", err
+		}
+
+		it.Response = resp
+		return resp.GetGatewayAdvertisedRoutes(), resp.GetNextPageToken(), nil
+	}
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+func (c *hubGRPCClient) UpdateGatewayAdvertisedRoute(ctx context.Context, req *networkconnectivitypb.UpdateGatewayAdvertisedRouteRequest, opts ...gax.CallOption) (*UpdateGatewayAdvertisedRouteOperation, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "gateway_advertised_route.name", url.QueryEscape(req.GetGatewayAdvertisedRoute().GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1.HubService/UpdateGatewayAdvertisedRoute")
+	}
+	opts = append((*c.CallOptions).UpdateGatewayAdvertisedRoute[0:len((*c.CallOptions).UpdateGatewayAdvertisedRoute):len((*c.CallOptions).UpdateGatewayAdvertisedRoute)], opts...)
+	var resp *longrunningpb.Operation
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.hubClient.UpdateGatewayAdvertisedRoute, req, settings.GRPC, c.logger, "UpdateGatewayAdvertisedRoute")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*networkconnectivity.UpdateGatewayAdvertisedRouteOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &UpdateGatewayAdvertisedRouteOperation{
+		lro: lro,
+	}, nil
+}
+
+func (c *hubGRPCClient) DeleteGatewayAdvertisedRoute(ctx context.Context, req *networkconnectivitypb.DeleteGatewayAdvertisedRouteRequest, opts ...gax.CallOption) (*DeleteGatewayAdvertisedRouteOperation, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1.HubService/DeleteGatewayAdvertisedRoute")
+	}
+	opts = append((*c.CallOptions).DeleteGatewayAdvertisedRoute[0:len((*c.CallOptions).DeleteGatewayAdvertisedRoute):len((*c.CallOptions).DeleteGatewayAdvertisedRoute)], opts...)
+	var resp *longrunningpb.Operation
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.hubClient.DeleteGatewayAdvertisedRoute, req, settings.GRPC, c.logger, "DeleteGatewayAdvertisedRoute")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*networkconnectivity.DeleteGatewayAdvertisedRouteOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &DeleteGatewayAdvertisedRouteOperation{
 		lro: lro,
 	}, nil
 }
@@ -1708,9 +2023,6 @@ func (c *hubGRPCClient) GetIamPolicy(ctx context.Context, req *iampb.GetIamPolic
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/GetIamPolicy")
 	}
@@ -1732,9 +2044,6 @@ func (c *hubGRPCClient) SetIamPolicy(ctx context.Context, req *iampb.SetIamPolic
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/SetIamPolicy")
 	}
@@ -1756,9 +2065,6 @@ func (c *hubGRPCClient) TestIamPermissions(ctx context.Context, req *iampb.TestI
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/TestIamPermissions")
 	}
@@ -1895,6 +2201,14 @@ func (c *hubGRPCClient) AcceptSpokeUpdateOperation(name string) *AcceptSpokeUpda
 	}
 }
 
+// CreateGatewayAdvertisedRouteOperation returns a new CreateGatewayAdvertisedRouteOperation from a given name.
+// The name must be that of a previously created CreateGatewayAdvertisedRouteOperation, possibly from a different process.
+func (c *hubGRPCClient) CreateGatewayAdvertisedRouteOperation(name string) *CreateGatewayAdvertisedRouteOperation {
+	return &CreateGatewayAdvertisedRouteOperation{
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*networkconnectivity.CreateGatewayAdvertisedRouteOperation"),
+	}
+}
+
 // CreateHubOperation returns a new CreateHubOperation from a given name.
 // The name must be that of a previously created CreateHubOperation, possibly from a different process.
 func (c *hubGRPCClient) CreateHubOperation(name string) *CreateHubOperation {
@@ -1908,6 +2222,14 @@ func (c *hubGRPCClient) CreateHubOperation(name string) *CreateHubOperation {
 func (c *hubGRPCClient) CreateSpokeOperation(name string) *CreateSpokeOperation {
 	return &CreateSpokeOperation{
 		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*networkconnectivity.CreateSpokeOperation"),
+	}
+}
+
+// DeleteGatewayAdvertisedRouteOperation returns a new DeleteGatewayAdvertisedRouteOperation from a given name.
+// The name must be that of a previously created DeleteGatewayAdvertisedRouteOperation, possibly from a different process.
+func (c *hubGRPCClient) DeleteGatewayAdvertisedRouteOperation(name string) *DeleteGatewayAdvertisedRouteOperation {
+	return &DeleteGatewayAdvertisedRouteOperation{
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*networkconnectivity.DeleteGatewayAdvertisedRouteOperation"),
 	}
 }
 
@@ -1940,6 +2262,14 @@ func (c *hubGRPCClient) RejectHubSpokeOperation(name string) *RejectHubSpokeOper
 func (c *hubGRPCClient) RejectSpokeUpdateOperation(name string) *RejectSpokeUpdateOperation {
 	return &RejectSpokeUpdateOperation{
 		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*networkconnectivity.RejectSpokeUpdateOperation"),
+	}
+}
+
+// UpdateGatewayAdvertisedRouteOperation returns a new UpdateGatewayAdvertisedRouteOperation from a given name.
+// The name must be that of a previously created UpdateGatewayAdvertisedRouteOperation, possibly from a different process.
+func (c *hubGRPCClient) UpdateGatewayAdvertisedRouteOperation(name string) *UpdateGatewayAdvertisedRouteOperation {
+	return &UpdateGatewayAdvertisedRouteOperation{
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*networkconnectivity.UpdateGatewayAdvertisedRouteOperation"),
 	}
 }
 

@@ -157,9 +157,7 @@ func defaultDirectAccessRESTCallOptions() *DirectAccessCallOptions {
 		UpdateDeviceSession: []gax.CallOption{
 			gax.WithTimeout(20000 * time.Millisecond),
 		},
-		AdbConnect: []gax.CallOption{
-			gax.WithTimeout(1800000 * time.Millisecond),
-		},
+		AdbConnect: []gax.CallOption{},
 	}
 }
 
@@ -346,6 +344,43 @@ func NewDirectAccessClient(ctx context.Context, opts ...option.ClientOption) (*D
 		client.CallOptions.UpdateDeviceSession = append(client.CallOptions.UpdateDeviceSession, gax.WithClientMetrics(metrics))
 		client.CallOptions.AdbConnect = append(client.CallOptions.AdbConnect, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "devicestreaming",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/devicestreaming/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "devicestreaming.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateDeviceSession = append(client.CallOptions.CreateDeviceSession, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDeviceSessions = append(client.CallOptions.ListDeviceSessions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDeviceSession = append(client.CallOptions.GetDeviceSession, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelDeviceSession = append(client.CallOptions.CancelDeviceSession, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDeviceSession = append(client.CallOptions.UpdateDeviceSession, gax.WithClientTracing(tracing))
+		client.CallOptions.AdbConnect = append(client.CallOptions.AdbConnect, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "devicestreaming",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/devicestreaming/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "devicestreaming.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateDeviceSession = append(client.CallOptions.CreateDeviceSession, gax.WithClientLogging(logging))
+		client.CallOptions.ListDeviceSessions = append(client.CallOptions.ListDeviceSessions, gax.WithClientLogging(logging))
+		client.CallOptions.GetDeviceSession = append(client.CallOptions.GetDeviceSession, gax.WithClientLogging(logging))
+		client.CallOptions.CancelDeviceSession = append(client.CallOptions.CancelDeviceSession, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDeviceSession = append(client.CallOptions.UpdateDeviceSession, gax.WithClientLogging(logging))
+		client.CallOptions.AdbConnect = append(client.CallOptions.AdbConnect, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -423,11 +458,11 @@ func NewDirectAccessRESTClient(ctx context.Context, opts ...option.ClientOption)
 		return nil, err
 	}
 
-	callOpts := defaultDirectAccessRESTCallOptions()
+	client := DirectAccessClient{CallOptions: defaultDirectAccessRESTCallOptions()}
 	c := &directAccessRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -444,15 +479,53 @@ func NewDirectAccessRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.CreateDeviceSession = append(callOpts.CreateDeviceSession, gax.WithClientMetrics(metrics))
-		callOpts.ListDeviceSessions = append(callOpts.ListDeviceSessions, gax.WithClientMetrics(metrics))
-		callOpts.GetDeviceSession = append(callOpts.GetDeviceSession, gax.WithClientMetrics(metrics))
-		callOpts.CancelDeviceSession = append(callOpts.CancelDeviceSession, gax.WithClientMetrics(metrics))
-		callOpts.UpdateDeviceSession = append(callOpts.UpdateDeviceSession, gax.WithClientMetrics(metrics))
-		callOpts.AdbConnect = append(callOpts.AdbConnect, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateDeviceSession = append(client.CallOptions.CreateDeviceSession, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDeviceSessions = append(client.CallOptions.ListDeviceSessions, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDeviceSession = append(client.CallOptions.GetDeviceSession, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelDeviceSession = append(client.CallOptions.CancelDeviceSession, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateDeviceSession = append(client.CallOptions.UpdateDeviceSession, gax.WithClientMetrics(metrics))
+		client.CallOptions.AdbConnect = append(client.CallOptions.AdbConnect, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "devicestreaming",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/devicestreaming/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "devicestreaming.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateDeviceSession = append(client.CallOptions.CreateDeviceSession, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDeviceSessions = append(client.CallOptions.ListDeviceSessions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDeviceSession = append(client.CallOptions.GetDeviceSession, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelDeviceSession = append(client.CallOptions.CancelDeviceSession, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDeviceSession = append(client.CallOptions.UpdateDeviceSession, gax.WithClientTracing(tracing))
+		client.CallOptions.AdbConnect = append(client.CallOptions.AdbConnect, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "devicestreaming",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/devicestreaming/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "devicestreaming.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateDeviceSession = append(client.CallOptions.CreateDeviceSession, gax.WithClientLogging(logging))
+		client.CallOptions.ListDeviceSessions = append(client.CallOptions.ListDeviceSessions, gax.WithClientLogging(logging))
+		client.CallOptions.GetDeviceSession = append(client.CallOptions.GetDeviceSession, gax.WithClientLogging(logging))
+		client.CallOptions.CancelDeviceSession = append(client.CallOptions.CancelDeviceSession, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDeviceSession = append(client.CallOptions.UpdateDeviceSession, gax.WithClientLogging(logging))
+		client.CallOptions.AdbConnect = append(client.CallOptions.AdbConnect, gax.WithClientLogging(logging))
 	}
 
-	return &DirectAccessClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultDirectAccessRESTClientOptions() []option.ClientOption {
@@ -497,9 +570,6 @@ func (c *directAccessGRPCClient) CreateDeviceSession(ctx context.Context, req *d
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//devicestreaming.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.devicestreaming.v1.DirectAccessService/CreateDeviceSession")
 	}
@@ -521,9 +591,6 @@ func (c *directAccessGRPCClient) ListDeviceSessions(ctx context.Context, req *de
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//devicestreaming.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.devicestreaming.v1.DirectAccessService/ListDeviceSessions")
 	}
@@ -573,9 +640,6 @@ func (c *directAccessGRPCClient) GetDeviceSession(ctx context.Context, req *devi
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//devicestreaming.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.devicestreaming.v1.DirectAccessService/GetDeviceSession")
 	}
@@ -597,9 +661,6 @@ func (c *directAccessGRPCClient) CancelDeviceSession(ctx context.Context, req *d
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//devicestreaming.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.devicestreaming.v1.DirectAccessService/CancelDeviceSession")
 	}
@@ -666,6 +727,11 @@ func (c *directAccessRESTClient) CreateDeviceSession(ctx context.Context, req *d
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/deviceSessions", req.GetParent())
 
 	params := url.Values{}
@@ -682,9 +748,6 @@ func (c *directAccessRESTClient) CreateDeviceSession(ctx context.Context, req *d
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//devicestreaming.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.devicestreaming.v1.DirectAccessService/CreateDeviceSession")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*}/deviceSessions")
@@ -722,6 +785,11 @@ func (c *directAccessRESTClient) CreateDeviceSession(ctx context.Context, req *d
 
 // ListDeviceSessions lists DeviceSessions owned by the project user.
 func (c *directAccessRESTClient) ListDeviceSessions(ctx context.Context, req *devicestreamingpb.ListDeviceSessionsRequest, opts ...gax.CallOption) *DeviceSessionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.devicestreaming.v1.DirectAccessService/ListDeviceSessions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*}/deviceSessions")
+	}
+	opts = append((*c.CallOptions).ListDeviceSessions[0:len((*c.CallOptions).ListDeviceSessions):len((*c.CallOptions).ListDeviceSessions)], opts...)
 	it := &DeviceSessionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -737,6 +805,11 @@ func (c *directAccessRESTClient) ListDeviceSessions(ctx context.Context, req *de
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/deviceSessions", req.GetParent())
@@ -756,7 +829,10 @@ func (c *directAccessRESTClient) ListDeviceSessions(ctx context.Context, req *de
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -766,6 +842,7 @@ func (c *directAccessRESTClient) ListDeviceSessions(ctx context.Context, req *de
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDeviceSessions")
@@ -809,6 +886,11 @@ func (c *directAccessRESTClient) GetDeviceSession(ctx context.Context, req *devi
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -822,9 +904,6 @@ func (c *directAccessRESTClient) GetDeviceSession(ctx context.Context, req *devi
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//devicestreaming.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.devicestreaming.v1.DirectAccessService/GetDeviceSession")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/deviceSessions/*}")
@@ -876,6 +955,11 @@ func (c *directAccessRESTClient) CancelDeviceSession(ctx context.Context, req *d
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:cancel", req.GetName())
 
 	params := url.Values{}
@@ -889,13 +973,11 @@ func (c *directAccessRESTClient) CancelDeviceSession(ctx context.Context, req *d
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//devicestreaming.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.devicestreaming.v1.DirectAccessService/CancelDeviceSession")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/deviceSessions/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelDeviceSession[0:len((*c.CallOptions).CancelDeviceSession):len((*c.CallOptions).CancelDeviceSession)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -924,6 +1006,11 @@ func (c *directAccessRESTClient) UpdateDeviceSession(ctx context.Context, req *d
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetDeviceSession().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetDeviceSession().GetName())

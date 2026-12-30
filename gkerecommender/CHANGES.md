@@ -1,5 +1,40 @@
 # Changes
 
+## [1.4.0](https://github.com/googleapis/google-cloud-go/compare/gkerecommender/v1.3.0...gkerecommender/v1.4.0) (2026-12-16)
+
+
+### Features
+
+* **all:** Bump gapic-generator-go to v0.67.1 ([#21174](https://github.com/googleapis/google-cloud-go/issues/21174)) ([1d5c1dd](https://github.com/googleapis/google-cloud-go/commit/1d5c1ddf7ddb3443c14500a552f1cd6c83256a97))
+
+## [1.3.0](https://github.com/googleapis/google-cloud-go/compare/gkerecommender/v1.2.1...gkerecommender/v1.3.0) (2026-12-03)
+
+
+### Features
+
+* Update API sources and regenerate ([#21069](https://github.com/googleapis/google-cloud-go/issues/21069)) ([fa8f493](https://github.com/googleapis/google-cloud-go/commit/fa8f4939cab028493cc37c49b24c49044a6439eb))
+
+## [1.2.1](https://github.com/googleapis/google-cloud-go/compare/gkerecommender/v1.2.0...gkerecommender/v1.2.1) (2026-10-28)
+
+
+### Bug Fixes
+
+* Adds additional validation for REST RPC requests ([#20753](https://github.com/googleapis/google-cloud-go/issues/20753)) ([7827181](https://github.com/googleapis/google-cloud-go/commit/7827181e7cb653fb69645c538b162b2c7490b0bb))
+
+## [1.2.0](https://github.com/googleapis/google-cloud-go/compare/gkerecommender/v1.1.0...gkerecommender/v1.2.0) (2026-10-22)
+
+
+### Features
+
+* Update API sources and regenerate ([#20728](https://github.com/googleapis/google-cloud-go/issues/20728)) ([ab1da9d](https://github.com/googleapis/google-cloud-go/commit/ab1da9d200416594ae18fa7a2944961f1c92c928))
+
+## [1.1.0](https://github.com/googleapis/google-cloud-go/compare/gkerecommender/v1.0.0...gkerecommender/v1.1.0) (2026-09-23)
+
+
+### Features
+
+* **all:** Update supported go versions ([#20520](https://github.com/googleapis/google-cloud-go/issues/20520)) ([90413d3](https://github.com/googleapis/google-cloud-go/commit/90413d3e9d381ef4b92e3c496d98b023c5b2d8cc))
+
 ## [1.0.0](https://github.com/googleapis/google-cloud-go/releases/tag/gkerecommender%2Fv1.0.0) (2026-05-08)
 
 ## [0.6.0](https://github.com/googleapis/google-cloud-go/releases/tag/gkerecommender%2Fv0.6.0) (2026-05-07)
@@ -17,4 +52,3 @@
 ### Features
 
 * add new clients (#13238) ([8f604ff](https://github.com/googleapis/google-cloud-go/commit/8f604ff61c8dd3247111665288ce6f2249a2b19a))
-

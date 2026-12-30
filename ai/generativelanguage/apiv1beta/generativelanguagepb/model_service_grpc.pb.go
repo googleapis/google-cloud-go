@@ -69,8 +69,7 @@ type ModelServiceClient interface {
 	//
 	// Access status and results through the Operations service.
 	// Example:
-	//
-	//	GET /v1/tunedModels/az2mb0bpw6i/operations/000-111-222
+	//   GET /v1/tunedModels/az2mb0bpw6i/operations/000-111-222
 	CreateTunedModel(ctx context.Context, in *CreateTunedModelRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
 	// Updates a tuned model.
 	UpdateTunedModel(ctx context.Context, in *UpdateTunedModelRequest, opts ...grpc.CallOption) (*TunedModel, error)
@@ -173,8 +172,7 @@ type ModelServiceServer interface {
 	//
 	// Access status and results through the Operations service.
 	// Example:
-	//
-	//	GET /v1/tunedModels/az2mb0bpw6i/operations/000-111-222
+	//   GET /v1/tunedModels/az2mb0bpw6i/operations/000-111-222
 	CreateTunedModel(context.Context, *CreateTunedModelRequest) (*longrunningpb.Operation, error)
 	// Updates a tuned model.
 	UpdateTunedModel(context.Context, *UpdateTunedModelRequest) (*TunedModel, error)

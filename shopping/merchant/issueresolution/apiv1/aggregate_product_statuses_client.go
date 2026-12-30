@@ -215,6 +215,33 @@ func NewAggregateProductStatusesClient(ctx context.Context, opts ...option.Clien
 
 		client.CallOptions.ListAggregateProductStatuses = append(client.CallOptions.ListAggregateProductStatuses, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "merchantapi",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shopping/merchant/issueresolution/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "merchantapi.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListAggregateProductStatuses = append(client.CallOptions.ListAggregateProductStatuses, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "merchantapi",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shopping/merchant/issueresolution/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "merchantapi.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListAggregateProductStatuses = append(client.CallOptions.ListAggregateProductStatuses, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -283,11 +310,11 @@ func NewAggregateProductStatusesRESTClient(ctx context.Context, opts ...option.C
 		return nil, err
 	}
 
-	callOpts := defaultAggregateProductStatusesRESTCallOptions()
+	client := AggregateProductStatusesClient{CallOptions: defaultAggregateProductStatusesRESTCallOptions()}
 	c := &aggregateProductStatusesRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -304,10 +331,38 @@ func NewAggregateProductStatusesRESTClient(ctx context.Context, opts ...option.C
 			}),
 		)
 
-		callOpts.ListAggregateProductStatuses = append(callOpts.ListAggregateProductStatuses, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAggregateProductStatuses = append(client.CallOptions.ListAggregateProductStatuses, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "merchantapi",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shopping/merchant/issueresolution/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "merchantapi.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListAggregateProductStatuses = append(client.CallOptions.ListAggregateProductStatuses, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "merchantapi",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shopping/merchant/issueresolution/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "merchantapi.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListAggregateProductStatuses = append(client.CallOptions.ListAggregateProductStatuses, gax.WithClientLogging(logging))
 	}
 
-	return &AggregateProductStatusesClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultAggregateProductStatusesRESTClientOptions() []option.ClientOption {
@@ -352,9 +407,6 @@ func (c *aggregateProductStatusesGRPCClient) ListAggregateProductStatuses(ctx co
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//merchantapi.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.issueresolution.v1.AggregateProductStatusesService/ListAggregateProductStatuses")
 	}
@@ -404,6 +456,11 @@ func (c *aggregateProductStatusesGRPCClient) ListAggregateProductStatuses(ctx co
 // If pageToken was returned in previous request, it can be used to obtain
 // additional results.
 func (c *aggregateProductStatusesRESTClient) ListAggregateProductStatuses(ctx context.Context, req *issueresolutionpb.ListAggregateProductStatusesRequest, opts ...gax.CallOption) *AggregateProductStatusIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.issueresolution.v1.AggregateProductStatusesService/ListAggregateProductStatuses")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/issueresolution/v1/{parent=accounts/*}/aggregateProductStatuses")
+	}
+	opts = append((*c.CallOptions).ListAggregateProductStatuses[0:len((*c.CallOptions).ListAggregateProductStatuses):len((*c.CallOptions).ListAggregateProductStatuses)], opts...)
 	it := &AggregateProductStatusIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -419,6 +476,11 @@ func (c *aggregateProductStatusesRESTClient) ListAggregateProductStatuses(ctx co
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/issueresolution/v1/%v/aggregateProductStatuses", req.GetParent())
@@ -438,7 +500,10 @@ func (c *aggregateProductStatusesRESTClient) ListAggregateProductStatuses(ctx co
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -448,6 +513,7 @@ func (c *aggregateProductStatusesRESTClient) ListAggregateProductStatuses(ctx co
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAggregateProductStatuses")

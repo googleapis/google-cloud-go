@@ -632,6 +632,67 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "bigquerydatatransfer",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/bigquery/datatransfer/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "bigquerydatatransfer.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetDataSource = append(client.CallOptions.GetDataSource, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDataSources = append(client.CallOptions.ListDataSources, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateTransferConfig = append(client.CallOptions.CreateTransferConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateTransferConfig = append(client.CallOptions.UpdateTransferConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteTransferConfig = append(client.CallOptions.DeleteTransferConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetTransferConfig = append(client.CallOptions.GetTransferConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTransferConfigs = append(client.CallOptions.ListTransferConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.ScheduleTransferRuns = append(client.CallOptions.ScheduleTransferRuns, gax.WithClientTracing(tracing))
+		client.CallOptions.StartManualTransferRuns = append(client.CallOptions.StartManualTransferRuns, gax.WithClientTracing(tracing))
+		client.CallOptions.GetTransferRun = append(client.CallOptions.GetTransferRun, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteTransferRun = append(client.CallOptions.DeleteTransferRun, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTransferRuns = append(client.CallOptions.ListTransferRuns, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTransferLogs = append(client.CallOptions.ListTransferLogs, gax.WithClientTracing(tracing))
+		client.CallOptions.CheckValidCreds = append(client.CallOptions.CheckValidCreds, gax.WithClientTracing(tracing))
+		client.CallOptions.EnrollDataSources = append(client.CallOptions.EnrollDataSources, gax.WithClientTracing(tracing))
+		client.CallOptions.UnenrollDataSources = append(client.CallOptions.UnenrollDataSources, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "bigquerydatatransfer",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/bigquery/datatransfer/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "bigquerydatatransfer.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetDataSource = append(client.CallOptions.GetDataSource, gax.WithClientLogging(logging))
+		client.CallOptions.ListDataSources = append(client.CallOptions.ListDataSources, gax.WithClientLogging(logging))
+		client.CallOptions.CreateTransferConfig = append(client.CallOptions.CreateTransferConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateTransferConfig = append(client.CallOptions.UpdateTransferConfig, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteTransferConfig = append(client.CallOptions.DeleteTransferConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetTransferConfig = append(client.CallOptions.GetTransferConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ListTransferConfigs = append(client.CallOptions.ListTransferConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.ScheduleTransferRuns = append(client.CallOptions.ScheduleTransferRuns, gax.WithClientLogging(logging))
+		client.CallOptions.StartManualTransferRuns = append(client.CallOptions.StartManualTransferRuns, gax.WithClientLogging(logging))
+		client.CallOptions.GetTransferRun = append(client.CallOptions.GetTransferRun, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteTransferRun = append(client.CallOptions.DeleteTransferRun, gax.WithClientLogging(logging))
+		client.CallOptions.ListTransferRuns = append(client.CallOptions.ListTransferRuns, gax.WithClientLogging(logging))
+		client.CallOptions.ListTransferLogs = append(client.CallOptions.ListTransferLogs, gax.WithClientLogging(logging))
+		client.CallOptions.CheckValidCreds = append(client.CallOptions.CheckValidCreds, gax.WithClientLogging(logging))
+		client.CallOptions.EnrollDataSources = append(client.CallOptions.EnrollDataSources, gax.WithClientLogging(logging))
+		client.CallOptions.UnenrollDataSources = append(client.CallOptions.UnenrollDataSources, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -700,11 +761,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -721,27 +782,89 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.GetDataSource = append(callOpts.GetDataSource, gax.WithClientMetrics(metrics))
-		callOpts.ListDataSources = append(callOpts.ListDataSources, gax.WithClientMetrics(metrics))
-		callOpts.CreateTransferConfig = append(callOpts.CreateTransferConfig, gax.WithClientMetrics(metrics))
-		callOpts.UpdateTransferConfig = append(callOpts.UpdateTransferConfig, gax.WithClientMetrics(metrics))
-		callOpts.DeleteTransferConfig = append(callOpts.DeleteTransferConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetTransferConfig = append(callOpts.GetTransferConfig, gax.WithClientMetrics(metrics))
-		callOpts.ListTransferConfigs = append(callOpts.ListTransferConfigs, gax.WithClientMetrics(metrics))
-		callOpts.ScheduleTransferRuns = append(callOpts.ScheduleTransferRuns, gax.WithClientMetrics(metrics))
-		callOpts.StartManualTransferRuns = append(callOpts.StartManualTransferRuns, gax.WithClientMetrics(metrics))
-		callOpts.GetTransferRun = append(callOpts.GetTransferRun, gax.WithClientMetrics(metrics))
-		callOpts.DeleteTransferRun = append(callOpts.DeleteTransferRun, gax.WithClientMetrics(metrics))
-		callOpts.ListTransferRuns = append(callOpts.ListTransferRuns, gax.WithClientMetrics(metrics))
-		callOpts.ListTransferLogs = append(callOpts.ListTransferLogs, gax.WithClientMetrics(metrics))
-		callOpts.CheckValidCreds = append(callOpts.CheckValidCreds, gax.WithClientMetrics(metrics))
-		callOpts.EnrollDataSources = append(callOpts.EnrollDataSources, gax.WithClientMetrics(metrics))
-		callOpts.UnenrollDataSources = append(callOpts.UnenrollDataSources, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDataSource = append(client.CallOptions.GetDataSource, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDataSources = append(client.CallOptions.ListDataSources, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateTransferConfig = append(client.CallOptions.CreateTransferConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateTransferConfig = append(client.CallOptions.UpdateTransferConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteTransferConfig = append(client.CallOptions.DeleteTransferConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetTransferConfig = append(client.CallOptions.GetTransferConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListTransferConfigs = append(client.CallOptions.ListTransferConfigs, gax.WithClientMetrics(metrics))
+		client.CallOptions.ScheduleTransferRuns = append(client.CallOptions.ScheduleTransferRuns, gax.WithClientMetrics(metrics))
+		client.CallOptions.StartManualTransferRuns = append(client.CallOptions.StartManualTransferRuns, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetTransferRun = append(client.CallOptions.GetTransferRun, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteTransferRun = append(client.CallOptions.DeleteTransferRun, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListTransferRuns = append(client.CallOptions.ListTransferRuns, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListTransferLogs = append(client.CallOptions.ListTransferLogs, gax.WithClientMetrics(metrics))
+		client.CallOptions.CheckValidCreds = append(client.CallOptions.CheckValidCreds, gax.WithClientMetrics(metrics))
+		client.CallOptions.EnrollDataSources = append(client.CallOptions.EnrollDataSources, gax.WithClientMetrics(metrics))
+		client.CallOptions.UnenrollDataSources = append(client.CallOptions.UnenrollDataSources, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "bigquerydatatransfer",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/bigquery/datatransfer/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "bigquerydatatransfer.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetDataSource = append(client.CallOptions.GetDataSource, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDataSources = append(client.CallOptions.ListDataSources, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateTransferConfig = append(client.CallOptions.CreateTransferConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateTransferConfig = append(client.CallOptions.UpdateTransferConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteTransferConfig = append(client.CallOptions.DeleteTransferConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetTransferConfig = append(client.CallOptions.GetTransferConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTransferConfigs = append(client.CallOptions.ListTransferConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.ScheduleTransferRuns = append(client.CallOptions.ScheduleTransferRuns, gax.WithClientTracing(tracing))
+		client.CallOptions.StartManualTransferRuns = append(client.CallOptions.StartManualTransferRuns, gax.WithClientTracing(tracing))
+		client.CallOptions.GetTransferRun = append(client.CallOptions.GetTransferRun, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteTransferRun = append(client.CallOptions.DeleteTransferRun, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTransferRuns = append(client.CallOptions.ListTransferRuns, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTransferLogs = append(client.CallOptions.ListTransferLogs, gax.WithClientTracing(tracing))
+		client.CallOptions.CheckValidCreds = append(client.CallOptions.CheckValidCreds, gax.WithClientTracing(tracing))
+		client.CallOptions.EnrollDataSources = append(client.CallOptions.EnrollDataSources, gax.WithClientTracing(tracing))
+		client.CallOptions.UnenrollDataSources = append(client.CallOptions.UnenrollDataSources, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "bigquerydatatransfer",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/bigquery/datatransfer/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "bigquerydatatransfer.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetDataSource = append(client.CallOptions.GetDataSource, gax.WithClientLogging(logging))
+		client.CallOptions.ListDataSources = append(client.CallOptions.ListDataSources, gax.WithClientLogging(logging))
+		client.CallOptions.CreateTransferConfig = append(client.CallOptions.CreateTransferConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateTransferConfig = append(client.CallOptions.UpdateTransferConfig, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteTransferConfig = append(client.CallOptions.DeleteTransferConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetTransferConfig = append(client.CallOptions.GetTransferConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ListTransferConfigs = append(client.CallOptions.ListTransferConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.ScheduleTransferRuns = append(client.CallOptions.ScheduleTransferRuns, gax.WithClientLogging(logging))
+		client.CallOptions.StartManualTransferRuns = append(client.CallOptions.StartManualTransferRuns, gax.WithClientLogging(logging))
+		client.CallOptions.GetTransferRun = append(client.CallOptions.GetTransferRun, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteTransferRun = append(client.CallOptions.DeleteTransferRun, gax.WithClientLogging(logging))
+		client.CallOptions.ListTransferRuns = append(client.CallOptions.ListTransferRuns, gax.WithClientLogging(logging))
+		client.CallOptions.ListTransferLogs = append(client.CallOptions.ListTransferLogs, gax.WithClientLogging(logging))
+		client.CallOptions.CheckValidCreds = append(client.CallOptions.CheckValidCreds, gax.WithClientLogging(logging))
+		client.CallOptions.EnrollDataSources = append(client.CallOptions.EnrollDataSources, gax.WithClientLogging(logging))
+		client.CallOptions.UnenrollDataSources = append(client.CallOptions.UnenrollDataSources, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -786,9 +909,6 @@ func (c *gRPCClient) GetDataSource(ctx context.Context, req *datatransferpb.GetD
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatatransfer.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datatransfer.v1.DataTransferService/GetDataSource")
 	}
@@ -810,9 +930,6 @@ func (c *gRPCClient) ListDataSources(ctx context.Context, req *datatransferpb.Li
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatatransfer.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datatransfer.v1.DataTransferService/ListDataSources")
 	}
@@ -862,9 +979,6 @@ func (c *gRPCClient) CreateTransferConfig(ctx context.Context, req *datatransfer
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatatransfer.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datatransfer.v1.DataTransferService/CreateTransferConfig")
 	}
@@ -886,9 +1000,6 @@ func (c *gRPCClient) UpdateTransferConfig(ctx context.Context, req *datatransfer
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatatransfer.googleapis.com/%v", req.GetTransferConfig().GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datatransfer.v1.DataTransferService/UpdateTransferConfig")
 	}
@@ -910,9 +1021,6 @@ func (c *gRPCClient) DeleteTransferConfig(ctx context.Context, req *datatransfer
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatatransfer.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datatransfer.v1.DataTransferService/DeleteTransferConfig")
 	}
@@ -930,9 +1038,6 @@ func (c *gRPCClient) GetTransferConfig(ctx context.Context, req *datatransferpb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatatransfer.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datatransfer.v1.DataTransferService/GetTransferConfig")
 	}
@@ -954,9 +1059,6 @@ func (c *gRPCClient) ListTransferConfigs(ctx context.Context, req *datatransferp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatatransfer.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datatransfer.v1.DataTransferService/ListTransferConfigs")
 	}
@@ -1006,9 +1108,6 @@ func (c *gRPCClient) ScheduleTransferRuns(ctx context.Context, req *datatransfer
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatatransfer.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datatransfer.v1.DataTransferService/ScheduleTransferRuns")
 	}
@@ -1030,9 +1129,6 @@ func (c *gRPCClient) StartManualTransferRuns(ctx context.Context, req *datatrans
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatatransfer.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datatransfer.v1.DataTransferService/StartManualTransferRuns")
 	}
@@ -1054,9 +1150,6 @@ func (c *gRPCClient) GetTransferRun(ctx context.Context, req *datatransferpb.Get
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatatransfer.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datatransfer.v1.DataTransferService/GetTransferRun")
 	}
@@ -1078,9 +1171,6 @@ func (c *gRPCClient) DeleteTransferRun(ctx context.Context, req *datatransferpb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatatransfer.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datatransfer.v1.DataTransferService/DeleteTransferRun")
 	}
@@ -1098,9 +1188,6 @@ func (c *gRPCClient) ListTransferRuns(ctx context.Context, req *datatransferpb.L
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatatransfer.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datatransfer.v1.DataTransferService/ListTransferRuns")
 	}
@@ -1150,9 +1237,6 @@ func (c *gRPCClient) ListTransferLogs(ctx context.Context, req *datatransferpb.L
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatatransfer.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datatransfer.v1.DataTransferService/ListTransferLogs")
 	}
@@ -1202,9 +1286,6 @@ func (c *gRPCClient) CheckValidCreds(ctx context.Context, req *datatransferpb.Ch
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatatransfer.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datatransfer.v1.DataTransferService/CheckValidCreds")
 	}
@@ -1226,9 +1307,6 @@ func (c *gRPCClient) EnrollDataSources(ctx context.Context, req *datatransferpb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatatransfer.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datatransfer.v1.DataTransferService/EnrollDataSources")
 	}
@@ -1246,9 +1324,6 @@ func (c *gRPCClient) UnenrollDataSources(ctx context.Context, req *datatransferp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatatransfer.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datatransfer.v1.DataTransferService/UnenrollDataSources")
 	}
@@ -1266,9 +1341,6 @@ func (c *gRPCClient) GetLocation(ctx context.Context, req *locationpb.GetLocatio
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//cloud.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/GetLocation")
 	}
@@ -1290,9 +1362,6 @@ func (c *gRPCClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//cloud.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
 	}
@@ -1343,6 +1412,11 @@ func (c *restClient) GetDataSource(ctx context.Context, req *datatransferpb.GetD
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -1356,9 +1430,6 @@ func (c *restClient) GetDataSource(ctx context.Context, req *datatransferpb.GetD
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatatransfer.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datatransfer.v1.DataTransferService/GetDataSource")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/dataSources/*}")
@@ -1396,6 +1467,11 @@ func (c *restClient) GetDataSource(ctx context.Context, req *datatransferpb.GetD
 
 // ListDataSources lists supported data sources and returns their settings.
 func (c *restClient) ListDataSources(ctx context.Context, req *datatransferpb.ListDataSourcesRequest, opts ...gax.CallOption) *DataSourceIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datatransfer.v1.DataTransferService/ListDataSources")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/dataSources")
+	}
+	opts = append((*c.CallOptions).ListDataSources[0:len((*c.CallOptions).ListDataSources):len((*c.CallOptions).ListDataSources)], opts...)
 	it := &DataSourceIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1413,6 +1489,11 @@ func (c *restClient) ListDataSources(ctx context.Context, req *datatransferpb.Li
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/dataSources", req.GetParent())
 
 		params := url.Values{}
@@ -1427,7 +1508,10 @@ func (c *restClient) ListDataSources(ctx context.Context, req *datatransferpb.Li
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1437,6 +1521,7 @@ func (c *restClient) ListDataSources(ctx context.Context, req *datatransferpb.Li
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDataSources")
@@ -1485,6 +1570,11 @@ func (c *restClient) CreateTransferConfig(ctx context.Context, req *datatransfer
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/transferConfigs", req.GetParent())
 
 	params := url.Values{}
@@ -1507,9 +1597,6 @@ func (c *restClient) CreateTransferConfig(ctx context.Context, req *datatransfer
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatatransfer.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datatransfer.v1.DataTransferService/CreateTransferConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/transferConfigs")
@@ -1559,6 +1646,11 @@ func (c *restClient) UpdateTransferConfig(ctx context.Context, req *datatransfer
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetTransferConfig().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetTransferConfig().GetName())
 
 	params := url.Values{}
@@ -1588,9 +1680,6 @@ func (c *restClient) UpdateTransferConfig(ctx context.Context, req *datatransfer
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatatransfer.googleapis.com/%v", req.GetTransferConfig().GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datatransfer.v1.DataTransferService/UpdateTransferConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{transfer_config.name=projects/*/locations/*/transferConfigs/*}")
@@ -1633,6 +1722,11 @@ func (c *restClient) DeleteTransferConfig(ctx context.Context, req *datatransfer
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -1646,13 +1740,11 @@ func (c *restClient) DeleteTransferConfig(ctx context.Context, req *datatransfer
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatatransfer.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datatransfer.v1.DataTransferService/DeleteTransferConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/transferConfigs/*}")
 	}
+	opts = append((*c.CallOptions).DeleteTransferConfig[0:len((*c.CallOptions).DeleteTransferConfig):len((*c.CallOptions).DeleteTransferConfig)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1675,6 +1767,11 @@ func (c *restClient) GetTransferConfig(ctx context.Context, req *datatransferpb.
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -1688,9 +1785,6 @@ func (c *restClient) GetTransferConfig(ctx context.Context, req *datatransferpb.
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatatransfer.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datatransfer.v1.DataTransferService/GetTransferConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/transferConfigs/*}")
@@ -1729,6 +1823,11 @@ func (c *restClient) GetTransferConfig(ctx context.Context, req *datatransferpb.
 // ListTransferConfigs returns information about all transfer configs owned by a project in the
 // specified location.
 func (c *restClient) ListTransferConfigs(ctx context.Context, req *datatransferpb.ListTransferConfigsRequest, opts ...gax.CallOption) *TransferConfigIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datatransfer.v1.DataTransferService/ListTransferConfigs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/transferConfigs")
+	}
+	opts = append((*c.CallOptions).ListTransferConfigs[0:len((*c.CallOptions).ListTransferConfigs):len((*c.CallOptions).ListTransferConfigs)], opts...)
 	it := &TransferConfigIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1744,6 +1843,11 @@ func (c *restClient) ListTransferConfigs(ctx context.Context, req *datatransferp
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/transferConfigs", req.GetParent())
@@ -1765,7 +1869,10 @@ func (c *restClient) ListTransferConfigs(ctx context.Context, req *datatransferp
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1775,6 +1882,7 @@ func (c *restClient) ListTransferConfigs(ctx context.Context, req *datatransferp
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListTransferConfigs")
@@ -1828,6 +1936,11 @@ func (c *restClient) ScheduleTransferRuns(ctx context.Context, req *datatransfer
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:scheduleRuns", req.GetParent())
 
 	params := url.Values{}
@@ -1841,9 +1954,6 @@ func (c *restClient) ScheduleTransferRuns(ctx context.Context, req *datatransfer
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatatransfer.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datatransfer.v1.DataTransferService/ScheduleTransferRuns")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/transferConfigs/*}:scheduleRuns")
@@ -1894,6 +2004,11 @@ func (c *restClient) StartManualTransferRuns(ctx context.Context, req *datatrans
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:startManualRuns", req.GetParent())
 
 	params := url.Values{}
@@ -1907,9 +2022,6 @@ func (c *restClient) StartManualTransferRuns(ctx context.Context, req *datatrans
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatatransfer.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datatransfer.v1.DataTransferService/StartManualTransferRuns")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/transferConfigs/*}:startManualRuns")
@@ -1951,6 +2063,11 @@ func (c *restClient) GetTransferRun(ctx context.Context, req *datatransferpb.Get
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -1964,9 +2081,6 @@ func (c *restClient) GetTransferRun(ctx context.Context, req *datatransferpb.Get
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatatransfer.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datatransfer.v1.DataTransferService/GetTransferRun")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/transferConfigs/*/runs/*}")
@@ -2008,6 +2122,11 @@ func (c *restClient) DeleteTransferRun(ctx context.Context, req *datatransferpb.
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2021,13 +2140,11 @@ func (c *restClient) DeleteTransferRun(ctx context.Context, req *datatransferpb.
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatatransfer.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datatransfer.v1.DataTransferService/DeleteTransferRun")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/transferConfigs/*/runs/*}")
 	}
+	opts = append((*c.CallOptions).DeleteTransferRun[0:len((*c.CallOptions).DeleteTransferRun):len((*c.CallOptions).DeleteTransferRun)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2046,6 +2163,11 @@ func (c *restClient) DeleteTransferRun(ctx context.Context, req *datatransferpb.
 
 // ListTransferRuns returns information about running and completed transfer runs.
 func (c *restClient) ListTransferRuns(ctx context.Context, req *datatransferpb.ListTransferRunsRequest, opts ...gax.CallOption) *TransferRunIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datatransfer.v1.DataTransferService/ListTransferRuns")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/transferConfigs/*}/runs")
+	}
+	opts = append((*c.CallOptions).ListTransferRuns[0:len((*c.CallOptions).ListTransferRuns):len((*c.CallOptions).ListTransferRuns)], opts...)
 	it := &TransferRunIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2063,6 +2185,11 @@ func (c *restClient) ListTransferRuns(ctx context.Context, req *datatransferpb.L
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/runs", req.GetParent())
 
 		params := url.Values{}
@@ -2074,18 +2201,21 @@ func (c *restClient) ListTransferRuns(ctx context.Context, req *datatransferpb.L
 			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
 		}
 		if req.GetRunAttempt() != 0 {
-			params.Add("runAttempt", fmt.Sprintf("%v", req.GetRunAttempt()))
+			params.Add("runAttempt", fmt.Sprintf("%v", int32(req.GetRunAttempt())))
 		}
 		if items := req.GetStates(); len(items) > 0 {
 			for _, item := range items {
-				params.Add("states", fmt.Sprintf("%v", item))
+				params.Add("states", fmt.Sprintf("%v", int32(item)))
 			}
 		}
 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2095,6 +2225,7 @@ func (c *restClient) ListTransferRuns(ctx context.Context, req *datatransferpb.L
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListTransferRuns")
@@ -2132,6 +2263,11 @@ func (c *restClient) ListTransferRuns(ctx context.Context, req *datatransferpb.L
 
 // ListTransferLogs returns log messages for the transfer run.
 func (c *restClient) ListTransferLogs(ctx context.Context, req *datatransferpb.ListTransferLogsRequest, opts ...gax.CallOption) *TransferMessageIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datatransfer.v1.DataTransferService/ListTransferLogs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/transferConfigs/*/runs/*}/transferLogs")
+	}
+	opts = append((*c.CallOptions).ListTransferLogs[0:len((*c.CallOptions).ListTransferLogs):len((*c.CallOptions).ListTransferLogs)], opts...)
 	it := &TransferMessageIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2149,13 +2285,18 @@ func (c *restClient) ListTransferLogs(ctx context.Context, req *datatransferpb.L
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/transferLogs", req.GetParent())
 
 		params := url.Values{}
 		params.Add("$alt", "json;enum-encoding=int")
 		if items := req.GetMessageTypes(); len(items) > 0 {
 			for _, item := range items {
-				params.Add("messageTypes", fmt.Sprintf("%v", item))
+				params.Add("messageTypes", fmt.Sprintf("%v", int32(item)))
 			}
 		}
 		if req.GetPageSize() != 0 {
@@ -2168,7 +2309,10 @@ func (c *restClient) ListTransferLogs(ctx context.Context, req *datatransferpb.L
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2178,6 +2322,7 @@ func (c *restClient) ListTransferLogs(ctx context.Context, req *datatransferpb.L
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListTransferLogs")
@@ -2226,6 +2371,11 @@ func (c *restClient) CheckValidCreds(ctx context.Context, req *datatransferpb.Ch
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:checkValidCreds", req.GetName())
 
 	params := url.Values{}
@@ -2239,9 +2389,6 @@ func (c *restClient) CheckValidCreds(ctx context.Context, req *datatransferpb.Ch
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatatransfer.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datatransfer.v1.DataTransferService/CheckValidCreds")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/dataSources/*}:checkValidCreds")
@@ -2296,6 +2443,11 @@ func (c *restClient) EnrollDataSources(ctx context.Context, req *datatransferpb.
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:enrollDataSources", req.GetName())
 
 	params := url.Values{}
@@ -2309,13 +2461,11 @@ func (c *restClient) EnrollDataSources(ctx context.Context, req *datatransferpb.
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatatransfer.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datatransfer.v1.DataTransferService/EnrollDataSources")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*}:enrollDataSources")
 	}
+	opts = append((*c.CallOptions).EnrollDataSources[0:len((*c.CallOptions).EnrollDataSources):len((*c.CallOptions).EnrollDataSources)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2348,6 +2498,11 @@ func (c *restClient) UnenrollDataSources(ctx context.Context, req *datatransferp
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:unenrollDataSources", req.GetName())
 
 	params := url.Values{}
@@ -2361,13 +2516,11 @@ func (c *restClient) UnenrollDataSources(ctx context.Context, req *datatransferp
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerydatatransfer.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datatransfer.v1.DataTransferService/UnenrollDataSources")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*}:unenrollDataSources")
 	}
+	opts = append((*c.CallOptions).UnenrollDataSources[0:len((*c.CallOptions).UnenrollDataSources):len((*c.CallOptions).UnenrollDataSources)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2390,6 +2543,11 @@ func (c *restClient) GetLocation(ctx context.Context, req *locationpb.GetLocatio
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2403,9 +2561,6 @@ func (c *restClient) GetLocation(ctx context.Context, req *locationpb.GetLocatio
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//cloud.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/GetLocation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*}")
@@ -2443,6 +2598,11 @@ func (c *restClient) GetLocation(ctx context.Context, req *locationpb.GetLocatio
 
 // ListLocations lists information about the supported locations for this service.
 func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2458,6 +2618,11 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/locations", req.GetName())
@@ -2477,7 +2642,10 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2487,6 +2655,7 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")

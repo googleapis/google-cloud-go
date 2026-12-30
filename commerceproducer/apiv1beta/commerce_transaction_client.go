@@ -50,6 +50,7 @@ type CommerceTransactionCallOptions struct {
 	GetService                 []gax.CallOption
 	ListPrivateOffers          []gax.CallOption
 	GetPrivateOffer            []gax.CallOption
+	ResolveAmendmentTarget     []gax.CallOption
 	CreatePrivateOffer         []gax.CallOption
 	UpdatePrivateOffer         []gax.CallOption
 	PublishPrivateOffer        []gax.CallOption
@@ -138,6 +139,9 @@ func defaultCommerceTransactionCallOptions() *CommerceTransactionCallOptions {
 					Multiplier: 1.30,
 				})
 			}),
+		},
+		ResolveAmendmentTarget: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
 		},
 		CreatePrivateOffer: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
@@ -314,6 +318,9 @@ func defaultCommerceTransactionRESTCallOptions() *CommerceTransactionCallOptions
 					http.StatusServiceUnavailable)
 			}),
 		},
+		ResolveAmendmentTarget: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
 		CreatePrivateOffer: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 		},
@@ -444,6 +451,7 @@ type internalCommerceTransactionClient interface {
 	GetService(context.Context, *commerceproducerpb.GetServiceRequest, ...gax.CallOption) (*commerceproducerpb.Service, error)
 	ListPrivateOffers(context.Context, *commerceproducerpb.ListPrivateOffersRequest, ...gax.CallOption) *PrivateOfferIterator
 	GetPrivateOffer(context.Context, *commerceproducerpb.GetPrivateOfferRequest, ...gax.CallOption) (*commerceproducerpb.PrivateOffer, error)
+	ResolveAmendmentTarget(context.Context, *commerceproducerpb.ResolveAmendmentTargetRequest, ...gax.CallOption) (*commerceproducerpb.ResolveAmendmentTargetResponse, error)
 	CreatePrivateOffer(context.Context, *commerceproducerpb.CreatePrivateOfferRequest, ...gax.CallOption) (*commerceproducerpb.PrivateOffer, error)
 	UpdatePrivateOffer(context.Context, *commerceproducerpb.UpdatePrivateOfferRequest, ...gax.CallOption) (*commerceproducerpb.PrivateOffer, error)
 	PublishPrivateOffer(context.Context, *commerceproducerpb.PublishPrivateOfferRequest, ...gax.CallOption) (*commerceproducerpb.PrivateOffer, error)
@@ -521,6 +529,13 @@ func (c *CommerceTransactionClient) ListPrivateOffers(ctx context.Context, req *
 // GetPrivateOffer gets details of a single PrivateOffer.
 func (c *CommerceTransactionClient) GetPrivateOffer(ctx context.Context, req *commerceproducerpb.GetPrivateOfferRequest, opts ...gax.CallOption) (*commerceproducerpb.PrivateOffer, error) {
 	return c.internalClient.GetPrivateOffer(ctx, req, opts...)
+}
+
+// ResolveAmendmentTarget resolves the existing offer that must be amended when creating a new
+// PrivateOffer. Use this method to determine the correct amendment target
+// before creating or publishing an offer.
+func (c *CommerceTransactionClient) ResolveAmendmentTarget(ctx context.Context, req *commerceproducerpb.ResolveAmendmentTargetRequest, opts ...gax.CallOption) (*commerceproducerpb.ResolveAmendmentTargetResponse, error) {
+	return c.internalClient.ResolveAmendmentTarget(ctx, req, opts...)
 }
 
 // CreatePrivateOffer creates a new PrivateOffer in a given project and location.
@@ -726,6 +741,7 @@ func NewCommerceTransactionClient(ctx context.Context, opts ...option.ClientOpti
 		client.CallOptions.GetService = append(client.CallOptions.GetService, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListPrivateOffers = append(client.CallOptions.ListPrivateOffers, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetPrivateOffer = append(client.CallOptions.GetPrivateOffer, gax.WithClientMetrics(metrics))
+		client.CallOptions.ResolveAmendmentTarget = append(client.CallOptions.ResolveAmendmentTarget, gax.WithClientMetrics(metrics))
 		client.CallOptions.CreatePrivateOffer = append(client.CallOptions.CreatePrivateOffer, gax.WithClientMetrics(metrics))
 		client.CallOptions.UpdatePrivateOffer = append(client.CallOptions.UpdatePrivateOffer, gax.WithClientMetrics(metrics))
 		client.CallOptions.PublishPrivateOffer = append(client.CallOptions.PublishPrivateOffer, gax.WithClientMetrics(metrics))
@@ -748,6 +764,85 @@ func NewCommerceTransactionClient(ctx context.Context, opts ...option.ClientOpti
 		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "commerceproducer",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/commerceproducer/apiv1beta",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "commerceproducer.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListServices = append(client.CallOptions.ListServices, gax.WithClientTracing(tracing))
+		client.CallOptions.GetService = append(client.CallOptions.GetService, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPrivateOffers = append(client.CallOptions.ListPrivateOffers, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPrivateOffer = append(client.CallOptions.GetPrivateOffer, gax.WithClientTracing(tracing))
+		client.CallOptions.ResolveAmendmentTarget = append(client.CallOptions.ResolveAmendmentTarget, gax.WithClientTracing(tracing))
+		client.CallOptions.CreatePrivateOffer = append(client.CallOptions.CreatePrivateOffer, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdatePrivateOffer = append(client.CallOptions.UpdatePrivateOffer, gax.WithClientTracing(tracing))
+		client.CallOptions.PublishPrivateOffer = append(client.CallOptions.PublishPrivateOffer, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelPrivateOffer = append(client.CallOptions.CancelPrivateOffer, gax.WithClientTracing(tracing))
+		client.CallOptions.DeletePrivateOffer = append(client.CallOptions.DeletePrivateOffer, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPrivateOfferDocuments = append(client.CallOptions.ListPrivateOfferDocuments, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPrivateOfferDocument = append(client.CallOptions.GetPrivateOfferDocument, gax.WithClientTracing(tracing))
+		client.CallOptions.CreatePrivateOfferDocument = append(client.CallOptions.CreatePrivateOfferDocument, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdatePrivateOfferDocument = append(client.CallOptions.UpdatePrivateOfferDocument, gax.WithClientTracing(tracing))
+		client.CallOptions.DeletePrivateOfferDocument = append(client.CallOptions.DeletePrivateOfferDocument, gax.WithClientTracing(tracing))
+		client.CallOptions.ListStandardOffers = append(client.CallOptions.ListStandardOffers, gax.WithClientTracing(tracing))
+		client.CallOptions.GetStandardOffer = append(client.CallOptions.GetStandardOffer, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSku = append(client.CallOptions.GetSku, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSkus = append(client.CallOptions.ListSkus, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSkuGroup = append(client.CallOptions.GetSkuGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSkuGroups = append(client.CallOptions.ListSkuGroups, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "commerceproducer",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/commerceproducer/apiv1beta",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "commerceproducer.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListServices = append(client.CallOptions.ListServices, gax.WithClientLogging(logging))
+		client.CallOptions.GetService = append(client.CallOptions.GetService, gax.WithClientLogging(logging))
+		client.CallOptions.ListPrivateOffers = append(client.CallOptions.ListPrivateOffers, gax.WithClientLogging(logging))
+		client.CallOptions.GetPrivateOffer = append(client.CallOptions.GetPrivateOffer, gax.WithClientLogging(logging))
+		client.CallOptions.ResolveAmendmentTarget = append(client.CallOptions.ResolveAmendmentTarget, gax.WithClientLogging(logging))
+		client.CallOptions.CreatePrivateOffer = append(client.CallOptions.CreatePrivateOffer, gax.WithClientLogging(logging))
+		client.CallOptions.UpdatePrivateOffer = append(client.CallOptions.UpdatePrivateOffer, gax.WithClientLogging(logging))
+		client.CallOptions.PublishPrivateOffer = append(client.CallOptions.PublishPrivateOffer, gax.WithClientLogging(logging))
+		client.CallOptions.CancelPrivateOffer = append(client.CallOptions.CancelPrivateOffer, gax.WithClientLogging(logging))
+		client.CallOptions.DeletePrivateOffer = append(client.CallOptions.DeletePrivateOffer, gax.WithClientLogging(logging))
+		client.CallOptions.ListPrivateOfferDocuments = append(client.CallOptions.ListPrivateOfferDocuments, gax.WithClientLogging(logging))
+		client.CallOptions.GetPrivateOfferDocument = append(client.CallOptions.GetPrivateOfferDocument, gax.WithClientLogging(logging))
+		client.CallOptions.CreatePrivateOfferDocument = append(client.CallOptions.CreatePrivateOfferDocument, gax.WithClientLogging(logging))
+		client.CallOptions.UpdatePrivateOfferDocument = append(client.CallOptions.UpdatePrivateOfferDocument, gax.WithClientLogging(logging))
+		client.CallOptions.DeletePrivateOfferDocument = append(client.CallOptions.DeletePrivateOfferDocument, gax.WithClientLogging(logging))
+		client.CallOptions.ListStandardOffers = append(client.CallOptions.ListStandardOffers, gax.WithClientLogging(logging))
+		client.CallOptions.GetStandardOffer = append(client.CallOptions.GetStandardOffer, gax.WithClientLogging(logging))
+		client.CallOptions.GetSku = append(client.CallOptions.GetSku, gax.WithClientLogging(logging))
+		client.CallOptions.ListSkus = append(client.CallOptions.ListSkus, gax.WithClientLogging(logging))
+		client.CallOptions.GetSkuGroup = append(client.CallOptions.GetSkuGroup, gax.WithClientLogging(logging))
+		client.CallOptions.ListSkuGroups = append(client.CallOptions.ListSkuGroups, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	client.internalClient = c
@@ -817,11 +912,11 @@ func NewCommerceTransactionRESTClient(ctx context.Context, opts ...option.Client
 		return nil, err
 	}
 
-	callOpts := defaultCommerceTransactionRESTCallOptions()
+	client := CommerceTransactionClient{CallOptions: defaultCommerceTransactionRESTCallOptions()}
 	c := &commerceTransactionRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -838,35 +933,116 @@ func NewCommerceTransactionRESTClient(ctx context.Context, opts ...option.Client
 			}),
 		)
 
-		callOpts.ListServices = append(callOpts.ListServices, gax.WithClientMetrics(metrics))
-		callOpts.GetService = append(callOpts.GetService, gax.WithClientMetrics(metrics))
-		callOpts.ListPrivateOffers = append(callOpts.ListPrivateOffers, gax.WithClientMetrics(metrics))
-		callOpts.GetPrivateOffer = append(callOpts.GetPrivateOffer, gax.WithClientMetrics(metrics))
-		callOpts.CreatePrivateOffer = append(callOpts.CreatePrivateOffer, gax.WithClientMetrics(metrics))
-		callOpts.UpdatePrivateOffer = append(callOpts.UpdatePrivateOffer, gax.WithClientMetrics(metrics))
-		callOpts.PublishPrivateOffer = append(callOpts.PublishPrivateOffer, gax.WithClientMetrics(metrics))
-		callOpts.CancelPrivateOffer = append(callOpts.CancelPrivateOffer, gax.WithClientMetrics(metrics))
-		callOpts.DeletePrivateOffer = append(callOpts.DeletePrivateOffer, gax.WithClientMetrics(metrics))
-		callOpts.ListPrivateOfferDocuments = append(callOpts.ListPrivateOfferDocuments, gax.WithClientMetrics(metrics))
-		callOpts.GetPrivateOfferDocument = append(callOpts.GetPrivateOfferDocument, gax.WithClientMetrics(metrics))
-		callOpts.CreatePrivateOfferDocument = append(callOpts.CreatePrivateOfferDocument, gax.WithClientMetrics(metrics))
-		callOpts.UpdatePrivateOfferDocument = append(callOpts.UpdatePrivateOfferDocument, gax.WithClientMetrics(metrics))
-		callOpts.DeletePrivateOfferDocument = append(callOpts.DeletePrivateOfferDocument, gax.WithClientMetrics(metrics))
-		callOpts.ListStandardOffers = append(callOpts.ListStandardOffers, gax.WithClientMetrics(metrics))
-		callOpts.GetStandardOffer = append(callOpts.GetStandardOffer, gax.WithClientMetrics(metrics))
-		callOpts.GetSku = append(callOpts.GetSku, gax.WithClientMetrics(metrics))
-		callOpts.ListSkus = append(callOpts.ListSkus, gax.WithClientMetrics(metrics))
-		callOpts.GetSkuGroup = append(callOpts.GetSkuGroup, gax.WithClientMetrics(metrics))
-		callOpts.ListSkuGroups = append(callOpts.ListSkuGroups, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListServices = append(client.CallOptions.ListServices, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetService = append(client.CallOptions.GetService, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListPrivateOffers = append(client.CallOptions.ListPrivateOffers, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetPrivateOffer = append(client.CallOptions.GetPrivateOffer, gax.WithClientMetrics(metrics))
+		client.CallOptions.ResolveAmendmentTarget = append(client.CallOptions.ResolveAmendmentTarget, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreatePrivateOffer = append(client.CallOptions.CreatePrivateOffer, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdatePrivateOffer = append(client.CallOptions.UpdatePrivateOffer, gax.WithClientMetrics(metrics))
+		client.CallOptions.PublishPrivateOffer = append(client.CallOptions.PublishPrivateOffer, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelPrivateOffer = append(client.CallOptions.CancelPrivateOffer, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeletePrivateOffer = append(client.CallOptions.DeletePrivateOffer, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListPrivateOfferDocuments = append(client.CallOptions.ListPrivateOfferDocuments, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetPrivateOfferDocument = append(client.CallOptions.GetPrivateOfferDocument, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreatePrivateOfferDocument = append(client.CallOptions.CreatePrivateOfferDocument, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdatePrivateOfferDocument = append(client.CallOptions.UpdatePrivateOfferDocument, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeletePrivateOfferDocument = append(client.CallOptions.DeletePrivateOfferDocument, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListStandardOffers = append(client.CallOptions.ListStandardOffers, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetStandardOffer = append(client.CallOptions.GetStandardOffer, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSku = append(client.CallOptions.GetSku, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSkus = append(client.CallOptions.ListSkus, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSkuGroup = append(client.CallOptions.GetSkuGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSkuGroups = append(client.CallOptions.ListSkuGroups, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "commerceproducer",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/commerceproducer/apiv1beta",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "commerceproducer.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListServices = append(client.CallOptions.ListServices, gax.WithClientTracing(tracing))
+		client.CallOptions.GetService = append(client.CallOptions.GetService, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPrivateOffers = append(client.CallOptions.ListPrivateOffers, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPrivateOffer = append(client.CallOptions.GetPrivateOffer, gax.WithClientTracing(tracing))
+		client.CallOptions.ResolveAmendmentTarget = append(client.CallOptions.ResolveAmendmentTarget, gax.WithClientTracing(tracing))
+		client.CallOptions.CreatePrivateOffer = append(client.CallOptions.CreatePrivateOffer, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdatePrivateOffer = append(client.CallOptions.UpdatePrivateOffer, gax.WithClientTracing(tracing))
+		client.CallOptions.PublishPrivateOffer = append(client.CallOptions.PublishPrivateOffer, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelPrivateOffer = append(client.CallOptions.CancelPrivateOffer, gax.WithClientTracing(tracing))
+		client.CallOptions.DeletePrivateOffer = append(client.CallOptions.DeletePrivateOffer, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPrivateOfferDocuments = append(client.CallOptions.ListPrivateOfferDocuments, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPrivateOfferDocument = append(client.CallOptions.GetPrivateOfferDocument, gax.WithClientTracing(tracing))
+		client.CallOptions.CreatePrivateOfferDocument = append(client.CallOptions.CreatePrivateOfferDocument, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdatePrivateOfferDocument = append(client.CallOptions.UpdatePrivateOfferDocument, gax.WithClientTracing(tracing))
+		client.CallOptions.DeletePrivateOfferDocument = append(client.CallOptions.DeletePrivateOfferDocument, gax.WithClientTracing(tracing))
+		client.CallOptions.ListStandardOffers = append(client.CallOptions.ListStandardOffers, gax.WithClientTracing(tracing))
+		client.CallOptions.GetStandardOffer = append(client.CallOptions.GetStandardOffer, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSku = append(client.CallOptions.GetSku, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSkus = append(client.CallOptions.ListSkus, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSkuGroup = append(client.CallOptions.GetSkuGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSkuGroups = append(client.CallOptions.ListSkuGroups, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "commerceproducer",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/commerceproducer/apiv1beta",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "commerceproducer.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListServices = append(client.CallOptions.ListServices, gax.WithClientLogging(logging))
+		client.CallOptions.GetService = append(client.CallOptions.GetService, gax.WithClientLogging(logging))
+		client.CallOptions.ListPrivateOffers = append(client.CallOptions.ListPrivateOffers, gax.WithClientLogging(logging))
+		client.CallOptions.GetPrivateOffer = append(client.CallOptions.GetPrivateOffer, gax.WithClientLogging(logging))
+		client.CallOptions.ResolveAmendmentTarget = append(client.CallOptions.ResolveAmendmentTarget, gax.WithClientLogging(logging))
+		client.CallOptions.CreatePrivateOffer = append(client.CallOptions.CreatePrivateOffer, gax.WithClientLogging(logging))
+		client.CallOptions.UpdatePrivateOffer = append(client.CallOptions.UpdatePrivateOffer, gax.WithClientLogging(logging))
+		client.CallOptions.PublishPrivateOffer = append(client.CallOptions.PublishPrivateOffer, gax.WithClientLogging(logging))
+		client.CallOptions.CancelPrivateOffer = append(client.CallOptions.CancelPrivateOffer, gax.WithClientLogging(logging))
+		client.CallOptions.DeletePrivateOffer = append(client.CallOptions.DeletePrivateOffer, gax.WithClientLogging(logging))
+		client.CallOptions.ListPrivateOfferDocuments = append(client.CallOptions.ListPrivateOfferDocuments, gax.WithClientLogging(logging))
+		client.CallOptions.GetPrivateOfferDocument = append(client.CallOptions.GetPrivateOfferDocument, gax.WithClientLogging(logging))
+		client.CallOptions.CreatePrivateOfferDocument = append(client.CallOptions.CreatePrivateOfferDocument, gax.WithClientLogging(logging))
+		client.CallOptions.UpdatePrivateOfferDocument = append(client.CallOptions.UpdatePrivateOfferDocument, gax.WithClientLogging(logging))
+		client.CallOptions.DeletePrivateOfferDocument = append(client.CallOptions.DeletePrivateOfferDocument, gax.WithClientLogging(logging))
+		client.CallOptions.ListStandardOffers = append(client.CallOptions.ListStandardOffers, gax.WithClientLogging(logging))
+		client.CallOptions.GetStandardOffer = append(client.CallOptions.GetStandardOffer, gax.WithClientLogging(logging))
+		client.CallOptions.GetSku = append(client.CallOptions.GetSku, gax.WithClientLogging(logging))
+		client.CallOptions.ListSkus = append(client.CallOptions.ListSkus, gax.WithClientLogging(logging))
+		client.CallOptions.GetSkuGroup = append(client.CallOptions.GetSkuGroup, gax.WithClientLogging(logging))
+		client.CallOptions.ListSkuGroups = append(client.CallOptions.ListSkuGroups, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
-	return &CommerceTransactionClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultCommerceTransactionRESTClientOptions() []option.ClientOption {
@@ -911,9 +1087,6 @@ func (c *commerceTransactionGRPCClient) ListServices(ctx context.Context, req *c
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//commerceproducer.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerceproducer.v1beta.CommerceTransaction/ListServices")
 	}
@@ -963,9 +1136,6 @@ func (c *commerceTransactionGRPCClient) GetService(ctx context.Context, req *com
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//commerceproducer.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerceproducer.v1beta.CommerceTransaction/GetService")
 	}
@@ -987,9 +1157,6 @@ func (c *commerceTransactionGRPCClient) ListPrivateOffers(ctx context.Context, r
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//commerceproducer.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerceproducer.v1beta.CommerceTransaction/ListPrivateOffers")
 	}
@@ -1039,9 +1206,6 @@ func (c *commerceTransactionGRPCClient) GetPrivateOffer(ctx context.Context, req
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//commerceproducer.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerceproducer.v1beta.CommerceTransaction/GetPrivateOffer")
 	}
@@ -1058,14 +1222,32 @@ func (c *commerceTransactionGRPCClient) GetPrivateOffer(ctx context.Context, req
 	return resp, nil
 }
 
+func (c *commerceTransactionGRPCClient) ResolveAmendmentTarget(ctx context.Context, req *commerceproducerpb.ResolveAmendmentTargetRequest, opts ...gax.CallOption) (*commerceproducerpb.ResolveAmendmentTargetResponse, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerceproducer.v1beta.CommerceTransaction/ResolveAmendmentTarget")
+	}
+	opts = append((*c.CallOptions).ResolveAmendmentTarget[0:len((*c.CallOptions).ResolveAmendmentTarget):len((*c.CallOptions).ResolveAmendmentTarget)], opts...)
+	var resp *commerceproducerpb.ResolveAmendmentTargetResponse
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.commerceTransactionClient.ResolveAmendmentTarget, req, settings.GRPC, c.logger, "ResolveAmendmentTarget")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
 func (c *commerceTransactionGRPCClient) CreatePrivateOffer(ctx context.Context, req *commerceproducerpb.CreatePrivateOfferRequest, opts ...gax.CallOption) (*commerceproducerpb.PrivateOffer, error) {
 	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//commerceproducer.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerceproducer.v1beta.CommerceTransaction/CreatePrivateOffer")
 	}
@@ -1108,9 +1290,6 @@ func (c *commerceTransactionGRPCClient) PublishPrivateOffer(ctx context.Context,
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//commerceproducer.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerceproducer.v1beta.CommerceTransaction/PublishPrivateOffer")
 	}
@@ -1132,9 +1311,6 @@ func (c *commerceTransactionGRPCClient) CancelPrivateOffer(ctx context.Context, 
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//commerceproducer.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerceproducer.v1beta.CommerceTransaction/CancelPrivateOffer")
 	}
@@ -1156,9 +1332,6 @@ func (c *commerceTransactionGRPCClient) DeletePrivateOffer(ctx context.Context, 
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//commerceproducer.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerceproducer.v1beta.CommerceTransaction/DeletePrivateOffer")
 	}
@@ -1176,9 +1349,6 @@ func (c *commerceTransactionGRPCClient) ListPrivateOfferDocuments(ctx context.Co
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//commerceproducer.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerceproducer.v1beta.CommerceTransaction/ListPrivateOfferDocuments")
 	}
@@ -1228,9 +1398,6 @@ func (c *commerceTransactionGRPCClient) GetPrivateOfferDocument(ctx context.Cont
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//commerceproducer.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerceproducer.v1beta.CommerceTransaction/GetPrivateOfferDocument")
 	}
@@ -1252,9 +1419,6 @@ func (c *commerceTransactionGRPCClient) CreatePrivateOfferDocument(ctx context.C
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//commerceproducer.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerceproducer.v1beta.CommerceTransaction/CreatePrivateOfferDocument")
 	}
@@ -1297,9 +1461,6 @@ func (c *commerceTransactionGRPCClient) DeletePrivateOfferDocument(ctx context.C
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//commerceproducer.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerceproducer.v1beta.CommerceTransaction/DeletePrivateOfferDocument")
 	}
@@ -1317,9 +1478,6 @@ func (c *commerceTransactionGRPCClient) ListStandardOffers(ctx context.Context, 
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//commerceproducer.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerceproducer.v1beta.CommerceTransaction/ListStandardOffers")
 	}
@@ -1369,9 +1527,6 @@ func (c *commerceTransactionGRPCClient) GetStandardOffer(ctx context.Context, re
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//commerceproducer.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerceproducer.v1beta.CommerceTransaction/GetStandardOffer")
 	}
@@ -1393,9 +1548,6 @@ func (c *commerceTransactionGRPCClient) GetSku(ctx context.Context, req *commerc
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//commerceproducer.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerceproducer.v1beta.CommerceTransaction/GetSku")
 	}
@@ -1417,9 +1569,6 @@ func (c *commerceTransactionGRPCClient) ListSkus(ctx context.Context, req *comme
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//commerceproducer.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerceproducer.v1beta.CommerceTransaction/ListSkus")
 	}
@@ -1469,9 +1618,6 @@ func (c *commerceTransactionGRPCClient) GetSkuGroup(ctx context.Context, req *co
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//commerceproducer.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerceproducer.v1beta.CommerceTransaction/GetSkuGroup")
 	}
@@ -1493,9 +1639,6 @@ func (c *commerceTransactionGRPCClient) ListSkuGroups(ctx context.Context, req *
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//commerceproducer.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerceproducer.v1beta.CommerceTransaction/ListSkuGroups")
 	}
@@ -1716,6 +1859,11 @@ func (c *commerceTransactionGRPCClient) ListOperations(ctx context.Context, req 
 
 // ListServices lists Services in a given project and location.
 func (c *commerceTransactionRESTClient) ListServices(ctx context.Context, req *commerceproducerpb.ListServicesRequest, opts ...gax.CallOption) *ServiceIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerceproducer.v1beta.CommerceTransaction/ListServices")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*}/services")
+	}
+	opts = append((*c.CallOptions).ListServices[0:len((*c.CallOptions).ListServices):len((*c.CallOptions).ListServices)], opts...)
 	it := &ServiceIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1733,6 +1881,11 @@ func (c *commerceTransactionRESTClient) ListServices(ctx context.Context, req *c
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1beta/%v/services", req.GetParent())
 
 		params := url.Values{}
@@ -1747,7 +1900,10 @@ func (c *commerceTransactionRESTClient) ListServices(ctx context.Context, req *c
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1757,6 +1913,7 @@ func (c *commerceTransactionRESTClient) ListServices(ctx context.Context, req *c
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListServices")
@@ -1798,12 +1955,17 @@ func (c *commerceTransactionRESTClient) GetService(ctx context.Context, req *com
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
 	params.Add("$alt", "json;enum-encoding=int")
 	if req.GetView() != 0 {
-		params.Add("view", fmt.Sprintf("%v", req.GetView()))
+		params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 	}
 
 	baseUrl.RawQuery = params.Encode()
@@ -1814,9 +1976,6 @@ func (c *commerceTransactionRESTClient) GetService(ctx context.Context, req *com
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//commerceproducer.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerceproducer.v1beta.CommerceTransaction/GetService")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/services/*}")
@@ -1854,6 +2013,11 @@ func (c *commerceTransactionRESTClient) GetService(ctx context.Context, req *com
 
 // ListPrivateOffers lists PrivateOffers for the given parent.
 func (c *commerceTransactionRESTClient) ListPrivateOffers(ctx context.Context, req *commerceproducerpb.ListPrivateOffersRequest, opts ...gax.CallOption) *PrivateOfferIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerceproducer.v1beta.CommerceTransaction/ListPrivateOffers")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*}/privateOffers")
+	}
+	opts = append((*c.CallOptions).ListPrivateOffers[0:len((*c.CallOptions).ListPrivateOffers):len((*c.CallOptions).ListPrivateOffers)], opts...)
 	it := &PrivateOfferIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1869,6 +2033,11 @@ func (c *commerceTransactionRESTClient) ListPrivateOffers(ctx context.Context, r
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta/%v/privateOffers", req.GetParent())
@@ -1891,7 +2060,10 @@ func (c *commerceTransactionRESTClient) ListPrivateOffers(ctx context.Context, r
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1901,6 +2073,7 @@ func (c *commerceTransactionRESTClient) ListPrivateOffers(ctx context.Context, r
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListPrivateOffers")
@@ -1942,12 +2115,17 @@ func (c *commerceTransactionRESTClient) GetPrivateOffer(ctx context.Context, req
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
 	params.Add("$alt", "json;enum-encoding=int")
 	if req.GetView() != 0 {
-		params.Add("view", fmt.Sprintf("%v", req.GetView()))
+		params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 	}
 
 	baseUrl.RawQuery = params.Encode()
@@ -1958,9 +2136,6 @@ func (c *commerceTransactionRESTClient) GetPrivateOffer(ctx context.Context, req
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//commerceproducer.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerceproducer.v1beta.CommerceTransaction/GetPrivateOffer")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/privateOffers/*}")
@@ -1996,6 +2171,69 @@ func (c *commerceTransactionRESTClient) GetPrivateOffer(ctx context.Context, req
 	return resp, nil
 }
 
+// ResolveAmendmentTarget resolves the existing offer that must be amended when creating a new
+// PrivateOffer. Use this method to determine the correct amendment target
+// before creating or publishing an offer.
+func (c *commerceTransactionRESTClient) ResolveAmendmentTarget(ctx context.Context, req *commerceproducerpb.ResolveAmendmentTargetRequest, opts ...gax.CallOption) (*commerceproducerpb.ResolveAmendmentTargetResponse, error) {
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1beta/%v/privateOffers:resolveAmendmentTarget", req.GetParent())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	params.Add("baseStandardOffer", fmt.Sprintf("%v", req.GetBaseStandardOffer()))
+	params.Add("targetBillingAccount", fmt.Sprintf("%v", req.GetTargetBillingAccount()))
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerceproducer.v1beta.CommerceTransaction/ResolveAmendmentTarget")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*}/privateOffers:resolveAmendmentTarget")
+	}
+	opts = append((*c.CallOptions).ResolveAmendmentTarget[0:len((*c.CallOptions).ResolveAmendmentTarget):len((*c.CallOptions).ResolveAmendmentTarget)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &commerceproducerpb.ResolveAmendmentTargetResponse{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ResolveAmendmentTarget")
+		if err != nil {
+			return err
+		}
+
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+	return resp, nil
+}
+
 // CreatePrivateOffer creates a new PrivateOffer in a given project and location.
 func (c *commerceTransactionRESTClient) CreatePrivateOffer(ctx context.Context, req *commerceproducerpb.CreatePrivateOfferRequest, opts ...gax.CallOption) (*commerceproducerpb.PrivateOffer, error) {
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
@@ -2007,6 +2245,11 @@ func (c *commerceTransactionRESTClient) CreatePrivateOffer(ctx context.Context, 
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v/privateOffers", req.GetParent())
@@ -2022,9 +2265,6 @@ func (c *commerceTransactionRESTClient) CreatePrivateOffer(ctx context.Context, 
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//commerceproducer.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerceproducer.v1beta.CommerceTransaction/CreatePrivateOffer")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*}/privateOffers")
@@ -2071,6 +2311,11 @@ func (c *commerceTransactionRESTClient) UpdatePrivateOffer(ctx context.Context, 
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetPrivateOffer().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetPrivateOffer().GetName())
@@ -2140,6 +2385,11 @@ func (c *commerceTransactionRESTClient) PublishPrivateOffer(ctx context.Context,
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v:publish", req.GetName())
 
 	params := url.Values{}
@@ -2153,9 +2403,6 @@ func (c *commerceTransactionRESTClient) PublishPrivateOffer(ctx context.Context,
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//commerceproducer.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerceproducer.v1beta.CommerceTransaction/PublishPrivateOffer")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/privateOffers/*}:publish")
@@ -2203,6 +2450,11 @@ func (c *commerceTransactionRESTClient) CancelPrivateOffer(ctx context.Context, 
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v:cancel", req.GetName())
 
 	params := url.Values{}
@@ -2216,9 +2468,6 @@ func (c *commerceTransactionRESTClient) CancelPrivateOffer(ctx context.Context, 
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//commerceproducer.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerceproducer.v1beta.CommerceTransaction/CancelPrivateOffer")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/privateOffers/*}:cancel")
@@ -2260,6 +2509,11 @@ func (c *commerceTransactionRESTClient) DeletePrivateOffer(ctx context.Context, 
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -2276,13 +2530,11 @@ func (c *commerceTransactionRESTClient) DeletePrivateOffer(ctx context.Context, 
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//commerceproducer.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerceproducer.v1beta.CommerceTransaction/DeletePrivateOffer")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/privateOffers/*}")
 	}
+	opts = append((*c.CallOptions).DeletePrivateOffer[0:len((*c.CallOptions).DeletePrivateOffer):len((*c.CallOptions).DeletePrivateOffer)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2301,6 +2553,11 @@ func (c *commerceTransactionRESTClient) DeletePrivateOffer(ctx context.Context, 
 
 // ListPrivateOfferDocuments lists PrivateOfferDocuments for the given parent.
 func (c *commerceTransactionRESTClient) ListPrivateOfferDocuments(ctx context.Context, req *commerceproducerpb.ListPrivateOfferDocumentsRequest, opts ...gax.CallOption) *PrivateOfferDocumentIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerceproducer.v1beta.CommerceTransaction/ListPrivateOfferDocuments")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/privateOffers/*}/documents")
+	}
+	opts = append((*c.CallOptions).ListPrivateOfferDocuments[0:len((*c.CallOptions).ListPrivateOfferDocuments):len((*c.CallOptions).ListPrivateOfferDocuments)], opts...)
 	it := &PrivateOfferDocumentIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2318,6 +2575,11 @@ func (c *commerceTransactionRESTClient) ListPrivateOfferDocuments(ctx context.Co
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1beta/%v/documents", req.GetParent())
 
 		params := url.Values{}
@@ -2332,7 +2594,10 @@ func (c *commerceTransactionRESTClient) ListPrivateOfferDocuments(ctx context.Co
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2342,6 +2607,7 @@ func (c *commerceTransactionRESTClient) ListPrivateOfferDocuments(ctx context.Co
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListPrivateOfferDocuments")
@@ -2383,6 +2649,11 @@ func (c *commerceTransactionRESTClient) GetPrivateOfferDocument(ctx context.Cont
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -2396,9 +2667,6 @@ func (c *commerceTransactionRESTClient) GetPrivateOfferDocument(ctx context.Cont
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//commerceproducer.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerceproducer.v1beta.CommerceTransaction/GetPrivateOfferDocument")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/privateOffers/*/documents/*}")
@@ -2447,6 +2715,11 @@ func (c *commerceTransactionRESTClient) CreatePrivateOfferDocument(ctx context.C
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v/documents", req.GetParent())
 
 	params := url.Values{}
@@ -2460,9 +2733,6 @@ func (c *commerceTransactionRESTClient) CreatePrivateOfferDocument(ctx context.C
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//commerceproducer.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerceproducer.v1beta.CommerceTransaction/CreatePrivateOfferDocument")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/privateOffers/*}/documents")
@@ -2509,6 +2779,11 @@ func (c *commerceTransactionRESTClient) UpdatePrivateOfferDocument(ctx context.C
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetPrivateOfferDocument().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetPrivateOfferDocument().GetName())
@@ -2572,6 +2847,11 @@ func (c *commerceTransactionRESTClient) DeletePrivateOfferDocument(ctx context.C
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -2585,13 +2865,11 @@ func (c *commerceTransactionRESTClient) DeletePrivateOfferDocument(ctx context.C
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//commerceproducer.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerceproducer.v1beta.CommerceTransaction/DeletePrivateOfferDocument")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/privateOffers/*/documents/*}")
 	}
+	opts = append((*c.CallOptions).DeletePrivateOfferDocument[0:len((*c.CallOptions).DeletePrivateOfferDocument):len((*c.CallOptions).DeletePrivateOfferDocument)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2610,6 +2888,11 @@ func (c *commerceTransactionRESTClient) DeletePrivateOfferDocument(ctx context.C
 
 // ListStandardOffers lists StandardOffers for the given parent.
 func (c *commerceTransactionRESTClient) ListStandardOffers(ctx context.Context, req *commerceproducerpb.ListStandardOffersRequest, opts ...gax.CallOption) *StandardOfferIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerceproducer.v1beta.CommerceTransaction/ListStandardOffers")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/services/*}/standardOffers")
+	}
+	opts = append((*c.CallOptions).ListStandardOffers[0:len((*c.CallOptions).ListStandardOffers):len((*c.CallOptions).ListStandardOffers)], opts...)
 	it := &StandardOfferIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2625,6 +2908,11 @@ func (c *commerceTransactionRESTClient) ListStandardOffers(ctx context.Context, 
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta/%v/standardOffers", req.GetParent())
@@ -2647,7 +2935,10 @@ func (c *commerceTransactionRESTClient) ListStandardOffers(ctx context.Context, 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2657,6 +2948,7 @@ func (c *commerceTransactionRESTClient) ListStandardOffers(ctx context.Context, 
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListStandardOffers")
@@ -2698,12 +2990,17 @@ func (c *commerceTransactionRESTClient) GetStandardOffer(ctx context.Context, re
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
 	params.Add("$alt", "json;enum-encoding=int")
 	if req.GetView() != 0 {
-		params.Add("view", fmt.Sprintf("%v", req.GetView()))
+		params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 	}
 
 	baseUrl.RawQuery = params.Encode()
@@ -2714,9 +3011,6 @@ func (c *commerceTransactionRESTClient) GetStandardOffer(ctx context.Context, re
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//commerceproducer.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerceproducer.v1beta.CommerceTransaction/GetStandardOffer")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/services/*/standardOffers/*}")
@@ -2758,6 +3052,11 @@ func (c *commerceTransactionRESTClient) GetSku(ctx context.Context, req *commerc
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -2771,9 +3070,6 @@ func (c *commerceTransactionRESTClient) GetSku(ctx context.Context, req *commerc
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//commerceproducer.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerceproducer.v1beta.CommerceTransaction/GetSku")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/services/*/skus/*}")
@@ -2811,6 +3107,11 @@ func (c *commerceTransactionRESTClient) GetSku(ctx context.Context, req *commerc
 
 // ListSkus lists Skus for the given parent.
 func (c *commerceTransactionRESTClient) ListSkus(ctx context.Context, req *commerceproducerpb.ListSkusRequest, opts ...gax.CallOption) *SkuIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerceproducer.v1beta.CommerceTransaction/ListSkus")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/services/*}/skus")
+	}
+	opts = append((*c.CallOptions).ListSkus[0:len((*c.CallOptions).ListSkus):len((*c.CallOptions).ListSkus)], opts...)
 	it := &SkuIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2828,6 +3129,11 @@ func (c *commerceTransactionRESTClient) ListSkus(ctx context.Context, req *comme
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1beta/%v/skus", req.GetParent())
 
 		params := url.Values{}
@@ -2842,7 +3148,10 @@ func (c *commerceTransactionRESTClient) ListSkus(ctx context.Context, req *comme
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2852,6 +3161,7 @@ func (c *commerceTransactionRESTClient) ListSkus(ctx context.Context, req *comme
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSkus")
@@ -2893,6 +3203,11 @@ func (c *commerceTransactionRESTClient) GetSkuGroup(ctx context.Context, req *co
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -2906,9 +3221,6 @@ func (c *commerceTransactionRESTClient) GetSkuGroup(ctx context.Context, req *co
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//commerceproducer.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerceproducer.v1beta.CommerceTransaction/GetSkuGroup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/skuGroups/*}")
@@ -2946,6 +3258,11 @@ func (c *commerceTransactionRESTClient) GetSkuGroup(ctx context.Context, req *co
 
 // ListSkuGroups lists SkuGroups for the given parent.
 func (c *commerceTransactionRESTClient) ListSkuGroups(ctx context.Context, req *commerceproducerpb.ListSkuGroupsRequest, opts ...gax.CallOption) *SkuGroupIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerceproducer.v1beta.CommerceTransaction/ListSkuGroups")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*}/skuGroups")
+	}
+	opts = append((*c.CallOptions).ListSkuGroups[0:len((*c.CallOptions).ListSkuGroups):len((*c.CallOptions).ListSkuGroups)], opts...)
 	it := &SkuGroupIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2963,6 +3280,11 @@ func (c *commerceTransactionRESTClient) ListSkuGroups(ctx context.Context, req *
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1beta/%v/skuGroups", req.GetParent())
 
 		params := url.Values{}
@@ -2977,7 +3299,10 @@ func (c *commerceTransactionRESTClient) ListSkuGroups(ctx context.Context, req *
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2987,6 +3312,7 @@ func (c *commerceTransactionRESTClient) ListSkuGroups(ctx context.Context, req *
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSkuGroups")
@@ -3026,6 +3352,11 @@ func (c *commerceTransactionRESTClient) ListSkuGroups(ctx context.Context, req *
 func (c *commerceTransactionRESTClient) GetLocation(ctx context.Context, req *locationpb.GetLocationRequest, opts ...gax.CallOption) (*locationpb.Location, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
@@ -3093,6 +3424,11 @@ func (c *commerceTransactionRESTClient) GetLocation(ctx context.Context, req *lo
 // incorporated into the request path based on the specific service
 // implementation and version.
 func (c *commerceTransactionRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3108,6 +3444,11 @@ func (c *commerceTransactionRESTClient) ListLocations(ctx context.Context, req *
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta/%v/locations", req.GetName())
@@ -3127,7 +3468,10 @@ func (c *commerceTransactionRESTClient) ListLocations(ctx context.Context, req *
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3137,6 +3481,7 @@ func (c *commerceTransactionRESTClient) ListLocations(ctx context.Context, req *
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -3184,6 +3529,11 @@ func (c *commerceTransactionRESTClient) CancelOperation(ctx context.Context, req
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v:cancel", req.GetName())
 
 	params := url.Values{}
@@ -3201,6 +3551,7 @@ func (c *commerceTransactionRESTClient) CancelOperation(ctx context.Context, req
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3223,6 +3574,11 @@ func (c *commerceTransactionRESTClient) DeleteOperation(ctx context.Context, req
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -3240,6 +3596,7 @@ func (c *commerceTransactionRESTClient) DeleteOperation(ctx context.Context, req
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3260,6 +3617,11 @@ func (c *commerceTransactionRESTClient) DeleteOperation(ctx context.Context, req
 func (c *commerceTransactionRESTClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
@@ -3312,6 +3674,11 @@ func (c *commerceTransactionRESTClient) GetOperation(ctx context.Context, req *l
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *commerceTransactionRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3327,6 +3694,11 @@ func (c *commerceTransactionRESTClient) ListOperations(ctx context.Context, req 
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta/%v/operations", req.GetName())
@@ -3349,7 +3721,10 @@ func (c *commerceTransactionRESTClient) ListOperations(ctx context.Context, req 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3359,6 +3734,7 @@ func (c *commerceTransactionRESTClient) ListOperations(ctx context.Context, req 
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

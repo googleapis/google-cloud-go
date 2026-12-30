@@ -16,11 +16,19 @@ package managedwriter
 
 import (
 	"context"
+	"net"
+	"slices"
+	"sync"
 	"testing"
+	"time"
 
+	"cloud.google.com/go/bigquery/storage/apiv1/storagepb"
 	"github.com/googleapis/gax-go/v2"
+	"google.golang.org/api/option"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/metadata"
+	"google.golang.org/grpc/test/bufconn"
 )
 
 func TestTableParentFromStreamName(t *testing.T) {
@@ -73,13 +81,7 @@ func TestCreatePool_Location(t *testing.T) {
 	if !ok {
 		t.Fatalf("metadata key not present")
 	}
-	found := false
-	for _, v := range vals {
-		if v == "write_location=projects/myproj/locations/foo" {
-			found = true
-			break
-		}
-	}
+	found := slices.Contains(vals, "write_location=projects/myproj/locations/foo")
 	if !found {
 		t.Fatal("expected location header not found")
 	}
@@ -187,5 +189,213 @@ func TestCreatePool(t *testing.T) {
 		if gotVal := len(pool.callOptions); gotVal != tc.wantPoolCallOptions {
 			t.Errorf("case %q: POOL calloption count mismatch, got %d want %d", tc.desc, gotVal, tc.wantPoolCallOptions)
 		}
+	}
+}
+
+type fakeGetWriteStreamServer struct {
+	storagepb.UnimplementedBigQueryWriteServer
+	location string
+	entered  chan struct{}
+	release  <-chan struct{}
+}
+
+func (s *fakeGetWriteStreamServer) GetWriteStream(ctx context.Context, req *storagepb.GetWriteStreamRequest) (*storagepb.WriteStream, error) {
+	if s.entered != nil {
+		select {
+		case s.entered <- struct{}{}:
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		}
+	}
+	if s.release != nil {
+		select {
+		case <-s.release:
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		}
+	}
+	return &storagepb.WriteStream{Name: req.GetName(), Location: s.location}, nil
+}
+
+// startFakeWriteServer starts srv on an in-memory bufconn listener and returns
+// a client connection configured with any extra dial options.
+func startFakeWriteServer(t *testing.T, srv storagepb.BigQueryWriteServer, dialOpts ...grpc.DialOption) *grpc.ClientConn {
+	t.Helper()
+	lis := bufconn.Listen(1024 * 1024)
+	gsrv := grpc.NewServer()
+	storagepb.RegisterBigQueryWriteServer(gsrv, srv)
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		_ = gsrv.Serve(lis)
+	}()
+	t.Cleanup(func() {
+		gsrv.Stop()
+		_ = lis.Close()
+		<-done
+	})
+
+	opts := []grpc.DialOption{
+		grpc.WithContextDialer(func(ctx context.Context, _ string) (net.Conn, error) {
+			return lis.DialContext(ctx)
+		}),
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+	}
+	opts = append(opts, dialOpts...)
+	conn, err := grpc.NewClient("passthrough:///bufconn", opts...)
+	if err != nil {
+		t.Fatalf("grpc.NewClient: %v", err)
+	}
+	t.Cleanup(func() {
+		_ = conn.Close()
+	})
+	return conn
+}
+
+// TestResolvePool_ConcurrentOpensAreNotSerialized verifies that concurrent
+// resolvePool calls overlap their GetWriteStream RPCs instead of serializing
+// on c.mu, while still creating only one pool per location.
+func TestResolvePool_ConcurrentOpensAreNotSerialized(t *testing.T) {
+	const workers = 20
+	entered := make(chan struct{}, workers)
+	release := make(chan struct{})
+	releaseAll := sync.OnceFunc(func() { close(release) })
+	defer releaseAll()
+
+	fake := &fakeGetWriteStreamServer{
+		location: "us",
+		entered:  entered,
+		release:  release,
+	}
+	conn := startFakeWriteServer(t, fake)
+
+	c, err := NewClient(t.Context(), "test-project", option.WithGRPCConn(conn))
+	if err != nil {
+		t.Fatalf("NewClient: %v", err)
+	}
+	defer c.Close()
+
+	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+	defer cancel()
+
+	settings := &streamSettings{streamID: "projects/test-project/datasets/d/tables/t/streams/_default"}
+
+	var wg sync.WaitGroup
+	pools := make([]*connectionPool, workers)
+	errs := make([]error, workers)
+	for i := range workers {
+		wg.Go(func() {
+			pools[i], errs[i] = c.resolvePool(ctx, settings, c.rawClient.AppendRows)
+		})
+	}
+
+	// Require all workers to be inside GetWriteStream at the same time before
+	// releasing any of them; holding c.mu across the RPC stalls after the first.
+	for i := range workers {
+		select {
+		case <-entered:
+		case <-ctx.Done():
+			releaseAll()
+			wg.Wait()
+			t.Fatalf("timed out waiting for concurrent GetWriteStream calls: %d of %d entered", i, workers)
+		}
+	}
+	releaseAll()
+	wg.Wait()
+
+	for i, err := range errs {
+		if err != nil {
+			t.Fatalf("resolvePool[%d]: %v", i, err)
+		}
+	}
+	if pools[0] == nil {
+		t.Fatal("resolvePool[0] returned nil pool")
+	}
+	for i := 1; i < workers; i++ {
+		if pools[i] != pools[0] {
+			t.Errorf("resolvePool created multiple pools for one location: pools[%d]=%p != pools[0]=%p",
+				i, pools[i], pools[0])
+		}
+	}
+	if got := len(c.pools); got != 1 {
+		t.Errorf("expected 1 cached pool, got %d", got)
+	}
+}
+
+// TestResolvePool_CloseDuringGetWriteStream verifies that if Client.Close
+// completes after GetWriteStream succeeds but before resolvePool acquires
+// c.mu, resolvePool returns an error without creating or returning a pool.
+func TestResolvePool_CloseDuringGetWriteStream(t *testing.T) {
+	testCases := []struct {
+		name         string
+		existingPool bool
+	}{
+		{name: "new location"},
+		{name: "existing location", existingPool: true},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			fake := &fakeGetWriteStreamServer{location: "us"}
+			var (
+				c          *Client
+				closeOnRPC bool
+				closed     bool
+				closeErr   error
+			)
+			closeAfterRPC := func(ctx context.Context, method string, req, reply any, cc *grpc.ClientConn, invoker grpc.UnaryInvoker, opts ...grpc.CallOption) error {
+				err := invoker(ctx, method, req, reply, cc, opts...)
+				if err == nil && closeOnRPC && !closed {
+					closed = true
+					closeErr = c.Close()
+				}
+				return err
+			}
+			conn := startFakeWriteServer(t, fake, grpc.WithUnaryInterceptor(closeAfterRPC))
+
+			var err error
+			c, err = NewClient(t.Context(), "test-project",
+				option.WithGRPCConn(conn),
+				WithMultiplexing(),
+			)
+			if err != nil {
+				t.Fatalf("NewClient: %v", err)
+			}
+			defer func() {
+				if !closed {
+					_ = c.Close()
+				}
+			}()
+
+			ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+			defer cancel()
+
+			settings := &streamSettings{streamID: "projects/test-project/datasets/d/tables/t/streams/_default"}
+			if tc.existingPool {
+				if _, err := c.resolvePool(ctx, settings, c.rawClient.AppendRows); err != nil {
+					t.Fatalf("initial resolvePool: %v", err)
+				}
+			}
+
+			closeOnRPC = true
+			pool, err := c.resolvePool(ctx, settings, c.rawClient.AppendRows)
+			if !closed {
+				t.Fatalf("expected Close to run after GetWriteStream, got resolvePool err: %v", err)
+			}
+			if closeErr != nil {
+				t.Errorf("Close() returned unexpected error: %v", closeErr)
+			}
+			if err == nil {
+				if pool != nil && !tc.existingPool {
+					_ = pool.Close()
+				}
+				t.Fatalf("resolvePool() succeeded after Close() with pool %p, want error", pool)
+			}
+			if pool != nil {
+				t.Errorf("resolvePool() returned non-nil pool %p with error %v", pool, err)
+			}
+			if c.pools != nil {
+				t.Errorf("expected c.pools to be nil after Close(), got %v", c.pools)
+			}
+		})
 	}
 }

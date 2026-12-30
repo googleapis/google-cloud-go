@@ -311,8 +311,8 @@ type EvaluatedAnnotationExplanation struct {
 	//
 	// For AutoML Image Classification models, possible values are:
 	//
-	//   - `image-integrated-gradients`
-	//   - `image-xrai`
+	//   * `image-integrated-gradients`
+	//   * `image-xrai`
 	ExplanationType string `protobuf:"bytes,1,opt,name=explanation_type,json=explanationType,proto3" json:"explanation_type,omitempty"`
 	// Explanation attribution response details.
 	Explanation   *Explanation `protobuf:"bytes,2,opt,name=explanation,proto3" json:"explanation,omitempty"`
@@ -500,13 +500,13 @@ var File_google_cloud_aiplatform_v1_evaluated_annotation_proto protoreflect.File
 
 const file_google_cloud_aiplatform_v1_evaluated_annotation_proto_rawDesc = "" +
 	"\n" +
-	"5google/cloud/aiplatform/v1/evaluated_annotation.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a,google/cloud/aiplatform/v1/explanation.proto\x1a\x1cgoogle/protobuf/struct.proto\"\xd8\x05\n" +
-	"\x13EvaluatedAnnotation\x12`\n" +
-	"\x04type\x18\x01 \x01(\x0e2G.google.cloud.aiplatform.v1.EvaluatedAnnotation.EvaluatedAnnotationTypeB\x03\xe0A\x03R\x04type\x12=\n" +
-	"\vpredictions\x18\x02 \x03(\v2\x16.google.protobuf.ValueB\x03\xe0A\x03R\vpredictions\x12@\n" +
-	"\rground_truths\x18\x03 \x03(\v2\x16.google.protobuf.ValueB\x03\xe0A\x03R\fgroundTruths\x12G\n" +
-	"\x11data_item_payload\x18\x05 \x01(\v2\x16.google.protobuf.ValueB\x03\xe0A\x03R\x0fdataItemPayload\x12A\n" +
-	"\x1bevaluated_data_item_view_id\x18\x06 \x01(\tB\x03\xe0A\x03R\x17evaluatedDataItemViewId\x12^\n" +
+	"5google/cloud/aiplatform/v1/evaluated_annotation.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a,google/cloud/aiplatform/v1/explanation.proto\x1a\x1cgoogle/protobuf/struct.proto\"\xdd\x05\n" +
+	"\x13EvaluatedAnnotation\x12a\n" +
+	"\x04type\x18\x01 \x01(\x0e2G.google.cloud.aiplatform.v1.EvaluatedAnnotation.EvaluatedAnnotationTypeB\x04\xe2A\x01\x03R\x04type\x12>\n" +
+	"\vpredictions\x18\x02 \x03(\v2\x16.google.protobuf.ValueB\x04\xe2A\x01\x03R\vpredictions\x12A\n" +
+	"\rground_truths\x18\x03 \x03(\v2\x16.google.protobuf.ValueB\x04\xe2A\x01\x03R\fgroundTruths\x12H\n" +
+	"\x11data_item_payload\x18\x05 \x01(\v2\x16.google.protobuf.ValueB\x04\xe2A\x01\x03R\x0fdataItemPayload\x12B\n" +
+	"\x1bevaluated_data_item_view_id\x18\x06 \x01(\tB\x04\xe2A\x01\x03R\x17evaluatedDataItemViewId\x12^\n" +
 	"\fexplanations\x18\b \x03(\v2:.google.cloud.aiplatform.v1.EvaluatedAnnotationExplanationR\fexplanations\x12q\n" +
 	"\x1aerror_analysis_annotations\x18\t \x03(\v23.google.cloud.aiplatform.v1.ErrorAnalysisAnnotationR\x18errorAnalysisAnnotations\"\x7f\n" +
 	"\x17EvaluatedAnnotationType\x12)\n" +

@@ -1343,37 +1343,37 @@ var File_google_cloud_aiplatform_v1beta1_extension_proto protoreflect.FileDescri
 
 const file_google_cloud_aiplatform_v1beta1_extension_proto_rawDesc = "" +
 	"\n" +
-	"/google/cloud/aiplatform/v1beta1/extension.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a*google/cloud/aiplatform/v1beta1/tool.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xa3\a\n" +
-	"\tExtension\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12&\n" +
-	"\fdisplay_name\x18\x03 \x01(\tB\x03\xe0A\x02R\vdisplayName\x12%\n" +
-	"\vdescription\x18\x04 \x01(\tB\x03\xe0A\x01R\vdescription\x12@\n" +
-	"\vcreate_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12\x17\n" +
-	"\x04etag\x18\a \x01(\tB\x03\xe0A\x01R\x04etag\x12S\n" +
-	"\bmanifest\x18\t \x01(\v22.google.cloud.aiplatform.v1beta1.ExtensionManifestB\x03\xe0A\x02R\bmanifest\x12k\n" +
-	"\x14extension_operations\x18\v \x03(\v23.google.cloud.aiplatform.v1beta1.ExtensionOperationB\x03\xe0A\x03R\x13extensionOperations\x12Z\n" +
-	"\x0eruntime_config\x18\r \x01(\v2..google.cloud.aiplatform.v1beta1.RuntimeConfigB\x03\xe0A\x01R\rruntimeConfig\x12`\n" +
-	"\x11tool_use_examples\x18\x0f \x03(\v2/.google.cloud.aiplatform.v1beta1.ToolUseExampleB\x03\xe0A\x01R\x0ftoolUseExamples\x12\x8f\x01\n" +
-	"\x1eprivate_service_connect_config\x18\x10 \x01(\v2E.google.cloud.aiplatform.v1beta1.ExtensionPrivateServiceConnectConfigB\x03\xe0A\x01R\x1bprivateServiceConnectConfig:\x7f\xeaA|\n" +
+	"/google/cloud/aiplatform/v1beta1/extension.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a*google/cloud/aiplatform/v1beta1/tool.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xae\a\n" +
+	"\tExtension\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12'\n" +
+	"\fdisplay_name\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\vdisplayName\x12&\n" +
+	"\vdescription\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\vdescription\x12A\n" +
+	"\vcreate_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12\x18\n" +
+	"\x04etag\x18\a \x01(\tB\x04\xe2A\x01\x01R\x04etag\x12T\n" +
+	"\bmanifest\x18\t \x01(\v22.google.cloud.aiplatform.v1beta1.ExtensionManifestB\x04\xe2A\x01\x02R\bmanifest\x12l\n" +
+	"\x14extension_operations\x18\v \x03(\v23.google.cloud.aiplatform.v1beta1.ExtensionOperationB\x04\xe2A\x01\x03R\x13extensionOperations\x12[\n" +
+	"\x0eruntime_config\x18\r \x01(\v2..google.cloud.aiplatform.v1beta1.RuntimeConfigB\x04\xe2A\x01\x01R\rruntimeConfig\x12a\n" +
+	"\x11tool_use_examples\x18\x0f \x03(\v2/.google.cloud.aiplatform.v1beta1.ToolUseExampleB\x04\xe2A\x01\x01R\x0ftoolUseExamples\x12\x90\x01\n" +
+	"\x1eprivate_service_connect_config\x18\x10 \x01(\v2E.google.cloud.aiplatform.v1beta1.ExtensionPrivateServiceConnectConfigB\x04\xe2A\x01\x01R\x1bprivateServiceConnectConfig:\x7f\xeaA|\n" +
 	"#aiplatform.googleapis.com/Extension\x12>projects/{project}/locations/{location}/extensions/{extension}*\n" +
 	"extensions2\textension\"\xf0\x02\n" +
-	"\x11ExtensionManifest\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x02R\x04name\x12%\n" +
-	"\vdescription\x18\x02 \x01(\tB\x03\xe0A\x02R\vdescription\x12]\n" +
-	"\bapi_spec\x18\x03 \x01(\v2:.google.cloud.aiplatform.v1beta1.ExtensionManifest.ApiSpecB\x06\xe0A\x05\xe0A\x02R\aapiSpec\x12T\n" +
-	"\vauth_config\x18\x05 \x01(\v2+.google.cloud.aiplatform.v1beta1.AuthConfigB\x06\xe0A\x05\xe0A\x02R\n" +
+	"\x11ExtensionManifest\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x04name\x12&\n" +
+	"\vdescription\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\vdescription\x12\\\n" +
+	"\bapi_spec\x18\x03 \x01(\v2:.google.cloud.aiplatform.v1beta1.ExtensionManifest.ApiSpecB\x05\xe2A\x02\x05\x02R\aapiSpec\x12S\n" +
+	"\vauth_config\x18\x05 \x01(\v2+.google.cloud.aiplatform.v1beta1.AuthConfigB\x05\xe2A\x02\x05\x02R\n" +
 	"authConfig\x1af\n" +
 	"\aApiSpec\x12$\n" +
 	"\ropen_api_yaml\x18\x01 \x01(\tH\x00R\vopenApiYaml\x12)\n" +
 	"\x10open_api_gcs_uri\x18\x02 \x01(\tH\x00R\ropenApiGcsUriB\n" +
 	"\n" +
-	"\bapi_spec\"\xa5\x01\n" +
+	"\bapi_spec\"\xa6\x01\n" +
 	"\x12ExtensionOperation\x12!\n" +
-	"\foperation_id\x18\x01 \x01(\tR\voperationId\x12l\n" +
-	"\x14function_declaration\x18\x03 \x01(\v24.google.cloud.aiplatform.v1beta1.FunctionDeclarationB\x03\xe0A\x03R\x13functionDeclaration\"\x8f\n" +
+	"\foperation_id\x18\x01 \x01(\tR\voperationId\x12m\n" +
+	"\x14function_declaration\x18\x03 \x01(\v24.google.cloud.aiplatform.v1beta1.FunctionDeclarationB\x04\xe2A\x01\x03R\x13functionDeclaration\"\x94\n" +
 	"\n" +
 	"\n" +
 	"AuthConfig\x12`\n" +
@@ -1383,17 +1383,17 @@ const file_google_cloud_aiplatform_v1beta1_extension_proto_rawDesc = "" +
 	"\foauth_config\x18\x05 \x01(\v27.google.cloud.aiplatform.v1beta1.AuthConfig.OauthConfigH\x00R\voauthConfig\x12Y\n" +
 	"\voidc_config\x18\a \x01(\v26.google.cloud.aiplatform.v1beta1.AuthConfig.OidcConfigH\x00R\n" +
 	"oidcConfig\x12F\n" +
-	"\tauth_type\x18e \x01(\x0e2).google.cloud.aiplatform.v1beta1.AuthTypeR\bauthType\x1a\xf0\x01\n" +
-	"\fApiKeyConfig\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x02R\x04name\x12X\n" +
-	"\x0eapi_key_secret\x18\x02 \x01(\tB2\xe0A\x02\xfaA,\n" +
-	"*secretmanager.googleapis.com/SecretVersionR\fapiKeySecret\x12m\n" +
-	"\x15http_element_location\x18\x03 \x01(\x0e24.google.cloud.aiplatform.v1beta1.HttpElementLocationB\x03\xe0A\x02R\x13httpElementLocation\x1av\n" +
-	"\x13HttpBasicAuthConfig\x12_\n" +
-	"\x11credential_secret\x18\x02 \x01(\tB2\xe0A\x02\xfaA,\n" +
-	"*secretmanager.googleapis.com/SecretVersionR\x10credentialSecret\x1aJ\n" +
-	"\x1aGoogleServiceAccountConfig\x12,\n" +
-	"\x0fservice_account\x18\x01 \x01(\tB\x03\xe0A\x01R\x0eserviceAccount\x1am\n" +
+	"\tauth_type\x18e \x01(\x0e2).google.cloud.aiplatform.v1beta1.AuthTypeR\bauthType\x1a\xf3\x01\n" +
+	"\fApiKeyConfig\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x04name\x12Y\n" +
+	"\x0eapi_key_secret\x18\x02 \x01(\tB3\xe2A\x01\x02\xfaA,\n" +
+	"*secretmanager.googleapis.com/SecretVersionR\fapiKeySecret\x12n\n" +
+	"\x15http_element_location\x18\x03 \x01(\x0e24.google.cloud.aiplatform.v1beta1.HttpElementLocationB\x04\xe2A\x01\x02R\x13httpElementLocation\x1aw\n" +
+	"\x13HttpBasicAuthConfig\x12`\n" +
+	"\x11credential_secret\x18\x02 \x01(\tB3\xe2A\x01\x02\xfaA,\n" +
+	"*secretmanager.googleapis.com/SecretVersionR\x10credentialSecret\x1aK\n" +
+	"\x1aGoogleServiceAccountConfig\x12-\n" +
+	"\x0fservice_account\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\x0eserviceAccount\x1am\n" +
 	"\vOauthConfig\x12#\n" +
 	"\faccess_token\x18\x01 \x01(\tH\x00R\vaccessToken\x12)\n" +
 	"\x0fservice_account\x18\x02 \x01(\tH\x00R\x0eserviceAccountB\x0e\n" +
@@ -1403,20 +1403,20 @@ const file_google_cloud_aiplatform_v1beta1_extension_proto_rawDesc = "" +
 	"\bid_token\x18\x01 \x01(\tH\x00R\aidToken\x12)\n" +
 	"\x0fservice_account\x18\x02 \x01(\tH\x00R\x0eserviceAccountB\r\n" +
 	"\voidc_configB\r\n" +
-	"\vauth_config\"\xac\x05\n" +
+	"\vauth_config\"\xb1\x05\n" +
 	"\rRuntimeConfig\x12\x94\x01\n" +
 	"\x1fcode_interpreter_runtime_config\x18\x02 \x01(\v2K.google.cloud.aiplatform.v1beta1.RuntimeConfig.CodeInterpreterRuntimeConfigH\x00R\x1ccodeInterpreterRuntimeConfig\x12\x92\x01\n" +
-	"\x1fvertex_ai_search_runtime_config\x18\x06 \x01(\v2J.google.cloud.aiplatform.v1beta1.RuntimeConfig.VertexAISearchRuntimeConfigH\x00R\x1bvertexAiSearchRuntimeConfig\x12C\n" +
-	"\x0edefault_params\x18\x04 \x01(\v2\x17.google.protobuf.StructB\x03\xe0A\x01R\rdefaultParams\x1a\x90\x01\n" +
-	"\x1cCodeInterpreterRuntimeConfig\x126\n" +
-	"\x15file_input_gcs_bucket\x18\x01 \x01(\tB\x03\xe0A\x01R\x12fileInputGcsBucket\x128\n" +
-	"\x16file_output_gcs_bucket\x18\x02 \x01(\tB\x03\xe0A\x01R\x13fileOutputGcsBucket\x1at\n" +
-	"\x1bVertexAISearchRuntimeConfig\x123\n" +
-	"\x13serving_config_name\x18\x01 \x01(\tB\x03\xe0A\x01R\x11servingConfigName\x12 \n" +
-	"\tengine_id\x18\x02 \x01(\tB\x03\xe0A\x01R\bengineIdB!\n" +
-	"\x1fGoogleFirstPartyExtensionConfig\"\x84\x01\n" +
-	"$ExtensionPrivateServiceConnectConfig\x12\\\n" +
-	"\x11service_directory\x18\x01 \x01(\tB/\xe0A\x02\xfaA)\n" +
+	"\x1fvertex_ai_search_runtime_config\x18\x06 \x01(\v2J.google.cloud.aiplatform.v1beta1.RuntimeConfig.VertexAISearchRuntimeConfigH\x00R\x1bvertexAiSearchRuntimeConfig\x12D\n" +
+	"\x0edefault_params\x18\x04 \x01(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x01R\rdefaultParams\x1a\x92\x01\n" +
+	"\x1cCodeInterpreterRuntimeConfig\x127\n" +
+	"\x15file_input_gcs_bucket\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\x12fileInputGcsBucket\x129\n" +
+	"\x16file_output_gcs_bucket\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x13fileOutputGcsBucket\x1av\n" +
+	"\x1bVertexAISearchRuntimeConfig\x124\n" +
+	"\x13serving_config_name\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\x11servingConfigName\x12!\n" +
+	"\tengine_id\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\bengineIdB!\n" +
+	"\x1fGoogleFirstPartyExtensionConfig\"\x85\x01\n" +
+	"$ExtensionPrivateServiceConnectConfig\x12]\n" +
+	"\x11service_directory\x18\x01 \x01(\tB0\xe2A\x01\x02\xfaA)\n" +
 	"'servicedirectory.googleapis.com/ServiceR\x10serviceDirectory*\x8d\x01\n" +
 	"\x13HttpElementLocation\x12\x17\n" +
 	"\x13HTTP_IN_UNSPECIFIED\x10\x00\x12\x11\n" +

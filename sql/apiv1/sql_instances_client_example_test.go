@@ -308,6 +308,31 @@ func ExampleSqlInstancesClient_ExecuteSql() {
 	_ = resp
 }
 
+func ExampleSqlInstancesClient_ExecuteSqlReadOnly() {
+	ctx := context.Background()
+	// This snippet has been automatically generated and should be regarded as a code template only.
+	// It will require modifications to work:
+	// - It may require correct/in-range values for request initialization.
+	// - It may require specifying regional endpoints when creating the service client as shown in:
+	//   https://pkg.go.dev/cloud.google.com/go#hdr-Client_Options
+	c, err := sql.NewSqlInstancesClient(ctx)
+	if err != nil {
+		// TODO: Handle error.
+	}
+	defer c.Close()
+
+	req := &sqlpb.SqlInstancesExecuteSqlReadOnlyRequest{
+		// TODO: Fill request struct fields.
+		// See https://pkg.go.dev/cloud.google.com/go/sql/apiv1/sqlpb#SqlInstancesExecuteSqlReadOnlyRequest.
+	}
+	resp, err := c.ExecuteSqlReadOnly(ctx, req)
+	if err != nil {
+		// TODO: Handle error.
+	}
+	// TODO: Use resp.
+	_ = resp
+}
+
 func ExampleSqlInstancesClient_Export() {
 	ctx := context.Background()
 	// This snippet has been automatically generated and should be regarded as a code template only.
@@ -520,6 +545,32 @@ func ExampleSqlInstancesClient_List() {
 	}
 }
 
+func ExampleSqlInstancesClient_List_all() {
+	ctx := context.Background()
+	// This snippet has been automatically generated and should be regarded as a code template only.
+	// It will require modifications to work:
+	// - It may require correct/in-range values for request initialization.
+	// - It may require specifying regional endpoints when creating the service client as shown in:
+	//   https://pkg.go.dev/cloud.google.com/go#hdr-Client_Options
+	c, err := sql.NewSqlInstancesClient(ctx)
+	if err != nil {
+		// TODO: Handle error.
+	}
+	defer c.Close()
+
+	req := &sqlpb.SqlInstancesListRequest{
+		// TODO: Fill request struct fields.
+		// See https://pkg.go.dev/cloud.google.com/go/sql/apiv1/sqlpb#SqlInstancesListRequest.
+	}
+	for resp, err := range c.List(ctx, req).All() {
+		if err != nil {
+			// TODO: Handle error and break/return/continue. Iteration will stop after any error.
+		}
+		// TODO: Use resp.
+		_ = resp
+	}
+}
+
 func ExampleSqlInstancesClient_ListEntraIdCertificates() {
 	ctx := context.Background()
 	// This snippet has been automatically generated and should be regarded as a code template only.
@@ -713,6 +764,31 @@ func ExampleSqlInstancesClient_PromoteReplica() {
 		// See https://pkg.go.dev/cloud.google.com/go/sql/apiv1/sqlpb#SqlInstancesPromoteReplicaRequest.
 	}
 	resp, err := c.PromoteReplica(ctx, req)
+	if err != nil {
+		// TODO: Handle error.
+	}
+	// TODO: Use resp.
+	_ = resp
+}
+
+func ExampleSqlInstancesClient_ReconcileNetworking() {
+	ctx := context.Background()
+	// This snippet has been automatically generated and should be regarded as a code template only.
+	// It will require modifications to work:
+	// - It may require correct/in-range values for request initialization.
+	// - It may require specifying regional endpoints when creating the service client as shown in:
+	//   https://pkg.go.dev/cloud.google.com/go#hdr-Client_Options
+	c, err := sql.NewSqlInstancesClient(ctx)
+	if err != nil {
+		// TODO: Handle error.
+	}
+	defer c.Close()
+
+	req := &sqlpb.SqlInstancesReconcileNetworkingRequest{
+		// TODO: Fill request struct fields.
+		// See https://pkg.go.dev/cloud.google.com/go/sql/apiv1/sqlpb#SqlInstancesReconcileNetworkingRequest.
+	}
+	resp, err := c.ReconcileNetworking(ctx, req)
 	if err != nil {
 		// TODO: Handle error.
 	}
@@ -970,6 +1046,31 @@ func ExampleSqlInstancesClient_RotateServerCertificate() {
 	_ = resp
 }
 
+func ExampleSqlInstancesClient_Start() {
+	ctx := context.Background()
+	// This snippet has been automatically generated and should be regarded as a code template only.
+	// It will require modifications to work:
+	// - It may require correct/in-range values for request initialization.
+	// - It may require specifying regional endpoints when creating the service client as shown in:
+	//   https://pkg.go.dev/cloud.google.com/go#hdr-Client_Options
+	c, err := sql.NewSqlInstancesClient(ctx)
+	if err != nil {
+		// TODO: Handle error.
+	}
+	defer c.Close()
+
+	req := &sqlpb.SqlInstancesStartRequest{
+		// TODO: Fill request struct fields.
+		// See https://pkg.go.dev/cloud.google.com/go/sql/apiv1/sqlpb#SqlInstancesStartRequest.
+	}
+	resp, err := c.Start(ctx, req)
+	if err != nil {
+		// TODO: Handle error.
+	}
+	// TODO: Use resp.
+	_ = resp
+}
+
 func ExampleSqlInstancesClient_StartExternalSync() {
 	ctx := context.Background()
 	// This snippet has been automatically generated and should be regarded as a code template only.
@@ -1013,6 +1114,31 @@ func ExampleSqlInstancesClient_StartReplica() {
 		// See https://pkg.go.dev/cloud.google.com/go/sql/apiv1/sqlpb#SqlInstancesStartReplicaRequest.
 	}
 	resp, err := c.StartReplica(ctx, req)
+	if err != nil {
+		// TODO: Handle error.
+	}
+	// TODO: Use resp.
+	_ = resp
+}
+
+func ExampleSqlInstancesClient_Stop() {
+	ctx := context.Background()
+	// This snippet has been automatically generated and should be regarded as a code template only.
+	// It will require modifications to work:
+	// - It may require correct/in-range values for request initialization.
+	// - It may require specifying regional endpoints when creating the service client as shown in:
+	//   https://pkg.go.dev/cloud.google.com/go#hdr-Client_Options
+	c, err := sql.NewSqlInstancesClient(ctx)
+	if err != nil {
+		// TODO: Handle error.
+	}
+	defer c.Close()
+
+	req := &sqlpb.SqlInstancesStopRequest{
+		// TODO: Fill request struct fields.
+		// See https://pkg.go.dev/cloud.google.com/go/sql/apiv1/sqlpb#SqlInstancesStopRequest.
+	}
+	resp, err := c.Stop(ctx, req)
 	if err != nil {
 		// TODO: Handle error.
 	}

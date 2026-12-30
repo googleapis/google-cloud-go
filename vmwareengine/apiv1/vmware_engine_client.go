@@ -2307,10 +2307,203 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "vmwareengine",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/vmwareengine/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "vmwareengine.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListPrivateClouds = append(client.CallOptions.ListPrivateClouds, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPrivateCloud = append(client.CallOptions.GetPrivateCloud, gax.WithClientTracing(tracing))
+		client.CallOptions.CreatePrivateCloud = append(client.CallOptions.CreatePrivateCloud, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdatePrivateCloud = append(client.CallOptions.UpdatePrivateCloud, gax.WithClientTracing(tracing))
+		client.CallOptions.DeletePrivateCloud = append(client.CallOptions.DeletePrivateCloud, gax.WithClientTracing(tracing))
+		client.CallOptions.UndeletePrivateCloud = append(client.CallOptions.UndeletePrivateCloud, gax.WithClientTracing(tracing))
+		client.CallOptions.ListClusters = append(client.CallOptions.ListClusters, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCluster = append(client.CallOptions.GetCluster, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateCluster = append(client.CallOptions.CreateCluster, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCluster = append(client.CallOptions.UpdateCluster, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteCluster = append(client.CallOptions.DeleteCluster, gax.WithClientTracing(tracing))
+		client.CallOptions.ListNodes = append(client.CallOptions.ListNodes, gax.WithClientTracing(tracing))
+		client.CallOptions.GetNode = append(client.CallOptions.GetNode, gax.WithClientTracing(tracing))
+		client.CallOptions.ListExternalAddresses = append(client.CallOptions.ListExternalAddresses, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchNetworkPolicyExternalAddresses = append(client.CallOptions.FetchNetworkPolicyExternalAddresses, gax.WithClientTracing(tracing))
+		client.CallOptions.GetExternalAddress = append(client.CallOptions.GetExternalAddress, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateExternalAddress = append(client.CallOptions.CreateExternalAddress, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateExternalAddress = append(client.CallOptions.UpdateExternalAddress, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteExternalAddress = append(client.CallOptions.DeleteExternalAddress, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSubnets = append(client.CallOptions.ListSubnets, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSubnet = append(client.CallOptions.GetSubnet, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSubnet = append(client.CallOptions.UpdateSubnet, gax.WithClientTracing(tracing))
+		client.CallOptions.ListExternalAccessRules = append(client.CallOptions.ListExternalAccessRules, gax.WithClientTracing(tracing))
+		client.CallOptions.GetExternalAccessRule = append(client.CallOptions.GetExternalAccessRule, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateExternalAccessRule = append(client.CallOptions.CreateExternalAccessRule, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateExternalAccessRule = append(client.CallOptions.UpdateExternalAccessRule, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteExternalAccessRule = append(client.CallOptions.DeleteExternalAccessRule, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLoggingServers = append(client.CallOptions.ListLoggingServers, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLoggingServer = append(client.CallOptions.GetLoggingServer, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateLoggingServer = append(client.CallOptions.CreateLoggingServer, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateLoggingServer = append(client.CallOptions.UpdateLoggingServer, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteLoggingServer = append(client.CallOptions.DeleteLoggingServer, gax.WithClientTracing(tracing))
+		client.CallOptions.ListNodeTypes = append(client.CallOptions.ListNodeTypes, gax.WithClientTracing(tracing))
+		client.CallOptions.GetNodeType = append(client.CallOptions.GetNodeType, gax.WithClientTracing(tracing))
+		client.CallOptions.ShowNsxCredentials = append(client.CallOptions.ShowNsxCredentials, gax.WithClientTracing(tracing))
+		client.CallOptions.ShowVcenterCredentials = append(client.CallOptions.ShowVcenterCredentials, gax.WithClientTracing(tracing))
+		client.CallOptions.ResetNsxCredentials = append(client.CallOptions.ResetNsxCredentials, gax.WithClientTracing(tracing))
+		client.CallOptions.ResetVcenterCredentials = append(client.CallOptions.ResetVcenterCredentials, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDnsForwarding = append(client.CallOptions.GetDnsForwarding, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDnsForwarding = append(client.CallOptions.UpdateDnsForwarding, gax.WithClientTracing(tracing))
+		client.CallOptions.GetNetworkPeering = append(client.CallOptions.GetNetworkPeering, gax.WithClientTracing(tracing))
+		client.CallOptions.ListNetworkPeerings = append(client.CallOptions.ListNetworkPeerings, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateNetworkPeering = append(client.CallOptions.CreateNetworkPeering, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteNetworkPeering = append(client.CallOptions.DeleteNetworkPeering, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateNetworkPeering = append(client.CallOptions.UpdateNetworkPeering, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPeeringRoutes = append(client.CallOptions.ListPeeringRoutes, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateHcxActivationKey = append(client.CallOptions.CreateHcxActivationKey, gax.WithClientTracing(tracing))
+		client.CallOptions.ListHcxActivationKeys = append(client.CallOptions.ListHcxActivationKeys, gax.WithClientTracing(tracing))
+		client.CallOptions.GetHcxActivationKey = append(client.CallOptions.GetHcxActivationKey, gax.WithClientTracing(tracing))
+		client.CallOptions.GetNetworkPolicy = append(client.CallOptions.GetNetworkPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.ListNetworkPolicies = append(client.CallOptions.ListNetworkPolicies, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateNetworkPolicy = append(client.CallOptions.CreateNetworkPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateNetworkPolicy = append(client.CallOptions.UpdateNetworkPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteNetworkPolicy = append(client.CallOptions.DeleteNetworkPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.ListManagementDnsZoneBindings = append(client.CallOptions.ListManagementDnsZoneBindings, gax.WithClientTracing(tracing))
+		client.CallOptions.GetManagementDnsZoneBinding = append(client.CallOptions.GetManagementDnsZoneBinding, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateManagementDnsZoneBinding = append(client.CallOptions.CreateManagementDnsZoneBinding, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateManagementDnsZoneBinding = append(client.CallOptions.UpdateManagementDnsZoneBinding, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteManagementDnsZoneBinding = append(client.CallOptions.DeleteManagementDnsZoneBinding, gax.WithClientTracing(tracing))
+		client.CallOptions.RepairManagementDnsZoneBinding = append(client.CallOptions.RepairManagementDnsZoneBinding, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateVmwareEngineNetwork = append(client.CallOptions.CreateVmwareEngineNetwork, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateVmwareEngineNetwork = append(client.CallOptions.UpdateVmwareEngineNetwork, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteVmwareEngineNetwork = append(client.CallOptions.DeleteVmwareEngineNetwork, gax.WithClientTracing(tracing))
+		client.CallOptions.GetVmwareEngineNetwork = append(client.CallOptions.GetVmwareEngineNetwork, gax.WithClientTracing(tracing))
+		client.CallOptions.ListVmwareEngineNetworks = append(client.CallOptions.ListVmwareEngineNetworks, gax.WithClientTracing(tracing))
+		client.CallOptions.CreatePrivateConnection = append(client.CallOptions.CreatePrivateConnection, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPrivateConnection = append(client.CallOptions.GetPrivateConnection, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPrivateConnections = append(client.CallOptions.ListPrivateConnections, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdatePrivateConnection = append(client.CallOptions.UpdatePrivateConnection, gax.WithClientTracing(tracing))
+		client.CallOptions.DeletePrivateConnection = append(client.CallOptions.DeletePrivateConnection, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPrivateConnectionPeeringRoutes = append(client.CallOptions.ListPrivateConnectionPeeringRoutes, gax.WithClientTracing(tracing))
+		client.CallOptions.GrantDnsBindPermission = append(client.CallOptions.GrantDnsBindPermission, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDnsBindPermission = append(client.CallOptions.GetDnsBindPermission, gax.WithClientTracing(tracing))
+		client.CallOptions.RevokeDnsBindPermission = append(client.CallOptions.RevokeDnsBindPermission, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "vmwareengine",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/vmwareengine/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "vmwareengine.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListPrivateClouds = append(client.CallOptions.ListPrivateClouds, gax.WithClientLogging(logging))
+		client.CallOptions.GetPrivateCloud = append(client.CallOptions.GetPrivateCloud, gax.WithClientLogging(logging))
+		client.CallOptions.CreatePrivateCloud = append(client.CallOptions.CreatePrivateCloud, gax.WithClientLogging(logging))
+		client.CallOptions.UpdatePrivateCloud = append(client.CallOptions.UpdatePrivateCloud, gax.WithClientLogging(logging))
+		client.CallOptions.DeletePrivateCloud = append(client.CallOptions.DeletePrivateCloud, gax.WithClientLogging(logging))
+		client.CallOptions.UndeletePrivateCloud = append(client.CallOptions.UndeletePrivateCloud, gax.WithClientLogging(logging))
+		client.CallOptions.ListClusters = append(client.CallOptions.ListClusters, gax.WithClientLogging(logging))
+		client.CallOptions.GetCluster = append(client.CallOptions.GetCluster, gax.WithClientLogging(logging))
+		client.CallOptions.CreateCluster = append(client.CallOptions.CreateCluster, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCluster = append(client.CallOptions.UpdateCluster, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteCluster = append(client.CallOptions.DeleteCluster, gax.WithClientLogging(logging))
+		client.CallOptions.ListNodes = append(client.CallOptions.ListNodes, gax.WithClientLogging(logging))
+		client.CallOptions.GetNode = append(client.CallOptions.GetNode, gax.WithClientLogging(logging))
+		client.CallOptions.ListExternalAddresses = append(client.CallOptions.ListExternalAddresses, gax.WithClientLogging(logging))
+		client.CallOptions.FetchNetworkPolicyExternalAddresses = append(client.CallOptions.FetchNetworkPolicyExternalAddresses, gax.WithClientLogging(logging))
+		client.CallOptions.GetExternalAddress = append(client.CallOptions.GetExternalAddress, gax.WithClientLogging(logging))
+		client.CallOptions.CreateExternalAddress = append(client.CallOptions.CreateExternalAddress, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateExternalAddress = append(client.CallOptions.UpdateExternalAddress, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteExternalAddress = append(client.CallOptions.DeleteExternalAddress, gax.WithClientLogging(logging))
+		client.CallOptions.ListSubnets = append(client.CallOptions.ListSubnets, gax.WithClientLogging(logging))
+		client.CallOptions.GetSubnet = append(client.CallOptions.GetSubnet, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSubnet = append(client.CallOptions.UpdateSubnet, gax.WithClientLogging(logging))
+		client.CallOptions.ListExternalAccessRules = append(client.CallOptions.ListExternalAccessRules, gax.WithClientLogging(logging))
+		client.CallOptions.GetExternalAccessRule = append(client.CallOptions.GetExternalAccessRule, gax.WithClientLogging(logging))
+		client.CallOptions.CreateExternalAccessRule = append(client.CallOptions.CreateExternalAccessRule, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateExternalAccessRule = append(client.CallOptions.UpdateExternalAccessRule, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteExternalAccessRule = append(client.CallOptions.DeleteExternalAccessRule, gax.WithClientLogging(logging))
+		client.CallOptions.ListLoggingServers = append(client.CallOptions.ListLoggingServers, gax.WithClientLogging(logging))
+		client.CallOptions.GetLoggingServer = append(client.CallOptions.GetLoggingServer, gax.WithClientLogging(logging))
+		client.CallOptions.CreateLoggingServer = append(client.CallOptions.CreateLoggingServer, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateLoggingServer = append(client.CallOptions.UpdateLoggingServer, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteLoggingServer = append(client.CallOptions.DeleteLoggingServer, gax.WithClientLogging(logging))
+		client.CallOptions.ListNodeTypes = append(client.CallOptions.ListNodeTypes, gax.WithClientLogging(logging))
+		client.CallOptions.GetNodeType = append(client.CallOptions.GetNodeType, gax.WithClientLogging(logging))
+		client.CallOptions.ShowNsxCredentials = append(client.CallOptions.ShowNsxCredentials, gax.WithClientLogging(logging))
+		client.CallOptions.ShowVcenterCredentials = append(client.CallOptions.ShowVcenterCredentials, gax.WithClientLogging(logging))
+		client.CallOptions.ResetNsxCredentials = append(client.CallOptions.ResetNsxCredentials, gax.WithClientLogging(logging))
+		client.CallOptions.ResetVcenterCredentials = append(client.CallOptions.ResetVcenterCredentials, gax.WithClientLogging(logging))
+		client.CallOptions.GetDnsForwarding = append(client.CallOptions.GetDnsForwarding, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDnsForwarding = append(client.CallOptions.UpdateDnsForwarding, gax.WithClientLogging(logging))
+		client.CallOptions.GetNetworkPeering = append(client.CallOptions.GetNetworkPeering, gax.WithClientLogging(logging))
+		client.CallOptions.ListNetworkPeerings = append(client.CallOptions.ListNetworkPeerings, gax.WithClientLogging(logging))
+		client.CallOptions.CreateNetworkPeering = append(client.CallOptions.CreateNetworkPeering, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteNetworkPeering = append(client.CallOptions.DeleteNetworkPeering, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateNetworkPeering = append(client.CallOptions.UpdateNetworkPeering, gax.WithClientLogging(logging))
+		client.CallOptions.ListPeeringRoutes = append(client.CallOptions.ListPeeringRoutes, gax.WithClientLogging(logging))
+		client.CallOptions.CreateHcxActivationKey = append(client.CallOptions.CreateHcxActivationKey, gax.WithClientLogging(logging))
+		client.CallOptions.ListHcxActivationKeys = append(client.CallOptions.ListHcxActivationKeys, gax.WithClientLogging(logging))
+		client.CallOptions.GetHcxActivationKey = append(client.CallOptions.GetHcxActivationKey, gax.WithClientLogging(logging))
+		client.CallOptions.GetNetworkPolicy = append(client.CallOptions.GetNetworkPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.ListNetworkPolicies = append(client.CallOptions.ListNetworkPolicies, gax.WithClientLogging(logging))
+		client.CallOptions.CreateNetworkPolicy = append(client.CallOptions.CreateNetworkPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateNetworkPolicy = append(client.CallOptions.UpdateNetworkPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteNetworkPolicy = append(client.CallOptions.DeleteNetworkPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.ListManagementDnsZoneBindings = append(client.CallOptions.ListManagementDnsZoneBindings, gax.WithClientLogging(logging))
+		client.CallOptions.GetManagementDnsZoneBinding = append(client.CallOptions.GetManagementDnsZoneBinding, gax.WithClientLogging(logging))
+		client.CallOptions.CreateManagementDnsZoneBinding = append(client.CallOptions.CreateManagementDnsZoneBinding, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateManagementDnsZoneBinding = append(client.CallOptions.UpdateManagementDnsZoneBinding, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteManagementDnsZoneBinding = append(client.CallOptions.DeleteManagementDnsZoneBinding, gax.WithClientLogging(logging))
+		client.CallOptions.RepairManagementDnsZoneBinding = append(client.CallOptions.RepairManagementDnsZoneBinding, gax.WithClientLogging(logging))
+		client.CallOptions.CreateVmwareEngineNetwork = append(client.CallOptions.CreateVmwareEngineNetwork, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateVmwareEngineNetwork = append(client.CallOptions.UpdateVmwareEngineNetwork, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteVmwareEngineNetwork = append(client.CallOptions.DeleteVmwareEngineNetwork, gax.WithClientLogging(logging))
+		client.CallOptions.GetVmwareEngineNetwork = append(client.CallOptions.GetVmwareEngineNetwork, gax.WithClientLogging(logging))
+		client.CallOptions.ListVmwareEngineNetworks = append(client.CallOptions.ListVmwareEngineNetworks, gax.WithClientLogging(logging))
+		client.CallOptions.CreatePrivateConnection = append(client.CallOptions.CreatePrivateConnection, gax.WithClientLogging(logging))
+		client.CallOptions.GetPrivateConnection = append(client.CallOptions.GetPrivateConnection, gax.WithClientLogging(logging))
+		client.CallOptions.ListPrivateConnections = append(client.CallOptions.ListPrivateConnections, gax.WithClientLogging(logging))
+		client.CallOptions.UpdatePrivateConnection = append(client.CallOptions.UpdatePrivateConnection, gax.WithClientLogging(logging))
+		client.CallOptions.DeletePrivateConnection = append(client.CallOptions.DeletePrivateConnection, gax.WithClientLogging(logging))
+		client.CallOptions.ListPrivateConnectionPeeringRoutes = append(client.CallOptions.ListPrivateConnectionPeeringRoutes, gax.WithClientLogging(logging))
+		client.CallOptions.GrantDnsBindPermission = append(client.CallOptions.GrantDnsBindPermission, gax.WithClientLogging(logging))
+		client.CallOptions.GetDnsBindPermission = append(client.CallOptions.GetDnsBindPermission, gax.WithClientLogging(logging))
+		client.CallOptions.RevokeDnsBindPermission = append(client.CallOptions.RevokeDnsBindPermission, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -2391,11 +2584,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -2412,93 +2605,283 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListPrivateClouds = append(callOpts.ListPrivateClouds, gax.WithClientMetrics(metrics))
-		callOpts.GetPrivateCloud = append(callOpts.GetPrivateCloud, gax.WithClientMetrics(metrics))
-		callOpts.CreatePrivateCloud = append(callOpts.CreatePrivateCloud, gax.WithClientMetrics(metrics))
-		callOpts.UpdatePrivateCloud = append(callOpts.UpdatePrivateCloud, gax.WithClientMetrics(metrics))
-		callOpts.DeletePrivateCloud = append(callOpts.DeletePrivateCloud, gax.WithClientMetrics(metrics))
-		callOpts.UndeletePrivateCloud = append(callOpts.UndeletePrivateCloud, gax.WithClientMetrics(metrics))
-		callOpts.ListClusters = append(callOpts.ListClusters, gax.WithClientMetrics(metrics))
-		callOpts.GetCluster = append(callOpts.GetCluster, gax.WithClientMetrics(metrics))
-		callOpts.CreateCluster = append(callOpts.CreateCluster, gax.WithClientMetrics(metrics))
-		callOpts.UpdateCluster = append(callOpts.UpdateCluster, gax.WithClientMetrics(metrics))
-		callOpts.DeleteCluster = append(callOpts.DeleteCluster, gax.WithClientMetrics(metrics))
-		callOpts.ListNodes = append(callOpts.ListNodes, gax.WithClientMetrics(metrics))
-		callOpts.GetNode = append(callOpts.GetNode, gax.WithClientMetrics(metrics))
-		callOpts.ListExternalAddresses = append(callOpts.ListExternalAddresses, gax.WithClientMetrics(metrics))
-		callOpts.FetchNetworkPolicyExternalAddresses = append(callOpts.FetchNetworkPolicyExternalAddresses, gax.WithClientMetrics(metrics))
-		callOpts.GetExternalAddress = append(callOpts.GetExternalAddress, gax.WithClientMetrics(metrics))
-		callOpts.CreateExternalAddress = append(callOpts.CreateExternalAddress, gax.WithClientMetrics(metrics))
-		callOpts.UpdateExternalAddress = append(callOpts.UpdateExternalAddress, gax.WithClientMetrics(metrics))
-		callOpts.DeleteExternalAddress = append(callOpts.DeleteExternalAddress, gax.WithClientMetrics(metrics))
-		callOpts.ListSubnets = append(callOpts.ListSubnets, gax.WithClientMetrics(metrics))
-		callOpts.GetSubnet = append(callOpts.GetSubnet, gax.WithClientMetrics(metrics))
-		callOpts.UpdateSubnet = append(callOpts.UpdateSubnet, gax.WithClientMetrics(metrics))
-		callOpts.ListExternalAccessRules = append(callOpts.ListExternalAccessRules, gax.WithClientMetrics(metrics))
-		callOpts.GetExternalAccessRule = append(callOpts.GetExternalAccessRule, gax.WithClientMetrics(metrics))
-		callOpts.CreateExternalAccessRule = append(callOpts.CreateExternalAccessRule, gax.WithClientMetrics(metrics))
-		callOpts.UpdateExternalAccessRule = append(callOpts.UpdateExternalAccessRule, gax.WithClientMetrics(metrics))
-		callOpts.DeleteExternalAccessRule = append(callOpts.DeleteExternalAccessRule, gax.WithClientMetrics(metrics))
-		callOpts.ListLoggingServers = append(callOpts.ListLoggingServers, gax.WithClientMetrics(metrics))
-		callOpts.GetLoggingServer = append(callOpts.GetLoggingServer, gax.WithClientMetrics(metrics))
-		callOpts.CreateLoggingServer = append(callOpts.CreateLoggingServer, gax.WithClientMetrics(metrics))
-		callOpts.UpdateLoggingServer = append(callOpts.UpdateLoggingServer, gax.WithClientMetrics(metrics))
-		callOpts.DeleteLoggingServer = append(callOpts.DeleteLoggingServer, gax.WithClientMetrics(metrics))
-		callOpts.ListNodeTypes = append(callOpts.ListNodeTypes, gax.WithClientMetrics(metrics))
-		callOpts.GetNodeType = append(callOpts.GetNodeType, gax.WithClientMetrics(metrics))
-		callOpts.ShowNsxCredentials = append(callOpts.ShowNsxCredentials, gax.WithClientMetrics(metrics))
-		callOpts.ShowVcenterCredentials = append(callOpts.ShowVcenterCredentials, gax.WithClientMetrics(metrics))
-		callOpts.ResetNsxCredentials = append(callOpts.ResetNsxCredentials, gax.WithClientMetrics(metrics))
-		callOpts.ResetVcenterCredentials = append(callOpts.ResetVcenterCredentials, gax.WithClientMetrics(metrics))
-		callOpts.GetDnsForwarding = append(callOpts.GetDnsForwarding, gax.WithClientMetrics(metrics))
-		callOpts.UpdateDnsForwarding = append(callOpts.UpdateDnsForwarding, gax.WithClientMetrics(metrics))
-		callOpts.GetNetworkPeering = append(callOpts.GetNetworkPeering, gax.WithClientMetrics(metrics))
-		callOpts.ListNetworkPeerings = append(callOpts.ListNetworkPeerings, gax.WithClientMetrics(metrics))
-		callOpts.CreateNetworkPeering = append(callOpts.CreateNetworkPeering, gax.WithClientMetrics(metrics))
-		callOpts.DeleteNetworkPeering = append(callOpts.DeleteNetworkPeering, gax.WithClientMetrics(metrics))
-		callOpts.UpdateNetworkPeering = append(callOpts.UpdateNetworkPeering, gax.WithClientMetrics(metrics))
-		callOpts.ListPeeringRoutes = append(callOpts.ListPeeringRoutes, gax.WithClientMetrics(metrics))
-		callOpts.CreateHcxActivationKey = append(callOpts.CreateHcxActivationKey, gax.WithClientMetrics(metrics))
-		callOpts.ListHcxActivationKeys = append(callOpts.ListHcxActivationKeys, gax.WithClientMetrics(metrics))
-		callOpts.GetHcxActivationKey = append(callOpts.GetHcxActivationKey, gax.WithClientMetrics(metrics))
-		callOpts.GetNetworkPolicy = append(callOpts.GetNetworkPolicy, gax.WithClientMetrics(metrics))
-		callOpts.ListNetworkPolicies = append(callOpts.ListNetworkPolicies, gax.WithClientMetrics(metrics))
-		callOpts.CreateNetworkPolicy = append(callOpts.CreateNetworkPolicy, gax.WithClientMetrics(metrics))
-		callOpts.UpdateNetworkPolicy = append(callOpts.UpdateNetworkPolicy, gax.WithClientMetrics(metrics))
-		callOpts.DeleteNetworkPolicy = append(callOpts.DeleteNetworkPolicy, gax.WithClientMetrics(metrics))
-		callOpts.ListManagementDnsZoneBindings = append(callOpts.ListManagementDnsZoneBindings, gax.WithClientMetrics(metrics))
-		callOpts.GetManagementDnsZoneBinding = append(callOpts.GetManagementDnsZoneBinding, gax.WithClientMetrics(metrics))
-		callOpts.CreateManagementDnsZoneBinding = append(callOpts.CreateManagementDnsZoneBinding, gax.WithClientMetrics(metrics))
-		callOpts.UpdateManagementDnsZoneBinding = append(callOpts.UpdateManagementDnsZoneBinding, gax.WithClientMetrics(metrics))
-		callOpts.DeleteManagementDnsZoneBinding = append(callOpts.DeleteManagementDnsZoneBinding, gax.WithClientMetrics(metrics))
-		callOpts.RepairManagementDnsZoneBinding = append(callOpts.RepairManagementDnsZoneBinding, gax.WithClientMetrics(metrics))
-		callOpts.CreateVmwareEngineNetwork = append(callOpts.CreateVmwareEngineNetwork, gax.WithClientMetrics(metrics))
-		callOpts.UpdateVmwareEngineNetwork = append(callOpts.UpdateVmwareEngineNetwork, gax.WithClientMetrics(metrics))
-		callOpts.DeleteVmwareEngineNetwork = append(callOpts.DeleteVmwareEngineNetwork, gax.WithClientMetrics(metrics))
-		callOpts.GetVmwareEngineNetwork = append(callOpts.GetVmwareEngineNetwork, gax.WithClientMetrics(metrics))
-		callOpts.ListVmwareEngineNetworks = append(callOpts.ListVmwareEngineNetworks, gax.WithClientMetrics(metrics))
-		callOpts.CreatePrivateConnection = append(callOpts.CreatePrivateConnection, gax.WithClientMetrics(metrics))
-		callOpts.GetPrivateConnection = append(callOpts.GetPrivateConnection, gax.WithClientMetrics(metrics))
-		callOpts.ListPrivateConnections = append(callOpts.ListPrivateConnections, gax.WithClientMetrics(metrics))
-		callOpts.UpdatePrivateConnection = append(callOpts.UpdatePrivateConnection, gax.WithClientMetrics(metrics))
-		callOpts.DeletePrivateConnection = append(callOpts.DeletePrivateConnection, gax.WithClientMetrics(metrics))
-		callOpts.ListPrivateConnectionPeeringRoutes = append(callOpts.ListPrivateConnectionPeeringRoutes, gax.WithClientMetrics(metrics))
-		callOpts.GrantDnsBindPermission = append(callOpts.GrantDnsBindPermission, gax.WithClientMetrics(metrics))
-		callOpts.GetDnsBindPermission = append(callOpts.GetDnsBindPermission, gax.WithClientMetrics(metrics))
-		callOpts.RevokeDnsBindPermission = append(callOpts.RevokeDnsBindPermission, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListPrivateClouds = append(client.CallOptions.ListPrivateClouds, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetPrivateCloud = append(client.CallOptions.GetPrivateCloud, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreatePrivateCloud = append(client.CallOptions.CreatePrivateCloud, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdatePrivateCloud = append(client.CallOptions.UpdatePrivateCloud, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeletePrivateCloud = append(client.CallOptions.DeletePrivateCloud, gax.WithClientMetrics(metrics))
+		client.CallOptions.UndeletePrivateCloud = append(client.CallOptions.UndeletePrivateCloud, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListClusters = append(client.CallOptions.ListClusters, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetCluster = append(client.CallOptions.GetCluster, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateCluster = append(client.CallOptions.CreateCluster, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateCluster = append(client.CallOptions.UpdateCluster, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteCluster = append(client.CallOptions.DeleteCluster, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListNodes = append(client.CallOptions.ListNodes, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetNode = append(client.CallOptions.GetNode, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListExternalAddresses = append(client.CallOptions.ListExternalAddresses, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchNetworkPolicyExternalAddresses = append(client.CallOptions.FetchNetworkPolicyExternalAddresses, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetExternalAddress = append(client.CallOptions.GetExternalAddress, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateExternalAddress = append(client.CallOptions.CreateExternalAddress, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateExternalAddress = append(client.CallOptions.UpdateExternalAddress, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteExternalAddress = append(client.CallOptions.DeleteExternalAddress, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSubnets = append(client.CallOptions.ListSubnets, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSubnet = append(client.CallOptions.GetSubnet, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSubnet = append(client.CallOptions.UpdateSubnet, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListExternalAccessRules = append(client.CallOptions.ListExternalAccessRules, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetExternalAccessRule = append(client.CallOptions.GetExternalAccessRule, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateExternalAccessRule = append(client.CallOptions.CreateExternalAccessRule, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateExternalAccessRule = append(client.CallOptions.UpdateExternalAccessRule, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteExternalAccessRule = append(client.CallOptions.DeleteExternalAccessRule, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLoggingServers = append(client.CallOptions.ListLoggingServers, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLoggingServer = append(client.CallOptions.GetLoggingServer, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateLoggingServer = append(client.CallOptions.CreateLoggingServer, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateLoggingServer = append(client.CallOptions.UpdateLoggingServer, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteLoggingServer = append(client.CallOptions.DeleteLoggingServer, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListNodeTypes = append(client.CallOptions.ListNodeTypes, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetNodeType = append(client.CallOptions.GetNodeType, gax.WithClientMetrics(metrics))
+		client.CallOptions.ShowNsxCredentials = append(client.CallOptions.ShowNsxCredentials, gax.WithClientMetrics(metrics))
+		client.CallOptions.ShowVcenterCredentials = append(client.CallOptions.ShowVcenterCredentials, gax.WithClientMetrics(metrics))
+		client.CallOptions.ResetNsxCredentials = append(client.CallOptions.ResetNsxCredentials, gax.WithClientMetrics(metrics))
+		client.CallOptions.ResetVcenterCredentials = append(client.CallOptions.ResetVcenterCredentials, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDnsForwarding = append(client.CallOptions.GetDnsForwarding, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateDnsForwarding = append(client.CallOptions.UpdateDnsForwarding, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetNetworkPeering = append(client.CallOptions.GetNetworkPeering, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListNetworkPeerings = append(client.CallOptions.ListNetworkPeerings, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateNetworkPeering = append(client.CallOptions.CreateNetworkPeering, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteNetworkPeering = append(client.CallOptions.DeleteNetworkPeering, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateNetworkPeering = append(client.CallOptions.UpdateNetworkPeering, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListPeeringRoutes = append(client.CallOptions.ListPeeringRoutes, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateHcxActivationKey = append(client.CallOptions.CreateHcxActivationKey, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListHcxActivationKeys = append(client.CallOptions.ListHcxActivationKeys, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetHcxActivationKey = append(client.CallOptions.GetHcxActivationKey, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetNetworkPolicy = append(client.CallOptions.GetNetworkPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListNetworkPolicies = append(client.CallOptions.ListNetworkPolicies, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateNetworkPolicy = append(client.CallOptions.CreateNetworkPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateNetworkPolicy = append(client.CallOptions.UpdateNetworkPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteNetworkPolicy = append(client.CallOptions.DeleteNetworkPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListManagementDnsZoneBindings = append(client.CallOptions.ListManagementDnsZoneBindings, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetManagementDnsZoneBinding = append(client.CallOptions.GetManagementDnsZoneBinding, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateManagementDnsZoneBinding = append(client.CallOptions.CreateManagementDnsZoneBinding, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateManagementDnsZoneBinding = append(client.CallOptions.UpdateManagementDnsZoneBinding, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteManagementDnsZoneBinding = append(client.CallOptions.DeleteManagementDnsZoneBinding, gax.WithClientMetrics(metrics))
+		client.CallOptions.RepairManagementDnsZoneBinding = append(client.CallOptions.RepairManagementDnsZoneBinding, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateVmwareEngineNetwork = append(client.CallOptions.CreateVmwareEngineNetwork, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateVmwareEngineNetwork = append(client.CallOptions.UpdateVmwareEngineNetwork, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteVmwareEngineNetwork = append(client.CallOptions.DeleteVmwareEngineNetwork, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetVmwareEngineNetwork = append(client.CallOptions.GetVmwareEngineNetwork, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListVmwareEngineNetworks = append(client.CallOptions.ListVmwareEngineNetworks, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreatePrivateConnection = append(client.CallOptions.CreatePrivateConnection, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetPrivateConnection = append(client.CallOptions.GetPrivateConnection, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListPrivateConnections = append(client.CallOptions.ListPrivateConnections, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdatePrivateConnection = append(client.CallOptions.UpdatePrivateConnection, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeletePrivateConnection = append(client.CallOptions.DeletePrivateConnection, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListPrivateConnectionPeeringRoutes = append(client.CallOptions.ListPrivateConnectionPeeringRoutes, gax.WithClientMetrics(metrics))
+		client.CallOptions.GrantDnsBindPermission = append(client.CallOptions.GrantDnsBindPermission, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDnsBindPermission = append(client.CallOptions.GetDnsBindPermission, gax.WithClientMetrics(metrics))
+		client.CallOptions.RevokeDnsBindPermission = append(client.CallOptions.RevokeDnsBindPermission, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "vmwareengine",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/vmwareengine/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "vmwareengine.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListPrivateClouds = append(client.CallOptions.ListPrivateClouds, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPrivateCloud = append(client.CallOptions.GetPrivateCloud, gax.WithClientTracing(tracing))
+		client.CallOptions.CreatePrivateCloud = append(client.CallOptions.CreatePrivateCloud, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdatePrivateCloud = append(client.CallOptions.UpdatePrivateCloud, gax.WithClientTracing(tracing))
+		client.CallOptions.DeletePrivateCloud = append(client.CallOptions.DeletePrivateCloud, gax.WithClientTracing(tracing))
+		client.CallOptions.UndeletePrivateCloud = append(client.CallOptions.UndeletePrivateCloud, gax.WithClientTracing(tracing))
+		client.CallOptions.ListClusters = append(client.CallOptions.ListClusters, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCluster = append(client.CallOptions.GetCluster, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateCluster = append(client.CallOptions.CreateCluster, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCluster = append(client.CallOptions.UpdateCluster, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteCluster = append(client.CallOptions.DeleteCluster, gax.WithClientTracing(tracing))
+		client.CallOptions.ListNodes = append(client.CallOptions.ListNodes, gax.WithClientTracing(tracing))
+		client.CallOptions.GetNode = append(client.CallOptions.GetNode, gax.WithClientTracing(tracing))
+		client.CallOptions.ListExternalAddresses = append(client.CallOptions.ListExternalAddresses, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchNetworkPolicyExternalAddresses = append(client.CallOptions.FetchNetworkPolicyExternalAddresses, gax.WithClientTracing(tracing))
+		client.CallOptions.GetExternalAddress = append(client.CallOptions.GetExternalAddress, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateExternalAddress = append(client.CallOptions.CreateExternalAddress, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateExternalAddress = append(client.CallOptions.UpdateExternalAddress, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteExternalAddress = append(client.CallOptions.DeleteExternalAddress, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSubnets = append(client.CallOptions.ListSubnets, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSubnet = append(client.CallOptions.GetSubnet, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSubnet = append(client.CallOptions.UpdateSubnet, gax.WithClientTracing(tracing))
+		client.CallOptions.ListExternalAccessRules = append(client.CallOptions.ListExternalAccessRules, gax.WithClientTracing(tracing))
+		client.CallOptions.GetExternalAccessRule = append(client.CallOptions.GetExternalAccessRule, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateExternalAccessRule = append(client.CallOptions.CreateExternalAccessRule, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateExternalAccessRule = append(client.CallOptions.UpdateExternalAccessRule, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteExternalAccessRule = append(client.CallOptions.DeleteExternalAccessRule, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLoggingServers = append(client.CallOptions.ListLoggingServers, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLoggingServer = append(client.CallOptions.GetLoggingServer, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateLoggingServer = append(client.CallOptions.CreateLoggingServer, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateLoggingServer = append(client.CallOptions.UpdateLoggingServer, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteLoggingServer = append(client.CallOptions.DeleteLoggingServer, gax.WithClientTracing(tracing))
+		client.CallOptions.ListNodeTypes = append(client.CallOptions.ListNodeTypes, gax.WithClientTracing(tracing))
+		client.CallOptions.GetNodeType = append(client.CallOptions.GetNodeType, gax.WithClientTracing(tracing))
+		client.CallOptions.ShowNsxCredentials = append(client.CallOptions.ShowNsxCredentials, gax.WithClientTracing(tracing))
+		client.CallOptions.ShowVcenterCredentials = append(client.CallOptions.ShowVcenterCredentials, gax.WithClientTracing(tracing))
+		client.CallOptions.ResetNsxCredentials = append(client.CallOptions.ResetNsxCredentials, gax.WithClientTracing(tracing))
+		client.CallOptions.ResetVcenterCredentials = append(client.CallOptions.ResetVcenterCredentials, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDnsForwarding = append(client.CallOptions.GetDnsForwarding, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDnsForwarding = append(client.CallOptions.UpdateDnsForwarding, gax.WithClientTracing(tracing))
+		client.CallOptions.GetNetworkPeering = append(client.CallOptions.GetNetworkPeering, gax.WithClientTracing(tracing))
+		client.CallOptions.ListNetworkPeerings = append(client.CallOptions.ListNetworkPeerings, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateNetworkPeering = append(client.CallOptions.CreateNetworkPeering, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteNetworkPeering = append(client.CallOptions.DeleteNetworkPeering, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateNetworkPeering = append(client.CallOptions.UpdateNetworkPeering, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPeeringRoutes = append(client.CallOptions.ListPeeringRoutes, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateHcxActivationKey = append(client.CallOptions.CreateHcxActivationKey, gax.WithClientTracing(tracing))
+		client.CallOptions.ListHcxActivationKeys = append(client.CallOptions.ListHcxActivationKeys, gax.WithClientTracing(tracing))
+		client.CallOptions.GetHcxActivationKey = append(client.CallOptions.GetHcxActivationKey, gax.WithClientTracing(tracing))
+		client.CallOptions.GetNetworkPolicy = append(client.CallOptions.GetNetworkPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.ListNetworkPolicies = append(client.CallOptions.ListNetworkPolicies, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateNetworkPolicy = append(client.CallOptions.CreateNetworkPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateNetworkPolicy = append(client.CallOptions.UpdateNetworkPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteNetworkPolicy = append(client.CallOptions.DeleteNetworkPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.ListManagementDnsZoneBindings = append(client.CallOptions.ListManagementDnsZoneBindings, gax.WithClientTracing(tracing))
+		client.CallOptions.GetManagementDnsZoneBinding = append(client.CallOptions.GetManagementDnsZoneBinding, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateManagementDnsZoneBinding = append(client.CallOptions.CreateManagementDnsZoneBinding, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateManagementDnsZoneBinding = append(client.CallOptions.UpdateManagementDnsZoneBinding, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteManagementDnsZoneBinding = append(client.CallOptions.DeleteManagementDnsZoneBinding, gax.WithClientTracing(tracing))
+		client.CallOptions.RepairManagementDnsZoneBinding = append(client.CallOptions.RepairManagementDnsZoneBinding, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateVmwareEngineNetwork = append(client.CallOptions.CreateVmwareEngineNetwork, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateVmwareEngineNetwork = append(client.CallOptions.UpdateVmwareEngineNetwork, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteVmwareEngineNetwork = append(client.CallOptions.DeleteVmwareEngineNetwork, gax.WithClientTracing(tracing))
+		client.CallOptions.GetVmwareEngineNetwork = append(client.CallOptions.GetVmwareEngineNetwork, gax.WithClientTracing(tracing))
+		client.CallOptions.ListVmwareEngineNetworks = append(client.CallOptions.ListVmwareEngineNetworks, gax.WithClientTracing(tracing))
+		client.CallOptions.CreatePrivateConnection = append(client.CallOptions.CreatePrivateConnection, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPrivateConnection = append(client.CallOptions.GetPrivateConnection, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPrivateConnections = append(client.CallOptions.ListPrivateConnections, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdatePrivateConnection = append(client.CallOptions.UpdatePrivateConnection, gax.WithClientTracing(tracing))
+		client.CallOptions.DeletePrivateConnection = append(client.CallOptions.DeletePrivateConnection, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPrivateConnectionPeeringRoutes = append(client.CallOptions.ListPrivateConnectionPeeringRoutes, gax.WithClientTracing(tracing))
+		client.CallOptions.GrantDnsBindPermission = append(client.CallOptions.GrantDnsBindPermission, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDnsBindPermission = append(client.CallOptions.GetDnsBindPermission, gax.WithClientTracing(tracing))
+		client.CallOptions.RevokeDnsBindPermission = append(client.CallOptions.RevokeDnsBindPermission, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "vmwareengine",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/vmwareengine/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "vmwareengine.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListPrivateClouds = append(client.CallOptions.ListPrivateClouds, gax.WithClientLogging(logging))
+		client.CallOptions.GetPrivateCloud = append(client.CallOptions.GetPrivateCloud, gax.WithClientLogging(logging))
+		client.CallOptions.CreatePrivateCloud = append(client.CallOptions.CreatePrivateCloud, gax.WithClientLogging(logging))
+		client.CallOptions.UpdatePrivateCloud = append(client.CallOptions.UpdatePrivateCloud, gax.WithClientLogging(logging))
+		client.CallOptions.DeletePrivateCloud = append(client.CallOptions.DeletePrivateCloud, gax.WithClientLogging(logging))
+		client.CallOptions.UndeletePrivateCloud = append(client.CallOptions.UndeletePrivateCloud, gax.WithClientLogging(logging))
+		client.CallOptions.ListClusters = append(client.CallOptions.ListClusters, gax.WithClientLogging(logging))
+		client.CallOptions.GetCluster = append(client.CallOptions.GetCluster, gax.WithClientLogging(logging))
+		client.CallOptions.CreateCluster = append(client.CallOptions.CreateCluster, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCluster = append(client.CallOptions.UpdateCluster, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteCluster = append(client.CallOptions.DeleteCluster, gax.WithClientLogging(logging))
+		client.CallOptions.ListNodes = append(client.CallOptions.ListNodes, gax.WithClientLogging(logging))
+		client.CallOptions.GetNode = append(client.CallOptions.GetNode, gax.WithClientLogging(logging))
+		client.CallOptions.ListExternalAddresses = append(client.CallOptions.ListExternalAddresses, gax.WithClientLogging(logging))
+		client.CallOptions.FetchNetworkPolicyExternalAddresses = append(client.CallOptions.FetchNetworkPolicyExternalAddresses, gax.WithClientLogging(logging))
+		client.CallOptions.GetExternalAddress = append(client.CallOptions.GetExternalAddress, gax.WithClientLogging(logging))
+		client.CallOptions.CreateExternalAddress = append(client.CallOptions.CreateExternalAddress, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateExternalAddress = append(client.CallOptions.UpdateExternalAddress, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteExternalAddress = append(client.CallOptions.DeleteExternalAddress, gax.WithClientLogging(logging))
+		client.CallOptions.ListSubnets = append(client.CallOptions.ListSubnets, gax.WithClientLogging(logging))
+		client.CallOptions.GetSubnet = append(client.CallOptions.GetSubnet, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSubnet = append(client.CallOptions.UpdateSubnet, gax.WithClientLogging(logging))
+		client.CallOptions.ListExternalAccessRules = append(client.CallOptions.ListExternalAccessRules, gax.WithClientLogging(logging))
+		client.CallOptions.GetExternalAccessRule = append(client.CallOptions.GetExternalAccessRule, gax.WithClientLogging(logging))
+		client.CallOptions.CreateExternalAccessRule = append(client.CallOptions.CreateExternalAccessRule, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateExternalAccessRule = append(client.CallOptions.UpdateExternalAccessRule, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteExternalAccessRule = append(client.CallOptions.DeleteExternalAccessRule, gax.WithClientLogging(logging))
+		client.CallOptions.ListLoggingServers = append(client.CallOptions.ListLoggingServers, gax.WithClientLogging(logging))
+		client.CallOptions.GetLoggingServer = append(client.CallOptions.GetLoggingServer, gax.WithClientLogging(logging))
+		client.CallOptions.CreateLoggingServer = append(client.CallOptions.CreateLoggingServer, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateLoggingServer = append(client.CallOptions.UpdateLoggingServer, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteLoggingServer = append(client.CallOptions.DeleteLoggingServer, gax.WithClientLogging(logging))
+		client.CallOptions.ListNodeTypes = append(client.CallOptions.ListNodeTypes, gax.WithClientLogging(logging))
+		client.CallOptions.GetNodeType = append(client.CallOptions.GetNodeType, gax.WithClientLogging(logging))
+		client.CallOptions.ShowNsxCredentials = append(client.CallOptions.ShowNsxCredentials, gax.WithClientLogging(logging))
+		client.CallOptions.ShowVcenterCredentials = append(client.CallOptions.ShowVcenterCredentials, gax.WithClientLogging(logging))
+		client.CallOptions.ResetNsxCredentials = append(client.CallOptions.ResetNsxCredentials, gax.WithClientLogging(logging))
+		client.CallOptions.ResetVcenterCredentials = append(client.CallOptions.ResetVcenterCredentials, gax.WithClientLogging(logging))
+		client.CallOptions.GetDnsForwarding = append(client.CallOptions.GetDnsForwarding, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDnsForwarding = append(client.CallOptions.UpdateDnsForwarding, gax.WithClientLogging(logging))
+		client.CallOptions.GetNetworkPeering = append(client.CallOptions.GetNetworkPeering, gax.WithClientLogging(logging))
+		client.CallOptions.ListNetworkPeerings = append(client.CallOptions.ListNetworkPeerings, gax.WithClientLogging(logging))
+		client.CallOptions.CreateNetworkPeering = append(client.CallOptions.CreateNetworkPeering, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteNetworkPeering = append(client.CallOptions.DeleteNetworkPeering, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateNetworkPeering = append(client.CallOptions.UpdateNetworkPeering, gax.WithClientLogging(logging))
+		client.CallOptions.ListPeeringRoutes = append(client.CallOptions.ListPeeringRoutes, gax.WithClientLogging(logging))
+		client.CallOptions.CreateHcxActivationKey = append(client.CallOptions.CreateHcxActivationKey, gax.WithClientLogging(logging))
+		client.CallOptions.ListHcxActivationKeys = append(client.CallOptions.ListHcxActivationKeys, gax.WithClientLogging(logging))
+		client.CallOptions.GetHcxActivationKey = append(client.CallOptions.GetHcxActivationKey, gax.WithClientLogging(logging))
+		client.CallOptions.GetNetworkPolicy = append(client.CallOptions.GetNetworkPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.ListNetworkPolicies = append(client.CallOptions.ListNetworkPolicies, gax.WithClientLogging(logging))
+		client.CallOptions.CreateNetworkPolicy = append(client.CallOptions.CreateNetworkPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateNetworkPolicy = append(client.CallOptions.UpdateNetworkPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteNetworkPolicy = append(client.CallOptions.DeleteNetworkPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.ListManagementDnsZoneBindings = append(client.CallOptions.ListManagementDnsZoneBindings, gax.WithClientLogging(logging))
+		client.CallOptions.GetManagementDnsZoneBinding = append(client.CallOptions.GetManagementDnsZoneBinding, gax.WithClientLogging(logging))
+		client.CallOptions.CreateManagementDnsZoneBinding = append(client.CallOptions.CreateManagementDnsZoneBinding, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateManagementDnsZoneBinding = append(client.CallOptions.UpdateManagementDnsZoneBinding, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteManagementDnsZoneBinding = append(client.CallOptions.DeleteManagementDnsZoneBinding, gax.WithClientLogging(logging))
+		client.CallOptions.RepairManagementDnsZoneBinding = append(client.CallOptions.RepairManagementDnsZoneBinding, gax.WithClientLogging(logging))
+		client.CallOptions.CreateVmwareEngineNetwork = append(client.CallOptions.CreateVmwareEngineNetwork, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateVmwareEngineNetwork = append(client.CallOptions.UpdateVmwareEngineNetwork, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteVmwareEngineNetwork = append(client.CallOptions.DeleteVmwareEngineNetwork, gax.WithClientLogging(logging))
+		client.CallOptions.GetVmwareEngineNetwork = append(client.CallOptions.GetVmwareEngineNetwork, gax.WithClientLogging(logging))
+		client.CallOptions.ListVmwareEngineNetworks = append(client.CallOptions.ListVmwareEngineNetworks, gax.WithClientLogging(logging))
+		client.CallOptions.CreatePrivateConnection = append(client.CallOptions.CreatePrivateConnection, gax.WithClientLogging(logging))
+		client.CallOptions.GetPrivateConnection = append(client.CallOptions.GetPrivateConnection, gax.WithClientLogging(logging))
+		client.CallOptions.ListPrivateConnections = append(client.CallOptions.ListPrivateConnections, gax.WithClientLogging(logging))
+		client.CallOptions.UpdatePrivateConnection = append(client.CallOptions.UpdatePrivateConnection, gax.WithClientLogging(logging))
+		client.CallOptions.DeletePrivateConnection = append(client.CallOptions.DeletePrivateConnection, gax.WithClientLogging(logging))
+		client.CallOptions.ListPrivateConnectionPeeringRoutes = append(client.CallOptions.ListPrivateConnectionPeeringRoutes, gax.WithClientLogging(logging))
+		client.CallOptions.GrantDnsBindPermission = append(client.CallOptions.GrantDnsBindPermission, gax.WithClientLogging(logging))
+		client.CallOptions.GetDnsBindPermission = append(client.CallOptions.GetDnsBindPermission, gax.WithClientLogging(logging))
+		client.CallOptions.RevokeDnsBindPermission = append(client.CallOptions.RevokeDnsBindPermission, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -2506,7 +2889,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	}
 	c.LROClient = &opClient
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -2551,9 +2935,6 @@ func (c *gRPCClient) ListPrivateClouds(ctx context.Context, req *vmwareenginepb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/ListPrivateClouds")
 	}
@@ -2603,9 +2984,6 @@ func (c *gRPCClient) GetPrivateCloud(ctx context.Context, req *vmwareenginepb.Ge
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/GetPrivateCloud")
 	}
@@ -2627,9 +3005,6 @@ func (c *gRPCClient) CreatePrivateCloud(ctx context.Context, req *vmwareenginepb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/CreatePrivateCloud")
 	}
@@ -2684,9 +3059,6 @@ func (c *gRPCClient) DeletePrivateCloud(ctx context.Context, req *vmwareenginepb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/DeletePrivateCloud")
 	}
@@ -2714,9 +3086,6 @@ func (c *gRPCClient) UndeletePrivateCloud(ctx context.Context, req *vmwareengine
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/UndeletePrivateCloud")
 	}
@@ -2744,9 +3113,6 @@ func (c *gRPCClient) ListClusters(ctx context.Context, req *vmwareenginepb.ListC
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/ListClusters")
 	}
@@ -2796,9 +3162,6 @@ func (c *gRPCClient) GetCluster(ctx context.Context, req *vmwareenginepb.GetClus
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/GetCluster")
 	}
@@ -2820,9 +3183,6 @@ func (c *gRPCClient) CreateCluster(ctx context.Context, req *vmwareenginepb.Crea
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/CreateCluster")
 	}
@@ -2877,9 +3237,6 @@ func (c *gRPCClient) DeleteCluster(ctx context.Context, req *vmwareenginepb.Dele
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/DeleteCluster")
 	}
@@ -2907,9 +3264,6 @@ func (c *gRPCClient) ListNodes(ctx context.Context, req *vmwareenginepb.ListNode
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/ListNodes")
 	}
@@ -2959,9 +3313,6 @@ func (c *gRPCClient) GetNode(ctx context.Context, req *vmwareenginepb.GetNodeReq
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/GetNode")
 	}
@@ -2983,9 +3334,6 @@ func (c *gRPCClient) ListExternalAddresses(ctx context.Context, req *vmwareengin
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/ListExternalAddresses")
 	}
@@ -3035,9 +3383,6 @@ func (c *gRPCClient) FetchNetworkPolicyExternalAddresses(ctx context.Context, re
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetNetworkPolicy()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/FetchNetworkPolicyExternalAddresses")
 	}
@@ -3087,9 +3432,6 @@ func (c *gRPCClient) GetExternalAddress(ctx context.Context, req *vmwareenginepb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/GetExternalAddress")
 	}
@@ -3111,9 +3453,6 @@ func (c *gRPCClient) CreateExternalAddress(ctx context.Context, req *vmwareengin
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/CreateExternalAddress")
 	}
@@ -3168,9 +3507,6 @@ func (c *gRPCClient) DeleteExternalAddress(ctx context.Context, req *vmwareengin
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/DeleteExternalAddress")
 	}
@@ -3198,9 +3534,6 @@ func (c *gRPCClient) ListSubnets(ctx context.Context, req *vmwareenginepb.ListSu
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/ListSubnets")
 	}
@@ -3250,9 +3583,6 @@ func (c *gRPCClient) GetSubnet(ctx context.Context, req *vmwareenginepb.GetSubne
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/GetSubnet")
 	}
@@ -3301,9 +3631,6 @@ func (c *gRPCClient) ListExternalAccessRules(ctx context.Context, req *vmwareeng
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/ListExternalAccessRules")
 	}
@@ -3353,9 +3680,6 @@ func (c *gRPCClient) GetExternalAccessRule(ctx context.Context, req *vmwareengin
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/GetExternalAccessRule")
 	}
@@ -3377,9 +3701,6 @@ func (c *gRPCClient) CreateExternalAccessRule(ctx context.Context, req *vmwareen
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/CreateExternalAccessRule")
 	}
@@ -3434,9 +3755,6 @@ func (c *gRPCClient) DeleteExternalAccessRule(ctx context.Context, req *vmwareen
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/DeleteExternalAccessRule")
 	}
@@ -3464,9 +3782,6 @@ func (c *gRPCClient) ListLoggingServers(ctx context.Context, req *vmwareenginepb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/ListLoggingServers")
 	}
@@ -3516,9 +3831,6 @@ func (c *gRPCClient) GetLoggingServer(ctx context.Context, req *vmwareenginepb.G
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/GetLoggingServer")
 	}
@@ -3540,9 +3852,6 @@ func (c *gRPCClient) CreateLoggingServer(ctx context.Context, req *vmwareenginep
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/CreateLoggingServer")
 	}
@@ -3597,9 +3906,6 @@ func (c *gRPCClient) DeleteLoggingServer(ctx context.Context, req *vmwareenginep
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/DeleteLoggingServer")
 	}
@@ -3627,9 +3933,6 @@ func (c *gRPCClient) ListNodeTypes(ctx context.Context, req *vmwareenginepb.List
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/ListNodeTypes")
 	}
@@ -3679,9 +3982,6 @@ func (c *gRPCClient) GetNodeType(ctx context.Context, req *vmwareenginepb.GetNod
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/GetNodeType")
 	}
@@ -3703,9 +4003,6 @@ func (c *gRPCClient) ShowNsxCredentials(ctx context.Context, req *vmwareenginepb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetPrivateCloud()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/ShowNsxCredentials")
 	}
@@ -3727,9 +4024,6 @@ func (c *gRPCClient) ShowVcenterCredentials(ctx context.Context, req *vmwareengi
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetPrivateCloud()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/ShowVcenterCredentials")
 	}
@@ -3751,9 +4045,6 @@ func (c *gRPCClient) ResetNsxCredentials(ctx context.Context, req *vmwareenginep
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetPrivateCloud()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/ResetNsxCredentials")
 	}
@@ -3781,9 +4072,6 @@ func (c *gRPCClient) ResetVcenterCredentials(ctx context.Context, req *vmwareeng
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetPrivateCloud()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/ResetVcenterCredentials")
 	}
@@ -3811,9 +4099,6 @@ func (c *gRPCClient) GetDnsForwarding(ctx context.Context, req *vmwareenginepb.G
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/GetDnsForwarding")
 	}
@@ -3862,9 +4147,6 @@ func (c *gRPCClient) GetNetworkPeering(ctx context.Context, req *vmwareenginepb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/GetNetworkPeering")
 	}
@@ -3886,9 +4168,6 @@ func (c *gRPCClient) ListNetworkPeerings(ctx context.Context, req *vmwareenginep
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/ListNetworkPeerings")
 	}
@@ -3938,9 +4217,6 @@ func (c *gRPCClient) CreateNetworkPeering(ctx context.Context, req *vmwareengine
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/CreateNetworkPeering")
 	}
@@ -3968,9 +4244,6 @@ func (c *gRPCClient) DeleteNetworkPeering(ctx context.Context, req *vmwareengine
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/DeleteNetworkPeering")
 	}
@@ -4025,9 +4298,6 @@ func (c *gRPCClient) ListPeeringRoutes(ctx context.Context, req *vmwareenginepb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/ListPeeringRoutes")
 	}
@@ -4077,9 +4347,6 @@ func (c *gRPCClient) CreateHcxActivationKey(ctx context.Context, req *vmwareengi
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/CreateHcxActivationKey")
 	}
@@ -4107,9 +4374,6 @@ func (c *gRPCClient) ListHcxActivationKeys(ctx context.Context, req *vmwareengin
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/ListHcxActivationKeys")
 	}
@@ -4159,9 +4423,6 @@ func (c *gRPCClient) GetHcxActivationKey(ctx context.Context, req *vmwareenginep
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/GetHcxActivationKey")
 	}
@@ -4183,9 +4444,6 @@ func (c *gRPCClient) GetNetworkPolicy(ctx context.Context, req *vmwareenginepb.G
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/GetNetworkPolicy")
 	}
@@ -4207,9 +4465,6 @@ func (c *gRPCClient) ListNetworkPolicies(ctx context.Context, req *vmwareenginep
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/ListNetworkPolicies")
 	}
@@ -4259,9 +4514,6 @@ func (c *gRPCClient) CreateNetworkPolicy(ctx context.Context, req *vmwareenginep
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/CreateNetworkPolicy")
 	}
@@ -4316,9 +4568,6 @@ func (c *gRPCClient) DeleteNetworkPolicy(ctx context.Context, req *vmwareenginep
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/DeleteNetworkPolicy")
 	}
@@ -4346,9 +4595,6 @@ func (c *gRPCClient) ListManagementDnsZoneBindings(ctx context.Context, req *vmw
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/ListManagementDnsZoneBindings")
 	}
@@ -4398,9 +4644,6 @@ func (c *gRPCClient) GetManagementDnsZoneBinding(ctx context.Context, req *vmwar
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/GetManagementDnsZoneBinding")
 	}
@@ -4422,9 +4665,6 @@ func (c *gRPCClient) CreateManagementDnsZoneBinding(ctx context.Context, req *vm
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/CreateManagementDnsZoneBinding")
 	}
@@ -4479,9 +4719,6 @@ func (c *gRPCClient) DeleteManagementDnsZoneBinding(ctx context.Context, req *vm
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/DeleteManagementDnsZoneBinding")
 	}
@@ -4509,9 +4746,6 @@ func (c *gRPCClient) RepairManagementDnsZoneBinding(ctx context.Context, req *vm
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/RepairManagementDnsZoneBinding")
 	}
@@ -4539,9 +4773,6 @@ func (c *gRPCClient) CreateVmwareEngineNetwork(ctx context.Context, req *vmwaree
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/CreateVmwareEngineNetwork")
 	}
@@ -4596,9 +4827,6 @@ func (c *gRPCClient) DeleteVmwareEngineNetwork(ctx context.Context, req *vmwaree
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/DeleteVmwareEngineNetwork")
 	}
@@ -4626,9 +4854,6 @@ func (c *gRPCClient) GetVmwareEngineNetwork(ctx context.Context, req *vmwareengi
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/GetVmwareEngineNetwork")
 	}
@@ -4650,9 +4875,6 @@ func (c *gRPCClient) ListVmwareEngineNetworks(ctx context.Context, req *vmwareen
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/ListVmwareEngineNetworks")
 	}
@@ -4702,9 +4924,6 @@ func (c *gRPCClient) CreatePrivateConnection(ctx context.Context, req *vmwareeng
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/CreatePrivateConnection")
 	}
@@ -4732,9 +4951,6 @@ func (c *gRPCClient) GetPrivateConnection(ctx context.Context, req *vmwareengine
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/GetPrivateConnection")
 	}
@@ -4756,9 +4972,6 @@ func (c *gRPCClient) ListPrivateConnections(ctx context.Context, req *vmwareengi
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/ListPrivateConnections")
 	}
@@ -4835,9 +5048,6 @@ func (c *gRPCClient) DeletePrivateConnection(ctx context.Context, req *vmwareeng
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/DeletePrivateConnection")
 	}
@@ -4865,9 +5075,6 @@ func (c *gRPCClient) ListPrivateConnectionPeeringRoutes(ctx context.Context, req
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/ListPrivateConnectionPeeringRoutes")
 	}
@@ -4917,9 +5124,6 @@ func (c *gRPCClient) GrantDnsBindPermission(ctx context.Context, req *vmwareengi
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/GrantDnsBindPermission")
 	}
@@ -4947,9 +5151,6 @@ func (c *gRPCClient) GetDnsBindPermission(ctx context.Context, req *vmwareengine
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/GetDnsBindPermission")
 	}
@@ -4971,9 +5172,6 @@ func (c *gRPCClient) RevokeDnsBindPermission(ctx context.Context, req *vmwareeng
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/RevokeDnsBindPermission")
 	}
@@ -5071,9 +5269,6 @@ func (c *gRPCClient) GetIamPolicy(ctx context.Context, req *iampb.GetIamPolicyRe
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/GetIamPolicy")
 	}
@@ -5095,9 +5290,6 @@ func (c *gRPCClient) SetIamPolicy(ctx context.Context, req *iampb.SetIamPolicyRe
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/SetIamPolicy")
 	}
@@ -5119,9 +5311,6 @@ func (c *gRPCClient) TestIamPermissions(ctx context.Context, req *iampb.TestIamP
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/TestIamPermissions")
 	}
@@ -5227,6 +5416,11 @@ func (c *gRPCClient) ListOperations(ctx context.Context, req *longrunningpb.List
 
 // ListPrivateClouds lists PrivateCloud resources in a given project and location.
 func (c *restClient) ListPrivateClouds(ctx context.Context, req *vmwareenginepb.ListPrivateCloudsRequest, opts ...gax.CallOption) *PrivateCloudIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/ListPrivateClouds")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/privateClouds")
+	}
+	opts = append((*c.CallOptions).ListPrivateClouds[0:len((*c.CallOptions).ListPrivateClouds):len((*c.CallOptions).ListPrivateClouds)], opts...)
 	it := &PrivateCloudIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5242,6 +5436,11 @@ func (c *restClient) ListPrivateClouds(ctx context.Context, req *vmwareenginepb.
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/privateClouds", req.GetParent())
@@ -5264,7 +5463,10 @@ func (c *restClient) ListPrivateClouds(ctx context.Context, req *vmwareenginepb.
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5274,6 +5476,7 @@ func (c *restClient) ListPrivateClouds(ctx context.Context, req *vmwareenginepb.
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListPrivateClouds")
@@ -5315,6 +5518,11 @@ func (c *restClient) GetPrivateCloud(ctx context.Context, req *vmwareenginepb.Ge
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -5328,9 +5536,6 @@ func (c *restClient) GetPrivateCloud(ctx context.Context, req *vmwareenginepb.Ge
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/GetPrivateCloud")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/privateClouds/*}")
@@ -5385,6 +5590,11 @@ func (c *restClient) CreatePrivateCloud(ctx context.Context, req *vmwareenginepb
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/privateClouds", req.GetParent())
 
 	params := url.Values{}
@@ -5405,13 +5615,11 @@ func (c *restClient) CreatePrivateCloud(ctx context.Context, req *vmwareenginepb
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/CreatePrivateCloud")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/privateClouds")
 	}
+	opts = append((*c.CallOptions).CreatePrivateCloud[0:len((*c.CallOptions).CreatePrivateCloud):len((*c.CallOptions).CreatePrivateCloud)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5470,6 +5678,11 @@ func (c *restClient) UpdatePrivateCloud(ctx context.Context, req *vmwareenginepb
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetPrivateCloud().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetPrivateCloud().GetName())
 
 	params := url.Values{}
@@ -5497,6 +5710,7 @@ func (c *restClient) UpdatePrivateCloud(ctx context.Context, req *vmwareenginepb
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/UpdatePrivateCloud")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{private_cloud.name=projects/*/locations/*/privateClouds/*}")
 	}
+	opts = append((*c.CallOptions).UpdatePrivateCloud[0:len((*c.CallOptions).UpdatePrivateCloud):len((*c.CallOptions).UpdatePrivateCloud)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5555,6 +5769,11 @@ func (c *restClient) DeletePrivateCloud(ctx context.Context, req *vmwareenginepb
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -5577,13 +5796,11 @@ func (c *restClient) DeletePrivateCloud(ctx context.Context, req *vmwareenginepb
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/DeletePrivateCloud")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/privateClouds/*}")
 	}
+	opts = append((*c.CallOptions).DeletePrivateCloud[0:len((*c.CallOptions).DeletePrivateCloud):len((*c.CallOptions).DeletePrivateCloud)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5637,6 +5854,11 @@ func (c *restClient) UndeletePrivateCloud(ctx context.Context, req *vmwareengine
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:undelete", req.GetName())
 
 	params := url.Values{}
@@ -5650,13 +5872,11 @@ func (c *restClient) UndeletePrivateCloud(ctx context.Context, req *vmwareengine
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/UndeletePrivateCloud")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/privateClouds/*}:undelete")
 	}
+	opts = append((*c.CallOptions).UndeletePrivateCloud[0:len((*c.CallOptions).UndeletePrivateCloud):len((*c.CallOptions).UndeletePrivateCloud)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5697,6 +5917,11 @@ func (c *restClient) UndeletePrivateCloud(ctx context.Context, req *vmwareengine
 
 // ListClusters lists Cluster resources in a given private cloud.
 func (c *restClient) ListClusters(ctx context.Context, req *vmwareenginepb.ListClustersRequest, opts ...gax.CallOption) *ClusterIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/ListClusters")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/privateClouds/*}/clusters")
+	}
+	opts = append((*c.CallOptions).ListClusters[0:len((*c.CallOptions).ListClusters):len((*c.CallOptions).ListClusters)], opts...)
 	it := &ClusterIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5712,6 +5937,11 @@ func (c *restClient) ListClusters(ctx context.Context, req *vmwareenginepb.ListC
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/clusters", req.GetParent())
@@ -5734,7 +5964,10 @@ func (c *restClient) ListClusters(ctx context.Context, req *vmwareenginepb.ListC
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5744,6 +5977,7 @@ func (c *restClient) ListClusters(ctx context.Context, req *vmwareenginepb.ListC
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListClusters")
@@ -5785,6 +6019,11 @@ func (c *restClient) GetCluster(ctx context.Context, req *vmwareenginepb.GetClus
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -5798,9 +6037,6 @@ func (c *restClient) GetCluster(ctx context.Context, req *vmwareenginepb.GetClus
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/GetCluster")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/privateClouds/*/clusters/*}")
@@ -5852,6 +6088,11 @@ func (c *restClient) CreateCluster(ctx context.Context, req *vmwareenginepb.Crea
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/clusters", req.GetParent())
 
 	params := url.Values{}
@@ -5872,13 +6113,11 @@ func (c *restClient) CreateCluster(ctx context.Context, req *vmwareenginepb.Crea
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/CreateCluster")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/privateClouds/*}/clusters")
 	}
+	opts = append((*c.CallOptions).CreateCluster[0:len((*c.CallOptions).CreateCluster):len((*c.CallOptions).CreateCluster)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5936,6 +6175,11 @@ func (c *restClient) UpdateCluster(ctx context.Context, req *vmwareenginepb.Upda
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetCluster().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetCluster().GetName())
 
 	params := url.Values{}
@@ -5966,6 +6210,7 @@ func (c *restClient) UpdateCluster(ctx context.Context, req *vmwareenginepb.Upda
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/UpdateCluster")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{cluster.name=projects/*/locations/*/privateClouds/*/clusters/*}")
 	}
+	opts = append((*c.CallOptions).UpdateCluster[0:len((*c.CallOptions).UpdateCluster):len((*c.CallOptions).UpdateCluster)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6013,6 +6258,11 @@ func (c *restClient) DeleteCluster(ctx context.Context, req *vmwareenginepb.Dele
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -6029,13 +6279,11 @@ func (c *restClient) DeleteCluster(ctx context.Context, req *vmwareenginepb.Dele
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/DeleteCluster")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/privateClouds/*/clusters/*}")
 	}
+	opts = append((*c.CallOptions).DeleteCluster[0:len((*c.CallOptions).DeleteCluster):len((*c.CallOptions).DeleteCluster)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6076,6 +6324,11 @@ func (c *restClient) DeleteCluster(ctx context.Context, req *vmwareenginepb.Dele
 
 // ListNodes lists nodes in a given cluster.
 func (c *restClient) ListNodes(ctx context.Context, req *vmwareenginepb.ListNodesRequest, opts ...gax.CallOption) *NodeIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/ListNodes")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/privateClouds/*/clusters/*}/nodes")
+	}
+	opts = append((*c.CallOptions).ListNodes[0:len((*c.CallOptions).ListNodes):len((*c.CallOptions).ListNodes)], opts...)
 	it := &NodeIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6093,6 +6346,11 @@ func (c *restClient) ListNodes(ctx context.Context, req *vmwareenginepb.ListNode
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/nodes", req.GetParent())
 
 		params := url.Values{}
@@ -6107,7 +6365,10 @@ func (c *restClient) ListNodes(ctx context.Context, req *vmwareenginepb.ListNode
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -6117,6 +6378,7 @@ func (c *restClient) ListNodes(ctx context.Context, req *vmwareenginepb.ListNode
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListNodes")
@@ -6158,6 +6420,11 @@ func (c *restClient) GetNode(ctx context.Context, req *vmwareenginepb.GetNodeReq
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -6171,9 +6438,6 @@ func (c *restClient) GetNode(ctx context.Context, req *vmwareenginepb.GetNodeReq
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/GetNode")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/privateClouds/*/clusters/*/nodes/*}")
@@ -6212,6 +6476,11 @@ func (c *restClient) GetNode(ctx context.Context, req *vmwareenginepb.GetNodeReq
 // ListExternalAddresses lists external IP addresses assigned to VMware workload VMs in a given
 // private cloud.
 func (c *restClient) ListExternalAddresses(ctx context.Context, req *vmwareenginepb.ListExternalAddressesRequest, opts ...gax.CallOption) *ExternalAddressIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/ListExternalAddresses")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/privateClouds/*}/externalAddresses")
+	}
+	opts = append((*c.CallOptions).ListExternalAddresses[0:len((*c.CallOptions).ListExternalAddresses):len((*c.CallOptions).ListExternalAddresses)], opts...)
 	it := &ExternalAddressIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6227,6 +6496,11 @@ func (c *restClient) ListExternalAddresses(ctx context.Context, req *vmwareengin
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/externalAddresses", req.GetParent())
@@ -6249,7 +6523,10 @@ func (c *restClient) ListExternalAddresses(ctx context.Context, req *vmwareengin
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -6259,6 +6536,7 @@ func (c *restClient) ListExternalAddresses(ctx context.Context, req *vmwareengin
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListExternalAddresses")
@@ -6297,6 +6575,11 @@ func (c *restClient) ListExternalAddresses(ctx context.Context, req *vmwareengin
 // FetchNetworkPolicyExternalAddresses lists external IP addresses assigned to VMware workload VMs within the
 // scope of the given network policy.
 func (c *restClient) FetchNetworkPolicyExternalAddresses(ctx context.Context, req *vmwareenginepb.FetchNetworkPolicyExternalAddressesRequest, opts ...gax.CallOption) *ExternalAddressIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/FetchNetworkPolicyExternalAddresses")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{network_policy=projects/*/locations/*/networkPolicies/*}:fetchExternalAddresses")
+	}
+	opts = append((*c.CallOptions).FetchNetworkPolicyExternalAddresses[0:len((*c.CallOptions).FetchNetworkPolicyExternalAddresses):len((*c.CallOptions).FetchNetworkPolicyExternalAddresses)], opts...)
 	it := &ExternalAddressIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6314,6 +6597,11 @@ func (c *restClient) FetchNetworkPolicyExternalAddresses(ctx context.Context, re
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetNetworkPolicy(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v:fetchExternalAddresses", req.GetNetworkPolicy())
 
 		params := url.Values{}
@@ -6328,7 +6616,10 @@ func (c *restClient) FetchNetworkPolicyExternalAddresses(ctx context.Context, re
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "network_policy", url.QueryEscape(req.GetNetworkPolicy()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -6338,6 +6629,7 @@ func (c *restClient) FetchNetworkPolicyExternalAddresses(ctx context.Context, re
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "FetchNetworkPolicyExternalAddresses")
@@ -6379,6 +6671,11 @@ func (c *restClient) GetExternalAddress(ctx context.Context, req *vmwareenginepb
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -6392,9 +6689,6 @@ func (c *restClient) GetExternalAddress(ctx context.Context, req *vmwareenginepb
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/GetExternalAddress")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/privateClouds/*/externalAddresses/*}")
@@ -6445,6 +6739,11 @@ func (c *restClient) CreateExternalAddress(ctx context.Context, req *vmwareengin
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/externalAddresses", req.GetParent())
 
 	params := url.Values{}
@@ -6462,13 +6761,11 @@ func (c *restClient) CreateExternalAddress(ctx context.Context, req *vmwareengin
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/CreateExternalAddress")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/privateClouds/*}/externalAddresses")
 	}
+	opts = append((*c.CallOptions).CreateExternalAddress[0:len((*c.CallOptions).CreateExternalAddress):len((*c.CallOptions).CreateExternalAddress)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6526,6 +6823,11 @@ func (c *restClient) UpdateExternalAddress(ctx context.Context, req *vmwareengin
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetExternalAddress().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetExternalAddress().GetName())
 
 	params := url.Values{}
@@ -6553,6 +6855,7 @@ func (c *restClient) UpdateExternalAddress(ctx context.Context, req *vmwareengin
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/UpdateExternalAddress")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{external_address.name=projects/*/locations/*/privateClouds/*/externalAddresses/*}")
 	}
+	opts = append((*c.CallOptions).UpdateExternalAddress[0:len((*c.CallOptions).UpdateExternalAddress):len((*c.CallOptions).UpdateExternalAddress)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6599,6 +6902,11 @@ func (c *restClient) DeleteExternalAddress(ctx context.Context, req *vmwareengin
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -6615,13 +6923,11 @@ func (c *restClient) DeleteExternalAddress(ctx context.Context, req *vmwareengin
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/DeleteExternalAddress")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/privateClouds/*/externalAddresses/*}")
 	}
+	opts = append((*c.CallOptions).DeleteExternalAddress[0:len((*c.CallOptions).DeleteExternalAddress):len((*c.CallOptions).DeleteExternalAddress)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6662,6 +6968,11 @@ func (c *restClient) DeleteExternalAddress(ctx context.Context, req *vmwareengin
 
 // ListSubnets lists subnets in a given private cloud.
 func (c *restClient) ListSubnets(ctx context.Context, req *vmwareenginepb.ListSubnetsRequest, opts ...gax.CallOption) *SubnetIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/ListSubnets")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/privateClouds/*}/subnets")
+	}
+	opts = append((*c.CallOptions).ListSubnets[0:len((*c.CallOptions).ListSubnets):len((*c.CallOptions).ListSubnets)], opts...)
 	it := &SubnetIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6679,6 +6990,11 @@ func (c *restClient) ListSubnets(ctx context.Context, req *vmwareenginepb.ListSu
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/subnets", req.GetParent())
 
 		params := url.Values{}
@@ -6693,7 +7009,10 @@ func (c *restClient) ListSubnets(ctx context.Context, req *vmwareenginepb.ListSu
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -6703,6 +7022,7 @@ func (c *restClient) ListSubnets(ctx context.Context, req *vmwareenginepb.ListSu
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSubnets")
@@ -6744,6 +7064,11 @@ func (c *restClient) GetSubnet(ctx context.Context, req *vmwareenginepb.GetSubne
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -6757,9 +7082,6 @@ func (c *restClient) GetSubnet(ctx context.Context, req *vmwareenginepb.GetSubne
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/GetSubnet")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/privateClouds/*/subnets/*}")
@@ -6813,6 +7135,11 @@ func (c *restClient) UpdateSubnet(ctx context.Context, req *vmwareenginepb.Updat
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetSubnet().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetSubnet().GetName())
 
 	params := url.Values{}
@@ -6837,6 +7164,7 @@ func (c *restClient) UpdateSubnet(ctx context.Context, req *vmwareenginepb.Updat
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/UpdateSubnet")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{subnet.name=projects/*/locations/*/privateClouds/*/subnets/*}")
 	}
+	opts = append((*c.CallOptions).UpdateSubnet[0:len((*c.CallOptions).UpdateSubnet):len((*c.CallOptions).UpdateSubnet)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6877,6 +7205,11 @@ func (c *restClient) UpdateSubnet(ctx context.Context, req *vmwareenginepb.Updat
 
 // ListExternalAccessRules lists ExternalAccessRule resources in the specified network policy.
 func (c *restClient) ListExternalAccessRules(ctx context.Context, req *vmwareenginepb.ListExternalAccessRulesRequest, opts ...gax.CallOption) *ExternalAccessRuleIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/ListExternalAccessRules")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/networkPolicies/*}/externalAccessRules")
+	}
+	opts = append((*c.CallOptions).ListExternalAccessRules[0:len((*c.CallOptions).ListExternalAccessRules):len((*c.CallOptions).ListExternalAccessRules)], opts...)
 	it := &ExternalAccessRuleIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6892,6 +7225,11 @@ func (c *restClient) ListExternalAccessRules(ctx context.Context, req *vmwareeng
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/externalAccessRules", req.GetParent())
@@ -6914,7 +7252,10 @@ func (c *restClient) ListExternalAccessRules(ctx context.Context, req *vmwareeng
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -6924,6 +7265,7 @@ func (c *restClient) ListExternalAccessRules(ctx context.Context, req *vmwareeng
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListExternalAccessRules")
@@ -6965,6 +7307,11 @@ func (c *restClient) GetExternalAccessRule(ctx context.Context, req *vmwareengin
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -6978,9 +7325,6 @@ func (c *restClient) GetExternalAccessRule(ctx context.Context, req *vmwareengin
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/GetExternalAccessRule")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/networkPolicies/*/externalAccessRules/*}")
@@ -7029,6 +7373,11 @@ func (c *restClient) CreateExternalAccessRule(ctx context.Context, req *vmwareen
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/externalAccessRules", req.GetParent())
 
 	params := url.Values{}
@@ -7046,13 +7395,11 @@ func (c *restClient) CreateExternalAccessRule(ctx context.Context, req *vmwareen
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/CreateExternalAccessRule")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/networkPolicies/*}/externalAccessRules")
 	}
+	opts = append((*c.CallOptions).CreateExternalAccessRule[0:len((*c.CallOptions).CreateExternalAccessRule):len((*c.CallOptions).CreateExternalAccessRule)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -7105,6 +7452,11 @@ func (c *restClient) UpdateExternalAccessRule(ctx context.Context, req *vmwareen
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetExternalAccessRule().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetExternalAccessRule().GetName())
 
 	params := url.Values{}
@@ -7132,6 +7484,7 @@ func (c *restClient) UpdateExternalAccessRule(ctx context.Context, req *vmwareen
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/UpdateExternalAccessRule")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{external_access_rule.name=projects/*/locations/*/networkPolicies/*/externalAccessRules/*}")
 	}
+	opts = append((*c.CallOptions).UpdateExternalAccessRule[0:len((*c.CallOptions).UpdateExternalAccessRule):len((*c.CallOptions).UpdateExternalAccessRule)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -7176,6 +7529,11 @@ func (c *restClient) DeleteExternalAccessRule(ctx context.Context, req *vmwareen
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -7192,13 +7550,11 @@ func (c *restClient) DeleteExternalAccessRule(ctx context.Context, req *vmwareen
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/DeleteExternalAccessRule")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/networkPolicies/*/externalAccessRules/*}")
 	}
+	opts = append((*c.CallOptions).DeleteExternalAccessRule[0:len((*c.CallOptions).DeleteExternalAccessRule):len((*c.CallOptions).DeleteExternalAccessRule)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -7240,6 +7596,11 @@ func (c *restClient) DeleteExternalAccessRule(ctx context.Context, req *vmwareen
 // ListLoggingServers lists logging servers configured for a given private
 // cloud.
 func (c *restClient) ListLoggingServers(ctx context.Context, req *vmwareenginepb.ListLoggingServersRequest, opts ...gax.CallOption) *LoggingServerIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/ListLoggingServers")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/privateClouds/*}/loggingServers")
+	}
+	opts = append((*c.CallOptions).ListLoggingServers[0:len((*c.CallOptions).ListLoggingServers):len((*c.CallOptions).ListLoggingServers)], opts...)
 	it := &LoggingServerIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -7255,6 +7616,11 @@ func (c *restClient) ListLoggingServers(ctx context.Context, req *vmwareenginepb
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/loggingServers", req.GetParent())
@@ -7277,7 +7643,10 @@ func (c *restClient) ListLoggingServers(ctx context.Context, req *vmwareenginepb
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -7287,6 +7656,7 @@ func (c *restClient) ListLoggingServers(ctx context.Context, req *vmwareenginepb
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLoggingServers")
@@ -7328,6 +7698,11 @@ func (c *restClient) GetLoggingServer(ctx context.Context, req *vmwareenginepb.G
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -7341,9 +7716,6 @@ func (c *restClient) GetLoggingServer(ctx context.Context, req *vmwareenginepb.G
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/GetLoggingServer")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/privateClouds/*/loggingServers/*}")
@@ -7392,6 +7764,11 @@ func (c *restClient) CreateLoggingServer(ctx context.Context, req *vmwareenginep
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/loggingServers", req.GetParent())
 
 	params := url.Values{}
@@ -7409,13 +7786,11 @@ func (c *restClient) CreateLoggingServer(ctx context.Context, req *vmwareenginep
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/CreateLoggingServer")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/privateClouds/*}/loggingServers")
 	}
+	opts = append((*c.CallOptions).CreateLoggingServer[0:len((*c.CallOptions).CreateLoggingServer):len((*c.CallOptions).CreateLoggingServer)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -7468,6 +7843,11 @@ func (c *restClient) UpdateLoggingServer(ctx context.Context, req *vmwareenginep
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetLoggingServer().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetLoggingServer().GetName())
 
 	params := url.Values{}
@@ -7495,6 +7875,7 @@ func (c *restClient) UpdateLoggingServer(ctx context.Context, req *vmwareenginep
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/UpdateLoggingServer")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{logging_server.name=projects/*/locations/*/privateClouds/*/loggingServers/*}")
 	}
+	opts = append((*c.CallOptions).UpdateLoggingServer[0:len((*c.CallOptions).UpdateLoggingServer):len((*c.CallOptions).UpdateLoggingServer)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -7539,6 +7920,11 @@ func (c *restClient) DeleteLoggingServer(ctx context.Context, req *vmwareenginep
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -7555,13 +7941,11 @@ func (c *restClient) DeleteLoggingServer(ctx context.Context, req *vmwareenginep
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/DeleteLoggingServer")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/privateClouds/*/loggingServers/*}")
 	}
+	opts = append((*c.CallOptions).DeleteLoggingServer[0:len((*c.CallOptions).DeleteLoggingServer):len((*c.CallOptions).DeleteLoggingServer)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -7602,6 +7986,11 @@ func (c *restClient) DeleteLoggingServer(ctx context.Context, req *vmwareenginep
 
 // ListNodeTypes lists node types
 func (c *restClient) ListNodeTypes(ctx context.Context, req *vmwareenginepb.ListNodeTypesRequest, opts ...gax.CallOption) *NodeTypeIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/ListNodeTypes")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/nodeTypes")
+	}
+	opts = append((*c.CallOptions).ListNodeTypes[0:len((*c.CallOptions).ListNodeTypes):len((*c.CallOptions).ListNodeTypes)], opts...)
 	it := &NodeTypeIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -7617,6 +8006,11 @@ func (c *restClient) ListNodeTypes(ctx context.Context, req *vmwareenginepb.List
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/nodeTypes", req.GetParent())
@@ -7636,7 +8030,10 @@ func (c *restClient) ListNodeTypes(ctx context.Context, req *vmwareenginepb.List
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -7646,6 +8043,7 @@ func (c *restClient) ListNodeTypes(ctx context.Context, req *vmwareenginepb.List
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListNodeTypes")
@@ -7687,6 +8085,11 @@ func (c *restClient) GetNodeType(ctx context.Context, req *vmwareenginepb.GetNod
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -7700,9 +8103,6 @@ func (c *restClient) GetNodeType(ctx context.Context, req *vmwareenginepb.GetNod
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/GetNodeType")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/nodeTypes/*}")
@@ -7744,6 +8144,11 @@ func (c *restClient) ShowNsxCredentials(ctx context.Context, req *vmwareenginepb
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetPrivateCloud(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:showNsxCredentials", req.GetPrivateCloud())
 
 	params := url.Values{}
@@ -7757,9 +8162,6 @@ func (c *restClient) ShowNsxCredentials(ctx context.Context, req *vmwareenginepb
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetPrivateCloud()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/ShowNsxCredentials")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{private_cloud=projects/*/locations/*/privateClouds/*}:showNsxCredentials")
@@ -7801,6 +8203,11 @@ func (c *restClient) ShowVcenterCredentials(ctx context.Context, req *vmwareengi
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetPrivateCloud(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:showVcenterCredentials", req.GetPrivateCloud())
 
 	params := url.Values{}
@@ -7817,9 +8224,6 @@ func (c *restClient) ShowVcenterCredentials(ctx context.Context, req *vmwareengi
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetPrivateCloud()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/ShowVcenterCredentials")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{private_cloud=projects/*/locations/*/privateClouds/*}:showVcenterCredentials")
@@ -7867,6 +8271,11 @@ func (c *restClient) ResetNsxCredentials(ctx context.Context, req *vmwareenginep
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetPrivateCloud(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:resetNsxCredentials", req.GetPrivateCloud())
 
 	params := url.Values{}
@@ -7880,13 +8289,11 @@ func (c *restClient) ResetNsxCredentials(ctx context.Context, req *vmwareenginep
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetPrivateCloud()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/ResetNsxCredentials")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{private_cloud=projects/*/locations/*/privateClouds/*}:resetNsxCredentials")
 	}
+	opts = append((*c.CallOptions).ResetNsxCredentials[0:len((*c.CallOptions).ResetNsxCredentials):len((*c.CallOptions).ResetNsxCredentials)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -7937,6 +8344,11 @@ func (c *restClient) ResetVcenterCredentials(ctx context.Context, req *vmwareeng
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetPrivateCloud(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:resetVcenterCredentials", req.GetPrivateCloud())
 
 	params := url.Values{}
@@ -7950,13 +8362,11 @@ func (c *restClient) ResetVcenterCredentials(ctx context.Context, req *vmwareeng
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetPrivateCloud()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/ResetVcenterCredentials")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{private_cloud=projects/*/locations/*/privateClouds/*}:resetVcenterCredentials")
 	}
+	opts = append((*c.CallOptions).ResetVcenterCredentials[0:len((*c.CallOptions).ResetVcenterCredentials):len((*c.CallOptions).ResetVcenterCredentials)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -8001,6 +8411,11 @@ func (c *restClient) GetDnsForwarding(ctx context.Context, req *vmwareenginepb.G
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -8014,9 +8429,6 @@ func (c *restClient) GetDnsForwarding(ctx context.Context, req *vmwareenginepb.G
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/GetDnsForwarding")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/privateClouds/*/dnsForwarding}")
@@ -8066,6 +8478,11 @@ func (c *restClient) UpdateDnsForwarding(ctx context.Context, req *vmwareenginep
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetDnsForwarding().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetDnsForwarding().GetName())
 
 	params := url.Values{}
@@ -8093,6 +8510,7 @@ func (c *restClient) UpdateDnsForwarding(ctx context.Context, req *vmwareenginep
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/UpdateDnsForwarding")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{dns_forwarding.name=projects/*/locations/*/privateClouds/*/dnsForwarding}")
 	}
+	opts = append((*c.CallOptions).UpdateDnsForwarding[0:len((*c.CallOptions).UpdateDnsForwarding):len((*c.CallOptions).UpdateDnsForwarding)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -8140,6 +8558,11 @@ func (c *restClient) GetNetworkPeering(ctx context.Context, req *vmwareenginepb.
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -8153,9 +8576,6 @@ func (c *restClient) GetNetworkPeering(ctx context.Context, req *vmwareenginepb.
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/GetNetworkPeering")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/networkPeerings/*}")
@@ -8194,6 +8614,11 @@ func (c *restClient) GetNetworkPeering(ctx context.Context, req *vmwareenginepb.
 // ListNetworkPeerings lists NetworkPeering resources in a given project. NetworkPeering is a
 // global resource and location can only be global.
 func (c *restClient) ListNetworkPeerings(ctx context.Context, req *vmwareenginepb.ListNetworkPeeringsRequest, opts ...gax.CallOption) *NetworkPeeringIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/ListNetworkPeerings")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/networkPeerings")
+	}
+	opts = append((*c.CallOptions).ListNetworkPeerings[0:len((*c.CallOptions).ListNetworkPeerings):len((*c.CallOptions).ListNetworkPeerings)], opts...)
 	it := &NetworkPeeringIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -8209,6 +8634,11 @@ func (c *restClient) ListNetworkPeerings(ctx context.Context, req *vmwareenginep
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/networkPeerings", req.GetParent())
@@ -8231,7 +8661,10 @@ func (c *restClient) ListNetworkPeerings(ctx context.Context, req *vmwareenginep
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -8241,6 +8674,7 @@ func (c *restClient) ListNetworkPeerings(ctx context.Context, req *vmwareenginep
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListNetworkPeerings")
@@ -8291,6 +8725,11 @@ func (c *restClient) CreateNetworkPeering(ctx context.Context, req *vmwareengine
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/networkPeerings", req.GetParent())
 
 	params := url.Values{}
@@ -8308,13 +8747,11 @@ func (c *restClient) CreateNetworkPeering(ctx context.Context, req *vmwareengine
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/CreateNetworkPeering")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/networkPeerings")
 	}
+	opts = append((*c.CallOptions).CreateNetworkPeering[0:len((*c.CallOptions).CreateNetworkPeering):len((*c.CallOptions).CreateNetworkPeering)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -8362,6 +8799,11 @@ func (c *restClient) DeleteNetworkPeering(ctx context.Context, req *vmwareengine
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -8378,13 +8820,11 @@ func (c *restClient) DeleteNetworkPeering(ctx context.Context, req *vmwareengine
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/DeleteNetworkPeering")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/networkPeerings/*}")
 	}
+	opts = append((*c.CallOptions).DeleteNetworkPeering[0:len((*c.CallOptions).DeleteNetworkPeering):len((*c.CallOptions).DeleteNetworkPeering)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -8438,6 +8878,11 @@ func (c *restClient) UpdateNetworkPeering(ctx context.Context, req *vmwareengine
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetNetworkPeering().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetNetworkPeering().GetName())
 
 	params := url.Values{}
@@ -8465,6 +8910,7 @@ func (c *restClient) UpdateNetworkPeering(ctx context.Context, req *vmwareengine
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/UpdateNetworkPeering")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{network_peering.name=projects/*/locations/*/networkPeerings/*}")
 	}
+	opts = append((*c.CallOptions).UpdateNetworkPeering[0:len((*c.CallOptions).UpdateNetworkPeering):len((*c.CallOptions).UpdateNetworkPeering)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -8506,6 +8952,11 @@ func (c *restClient) UpdateNetworkPeering(ctx context.Context, req *vmwareengine
 // ListPeeringRoutes lists the network peering routes exchanged over a peering connection.
 // NetworkPeering is a global resource and location can only be global.
 func (c *restClient) ListPeeringRoutes(ctx context.Context, req *vmwareenginepb.ListPeeringRoutesRequest, opts ...gax.CallOption) *PeeringRouteIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/ListPeeringRoutes")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/networkPeerings/*}/peeringRoutes")
+	}
+	opts = append((*c.CallOptions).ListPeeringRoutes[0:len((*c.CallOptions).ListPeeringRoutes):len((*c.CallOptions).ListPeeringRoutes)], opts...)
 	it := &PeeringRouteIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -8521,6 +8972,11 @@ func (c *restClient) ListPeeringRoutes(ctx context.Context, req *vmwareenginepb.
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/peeringRoutes", req.GetParent())
@@ -8540,7 +8996,10 @@ func (c *restClient) ListPeeringRoutes(ctx context.Context, req *vmwareenginepb.
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -8550,6 +9009,7 @@ func (c *restClient) ListPeeringRoutes(ctx context.Context, req *vmwareenginepb.
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListPeeringRoutes")
@@ -8598,6 +9058,11 @@ func (c *restClient) CreateHcxActivationKey(ctx context.Context, req *vmwareengi
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/hcxActivationKeys", req.GetParent())
 
 	params := url.Values{}
@@ -8615,13 +9080,11 @@ func (c *restClient) CreateHcxActivationKey(ctx context.Context, req *vmwareengi
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/CreateHcxActivationKey")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/privateClouds/*}/hcxActivationKeys")
 	}
+	opts = append((*c.CallOptions).CreateHcxActivationKey[0:len((*c.CallOptions).CreateHcxActivationKey):len((*c.CallOptions).CreateHcxActivationKey)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -8662,6 +9125,11 @@ func (c *restClient) CreateHcxActivationKey(ctx context.Context, req *vmwareengi
 
 // ListHcxActivationKeys lists HcxActivationKey resources in a given private cloud.
 func (c *restClient) ListHcxActivationKeys(ctx context.Context, req *vmwareenginepb.ListHcxActivationKeysRequest, opts ...gax.CallOption) *HcxActivationKeyIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/ListHcxActivationKeys")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/privateClouds/*}/hcxActivationKeys")
+	}
+	opts = append((*c.CallOptions).ListHcxActivationKeys[0:len((*c.CallOptions).ListHcxActivationKeys):len((*c.CallOptions).ListHcxActivationKeys)], opts...)
 	it := &HcxActivationKeyIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -8679,6 +9147,11 @@ func (c *restClient) ListHcxActivationKeys(ctx context.Context, req *vmwareengin
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/hcxActivationKeys", req.GetParent())
 
 		params := url.Values{}
@@ -8693,7 +9166,10 @@ func (c *restClient) ListHcxActivationKeys(ctx context.Context, req *vmwareengin
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -8703,6 +9179,7 @@ func (c *restClient) ListHcxActivationKeys(ctx context.Context, req *vmwareengin
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListHcxActivationKeys")
@@ -8744,6 +9221,11 @@ func (c *restClient) GetHcxActivationKey(ctx context.Context, req *vmwareenginep
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -8757,9 +9239,6 @@ func (c *restClient) GetHcxActivationKey(ctx context.Context, req *vmwareenginep
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/GetHcxActivationKey")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/privateClouds/*/hcxActivationKeys/*}")
@@ -8801,6 +9280,11 @@ func (c *restClient) GetNetworkPolicy(ctx context.Context, req *vmwareenginepb.G
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -8814,9 +9298,6 @@ func (c *restClient) GetNetworkPolicy(ctx context.Context, req *vmwareenginepb.G
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/GetNetworkPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/networkPolicies/*}")
@@ -8854,6 +9335,11 @@ func (c *restClient) GetNetworkPolicy(ctx context.Context, req *vmwareenginepb.G
 
 // ListNetworkPolicies lists NetworkPolicy resources in a specified project and location.
 func (c *restClient) ListNetworkPolicies(ctx context.Context, req *vmwareenginepb.ListNetworkPoliciesRequest, opts ...gax.CallOption) *NetworkPolicyIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/ListNetworkPolicies")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/networkPolicies")
+	}
+	opts = append((*c.CallOptions).ListNetworkPolicies[0:len((*c.CallOptions).ListNetworkPolicies):len((*c.CallOptions).ListNetworkPolicies)], opts...)
 	it := &NetworkPolicyIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -8869,6 +9355,11 @@ func (c *restClient) ListNetworkPolicies(ctx context.Context, req *vmwareenginep
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/networkPolicies", req.GetParent())
@@ -8891,7 +9382,10 @@ func (c *restClient) ListNetworkPolicies(ctx context.Context, req *vmwareenginep
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -8901,6 +9395,7 @@ func (c *restClient) ListNetworkPolicies(ctx context.Context, req *vmwareenginep
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListNetworkPolicies")
@@ -8951,6 +9446,11 @@ func (c *restClient) CreateNetworkPolicy(ctx context.Context, req *vmwareenginep
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/networkPolicies", req.GetParent())
 
 	params := url.Values{}
@@ -8968,13 +9468,11 @@ func (c *restClient) CreateNetworkPolicy(ctx context.Context, req *vmwareenginep
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/CreateNetworkPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/networkPolicies")
 	}
+	opts = append((*c.CallOptions).CreateNetworkPolicy[0:len((*c.CallOptions).CreateNetworkPolicy):len((*c.CallOptions).CreateNetworkPolicy)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -9037,6 +9535,11 @@ func (c *restClient) UpdateNetworkPolicy(ctx context.Context, req *vmwareenginep
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetNetworkPolicy().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetNetworkPolicy().GetName())
 
 	params := url.Values{}
@@ -9064,6 +9567,7 @@ func (c *restClient) UpdateNetworkPolicy(ctx context.Context, req *vmwareenginep
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/UpdateNetworkPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{network_policy.name=projects/*/locations/*/networkPolicies/*}")
 	}
+	opts = append((*c.CallOptions).UpdateNetworkPolicy[0:len((*c.CallOptions).UpdateNetworkPolicy):len((*c.CallOptions).UpdateNetworkPolicy)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -9110,6 +9614,11 @@ func (c *restClient) DeleteNetworkPolicy(ctx context.Context, req *vmwareenginep
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -9126,13 +9635,11 @@ func (c *restClient) DeleteNetworkPolicy(ctx context.Context, req *vmwareenginep
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/DeleteNetworkPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/networkPolicies/*}")
 	}
+	opts = append((*c.CallOptions).DeleteNetworkPolicy[0:len((*c.CallOptions).DeleteNetworkPolicy):len((*c.CallOptions).DeleteNetworkPolicy)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -9173,6 +9680,11 @@ func (c *restClient) DeleteNetworkPolicy(ctx context.Context, req *vmwareenginep
 
 // ListManagementDnsZoneBindings lists Consumer VPCs bound to Management DNS Zone of a given private cloud.
 func (c *restClient) ListManagementDnsZoneBindings(ctx context.Context, req *vmwareenginepb.ListManagementDnsZoneBindingsRequest, opts ...gax.CallOption) *ManagementDnsZoneBindingIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/ListManagementDnsZoneBindings")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/privateClouds/*}/managementDnsZoneBindings")
+	}
+	opts = append((*c.CallOptions).ListManagementDnsZoneBindings[0:len((*c.CallOptions).ListManagementDnsZoneBindings):len((*c.CallOptions).ListManagementDnsZoneBindings)], opts...)
 	it := &ManagementDnsZoneBindingIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -9188,6 +9700,11 @@ func (c *restClient) ListManagementDnsZoneBindings(ctx context.Context, req *vmw
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/managementDnsZoneBindings", req.GetParent())
@@ -9210,7 +9727,10 @@ func (c *restClient) ListManagementDnsZoneBindings(ctx context.Context, req *vmw
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -9220,6 +9740,7 @@ func (c *restClient) ListManagementDnsZoneBindings(ctx context.Context, req *vmw
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListManagementDnsZoneBindings")
@@ -9261,6 +9782,11 @@ func (c *restClient) GetManagementDnsZoneBinding(ctx context.Context, req *vmwar
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -9274,9 +9800,6 @@ func (c *restClient) GetManagementDnsZoneBinding(ctx context.Context, req *vmwar
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/GetManagementDnsZoneBinding")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/privateClouds/*/managementDnsZoneBindings/*}")
@@ -9331,6 +9854,11 @@ func (c *restClient) CreateManagementDnsZoneBinding(ctx context.Context, req *vm
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/managementDnsZoneBindings", req.GetParent())
 
 	params := url.Values{}
@@ -9348,13 +9876,11 @@ func (c *restClient) CreateManagementDnsZoneBinding(ctx context.Context, req *vm
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/CreateManagementDnsZoneBinding")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/privateClouds/*}/managementDnsZoneBindings")
 	}
+	opts = append((*c.CallOptions).CreateManagementDnsZoneBinding[0:len((*c.CallOptions).CreateManagementDnsZoneBinding):len((*c.CallOptions).CreateManagementDnsZoneBinding)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -9407,6 +9933,11 @@ func (c *restClient) UpdateManagementDnsZoneBinding(ctx context.Context, req *vm
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetManagementDnsZoneBinding().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetManagementDnsZoneBinding().GetName())
 
 	params := url.Values{}
@@ -9434,6 +9965,7 @@ func (c *restClient) UpdateManagementDnsZoneBinding(ctx context.Context, req *vm
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/UpdateManagementDnsZoneBinding")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{management_dns_zone_binding.name=projects/*/locations/*/privateClouds/*/managementDnsZoneBindings/*}")
 	}
+	opts = append((*c.CallOptions).UpdateManagementDnsZoneBinding[0:len((*c.CallOptions).UpdateManagementDnsZoneBinding):len((*c.CallOptions).UpdateManagementDnsZoneBinding)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -9480,6 +10012,11 @@ func (c *restClient) DeleteManagementDnsZoneBinding(ctx context.Context, req *vm
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -9496,13 +10033,11 @@ func (c *restClient) DeleteManagementDnsZoneBinding(ctx context.Context, req *vm
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/DeleteManagementDnsZoneBinding")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/privateClouds/*/managementDnsZoneBindings/*}")
 	}
+	opts = append((*c.CallOptions).DeleteManagementDnsZoneBinding[0:len((*c.CallOptions).DeleteManagementDnsZoneBinding):len((*c.CallOptions).DeleteManagementDnsZoneBinding)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -9554,6 +10089,11 @@ func (c *restClient) RepairManagementDnsZoneBinding(ctx context.Context, req *vm
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:repair", req.GetName())
 
 	params := url.Values{}
@@ -9567,13 +10107,11 @@ func (c *restClient) RepairManagementDnsZoneBinding(ctx context.Context, req *vm
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/RepairManagementDnsZoneBinding")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/privateClouds/*/managementDnsZoneBindings/*}:repair")
 	}
+	opts = append((*c.CallOptions).RepairManagementDnsZoneBinding[0:len((*c.CallOptions).RepairManagementDnsZoneBinding):len((*c.CallOptions).RepairManagementDnsZoneBinding)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -9625,6 +10163,11 @@ func (c *restClient) CreateVmwareEngineNetwork(ctx context.Context, req *vmwaree
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/vmwareEngineNetworks", req.GetParent())
 
 	params := url.Values{}
@@ -9642,13 +10185,11 @@ func (c *restClient) CreateVmwareEngineNetwork(ctx context.Context, req *vmwaree
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/CreateVmwareEngineNetwork")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/vmwareEngineNetworks")
 	}
+	opts = append((*c.CallOptions).CreateVmwareEngineNetwork[0:len((*c.CallOptions).CreateVmwareEngineNetwork):len((*c.CallOptions).CreateVmwareEngineNetwork)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -9702,6 +10243,11 @@ func (c *restClient) UpdateVmwareEngineNetwork(ctx context.Context, req *vmwaree
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetVmwareEngineNetwork().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetVmwareEngineNetwork().GetName())
 
 	params := url.Values{}
@@ -9729,6 +10275,7 @@ func (c *restClient) UpdateVmwareEngineNetwork(ctx context.Context, req *vmwaree
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/UpdateVmwareEngineNetwork")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{vmware_engine_network.name=projects/*/locations/*/vmwareEngineNetworks/*}")
 	}
+	opts = append((*c.CallOptions).UpdateVmwareEngineNetwork[0:len((*c.CallOptions).UpdateVmwareEngineNetwork):len((*c.CallOptions).UpdateVmwareEngineNetwork)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -9776,6 +10323,11 @@ func (c *restClient) DeleteVmwareEngineNetwork(ctx context.Context, req *vmwaree
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -9795,13 +10347,11 @@ func (c *restClient) DeleteVmwareEngineNetwork(ctx context.Context, req *vmwaree
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/DeleteVmwareEngineNetwork")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/vmwareEngineNetworks/*}")
 	}
+	opts = append((*c.CallOptions).DeleteVmwareEngineNetwork[0:len((*c.CallOptions).DeleteVmwareEngineNetwork):len((*c.CallOptions).DeleteVmwareEngineNetwork)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -9849,6 +10399,11 @@ func (c *restClient) GetVmwareEngineNetwork(ctx context.Context, req *vmwareengi
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -9862,9 +10417,6 @@ func (c *restClient) GetVmwareEngineNetwork(ctx context.Context, req *vmwareengi
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/GetVmwareEngineNetwork")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/vmwareEngineNetworks/*}")
@@ -9902,6 +10454,11 @@ func (c *restClient) GetVmwareEngineNetwork(ctx context.Context, req *vmwareengi
 
 // ListVmwareEngineNetworks lists VmwareEngineNetwork resources in a given project and location.
 func (c *restClient) ListVmwareEngineNetworks(ctx context.Context, req *vmwareenginepb.ListVmwareEngineNetworksRequest, opts ...gax.CallOption) *VmwareEngineNetworkIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/ListVmwareEngineNetworks")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/vmwareEngineNetworks")
+	}
+	opts = append((*c.CallOptions).ListVmwareEngineNetworks[0:len((*c.CallOptions).ListVmwareEngineNetworks):len((*c.CallOptions).ListVmwareEngineNetworks)], opts...)
 	it := &VmwareEngineNetworkIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -9917,6 +10474,11 @@ func (c *restClient) ListVmwareEngineNetworks(ctx context.Context, req *vmwareen
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/vmwareEngineNetworks", req.GetParent())
@@ -9939,7 +10501,10 @@ func (c *restClient) ListVmwareEngineNetworks(ctx context.Context, req *vmwareen
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -9949,6 +10514,7 @@ func (c *restClient) ListVmwareEngineNetworks(ctx context.Context, req *vmwareen
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListVmwareEngineNetworks")
@@ -9998,6 +10564,11 @@ func (c *restClient) CreatePrivateConnection(ctx context.Context, req *vmwareeng
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/privateConnections", req.GetParent())
 
 	params := url.Values{}
@@ -10015,13 +10586,11 @@ func (c *restClient) CreatePrivateConnection(ctx context.Context, req *vmwareeng
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/CreatePrivateConnection")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/privateConnections")
 	}
+	opts = append((*c.CallOptions).CreatePrivateConnection[0:len((*c.CallOptions).CreatePrivateConnection):len((*c.CallOptions).CreatePrivateConnection)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -10068,6 +10637,11 @@ func (c *restClient) GetPrivateConnection(ctx context.Context, req *vmwareengine
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -10081,9 +10655,6 @@ func (c *restClient) GetPrivateConnection(ctx context.Context, req *vmwareengine
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/GetPrivateConnection")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/privateConnections/*}")
@@ -10121,6 +10692,11 @@ func (c *restClient) GetPrivateConnection(ctx context.Context, req *vmwareengine
 
 // ListPrivateConnections lists PrivateConnection resources in a given project and location.
 func (c *restClient) ListPrivateConnections(ctx context.Context, req *vmwareenginepb.ListPrivateConnectionsRequest, opts ...gax.CallOption) *PrivateConnectionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/ListPrivateConnections")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/privateConnections")
+	}
+	opts = append((*c.CallOptions).ListPrivateConnections[0:len((*c.CallOptions).ListPrivateConnections):len((*c.CallOptions).ListPrivateConnections)], opts...)
 	it := &PrivateConnectionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -10136,6 +10712,11 @@ func (c *restClient) ListPrivateConnections(ctx context.Context, req *vmwareengi
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/privateConnections", req.GetParent())
@@ -10158,7 +10739,10 @@ func (c *restClient) ListPrivateConnections(ctx context.Context, req *vmwareengi
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -10168,6 +10752,7 @@ func (c *restClient) ListPrivateConnections(ctx context.Context, req *vmwareengi
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListPrivateConnections")
@@ -10218,6 +10803,11 @@ func (c *restClient) UpdatePrivateConnection(ctx context.Context, req *vmwareeng
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetPrivateConnection().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetPrivateConnection().GetName())
 
 	params := url.Values{}
@@ -10245,6 +10835,7 @@ func (c *restClient) UpdatePrivateConnection(ctx context.Context, req *vmwareeng
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/UpdatePrivateConnection")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{private_connection.name=projects/*/locations/*/privateConnections/*}")
 	}
+	opts = append((*c.CallOptions).UpdatePrivateConnection[0:len((*c.CallOptions).UpdatePrivateConnection):len((*c.CallOptions).UpdatePrivateConnection)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -10291,6 +10882,11 @@ func (c *restClient) DeletePrivateConnection(ctx context.Context, req *vmwareeng
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -10307,13 +10903,11 @@ func (c *restClient) DeletePrivateConnection(ctx context.Context, req *vmwareeng
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/DeletePrivateConnection")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/privateConnections/*}")
 	}
+	opts = append((*c.CallOptions).DeletePrivateConnection[0:len((*c.CallOptions).DeletePrivateConnection):len((*c.CallOptions).DeletePrivateConnection)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -10354,6 +10948,11 @@ func (c *restClient) DeletePrivateConnection(ctx context.Context, req *vmwareeng
 
 // ListPrivateConnectionPeeringRoutes lists the private connection routes exchanged over a peering connection.
 func (c *restClient) ListPrivateConnectionPeeringRoutes(ctx context.Context, req *vmwareenginepb.ListPrivateConnectionPeeringRoutesRequest, opts ...gax.CallOption) *PeeringRouteIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/ListPrivateConnectionPeeringRoutes")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/privateConnections/*}/peeringRoutes")
+	}
+	opts = append((*c.CallOptions).ListPrivateConnectionPeeringRoutes[0:len((*c.CallOptions).ListPrivateConnectionPeeringRoutes):len((*c.CallOptions).ListPrivateConnectionPeeringRoutes)], opts...)
 	it := &PeeringRouteIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -10371,6 +10970,11 @@ func (c *restClient) ListPrivateConnectionPeeringRoutes(ctx context.Context, req
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/peeringRoutes", req.GetParent())
 
 		params := url.Values{}
@@ -10385,7 +10989,10 @@ func (c *restClient) ListPrivateConnectionPeeringRoutes(ctx context.Context, req
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -10395,6 +11002,7 @@ func (c *restClient) ListPrivateConnectionPeeringRoutes(ctx context.Context, req
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListPrivateConnectionPeeringRoutes")
@@ -10445,6 +11053,11 @@ func (c *restClient) GrantDnsBindPermission(ctx context.Context, req *vmwareengi
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:grant", req.GetName())
 
 	params := url.Values{}
@@ -10458,13 +11071,11 @@ func (c *restClient) GrantDnsBindPermission(ctx context.Context, req *vmwareengi
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/GrantDnsBindPermission")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/dnsBindPermission}:grant")
 	}
+	opts = append((*c.CallOptions).GrantDnsBindPermission[0:len((*c.CallOptions).GrantDnsBindPermission):len((*c.CallOptions).GrantDnsBindPermission)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -10511,6 +11122,11 @@ func (c *restClient) GetDnsBindPermission(ctx context.Context, req *vmwareengine
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -10524,9 +11140,6 @@ func (c *restClient) GetDnsBindPermission(ctx context.Context, req *vmwareengine
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/GetDnsBindPermission")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/dnsBindPermission}")
@@ -10576,6 +11189,11 @@ func (c *restClient) RevokeDnsBindPermission(ctx context.Context, req *vmwareeng
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:revoke", req.GetName())
 
 	params := url.Values{}
@@ -10589,13 +11207,11 @@ func (c *restClient) RevokeDnsBindPermission(ctx context.Context, req *vmwareeng
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmwareengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmwareengine.v1.VmwareEngine/RevokeDnsBindPermission")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/dnsBindPermission}:revoke")
 	}
+	opts = append((*c.CallOptions).RevokeDnsBindPermission[0:len((*c.CallOptions).RevokeDnsBindPermission):len((*c.CallOptions).RevokeDnsBindPermission)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -10638,6 +11254,11 @@ func (c *restClient) RevokeDnsBindPermission(ctx context.Context, req *vmwareeng
 func (c *restClient) GetLocation(ctx context.Context, req *locationpb.GetLocationRequest, opts ...gax.CallOption) (*locationpb.Location, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -10690,6 +11311,11 @@ func (c *restClient) GetLocation(ctx context.Context, req *locationpb.GetLocatio
 
 // ListLocations lists information about the supported locations for this service.
 func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -10705,6 +11331,11 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/locations", req.GetName())
@@ -10724,7 +11355,10 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -10734,6 +11368,7 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -10776,6 +11411,11 @@ func (c *restClient) GetIamPolicy(ctx context.Context, req *iampb.GetIamPolicyRe
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:getIamPolicy", req.GetResource())
 
 	params := url.Values{}
@@ -10792,9 +11432,6 @@ func (c *restClient) GetIamPolicy(ctx context.Context, req *iampb.GetIamPolicyRe
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/GetIamPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{resource=projects/*/locations/*/privateClouds/*}:getIamPolicy")
@@ -10846,6 +11483,11 @@ func (c *restClient) SetIamPolicy(ctx context.Context, req *iampb.SetIamPolicyRe
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:setIamPolicy", req.GetResource())
 
 	params := url.Values{}
@@ -10859,9 +11501,6 @@ func (c *restClient) SetIamPolicy(ctx context.Context, req *iampb.SetIamPolicyRe
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/SetIamPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{resource=projects/*/locations/*/privateClouds/*}:setIamPolicy")
@@ -10915,6 +11554,11 @@ func (c *restClient) TestIamPermissions(ctx context.Context, req *iampb.TestIamP
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:testIamPermissions", req.GetResource())
 
 	params := url.Values{}
@@ -10928,9 +11572,6 @@ func (c *restClient) TestIamPermissions(ctx context.Context, req *iampb.TestIamP
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/TestIamPermissions")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{resource=projects/*/locations/*/privateClouds/*}:testIamPermissions")
@@ -10972,6 +11613,11 @@ func (c *restClient) DeleteOperation(ctx context.Context, req *longrunningpb.Del
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -10989,6 +11635,7 @@ func (c *restClient) DeleteOperation(ctx context.Context, req *longrunningpb.Del
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -11009,6 +11656,11 @@ func (c *restClient) DeleteOperation(ctx context.Context, req *longrunningpb.Del
 func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -11061,6 +11713,11 @@ func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOpe
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -11076,6 +11733,11 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/operations", req.GetName())
@@ -11098,7 +11760,10 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -11108,6 +11773,7 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

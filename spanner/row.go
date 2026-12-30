@@ -132,6 +132,21 @@ func NewRow(columnNames []string, columnValues []interface{}) (*Row, error) {
 	return &r, nil
 }
 
+// Detach returns a row that stays valid after the next call to Next or Stop on
+// the RowIterator that returned r, and after the function passed to Do returns.
+// Call it before the iterator moves on, and use the returned row instead of r.
+//
+// Rows only need it when they come from a query or read that sets
+// ExperimentalBorrowRows, and the client is built with the spanner_vtproto
+// build tag. With the tag, Detach copies the values of r and their strings.
+// Without the tag, it returns r.
+func (r *Row) Detach() *Row {
+	if r == nil {
+		return nil
+	}
+	return detachRow(r)
+}
+
 // Size is the number of columns in the row.
 func (r *Row) Size() int {
 	return len(r.fields)
@@ -466,6 +481,12 @@ func SelectAll(rows rowIterator, destination interface{}, options ...DecodeOptio
 	isFirstRow := true
 	var err error
 	return rows.Do(func(row *Row) error {
+		// The destination keeps the decoded values after the iterator moved on.
+		if ri, ok := rows.(*RowIterator); ok {
+			row = ri.detach(row)
+		} else {
+			row = detachRow(row)
+		}
 		sliceItem := reflect.New(itemType)
 		if !isPrimitive {
 			if isFirstRow {
@@ -493,7 +514,7 @@ func SelectAll(rows rowIterator, destination interface{}, options ...DecodeOptio
 				idx, ok := pointerLookup[strings.ToLower(col.GetName())]
 				if !ok {
 					if !s.Lenient {
-						return errNoOrDupGoField(sliceItem.Elem(), col.GetName())
+						return errNoOrDupGoField(sliceItem.Elem().Type(), col.GetName())
 					}
 					orderedPointers[i] = nil
 					continue
@@ -571,7 +592,7 @@ func structPointers(sliceItem reflect.Value, cols []*sppb.StructType_Field, leni
 		var ok bool
 		if info, ok = fieldTag[strings.ToLower(colName.GetName())]; !ok {
 			if !lenient {
-				return nil, nil, nil, errNoOrDupGoField(sliceItem, colName.GetName())
+				return nil, nil, nil, errNoOrDupGoField(sliceItem.Type(), colName.GetName())
 			}
 			if structField, okField := sliceItem.Type().FieldByName(colName.GetName()); okField {
 				fieldVal := sliceItem.FieldByIndex(structField.Index)

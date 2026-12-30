@@ -18,12 +18,14 @@ package oracledatabase
 
 import (
 	"context"
+	"iter"
 	"time"
 
 	"cloud.google.com/go/longrunning"
 	longrunningpb "cloud.google.com/go/longrunning/autogen/longrunningpb"
 	oracledatabasepb "cloud.google.com/go/oracledatabase/apiv1/oracledatabasepb"
 	gax "github.com/googleapis/gax-go/v2"
+	gaxiter "github.com/googleapis/gax-go/v2/iterator"
 	"google.golang.org/api/iterator"
 	locationpb "google.golang.org/genproto/googleapis/cloud/location"
 )
@@ -281,6 +283,70 @@ func (op *CreateCloudVmClusterOperation) Done() bool {
 // Name returns the name of the long-running operation.
 // The name is assigned by the server and is unique within the service from which the operation is created.
 func (op *CreateCloudVmClusterOperation) Name() string {
+	return op.lro.Name()
+}
+
+// CreateDatabaseConnectionOperation manages a long-running operation from CreateDatabaseConnection.
+type CreateDatabaseConnectionOperation struct {
+	lro      *longrunning.Operation
+	pollPath string
+}
+
+// Wait blocks until the long-running operation is completed, returning the response and any errors encountered.
+//
+// See documentation of Poll for error-handling information.
+func (op *CreateDatabaseConnectionOperation) Wait(ctx context.Context, opts ...gax.CallOption) (*oracledatabasepb.DatabaseConnection, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp oracledatabasepb.DatabaseConnection
+	if err := op.lro.WaitWithInterval(ctx, &resp, time.Minute, opts...); err != nil {
+		return nil, err
+	}
+	return &resp, nil
+}
+
+// Poll fetches the latest state of the long-running operation.
+//
+// Poll also fetches the latest metadata, which can be retrieved by Metadata.
+//
+// If Poll fails, the error is returned and op is unmodified. If Poll succeeds and
+// the operation has completed with failure, the error is returned and op.Done will return true.
+// If Poll succeeds and the operation has completed successfully,
+// op.Done will return true, and the response of the operation is returned.
+// If Poll succeeds and the operation has not completed, the returned response and error are both nil.
+func (op *CreateDatabaseConnectionOperation) Poll(ctx context.Context, opts ...gax.CallOption) (*oracledatabasepb.DatabaseConnection, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp oracledatabasepb.DatabaseConnection
+	if err := op.lro.Poll(ctx, &resp, opts...); err != nil {
+		return nil, err
+	}
+	if !op.Done() {
+		return nil, nil
+	}
+	return &resp, nil
+}
+
+// Metadata returns metadata associated with the long-running operation.
+// Metadata itself does not contact the server, but Poll does.
+// To get the latest metadata, call this method after a successful call to Poll.
+// If the metadata is not available, the returned metadata and error are both nil.
+func (op *CreateDatabaseConnectionOperation) Metadata() (*oracledatabasepb.OperationMetadata, error) {
+	var meta oracledatabasepb.OperationMetadata
+	if err := op.lro.Metadata(&meta); err == longrunning.ErrNoMetadata {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	return &meta, nil
+}
+
+// Done reports whether the long-running operation has completed.
+func (op *CreateDatabaseConnectionOperation) Done() bool {
+	return op.lro.Done()
+}
+
+// Name returns the name of the long-running operation.
+// The name is assigned by the server and is unique within the service from which the operation is created.
+func (op *CreateDatabaseConnectionOperation) Name() string {
 	return op.lro.Name()
 }
 
@@ -668,6 +734,70 @@ func (op *CreateGoldengateDeploymentOperation) Name() string {
 	return op.lro.Name()
 }
 
+// CreateOdbDnsZoneOperation manages a long-running operation from CreateOdbDnsZone.
+type CreateOdbDnsZoneOperation struct {
+	lro      *longrunning.Operation
+	pollPath string
+}
+
+// Wait blocks until the long-running operation is completed, returning the response and any errors encountered.
+//
+// See documentation of Poll for error-handling information.
+func (op *CreateOdbDnsZoneOperation) Wait(ctx context.Context, opts ...gax.CallOption) (*oracledatabasepb.OdbDnsZone, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp oracledatabasepb.OdbDnsZone
+	if err := op.lro.WaitWithInterval(ctx, &resp, time.Minute, opts...); err != nil {
+		return nil, err
+	}
+	return &resp, nil
+}
+
+// Poll fetches the latest state of the long-running operation.
+//
+// Poll also fetches the latest metadata, which can be retrieved by Metadata.
+//
+// If Poll fails, the error is returned and op is unmodified. If Poll succeeds and
+// the operation has completed with failure, the error is returned and op.Done will return true.
+// If Poll succeeds and the operation has completed successfully,
+// op.Done will return true, and the response of the operation is returned.
+// If Poll succeeds and the operation has not completed, the returned response and error are both nil.
+func (op *CreateOdbDnsZoneOperation) Poll(ctx context.Context, opts ...gax.CallOption) (*oracledatabasepb.OdbDnsZone, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp oracledatabasepb.OdbDnsZone
+	if err := op.lro.Poll(ctx, &resp, opts...); err != nil {
+		return nil, err
+	}
+	if !op.Done() {
+		return nil, nil
+	}
+	return &resp, nil
+}
+
+// Metadata returns metadata associated with the long-running operation.
+// Metadata itself does not contact the server, but Poll does.
+// To get the latest metadata, call this method after a successful call to Poll.
+// If the metadata is not available, the returned metadata and error are both nil.
+func (op *CreateOdbDnsZoneOperation) Metadata() (*oracledatabasepb.OperationMetadata, error) {
+	var meta oracledatabasepb.OperationMetadata
+	if err := op.lro.Metadata(&meta); err == longrunning.ErrNoMetadata {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	return &meta, nil
+}
+
+// Done reports whether the long-running operation has completed.
+func (op *CreateOdbDnsZoneOperation) Done() bool {
+	return op.lro.Done()
+}
+
+// Name returns the name of the long-running operation.
+// The name is assigned by the server and is unique within the service from which the operation is created.
+func (op *CreateOdbDnsZoneOperation) Name() string {
+	return op.lro.Name()
+}
+
 // CreateOdbNetworkOperation manages a long-running operation from CreateOdbNetwork.
 type CreateOdbNetworkOperation struct {
 	lro      *longrunning.Operation
@@ -952,6 +1082,59 @@ func (op *DeleteCloudVmClusterOperation) Done() bool {
 // Name returns the name of the long-running operation.
 // The name is assigned by the server and is unique within the service from which the operation is created.
 func (op *DeleteCloudVmClusterOperation) Name() string {
+	return op.lro.Name()
+}
+
+// DeleteDatabaseConnectionOperation manages a long-running operation from DeleteDatabaseConnection.
+type DeleteDatabaseConnectionOperation struct {
+	lro      *longrunning.Operation
+	pollPath string
+}
+
+// Wait blocks until the long-running operation is completed, returning the response and any errors encountered.
+//
+// See documentation of Poll for error-handling information.
+func (op *DeleteDatabaseConnectionOperation) Wait(ctx context.Context, opts ...gax.CallOption) error {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	return op.lro.WaitWithInterval(ctx, nil, time.Minute, opts...)
+}
+
+// Poll fetches the latest state of the long-running operation.
+//
+// Poll also fetches the latest metadata, which can be retrieved by Metadata.
+//
+// If Poll fails, the error is returned and op is unmodified. If Poll succeeds and
+// the operation has completed with failure, the error is returned and op.Done will return true.
+// If Poll succeeds and the operation has completed successfully,
+// op.Done will return true, and the response of the operation is returned.
+// If Poll succeeds and the operation has not completed, the returned response and error are both nil.
+func (op *DeleteDatabaseConnectionOperation) Poll(ctx context.Context, opts ...gax.CallOption) error {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	return op.lro.Poll(ctx, nil, opts...)
+}
+
+// Metadata returns metadata associated with the long-running operation.
+// Metadata itself does not contact the server, but Poll does.
+// To get the latest metadata, call this method after a successful call to Poll.
+// If the metadata is not available, the returned metadata and error are both nil.
+func (op *DeleteDatabaseConnectionOperation) Metadata() (*oracledatabasepb.OperationMetadata, error) {
+	var meta oracledatabasepb.OperationMetadata
+	if err := op.lro.Metadata(&meta); err == longrunning.ErrNoMetadata {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	return &meta, nil
+}
+
+// Done reports whether the long-running operation has completed.
+func (op *DeleteDatabaseConnectionOperation) Done() bool {
+	return op.lro.Done()
+}
+
+// Name returns the name of the long-running operation.
+// The name is assigned by the server and is unique within the service from which the operation is created.
+func (op *DeleteDatabaseConnectionOperation) Name() string {
 	return op.lro.Name()
 }
 
@@ -1273,6 +1456,59 @@ func (op *DeleteGoldengateDeploymentOperation) Name() string {
 	return op.lro.Name()
 }
 
+// DeleteOdbDnsZoneOperation manages a long-running operation from DeleteOdbDnsZone.
+type DeleteOdbDnsZoneOperation struct {
+	lro      *longrunning.Operation
+	pollPath string
+}
+
+// Wait blocks until the long-running operation is completed, returning the response and any errors encountered.
+//
+// See documentation of Poll for error-handling information.
+func (op *DeleteOdbDnsZoneOperation) Wait(ctx context.Context, opts ...gax.CallOption) error {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	return op.lro.WaitWithInterval(ctx, nil, time.Minute, opts...)
+}
+
+// Poll fetches the latest state of the long-running operation.
+//
+// Poll also fetches the latest metadata, which can be retrieved by Metadata.
+//
+// If Poll fails, the error is returned and op is unmodified. If Poll succeeds and
+// the operation has completed with failure, the error is returned and op.Done will return true.
+// If Poll succeeds and the operation has completed successfully,
+// op.Done will return true, and the response of the operation is returned.
+// If Poll succeeds and the operation has not completed, the returned response and error are both nil.
+func (op *DeleteOdbDnsZoneOperation) Poll(ctx context.Context, opts ...gax.CallOption) error {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	return op.lro.Poll(ctx, nil, opts...)
+}
+
+// Metadata returns metadata associated with the long-running operation.
+// Metadata itself does not contact the server, but Poll does.
+// To get the latest metadata, call this method after a successful call to Poll.
+// If the metadata is not available, the returned metadata and error are both nil.
+func (op *DeleteOdbDnsZoneOperation) Metadata() (*oracledatabasepb.OperationMetadata, error) {
+	var meta oracledatabasepb.OperationMetadata
+	if err := op.lro.Metadata(&meta); err == longrunning.ErrNoMetadata {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	return &meta, nil
+}
+
+// Done reports whether the long-running operation has completed.
+func (op *DeleteOdbDnsZoneOperation) Done() bool {
+	return op.lro.Done()
+}
+
+// Name returns the name of the long-running operation.
+// The name is assigned by the server and is unique within the service from which the operation is created.
+func (op *DeleteOdbDnsZoneOperation) Name() string {
+	return op.lro.Name()
+}
+
 // DeleteOdbNetworkOperation manages a long-running operation from DeleteOdbNetwork.
 type DeleteOdbNetworkOperation struct {
 	lro      *longrunning.Operation
@@ -1379,6 +1615,262 @@ func (op *DeleteOdbSubnetOperation) Name() string {
 	return op.lro.Name()
 }
 
+// DisableCloudVmClusterIdentityConnectorOperation manages a long-running operation from DisableCloudVmClusterIdentityConnector.
+type DisableCloudVmClusterIdentityConnectorOperation struct {
+	lro      *longrunning.Operation
+	pollPath string
+}
+
+// Wait blocks until the long-running operation is completed, returning the response and any errors encountered.
+//
+// See documentation of Poll for error-handling information.
+func (op *DisableCloudVmClusterIdentityConnectorOperation) Wait(ctx context.Context, opts ...gax.CallOption) (*oracledatabasepb.CloudVmCluster, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp oracledatabasepb.CloudVmCluster
+	if err := op.lro.WaitWithInterval(ctx, &resp, time.Minute, opts...); err != nil {
+		return nil, err
+	}
+	return &resp, nil
+}
+
+// Poll fetches the latest state of the long-running operation.
+//
+// Poll also fetches the latest metadata, which can be retrieved by Metadata.
+//
+// If Poll fails, the error is returned and op is unmodified. If Poll succeeds and
+// the operation has completed with failure, the error is returned and op.Done will return true.
+// If Poll succeeds and the operation has completed successfully,
+// op.Done will return true, and the response of the operation is returned.
+// If Poll succeeds and the operation has not completed, the returned response and error are both nil.
+func (op *DisableCloudVmClusterIdentityConnectorOperation) Poll(ctx context.Context, opts ...gax.CallOption) (*oracledatabasepb.CloudVmCluster, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp oracledatabasepb.CloudVmCluster
+	if err := op.lro.Poll(ctx, &resp, opts...); err != nil {
+		return nil, err
+	}
+	if !op.Done() {
+		return nil, nil
+	}
+	return &resp, nil
+}
+
+// Metadata returns metadata associated with the long-running operation.
+// Metadata itself does not contact the server, but Poll does.
+// To get the latest metadata, call this method after a successful call to Poll.
+// If the metadata is not available, the returned metadata and error are both nil.
+func (op *DisableCloudVmClusterIdentityConnectorOperation) Metadata() (*oracledatabasepb.OperationMetadata, error) {
+	var meta oracledatabasepb.OperationMetadata
+	if err := op.lro.Metadata(&meta); err == longrunning.ErrNoMetadata {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	return &meta, nil
+}
+
+// Done reports whether the long-running operation has completed.
+func (op *DisableCloudVmClusterIdentityConnectorOperation) Done() bool {
+	return op.lro.Done()
+}
+
+// Name returns the name of the long-running operation.
+// The name is assigned by the server and is unique within the service from which the operation is created.
+func (op *DisableCloudVmClusterIdentityConnectorOperation) Name() string {
+	return op.lro.Name()
+}
+
+// DisableExadbVmClusterIdentityConnectorOperation manages a long-running operation from DisableExadbVmClusterIdentityConnector.
+type DisableExadbVmClusterIdentityConnectorOperation struct {
+	lro      *longrunning.Operation
+	pollPath string
+}
+
+// Wait blocks until the long-running operation is completed, returning the response and any errors encountered.
+//
+// See documentation of Poll for error-handling information.
+func (op *DisableExadbVmClusterIdentityConnectorOperation) Wait(ctx context.Context, opts ...gax.CallOption) (*oracledatabasepb.ExadbVmCluster, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp oracledatabasepb.ExadbVmCluster
+	if err := op.lro.WaitWithInterval(ctx, &resp, time.Minute, opts...); err != nil {
+		return nil, err
+	}
+	return &resp, nil
+}
+
+// Poll fetches the latest state of the long-running operation.
+//
+// Poll also fetches the latest metadata, which can be retrieved by Metadata.
+//
+// If Poll fails, the error is returned and op is unmodified. If Poll succeeds and
+// the operation has completed with failure, the error is returned and op.Done will return true.
+// If Poll succeeds and the operation has completed successfully,
+// op.Done will return true, and the response of the operation is returned.
+// If Poll succeeds and the operation has not completed, the returned response and error are both nil.
+func (op *DisableExadbVmClusterIdentityConnectorOperation) Poll(ctx context.Context, opts ...gax.CallOption) (*oracledatabasepb.ExadbVmCluster, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp oracledatabasepb.ExadbVmCluster
+	if err := op.lro.Poll(ctx, &resp, opts...); err != nil {
+		return nil, err
+	}
+	if !op.Done() {
+		return nil, nil
+	}
+	return &resp, nil
+}
+
+// Metadata returns metadata associated with the long-running operation.
+// Metadata itself does not contact the server, but Poll does.
+// To get the latest metadata, call this method after a successful call to Poll.
+// If the metadata is not available, the returned metadata and error are both nil.
+func (op *DisableExadbVmClusterIdentityConnectorOperation) Metadata() (*oracledatabasepb.OperationMetadata, error) {
+	var meta oracledatabasepb.OperationMetadata
+	if err := op.lro.Metadata(&meta); err == longrunning.ErrNoMetadata {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	return &meta, nil
+}
+
+// Done reports whether the long-running operation has completed.
+func (op *DisableExadbVmClusterIdentityConnectorOperation) Done() bool {
+	return op.lro.Done()
+}
+
+// Name returns the name of the long-running operation.
+// The name is assigned by the server and is unique within the service from which the operation is created.
+func (op *DisableExadbVmClusterIdentityConnectorOperation) Name() string {
+	return op.lro.Name()
+}
+
+// EnableCloudVmClusterIdentityConnectorOperation manages a long-running operation from EnableCloudVmClusterIdentityConnector.
+type EnableCloudVmClusterIdentityConnectorOperation struct {
+	lro      *longrunning.Operation
+	pollPath string
+}
+
+// Wait blocks until the long-running operation is completed, returning the response and any errors encountered.
+//
+// See documentation of Poll for error-handling information.
+func (op *EnableCloudVmClusterIdentityConnectorOperation) Wait(ctx context.Context, opts ...gax.CallOption) (*oracledatabasepb.CloudVmCluster, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp oracledatabasepb.CloudVmCluster
+	if err := op.lro.WaitWithInterval(ctx, &resp, time.Minute, opts...); err != nil {
+		return nil, err
+	}
+	return &resp, nil
+}
+
+// Poll fetches the latest state of the long-running operation.
+//
+// Poll also fetches the latest metadata, which can be retrieved by Metadata.
+//
+// If Poll fails, the error is returned and op is unmodified. If Poll succeeds and
+// the operation has completed with failure, the error is returned and op.Done will return true.
+// If Poll succeeds and the operation has completed successfully,
+// op.Done will return true, and the response of the operation is returned.
+// If Poll succeeds and the operation has not completed, the returned response and error are both nil.
+func (op *EnableCloudVmClusterIdentityConnectorOperation) Poll(ctx context.Context, opts ...gax.CallOption) (*oracledatabasepb.CloudVmCluster, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp oracledatabasepb.CloudVmCluster
+	if err := op.lro.Poll(ctx, &resp, opts...); err != nil {
+		return nil, err
+	}
+	if !op.Done() {
+		return nil, nil
+	}
+	return &resp, nil
+}
+
+// Metadata returns metadata associated with the long-running operation.
+// Metadata itself does not contact the server, but Poll does.
+// To get the latest metadata, call this method after a successful call to Poll.
+// If the metadata is not available, the returned metadata and error are both nil.
+func (op *EnableCloudVmClusterIdentityConnectorOperation) Metadata() (*oracledatabasepb.OperationMetadata, error) {
+	var meta oracledatabasepb.OperationMetadata
+	if err := op.lro.Metadata(&meta); err == longrunning.ErrNoMetadata {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	return &meta, nil
+}
+
+// Done reports whether the long-running operation has completed.
+func (op *EnableCloudVmClusterIdentityConnectorOperation) Done() bool {
+	return op.lro.Done()
+}
+
+// Name returns the name of the long-running operation.
+// The name is assigned by the server and is unique within the service from which the operation is created.
+func (op *EnableCloudVmClusterIdentityConnectorOperation) Name() string {
+	return op.lro.Name()
+}
+
+// EnableExadbVmClusterIdentityConnectorOperation manages a long-running operation from EnableExadbVmClusterIdentityConnector.
+type EnableExadbVmClusterIdentityConnectorOperation struct {
+	lro      *longrunning.Operation
+	pollPath string
+}
+
+// Wait blocks until the long-running operation is completed, returning the response and any errors encountered.
+//
+// See documentation of Poll for error-handling information.
+func (op *EnableExadbVmClusterIdentityConnectorOperation) Wait(ctx context.Context, opts ...gax.CallOption) (*oracledatabasepb.ExadbVmCluster, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp oracledatabasepb.ExadbVmCluster
+	if err := op.lro.WaitWithInterval(ctx, &resp, time.Minute, opts...); err != nil {
+		return nil, err
+	}
+	return &resp, nil
+}
+
+// Poll fetches the latest state of the long-running operation.
+//
+// Poll also fetches the latest metadata, which can be retrieved by Metadata.
+//
+// If Poll fails, the error is returned and op is unmodified. If Poll succeeds and
+// the operation has completed with failure, the error is returned and op.Done will return true.
+// If Poll succeeds and the operation has completed successfully,
+// op.Done will return true, and the response of the operation is returned.
+// If Poll succeeds and the operation has not completed, the returned response and error are both nil.
+func (op *EnableExadbVmClusterIdentityConnectorOperation) Poll(ctx context.Context, opts ...gax.CallOption) (*oracledatabasepb.ExadbVmCluster, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp oracledatabasepb.ExadbVmCluster
+	if err := op.lro.Poll(ctx, &resp, opts...); err != nil {
+		return nil, err
+	}
+	if !op.Done() {
+		return nil, nil
+	}
+	return &resp, nil
+}
+
+// Metadata returns metadata associated with the long-running operation.
+// Metadata itself does not contact the server, but Poll does.
+// To get the latest metadata, call this method after a successful call to Poll.
+// If the metadata is not available, the returned metadata and error are both nil.
+func (op *EnableExadbVmClusterIdentityConnectorOperation) Metadata() (*oracledatabasepb.OperationMetadata, error) {
+	var meta oracledatabasepb.OperationMetadata
+	if err := op.lro.Metadata(&meta); err == longrunning.ErrNoMetadata {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	return &meta, nil
+}
+
+// Done reports whether the long-running operation has completed.
+func (op *EnableExadbVmClusterIdentityConnectorOperation) Done() bool {
+	return op.lro.Done()
+}
+
+// Name returns the name of the long-running operation.
+// The name is assigned by the server and is unique within the service from which the operation is created.
+func (op *EnableExadbVmClusterIdentityConnectorOperation) Name() string {
+	return op.lro.Name()
+}
+
 // FailoverAutonomousDatabaseOperation manages a long-running operation from FailoverAutonomousDatabase.
 type FailoverAutonomousDatabaseOperation struct {
 	lro      *longrunning.Operation
@@ -1440,6 +1932,70 @@ func (op *FailoverAutonomousDatabaseOperation) Done() bool {
 // Name returns the name of the long-running operation.
 // The name is assigned by the server and is unique within the service from which the operation is created.
 func (op *FailoverAutonomousDatabaseOperation) Name() string {
+	return op.lro.Name()
+}
+
+// RefreshAutonomousDatabaseOperation manages a long-running operation from RefreshAutonomousDatabase.
+type RefreshAutonomousDatabaseOperation struct {
+	lro      *longrunning.Operation
+	pollPath string
+}
+
+// Wait blocks until the long-running operation is completed, returning the response and any errors encountered.
+//
+// See documentation of Poll for error-handling information.
+func (op *RefreshAutonomousDatabaseOperation) Wait(ctx context.Context, opts ...gax.CallOption) (*oracledatabasepb.AutonomousDatabase, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp oracledatabasepb.AutonomousDatabase
+	if err := op.lro.WaitWithInterval(ctx, &resp, time.Minute, opts...); err != nil {
+		return nil, err
+	}
+	return &resp, nil
+}
+
+// Poll fetches the latest state of the long-running operation.
+//
+// Poll also fetches the latest metadata, which can be retrieved by Metadata.
+//
+// If Poll fails, the error is returned and op is unmodified. If Poll succeeds and
+// the operation has completed with failure, the error is returned and op.Done will return true.
+// If Poll succeeds and the operation has completed successfully,
+// op.Done will return true, and the response of the operation is returned.
+// If Poll succeeds and the operation has not completed, the returned response and error are both nil.
+func (op *RefreshAutonomousDatabaseOperation) Poll(ctx context.Context, opts ...gax.CallOption) (*oracledatabasepb.AutonomousDatabase, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp oracledatabasepb.AutonomousDatabase
+	if err := op.lro.Poll(ctx, &resp, opts...); err != nil {
+		return nil, err
+	}
+	if !op.Done() {
+		return nil, nil
+	}
+	return &resp, nil
+}
+
+// Metadata returns metadata associated with the long-running operation.
+// Metadata itself does not contact the server, but Poll does.
+// To get the latest metadata, call this method after a successful call to Poll.
+// If the metadata is not available, the returned metadata and error are both nil.
+func (op *RefreshAutonomousDatabaseOperation) Metadata() (*oracledatabasepb.OperationMetadata, error) {
+	var meta oracledatabasepb.OperationMetadata
+	if err := op.lro.Metadata(&meta); err == longrunning.ErrNoMetadata {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	return &meta, nil
+}
+
+// Done reports whether the long-running operation has completed.
+func (op *RefreshAutonomousDatabaseOperation) Done() bool {
+	return op.lro.Done()
+}
+
+// Name returns the name of the long-running operation.
+// The name is assigned by the server and is unique within the service from which the operation is created.
+func (op *RefreshAutonomousDatabaseOperation) Name() string {
 	return op.lro.Name()
 }
 
@@ -2019,6 +2575,262 @@ func (op *UpdateAutonomousDatabaseOperation) Name() string {
 	return op.lro.Name()
 }
 
+// UpdateCloudExadataInfrastructureOperation manages a long-running operation from UpdateCloudExadataInfrastructure.
+type UpdateCloudExadataInfrastructureOperation struct {
+	lro      *longrunning.Operation
+	pollPath string
+}
+
+// Wait blocks until the long-running operation is completed, returning the response and any errors encountered.
+//
+// See documentation of Poll for error-handling information.
+func (op *UpdateCloudExadataInfrastructureOperation) Wait(ctx context.Context, opts ...gax.CallOption) (*oracledatabasepb.CloudExadataInfrastructure, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp oracledatabasepb.CloudExadataInfrastructure
+	if err := op.lro.WaitWithInterval(ctx, &resp, time.Minute, opts...); err != nil {
+		return nil, err
+	}
+	return &resp, nil
+}
+
+// Poll fetches the latest state of the long-running operation.
+//
+// Poll also fetches the latest metadata, which can be retrieved by Metadata.
+//
+// If Poll fails, the error is returned and op is unmodified. If Poll succeeds and
+// the operation has completed with failure, the error is returned and op.Done will return true.
+// If Poll succeeds and the operation has completed successfully,
+// op.Done will return true, and the response of the operation is returned.
+// If Poll succeeds and the operation has not completed, the returned response and error are both nil.
+func (op *UpdateCloudExadataInfrastructureOperation) Poll(ctx context.Context, opts ...gax.CallOption) (*oracledatabasepb.CloudExadataInfrastructure, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp oracledatabasepb.CloudExadataInfrastructure
+	if err := op.lro.Poll(ctx, &resp, opts...); err != nil {
+		return nil, err
+	}
+	if !op.Done() {
+		return nil, nil
+	}
+	return &resp, nil
+}
+
+// Metadata returns metadata associated with the long-running operation.
+// Metadata itself does not contact the server, but Poll does.
+// To get the latest metadata, call this method after a successful call to Poll.
+// If the metadata is not available, the returned metadata and error are both nil.
+func (op *UpdateCloudExadataInfrastructureOperation) Metadata() (*oracledatabasepb.OperationMetadata, error) {
+	var meta oracledatabasepb.OperationMetadata
+	if err := op.lro.Metadata(&meta); err == longrunning.ErrNoMetadata {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	return &meta, nil
+}
+
+// Done reports whether the long-running operation has completed.
+func (op *UpdateCloudExadataInfrastructureOperation) Done() bool {
+	return op.lro.Done()
+}
+
+// Name returns the name of the long-running operation.
+// The name is assigned by the server and is unique within the service from which the operation is created.
+func (op *UpdateCloudExadataInfrastructureOperation) Name() string {
+	return op.lro.Name()
+}
+
+// UpdateCloudVmClusterOperation manages a long-running operation from UpdateCloudVmCluster.
+type UpdateCloudVmClusterOperation struct {
+	lro      *longrunning.Operation
+	pollPath string
+}
+
+// Wait blocks until the long-running operation is completed, returning the response and any errors encountered.
+//
+// See documentation of Poll for error-handling information.
+func (op *UpdateCloudVmClusterOperation) Wait(ctx context.Context, opts ...gax.CallOption) (*oracledatabasepb.CloudVmCluster, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp oracledatabasepb.CloudVmCluster
+	if err := op.lro.WaitWithInterval(ctx, &resp, time.Minute, opts...); err != nil {
+		return nil, err
+	}
+	return &resp, nil
+}
+
+// Poll fetches the latest state of the long-running operation.
+//
+// Poll also fetches the latest metadata, which can be retrieved by Metadata.
+//
+// If Poll fails, the error is returned and op is unmodified. If Poll succeeds and
+// the operation has completed with failure, the error is returned and op.Done will return true.
+// If Poll succeeds and the operation has completed successfully,
+// op.Done will return true, and the response of the operation is returned.
+// If Poll succeeds and the operation has not completed, the returned response and error are both nil.
+func (op *UpdateCloudVmClusterOperation) Poll(ctx context.Context, opts ...gax.CallOption) (*oracledatabasepb.CloudVmCluster, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp oracledatabasepb.CloudVmCluster
+	if err := op.lro.Poll(ctx, &resp, opts...); err != nil {
+		return nil, err
+	}
+	if !op.Done() {
+		return nil, nil
+	}
+	return &resp, nil
+}
+
+// Metadata returns metadata associated with the long-running operation.
+// Metadata itself does not contact the server, but Poll does.
+// To get the latest metadata, call this method after a successful call to Poll.
+// If the metadata is not available, the returned metadata and error are both nil.
+func (op *UpdateCloudVmClusterOperation) Metadata() (*oracledatabasepb.OperationMetadata, error) {
+	var meta oracledatabasepb.OperationMetadata
+	if err := op.lro.Metadata(&meta); err == longrunning.ErrNoMetadata {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	return &meta, nil
+}
+
+// Done reports whether the long-running operation has completed.
+func (op *UpdateCloudVmClusterOperation) Done() bool {
+	return op.lro.Done()
+}
+
+// Name returns the name of the long-running operation.
+// The name is assigned by the server and is unique within the service from which the operation is created.
+func (op *UpdateCloudVmClusterOperation) Name() string {
+	return op.lro.Name()
+}
+
+// UpdateDatabaseConnectionOperation manages a long-running operation from UpdateDatabaseConnection.
+type UpdateDatabaseConnectionOperation struct {
+	lro      *longrunning.Operation
+	pollPath string
+}
+
+// Wait blocks until the long-running operation is completed, returning the response and any errors encountered.
+//
+// See documentation of Poll for error-handling information.
+func (op *UpdateDatabaseConnectionOperation) Wait(ctx context.Context, opts ...gax.CallOption) (*oracledatabasepb.DatabaseConnection, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp oracledatabasepb.DatabaseConnection
+	if err := op.lro.WaitWithInterval(ctx, &resp, time.Minute, opts...); err != nil {
+		return nil, err
+	}
+	return &resp, nil
+}
+
+// Poll fetches the latest state of the long-running operation.
+//
+// Poll also fetches the latest metadata, which can be retrieved by Metadata.
+//
+// If Poll fails, the error is returned and op is unmodified. If Poll succeeds and
+// the operation has completed with failure, the error is returned and op.Done will return true.
+// If Poll succeeds and the operation has completed successfully,
+// op.Done will return true, and the response of the operation is returned.
+// If Poll succeeds and the operation has not completed, the returned response and error are both nil.
+func (op *UpdateDatabaseConnectionOperation) Poll(ctx context.Context, opts ...gax.CallOption) (*oracledatabasepb.DatabaseConnection, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp oracledatabasepb.DatabaseConnection
+	if err := op.lro.Poll(ctx, &resp, opts...); err != nil {
+		return nil, err
+	}
+	if !op.Done() {
+		return nil, nil
+	}
+	return &resp, nil
+}
+
+// Metadata returns metadata associated with the long-running operation.
+// Metadata itself does not contact the server, but Poll does.
+// To get the latest metadata, call this method after a successful call to Poll.
+// If the metadata is not available, the returned metadata and error are both nil.
+func (op *UpdateDatabaseConnectionOperation) Metadata() (*oracledatabasepb.OperationMetadata, error) {
+	var meta oracledatabasepb.OperationMetadata
+	if err := op.lro.Metadata(&meta); err == longrunning.ErrNoMetadata {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	return &meta, nil
+}
+
+// Done reports whether the long-running operation has completed.
+func (op *UpdateDatabaseConnectionOperation) Done() bool {
+	return op.lro.Done()
+}
+
+// Name returns the name of the long-running operation.
+// The name is assigned by the server and is unique within the service from which the operation is created.
+func (op *UpdateDatabaseConnectionOperation) Name() string {
+	return op.lro.Name()
+}
+
+// UpdateDbSystemOperation manages a long-running operation from UpdateDbSystem.
+type UpdateDbSystemOperation struct {
+	lro      *longrunning.Operation
+	pollPath string
+}
+
+// Wait blocks until the long-running operation is completed, returning the response and any errors encountered.
+//
+// See documentation of Poll for error-handling information.
+func (op *UpdateDbSystemOperation) Wait(ctx context.Context, opts ...gax.CallOption) (*oracledatabasepb.DbSystem, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp oracledatabasepb.DbSystem
+	if err := op.lro.WaitWithInterval(ctx, &resp, time.Minute, opts...); err != nil {
+		return nil, err
+	}
+	return &resp, nil
+}
+
+// Poll fetches the latest state of the long-running operation.
+//
+// Poll also fetches the latest metadata, which can be retrieved by Metadata.
+//
+// If Poll fails, the error is returned and op is unmodified. If Poll succeeds and
+// the operation has completed with failure, the error is returned and op.Done will return true.
+// If Poll succeeds and the operation has completed successfully,
+// op.Done will return true, and the response of the operation is returned.
+// If Poll succeeds and the operation has not completed, the returned response and error are both nil.
+func (op *UpdateDbSystemOperation) Poll(ctx context.Context, opts ...gax.CallOption) (*oracledatabasepb.DbSystem, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp oracledatabasepb.DbSystem
+	if err := op.lro.Poll(ctx, &resp, opts...); err != nil {
+		return nil, err
+	}
+	if !op.Done() {
+		return nil, nil
+	}
+	return &resp, nil
+}
+
+// Metadata returns metadata associated with the long-running operation.
+// Metadata itself does not contact the server, but Poll does.
+// To get the latest metadata, call this method after a successful call to Poll.
+// If the metadata is not available, the returned metadata and error are both nil.
+func (op *UpdateDbSystemOperation) Metadata() (*oracledatabasepb.OperationMetadata, error) {
+	var meta oracledatabasepb.OperationMetadata
+	if err := op.lro.Metadata(&meta); err == longrunning.ErrNoMetadata {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	return &meta, nil
+}
+
+// Done reports whether the long-running operation has completed.
+func (op *UpdateDbSystemOperation) Done() bool {
+	return op.lro.Done()
+}
+
+// Name returns the name of the long-running operation.
+// The name is assigned by the server and is unique within the service from which the operation is created.
+func (op *UpdateDbSystemOperation) Name() string {
+	return op.lro.Name()
+}
+
 // UpdateExadbVmClusterOperation manages a long-running operation from UpdateExadbVmCluster.
 type UpdateExadbVmClusterOperation struct {
 	lro      *longrunning.Operation
@@ -2083,6 +2895,460 @@ func (op *UpdateExadbVmClusterOperation) Name() string {
 	return op.lro.Name()
 }
 
+// UpdateExascaleDbStorageVaultOperation manages a long-running operation from UpdateExascaleDbStorageVault.
+type UpdateExascaleDbStorageVaultOperation struct {
+	lro      *longrunning.Operation
+	pollPath string
+}
+
+// Wait blocks until the long-running operation is completed, returning the response and any errors encountered.
+//
+// See documentation of Poll for error-handling information.
+func (op *UpdateExascaleDbStorageVaultOperation) Wait(ctx context.Context, opts ...gax.CallOption) (*oracledatabasepb.ExascaleDbStorageVault, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp oracledatabasepb.ExascaleDbStorageVault
+	if err := op.lro.WaitWithInterval(ctx, &resp, time.Minute, opts...); err != nil {
+		return nil, err
+	}
+	return &resp, nil
+}
+
+// Poll fetches the latest state of the long-running operation.
+//
+// Poll also fetches the latest metadata, which can be retrieved by Metadata.
+//
+// If Poll fails, the error is returned and op is unmodified. If Poll succeeds and
+// the operation has completed with failure, the error is returned and op.Done will return true.
+// If Poll succeeds and the operation has completed successfully,
+// op.Done will return true, and the response of the operation is returned.
+// If Poll succeeds and the operation has not completed, the returned response and error are both nil.
+func (op *UpdateExascaleDbStorageVaultOperation) Poll(ctx context.Context, opts ...gax.CallOption) (*oracledatabasepb.ExascaleDbStorageVault, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp oracledatabasepb.ExascaleDbStorageVault
+	if err := op.lro.Poll(ctx, &resp, opts...); err != nil {
+		return nil, err
+	}
+	if !op.Done() {
+		return nil, nil
+	}
+	return &resp, nil
+}
+
+// Metadata returns metadata associated with the long-running operation.
+// Metadata itself does not contact the server, but Poll does.
+// To get the latest metadata, call this method after a successful call to Poll.
+// If the metadata is not available, the returned metadata and error are both nil.
+func (op *UpdateExascaleDbStorageVaultOperation) Metadata() (*oracledatabasepb.OperationMetadata, error) {
+	var meta oracledatabasepb.OperationMetadata
+	if err := op.lro.Metadata(&meta); err == longrunning.ErrNoMetadata {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	return &meta, nil
+}
+
+// Done reports whether the long-running operation has completed.
+func (op *UpdateExascaleDbStorageVaultOperation) Done() bool {
+	return op.lro.Done()
+}
+
+// Name returns the name of the long-running operation.
+// The name is assigned by the server and is unique within the service from which the operation is created.
+func (op *UpdateExascaleDbStorageVaultOperation) Name() string {
+	return op.lro.Name()
+}
+
+// UpdateGoldengateConnectionAssignmentOperation manages a long-running operation from UpdateGoldengateConnectionAssignment.
+type UpdateGoldengateConnectionAssignmentOperation struct {
+	lro      *longrunning.Operation
+	pollPath string
+}
+
+// Wait blocks until the long-running operation is completed, returning the response and any errors encountered.
+//
+// See documentation of Poll for error-handling information.
+func (op *UpdateGoldengateConnectionAssignmentOperation) Wait(ctx context.Context, opts ...gax.CallOption) (*oracledatabasepb.GoldengateConnectionAssignment, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp oracledatabasepb.GoldengateConnectionAssignment
+	if err := op.lro.WaitWithInterval(ctx, &resp, time.Minute, opts...); err != nil {
+		return nil, err
+	}
+	return &resp, nil
+}
+
+// Poll fetches the latest state of the long-running operation.
+//
+// Poll also fetches the latest metadata, which can be retrieved by Metadata.
+//
+// If Poll fails, the error is returned and op is unmodified. If Poll succeeds and
+// the operation has completed with failure, the error is returned and op.Done will return true.
+// If Poll succeeds and the operation has completed successfully,
+// op.Done will return true, and the response of the operation is returned.
+// If Poll succeeds and the operation has not completed, the returned response and error are both nil.
+func (op *UpdateGoldengateConnectionAssignmentOperation) Poll(ctx context.Context, opts ...gax.CallOption) (*oracledatabasepb.GoldengateConnectionAssignment, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp oracledatabasepb.GoldengateConnectionAssignment
+	if err := op.lro.Poll(ctx, &resp, opts...); err != nil {
+		return nil, err
+	}
+	if !op.Done() {
+		return nil, nil
+	}
+	return &resp, nil
+}
+
+// Metadata returns metadata associated with the long-running operation.
+// Metadata itself does not contact the server, but Poll does.
+// To get the latest metadata, call this method after a successful call to Poll.
+// If the metadata is not available, the returned metadata and error are both nil.
+func (op *UpdateGoldengateConnectionAssignmentOperation) Metadata() (*oracledatabasepb.OperationMetadata, error) {
+	var meta oracledatabasepb.OperationMetadata
+	if err := op.lro.Metadata(&meta); err == longrunning.ErrNoMetadata {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	return &meta, nil
+}
+
+// Done reports whether the long-running operation has completed.
+func (op *UpdateGoldengateConnectionAssignmentOperation) Done() bool {
+	return op.lro.Done()
+}
+
+// Name returns the name of the long-running operation.
+// The name is assigned by the server and is unique within the service from which the operation is created.
+func (op *UpdateGoldengateConnectionAssignmentOperation) Name() string {
+	return op.lro.Name()
+}
+
+// UpdateGoldengateConnectionOperation manages a long-running operation from UpdateGoldengateConnection.
+type UpdateGoldengateConnectionOperation struct {
+	lro      *longrunning.Operation
+	pollPath string
+}
+
+// Wait blocks until the long-running operation is completed, returning the response and any errors encountered.
+//
+// See documentation of Poll for error-handling information.
+func (op *UpdateGoldengateConnectionOperation) Wait(ctx context.Context, opts ...gax.CallOption) (*oracledatabasepb.GoldengateConnection, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp oracledatabasepb.GoldengateConnection
+	if err := op.lro.WaitWithInterval(ctx, &resp, time.Minute, opts...); err != nil {
+		return nil, err
+	}
+	return &resp, nil
+}
+
+// Poll fetches the latest state of the long-running operation.
+//
+// Poll also fetches the latest metadata, which can be retrieved by Metadata.
+//
+// If Poll fails, the error is returned and op is unmodified. If Poll succeeds and
+// the operation has completed with failure, the error is returned and op.Done will return true.
+// If Poll succeeds and the operation has completed successfully,
+// op.Done will return true, and the response of the operation is returned.
+// If Poll succeeds and the operation has not completed, the returned response and error are both nil.
+func (op *UpdateGoldengateConnectionOperation) Poll(ctx context.Context, opts ...gax.CallOption) (*oracledatabasepb.GoldengateConnection, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp oracledatabasepb.GoldengateConnection
+	if err := op.lro.Poll(ctx, &resp, opts...); err != nil {
+		return nil, err
+	}
+	if !op.Done() {
+		return nil, nil
+	}
+	return &resp, nil
+}
+
+// Metadata returns metadata associated with the long-running operation.
+// Metadata itself does not contact the server, but Poll does.
+// To get the latest metadata, call this method after a successful call to Poll.
+// If the metadata is not available, the returned metadata and error are both nil.
+func (op *UpdateGoldengateConnectionOperation) Metadata() (*oracledatabasepb.OperationMetadata, error) {
+	var meta oracledatabasepb.OperationMetadata
+	if err := op.lro.Metadata(&meta); err == longrunning.ErrNoMetadata {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	return &meta, nil
+}
+
+// Done reports whether the long-running operation has completed.
+func (op *UpdateGoldengateConnectionOperation) Done() bool {
+	return op.lro.Done()
+}
+
+// Name returns the name of the long-running operation.
+// The name is assigned by the server and is unique within the service from which the operation is created.
+func (op *UpdateGoldengateConnectionOperation) Name() string {
+	return op.lro.Name()
+}
+
+// UpdateGoldengateDeploymentOperation manages a long-running operation from UpdateGoldengateDeployment.
+type UpdateGoldengateDeploymentOperation struct {
+	lro      *longrunning.Operation
+	pollPath string
+}
+
+// Wait blocks until the long-running operation is completed, returning the response and any errors encountered.
+//
+// See documentation of Poll for error-handling information.
+func (op *UpdateGoldengateDeploymentOperation) Wait(ctx context.Context, opts ...gax.CallOption) (*oracledatabasepb.GoldengateDeployment, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp oracledatabasepb.GoldengateDeployment
+	if err := op.lro.WaitWithInterval(ctx, &resp, time.Minute, opts...); err != nil {
+		return nil, err
+	}
+	return &resp, nil
+}
+
+// Poll fetches the latest state of the long-running operation.
+//
+// Poll also fetches the latest metadata, which can be retrieved by Metadata.
+//
+// If Poll fails, the error is returned and op is unmodified. If Poll succeeds and
+// the operation has completed with failure, the error is returned and op.Done will return true.
+// If Poll succeeds and the operation has completed successfully,
+// op.Done will return true, and the response of the operation is returned.
+// If Poll succeeds and the operation has not completed, the returned response and error are both nil.
+func (op *UpdateGoldengateDeploymentOperation) Poll(ctx context.Context, opts ...gax.CallOption) (*oracledatabasepb.GoldengateDeployment, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp oracledatabasepb.GoldengateDeployment
+	if err := op.lro.Poll(ctx, &resp, opts...); err != nil {
+		return nil, err
+	}
+	if !op.Done() {
+		return nil, nil
+	}
+	return &resp, nil
+}
+
+// Metadata returns metadata associated with the long-running operation.
+// Metadata itself does not contact the server, but Poll does.
+// To get the latest metadata, call this method after a successful call to Poll.
+// If the metadata is not available, the returned metadata and error are both nil.
+func (op *UpdateGoldengateDeploymentOperation) Metadata() (*oracledatabasepb.OperationMetadata, error) {
+	var meta oracledatabasepb.OperationMetadata
+	if err := op.lro.Metadata(&meta); err == longrunning.ErrNoMetadata {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	return &meta, nil
+}
+
+// Done reports whether the long-running operation has completed.
+func (op *UpdateGoldengateDeploymentOperation) Done() bool {
+	return op.lro.Done()
+}
+
+// Name returns the name of the long-running operation.
+// The name is assigned by the server and is unique within the service from which the operation is created.
+func (op *UpdateGoldengateDeploymentOperation) Name() string {
+	return op.lro.Name()
+}
+
+// UpdateOdbDnsZoneOperation manages a long-running operation from UpdateOdbDnsZone.
+type UpdateOdbDnsZoneOperation struct {
+	lro      *longrunning.Operation
+	pollPath string
+}
+
+// Wait blocks until the long-running operation is completed, returning the response and any errors encountered.
+//
+// See documentation of Poll for error-handling information.
+func (op *UpdateOdbDnsZoneOperation) Wait(ctx context.Context, opts ...gax.CallOption) (*oracledatabasepb.OdbDnsZone, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp oracledatabasepb.OdbDnsZone
+	if err := op.lro.WaitWithInterval(ctx, &resp, time.Minute, opts...); err != nil {
+		return nil, err
+	}
+	return &resp, nil
+}
+
+// Poll fetches the latest state of the long-running operation.
+//
+// Poll also fetches the latest metadata, which can be retrieved by Metadata.
+//
+// If Poll fails, the error is returned and op is unmodified. If Poll succeeds and
+// the operation has completed with failure, the error is returned and op.Done will return true.
+// If Poll succeeds and the operation has completed successfully,
+// op.Done will return true, and the response of the operation is returned.
+// If Poll succeeds and the operation has not completed, the returned response and error are both nil.
+func (op *UpdateOdbDnsZoneOperation) Poll(ctx context.Context, opts ...gax.CallOption) (*oracledatabasepb.OdbDnsZone, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp oracledatabasepb.OdbDnsZone
+	if err := op.lro.Poll(ctx, &resp, opts...); err != nil {
+		return nil, err
+	}
+	if !op.Done() {
+		return nil, nil
+	}
+	return &resp, nil
+}
+
+// Metadata returns metadata associated with the long-running operation.
+// Metadata itself does not contact the server, but Poll does.
+// To get the latest metadata, call this method after a successful call to Poll.
+// If the metadata is not available, the returned metadata and error are both nil.
+func (op *UpdateOdbDnsZoneOperation) Metadata() (*oracledatabasepb.OperationMetadata, error) {
+	var meta oracledatabasepb.OperationMetadata
+	if err := op.lro.Metadata(&meta); err == longrunning.ErrNoMetadata {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	return &meta, nil
+}
+
+// Done reports whether the long-running operation has completed.
+func (op *UpdateOdbDnsZoneOperation) Done() bool {
+	return op.lro.Done()
+}
+
+// Name returns the name of the long-running operation.
+// The name is assigned by the server and is unique within the service from which the operation is created.
+func (op *UpdateOdbDnsZoneOperation) Name() string {
+	return op.lro.Name()
+}
+
+// UpdateOdbNetworkOperation manages a long-running operation from UpdateOdbNetwork.
+type UpdateOdbNetworkOperation struct {
+	lro      *longrunning.Operation
+	pollPath string
+}
+
+// Wait blocks until the long-running operation is completed, returning the response and any errors encountered.
+//
+// See documentation of Poll for error-handling information.
+func (op *UpdateOdbNetworkOperation) Wait(ctx context.Context, opts ...gax.CallOption) (*oracledatabasepb.OdbNetwork, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp oracledatabasepb.OdbNetwork
+	if err := op.lro.WaitWithInterval(ctx, &resp, time.Minute, opts...); err != nil {
+		return nil, err
+	}
+	return &resp, nil
+}
+
+// Poll fetches the latest state of the long-running operation.
+//
+// Poll also fetches the latest metadata, which can be retrieved by Metadata.
+//
+// If Poll fails, the error is returned and op is unmodified. If Poll succeeds and
+// the operation has completed with failure, the error is returned and op.Done will return true.
+// If Poll succeeds and the operation has completed successfully,
+// op.Done will return true, and the response of the operation is returned.
+// If Poll succeeds and the operation has not completed, the returned response and error are both nil.
+func (op *UpdateOdbNetworkOperation) Poll(ctx context.Context, opts ...gax.CallOption) (*oracledatabasepb.OdbNetwork, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp oracledatabasepb.OdbNetwork
+	if err := op.lro.Poll(ctx, &resp, opts...); err != nil {
+		return nil, err
+	}
+	if !op.Done() {
+		return nil, nil
+	}
+	return &resp, nil
+}
+
+// Metadata returns metadata associated with the long-running operation.
+// Metadata itself does not contact the server, but Poll does.
+// To get the latest metadata, call this method after a successful call to Poll.
+// If the metadata is not available, the returned metadata and error are both nil.
+func (op *UpdateOdbNetworkOperation) Metadata() (*oracledatabasepb.OperationMetadata, error) {
+	var meta oracledatabasepb.OperationMetadata
+	if err := op.lro.Metadata(&meta); err == longrunning.ErrNoMetadata {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	return &meta, nil
+}
+
+// Done reports whether the long-running operation has completed.
+func (op *UpdateOdbNetworkOperation) Done() bool {
+	return op.lro.Done()
+}
+
+// Name returns the name of the long-running operation.
+// The name is assigned by the server and is unique within the service from which the operation is created.
+func (op *UpdateOdbNetworkOperation) Name() string {
+	return op.lro.Name()
+}
+
+// UpdateOdbSubnetOperation manages a long-running operation from UpdateOdbSubnet.
+type UpdateOdbSubnetOperation struct {
+	lro      *longrunning.Operation
+	pollPath string
+}
+
+// Wait blocks until the long-running operation is completed, returning the response and any errors encountered.
+//
+// See documentation of Poll for error-handling information.
+func (op *UpdateOdbSubnetOperation) Wait(ctx context.Context, opts ...gax.CallOption) (*oracledatabasepb.OdbSubnet, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp oracledatabasepb.OdbSubnet
+	if err := op.lro.WaitWithInterval(ctx, &resp, time.Minute, opts...); err != nil {
+		return nil, err
+	}
+	return &resp, nil
+}
+
+// Poll fetches the latest state of the long-running operation.
+//
+// Poll also fetches the latest metadata, which can be retrieved by Metadata.
+//
+// If Poll fails, the error is returned and op is unmodified. If Poll succeeds and
+// the operation has completed with failure, the error is returned and op.Done will return true.
+// If Poll succeeds and the operation has completed successfully,
+// op.Done will return true, and the response of the operation is returned.
+// If Poll succeeds and the operation has not completed, the returned response and error are both nil.
+func (op *UpdateOdbSubnetOperation) Poll(ctx context.Context, opts ...gax.CallOption) (*oracledatabasepb.OdbSubnet, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp oracledatabasepb.OdbSubnet
+	if err := op.lro.Poll(ctx, &resp, opts...); err != nil {
+		return nil, err
+	}
+	if !op.Done() {
+		return nil, nil
+	}
+	return &resp, nil
+}
+
+// Metadata returns metadata associated with the long-running operation.
+// Metadata itself does not contact the server, but Poll does.
+// To get the latest metadata, call this method after a successful call to Poll.
+// If the metadata is not available, the returned metadata and error are both nil.
+func (op *UpdateOdbSubnetOperation) Metadata() (*oracledatabasepb.OperationMetadata, error) {
+	var meta oracledatabasepb.OperationMetadata
+	if err := op.lro.Metadata(&meta); err == longrunning.ErrNoMetadata {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	return &meta, nil
+}
+
+// Done reports whether the long-running operation has completed.
+func (op *UpdateOdbSubnetOperation) Done() bool {
+	return op.lro.Done()
+}
+
+// Name returns the name of the long-running operation.
+// The name is assigned by the server and is unique within the service from which the operation is created.
+func (op *UpdateOdbSubnetOperation) Name() string {
+	return op.lro.Name()
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *AutonomousDatabaseBackupIterator) All() iter.Seq2[*oracledatabasepb.AutonomousDatabaseBackup, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // AutonomousDatabaseBackupIterator manages a stream of *oracledatabasepb.AutonomousDatabaseBackup.
 type AutonomousDatabaseBackupIterator struct {
 	items    []*oracledatabasepb.AutonomousDatabaseBackup
@@ -2128,6 +3394,12 @@ func (it *AutonomousDatabaseBackupIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *AutonomousDatabaseCharacterSetIterator) All() iter.Seq2[*oracledatabasepb.AutonomousDatabaseCharacterSet, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // AutonomousDatabaseCharacterSetIterator manages a stream of *oracledatabasepb.AutonomousDatabaseCharacterSet.
@@ -2177,6 +3449,12 @@ func (it *AutonomousDatabaseCharacterSetIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *AutonomousDatabaseIterator) All() iter.Seq2[*oracledatabasepb.AutonomousDatabase, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // AutonomousDatabaseIterator manages a stream of *oracledatabasepb.AutonomousDatabase.
 type AutonomousDatabaseIterator struct {
 	items    []*oracledatabasepb.AutonomousDatabase
@@ -2222,6 +3500,12 @@ func (it *AutonomousDatabaseIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *AutonomousDbVersionIterator) All() iter.Seq2[*oracledatabasepb.AutonomousDbVersion, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // AutonomousDbVersionIterator manages a stream of *oracledatabasepb.AutonomousDbVersion.
@@ -2271,6 +3555,12 @@ func (it *AutonomousDbVersionIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *CloudExadataInfrastructureIterator) All() iter.Seq2[*oracledatabasepb.CloudExadataInfrastructure, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // CloudExadataInfrastructureIterator manages a stream of *oracledatabasepb.CloudExadataInfrastructure.
 type CloudExadataInfrastructureIterator struct {
 	items    []*oracledatabasepb.CloudExadataInfrastructure
@@ -2316,6 +3606,12 @@ func (it *CloudExadataInfrastructureIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *CloudVmClusterIterator) All() iter.Seq2[*oracledatabasepb.CloudVmCluster, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // CloudVmClusterIterator manages a stream of *oracledatabasepb.CloudVmCluster.
@@ -2365,6 +3661,12 @@ func (it *CloudVmClusterIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *DatabaseCharacterSetIterator) All() iter.Seq2[*oracledatabasepb.DatabaseCharacterSet, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // DatabaseCharacterSetIterator manages a stream of *oracledatabasepb.DatabaseCharacterSet.
 type DatabaseCharacterSetIterator struct {
 	items    []*oracledatabasepb.DatabaseCharacterSet
@@ -2410,6 +3712,65 @@ func (it *DatabaseCharacterSetIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *DatabaseConnectionIterator) All() iter.Seq2[*oracledatabasepb.DatabaseConnection, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
+// DatabaseConnectionIterator manages a stream of *oracledatabasepb.DatabaseConnection.
+type DatabaseConnectionIterator struct {
+	items    []*oracledatabasepb.DatabaseConnection
+	pageInfo *iterator.PageInfo
+	nextFunc func() error
+
+	// Response is the raw response for the current page.
+	// It must be cast to the RPC response type.
+	// Calling Next() or InternalFetch() updates this value.
+	Response interface{}
+
+	// InternalFetch is for use by the Google Cloud Libraries only.
+	// It is not part of the stable interface of this package.
+	//
+	// InternalFetch returns results from a single call to the underlying RPC.
+	// The number of results is no greater than pageSize.
+	// If there are no more results, nextPageToken is empty and err is nil.
+	InternalFetch func(pageSize int, pageToken string) (results []*oracledatabasepb.DatabaseConnection, nextPageToken string, err error)
+}
+
+// PageInfo supports pagination. See the [google.golang.org/api/iterator] package for details.
+func (it *DatabaseConnectionIterator) PageInfo() *iterator.PageInfo {
+	return it.pageInfo
+}
+
+// Next returns the next result. Its second return value is iterator.Done if there are no more
+// results. Once Next returns Done, all subsequent calls will return Done.
+func (it *DatabaseConnectionIterator) Next() (*oracledatabasepb.DatabaseConnection, error) {
+	var item *oracledatabasepb.DatabaseConnection
+	if err := it.nextFunc(); err != nil {
+		return item, err
+	}
+	item = it.items[0]
+	it.items = it.items[1:]
+	return item, nil
+}
+
+func (it *DatabaseConnectionIterator) bufLen() int {
+	return len(it.items)
+}
+
+func (it *DatabaseConnectionIterator) takeBuf() interface{} {
+	b := it.items
+	it.items = nil
+	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *DatabaseIterator) All() iter.Seq2[*oracledatabasepb.Database, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // DatabaseIterator manages a stream of *oracledatabasepb.Database.
@@ -2459,6 +3820,12 @@ func (it *DatabaseIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *DbNodeIterator) All() iter.Seq2[*oracledatabasepb.DbNode, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // DbNodeIterator manages a stream of *oracledatabasepb.DbNode.
 type DbNodeIterator struct {
 	items    []*oracledatabasepb.DbNode
@@ -2504,6 +3871,12 @@ func (it *DbNodeIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *DbServerIterator) All() iter.Seq2[*oracledatabasepb.DbServer, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // DbServerIterator manages a stream of *oracledatabasepb.DbServer.
@@ -2553,6 +3926,65 @@ func (it *DbServerIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *DbSystemComputePerformanceIterator) All() iter.Seq2[*oracledatabasepb.DbSystemComputePerformance, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
+// DbSystemComputePerformanceIterator manages a stream of *oracledatabasepb.DbSystemComputePerformance.
+type DbSystemComputePerformanceIterator struct {
+	items    []*oracledatabasepb.DbSystemComputePerformance
+	pageInfo *iterator.PageInfo
+	nextFunc func() error
+
+	// Response is the raw response for the current page.
+	// It must be cast to the RPC response type.
+	// Calling Next() or InternalFetch() updates this value.
+	Response interface{}
+
+	// InternalFetch is for use by the Google Cloud Libraries only.
+	// It is not part of the stable interface of this package.
+	//
+	// InternalFetch returns results from a single call to the underlying RPC.
+	// The number of results is no greater than pageSize.
+	// If there are no more results, nextPageToken is empty and err is nil.
+	InternalFetch func(pageSize int, pageToken string) (results []*oracledatabasepb.DbSystemComputePerformance, nextPageToken string, err error)
+}
+
+// PageInfo supports pagination. See the [google.golang.org/api/iterator] package for details.
+func (it *DbSystemComputePerformanceIterator) PageInfo() *iterator.PageInfo {
+	return it.pageInfo
+}
+
+// Next returns the next result. Its second return value is iterator.Done if there are no more
+// results. Once Next returns Done, all subsequent calls will return Done.
+func (it *DbSystemComputePerformanceIterator) Next() (*oracledatabasepb.DbSystemComputePerformance, error) {
+	var item *oracledatabasepb.DbSystemComputePerformance
+	if err := it.nextFunc(); err != nil {
+		return item, err
+	}
+	item = it.items[0]
+	it.items = it.items[1:]
+	return item, nil
+}
+
+func (it *DbSystemComputePerformanceIterator) bufLen() int {
+	return len(it.items)
+}
+
+func (it *DbSystemComputePerformanceIterator) takeBuf() interface{} {
+	b := it.items
+	it.items = nil
+	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *DbSystemInitialStorageSizeIterator) All() iter.Seq2[*oracledatabasepb.DbSystemInitialStorageSize, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // DbSystemInitialStorageSizeIterator manages a stream of *oracledatabasepb.DbSystemInitialStorageSize.
 type DbSystemInitialStorageSizeIterator struct {
 	items    []*oracledatabasepb.DbSystemInitialStorageSize
@@ -2598,6 +4030,12 @@ func (it *DbSystemInitialStorageSizeIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *DbSystemIterator) All() iter.Seq2[*oracledatabasepb.DbSystem, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // DbSystemIterator manages a stream of *oracledatabasepb.DbSystem.
@@ -2647,6 +4085,12 @@ func (it *DbSystemIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *DbSystemShapeIterator) All() iter.Seq2[*oracledatabasepb.DbSystemShape, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // DbSystemShapeIterator manages a stream of *oracledatabasepb.DbSystemShape.
 type DbSystemShapeIterator struct {
 	items    []*oracledatabasepb.DbSystemShape
@@ -2692,6 +4136,12 @@ func (it *DbSystemShapeIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *DbVersionIterator) All() iter.Seq2[*oracledatabasepb.DbVersion, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // DbVersionIterator manages a stream of *oracledatabasepb.DbVersion.
@@ -2741,6 +4191,12 @@ func (it *DbVersionIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *EntitlementIterator) All() iter.Seq2[*oracledatabasepb.Entitlement, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // EntitlementIterator manages a stream of *oracledatabasepb.Entitlement.
 type EntitlementIterator struct {
 	items    []*oracledatabasepb.Entitlement
@@ -2786,6 +4242,12 @@ func (it *EntitlementIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *ExadbVmClusterIterator) All() iter.Seq2[*oracledatabasepb.ExadbVmCluster, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // ExadbVmClusterIterator manages a stream of *oracledatabasepb.ExadbVmCluster.
@@ -2835,6 +4297,12 @@ func (it *ExadbVmClusterIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *ExascaleDbStorageVaultIterator) All() iter.Seq2[*oracledatabasepb.ExascaleDbStorageVault, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // ExascaleDbStorageVaultIterator manages a stream of *oracledatabasepb.ExascaleDbStorageVault.
 type ExascaleDbStorageVaultIterator struct {
 	items    []*oracledatabasepb.ExascaleDbStorageVault
@@ -2880,6 +4348,65 @@ func (it *ExascaleDbStorageVaultIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *FlexComponentIterator) All() iter.Seq2[*oracledatabasepb.FlexComponent, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
+// FlexComponentIterator manages a stream of *oracledatabasepb.FlexComponent.
+type FlexComponentIterator struct {
+	items    []*oracledatabasepb.FlexComponent
+	pageInfo *iterator.PageInfo
+	nextFunc func() error
+
+	// Response is the raw response for the current page.
+	// It must be cast to the RPC response type.
+	// Calling Next() or InternalFetch() updates this value.
+	Response interface{}
+
+	// InternalFetch is for use by the Google Cloud Libraries only.
+	// It is not part of the stable interface of this package.
+	//
+	// InternalFetch returns results from a single call to the underlying RPC.
+	// The number of results is no greater than pageSize.
+	// If there are no more results, nextPageToken is empty and err is nil.
+	InternalFetch func(pageSize int, pageToken string) (results []*oracledatabasepb.FlexComponent, nextPageToken string, err error)
+}
+
+// PageInfo supports pagination. See the [google.golang.org/api/iterator] package for details.
+func (it *FlexComponentIterator) PageInfo() *iterator.PageInfo {
+	return it.pageInfo
+}
+
+// Next returns the next result. Its second return value is iterator.Done if there are no more
+// results. Once Next returns Done, all subsequent calls will return Done.
+func (it *FlexComponentIterator) Next() (*oracledatabasepb.FlexComponent, error) {
+	var item *oracledatabasepb.FlexComponent
+	if err := it.nextFunc(); err != nil {
+		return item, err
+	}
+	item = it.items[0]
+	it.items = it.items[1:]
+	return item, nil
+}
+
+func (it *FlexComponentIterator) bufLen() int {
+	return len(it.items)
+}
+
+func (it *FlexComponentIterator) takeBuf() interface{} {
+	b := it.items
+	it.items = nil
+	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *GiVersionIterator) All() iter.Seq2[*oracledatabasepb.GiVersion, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // GiVersionIterator manages a stream of *oracledatabasepb.GiVersion.
@@ -2929,6 +4456,12 @@ func (it *GiVersionIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *GoldengateConnectionAssignmentIterator) All() iter.Seq2[*oracledatabasepb.GoldengateConnectionAssignment, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // GoldengateConnectionAssignmentIterator manages a stream of *oracledatabasepb.GoldengateConnectionAssignment.
 type GoldengateConnectionAssignmentIterator struct {
 	items    []*oracledatabasepb.GoldengateConnectionAssignment
@@ -2974,6 +4507,12 @@ func (it *GoldengateConnectionAssignmentIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *GoldengateConnectionIterator) All() iter.Seq2[*oracledatabasepb.GoldengateConnection, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // GoldengateConnectionIterator manages a stream of *oracledatabasepb.GoldengateConnection.
@@ -3023,6 +4562,12 @@ func (it *GoldengateConnectionIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *GoldengateConnectionTypeIterator) All() iter.Seq2[*oracledatabasepb.GoldengateConnectionType, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // GoldengateConnectionTypeIterator manages a stream of *oracledatabasepb.GoldengateConnectionType.
 type GoldengateConnectionTypeIterator struct {
 	items    []*oracledatabasepb.GoldengateConnectionType
@@ -3068,6 +4613,12 @@ func (it *GoldengateConnectionTypeIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *GoldengateDeploymentEnvironmentIterator) All() iter.Seq2[*oracledatabasepb.GoldengateDeploymentEnvironment, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // GoldengateDeploymentEnvironmentIterator manages a stream of *oracledatabasepb.GoldengateDeploymentEnvironment.
@@ -3117,6 +4668,12 @@ func (it *GoldengateDeploymentEnvironmentIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *GoldengateDeploymentIterator) All() iter.Seq2[*oracledatabasepb.GoldengateDeployment, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // GoldengateDeploymentIterator manages a stream of *oracledatabasepb.GoldengateDeployment.
 type GoldengateDeploymentIterator struct {
 	items    []*oracledatabasepb.GoldengateDeployment
@@ -3162,6 +4719,12 @@ func (it *GoldengateDeploymentIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *GoldengateDeploymentTypeIterator) All() iter.Seq2[*oracledatabasepb.GoldengateDeploymentType, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // GoldengateDeploymentTypeIterator manages a stream of *oracledatabasepb.GoldengateDeploymentType.
@@ -3211,6 +4774,12 @@ func (it *GoldengateDeploymentTypeIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *GoldengateDeploymentVersionIterator) All() iter.Seq2[*oracledatabasepb.GoldengateDeploymentVersion, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // GoldengateDeploymentVersionIterator manages a stream of *oracledatabasepb.GoldengateDeploymentVersion.
 type GoldengateDeploymentVersionIterator struct {
 	items    []*oracledatabasepb.GoldengateDeploymentVersion
@@ -3256,6 +4825,12 @@ func (it *GoldengateDeploymentVersionIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *LocationIterator) All() iter.Seq2[*locationpb.Location, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // LocationIterator manages a stream of *locationpb.Location.
@@ -3305,6 +4880,12 @@ func (it *LocationIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *MinorVersionIterator) All() iter.Seq2[*oracledatabasepb.MinorVersion, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // MinorVersionIterator manages a stream of *oracledatabasepb.MinorVersion.
 type MinorVersionIterator struct {
 	items    []*oracledatabasepb.MinorVersion
@@ -3350,6 +4931,65 @@ func (it *MinorVersionIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *OdbDnsZoneIterator) All() iter.Seq2[*oracledatabasepb.OdbDnsZone, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
+// OdbDnsZoneIterator manages a stream of *oracledatabasepb.OdbDnsZone.
+type OdbDnsZoneIterator struct {
+	items    []*oracledatabasepb.OdbDnsZone
+	pageInfo *iterator.PageInfo
+	nextFunc func() error
+
+	// Response is the raw response for the current page.
+	// It must be cast to the RPC response type.
+	// Calling Next() or InternalFetch() updates this value.
+	Response interface{}
+
+	// InternalFetch is for use by the Google Cloud Libraries only.
+	// It is not part of the stable interface of this package.
+	//
+	// InternalFetch returns results from a single call to the underlying RPC.
+	// The number of results is no greater than pageSize.
+	// If there are no more results, nextPageToken is empty and err is nil.
+	InternalFetch func(pageSize int, pageToken string) (results []*oracledatabasepb.OdbDnsZone, nextPageToken string, err error)
+}
+
+// PageInfo supports pagination. See the [google.golang.org/api/iterator] package for details.
+func (it *OdbDnsZoneIterator) PageInfo() *iterator.PageInfo {
+	return it.pageInfo
+}
+
+// Next returns the next result. Its second return value is iterator.Done if there are no more
+// results. Once Next returns Done, all subsequent calls will return Done.
+func (it *OdbDnsZoneIterator) Next() (*oracledatabasepb.OdbDnsZone, error) {
+	var item *oracledatabasepb.OdbDnsZone
+	if err := it.nextFunc(); err != nil {
+		return item, err
+	}
+	item = it.items[0]
+	it.items = it.items[1:]
+	return item, nil
+}
+
+func (it *OdbDnsZoneIterator) bufLen() int {
+	return len(it.items)
+}
+
+func (it *OdbDnsZoneIterator) takeBuf() interface{} {
+	b := it.items
+	it.items = nil
+	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *OdbNetworkIterator) All() iter.Seq2[*oracledatabasepb.OdbNetwork, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // OdbNetworkIterator manages a stream of *oracledatabasepb.OdbNetwork.
@@ -3399,6 +5039,12 @@ func (it *OdbNetworkIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *OdbSubnetIterator) All() iter.Seq2[*oracledatabasepb.OdbSubnet, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // OdbSubnetIterator manages a stream of *oracledatabasepb.OdbSubnet.
 type OdbSubnetIterator struct {
 	items    []*oracledatabasepb.OdbSubnet
@@ -3446,6 +5092,12 @@ func (it *OdbSubnetIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *OperationIterator) All() iter.Seq2[*longrunningpb.Operation, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // OperationIterator manages a stream of *longrunningpb.Operation.
 type OperationIterator struct {
 	items    []*longrunningpb.Operation
@@ -3491,6 +5143,12 @@ func (it *OperationIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *PluggableDatabaseIterator) All() iter.Seq2[*oracledatabasepb.PluggableDatabase, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // PluggableDatabaseIterator manages a stream of *oracledatabasepb.PluggableDatabase.

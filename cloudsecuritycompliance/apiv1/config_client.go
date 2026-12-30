@@ -537,6 +537,63 @@ func NewConfigClient(ctx context.Context, opts ...option.ClientOption) (*ConfigC
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "cloudsecuritycompliance",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/cloudsecuritycompliance/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "cloudsecuritycompliance.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListFrameworks = append(client.CallOptions.ListFrameworks, gax.WithClientTracing(tracing))
+		client.CallOptions.GetFramework = append(client.CallOptions.GetFramework, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateFramework = append(client.CallOptions.CreateFramework, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateFramework = append(client.CallOptions.UpdateFramework, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteFramework = append(client.CallOptions.DeleteFramework, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCloudControls = append(client.CallOptions.ListCloudControls, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCloudControl = append(client.CallOptions.GetCloudControl, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateCloudControl = append(client.CallOptions.CreateCloudControl, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCloudControl = append(client.CallOptions.UpdateCloudControl, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteCloudControl = append(client.CallOptions.DeleteCloudControl, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "cloudsecuritycompliance",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/cloudsecuritycompliance/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "cloudsecuritycompliance.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListFrameworks = append(client.CallOptions.ListFrameworks, gax.WithClientLogging(logging))
+		client.CallOptions.GetFramework = append(client.CallOptions.GetFramework, gax.WithClientLogging(logging))
+		client.CallOptions.CreateFramework = append(client.CallOptions.CreateFramework, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateFramework = append(client.CallOptions.UpdateFramework, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteFramework = append(client.CallOptions.DeleteFramework, gax.WithClientLogging(logging))
+		client.CallOptions.ListCloudControls = append(client.CallOptions.ListCloudControls, gax.WithClientLogging(logging))
+		client.CallOptions.GetCloudControl = append(client.CallOptions.GetCloudControl, gax.WithClientLogging(logging))
+		client.CallOptions.CreateCloudControl = append(client.CallOptions.CreateCloudControl, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCloudControl = append(client.CallOptions.UpdateCloudControl, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteCloudControl = append(client.CallOptions.DeleteCloudControl, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -606,11 +663,11 @@ func NewConfigRESTClient(ctx context.Context, opts ...option.ClientOption) (*Con
 		return nil, err
 	}
 
-	callOpts := defaultConfigRESTCallOptions()
+	client := ConfigClient{CallOptions: defaultConfigRESTCallOptions()}
 	c := &configRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -627,25 +684,83 @@ func NewConfigRESTClient(ctx context.Context, opts ...option.ClientOption) (*Con
 			}),
 		)
 
-		callOpts.ListFrameworks = append(callOpts.ListFrameworks, gax.WithClientMetrics(metrics))
-		callOpts.GetFramework = append(callOpts.GetFramework, gax.WithClientMetrics(metrics))
-		callOpts.CreateFramework = append(callOpts.CreateFramework, gax.WithClientMetrics(metrics))
-		callOpts.UpdateFramework = append(callOpts.UpdateFramework, gax.WithClientMetrics(metrics))
-		callOpts.DeleteFramework = append(callOpts.DeleteFramework, gax.WithClientMetrics(metrics))
-		callOpts.ListCloudControls = append(callOpts.ListCloudControls, gax.WithClientMetrics(metrics))
-		callOpts.GetCloudControl = append(callOpts.GetCloudControl, gax.WithClientMetrics(metrics))
-		callOpts.CreateCloudControl = append(callOpts.CreateCloudControl, gax.WithClientMetrics(metrics))
-		callOpts.UpdateCloudControl = append(callOpts.UpdateCloudControl, gax.WithClientMetrics(metrics))
-		callOpts.DeleteCloudControl = append(callOpts.DeleteCloudControl, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListFrameworks = append(client.CallOptions.ListFrameworks, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetFramework = append(client.CallOptions.GetFramework, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateFramework = append(client.CallOptions.CreateFramework, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateFramework = append(client.CallOptions.UpdateFramework, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteFramework = append(client.CallOptions.DeleteFramework, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListCloudControls = append(client.CallOptions.ListCloudControls, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetCloudControl = append(client.CallOptions.GetCloudControl, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateCloudControl = append(client.CallOptions.CreateCloudControl, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateCloudControl = append(client.CallOptions.UpdateCloudControl, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteCloudControl = append(client.CallOptions.DeleteCloudControl, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "cloudsecuritycompliance",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/cloudsecuritycompliance/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "cloudsecuritycompliance.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListFrameworks = append(client.CallOptions.ListFrameworks, gax.WithClientTracing(tracing))
+		client.CallOptions.GetFramework = append(client.CallOptions.GetFramework, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateFramework = append(client.CallOptions.CreateFramework, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateFramework = append(client.CallOptions.UpdateFramework, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteFramework = append(client.CallOptions.DeleteFramework, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCloudControls = append(client.CallOptions.ListCloudControls, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCloudControl = append(client.CallOptions.GetCloudControl, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateCloudControl = append(client.CallOptions.CreateCloudControl, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCloudControl = append(client.CallOptions.UpdateCloudControl, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteCloudControl = append(client.CallOptions.DeleteCloudControl, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "cloudsecuritycompliance",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/cloudsecuritycompliance/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "cloudsecuritycompliance.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListFrameworks = append(client.CallOptions.ListFrameworks, gax.WithClientLogging(logging))
+		client.CallOptions.GetFramework = append(client.CallOptions.GetFramework, gax.WithClientLogging(logging))
+		client.CallOptions.CreateFramework = append(client.CallOptions.CreateFramework, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateFramework = append(client.CallOptions.UpdateFramework, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteFramework = append(client.CallOptions.DeleteFramework, gax.WithClientLogging(logging))
+		client.CallOptions.ListCloudControls = append(client.CallOptions.ListCloudControls, gax.WithClientLogging(logging))
+		client.CallOptions.GetCloudControl = append(client.CallOptions.GetCloudControl, gax.WithClientLogging(logging))
+		client.CallOptions.CreateCloudControl = append(client.CallOptions.CreateCloudControl, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCloudControl = append(client.CallOptions.UpdateCloudControl, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteCloudControl = append(client.CallOptions.DeleteCloudControl, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
-	return &ConfigClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultConfigRESTClientOptions() []option.ClientOption {
@@ -690,9 +805,6 @@ func (c *configGRPCClient) ListFrameworks(ctx context.Context, req *cloudsecurit
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//cloudsecuritycompliance.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.cloudsecuritycompliance.v1.Config/ListFrameworks")
 	}
@@ -742,9 +854,6 @@ func (c *configGRPCClient) GetFramework(ctx context.Context, req *cloudsecurityc
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//cloudsecuritycompliance.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.cloudsecuritycompliance.v1.Config/GetFramework")
 	}
@@ -766,9 +875,6 @@ func (c *configGRPCClient) CreateFramework(ctx context.Context, req *cloudsecuri
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//cloudsecuritycompliance.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.cloudsecuritycompliance.v1.Config/CreateFramework")
 	}
@@ -811,9 +917,6 @@ func (c *configGRPCClient) DeleteFramework(ctx context.Context, req *cloudsecuri
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//cloudsecuritycompliance.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.cloudsecuritycompliance.v1.Config/DeleteFramework")
 	}
@@ -831,9 +934,6 @@ func (c *configGRPCClient) ListCloudControls(ctx context.Context, req *cloudsecu
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//cloudsecuritycompliance.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.cloudsecuritycompliance.v1.Config/ListCloudControls")
 	}
@@ -883,9 +983,6 @@ func (c *configGRPCClient) GetCloudControl(ctx context.Context, req *cloudsecuri
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//cloudsecuritycompliance.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.cloudsecuritycompliance.v1.Config/GetCloudControl")
 	}
@@ -907,9 +1004,6 @@ func (c *configGRPCClient) CreateCloudControl(ctx context.Context, req *cloudsec
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//cloudsecuritycompliance.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.cloudsecuritycompliance.v1.Config/CreateCloudControl")
 	}
@@ -952,9 +1046,6 @@ func (c *configGRPCClient) DeleteCloudControl(ctx context.Context, req *cloudsec
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//cloudsecuritycompliance.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.cloudsecuritycompliance.v1.Config/DeleteCloudControl")
 	}
@@ -1146,6 +1237,11 @@ func (c *configGRPCClient) ListOperations(ctx context.Context, req *longrunningp
 // returned.
 // This method supports pagination.
 func (c *configRESTClient) ListFrameworks(ctx context.Context, req *cloudsecuritycompliancepb.ListFrameworksRequest, opts ...gax.CallOption) *FrameworkIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.cloudsecuritycompliance.v1.Config/ListFrameworks")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*/locations/*}/frameworks")
+	}
+	opts = append((*c.CallOptions).ListFrameworks[0:len((*c.CallOptions).ListFrameworks):len((*c.CallOptions).ListFrameworks)], opts...)
 	it := &FrameworkIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1163,6 +1259,11 @@ func (c *configRESTClient) ListFrameworks(ctx context.Context, req *cloudsecurit
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/frameworks", req.GetParent())
 
 		params := url.Values{}
@@ -1177,7 +1278,10 @@ func (c *configRESTClient) ListFrameworks(ctx context.Context, req *cloudsecurit
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1187,6 +1291,7 @@ func (c *configRESTClient) ListFrameworks(ctx context.Context, req *cloudsecurit
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListFrameworks")
@@ -1232,6 +1337,11 @@ func (c *configRESTClient) GetFramework(ctx context.Context, req *cloudsecurityc
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -1248,9 +1358,6 @@ func (c *configRESTClient) GetFramework(ctx context.Context, req *cloudsecurityc
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//cloudsecuritycompliance.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.cloudsecuritycompliance.v1.Config/GetFramework")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/locations/*/frameworks/*}")
@@ -1301,6 +1408,11 @@ func (c *configRESTClient) CreateFramework(ctx context.Context, req *cloudsecuri
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/frameworks", req.GetParent())
 
 	params := url.Values{}
@@ -1315,9 +1427,6 @@ func (c *configRESTClient) CreateFramework(ctx context.Context, req *cloudsecuri
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//cloudsecuritycompliance.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.cloudsecuritycompliance.v1.Config/CreateFramework")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*/locations/*}/frameworks")
@@ -1376,6 +1485,11 @@ func (c *configRESTClient) UpdateFramework(ctx context.Context, req *cloudsecuri
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetFramework().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetFramework().GetName())
@@ -1450,6 +1564,11 @@ func (c *configRESTClient) DeleteFramework(ctx context.Context, req *cloudsecuri
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -1463,13 +1582,11 @@ func (c *configRESTClient) DeleteFramework(ctx context.Context, req *cloudsecuri
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//cloudsecuritycompliance.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.cloudsecuritycompliance.v1.Config/DeleteFramework")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/locations/*/frameworks/*}")
 	}
+	opts = append((*c.CallOptions).DeleteFramework[0:len((*c.CallOptions).DeleteFramework):len((*c.CallOptions).DeleteFramework)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1491,6 +1608,11 @@ func (c *configRESTClient) DeleteFramework(ctx context.Context, req *cloudsecuri
 // is returned.
 // This method supports pagination.
 func (c *configRESTClient) ListCloudControls(ctx context.Context, req *cloudsecuritycompliancepb.ListCloudControlsRequest, opts ...gax.CallOption) *CloudControlIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.cloudsecuritycompliance.v1.Config/ListCloudControls")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*/locations/*}/cloudControls")
+	}
+	opts = append((*c.CallOptions).ListCloudControls[0:len((*c.CallOptions).ListCloudControls):len((*c.CallOptions).ListCloudControls)], opts...)
 	it := &CloudControlIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1508,6 +1630,11 @@ func (c *configRESTClient) ListCloudControls(ctx context.Context, req *cloudsecu
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/cloudControls", req.GetParent())
 
 		params := url.Values{}
@@ -1522,7 +1649,10 @@ func (c *configRESTClient) ListCloudControls(ctx context.Context, req *cloudsecu
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1532,6 +1662,7 @@ func (c *configRESTClient) ListCloudControls(ctx context.Context, req *cloudsecu
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListCloudControls")
@@ -1579,6 +1710,11 @@ func (c *configRESTClient) GetCloudControl(ctx context.Context, req *cloudsecuri
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -1595,9 +1731,6 @@ func (c *configRESTClient) GetCloudControl(ctx context.Context, req *cloudsecuri
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//cloudsecuritycompliance.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.cloudsecuritycompliance.v1.Config/GetCloudControl")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/locations/*/cloudControls/*}")
@@ -1649,6 +1782,11 @@ func (c *configRESTClient) CreateCloudControl(ctx context.Context, req *cloudsec
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/cloudControls", req.GetParent())
 
 	params := url.Values{}
@@ -1663,9 +1801,6 @@ func (c *configRESTClient) CreateCloudControl(ctx context.Context, req *cloudsec
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//cloudsecuritycompliance.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.cloudsecuritycompliance.v1.Config/CreateCloudControl")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*/locations/*}/cloudControls")
@@ -1724,6 +1859,11 @@ func (c *configRESTClient) UpdateCloudControl(ctx context.Context, req *cloudsec
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetCloudControl().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetCloudControl().GetName())
@@ -1796,6 +1936,11 @@ func (c *configRESTClient) DeleteCloudControl(ctx context.Context, req *cloudsec
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -1809,13 +1954,11 @@ func (c *configRESTClient) DeleteCloudControl(ctx context.Context, req *cloudsec
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//cloudsecuritycompliance.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.cloudsecuritycompliance.v1.Config/DeleteCloudControl")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/locations/*/cloudControls/*}")
 	}
+	opts = append((*c.CallOptions).DeleteCloudControl[0:len((*c.CallOptions).DeleteCloudControl):len((*c.CallOptions).DeleteCloudControl)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1836,6 +1979,11 @@ func (c *configRESTClient) DeleteCloudControl(ctx context.Context, req *cloudsec
 func (c *configRESTClient) GetLocation(ctx context.Context, req *locationpb.GetLocationRequest, opts ...gax.CallOption) (*locationpb.Location, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -1903,6 +2051,11 @@ func (c *configRESTClient) GetLocation(ctx context.Context, req *locationpb.GetL
 // incorporated into the request path based on the specific service
 // implementation and version.
 func (c *configRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1918,6 +2071,11 @@ func (c *configRESTClient) ListLocations(ctx context.Context, req *locationpb.Li
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/locations", req.GetName())
@@ -1937,7 +2095,10 @@ func (c *configRESTClient) ListLocations(ctx context.Context, req *locationpb.Li
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1947,6 +2108,7 @@ func (c *configRESTClient) ListLocations(ctx context.Context, req *locationpb.Li
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -1994,6 +2156,11 @@ func (c *configRESTClient) CancelOperation(ctx context.Context, req *longrunning
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:cancel", req.GetName())
 
 	params := url.Values{}
@@ -2011,6 +2178,7 @@ func (c *configRESTClient) CancelOperation(ctx context.Context, req *longrunning
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2033,6 +2201,11 @@ func (c *configRESTClient) DeleteOperation(ctx context.Context, req *longrunning
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2050,6 +2223,7 @@ func (c *configRESTClient) DeleteOperation(ctx context.Context, req *longrunning
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2070,6 +2244,11 @@ func (c *configRESTClient) DeleteOperation(ctx context.Context, req *longrunning
 func (c *configRESTClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -2122,6 +2301,11 @@ func (c *configRESTClient) GetOperation(ctx context.Context, req *longrunningpb.
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *configRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2137,6 +2321,11 @@ func (c *configRESTClient) ListOperations(ctx context.Context, req *longrunningp
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/operations", req.GetName())
@@ -2159,7 +2348,10 @@ func (c *configRESTClient) ListOperations(ctx context.Context, req *longrunningp
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2169,6 +2361,7 @@ func (c *configRESTClient) ListOperations(ctx context.Context, req *longrunningp
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

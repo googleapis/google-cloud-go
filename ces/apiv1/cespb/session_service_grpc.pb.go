@@ -62,7 +62,7 @@ type SessionServiceClient interface {
 	// --- Client Request Stream ---
 	// The client streams requests in the following order:
 	//
-	//  1. Initialization:
+	// 1.  Initialization:
 	//     The first message must contain
 	//     [SessionConfig][google.cloud.ces.v1.BidiSessionClientMessage.config].
 	//     For audio sessions, this should also include
@@ -71,12 +71,12 @@ type SessionServiceClient interface {
 	//     [OutputAudioConfig][google.cloud.ces.v1.SessionConfig.output_audio_config]
 	//     to define audio processing and synthesis parameters.
 	//
-	//  2. Interaction:
+	// 2.  Interaction:
 	//     Subsequent messages stream
 	//     [SessionInput][google.cloud.ces.v1.BidiSessionClientMessage.realtime_input]
 	//     containing real-time user input data.
 	//
-	//  3. Termination:
+	// 3.  Termination:
 	//     The client should half-close the stream when there is no more user
 	//     input. It should also half-close upon receiving
 	//     [EndSession][google.cloud.ces.v1.BidiSessionServerMessage.end_session]
@@ -87,19 +87,19 @@ type SessionServiceClient interface {
 	// For each interaction turn, the agent streams messages in the following
 	// sequence:
 	//
-	//  1. Speech Recognition (First N messages):
+	// 1.  Speech Recognition (First N messages):
 	//     Contains
 	//     [RecognitionResult][google.cloud.ces.v1.BidiSessionServerMessage.recognition_result]
 	//     representing the concatenated user speech segments captured so far.
 	//     This is only populated for audio sessions.
 	//
-	//  2. Response (Next M messages):
+	// 2.  Response (Next M messages):
 	//     Contains
 	//     [SessionOutput][google.cloud.ces.v1.BidiSessionServerMessage.session_output]
 	//     delivering the agent's response in various modalities (e.g., text,
 	//     audio).
 	//
-	//  3. Turn Completion (Final message of the turn):
+	// 3.  Turn Completion (Final message of the turn):
 	//     Contains
 	//     [SessionOutput][google.cloud.ces.v1.BidiSessionServerMessage.session_output]
 	//     with [turn_completed][google.cloud.ces.v1.SessionOutput.turn_completed]
@@ -108,12 +108,12 @@ type SessionServiceClient interface {
 	//     with execution details.
 	//
 	// --- Audio Best Practices ---
-	//  1. Streaming:
+	// 1.  Streaming:
 	//     Stream [audio data][google.cloud.ces.v1.SessionInput.audio]
 	//     **CONTINUOUSLY**, even during silence. Recommended chunk size: 40-120ms
 	//     (balances latency vs. efficiency).
 	//
-	//  2. Playback & Interruption:
+	// 2.  Playback & Interruption:
 	//     Play [audio responses][google.cloud.ces.v1.SessionOutput.audio] upon
 	//     receipt. Stop playback immediately if an
 	//     [InterruptionSignal][google.cloud.ces.v1.BidiSessionServerMessage.interruption_signal]
@@ -224,7 +224,7 @@ type SessionServiceServer interface {
 	// --- Client Request Stream ---
 	// The client streams requests in the following order:
 	//
-	//  1. Initialization:
+	// 1.  Initialization:
 	//     The first message must contain
 	//     [SessionConfig][google.cloud.ces.v1.BidiSessionClientMessage.config].
 	//     For audio sessions, this should also include
@@ -233,12 +233,12 @@ type SessionServiceServer interface {
 	//     [OutputAudioConfig][google.cloud.ces.v1.SessionConfig.output_audio_config]
 	//     to define audio processing and synthesis parameters.
 	//
-	//  2. Interaction:
+	// 2.  Interaction:
 	//     Subsequent messages stream
 	//     [SessionInput][google.cloud.ces.v1.BidiSessionClientMessage.realtime_input]
 	//     containing real-time user input data.
 	//
-	//  3. Termination:
+	// 3.  Termination:
 	//     The client should half-close the stream when there is no more user
 	//     input. It should also half-close upon receiving
 	//     [EndSession][google.cloud.ces.v1.BidiSessionServerMessage.end_session]
@@ -249,19 +249,19 @@ type SessionServiceServer interface {
 	// For each interaction turn, the agent streams messages in the following
 	// sequence:
 	//
-	//  1. Speech Recognition (First N messages):
+	// 1.  Speech Recognition (First N messages):
 	//     Contains
 	//     [RecognitionResult][google.cloud.ces.v1.BidiSessionServerMessage.recognition_result]
 	//     representing the concatenated user speech segments captured so far.
 	//     This is only populated for audio sessions.
 	//
-	//  2. Response (Next M messages):
+	// 2.  Response (Next M messages):
 	//     Contains
 	//     [SessionOutput][google.cloud.ces.v1.BidiSessionServerMessage.session_output]
 	//     delivering the agent's response in various modalities (e.g., text,
 	//     audio).
 	//
-	//  3. Turn Completion (Final message of the turn):
+	// 3.  Turn Completion (Final message of the turn):
 	//     Contains
 	//     [SessionOutput][google.cloud.ces.v1.BidiSessionServerMessage.session_output]
 	//     with [turn_completed][google.cloud.ces.v1.SessionOutput.turn_completed]
@@ -270,12 +270,12 @@ type SessionServiceServer interface {
 	//     with execution details.
 	//
 	// --- Audio Best Practices ---
-	//  1. Streaming:
+	// 1.  Streaming:
 	//     Stream [audio data][google.cloud.ces.v1.SessionInput.audio]
 	//     **CONTINUOUSLY**, even during silence. Recommended chunk size: 40-120ms
 	//     (balances latency vs. efficiency).
 	//
-	//  2. Playback & Interruption:
+	// 2.  Playback & Interruption:
 	//     Play [audio responses][google.cloud.ces.v1.SessionOutput.audio] upon
 	//     receipt. Stop playback immediately if an
 	//     [InterruptionSignal][google.cloud.ces.v1.BidiSessionServerMessage.interruption_signal]

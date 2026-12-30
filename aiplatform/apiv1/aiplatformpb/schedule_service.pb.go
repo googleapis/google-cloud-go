@@ -156,19 +156,20 @@ type ListSchedulesRequest struct {
 	// Lists the Schedules that match the filter expression. The following
 	// fields are supported:
 	//
-	//   - `display_name`: Supports `=`, `!=` comparisons, and `:` wildcard.
-	//   - `state`: Supports `=` and `!=` comparisons.
-	//   - `request`: Supports existence of the <request_type> check.
-	//     (e.g. `create_pipeline_job_request:*` --> Schedule has
-	//     create_pipeline_job_request).
-	//   - `create_time`: Supports `=`, `!=`, `<`, `>`, `<=`, and `>=` comparisons.
-	//     Values must be in RFC 3339 format.
-	//   - `start_time`: Supports `=`, `!=`, `<`, `>`, `<=`, and `>=` comparisons.
-	//     Values must be in RFC 3339 format.
-	//   - `end_time`: Supports `=`, `!=`, `<`, `>`, `<=`, `>=` comparisons and `:*`
-	//     existence check. Values must be in RFC 3339 format.
-	//   - `next_run_time`: Supports `=`, `!=`, `<`, `>`, `<=`, and `>=`
-	//     comparisons. Values must be in RFC 3339 format.
+	// * `display_name`: Supports `=`, `!=` comparisons, and `:` wildcard.
+	// * `state`: Supports `=` and `!=` comparisons.
+	// * `request`: Supports existence of the <request_type> check.
+	//       (e.g. `create_pipeline_job_request:*` --> Schedule has
+	//       create_pipeline_job_request).
+	// * `create_time`: Supports `=`, `!=`, `<`, `>`, `<=`, and `>=` comparisons.
+	//       Values must be in RFC 3339 format.
+	// * `start_time`: Supports `=`, `!=`, `<`, `>`, `<=`, and `>=` comparisons.
+	//       Values must be in RFC 3339 format.
+	// * `end_time`: Supports `=`, `!=`, `<`, `>`, `<=`, `>=` comparisons and `:*`
+	//       existence check. Values must be in RFC 3339 format.
+	// * `next_run_time`: Supports `=`, `!=`, `<`, `>`, `<=`, and `>=`
+	//       comparisons. Values must be in RFC 3339 format.
+	//
 	//
 	// Filter expressions can be combined together using logical operators
 	// (`NOT`, `AND` & `OR`).
@@ -206,10 +207,10 @@ type ListSchedulesRequest struct {
 	//
 	// Supported fields:
 	//
-	//   - `create_time`
-	//   - `start_time`
-	//   - `end_time`
-	//   - `next_run_time`
+	//   * `create_time`
+	//   * `start_time`
+	//   * `end_time`
+	//   * `next_run_time`
 	OrderBy       string `protobuf:"bytes,5,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -506,9 +507,9 @@ type UpdateScheduleRequest struct {
 	// Required. The Schedule which replaces the resource on the server.
 	// The following restrictions will be applied:
 	//
-	//   - The scheduled request type cannot be changed.
-	//   - The non-empty fields cannot be unset.
-	//   - The output_only fields will be ignored if specified.
+	//   * The scheduled request type cannot be changed.
+	//   * The non-empty fields cannot be unset.
+	//   * The output_only fields will be ignored if specified.
 	Schedule *Schedule `protobuf:"bytes,1,opt,name=schedule,proto3" json:"schedule,omitempty"`
 	// Required. The update mask applies to the resource. See
 	// [google.protobuf.FieldMask][google.protobuf.FieldMask].
@@ -565,16 +566,16 @@ var File_google_cloud_aiplatform_v1_schedule_service_proto protoreflect.FileDesc
 
 const file_google_cloud_aiplatform_v1_schedule_service_proto_rawDesc = "" +
 	"\n" +
-	"1google/cloud/aiplatform/v1/schedule_service.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a*google/cloud/aiplatform/v1/operation.proto\x1a)google/cloud/aiplatform/v1/schedule.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\xa1\x01\n" +
-	"\x15CreateScheduleRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\x06parent\x12E\n" +
-	"\bschedule\x18\x02 \x01(\v2$.google.cloud.aiplatform.v1.ScheduleB\x03\xe0A\x02R\bschedule\"T\n" +
-	"\x12GetScheduleRequest\x12>\n" +
-	"\x04name\x18\x01 \x01(\tB*\xe0A\x02\xfaA$\n" +
-	"\"aiplatform.googleapis.com/ScheduleR\x04name\"\xc8\x01\n" +
-	"\x14ListSchedulesRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
+	"1google/cloud/aiplatform/v1/schedule_service.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a*google/cloud/aiplatform/v1/operation.proto\x1a)google/cloud/aiplatform/v1/schedule.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\xa3\x01\n" +
+	"\x15CreateScheduleRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12F\n" +
+	"\bschedule\x18\x02 \x01(\v2$.google.cloud.aiplatform.v1.ScheduleB\x04\xe2A\x01\x02R\bschedule\"U\n" +
+	"\x12GetScheduleRequest\x12?\n" +
+	"\x04name\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
+	"\"aiplatform.googleapis.com/ScheduleR\x04name\"\xc9\x01\n" +
+	"\x14ListSchedulesRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
 	"!locations.googleapis.com/LocationR\x06parent\x12\x16\n" +
 	"\x06filter\x18\x02 \x01(\tR\x06filter\x12\x1b\n" +
 	"\tpage_size\x18\x03 \x01(\x05R\bpageSize\x12\x1d\n" +
@@ -583,20 +584,20 @@ const file_google_cloud_aiplatform_v1_schedule_service_proto_rawDesc = "" +
 	"\border_by\x18\x05 \x01(\tR\aorderBy\"\x83\x01\n" +
 	"\x15ListSchedulesResponse\x12B\n" +
 	"\tschedules\x18\x01 \x03(\v2$.google.cloud.aiplatform.v1.ScheduleR\tschedules\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"W\n" +
-	"\x15DeleteScheduleRequest\x12>\n" +
-	"\x04name\x18\x01 \x01(\tB*\xe0A\x02\xfaA$\n" +
-	"\"aiplatform.googleapis.com/ScheduleR\x04name\"V\n" +
-	"\x14PauseScheduleRequest\x12>\n" +
-	"\x04name\x18\x01 \x01(\tB*\xe0A\x02\xfaA$\n" +
-	"\"aiplatform.googleapis.com/ScheduleR\x04name\"w\n" +
-	"\x15ResumeScheduleRequest\x12>\n" +
-	"\x04name\x18\x01 \x01(\tB*\xe0A\x02\xfaA$\n" +
-	"\"aiplatform.googleapis.com/ScheduleR\x04name\x12\x1e\n" +
-	"\bcatch_up\x18\x02 \x01(\bB\x03\xe0A\x01R\acatchUp\"\xa0\x01\n" +
-	"\x15UpdateScheduleRequest\x12E\n" +
-	"\bschedule\x18\x01 \x01(\v2$.google.cloud.aiplatform.v1.ScheduleB\x03\xe0A\x02R\bschedule\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"X\n" +
+	"\x15DeleteScheduleRequest\x12?\n" +
+	"\x04name\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
+	"\"aiplatform.googleapis.com/ScheduleR\x04name\"W\n" +
+	"\x14PauseScheduleRequest\x12?\n" +
+	"\x04name\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
+	"\"aiplatform.googleapis.com/ScheduleR\x04name\"y\n" +
+	"\x15ResumeScheduleRequest\x12?\n" +
+	"\x04name\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
+	"\"aiplatform.googleapis.com/ScheduleR\x04name\x12\x1f\n" +
+	"\bcatch_up\x18\x02 \x01(\bB\x04\xe2A\x01\x01R\acatchUp\"\xa2\x01\n" +
+	"\x15UpdateScheduleRequest\x12F\n" +
+	"\bschedule\x18\x01 \x01(\v2$.google.cloud.aiplatform.v1.ScheduleB\x04\xe2A\x01\x02R\bschedule\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
 	"updateMask2\xf6\n" +
 	"\n" +
 	"\x0fScheduleService\x12\xbc\x01\n" +

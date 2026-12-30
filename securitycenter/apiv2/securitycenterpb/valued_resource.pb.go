@@ -98,9 +98,8 @@ func (ValuedResource_ResourceValue) EnumDescriptor() ([]byte, []int) {
 type ValuedResource struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Valued resource name, for example,
-	//
-	//	e.g.:
-	//	`organizations/123/simulations/456/valuedResources/789`
+	//  e.g.:
+	//  `organizations/123/simulations/456/valuedResources/789`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// The
 	// [full resource

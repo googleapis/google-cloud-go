@@ -1339,10 +1339,135 @@ func NewBackupForGKEClient(ctx context.Context, opts ...option.ClientOption) (*B
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "gkebackup",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/gkebackup/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "gkebackup.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateBackupPlan = append(client.CallOptions.CreateBackupPlan, gax.WithClientTracing(tracing))
+		client.CallOptions.ListBackupPlans = append(client.CallOptions.ListBackupPlans, gax.WithClientTracing(tracing))
+		client.CallOptions.GetBackupPlan = append(client.CallOptions.GetBackupPlan, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateBackupPlan = append(client.CallOptions.UpdateBackupPlan, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteBackupPlan = append(client.CallOptions.DeleteBackupPlan, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateBackupChannel = append(client.CallOptions.CreateBackupChannel, gax.WithClientTracing(tracing))
+		client.CallOptions.ListBackupChannels = append(client.CallOptions.ListBackupChannels, gax.WithClientTracing(tracing))
+		client.CallOptions.GetBackupChannel = append(client.CallOptions.GetBackupChannel, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateBackupChannel = append(client.CallOptions.UpdateBackupChannel, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteBackupChannel = append(client.CallOptions.DeleteBackupChannel, gax.WithClientTracing(tracing))
+		client.CallOptions.ListBackupPlanBindings = append(client.CallOptions.ListBackupPlanBindings, gax.WithClientTracing(tracing))
+		client.CallOptions.GetBackupPlanBinding = append(client.CallOptions.GetBackupPlanBinding, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateBackup = append(client.CallOptions.CreateBackup, gax.WithClientTracing(tracing))
+		client.CallOptions.ListBackups = append(client.CallOptions.ListBackups, gax.WithClientTracing(tracing))
+		client.CallOptions.GetBackup = append(client.CallOptions.GetBackup, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateBackup = append(client.CallOptions.UpdateBackup, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteBackup = append(client.CallOptions.DeleteBackup, gax.WithClientTracing(tracing))
+		client.CallOptions.ListVolumeBackups = append(client.CallOptions.ListVolumeBackups, gax.WithClientTracing(tracing))
+		client.CallOptions.GetVolumeBackup = append(client.CallOptions.GetVolumeBackup, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateRestorePlan = append(client.CallOptions.CreateRestorePlan, gax.WithClientTracing(tracing))
+		client.CallOptions.ListRestorePlans = append(client.CallOptions.ListRestorePlans, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRestorePlan = append(client.CallOptions.GetRestorePlan, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateRestorePlan = append(client.CallOptions.UpdateRestorePlan, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteRestorePlan = append(client.CallOptions.DeleteRestorePlan, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateRestoreChannel = append(client.CallOptions.CreateRestoreChannel, gax.WithClientTracing(tracing))
+		client.CallOptions.ListRestoreChannels = append(client.CallOptions.ListRestoreChannels, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRestoreChannel = append(client.CallOptions.GetRestoreChannel, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateRestoreChannel = append(client.CallOptions.UpdateRestoreChannel, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteRestoreChannel = append(client.CallOptions.DeleteRestoreChannel, gax.WithClientTracing(tracing))
+		client.CallOptions.ListRestorePlanBindings = append(client.CallOptions.ListRestorePlanBindings, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRestorePlanBinding = append(client.CallOptions.GetRestorePlanBinding, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateRestore = append(client.CallOptions.CreateRestore, gax.WithClientTracing(tracing))
+		client.CallOptions.ListRestores = append(client.CallOptions.ListRestores, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRestore = append(client.CallOptions.GetRestore, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateRestore = append(client.CallOptions.UpdateRestore, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteRestore = append(client.CallOptions.DeleteRestore, gax.WithClientTracing(tracing))
+		client.CallOptions.ListVolumeRestores = append(client.CallOptions.ListVolumeRestores, gax.WithClientTracing(tracing))
+		client.CallOptions.GetVolumeRestore = append(client.CallOptions.GetVolumeRestore, gax.WithClientTracing(tracing))
+		client.CallOptions.GetBackupIndexDownloadUrl = append(client.CallOptions.GetBackupIndexDownloadUrl, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "gkebackup",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/gkebackup/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "gkebackup.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateBackupPlan = append(client.CallOptions.CreateBackupPlan, gax.WithClientLogging(logging))
+		client.CallOptions.ListBackupPlans = append(client.CallOptions.ListBackupPlans, gax.WithClientLogging(logging))
+		client.CallOptions.GetBackupPlan = append(client.CallOptions.GetBackupPlan, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateBackupPlan = append(client.CallOptions.UpdateBackupPlan, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteBackupPlan = append(client.CallOptions.DeleteBackupPlan, gax.WithClientLogging(logging))
+		client.CallOptions.CreateBackupChannel = append(client.CallOptions.CreateBackupChannel, gax.WithClientLogging(logging))
+		client.CallOptions.ListBackupChannels = append(client.CallOptions.ListBackupChannels, gax.WithClientLogging(logging))
+		client.CallOptions.GetBackupChannel = append(client.CallOptions.GetBackupChannel, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateBackupChannel = append(client.CallOptions.UpdateBackupChannel, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteBackupChannel = append(client.CallOptions.DeleteBackupChannel, gax.WithClientLogging(logging))
+		client.CallOptions.ListBackupPlanBindings = append(client.CallOptions.ListBackupPlanBindings, gax.WithClientLogging(logging))
+		client.CallOptions.GetBackupPlanBinding = append(client.CallOptions.GetBackupPlanBinding, gax.WithClientLogging(logging))
+		client.CallOptions.CreateBackup = append(client.CallOptions.CreateBackup, gax.WithClientLogging(logging))
+		client.CallOptions.ListBackups = append(client.CallOptions.ListBackups, gax.WithClientLogging(logging))
+		client.CallOptions.GetBackup = append(client.CallOptions.GetBackup, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateBackup = append(client.CallOptions.UpdateBackup, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteBackup = append(client.CallOptions.DeleteBackup, gax.WithClientLogging(logging))
+		client.CallOptions.ListVolumeBackups = append(client.CallOptions.ListVolumeBackups, gax.WithClientLogging(logging))
+		client.CallOptions.GetVolumeBackup = append(client.CallOptions.GetVolumeBackup, gax.WithClientLogging(logging))
+		client.CallOptions.CreateRestorePlan = append(client.CallOptions.CreateRestorePlan, gax.WithClientLogging(logging))
+		client.CallOptions.ListRestorePlans = append(client.CallOptions.ListRestorePlans, gax.WithClientLogging(logging))
+		client.CallOptions.GetRestorePlan = append(client.CallOptions.GetRestorePlan, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateRestorePlan = append(client.CallOptions.UpdateRestorePlan, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteRestorePlan = append(client.CallOptions.DeleteRestorePlan, gax.WithClientLogging(logging))
+		client.CallOptions.CreateRestoreChannel = append(client.CallOptions.CreateRestoreChannel, gax.WithClientLogging(logging))
+		client.CallOptions.ListRestoreChannels = append(client.CallOptions.ListRestoreChannels, gax.WithClientLogging(logging))
+		client.CallOptions.GetRestoreChannel = append(client.CallOptions.GetRestoreChannel, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateRestoreChannel = append(client.CallOptions.UpdateRestoreChannel, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteRestoreChannel = append(client.CallOptions.DeleteRestoreChannel, gax.WithClientLogging(logging))
+		client.CallOptions.ListRestorePlanBindings = append(client.CallOptions.ListRestorePlanBindings, gax.WithClientLogging(logging))
+		client.CallOptions.GetRestorePlanBinding = append(client.CallOptions.GetRestorePlanBinding, gax.WithClientLogging(logging))
+		client.CallOptions.CreateRestore = append(client.CallOptions.CreateRestore, gax.WithClientLogging(logging))
+		client.CallOptions.ListRestores = append(client.CallOptions.ListRestores, gax.WithClientLogging(logging))
+		client.CallOptions.GetRestore = append(client.CallOptions.GetRestore, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateRestore = append(client.CallOptions.UpdateRestore, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteRestore = append(client.CallOptions.DeleteRestore, gax.WithClientLogging(logging))
+		client.CallOptions.ListVolumeRestores = append(client.CallOptions.ListVolumeRestores, gax.WithClientLogging(logging))
+		client.CallOptions.GetVolumeRestore = append(client.CallOptions.GetVolumeRestore, gax.WithClientLogging(logging))
+		client.CallOptions.GetBackupIndexDownloadUrl = append(client.CallOptions.GetBackupIndexDownloadUrl, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -1424,11 +1549,11 @@ func NewBackupForGKERESTClient(ctx context.Context, opts ...option.ClientOption)
 		return nil, err
 	}
 
-	callOpts := defaultBackupForGKERESTCallOptions()
+	client := BackupForGKEClient{CallOptions: defaultBackupForGKERESTCallOptions()}
 	c := &backupForGKERESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -1445,59 +1570,181 @@ func NewBackupForGKERESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.CreateBackupPlan = append(callOpts.CreateBackupPlan, gax.WithClientMetrics(metrics))
-		callOpts.ListBackupPlans = append(callOpts.ListBackupPlans, gax.WithClientMetrics(metrics))
-		callOpts.GetBackupPlan = append(callOpts.GetBackupPlan, gax.WithClientMetrics(metrics))
-		callOpts.UpdateBackupPlan = append(callOpts.UpdateBackupPlan, gax.WithClientMetrics(metrics))
-		callOpts.DeleteBackupPlan = append(callOpts.DeleteBackupPlan, gax.WithClientMetrics(metrics))
-		callOpts.CreateBackupChannel = append(callOpts.CreateBackupChannel, gax.WithClientMetrics(metrics))
-		callOpts.ListBackupChannels = append(callOpts.ListBackupChannels, gax.WithClientMetrics(metrics))
-		callOpts.GetBackupChannel = append(callOpts.GetBackupChannel, gax.WithClientMetrics(metrics))
-		callOpts.UpdateBackupChannel = append(callOpts.UpdateBackupChannel, gax.WithClientMetrics(metrics))
-		callOpts.DeleteBackupChannel = append(callOpts.DeleteBackupChannel, gax.WithClientMetrics(metrics))
-		callOpts.ListBackupPlanBindings = append(callOpts.ListBackupPlanBindings, gax.WithClientMetrics(metrics))
-		callOpts.GetBackupPlanBinding = append(callOpts.GetBackupPlanBinding, gax.WithClientMetrics(metrics))
-		callOpts.CreateBackup = append(callOpts.CreateBackup, gax.WithClientMetrics(metrics))
-		callOpts.ListBackups = append(callOpts.ListBackups, gax.WithClientMetrics(metrics))
-		callOpts.GetBackup = append(callOpts.GetBackup, gax.WithClientMetrics(metrics))
-		callOpts.UpdateBackup = append(callOpts.UpdateBackup, gax.WithClientMetrics(metrics))
-		callOpts.DeleteBackup = append(callOpts.DeleteBackup, gax.WithClientMetrics(metrics))
-		callOpts.ListVolumeBackups = append(callOpts.ListVolumeBackups, gax.WithClientMetrics(metrics))
-		callOpts.GetVolumeBackup = append(callOpts.GetVolumeBackup, gax.WithClientMetrics(metrics))
-		callOpts.CreateRestorePlan = append(callOpts.CreateRestorePlan, gax.WithClientMetrics(metrics))
-		callOpts.ListRestorePlans = append(callOpts.ListRestorePlans, gax.WithClientMetrics(metrics))
-		callOpts.GetRestorePlan = append(callOpts.GetRestorePlan, gax.WithClientMetrics(metrics))
-		callOpts.UpdateRestorePlan = append(callOpts.UpdateRestorePlan, gax.WithClientMetrics(metrics))
-		callOpts.DeleteRestorePlan = append(callOpts.DeleteRestorePlan, gax.WithClientMetrics(metrics))
-		callOpts.CreateRestoreChannel = append(callOpts.CreateRestoreChannel, gax.WithClientMetrics(metrics))
-		callOpts.ListRestoreChannels = append(callOpts.ListRestoreChannels, gax.WithClientMetrics(metrics))
-		callOpts.GetRestoreChannel = append(callOpts.GetRestoreChannel, gax.WithClientMetrics(metrics))
-		callOpts.UpdateRestoreChannel = append(callOpts.UpdateRestoreChannel, gax.WithClientMetrics(metrics))
-		callOpts.DeleteRestoreChannel = append(callOpts.DeleteRestoreChannel, gax.WithClientMetrics(metrics))
-		callOpts.ListRestorePlanBindings = append(callOpts.ListRestorePlanBindings, gax.WithClientMetrics(metrics))
-		callOpts.GetRestorePlanBinding = append(callOpts.GetRestorePlanBinding, gax.WithClientMetrics(metrics))
-		callOpts.CreateRestore = append(callOpts.CreateRestore, gax.WithClientMetrics(metrics))
-		callOpts.ListRestores = append(callOpts.ListRestores, gax.WithClientMetrics(metrics))
-		callOpts.GetRestore = append(callOpts.GetRestore, gax.WithClientMetrics(metrics))
-		callOpts.UpdateRestore = append(callOpts.UpdateRestore, gax.WithClientMetrics(metrics))
-		callOpts.DeleteRestore = append(callOpts.DeleteRestore, gax.WithClientMetrics(metrics))
-		callOpts.ListVolumeRestores = append(callOpts.ListVolumeRestores, gax.WithClientMetrics(metrics))
-		callOpts.GetVolumeRestore = append(callOpts.GetVolumeRestore, gax.WithClientMetrics(metrics))
-		callOpts.GetBackupIndexDownloadUrl = append(callOpts.GetBackupIndexDownloadUrl, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateBackupPlan = append(client.CallOptions.CreateBackupPlan, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListBackupPlans = append(client.CallOptions.ListBackupPlans, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetBackupPlan = append(client.CallOptions.GetBackupPlan, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateBackupPlan = append(client.CallOptions.UpdateBackupPlan, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteBackupPlan = append(client.CallOptions.DeleteBackupPlan, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateBackupChannel = append(client.CallOptions.CreateBackupChannel, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListBackupChannels = append(client.CallOptions.ListBackupChannels, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetBackupChannel = append(client.CallOptions.GetBackupChannel, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateBackupChannel = append(client.CallOptions.UpdateBackupChannel, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteBackupChannel = append(client.CallOptions.DeleteBackupChannel, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListBackupPlanBindings = append(client.CallOptions.ListBackupPlanBindings, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetBackupPlanBinding = append(client.CallOptions.GetBackupPlanBinding, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateBackup = append(client.CallOptions.CreateBackup, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListBackups = append(client.CallOptions.ListBackups, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetBackup = append(client.CallOptions.GetBackup, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateBackup = append(client.CallOptions.UpdateBackup, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteBackup = append(client.CallOptions.DeleteBackup, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListVolumeBackups = append(client.CallOptions.ListVolumeBackups, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetVolumeBackup = append(client.CallOptions.GetVolumeBackup, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateRestorePlan = append(client.CallOptions.CreateRestorePlan, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListRestorePlans = append(client.CallOptions.ListRestorePlans, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetRestorePlan = append(client.CallOptions.GetRestorePlan, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateRestorePlan = append(client.CallOptions.UpdateRestorePlan, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteRestorePlan = append(client.CallOptions.DeleteRestorePlan, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateRestoreChannel = append(client.CallOptions.CreateRestoreChannel, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListRestoreChannels = append(client.CallOptions.ListRestoreChannels, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetRestoreChannel = append(client.CallOptions.GetRestoreChannel, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateRestoreChannel = append(client.CallOptions.UpdateRestoreChannel, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteRestoreChannel = append(client.CallOptions.DeleteRestoreChannel, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListRestorePlanBindings = append(client.CallOptions.ListRestorePlanBindings, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetRestorePlanBinding = append(client.CallOptions.GetRestorePlanBinding, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateRestore = append(client.CallOptions.CreateRestore, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListRestores = append(client.CallOptions.ListRestores, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetRestore = append(client.CallOptions.GetRestore, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateRestore = append(client.CallOptions.UpdateRestore, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteRestore = append(client.CallOptions.DeleteRestore, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListVolumeRestores = append(client.CallOptions.ListVolumeRestores, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetVolumeRestore = append(client.CallOptions.GetVolumeRestore, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetBackupIndexDownloadUrl = append(client.CallOptions.GetBackupIndexDownloadUrl, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "gkebackup",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/gkebackup/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "gkebackup.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateBackupPlan = append(client.CallOptions.CreateBackupPlan, gax.WithClientTracing(tracing))
+		client.CallOptions.ListBackupPlans = append(client.CallOptions.ListBackupPlans, gax.WithClientTracing(tracing))
+		client.CallOptions.GetBackupPlan = append(client.CallOptions.GetBackupPlan, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateBackupPlan = append(client.CallOptions.UpdateBackupPlan, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteBackupPlan = append(client.CallOptions.DeleteBackupPlan, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateBackupChannel = append(client.CallOptions.CreateBackupChannel, gax.WithClientTracing(tracing))
+		client.CallOptions.ListBackupChannels = append(client.CallOptions.ListBackupChannels, gax.WithClientTracing(tracing))
+		client.CallOptions.GetBackupChannel = append(client.CallOptions.GetBackupChannel, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateBackupChannel = append(client.CallOptions.UpdateBackupChannel, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteBackupChannel = append(client.CallOptions.DeleteBackupChannel, gax.WithClientTracing(tracing))
+		client.CallOptions.ListBackupPlanBindings = append(client.CallOptions.ListBackupPlanBindings, gax.WithClientTracing(tracing))
+		client.CallOptions.GetBackupPlanBinding = append(client.CallOptions.GetBackupPlanBinding, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateBackup = append(client.CallOptions.CreateBackup, gax.WithClientTracing(tracing))
+		client.CallOptions.ListBackups = append(client.CallOptions.ListBackups, gax.WithClientTracing(tracing))
+		client.CallOptions.GetBackup = append(client.CallOptions.GetBackup, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateBackup = append(client.CallOptions.UpdateBackup, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteBackup = append(client.CallOptions.DeleteBackup, gax.WithClientTracing(tracing))
+		client.CallOptions.ListVolumeBackups = append(client.CallOptions.ListVolumeBackups, gax.WithClientTracing(tracing))
+		client.CallOptions.GetVolumeBackup = append(client.CallOptions.GetVolumeBackup, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateRestorePlan = append(client.CallOptions.CreateRestorePlan, gax.WithClientTracing(tracing))
+		client.CallOptions.ListRestorePlans = append(client.CallOptions.ListRestorePlans, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRestorePlan = append(client.CallOptions.GetRestorePlan, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateRestorePlan = append(client.CallOptions.UpdateRestorePlan, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteRestorePlan = append(client.CallOptions.DeleteRestorePlan, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateRestoreChannel = append(client.CallOptions.CreateRestoreChannel, gax.WithClientTracing(tracing))
+		client.CallOptions.ListRestoreChannels = append(client.CallOptions.ListRestoreChannels, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRestoreChannel = append(client.CallOptions.GetRestoreChannel, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateRestoreChannel = append(client.CallOptions.UpdateRestoreChannel, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteRestoreChannel = append(client.CallOptions.DeleteRestoreChannel, gax.WithClientTracing(tracing))
+		client.CallOptions.ListRestorePlanBindings = append(client.CallOptions.ListRestorePlanBindings, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRestorePlanBinding = append(client.CallOptions.GetRestorePlanBinding, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateRestore = append(client.CallOptions.CreateRestore, gax.WithClientTracing(tracing))
+		client.CallOptions.ListRestores = append(client.CallOptions.ListRestores, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRestore = append(client.CallOptions.GetRestore, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateRestore = append(client.CallOptions.UpdateRestore, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteRestore = append(client.CallOptions.DeleteRestore, gax.WithClientTracing(tracing))
+		client.CallOptions.ListVolumeRestores = append(client.CallOptions.ListVolumeRestores, gax.WithClientTracing(tracing))
+		client.CallOptions.GetVolumeRestore = append(client.CallOptions.GetVolumeRestore, gax.WithClientTracing(tracing))
+		client.CallOptions.GetBackupIndexDownloadUrl = append(client.CallOptions.GetBackupIndexDownloadUrl, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "gkebackup",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/gkebackup/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "gkebackup.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateBackupPlan = append(client.CallOptions.CreateBackupPlan, gax.WithClientLogging(logging))
+		client.CallOptions.ListBackupPlans = append(client.CallOptions.ListBackupPlans, gax.WithClientLogging(logging))
+		client.CallOptions.GetBackupPlan = append(client.CallOptions.GetBackupPlan, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateBackupPlan = append(client.CallOptions.UpdateBackupPlan, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteBackupPlan = append(client.CallOptions.DeleteBackupPlan, gax.WithClientLogging(logging))
+		client.CallOptions.CreateBackupChannel = append(client.CallOptions.CreateBackupChannel, gax.WithClientLogging(logging))
+		client.CallOptions.ListBackupChannels = append(client.CallOptions.ListBackupChannels, gax.WithClientLogging(logging))
+		client.CallOptions.GetBackupChannel = append(client.CallOptions.GetBackupChannel, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateBackupChannel = append(client.CallOptions.UpdateBackupChannel, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteBackupChannel = append(client.CallOptions.DeleteBackupChannel, gax.WithClientLogging(logging))
+		client.CallOptions.ListBackupPlanBindings = append(client.CallOptions.ListBackupPlanBindings, gax.WithClientLogging(logging))
+		client.CallOptions.GetBackupPlanBinding = append(client.CallOptions.GetBackupPlanBinding, gax.WithClientLogging(logging))
+		client.CallOptions.CreateBackup = append(client.CallOptions.CreateBackup, gax.WithClientLogging(logging))
+		client.CallOptions.ListBackups = append(client.CallOptions.ListBackups, gax.WithClientLogging(logging))
+		client.CallOptions.GetBackup = append(client.CallOptions.GetBackup, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateBackup = append(client.CallOptions.UpdateBackup, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteBackup = append(client.CallOptions.DeleteBackup, gax.WithClientLogging(logging))
+		client.CallOptions.ListVolumeBackups = append(client.CallOptions.ListVolumeBackups, gax.WithClientLogging(logging))
+		client.CallOptions.GetVolumeBackup = append(client.CallOptions.GetVolumeBackup, gax.WithClientLogging(logging))
+		client.CallOptions.CreateRestorePlan = append(client.CallOptions.CreateRestorePlan, gax.WithClientLogging(logging))
+		client.CallOptions.ListRestorePlans = append(client.CallOptions.ListRestorePlans, gax.WithClientLogging(logging))
+		client.CallOptions.GetRestorePlan = append(client.CallOptions.GetRestorePlan, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateRestorePlan = append(client.CallOptions.UpdateRestorePlan, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteRestorePlan = append(client.CallOptions.DeleteRestorePlan, gax.WithClientLogging(logging))
+		client.CallOptions.CreateRestoreChannel = append(client.CallOptions.CreateRestoreChannel, gax.WithClientLogging(logging))
+		client.CallOptions.ListRestoreChannels = append(client.CallOptions.ListRestoreChannels, gax.WithClientLogging(logging))
+		client.CallOptions.GetRestoreChannel = append(client.CallOptions.GetRestoreChannel, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateRestoreChannel = append(client.CallOptions.UpdateRestoreChannel, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteRestoreChannel = append(client.CallOptions.DeleteRestoreChannel, gax.WithClientLogging(logging))
+		client.CallOptions.ListRestorePlanBindings = append(client.CallOptions.ListRestorePlanBindings, gax.WithClientLogging(logging))
+		client.CallOptions.GetRestorePlanBinding = append(client.CallOptions.GetRestorePlanBinding, gax.WithClientLogging(logging))
+		client.CallOptions.CreateRestore = append(client.CallOptions.CreateRestore, gax.WithClientLogging(logging))
+		client.CallOptions.ListRestores = append(client.CallOptions.ListRestores, gax.WithClientLogging(logging))
+		client.CallOptions.GetRestore = append(client.CallOptions.GetRestore, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateRestore = append(client.CallOptions.UpdateRestore, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteRestore = append(client.CallOptions.DeleteRestore, gax.WithClientLogging(logging))
+		client.CallOptions.ListVolumeRestores = append(client.CallOptions.ListVolumeRestores, gax.WithClientLogging(logging))
+		client.CallOptions.GetVolumeRestore = append(client.CallOptions.GetVolumeRestore, gax.WithClientLogging(logging))
+		client.CallOptions.GetBackupIndexDownloadUrl = append(client.CallOptions.GetBackupIndexDownloadUrl, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -1505,7 +1752,8 @@ func NewBackupForGKERESTClient(ctx context.Context, opts ...option.ClientOption)
 	}
 	c.LROClient = &opClient
 
-	return &BackupForGKEClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultBackupForGKERESTClientOptions() []option.ClientOption {
@@ -1550,9 +1798,6 @@ func (c *backupForGKEGRPCClient) CreateBackupPlan(ctx context.Context, req *gkeb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/CreateBackupPlan")
 	}
@@ -1580,9 +1825,6 @@ func (c *backupForGKEGRPCClient) ListBackupPlans(ctx context.Context, req *gkeba
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/ListBackupPlans")
 	}
@@ -1632,9 +1874,6 @@ func (c *backupForGKEGRPCClient) GetBackupPlan(ctx context.Context, req *gkeback
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/GetBackupPlan")
 	}
@@ -1683,9 +1922,6 @@ func (c *backupForGKEGRPCClient) DeleteBackupPlan(ctx context.Context, req *gkeb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/DeleteBackupPlan")
 	}
@@ -1713,9 +1949,6 @@ func (c *backupForGKEGRPCClient) CreateBackupChannel(ctx context.Context, req *g
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/CreateBackupChannel")
 	}
@@ -1743,9 +1976,6 @@ func (c *backupForGKEGRPCClient) ListBackupChannels(ctx context.Context, req *gk
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/ListBackupChannels")
 	}
@@ -1795,9 +2025,6 @@ func (c *backupForGKEGRPCClient) GetBackupChannel(ctx context.Context, req *gkeb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/GetBackupChannel")
 	}
@@ -1846,9 +2073,6 @@ func (c *backupForGKEGRPCClient) DeleteBackupChannel(ctx context.Context, req *g
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/DeleteBackupChannel")
 	}
@@ -1876,9 +2100,6 @@ func (c *backupForGKEGRPCClient) ListBackupPlanBindings(ctx context.Context, req
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/ListBackupPlanBindings")
 	}
@@ -1928,9 +2149,6 @@ func (c *backupForGKEGRPCClient) GetBackupPlanBinding(ctx context.Context, req *
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/GetBackupPlanBinding")
 	}
@@ -1952,9 +2170,6 @@ func (c *backupForGKEGRPCClient) CreateBackup(ctx context.Context, req *gkebacku
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/CreateBackup")
 	}
@@ -1982,9 +2197,6 @@ func (c *backupForGKEGRPCClient) ListBackups(ctx context.Context, req *gkebackup
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/ListBackups")
 	}
@@ -2034,9 +2246,6 @@ func (c *backupForGKEGRPCClient) GetBackup(ctx context.Context, req *gkebackuppb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/GetBackup")
 	}
@@ -2085,9 +2294,6 @@ func (c *backupForGKEGRPCClient) DeleteBackup(ctx context.Context, req *gkebacku
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/DeleteBackup")
 	}
@@ -2115,9 +2321,6 @@ func (c *backupForGKEGRPCClient) ListVolumeBackups(ctx context.Context, req *gke
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/ListVolumeBackups")
 	}
@@ -2167,9 +2370,6 @@ func (c *backupForGKEGRPCClient) GetVolumeBackup(ctx context.Context, req *gkeba
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/GetVolumeBackup")
 	}
@@ -2191,9 +2391,6 @@ func (c *backupForGKEGRPCClient) CreateRestorePlan(ctx context.Context, req *gke
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/CreateRestorePlan")
 	}
@@ -2221,9 +2418,6 @@ func (c *backupForGKEGRPCClient) ListRestorePlans(ctx context.Context, req *gkeb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/ListRestorePlans")
 	}
@@ -2273,9 +2467,6 @@ func (c *backupForGKEGRPCClient) GetRestorePlan(ctx context.Context, req *gkebac
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/GetRestorePlan")
 	}
@@ -2324,9 +2515,6 @@ func (c *backupForGKEGRPCClient) DeleteRestorePlan(ctx context.Context, req *gke
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/DeleteRestorePlan")
 	}
@@ -2354,9 +2542,6 @@ func (c *backupForGKEGRPCClient) CreateRestoreChannel(ctx context.Context, req *
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/CreateRestoreChannel")
 	}
@@ -2384,9 +2569,6 @@ func (c *backupForGKEGRPCClient) ListRestoreChannels(ctx context.Context, req *g
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/ListRestoreChannels")
 	}
@@ -2436,9 +2618,6 @@ func (c *backupForGKEGRPCClient) GetRestoreChannel(ctx context.Context, req *gke
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/GetRestoreChannel")
 	}
@@ -2487,9 +2666,6 @@ func (c *backupForGKEGRPCClient) DeleteRestoreChannel(ctx context.Context, req *
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/DeleteRestoreChannel")
 	}
@@ -2517,9 +2693,6 @@ func (c *backupForGKEGRPCClient) ListRestorePlanBindings(ctx context.Context, re
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/ListRestorePlanBindings")
 	}
@@ -2569,9 +2742,6 @@ func (c *backupForGKEGRPCClient) GetRestorePlanBinding(ctx context.Context, req 
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/GetRestorePlanBinding")
 	}
@@ -2593,9 +2763,6 @@ func (c *backupForGKEGRPCClient) CreateRestore(ctx context.Context, req *gkeback
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/CreateRestore")
 	}
@@ -2623,9 +2790,6 @@ func (c *backupForGKEGRPCClient) ListRestores(ctx context.Context, req *gkebacku
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/ListRestores")
 	}
@@ -2675,9 +2839,6 @@ func (c *backupForGKEGRPCClient) GetRestore(ctx context.Context, req *gkebackupp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/GetRestore")
 	}
@@ -2726,9 +2887,6 @@ func (c *backupForGKEGRPCClient) DeleteRestore(ctx context.Context, req *gkeback
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/DeleteRestore")
 	}
@@ -2756,9 +2914,6 @@ func (c *backupForGKEGRPCClient) ListVolumeRestores(ctx context.Context, req *gk
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/ListVolumeRestores")
 	}
@@ -2808,9 +2963,6 @@ func (c *backupForGKEGRPCClient) GetVolumeRestore(ctx context.Context, req *gkeb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/GetVolumeRestore")
 	}
@@ -2832,9 +2984,6 @@ func (c *backupForGKEGRPCClient) GetBackupIndexDownloadUrl(ctx context.Context, 
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetBackup()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/GetBackupIndexDownloadUrl")
 	}
@@ -2926,9 +3075,6 @@ func (c *backupForGKEGRPCClient) GetIamPolicy(ctx context.Context, req *iampb.Ge
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/GetIamPolicy")
 	}
@@ -2950,9 +3096,6 @@ func (c *backupForGKEGRPCClient) SetIamPolicy(ctx context.Context, req *iampb.Se
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/SetIamPolicy")
 	}
@@ -2974,9 +3117,6 @@ func (c *backupForGKEGRPCClient) TestIamPermissions(ctx context.Context, req *ia
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/TestIamPermissions")
 	}
@@ -3110,6 +3250,11 @@ func (c *backupForGKERESTClient) CreateBackupPlan(ctx context.Context, req *gkeb
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/backupPlans", req.GetParent())
 
 	params := url.Values{}
@@ -3124,13 +3269,11 @@ func (c *backupForGKERESTClient) CreateBackupPlan(ctx context.Context, req *gkeb
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/CreateBackupPlan")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/backupPlans")
 	}
+	opts = append((*c.CallOptions).CreateBackupPlan[0:len((*c.CallOptions).CreateBackupPlan):len((*c.CallOptions).CreateBackupPlan)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3171,6 +3314,11 @@ func (c *backupForGKERESTClient) CreateBackupPlan(ctx context.Context, req *gkeb
 
 // ListBackupPlans lists BackupPlans in a given location.
 func (c *backupForGKERESTClient) ListBackupPlans(ctx context.Context, req *gkebackuppb.ListBackupPlansRequest, opts ...gax.CallOption) *BackupPlanIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/ListBackupPlans")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/backupPlans")
+	}
+	opts = append((*c.CallOptions).ListBackupPlans[0:len((*c.CallOptions).ListBackupPlans):len((*c.CallOptions).ListBackupPlans)], opts...)
 	it := &BackupPlanIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3186,6 +3334,11 @@ func (c *backupForGKERESTClient) ListBackupPlans(ctx context.Context, req *gkeba
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/backupPlans", req.GetParent())
@@ -3208,7 +3361,10 @@ func (c *backupForGKERESTClient) ListBackupPlans(ctx context.Context, req *gkeba
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3218,6 +3374,7 @@ func (c *backupForGKERESTClient) ListBackupPlans(ctx context.Context, req *gkeba
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListBackupPlans")
@@ -3259,6 +3416,11 @@ func (c *backupForGKERESTClient) GetBackupPlan(ctx context.Context, req *gkeback
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -3272,9 +3434,6 @@ func (c *backupForGKERESTClient) GetBackupPlan(ctx context.Context, req *gkeback
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/GetBackupPlan")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/backupPlans/*}")
@@ -3323,6 +3482,11 @@ func (c *backupForGKERESTClient) UpdateBackupPlan(ctx context.Context, req *gkeb
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetBackupPlan().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetBackupPlan().GetName())
 
 	params := url.Values{}
@@ -3347,6 +3511,7 @@ func (c *backupForGKERESTClient) UpdateBackupPlan(ctx context.Context, req *gkeb
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/UpdateBackupPlan")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{backup_plan.name=projects/*/locations/*/backupPlans/*}")
 	}
+	opts = append((*c.CallOptions).UpdateBackupPlan[0:len((*c.CallOptions).UpdateBackupPlan):len((*c.CallOptions).UpdateBackupPlan)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3391,6 +3556,11 @@ func (c *backupForGKERESTClient) DeleteBackupPlan(ctx context.Context, req *gkeb
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -3407,13 +3577,11 @@ func (c *backupForGKERESTClient) DeleteBackupPlan(ctx context.Context, req *gkeb
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/DeleteBackupPlan")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/backupPlans/*}")
 	}
+	opts = append((*c.CallOptions).DeleteBackupPlan[0:len((*c.CallOptions).DeleteBackupPlan):len((*c.CallOptions).DeleteBackupPlan)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3465,6 +3633,11 @@ func (c *backupForGKERESTClient) CreateBackupChannel(ctx context.Context, req *g
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/backupChannels", req.GetParent())
 
 	params := url.Values{}
@@ -3481,13 +3654,11 @@ func (c *backupForGKERESTClient) CreateBackupChannel(ctx context.Context, req *g
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/CreateBackupChannel")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/backupChannels")
 	}
+	opts = append((*c.CallOptions).CreateBackupChannel[0:len((*c.CallOptions).CreateBackupChannel):len((*c.CallOptions).CreateBackupChannel)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3528,6 +3699,11 @@ func (c *backupForGKERESTClient) CreateBackupChannel(ctx context.Context, req *g
 
 // ListBackupChannels lists BackupChannels in a given location.
 func (c *backupForGKERESTClient) ListBackupChannels(ctx context.Context, req *gkebackuppb.ListBackupChannelsRequest, opts ...gax.CallOption) *BackupChannelIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/ListBackupChannels")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/backupChannels")
+	}
+	opts = append((*c.CallOptions).ListBackupChannels[0:len((*c.CallOptions).ListBackupChannels):len((*c.CallOptions).ListBackupChannels)], opts...)
 	it := &BackupChannelIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3543,6 +3719,11 @@ func (c *backupForGKERESTClient) ListBackupChannels(ctx context.Context, req *gk
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/backupChannels", req.GetParent())
@@ -3565,7 +3746,10 @@ func (c *backupForGKERESTClient) ListBackupChannels(ctx context.Context, req *gk
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3575,6 +3759,7 @@ func (c *backupForGKERESTClient) ListBackupChannels(ctx context.Context, req *gk
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListBackupChannels")
@@ -3616,6 +3801,11 @@ func (c *backupForGKERESTClient) GetBackupChannel(ctx context.Context, req *gkeb
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -3629,9 +3819,6 @@ func (c *backupForGKERESTClient) GetBackupChannel(ctx context.Context, req *gkeb
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/GetBackupChannel")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/backupChannels/*}")
@@ -3680,6 +3867,11 @@ func (c *backupForGKERESTClient) UpdateBackupChannel(ctx context.Context, req *g
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetBackupChannel().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetBackupChannel().GetName())
 
 	params := url.Values{}
@@ -3704,6 +3896,7 @@ func (c *backupForGKERESTClient) UpdateBackupChannel(ctx context.Context, req *g
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/UpdateBackupChannel")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{backup_channel.name=projects/*/locations/*/backupChannels/*}")
 	}
+	opts = append((*c.CallOptions).UpdateBackupChannel[0:len((*c.CallOptions).UpdateBackupChannel):len((*c.CallOptions).UpdateBackupChannel)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3748,6 +3941,11 @@ func (c *backupForGKERESTClient) DeleteBackupChannel(ctx context.Context, req *g
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -3767,13 +3965,11 @@ func (c *backupForGKERESTClient) DeleteBackupChannel(ctx context.Context, req *g
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/DeleteBackupChannel")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/backupChannels/*}")
 	}
+	opts = append((*c.CallOptions).DeleteBackupChannel[0:len((*c.CallOptions).DeleteBackupChannel):len((*c.CallOptions).DeleteBackupChannel)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3814,6 +4010,11 @@ func (c *backupForGKERESTClient) DeleteBackupChannel(ctx context.Context, req *g
 
 // ListBackupPlanBindings lists BackupPlanBindings in a given location.
 func (c *backupForGKERESTClient) ListBackupPlanBindings(ctx context.Context, req *gkebackuppb.ListBackupPlanBindingsRequest, opts ...gax.CallOption) *BackupPlanBindingIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/ListBackupPlanBindings")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/backupChannels/*}/backupPlanBindings")
+	}
+	opts = append((*c.CallOptions).ListBackupPlanBindings[0:len((*c.CallOptions).ListBackupPlanBindings):len((*c.CallOptions).ListBackupPlanBindings)], opts...)
 	it := &BackupPlanBindingIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3829,6 +4030,11 @@ func (c *backupForGKERESTClient) ListBackupPlanBindings(ctx context.Context, req
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/backupPlanBindings", req.GetParent())
@@ -3851,7 +4057,10 @@ func (c *backupForGKERESTClient) ListBackupPlanBindings(ctx context.Context, req
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3861,6 +4070,7 @@ func (c *backupForGKERESTClient) ListBackupPlanBindings(ctx context.Context, req
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListBackupPlanBindings")
@@ -3902,6 +4112,11 @@ func (c *backupForGKERESTClient) GetBackupPlanBinding(ctx context.Context, req *
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -3915,9 +4130,6 @@ func (c *backupForGKERESTClient) GetBackupPlanBinding(ctx context.Context, req *
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/GetBackupPlanBinding")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/backupChannels/*/backupPlanBindings/*}")
@@ -3966,6 +4178,11 @@ func (c *backupForGKERESTClient) CreateBackup(ctx context.Context, req *gkebacku
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/backups", req.GetParent())
 
 	params := url.Values{}
@@ -3982,13 +4199,11 @@ func (c *backupForGKERESTClient) CreateBackup(ctx context.Context, req *gkebacku
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/CreateBackup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/backupPlans/*}/backups")
 	}
+	opts = append((*c.CallOptions).CreateBackup[0:len((*c.CallOptions).CreateBackup):len((*c.CallOptions).CreateBackup)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4029,6 +4244,11 @@ func (c *backupForGKERESTClient) CreateBackup(ctx context.Context, req *gkebacku
 
 // ListBackups lists the Backups for a given BackupPlan.
 func (c *backupForGKERESTClient) ListBackups(ctx context.Context, req *gkebackuppb.ListBackupsRequest, opts ...gax.CallOption) *BackupIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/ListBackups")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/backupPlans/*}/backups")
+	}
+	opts = append((*c.CallOptions).ListBackups[0:len((*c.CallOptions).ListBackups):len((*c.CallOptions).ListBackups)], opts...)
 	it := &BackupIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4044,6 +4264,11 @@ func (c *backupForGKERESTClient) ListBackups(ctx context.Context, req *gkebackup
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/backups", req.GetParent())
@@ -4069,7 +4294,10 @@ func (c *backupForGKERESTClient) ListBackups(ctx context.Context, req *gkebackup
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4079,6 +4307,7 @@ func (c *backupForGKERESTClient) ListBackups(ctx context.Context, req *gkebackup
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListBackups")
@@ -4120,6 +4349,11 @@ func (c *backupForGKERESTClient) GetBackup(ctx context.Context, req *gkebackuppb
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -4133,9 +4367,6 @@ func (c *backupForGKERESTClient) GetBackup(ctx context.Context, req *gkebackuppb
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/GetBackup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/backupPlans/*/backups/*}")
@@ -4184,6 +4415,11 @@ func (c *backupForGKERESTClient) UpdateBackup(ctx context.Context, req *gkebacku
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetBackup().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetBackup().GetName())
 
 	params := url.Values{}
@@ -4208,6 +4444,7 @@ func (c *backupForGKERESTClient) UpdateBackup(ctx context.Context, req *gkebacku
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/UpdateBackup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{backup.name=projects/*/locations/*/backupPlans/*/backups/*}")
 	}
+	opts = append((*c.CallOptions).UpdateBackup[0:len((*c.CallOptions).UpdateBackup):len((*c.CallOptions).UpdateBackup)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4252,6 +4489,11 @@ func (c *backupForGKERESTClient) DeleteBackup(ctx context.Context, req *gkebacku
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -4271,13 +4513,11 @@ func (c *backupForGKERESTClient) DeleteBackup(ctx context.Context, req *gkebacku
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/DeleteBackup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/backupPlans/*/backups/*}")
 	}
+	opts = append((*c.CallOptions).DeleteBackup[0:len((*c.CallOptions).DeleteBackup):len((*c.CallOptions).DeleteBackup)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4318,6 +4558,11 @@ func (c *backupForGKERESTClient) DeleteBackup(ctx context.Context, req *gkebacku
 
 // ListVolumeBackups lists the VolumeBackups for a given Backup.
 func (c *backupForGKERESTClient) ListVolumeBackups(ctx context.Context, req *gkebackuppb.ListVolumeBackupsRequest, opts ...gax.CallOption) *VolumeBackupIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/ListVolumeBackups")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/backupPlans/*/backups/*}/volumeBackups")
+	}
+	opts = append((*c.CallOptions).ListVolumeBackups[0:len((*c.CallOptions).ListVolumeBackups):len((*c.CallOptions).ListVolumeBackups)], opts...)
 	it := &VolumeBackupIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4333,6 +4578,11 @@ func (c *backupForGKERESTClient) ListVolumeBackups(ctx context.Context, req *gke
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/volumeBackups", req.GetParent())
@@ -4355,7 +4605,10 @@ func (c *backupForGKERESTClient) ListVolumeBackups(ctx context.Context, req *gke
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4365,6 +4618,7 @@ func (c *backupForGKERESTClient) ListVolumeBackups(ctx context.Context, req *gke
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListVolumeBackups")
@@ -4406,6 +4660,11 @@ func (c *backupForGKERESTClient) GetVolumeBackup(ctx context.Context, req *gkeba
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -4419,9 +4678,6 @@ func (c *backupForGKERESTClient) GetVolumeBackup(ctx context.Context, req *gkeba
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/GetVolumeBackup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/backupPlans/*/backups/*/volumeBackups/*}")
@@ -4470,6 +4726,11 @@ func (c *backupForGKERESTClient) CreateRestorePlan(ctx context.Context, req *gke
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/restorePlans", req.GetParent())
 
 	params := url.Values{}
@@ -4484,13 +4745,11 @@ func (c *backupForGKERESTClient) CreateRestorePlan(ctx context.Context, req *gke
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/CreateRestorePlan")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/restorePlans")
 	}
+	opts = append((*c.CallOptions).CreateRestorePlan[0:len((*c.CallOptions).CreateRestorePlan):len((*c.CallOptions).CreateRestorePlan)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4531,6 +4790,11 @@ func (c *backupForGKERESTClient) CreateRestorePlan(ctx context.Context, req *gke
 
 // ListRestorePlans lists RestorePlans in a given location.
 func (c *backupForGKERESTClient) ListRestorePlans(ctx context.Context, req *gkebackuppb.ListRestorePlansRequest, opts ...gax.CallOption) *RestorePlanIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/ListRestorePlans")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/restorePlans")
+	}
+	opts = append((*c.CallOptions).ListRestorePlans[0:len((*c.CallOptions).ListRestorePlans):len((*c.CallOptions).ListRestorePlans)], opts...)
 	it := &RestorePlanIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4546,6 +4810,11 @@ func (c *backupForGKERESTClient) ListRestorePlans(ctx context.Context, req *gkeb
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/restorePlans", req.GetParent())
@@ -4568,7 +4837,10 @@ func (c *backupForGKERESTClient) ListRestorePlans(ctx context.Context, req *gkeb
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4578,6 +4850,7 @@ func (c *backupForGKERESTClient) ListRestorePlans(ctx context.Context, req *gkeb
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListRestorePlans")
@@ -4619,6 +4892,11 @@ func (c *backupForGKERESTClient) GetRestorePlan(ctx context.Context, req *gkebac
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -4632,9 +4910,6 @@ func (c *backupForGKERESTClient) GetRestorePlan(ctx context.Context, req *gkebac
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/GetRestorePlan")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/restorePlans/*}")
@@ -4683,6 +4958,11 @@ func (c *backupForGKERESTClient) UpdateRestorePlan(ctx context.Context, req *gke
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetRestorePlan().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetRestorePlan().GetName())
 
 	params := url.Values{}
@@ -4707,6 +4987,7 @@ func (c *backupForGKERESTClient) UpdateRestorePlan(ctx context.Context, req *gke
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/UpdateRestorePlan")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{restore_plan.name=projects/*/locations/*/restorePlans/*}")
 	}
+	opts = append((*c.CallOptions).UpdateRestorePlan[0:len((*c.CallOptions).UpdateRestorePlan):len((*c.CallOptions).UpdateRestorePlan)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4751,6 +5032,11 @@ func (c *backupForGKERESTClient) DeleteRestorePlan(ctx context.Context, req *gke
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -4770,13 +5056,11 @@ func (c *backupForGKERESTClient) DeleteRestorePlan(ctx context.Context, req *gke
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/DeleteRestorePlan")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/restorePlans/*}")
 	}
+	opts = append((*c.CallOptions).DeleteRestorePlan[0:len((*c.CallOptions).DeleteRestorePlan):len((*c.CallOptions).DeleteRestorePlan)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4828,6 +5112,11 @@ func (c *backupForGKERESTClient) CreateRestoreChannel(ctx context.Context, req *
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/restoreChannels", req.GetParent())
 
 	params := url.Values{}
@@ -4844,13 +5133,11 @@ func (c *backupForGKERESTClient) CreateRestoreChannel(ctx context.Context, req *
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/CreateRestoreChannel")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/restoreChannels")
 	}
+	opts = append((*c.CallOptions).CreateRestoreChannel[0:len((*c.CallOptions).CreateRestoreChannel):len((*c.CallOptions).CreateRestoreChannel)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4891,6 +5178,11 @@ func (c *backupForGKERESTClient) CreateRestoreChannel(ctx context.Context, req *
 
 // ListRestoreChannels lists RestoreChannels in a given location.
 func (c *backupForGKERESTClient) ListRestoreChannels(ctx context.Context, req *gkebackuppb.ListRestoreChannelsRequest, opts ...gax.CallOption) *RestoreChannelIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/ListRestoreChannels")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/restoreChannels")
+	}
+	opts = append((*c.CallOptions).ListRestoreChannels[0:len((*c.CallOptions).ListRestoreChannels):len((*c.CallOptions).ListRestoreChannels)], opts...)
 	it := &RestoreChannelIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4906,6 +5198,11 @@ func (c *backupForGKERESTClient) ListRestoreChannels(ctx context.Context, req *g
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/restoreChannels", req.GetParent())
@@ -4928,7 +5225,10 @@ func (c *backupForGKERESTClient) ListRestoreChannels(ctx context.Context, req *g
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4938,6 +5238,7 @@ func (c *backupForGKERESTClient) ListRestoreChannels(ctx context.Context, req *g
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListRestoreChannels")
@@ -4979,6 +5280,11 @@ func (c *backupForGKERESTClient) GetRestoreChannel(ctx context.Context, req *gke
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -4992,9 +5298,6 @@ func (c *backupForGKERESTClient) GetRestoreChannel(ctx context.Context, req *gke
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/GetRestoreChannel")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/restoreChannels/*}")
@@ -5043,6 +5346,11 @@ func (c *backupForGKERESTClient) UpdateRestoreChannel(ctx context.Context, req *
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetRestoreChannel().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetRestoreChannel().GetName())
 
 	params := url.Values{}
@@ -5067,6 +5375,7 @@ func (c *backupForGKERESTClient) UpdateRestoreChannel(ctx context.Context, req *
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/UpdateRestoreChannel")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{restore_channel.name=projects/*/locations/*/restoreChannels/*}")
 	}
+	opts = append((*c.CallOptions).UpdateRestoreChannel[0:len((*c.CallOptions).UpdateRestoreChannel):len((*c.CallOptions).UpdateRestoreChannel)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5111,6 +5420,11 @@ func (c *backupForGKERESTClient) DeleteRestoreChannel(ctx context.Context, req *
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -5127,13 +5441,11 @@ func (c *backupForGKERESTClient) DeleteRestoreChannel(ctx context.Context, req *
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/DeleteRestoreChannel")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/restoreChannels/*}")
 	}
+	opts = append((*c.CallOptions).DeleteRestoreChannel[0:len((*c.CallOptions).DeleteRestoreChannel):len((*c.CallOptions).DeleteRestoreChannel)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5174,6 +5486,11 @@ func (c *backupForGKERESTClient) DeleteRestoreChannel(ctx context.Context, req *
 
 // ListRestorePlanBindings lists RestorePlanBindings in a given location.
 func (c *backupForGKERESTClient) ListRestorePlanBindings(ctx context.Context, req *gkebackuppb.ListRestorePlanBindingsRequest, opts ...gax.CallOption) *RestorePlanBindingIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/ListRestorePlanBindings")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/restoreChannels/*}/restorePlanBindings")
+	}
+	opts = append((*c.CallOptions).ListRestorePlanBindings[0:len((*c.CallOptions).ListRestorePlanBindings):len((*c.CallOptions).ListRestorePlanBindings)], opts...)
 	it := &RestorePlanBindingIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5189,6 +5506,11 @@ func (c *backupForGKERESTClient) ListRestorePlanBindings(ctx context.Context, re
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/restorePlanBindings", req.GetParent())
@@ -5211,7 +5533,10 @@ func (c *backupForGKERESTClient) ListRestorePlanBindings(ctx context.Context, re
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5221,6 +5546,7 @@ func (c *backupForGKERESTClient) ListRestorePlanBindings(ctx context.Context, re
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListRestorePlanBindings")
@@ -5262,6 +5588,11 @@ func (c *backupForGKERESTClient) GetRestorePlanBinding(ctx context.Context, req 
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -5275,9 +5606,6 @@ func (c *backupForGKERESTClient) GetRestorePlanBinding(ctx context.Context, req 
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/GetRestorePlanBinding")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/restoreChannels/*/restorePlanBindings/*}")
@@ -5326,6 +5654,11 @@ func (c *backupForGKERESTClient) CreateRestore(ctx context.Context, req *gkeback
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/restores", req.GetParent())
 
 	params := url.Values{}
@@ -5340,13 +5673,11 @@ func (c *backupForGKERESTClient) CreateRestore(ctx context.Context, req *gkeback
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/CreateRestore")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/restorePlans/*}/restores")
 	}
+	opts = append((*c.CallOptions).CreateRestore[0:len((*c.CallOptions).CreateRestore):len((*c.CallOptions).CreateRestore)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5387,6 +5718,11 @@ func (c *backupForGKERESTClient) CreateRestore(ctx context.Context, req *gkeback
 
 // ListRestores lists the Restores for a given RestorePlan.
 func (c *backupForGKERESTClient) ListRestores(ctx context.Context, req *gkebackuppb.ListRestoresRequest, opts ...gax.CallOption) *RestoreIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/ListRestores")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/restorePlans/*}/restores")
+	}
+	opts = append((*c.CallOptions).ListRestores[0:len((*c.CallOptions).ListRestores):len((*c.CallOptions).ListRestores)], opts...)
 	it := &RestoreIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5402,6 +5738,11 @@ func (c *backupForGKERESTClient) ListRestores(ctx context.Context, req *gkebacku
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/restores", req.GetParent())
@@ -5424,7 +5765,10 @@ func (c *backupForGKERESTClient) ListRestores(ctx context.Context, req *gkebacku
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5434,6 +5778,7 @@ func (c *backupForGKERESTClient) ListRestores(ctx context.Context, req *gkebacku
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListRestores")
@@ -5475,6 +5820,11 @@ func (c *backupForGKERESTClient) GetRestore(ctx context.Context, req *gkebackupp
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -5488,9 +5838,6 @@ func (c *backupForGKERESTClient) GetRestore(ctx context.Context, req *gkebackupp
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/GetRestore")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/restorePlans/*/restores/*}")
@@ -5539,6 +5886,11 @@ func (c *backupForGKERESTClient) UpdateRestore(ctx context.Context, req *gkeback
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetRestore().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetRestore().GetName())
 
 	params := url.Values{}
@@ -5563,6 +5915,7 @@ func (c *backupForGKERESTClient) UpdateRestore(ctx context.Context, req *gkeback
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/UpdateRestore")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{restore.name=projects/*/locations/*/restorePlans/*/restores/*}")
 	}
+	opts = append((*c.CallOptions).UpdateRestore[0:len((*c.CallOptions).UpdateRestore):len((*c.CallOptions).UpdateRestore)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5607,6 +5960,11 @@ func (c *backupForGKERESTClient) DeleteRestore(ctx context.Context, req *gkeback
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -5626,13 +5984,11 @@ func (c *backupForGKERESTClient) DeleteRestore(ctx context.Context, req *gkeback
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/DeleteRestore")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/restorePlans/*/restores/*}")
 	}
+	opts = append((*c.CallOptions).DeleteRestore[0:len((*c.CallOptions).DeleteRestore):len((*c.CallOptions).DeleteRestore)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5673,6 +6029,11 @@ func (c *backupForGKERESTClient) DeleteRestore(ctx context.Context, req *gkeback
 
 // ListVolumeRestores lists the VolumeRestores for a given Restore.
 func (c *backupForGKERESTClient) ListVolumeRestores(ctx context.Context, req *gkebackuppb.ListVolumeRestoresRequest, opts ...gax.CallOption) *VolumeRestoreIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/ListVolumeRestores")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/restorePlans/*/restores/*}/volumeRestores")
+	}
+	opts = append((*c.CallOptions).ListVolumeRestores[0:len((*c.CallOptions).ListVolumeRestores):len((*c.CallOptions).ListVolumeRestores)], opts...)
 	it := &VolumeRestoreIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5688,6 +6049,11 @@ func (c *backupForGKERESTClient) ListVolumeRestores(ctx context.Context, req *gk
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/volumeRestores", req.GetParent())
@@ -5710,7 +6076,10 @@ func (c *backupForGKERESTClient) ListVolumeRestores(ctx context.Context, req *gk
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5720,6 +6089,7 @@ func (c *backupForGKERESTClient) ListVolumeRestores(ctx context.Context, req *gk
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListVolumeRestores")
@@ -5761,6 +6131,11 @@ func (c *backupForGKERESTClient) GetVolumeRestore(ctx context.Context, req *gkeb
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -5774,9 +6149,6 @@ func (c *backupForGKERESTClient) GetVolumeRestore(ctx context.Context, req *gkeb
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/GetVolumeRestore")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/restorePlans/*/restores/*/volumeRestores/*}")
@@ -5818,6 +6190,11 @@ func (c *backupForGKERESTClient) GetBackupIndexDownloadUrl(ctx context.Context, 
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetBackup(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:getBackupIndexDownloadUrl", req.GetBackup())
 
 	params := url.Values{}
@@ -5831,9 +6208,6 @@ func (c *backupForGKERESTClient) GetBackupIndexDownloadUrl(ctx context.Context, 
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkebackup.googleapis.com/%v", req.GetBackup()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkebackup.v1.BackupForGKE/GetBackupIndexDownloadUrl")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{backup=projects/*/locations/*/backupPlans/*/backups/*}:getBackupIndexDownloadUrl")
@@ -5873,6 +6247,11 @@ func (c *backupForGKERESTClient) GetBackupIndexDownloadUrl(ctx context.Context, 
 func (c *backupForGKERESTClient) GetLocation(ctx context.Context, req *locationpb.GetLocationRequest, opts ...gax.CallOption) (*locationpb.Location, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -5925,6 +6304,11 @@ func (c *backupForGKERESTClient) GetLocation(ctx context.Context, req *locationp
 
 // ListLocations lists information about the supported locations for this service.
 func (c *backupForGKERESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5940,6 +6324,11 @@ func (c *backupForGKERESTClient) ListLocations(ctx context.Context, req *locatio
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/locations", req.GetName())
@@ -5959,7 +6348,10 @@ func (c *backupForGKERESTClient) ListLocations(ctx context.Context, req *locatio
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5969,6 +6361,7 @@ func (c *backupForGKERESTClient) ListLocations(ctx context.Context, req *locatio
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -6011,6 +6404,11 @@ func (c *backupForGKERESTClient) GetIamPolicy(ctx context.Context, req *iampb.Ge
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:getIamPolicy", req.GetResource())
 
 	params := url.Values{}
@@ -6027,9 +6425,6 @@ func (c *backupForGKERESTClient) GetIamPolicy(ctx context.Context, req *iampb.Ge
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/GetIamPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{resource=projects/*/locations/*/backupPlans/*}:getIamPolicy")
@@ -6081,6 +6476,11 @@ func (c *backupForGKERESTClient) SetIamPolicy(ctx context.Context, req *iampb.Se
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:setIamPolicy", req.GetResource())
 
 	params := url.Values{}
@@ -6094,9 +6494,6 @@ func (c *backupForGKERESTClient) SetIamPolicy(ctx context.Context, req *iampb.Se
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/SetIamPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{resource=projects/*/locations/*/backupPlans/*}:setIamPolicy")
@@ -6150,6 +6547,11 @@ func (c *backupForGKERESTClient) TestIamPermissions(ctx context.Context, req *ia
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:testIamPermissions", req.GetResource())
 
 	params := url.Values{}
@@ -6163,9 +6565,6 @@ func (c *backupForGKERESTClient) TestIamPermissions(ctx context.Context, req *ia
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/TestIamPermissions")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{resource=projects/*/locations/*/backupPlans/*}:testIamPermissions")
@@ -6213,6 +6612,11 @@ func (c *backupForGKERESTClient) CancelOperation(ctx context.Context, req *longr
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:cancel", req.GetName())
 
 	params := url.Values{}
@@ -6230,6 +6634,7 @@ func (c *backupForGKERESTClient) CancelOperation(ctx context.Context, req *longr
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -6252,6 +6657,11 @@ func (c *backupForGKERESTClient) DeleteOperation(ctx context.Context, req *longr
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -6269,6 +6679,7 @@ func (c *backupForGKERESTClient) DeleteOperation(ctx context.Context, req *longr
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -6289,6 +6700,11 @@ func (c *backupForGKERESTClient) DeleteOperation(ctx context.Context, req *longr
 func (c *backupForGKERESTClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -6341,6 +6757,11 @@ func (c *backupForGKERESTClient) GetOperation(ctx context.Context, req *longrunn
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *backupForGKERESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6356,6 +6777,11 @@ func (c *backupForGKERESTClient) ListOperations(ctx context.Context, req *longru
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/operations", req.GetName())
@@ -6378,7 +6804,10 @@ func (c *backupForGKERESTClient) ListOperations(ctx context.Context, req *longru
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -6388,6 +6817,7 @@ func (c *backupForGKERESTClient) ListOperations(ctx context.Context, req *longru
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

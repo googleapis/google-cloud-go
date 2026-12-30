@@ -494,10 +494,57 @@ func NewSampleQueryClient(ctx context.Context, opts ...option.ClientOption) (*Sa
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "discoveryengine",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/discoveryengine/apiv1alpha",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "discoveryengine.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetSampleQuery = append(client.CallOptions.GetSampleQuery, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSampleQueries = append(client.CallOptions.ListSampleQueries, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSampleQuery = append(client.CallOptions.CreateSampleQuery, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSampleQuery = append(client.CallOptions.UpdateSampleQuery, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSampleQuery = append(client.CallOptions.DeleteSampleQuery, gax.WithClientTracing(tracing))
+		client.CallOptions.ImportSampleQueries = append(client.CallOptions.ImportSampleQueries, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "discoveryengine",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/discoveryengine/apiv1alpha",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "discoveryengine.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetSampleQuery = append(client.CallOptions.GetSampleQuery, gax.WithClientLogging(logging))
+		client.CallOptions.ListSampleQueries = append(client.CallOptions.ListSampleQueries, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSampleQuery = append(client.CallOptions.CreateSampleQuery, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSampleQuery = append(client.CallOptions.UpdateSampleQuery, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSampleQuery = append(client.CallOptions.DeleteSampleQuery, gax.WithClientLogging(logging))
+		client.CallOptions.ImportSampleQueries = append(client.CallOptions.ImportSampleQueries, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -579,11 +626,11 @@ func NewSampleQueryRESTClient(ctx context.Context, opts ...option.ClientOption) 
 		return nil, err
 	}
 
-	callOpts := defaultSampleQueryRESTCallOptions()
+	client := SampleQueryClient{CallOptions: defaultSampleQueryRESTCallOptions()}
 	c := &sampleQueryRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -600,20 +647,64 @@ func NewSampleQueryRESTClient(ctx context.Context, opts ...option.ClientOption) 
 			}),
 		)
 
-		callOpts.GetSampleQuery = append(callOpts.GetSampleQuery, gax.WithClientMetrics(metrics))
-		callOpts.ListSampleQueries = append(callOpts.ListSampleQueries, gax.WithClientMetrics(metrics))
-		callOpts.CreateSampleQuery = append(callOpts.CreateSampleQuery, gax.WithClientMetrics(metrics))
-		callOpts.UpdateSampleQuery = append(callOpts.UpdateSampleQuery, gax.WithClientMetrics(metrics))
-		callOpts.DeleteSampleQuery = append(callOpts.DeleteSampleQuery, gax.WithClientMetrics(metrics))
-		callOpts.ImportSampleQueries = append(callOpts.ImportSampleQueries, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSampleQuery = append(client.CallOptions.GetSampleQuery, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSampleQueries = append(client.CallOptions.ListSampleQueries, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateSampleQuery = append(client.CallOptions.CreateSampleQuery, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSampleQuery = append(client.CallOptions.UpdateSampleQuery, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteSampleQuery = append(client.CallOptions.DeleteSampleQuery, gax.WithClientMetrics(metrics))
+		client.CallOptions.ImportSampleQueries = append(client.CallOptions.ImportSampleQueries, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "discoveryengine",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/discoveryengine/apiv1alpha",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "discoveryengine.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetSampleQuery = append(client.CallOptions.GetSampleQuery, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSampleQueries = append(client.CallOptions.ListSampleQueries, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSampleQuery = append(client.CallOptions.CreateSampleQuery, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSampleQuery = append(client.CallOptions.UpdateSampleQuery, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSampleQuery = append(client.CallOptions.DeleteSampleQuery, gax.WithClientTracing(tracing))
+		client.CallOptions.ImportSampleQueries = append(client.CallOptions.ImportSampleQueries, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "discoveryengine",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/discoveryengine/apiv1alpha",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "discoveryengine.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetSampleQuery = append(client.CallOptions.GetSampleQuery, gax.WithClientLogging(logging))
+		client.CallOptions.ListSampleQueries = append(client.CallOptions.ListSampleQueries, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSampleQuery = append(client.CallOptions.CreateSampleQuery, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSampleQuery = append(client.CallOptions.UpdateSampleQuery, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSampleQuery = append(client.CallOptions.DeleteSampleQuery, gax.WithClientLogging(logging))
+		client.CallOptions.ImportSampleQueries = append(client.CallOptions.ImportSampleQueries, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -621,7 +712,8 @@ func NewSampleQueryRESTClient(ctx context.Context, opts ...option.ClientOption) 
 	}
 	c.LROClient = &opClient
 
-	return &SampleQueryClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultSampleQueryRESTClientOptions() []option.ClientOption {
@@ -666,9 +758,6 @@ func (c *sampleQueryGRPCClient) GetSampleQuery(ctx context.Context, req *discove
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//discoveryengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.discoveryengine.v1alpha.SampleQueryService/GetSampleQuery")
 	}
@@ -690,9 +779,6 @@ func (c *sampleQueryGRPCClient) ListSampleQueries(ctx context.Context, req *disc
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//discoveryengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.discoveryengine.v1alpha.SampleQueryService/ListSampleQueries")
 	}
@@ -742,9 +828,6 @@ func (c *sampleQueryGRPCClient) CreateSampleQuery(ctx context.Context, req *disc
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//discoveryengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.discoveryengine.v1alpha.SampleQueryService/CreateSampleQuery")
 	}
@@ -787,9 +870,6 @@ func (c *sampleQueryGRPCClient) DeleteSampleQuery(ctx context.Context, req *disc
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//discoveryengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.discoveryengine.v1alpha.SampleQueryService/DeleteSampleQuery")
 	}
@@ -807,9 +887,6 @@ func (c *sampleQueryGRPCClient) ImportSampleQueries(ctx context.Context, req *di
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//discoveryengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.discoveryengine.v1alpha.SampleQueryService/ImportSampleQueries")
 	}
@@ -925,6 +1002,11 @@ func (c *sampleQueryRESTClient) GetSampleQuery(ctx context.Context, req *discove
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1alpha/%v", req.GetName())
 
 	params := url.Values{}
@@ -938,9 +1020,6 @@ func (c *sampleQueryRESTClient) GetSampleQuery(ctx context.Context, req *discove
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//discoveryengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.discoveryengine.v1alpha.SampleQueryService/GetSampleQuery")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{name=projects/*/locations/*/sampleQuerySets/*/sampleQueries/*}")
@@ -979,6 +1058,11 @@ func (c *sampleQueryRESTClient) GetSampleQuery(ctx context.Context, req *discove
 // ListSampleQueries gets a list of
 // SampleQuerys.
 func (c *sampleQueryRESTClient) ListSampleQueries(ctx context.Context, req *discoveryenginepb.ListSampleQueriesRequest, opts ...gax.CallOption) *SampleQueryIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.discoveryengine.v1alpha.SampleQueryService/ListSampleQueries")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{parent=projects/*/locations/*/sampleQuerySets/*}/sampleQueries")
+	}
+	opts = append((*c.CallOptions).ListSampleQueries[0:len((*c.CallOptions).ListSampleQueries):len((*c.CallOptions).ListSampleQueries)], opts...)
 	it := &SampleQueryIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -996,6 +1080,11 @@ func (c *sampleQueryRESTClient) ListSampleQueries(ctx context.Context, req *disc
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1alpha/%v/sampleQueries", req.GetParent())
 
 		params := url.Values{}
@@ -1010,7 +1099,10 @@ func (c *sampleQueryRESTClient) ListSampleQueries(ctx context.Context, req *disc
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1020,6 +1112,7 @@ func (c *sampleQueryRESTClient) ListSampleQueries(ctx context.Context, req *disc
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSampleQueries")
@@ -1068,6 +1161,11 @@ func (c *sampleQueryRESTClient) CreateSampleQuery(ctx context.Context, req *disc
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1alpha/%v/sampleQueries", req.GetParent())
 
 	params := url.Values{}
@@ -1082,9 +1180,6 @@ func (c *sampleQueryRESTClient) CreateSampleQuery(ctx context.Context, req *disc
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//discoveryengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.discoveryengine.v1alpha.SampleQueryService/CreateSampleQuery")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{parent=projects/*/locations/*/sampleQuerySets/*}/sampleQueries")
@@ -1131,6 +1226,11 @@ func (c *sampleQueryRESTClient) UpdateSampleQuery(ctx context.Context, req *disc
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetSampleQuery().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1alpha/%v", req.GetSampleQuery().GetName())
@@ -1194,6 +1294,11 @@ func (c *sampleQueryRESTClient) DeleteSampleQuery(ctx context.Context, req *disc
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1alpha/%v", req.GetName())
 
 	params := url.Values{}
@@ -1207,13 +1312,11 @@ func (c *sampleQueryRESTClient) DeleteSampleQuery(ctx context.Context, req *disc
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//discoveryengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.discoveryengine.v1alpha.SampleQueryService/DeleteSampleQuery")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{name=projects/*/locations/*/sampleQuerySets/*/sampleQueries/*}")
 	}
+	opts = append((*c.CallOptions).DeleteSampleQuery[0:len((*c.CallOptions).DeleteSampleQuery):len((*c.CallOptions).DeleteSampleQuery)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1248,6 +1351,11 @@ func (c *sampleQueryRESTClient) ImportSampleQueries(ctx context.Context, req *di
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1alpha/%v/sampleQueries:import", req.GetParent())
 
 	params := url.Values{}
@@ -1261,13 +1369,11 @@ func (c *sampleQueryRESTClient) ImportSampleQueries(ctx context.Context, req *di
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//discoveryengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.discoveryengine.v1alpha.SampleQueryService/ImportSampleQueries")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{parent=projects/*/locations/*/sampleQuerySets/*}/sampleQueries:import")
 	}
+	opts = append((*c.CallOptions).ImportSampleQueries[0:len((*c.CallOptions).ImportSampleQueries):len((*c.CallOptions).ImportSampleQueries)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1318,6 +1424,11 @@ func (c *sampleQueryRESTClient) CancelOperation(ctx context.Context, req *longru
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1alpha/%v:cancel", req.GetName())
 
 	params := url.Values{}
@@ -1335,6 +1446,7 @@ func (c *sampleQueryRESTClient) CancelOperation(ctx context.Context, req *longru
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{name=projects/*/locations/*/collections/*/dataStores/*/branches/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1355,6 +1467,11 @@ func (c *sampleQueryRESTClient) CancelOperation(ctx context.Context, req *longru
 func (c *sampleQueryRESTClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1alpha/%v", req.GetName())
@@ -1407,6 +1524,11 @@ func (c *sampleQueryRESTClient) GetOperation(ctx context.Context, req *longrunni
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *sampleQueryRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{name=projects/*/locations/*/collections/*/dataConnector}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1422,6 +1544,11 @@ func (c *sampleQueryRESTClient) ListOperations(ctx context.Context, req *longrun
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1alpha/%v/operations", req.GetName())
@@ -1444,7 +1571,10 @@ func (c *sampleQueryRESTClient) ListOperations(ctx context.Context, req *longrun
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1454,6 +1584,7 @@ func (c *sampleQueryRESTClient) ListOperations(ctx context.Context, req *longrun
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

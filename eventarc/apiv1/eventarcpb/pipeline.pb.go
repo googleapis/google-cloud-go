@@ -860,11 +860,11 @@ type Pipeline_Destination_HttpEndpoint struct {
 	//
 	// To construct the HTTP request payload and the value of the content-type
 	// HTTP header, the payload format is defined as follows:
-	//  1. Use the output_payload_format_type on the Pipeline.Destination if it
-	//     is set, else:
-	//  2. Use the input_payload_format_type on the Pipeline if it is set,
-	//     else:
-	//  3. Treat the payload as opaque binary data.
+	// 1) Use the output_payload_format_type on the Pipeline.Destination if it
+	//    is set, else:
+	// 2) Use the input_payload_format_type on the Pipeline if it is set,
+	//    else:
+	// 3) Treat the payload as opaque binary data.
 	//
 	// The `data` field of the message is converted to the payload format or
 	// left as-is for case 3) and then attached as the payload of the HTTP
@@ -923,12 +923,10 @@ type Pipeline_Destination_HttpEndpoint struct {
 	// request:
 	//
 	// ```
-	//
-	//	{
-	//	  "headers": headers.merge({"new-header-key": "new-header-value"}),
-	//	  "body": "new-body"
-	//	}
-	//
+	// {
+	//   "headers": headers.merge({"new-header-key": "new-header-value"}),
+	//   "body": "new-body"
+	// }
 	// ```
 	// - The default binding for the message payload can be accessed using the
 	// `body` variable. It conatins a string representation of the message
@@ -938,77 +936,77 @@ type Pipeline_Destination_HttpEndpoint struct {
 	//
 	// Additionally, the following CEL extension functions are provided for
 	// use in this CEL expression:
-	//   - toBase64Url:
-	//     map.toBase64Url() -> string
-	//   - Converts a CelValue to a base64url encoded string
-	//   - toJsonString: map.toJsonString() -> string
-	//   - Converts a CelValue to a JSON string
-	//   - merge:
-	//     map1.merge(map2) -> map3
-	//   - Merges the passed CEL map with the existing CEL map the
+	// - toBase64Url:
+	//   map.toBase64Url() -> string
+	//     - Converts a CelValue to a base64url encoded string
+	// - toJsonString: map.toJsonString() -> string
+	//     - Converts a CelValue to a JSON string
+	// - merge:
+	//   map1.merge(map2) -> map3
+	//     - Merges the passed CEL map with the existing CEL map the
 	//     function is applied to.
-	//   - If the same key exists in both maps, if the key's value is type
+	//     - If the same key exists in both maps, if the key's value is type
 	//     map both maps are merged else the value from the passed map is
 	//     used.
-	//   - denormalize:
-	//     map.denormalize() -> map
-	//   - Denormalizes a CEL map such that every value of type map or key
+	// - denormalize:
+	//   map.denormalize() -> map
+	//     - Denormalizes a CEL map such that every value of type map or key
 	//     in the map is expanded to return a single level map.
-	//   - The resulting keys are "." separated indices of the map keys.
-	//   - For example:
-	//     {
-	//     "a": 1,
-	//     "b": {
-	//     "c": 2,
-	//     "d": 3
-	//     }
-	//     "e": [4, 5]
-	//     }
-	//     .denormalize()
-	//     -> {
-	//     "a": 1,
-	//     "b.c": 2,
-	//     "b.d": 3,
-	//     "e.0": 4,
-	//     "e.1": 5
-	//     }
-	//   - setField:
-	//     map.setField(key, value) -> message
-	//   - Sets the field of the message with the given key to the
+	//     - The resulting keys are "." separated indices of the map keys.
+	//     - For example:
+	//       {
+	//         "a": 1,
+	//         "b": {
+	//           "c": 2,
+	//           "d": 3
+	//         }
+	//         "e": [4, 5]
+	//       }
+	//       .denormalize()
+	//       -> {
+	//         "a": 1,
+	//         "b.c": 2,
+	//         "b.d": 3,
+	//         "e.0": 4,
+	//         "e.1": 5
+	//       }
+	// - setField:
+	//   map.setField(key, value) -> message
+	//     - Sets the field of the message with the given key to the
 	//     given value.
-	//   - If the field is not present it will be added.
-	//   - If the field is present it will be overwritten.
-	//   - The key can be a dot separated path to set a field in a nested
+	//     - If the field is not present it will be added.
+	//     - If the field is present it will be overwritten.
+	//     - The key can be a dot separated path to set a field in a nested
 	//     message.
-	//   - Key must be of type string.
-	//   - Value may be any valid type.
-	//   - removeFields:
-	//     map.removeFields([key1, key2, ...]) -> message
-	//   - Removes the fields of the map with the given keys.
-	//   - The keys can be a dot separated path to remove a field in a
+	//     - Key must be of type string.
+	//     - Value may be any valid type.
+	// - removeFields:
+	//   map.removeFields([key1, key2, ...]) -> message
+	//     - Removes the fields of the map with the given keys.
+	//     - The keys can be a dot separated path to remove a field in a
 	//     nested message.
-	//   - If a key is not found it will be ignored.
-	//   - Keys must be of type string.
-	//   - toMap:
-	//     [map1, map2, ...].toMap() -> map
-	//   - Converts a CEL list of CEL maps to a single CEL map
-	//   - toCloudEventJsonWithPayloadFormat:
-	//     message.toCloudEventJsonWithPayloadFormat() -> map
-	//   - Converts a message to the corresponding structure of JSON
+	//     - If a key is not found it will be ignored.
+	//     - Keys must be of type string.
+	// - toMap:
+	//   [map1, map2, ...].toMap() -> map
+	//     - Converts a CEL list of CEL maps to a single CEL map
+	// - toCloudEventJsonWithPayloadFormat:
+	//   message.toCloudEventJsonWithPayloadFormat() -> map
+	//     - Converts a message to the corresponding structure of JSON
 	//     format for CloudEvents.
-	//   - It converts `data` to destination payload format
+	//     - It converts `data` to destination payload format
 	//     specified in `output_payload_format`. If `output_payload_format` is
 	//     not set, the data will remain unchanged.
-	//   - It also sets the corresponding datacontenttype of
+	//     - It also sets the corresponding datacontenttype of
 	//     the CloudEvent, as indicated by
 	//     `output_payload_format`. If no
 	//     `output_payload_format` is set it will use the value of the
 	//     "datacontenttype" attribute on the CloudEvent if present, else
 	//     remove "datacontenttype" attribute.
-	//   - This function expects that the content of the message will
+	//     - This function expects that the content of the message will
 	//     adhere to the standard CloudEvent format. If it doesn't then this
 	//     function will fail.
-	//   - The result is a CEL map that corresponds to the JSON
+	//     - The result is a CEL map that corresponds to the JSON
 	//     representation of the CloudEvent. To convert that data to a JSON
 	//     string it can be chained with the toJsonString function.
 	//
@@ -1299,77 +1297,77 @@ type Pipeline_Mediation_Transformation struct {
 	// Optional. The CEL expression template to apply to transform messages.
 	// The following CEL extension functions are provided for
 	// use in this CEL expression:
-	//   - merge:
-	//     map1.merge(map2) -> map3
-	//   - Merges the passed CEL map with the existing CEL map the
+	// - merge:
+	//   map1.merge(map2) -> map3
+	//     - Merges the passed CEL map with the existing CEL map the
 	//     function is applied to.
-	//   - If the same key exists in both maps, if the key's value is type
+	//     - If the same key exists in both maps, if the key's value is type
 	//     map both maps are merged else the value from the passed map is
 	//     used.
-	//   - denormalize:
-	//     map.denormalize() -> map
-	//   - Denormalizes a CEL map such that every value of type map or key
+	// - denormalize:
+	//   map.denormalize() -> map
+	//     - Denormalizes a CEL map such that every value of type map or key
 	//     in the map is expanded to return a single level map.
-	//   - The resulting keys are "." separated indices of the map keys.
-	//   - For example:
-	//     {
-	//     "a": 1,
-	//     "b": {
-	//     "c": 2,
-	//     "d": 3
-	//     }
-	//     "e": [4, 5]
-	//     }
-	//     .denormalize()
-	//     -> {
-	//     "a": 1,
-	//     "b.c": 2,
-	//     "b.d": 3,
-	//     "e.0": 4,
-	//     "e.1": 5
-	//     }
-	//   - setField:
-	//     map.setField(key, value) -> message
-	//   - Sets the field of the message with the given key to the
+	//     - The resulting keys are "." separated indices of the map keys.
+	//     - For example:
+	//       {
+	//         "a": 1,
+	//         "b": {
+	//           "c": 2,
+	//           "d": 3
+	//         }
+	//         "e": [4, 5]
+	//       }
+	//       .denormalize()
+	//       -> {
+	//         "a": 1,
+	//         "b.c": 2,
+	//         "b.d": 3,
+	//         "e.0": 4,
+	//         "e.1": 5
+	//       }
+	// - setField:
+	//   map.setField(key, value) -> message
+	//     - Sets the field of the message with the given key to the
 	//     given value.
-	//   - If the field is not present it will be added.
-	//   - If the field is present it will be overwritten.
-	//   - The key can be a dot separated path to set a field in a nested
+	//     - If the field is not present it will be added.
+	//     - If the field is present it will be overwritten.
+	//     - The key can be a dot separated path to set a field in a nested
 	//     message.
-	//   - Key must be of type string.
-	//   - Value may be any valid type.
-	//   - removeFields:
-	//     map.removeFields([key1, key2, ...]) -> message
-	//   - Removes the fields of the map with the given keys.
-	//   - The keys can be a dot separated path to remove a field in a
+	//     - Key must be of type string.
+	//     - Value may be any valid type.
+	// - removeFields:
+	//   map.removeFields([key1, key2, ...]) -> message
+	//     - Removes the fields of the map with the given keys.
+	//     - The keys can be a dot separated path to remove a field in a
 	//     nested message.
-	//   - If a key is not found it will be ignored.
-	//   - Keys must be of type string.
-	//   - toMap:
-	//     [map1, map2, ...].toMap() -> map
-	//   - Converts a CEL list of CEL maps to a single CEL map
-	//   - toDestinationPayloadFormat():
-	//     message.data.toDestinationPayloadFormat() -> string or bytes
-	//   - Converts the message data to the destination payload format
+	//     - If a key is not found it will be ignored.
+	//     - Keys must be of type string.
+	// - toMap:
+	//   [map1, map2, ...].toMap() -> map
+	//     - Converts a CEL list of CEL maps to a single CEL map
+	// - toDestinationPayloadFormat():
+	//   message.data.toDestinationPayloadFormat() -> string or bytes
+	//     - Converts the message data to the destination payload format
 	//     specified in Pipeline.Destination.output_payload_format
-	//   - This function is meant to be applied to the message.data field.
-	//   - If the destination payload format is not set, the function will
+	//     - This function is meant to be applied to the message.data field.
+	//     - If the destination payload format is not set, the function will
 	//     return the message data unchanged.
-	//   - toCloudEventJsonWithPayloadFormat:
-	//     message.toCloudEventJsonWithPayloadFormat() -> map
-	//   - Converts a message to the corresponding structure of JSON
+	// - toCloudEventJsonWithPayloadFormat:
+	//   message.toCloudEventJsonWithPayloadFormat() -> map
+	//     - Converts a message to the corresponding structure of JSON
 	//     format for CloudEvents
-	//   - This function applies toDestinationPayloadFormat() to the
+	//     - This function applies toDestinationPayloadFormat() to the
 	//     message data. It also sets the corresponding datacontenttype of
 	//     the CloudEvent, as indicated by
 	//     Pipeline.Destination.output_payload_format. If no
 	//     output_payload_format is set it will use the existing
 	//     datacontenttype on the CloudEvent if present, else leave
 	//     datacontenttype absent.
-	//   - This function expects that the content of the message will
+	//     - This function expects that the content of the message will
 	//     adhere to the standard CloudEvent format. If it doesn't then this
 	//     function will fail.
-	//   - The result is a CEL map that corresponds to the JSON
+	//     - The result is a CEL map that corresponds to the JSON
 	//     representation of the CloudEvent. To convert that data to a JSON
 	//     string it can be chained with the toJsonString function.
 	TransformationTemplate string `protobuf:"bytes,1,opt,name=transformation_template,json=transformationTemplate,proto3" json:"transformation_template,omitempty"`
@@ -1418,84 +1416,84 @@ var File_google_cloud_eventarc_v1_pipeline_proto protoreflect.FileDescriptor
 
 const file_google_cloud_eventarc_v1_pipeline_proto_rawDesc = "" +
 	"\n" +
-	"'google/cloud/eventarc/v1/pipeline.proto\x12\x18google.cloud.eventarc.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a-google/cloud/eventarc/v1/logging_config.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xb8\x1c\n" +
-	"\bPipeline\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12@\n" +
-	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12K\n" +
-	"\x06labels\x18\x04 \x03(\v2..google.cloud.eventarc.v1.Pipeline.LabelsEntryB\x03\xe0A\x01R\x06labels\x12\x1d\n" +
-	"\x03uid\x18\x05 \x01(\tB\v\xe0A\x03\xe2\x8c\xcf\xd7\b\x02\b\x01R\x03uid\x12Z\n" +
-	"\vannotations\x18\x06 \x03(\v23.google.cloud.eventarc.v1.Pipeline.AnnotationsEntryB\x03\xe0A\x01R\vannotations\x12&\n" +
-	"\fdisplay_name\x18\a \x01(\tB\x03\xe0A\x01R\vdisplayName\x12W\n" +
-	"\fdestinations\x18\b \x03(\v2..google.cloud.eventarc.v1.Pipeline.DestinationB\x03\xe0A\x02R\fdestinations\x12Q\n" +
+	"'google/cloud/eventarc/v1/pipeline.proto\x12\x18google.cloud.eventarc.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a-google/cloud/eventarc/v1/logging_config.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe1\x1c\n" +
+	"\bPipeline\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12A\n" +
+	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12L\n" +
+	"\x06labels\x18\x04 \x03(\v2..google.cloud.eventarc.v1.Pipeline.LabelsEntryB\x04\xe2A\x01\x01R\x06labels\x12\x1e\n" +
+	"\x03uid\x18\x05 \x01(\tB\f\xe2A\x01\x03\xe2\x8c\xcf\xd7\b\x02\b\x01R\x03uid\x12[\n" +
+	"\vannotations\x18\x06 \x03(\v23.google.cloud.eventarc.v1.Pipeline.AnnotationsEntryB\x04\xe2A\x01\x01R\vannotations\x12'\n" +
+	"\fdisplay_name\x18\a \x01(\tB\x04\xe2A\x01\x01R\vdisplayName\x12X\n" +
+	"\fdestinations\x18\b \x03(\v2..google.cloud.eventarc.v1.Pipeline.DestinationB\x04\xe2A\x01\x02R\fdestinations\x12R\n" +
 	"\n" +
-	"mediations\x18\t \x03(\v2,.google.cloud.eventarc.v1.Pipeline.MediationB\x03\xe0A\x01R\n" +
-	"mediations\x12Q\n" +
+	"mediations\x18\t \x03(\v2,.google.cloud.eventarc.v1.Pipeline.MediationB\x04\xe2A\x01\x01R\n" +
+	"mediations\x12R\n" +
 	"\x0fcrypto_key_name\x18\n" +
-	" \x01(\tB)\xe0A\x01\xfaA#\n" +
-	"!cloudkms.googleapis.com/CryptoKeyR\rcryptoKeyName\x12n\n" +
-	"\x14input_payload_format\x18\v \x01(\v27.google.cloud.eventarc.v1.Pipeline.MessagePayloadFormatB\x03\xe0A\x01R\x12inputPayloadFormat\x12S\n" +
-	"\x0elogging_config\x18\f \x01(\v2'.google.cloud.eventarc.v1.LoggingConfigB\x03\xe0A\x01R\rloggingConfig\x12V\n" +
-	"\fretry_policy\x18\r \x01(\v2..google.cloud.eventarc.v1.Pipeline.RetryPolicyB\x03\xe0A\x01R\vretryPolicy\x12\x17\n" +
-	"\x04etag\x18c \x01(\tB\x03\xe0A\x03R\x04etag\x12(\n" +
-	"\rsatisfies_pzs\x18\x0e \x01(\bB\x03\xe0A\x03R\fsatisfiesPzs\x1a\xd9\x03\n" +
-	"\x14MessagePayloadFormat\x12i\n" +
-	"\bprotobuf\x18\x01 \x01(\v2F.google.cloud.eventarc.v1.Pipeline.MessagePayloadFormat.ProtobufFormatB\x03\xe0A\x01H\x00R\bprotobuf\x12]\n" +
-	"\x04avro\x18\x02 \x01(\v2B.google.cloud.eventarc.v1.Pipeline.MessagePayloadFormat.AvroFormatB\x03\xe0A\x01H\x00R\x04avro\x12]\n" +
-	"\x04json\x18\x03 \x01(\v2B.google.cloud.eventarc.v1.Pipeline.MessagePayloadFormat.JsonFormatB\x03\xe0A\x01H\x00R\x04json\x1a\f\n" +
+	" \x01(\tB*\xe2A\x01\x01\xfaA#\n" +
+	"!cloudkms.googleapis.com/CryptoKeyR\rcryptoKeyName\x12o\n" +
+	"\x14input_payload_format\x18\v \x01(\v27.google.cloud.eventarc.v1.Pipeline.MessagePayloadFormatB\x04\xe2A\x01\x01R\x12inputPayloadFormat\x12T\n" +
+	"\x0elogging_config\x18\f \x01(\v2'.google.cloud.eventarc.v1.LoggingConfigB\x04\xe2A\x01\x01R\rloggingConfig\x12W\n" +
+	"\fretry_policy\x18\r \x01(\v2..google.cloud.eventarc.v1.Pipeline.RetryPolicyB\x04\xe2A\x01\x01R\vretryPolicy\x12\x18\n" +
+	"\x04etag\x18c \x01(\tB\x04\xe2A\x01\x03R\x04etag\x12)\n" +
+	"\rsatisfies_pzs\x18\x0e \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzs\x1a\xde\x03\n" +
+	"\x14MessagePayloadFormat\x12j\n" +
+	"\bprotobuf\x18\x01 \x01(\v2F.google.cloud.eventarc.v1.Pipeline.MessagePayloadFormat.ProtobufFormatB\x04\xe2A\x01\x01H\x00R\bprotobuf\x12^\n" +
+	"\x04avro\x18\x02 \x01(\v2B.google.cloud.eventarc.v1.Pipeline.MessagePayloadFormat.AvroFormatB\x04\xe2A\x01\x01H\x00R\x04avro\x12^\n" +
+	"\x04json\x18\x03 \x01(\v2B.google.cloud.eventarc.v1.Pipeline.MessagePayloadFormat.JsonFormatB\x04\xe2A\x01\x01H\x00R\x04json\x1a\f\n" +
 	"\n" +
-	"JsonFormat\x1aB\n" +
-	"\x0eProtobufFormat\x120\n" +
-	"\x11schema_definition\x18\x01 \x01(\tB\x03\xe0A\x01R\x10schemaDefinition\x1a>\n" +
+	"JsonFormat\x1aC\n" +
+	"\x0eProtobufFormat\x121\n" +
+	"\x11schema_definition\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\x10schemaDefinition\x1a?\n" +
 	"\n" +
-	"AvroFormat\x120\n" +
-	"\x11schema_definition\x18\x01 \x01(\tB\x03\xe0A\x01R\x10schemaDefinitionB\x06\n" +
-	"\x04kind\x1a\xc4\v\n" +
-	"\vDestination\x12h\n" +
-	"\x0enetwork_config\x18\x01 \x01(\v2<.google.cloud.eventarc.v1.Pipeline.Destination.NetworkConfigB\x03\xe0A\x01R\rnetworkConfig\x12g\n" +
-	"\rhttp_endpoint\x18\x02 \x01(\v2;.google.cloud.eventarc.v1.Pipeline.Destination.HttpEndpointB\x03\xe0A\x01H\x00R\fhttpEndpoint\x12G\n" +
-	"\bworkflow\x18\x03 \x01(\tB)\xe0A\x01\xfaA#\n" +
-	"!workflows.googleapis.com/WorkflowH\x00R\bworkflow\x12M\n" +
-	"\vmessage_bus\x18\x04 \x01(\tB*\xe0A\x01\xfaA$\n" +
+	"AvroFormat\x121\n" +
+	"\x11schema_definition\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\x10schemaDefinitionB\x06\n" +
+	"\x04kind\x1a\xd4\v\n" +
+	"\vDestination\x12i\n" +
+	"\x0enetwork_config\x18\x01 \x01(\v2<.google.cloud.eventarc.v1.Pipeline.Destination.NetworkConfigB\x04\xe2A\x01\x01R\rnetworkConfig\x12h\n" +
+	"\rhttp_endpoint\x18\x02 \x01(\v2;.google.cloud.eventarc.v1.Pipeline.Destination.HttpEndpointB\x04\xe2A\x01\x01H\x00R\fhttpEndpoint\x12H\n" +
+	"\bworkflow\x18\x03 \x01(\tB*\xe2A\x01\x01\xfaA#\n" +
+	"!workflows.googleapis.com/WorkflowH\x00R\bworkflow\x12N\n" +
+	"\vmessage_bus\x18\x04 \x01(\tB+\xe2A\x01\x01\xfaA$\n" +
 	"\"eventarc.googleapis.com/MessageBusH\x00R\n" +
-	"messageBus\x12;\n" +
-	"\x05topic\x18\b \x01(\tB#\xe0A\x01\xfaA\x1d\n" +
-	"\x1bpubsub.googleapis.com/TopicH\x00R\x05topic\x12}\n" +
-	"\x15authentication_config\x18\x05 \x01(\v2C.google.cloud.eventarc.v1.Pipeline.Destination.AuthenticationConfigB\x03\xe0A\x01R\x14authenticationConfig\x12p\n" +
-	"\x15output_payload_format\x18\x06 \x01(\v27.google.cloud.eventarc.v1.Pipeline.MessagePayloadFormatB\x03\xe0A\x01R\x13outputPayloadFormat\x1ap\n" +
-	"\rNetworkConfig\x12_\n" +
-	"\x12network_attachment\x18\x01 \x01(\tB0\xe0A\x02\xfaA*\n" +
-	"(compute.googleapis.com/NetworkAttachmentR\x11networkAttachment\x1ad\n" +
-	"\fHttpEndpoint\x12\x15\n" +
-	"\x03uri\x18\x01 \x01(\tB\x03\xe0A\x02R\x03uri\x12=\n" +
-	"\x18message_binding_template\x18\x03 \x01(\tB\x03\xe0A\x01R\x16messageBindingTemplate\x1a\xa9\x04\n" +
-	"\x14AuthenticationConfig\x12u\n" +
-	"\vgoogle_oidc\x18\x01 \x01(\v2M.google.cloud.eventarc.v1.Pipeline.Destination.AuthenticationConfig.OidcTokenB\x03\xe0A\x01H\x00R\n" +
-	"googleOidc\x12v\n" +
-	"\voauth_token\x18\x02 \x01(\v2N.google.cloud.eventarc.v1.Pipeline.Destination.AuthenticationConfig.OAuthTokenB\x03\xe0A\x01H\x00R\n" +
-	"oauthToken\x1a\x80\x01\n" +
-	"\tOidcToken\x12R\n" +
-	"\x0fservice_account\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!iam.googleapis.com/ServiceAccountR\x0eserviceAccount\x12\x1f\n" +
-	"\baudience\x18\x02 \x01(\tB\x03\xe0A\x01R\baudience\x1a{\n" +
+	"messageBus\x12<\n" +
+	"\x05topic\x18\b \x01(\tB$\xe2A\x01\x01\xfaA\x1d\n" +
+	"\x1bpubsub.googleapis.com/TopicH\x00R\x05topic\x12~\n" +
+	"\x15authentication_config\x18\x05 \x01(\v2C.google.cloud.eventarc.v1.Pipeline.Destination.AuthenticationConfigB\x04\xe2A\x01\x01R\x14authenticationConfig\x12q\n" +
+	"\x15output_payload_format\x18\x06 \x01(\v27.google.cloud.eventarc.v1.Pipeline.MessagePayloadFormatB\x04\xe2A\x01\x01R\x13outputPayloadFormat\x1aq\n" +
+	"\rNetworkConfig\x12`\n" +
+	"\x12network_attachment\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
+	"(compute.googleapis.com/NetworkAttachmentR\x11networkAttachment\x1af\n" +
+	"\fHttpEndpoint\x12\x16\n" +
+	"\x03uri\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x03uri\x12>\n" +
+	"\x18message_binding_template\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\x16messageBindingTemplate\x1a\xaf\x04\n" +
+	"\x14AuthenticationConfig\x12v\n" +
+	"\vgoogle_oidc\x18\x01 \x01(\v2M.google.cloud.eventarc.v1.Pipeline.Destination.AuthenticationConfig.OidcTokenB\x04\xe2A\x01\x01H\x00R\n" +
+	"googleOidc\x12w\n" +
+	"\voauth_token\x18\x02 \x01(\v2N.google.cloud.eventarc.v1.Pipeline.Destination.AuthenticationConfig.OAuthTokenB\x04\xe2A\x01\x01H\x00R\n" +
+	"oauthToken\x1a\x82\x01\n" +
+	"\tOidcToken\x12S\n" +
+	"\x0fservice_account\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!iam.googleapis.com/ServiceAccountR\x0eserviceAccount\x12 \n" +
+	"\baudience\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\baudience\x1a}\n" +
 	"\n" +
-	"OAuthToken\x12R\n" +
-	"\x0fservice_account\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!iam.googleapis.com/ServiceAccountR\x0eserviceAccount\x12\x19\n" +
-	"\x05scope\x18\x02 \x01(\tB\x03\xe0A\x01R\x05scopeB\"\n" +
+	"OAuthToken\x12S\n" +
+	"\x0fservice_account\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!iam.googleapis.com/ServiceAccountR\x0eserviceAccount\x12\x1a\n" +
+	"\x05scope\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x05scopeB\"\n" +
 	" authentication_method_descriptorB\x18\n" +
-	"\x16destination_descriptor\x1a\xdf\x01\n" +
-	"\tMediation\x12j\n" +
-	"\x0etransformation\x18\x01 \x01(\v2;.google.cloud.eventarc.v1.Pipeline.Mediation.TransformationB\x03\xe0A\x01H\x00R\x0etransformation\x1aN\n" +
-	"\x0eTransformation\x12<\n" +
-	"\x17transformation_template\x18\x01 \x01(\tB\x03\xe0A\x01R\x16transformationTemplateB\x16\n" +
-	"\x14mediation_descriptor\x1a\xc5\x01\n" +
-	"\vRetryPolicy\x12&\n" +
-	"\fmax_attempts\x18\x01 \x01(\x05B\x03\xe0A\x01R\vmaxAttempts\x12F\n" +
-	"\x0fmin_retry_delay\x18\x02 \x01(\v2\x19.google.protobuf.DurationB\x03\xe0A\x01R\rminRetryDelay\x12F\n" +
-	"\x0fmax_retry_delay\x18\x03 \x01(\v2\x19.google.protobuf.DurationB\x03\xe0A\x01R\rmaxRetryDelay\x1a9\n" +
+	"\x16destination_descriptor\x1a\xe1\x01\n" +
+	"\tMediation\x12k\n" +
+	"\x0etransformation\x18\x01 \x01(\v2;.google.cloud.eventarc.v1.Pipeline.Mediation.TransformationB\x04\xe2A\x01\x01H\x00R\x0etransformation\x1aO\n" +
+	"\x0eTransformation\x12=\n" +
+	"\x17transformation_template\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\x16transformationTemplateB\x16\n" +
+	"\x14mediation_descriptor\x1a\xc8\x01\n" +
+	"\vRetryPolicy\x12'\n" +
+	"\fmax_attempts\x18\x01 \x01(\x05B\x04\xe2A\x01\x01R\vmaxAttempts\x12G\n" +
+	"\x0fmin_retry_delay\x18\x02 \x01(\v2\x19.google.protobuf.DurationB\x04\xe2A\x01\x01R\rminRetryDelay\x12G\n" +
+	"\x0fmax_retry_delay\x18\x03 \x01(\v2\x19.google.protobuf.DurationB\x04\xe2A\x01\x01R\rmaxRetryDelay\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a>\n" +

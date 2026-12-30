@@ -172,31 +172,31 @@ type PurgeProductsRequest struct {
 	//
 	// Supported syntax:
 	//
-	//   - Comparators (">", "<", ">=", "<=", "=").
-	//     Examples:
-	//   - create_time <= "2015-02-13T17:05:46Z"
-	//   - availability = "IN_STOCK"
+	// * Comparators (">", "<", ">=", "<=", "=").
+	//   Examples:
+	//   * create_time <= "2015-02-13T17:05:46Z"
+	//   * availability = "IN_STOCK"
 	//
-	//   - Conjunctions ("AND")
-	//     Examples:
-	//   - create_time <= "2015-02-13T17:05:46Z" AND availability = "PREORDER"
+	// * Conjunctions ("AND")
+	//   Examples:
+	//   * create_time <= "2015-02-13T17:05:46Z" AND availability = "PREORDER"
 	//
-	//   - Disjunctions ("OR")
-	//     Examples:
-	//   - create_time <= "2015-02-13T17:05:46Z" OR availability = "IN_STOCK"
+	// * Disjunctions ("OR")
+	//   Examples:
+	//   * create_time <= "2015-02-13T17:05:46Z" OR availability = "IN_STOCK"
 	//
-	//   - Can support nested queries.
-	//     Examples:
-	//   - (create_time <= "2015-02-13T17:05:46Z" AND availability = "PREORDER")
-	//     OR (create_time >= "2015-02-14T13:03:32Z" AND availability = "IN_STOCK")
+	// * Can support nested queries.
+	//   Examples:
+	//   * (create_time <= "2015-02-13T17:05:46Z" AND availability = "PREORDER")
+	//   OR (create_time >= "2015-02-14T13:03:32Z" AND availability = "IN_STOCK")
 	//
 	// * Filter Limits:
-	//   - Filter should not contain more than 6 conditions.
-	//   - Max nesting depth should not exceed 2 levels.
+	//   * Filter should not contain more than 6 conditions.
+	//   * Max nesting depth should not exceed 2 levels.
 	//
 	// Examples queries:
-	//   - Delete back order products created before a timestamp.
-	//     create_time <= "2015-02-13T17:05:46Z" OR availability = "BACKORDER"
+	// * Delete back order products created before a timestamp.
+	//   create_time <= "2015-02-13T17:05:46Z" OR availability = "BACKORDER"
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Actually perform the purge.
 	// If `force` is set to false, the method will return the expected purge count
@@ -329,21 +329,21 @@ type PurgeUserEventsRequest struct {
 	//
 	// * `eventType`: Double quoted
 	// [UserEvent.event_type][google.cloud.retail.v2.UserEvent.event_type] string.
-	//   - `eventTime`: in ISO 8601 "zulu" format.
-	//   - `visitorId`: Double quoted string. Specifying this will delete all
-	//     events associated with a visitor.
-	//   - `userId`: Double quoted string. Specifying this will delete all events
-	//     associated with a user.
+	// * `eventTime`: in ISO 8601 "zulu" format.
+	// * `visitorId`: Double quoted string. Specifying this will delete all
+	//   events associated with a visitor.
+	// * `userId`: Double quoted string. Specifying this will delete all events
+	//   associated with a user.
 	//
 	// Examples:
 	//
-	//   - Deleting all events in a time range:
-	//     `eventTime > "2012-04-23T18:25:43.511Z"
-	//     eventTime < "2012-04-23T18:30:43.511Z"`
-	//   - Deleting specific eventType in time range:
-	//     `eventTime > "2012-04-23T18:25:43.511Z" eventType = "detail-page-view"`
-	//   - Deleting all events for a specific visitor:
-	//     `visitorId = "visitor1024"`
+	// * Deleting all events in a time range:
+	//   `eventTime > "2012-04-23T18:25:43.511Z"
+	//   eventTime < "2012-04-23T18:30:43.511Z"`
+	// * Deleting specific eventType in time range:
+	//   `eventTime > "2012-04-23T18:25:43.511Z" eventType = "detail-page-view"`
+	// * Deleting all events for a specific visitor:
+	//   `visitorId = "visitor1024"`
 	//
 	// The filtering fields are assumed to have an implicit AND.
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
@@ -466,21 +466,21 @@ const file_google_cloud_retail_v2_purge_config_proto_rawDesc = "" +
 	"\vupdate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"updateTime\x12#\n" +
 	"\rsuccess_count\x18\x03 \x01(\x03R\fsuccessCount\x12#\n" +
-	"\rfailure_count\x18\x04 \x01(\x03R\ffailureCount\"\x87\x01\n" +
-	"\x14PurgeProductsRequest\x12<\n" +
-	"\x06parent\x18\x01 \x01(\tB$\xe0A\x02\xfaA\x1e\n" +
-	"\x1cretail.googleapis.com/BranchR\x06parent\x12\x1b\n" +
-	"\x06filter\x18\x02 \x01(\tB\x03\xe0A\x02R\x06filter\x12\x14\n" +
+	"\rfailure_count\x18\x04 \x01(\x03R\ffailureCount\"\x89\x01\n" +
+	"\x14PurgeProductsRequest\x12=\n" +
+	"\x06parent\x18\x01 \x01(\tB%\xe2A\x01\x02\xfaA\x1e\n" +
+	"\x1cretail.googleapis.com/BranchR\x06parent\x12\x1c\n" +
+	"\x06filter\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x06filter\x12\x14\n" +
 	"\x05force\x18\x03 \x01(\bR\x05force\"\x7f\n" +
 	"\x15PurgeProductsResponse\x12\x1f\n" +
 	"\vpurge_count\x18\x01 \x01(\x03R\n" +
 	"purgeCount\x12E\n" +
 	"\fpurge_sample\x18\x02 \x03(\tB\"\xfaA\x1f\n" +
-	"\x1dretail.googleapis.com/ProductR\vpurgeSample\"\x8a\x01\n" +
-	"\x16PurgeUserEventsRequest\x12=\n" +
-	"\x06parent\x18\x01 \x01(\tB%\xe0A\x02\xfaA\x1f\n" +
-	"\x1dretail.googleapis.com/CatalogR\x06parent\x12\x1b\n" +
-	"\x06filter\x18\x02 \x01(\tB\x03\xe0A\x02R\x06filter\x12\x14\n" +
+	"\x1dretail.googleapis.com/ProductR\vpurgeSample\"\x8c\x01\n" +
+	"\x16PurgeUserEventsRequest\x12>\n" +
+	"\x06parent\x18\x01 \x01(\tB&\xe2A\x01\x02\xfaA\x1f\n" +
+	"\x1dretail.googleapis.com/CatalogR\x06parent\x12\x1c\n" +
+	"\x06filter\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x06filter\x12\x14\n" +
 	"\x05force\x18\x03 \x01(\bR\x05force\"I\n" +
 	"\x17PurgeUserEventsResponse\x12.\n" +
 	"\x13purged_events_count\x18\x01 \x01(\x03R\x11purgedEventsCountB\xbb\x01\n" +

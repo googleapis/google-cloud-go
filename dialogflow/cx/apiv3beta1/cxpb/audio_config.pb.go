@@ -162,13 +162,13 @@ const (
 	SpeechModelVariant_USE_STANDARD SpeechModelVariant = 2
 	// Use an enhanced model variant:
 	//
-	//   - If an enhanced variant does not exist for the given
-	//     [model][google.cloud.dialogflow.cx.v3beta1.InputAudioConfig.model] and
-	//     request language, Dialogflow falls back to the standard variant.
+	// * If an enhanced variant does not exist for the given
+	//   [model][google.cloud.dialogflow.cx.v3beta1.InputAudioConfig.model] and
+	//   request language, Dialogflow falls back to the standard variant.
 	//
-	//     The [Cloud Speech
-	//     documentation](https://cloud.google.com/speech-to-text/docs/enhanced-models)
-	//     describes which models have enhanced variants.
+	//   The [Cloud Speech
+	//   documentation](https://cloud.google.com/speech-to-text/docs/enhanced-models)
+	//   describes which models have enhanced variants.
 	SpeechModelVariant_USE_ENHANCED SpeechModelVariant = 3
 )
 
@@ -900,17 +900,17 @@ type TextToSpeechSettings struct {
 	//
 	// These settings affect:
 	//
-	//   - The [phone
-	//     gateway](https://cloud.google.com/dialogflow/cx/docs/concept/integration/phone-gateway)
-	//     synthesize configuration set via
-	//     [Agent.text_to_speech_settings][google.cloud.dialogflow.cx.v3beta1.Agent.text_to_speech_settings].
+	//  - The [phone
+	//  gateway](https://cloud.google.com/dialogflow/cx/docs/concept/integration/phone-gateway)
+	//    synthesize configuration set via
+	//    [Agent.text_to_speech_settings][google.cloud.dialogflow.cx.v3beta1.Agent.text_to_speech_settings].
 	//
-	//   - How speech is synthesized when invoking
-	//     [session][google.cloud.dialogflow.cx.v3beta1.Sessions] APIs.
-	//     [Agent.text_to_speech_settings][google.cloud.dialogflow.cx.v3beta1.Agent.text_to_speech_settings]
-	//     only applies if
-	//     [OutputAudioConfig.synthesize_speech_config][google.cloud.dialogflow.cx.v3beta1.OutputAudioConfig.synthesize_speech_config]
-	//     is not specified.
+	//  - How speech is synthesized when invoking
+	//  [session][google.cloud.dialogflow.cx.v3beta1.Sessions] APIs.
+	//    [Agent.text_to_speech_settings][google.cloud.dialogflow.cx.v3beta1.Agent.text_to_speech_settings]
+	//    only applies if
+	//    [OutputAudioConfig.synthesize_speech_config][google.cloud.dialogflow.cx.v3beta1.OutputAudioConfig.synthesize_speech_config]
+	//    is not specified.
 	SynthesizeSpeechConfigs map[string]*SynthesizeSpeechConfig `protobuf:"bytes,1,rep,name=synthesize_speech_configs,json=synthesizeSpeechConfigs,proto3" json:"synthesize_speech_configs,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields           protoimpl.UnknownFields
 	sizeCache               protoimpl.SizeCache
@@ -968,9 +968,9 @@ const file_google_cloud_dialogflow_cx_v3beta1_audio_config_proto_rawDesc = "" +
 	"confidence\"\x9d\x01\n" +
 	"\rBargeInConfig\x12J\n" +
 	"\x14no_barge_in_duration\x18\x01 \x01(\v2\x19.google.protobuf.DurationR\x11noBargeInDuration\x12@\n" +
-	"\x0etotal_duration\x18\x02 \x01(\v2\x19.google.protobuf.DurationR\rtotalDuration\"\xad\x04\n" +
-	"\x10InputAudioConfig\x12]\n" +
-	"\x0eaudio_encoding\x18\x01 \x01(\x0e21.google.cloud.dialogflow.cx.v3beta1.AudioEncodingB\x03\xe0A\x02R\raudioEncoding\x12*\n" +
+	"\x0etotal_duration\x18\x02 \x01(\v2\x19.google.protobuf.DurationR\rtotalDuration\"\xae\x04\n" +
+	"\x10InputAudioConfig\x12^\n" +
+	"\x0eaudio_encoding\x18\x01 \x01(\x0e21.google.cloud.dialogflow.cx.v3beta1.AudioEncodingB\x04\xe2A\x01\x02R\raudioEncoding\x12*\n" +
 	"\x11sample_rate_hertz\x18\x02 \x01(\x05R\x0fsampleRateHertz\x12(\n" +
 	"\x10enable_word_info\x18\r \x01(\bR\x0eenableWordInfo\x12!\n" +
 	"\fphrase_hints\x18\x04 \x03(\tR\vphraseHints\x12\x14\n" +
@@ -989,9 +989,9 @@ const file_google_cloud_dialogflow_cx_v3beta1_audio_config_proto_rawDesc = "" +
 	"\x05pitch\x18\x02 \x01(\x01R\x05pitch\x12$\n" +
 	"\x0evolume_gain_db\x18\x03 \x01(\x01R\fvolumeGainDb\x12,\n" +
 	"\x12effects_profile_id\x18\x05 \x03(\tR\x10effectsProfileId\x12N\n" +
-	"\x05voice\x18\x04 \x01(\v28.google.cloud.dialogflow.cx.v3beta1.VoiceSelectionParamsR\x05voice\"\x9a\x02\n" +
-	"\x11OutputAudioConfig\x12c\n" +
-	"\x0eaudio_encoding\x18\x01 \x01(\x0e27.google.cloud.dialogflow.cx.v3beta1.OutputAudioEncodingB\x03\xe0A\x02R\raudioEncoding\x12*\n" +
+	"\x05voice\x18\x04 \x01(\v28.google.cloud.dialogflow.cx.v3beta1.VoiceSelectionParamsR\x05voice\"\x9b\x02\n" +
+	"\x11OutputAudioConfig\x12d\n" +
+	"\x0eaudio_encoding\x18\x01 \x01(\x0e27.google.cloud.dialogflow.cx.v3beta1.OutputAudioEncodingB\x04\xe2A\x01\x02R\raudioEncoding\x12*\n" +
 	"\x11sample_rate_hertz\x18\x02 \x01(\x05R\x0fsampleRateHertz\x12t\n" +
 	"\x18synthesize_speech_config\x18\x03 \x01(\v2:.google.cloud.dialogflow.cx.v3beta1.SynthesizeSpeechConfigR\x16synthesizeSpeechConfig\"\xb3\x02\n" +
 	"\x14TextToSpeechSettings\x12\x91\x01\n" +

@@ -55,16 +55,16 @@ type SearchMigratableResourcesRequest struct {
 	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	// A filter for your search. You can use the following types of filters:
 	//
-	//   - Resource type filters. The following strings filter for a specific type
+	// *   Resource type filters. The following strings filter for a specific type
 	//     of [MigratableResource][google.cloud.aiplatform.v1.MigratableResource]:
-	//   - `ml_engine_model_version:*`
-	//   - `automl_model:*`
-	//   - `automl_dataset:*`
-	//   - `data_labeling_dataset:*`
-	//   - "Migrated or not" filters. The following strings filter for resources
+	//     *   `ml_engine_model_version:*`
+	//     *   `automl_model:*`
+	//     *   `automl_dataset:*`
+	//     *   `data_labeling_dataset:*`
+	// *   "Migrated or not" filters. The following strings filter for resources
 	//     that either have or have not already been migrated:
-	//   - `last_migrate_time:*` filters for migrated resources.
-	//   - `NOT last_migrate_time:*` filters for not yet migrated resources.
+	//     *   `last_migrate_time:*` filters for migrated resources.
+	//     *   `NOT last_migrate_time:*` filters for not yet migrated resources.
 	Filter        string `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1006,9 +1006,9 @@ var File_google_cloud_aiplatform_v1_migration_service_proto protoreflect.FileDes
 
 const file_google_cloud_aiplatform_v1_migration_service_proto_rawDesc = "" +
 	"\n" +
-	"2google/cloud/aiplatform/v1/migration_service.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a4google/cloud/aiplatform/v1/migratable_resource.proto\x1a*google/cloud/aiplatform/v1/operation.proto\x1a#google/longrunning/operations.proto\x1a\x17google/rpc/status.proto\"\xb9\x01\n" +
-	" SearchMigratableResourcesRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
+	"2google/cloud/aiplatform/v1/migration_service.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a4google/cloud/aiplatform/v1/migratable_resource.proto\x1a*google/cloud/aiplatform/v1/operation.proto\x1a#google/longrunning/operations.proto\x1a\x17google/rpc/status.proto\"\xba\x01\n" +
+	" SearchMigratableResourcesRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
 	"!locations.googleapis.com/LocationR\x06parent\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
@@ -1016,36 +1016,36 @@ const file_google_cloud_aiplatform_v1_migration_service_proto_rawDesc = "" +
 	"\x06filter\x18\x04 \x01(\tR\x06filter\"\xae\x01\n" +
 	"!SearchMigratableResourcesResponse\x12a\n" +
 	"\x14migratable_resources\x18\x01 \x03(\v2..google.cloud.aiplatform.v1.MigratableResourceR\x13migratableResources\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xd6\x01\n" +
-	"\x1cBatchMigrateResourcesRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\x06parent\x12s\n" +
-	"\x19migrate_resource_requests\x18\x02 \x03(\v22.google.cloud.aiplatform.v1.MigrateResourceRequestB\x03\xe0A\x02R\x17migrateResourceRequests\"\x9d\r\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xd8\x01\n" +
+	"\x1cBatchMigrateResourcesRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12t\n" +
+	"\x19migrate_resource_requests\x18\x02 \x03(\v22.google.cloud.aiplatform.v1.MigrateResourceRequestB\x04\xe2A\x01\x02R\x17migrateResourceRequests\"\xa8\r\n" +
 	"\x16MigrateResourceRequest\x12\xa9\x01\n" +
 	"&migrate_ml_engine_model_version_config\x18\x01 \x01(\v2T.google.cloud.aiplatform.v1.MigrateResourceRequest.MigrateMlEngineModelVersionConfigH\x00R!migrateMlEngineModelVersionConfig\x12\x8c\x01\n" +
 	"\x1bmigrate_automl_model_config\x18\x02 \x01(\v2K.google.cloud.aiplatform.v1.MigrateResourceRequest.MigrateAutomlModelConfigH\x00R\x18migrateAutomlModelConfig\x12\x92\x01\n" +
 	"\x1dmigrate_automl_dataset_config\x18\x03 \x01(\v2M.google.cloud.aiplatform.v1.MigrateResourceRequest.MigrateAutomlDatasetConfigH\x00R\x1amigrateAutomlDatasetConfig\x12\xa5\x01\n" +
-	"$migrate_data_labeling_dataset_config\x18\x04 \x01(\v2S.google.cloud.aiplatform.v1.MigrateResourceRequest.MigrateDataLabelingDatasetConfigH\x00R migrateDataLabelingDatasetConfig\x1a\xbf\x01\n" +
-	"!MigrateMlEngineModelVersionConfig\x12\x1f\n" +
-	"\bendpoint\x18\x01 \x01(\tB\x03\xe0A\x02R\bendpoint\x12F\n" +
-	"\rmodel_version\x18\x02 \x01(\tB!\xe0A\x02\xfaA\x1b\n" +
-	"\x19ml.googleapis.com/VersionR\fmodelVersion\x121\n" +
-	"\x12model_display_name\x18\x03 \x01(\tB\x03\xe0A\x02R\x10modelDisplayName\x1a\x88\x01\n" +
-	"\x18MigrateAutomlModelConfig\x129\n" +
-	"\x05model\x18\x01 \x01(\tB#\xe0A\x02\xfaA\x1d\n" +
-	"\x1bautoml.googleapis.com/ModelR\x05model\x121\n" +
-	"\x12model_display_name\x18\x02 \x01(\tB\x03\xe0A\x01R\x10modelDisplayName\x1a\x94\x01\n" +
-	"\x1aMigrateAutomlDatasetConfig\x12?\n" +
-	"\adataset\x18\x01 \x01(\tB%\xe0A\x02\xfaA\x1f\n" +
-	"\x1dautoml.googleapis.com/DatasetR\adataset\x125\n" +
-	"\x14dataset_display_name\x18\x02 \x01(\tB\x03\xe0A\x02R\x12datasetDisplayName\x1a\x9b\x04\n" +
-	" MigrateDataLabelingDatasetConfig\x12E\n" +
-	"\adataset\x18\x01 \x01(\tB+\xe0A\x02\xfaA%\n" +
-	"#datalabeling.googleapis.com/DatasetR\adataset\x125\n" +
-	"\x14dataset_display_name\x18\x02 \x01(\tB\x03\xe0A\x01R\x12datasetDisplayName\x12\xe7\x01\n" +
-	"/migrate_data_labeling_annotated_dataset_configs\x18\x03 \x03(\v2}.google.cloud.aiplatform.v1.MigrateResourceRequest.MigrateDataLabelingDatasetConfig.MigrateDataLabelingAnnotatedDatasetConfigB\x03\xe0A\x01R*migrateDataLabelingAnnotatedDatasetConfigs\x1a\x8e\x01\n" +
-	")MigrateDataLabelingAnnotatedDatasetConfig\x12a\n" +
-	"\x11annotated_dataset\x18\x01 \x01(\tB4\xe0A\x02\xfaA.\n" +
+	"$migrate_data_labeling_dataset_config\x18\x04 \x01(\v2S.google.cloud.aiplatform.v1.MigrateResourceRequest.MigrateDataLabelingDatasetConfigH\x00R migrateDataLabelingDatasetConfig\x1a\xc2\x01\n" +
+	"!MigrateMlEngineModelVersionConfig\x12 \n" +
+	"\bendpoint\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\bendpoint\x12G\n" +
+	"\rmodel_version\x18\x02 \x01(\tB\"\xe2A\x01\x02\xfaA\x1b\n" +
+	"\x19ml.googleapis.com/VersionR\fmodelVersion\x122\n" +
+	"\x12model_display_name\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\x10modelDisplayName\x1a\x8a\x01\n" +
+	"\x18MigrateAutomlModelConfig\x12:\n" +
+	"\x05model\x18\x01 \x01(\tB$\xe2A\x01\x02\xfaA\x1d\n" +
+	"\x1bautoml.googleapis.com/ModelR\x05model\x122\n" +
+	"\x12model_display_name\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x10modelDisplayName\x1a\x96\x01\n" +
+	"\x1aMigrateAutomlDatasetConfig\x12@\n" +
+	"\adataset\x18\x01 \x01(\tB&\xe2A\x01\x02\xfaA\x1f\n" +
+	"\x1dautoml.googleapis.com/DatasetR\adataset\x126\n" +
+	"\x14dataset_display_name\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x12datasetDisplayName\x1a\x9f\x04\n" +
+	" MigrateDataLabelingDatasetConfig\x12F\n" +
+	"\adataset\x18\x01 \x01(\tB,\xe2A\x01\x02\xfaA%\n" +
+	"#datalabeling.googleapis.com/DatasetR\adataset\x126\n" +
+	"\x14dataset_display_name\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x12datasetDisplayName\x12\xe8\x01\n" +
+	"/migrate_data_labeling_annotated_dataset_configs\x18\x03 \x03(\v2}.google.cloud.aiplatform.v1.MigrateResourceRequest.MigrateDataLabelingDatasetConfig.MigrateDataLabelingAnnotatedDatasetConfigB\x04\xe2A\x01\x01R*migrateDataLabelingAnnotatedDatasetConfigs\x1a\x8f\x01\n" +
+	")MigrateDataLabelingAnnotatedDatasetConfig\x12b\n" +
+	"\x11annotated_dataset\x18\x01 \x01(\tB5\xe2A\x01\x02\xfaA.\n" +
 	",datalabeling.googleapis.com/AnnotatedDatasetR\x10annotatedDatasetB\t\n" +
 	"\arequest\"\x92\x01\n" +
 	"\x1dBatchMigrateResourcesResponse\x12q\n" +

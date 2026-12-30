@@ -407,10 +407,51 @@ func NewCatalogClient(ctx context.Context, opts ...option.ClientOption) (*Catalo
 		client.CallOptions.DeleteCatalogItem = append(client.CallOptions.DeleteCatalogItem, gax.WithClientMetrics(metrics))
 		client.CallOptions.ImportCatalogItems = append(client.CallOptions.ImportCatalogItems, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "recommendationengine",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/recommendationengine/apiv1beta1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "recommendationengine.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateCatalogItem = append(client.CallOptions.CreateCatalogItem, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCatalogItem = append(client.CallOptions.GetCatalogItem, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCatalogItems = append(client.CallOptions.ListCatalogItems, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCatalogItem = append(client.CallOptions.UpdateCatalogItem, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteCatalogItem = append(client.CallOptions.DeleteCatalogItem, gax.WithClientTracing(tracing))
+		client.CallOptions.ImportCatalogItems = append(client.CallOptions.ImportCatalogItems, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "recommendationengine",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/recommendationengine/apiv1beta1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "recommendationengine.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateCatalogItem = append(client.CallOptions.CreateCatalogItem, gax.WithClientLogging(logging))
+		client.CallOptions.GetCatalogItem = append(client.CallOptions.GetCatalogItem, gax.WithClientLogging(logging))
+		client.CallOptions.ListCatalogItems = append(client.CallOptions.ListCatalogItems, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCatalogItem = append(client.CallOptions.UpdateCatalogItem, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteCatalogItem = append(client.CallOptions.DeleteCatalogItem, gax.WithClientLogging(logging))
+		client.CallOptions.ImportCatalogItems = append(client.CallOptions.ImportCatalogItems, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -491,11 +532,11 @@ func NewCatalogRESTClient(ctx context.Context, opts ...option.ClientOption) (*Ca
 		return nil, err
 	}
 
-	callOpts := defaultCatalogRESTCallOptions()
+	client := CatalogClient{CallOptions: defaultCatalogRESTCallOptions()}
 	c := &catalogRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -512,17 +553,55 @@ func NewCatalogRESTClient(ctx context.Context, opts ...option.ClientOption) (*Ca
 			}),
 		)
 
-		callOpts.CreateCatalogItem = append(callOpts.CreateCatalogItem, gax.WithClientMetrics(metrics))
-		callOpts.GetCatalogItem = append(callOpts.GetCatalogItem, gax.WithClientMetrics(metrics))
-		callOpts.ListCatalogItems = append(callOpts.ListCatalogItems, gax.WithClientMetrics(metrics))
-		callOpts.UpdateCatalogItem = append(callOpts.UpdateCatalogItem, gax.WithClientMetrics(metrics))
-		callOpts.DeleteCatalogItem = append(callOpts.DeleteCatalogItem, gax.WithClientMetrics(metrics))
-		callOpts.ImportCatalogItems = append(callOpts.ImportCatalogItems, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateCatalogItem = append(client.CallOptions.CreateCatalogItem, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetCatalogItem = append(client.CallOptions.GetCatalogItem, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListCatalogItems = append(client.CallOptions.ListCatalogItems, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateCatalogItem = append(client.CallOptions.UpdateCatalogItem, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteCatalogItem = append(client.CallOptions.DeleteCatalogItem, gax.WithClientMetrics(metrics))
+		client.CallOptions.ImportCatalogItems = append(client.CallOptions.ImportCatalogItems, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "recommendationengine",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/recommendationengine/apiv1beta1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "recommendationengine.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateCatalogItem = append(client.CallOptions.CreateCatalogItem, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCatalogItem = append(client.CallOptions.GetCatalogItem, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCatalogItems = append(client.CallOptions.ListCatalogItems, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCatalogItem = append(client.CallOptions.UpdateCatalogItem, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteCatalogItem = append(client.CallOptions.DeleteCatalogItem, gax.WithClientTracing(tracing))
+		client.CallOptions.ImportCatalogItems = append(client.CallOptions.ImportCatalogItems, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "recommendationengine",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/recommendationengine/apiv1beta1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "recommendationengine.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateCatalogItem = append(client.CallOptions.CreateCatalogItem, gax.WithClientLogging(logging))
+		client.CallOptions.GetCatalogItem = append(client.CallOptions.GetCatalogItem, gax.WithClientLogging(logging))
+		client.CallOptions.ListCatalogItems = append(client.CallOptions.ListCatalogItems, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCatalogItem = append(client.CallOptions.UpdateCatalogItem, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteCatalogItem = append(client.CallOptions.DeleteCatalogItem, gax.WithClientLogging(logging))
+		client.CallOptions.ImportCatalogItems = append(client.CallOptions.ImportCatalogItems, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -530,7 +609,8 @@ func NewCatalogRESTClient(ctx context.Context, opts ...option.ClientOption) (*Ca
 	}
 	c.LROClient = &opClient
 
-	return &CatalogClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultCatalogRESTClientOptions() []option.ClientOption {
@@ -575,9 +655,6 @@ func (c *catalogGRPCClient) CreateCatalogItem(ctx context.Context, req *recommen
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//recommendationengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.recommendationengine.v1beta1.CatalogService/CreateCatalogItem")
 	}
@@ -599,9 +676,6 @@ func (c *catalogGRPCClient) GetCatalogItem(ctx context.Context, req *recommendat
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//recommendationengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.recommendationengine.v1beta1.CatalogService/GetCatalogItem")
 	}
@@ -623,9 +697,6 @@ func (c *catalogGRPCClient) ListCatalogItems(ctx context.Context, req *recommend
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//recommendationengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.recommendationengine.v1beta1.CatalogService/ListCatalogItems")
 	}
@@ -675,9 +746,6 @@ func (c *catalogGRPCClient) UpdateCatalogItem(ctx context.Context, req *recommen
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//recommendationengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.recommendationengine.v1beta1.CatalogService/UpdateCatalogItem")
 	}
@@ -699,9 +767,6 @@ func (c *catalogGRPCClient) DeleteCatalogItem(ctx context.Context, req *recommen
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//recommendationengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.recommendationengine.v1beta1.CatalogService/DeleteCatalogItem")
 	}
@@ -719,9 +784,6 @@ func (c *catalogGRPCClient) ImportCatalogItems(ctx context.Context, req *recomme
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//recommendationengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.recommendationengine.v1beta1.CatalogService/ImportCatalogItems")
 	}
@@ -757,6 +819,11 @@ func (c *catalogRESTClient) CreateCatalogItem(ctx context.Context, req *recommen
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v/catalogItems", req.GetParent())
 
 	params := url.Values{}
@@ -770,9 +837,6 @@ func (c *catalogRESTClient) CreateCatalogItem(ctx context.Context, req *recommen
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//recommendationengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.recommendationengine.v1beta1.CatalogService/CreateCatalogItem")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/catalogs/*}/catalogItems")
@@ -814,6 +878,11 @@ func (c *catalogRESTClient) GetCatalogItem(ctx context.Context, req *recommendat
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v", req.GetName())
 
 	params := url.Values{}
@@ -827,9 +896,6 @@ func (c *catalogRESTClient) GetCatalogItem(ctx context.Context, req *recommendat
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//recommendationengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.recommendationengine.v1beta1.CatalogService/GetCatalogItem")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/catalogs/*/catalogItems/**}")
@@ -867,6 +933,11 @@ func (c *catalogRESTClient) GetCatalogItem(ctx context.Context, req *recommendat
 
 // ListCatalogItems gets a list of catalog items.
 func (c *catalogRESTClient) ListCatalogItems(ctx context.Context, req *recommendationenginepb.ListCatalogItemsRequest, opts ...gax.CallOption) *CatalogItemIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.recommendationengine.v1beta1.CatalogService/ListCatalogItems")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/catalogs/*}/catalogItems")
+	}
+	opts = append((*c.CallOptions).ListCatalogItems[0:len((*c.CallOptions).ListCatalogItems):len((*c.CallOptions).ListCatalogItems)], opts...)
 	it := &CatalogItemIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -882,6 +953,11 @@ func (c *catalogRESTClient) ListCatalogItems(ctx context.Context, req *recommend
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta1/%v/catalogItems", req.GetParent())
@@ -901,7 +977,10 @@ func (c *catalogRESTClient) ListCatalogItems(ctx context.Context, req *recommend
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -911,6 +990,7 @@ func (c *catalogRESTClient) ListCatalogItems(ctx context.Context, req *recommend
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListCatalogItems")
@@ -960,6 +1040,11 @@ func (c *catalogRESTClient) UpdateCatalogItem(ctx context.Context, req *recommen
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v", req.GetName())
 
 	params := url.Values{}
@@ -980,9 +1065,6 @@ func (c *catalogRESTClient) UpdateCatalogItem(ctx context.Context, req *recommen
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//recommendationengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.recommendationengine.v1beta1.CatalogService/UpdateCatalogItem")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/catalogs/*/catalogItems/**}")
@@ -1024,6 +1106,11 @@ func (c *catalogRESTClient) DeleteCatalogItem(ctx context.Context, req *recommen
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v", req.GetName())
 
 	params := url.Values{}
@@ -1037,13 +1124,11 @@ func (c *catalogRESTClient) DeleteCatalogItem(ctx context.Context, req *recommen
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//recommendationengine.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.recommendationengine.v1beta1.CatalogService/DeleteCatalogItem")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/catalogs/*/catalogItems/**}")
 	}
+	opts = append((*c.CallOptions).DeleteCatalogItem[0:len((*c.CallOptions).DeleteCatalogItem):len((*c.CallOptions).DeleteCatalogItem)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1077,6 +1162,11 @@ func (c *catalogRESTClient) ImportCatalogItems(ctx context.Context, req *recomme
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v/catalogItems:import", req.GetParent())
 
 	params := url.Values{}
@@ -1090,13 +1180,11 @@ func (c *catalogRESTClient) ImportCatalogItems(ctx context.Context, req *recomme
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//recommendationengine.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.recommendationengine.v1beta1.CatalogService/ImportCatalogItems")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/catalogs/*}/catalogItems:import")
 	}
+	opts = append((*c.CallOptions).ImportCatalogItems[0:len((*c.CallOptions).ImportCatalogItems):len((*c.CallOptions).ImportCatalogItems)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {

@@ -377,7 +377,6 @@ func defaultRESTCallOptions() *CallOptions {
 			}),
 		},
 		BatchGetDocuments: []gax.CallOption{
-			gax.WithTimeout(300000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnHTTPCodes(gax.Backoff{
 					Initial:    100 * time.Millisecond,
@@ -430,7 +429,6 @@ func defaultRESTCallOptions() *CallOptions {
 			}),
 		},
 		RunQuery: []gax.CallOption{
-			gax.WithTimeout(300000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnHTTPCodes(gax.Backoff{
 					Initial:    100 * time.Millisecond,
@@ -443,7 +441,6 @@ func defaultRESTCallOptions() *CallOptions {
 			}),
 		},
 		ExecutePipeline: []gax.CallOption{
-			gax.WithTimeout(300000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnHTTPCodes(gax.Backoff{
 					Initial:    100 * time.Millisecond,
@@ -455,7 +452,6 @@ func defaultRESTCallOptions() *CallOptions {
 			}),
 		},
 		RunAggregationQuery: []gax.CallOption{
-			gax.WithTimeout(300000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnHTTPCodes(gax.Backoff{
 					Initial:    100 * time.Millisecond,
@@ -480,11 +476,8 @@ func defaultRESTCallOptions() *CallOptions {
 					http.StatusGatewayTimeout)
 			}),
 		},
-		Write: []gax.CallOption{
-			gax.WithTimeout(86400000 * time.Millisecond),
-		},
+		Write: []gax.CallOption{},
 		Listen: []gax.CallOption{
-			gax.WithTimeout(86400000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnHTTPCodes(gax.Backoff{
 					Initial:    100 * time.Millisecond,
@@ -855,6 +848,73 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "firestore",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/firestore/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "firestore.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetDocument = append(client.CallOptions.GetDocument, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDocuments = append(client.CallOptions.ListDocuments, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDocument = append(client.CallOptions.UpdateDocument, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDocument = append(client.CallOptions.DeleteDocument, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchGetDocuments = append(client.CallOptions.BatchGetDocuments, gax.WithClientTracing(tracing))
+		client.CallOptions.BeginTransaction = append(client.CallOptions.BeginTransaction, gax.WithClientTracing(tracing))
+		client.CallOptions.Commit = append(client.CallOptions.Commit, gax.WithClientTracing(tracing))
+		client.CallOptions.Rollback = append(client.CallOptions.Rollback, gax.WithClientTracing(tracing))
+		client.CallOptions.RunQuery = append(client.CallOptions.RunQuery, gax.WithClientTracing(tracing))
+		client.CallOptions.ExecutePipeline = append(client.CallOptions.ExecutePipeline, gax.WithClientTracing(tracing))
+		client.CallOptions.RunAggregationQuery = append(client.CallOptions.RunAggregationQuery, gax.WithClientTracing(tracing))
+		client.CallOptions.PartitionQuery = append(client.CallOptions.PartitionQuery, gax.WithClientTracing(tracing))
+		client.CallOptions.Write = append(client.CallOptions.Write, gax.WithClientTracing(tracing))
+		client.CallOptions.Listen = append(client.CallOptions.Listen, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCollectionIds = append(client.CallOptions.ListCollectionIds, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchWrite = append(client.CallOptions.BatchWrite, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDocument = append(client.CallOptions.CreateDocument, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "firestore",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/firestore/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "firestore.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetDocument = append(client.CallOptions.GetDocument, gax.WithClientLogging(logging))
+		client.CallOptions.ListDocuments = append(client.CallOptions.ListDocuments, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDocument = append(client.CallOptions.UpdateDocument, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDocument = append(client.CallOptions.DeleteDocument, gax.WithClientLogging(logging))
+		client.CallOptions.BatchGetDocuments = append(client.CallOptions.BatchGetDocuments, gax.WithClientLogging(logging))
+		client.CallOptions.BeginTransaction = append(client.CallOptions.BeginTransaction, gax.WithClientLogging(logging))
+		client.CallOptions.Commit = append(client.CallOptions.Commit, gax.WithClientLogging(logging))
+		client.CallOptions.Rollback = append(client.CallOptions.Rollback, gax.WithClientLogging(logging))
+		client.CallOptions.RunQuery = append(client.CallOptions.RunQuery, gax.WithClientLogging(logging))
+		client.CallOptions.ExecutePipeline = append(client.CallOptions.ExecutePipeline, gax.WithClientLogging(logging))
+		client.CallOptions.RunAggregationQuery = append(client.CallOptions.RunAggregationQuery, gax.WithClientLogging(logging))
+		client.CallOptions.PartitionQuery = append(client.CallOptions.PartitionQuery, gax.WithClientLogging(logging))
+		client.CallOptions.Write = append(client.CallOptions.Write, gax.WithClientLogging(logging))
+		client.CallOptions.Listen = append(client.CallOptions.Listen, gax.WithClientLogging(logging))
+		client.CallOptions.ListCollectionIds = append(client.CallOptions.ListCollectionIds, gax.WithClientLogging(logging))
+		client.CallOptions.BatchWrite = append(client.CallOptions.BatchWrite, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDocument = append(client.CallOptions.CreateDocument, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -930,11 +990,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -951,30 +1011,98 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.GetDocument = append(callOpts.GetDocument, gax.WithClientMetrics(metrics))
-		callOpts.ListDocuments = append(callOpts.ListDocuments, gax.WithClientMetrics(metrics))
-		callOpts.UpdateDocument = append(callOpts.UpdateDocument, gax.WithClientMetrics(metrics))
-		callOpts.DeleteDocument = append(callOpts.DeleteDocument, gax.WithClientMetrics(metrics))
-		callOpts.BatchGetDocuments = append(callOpts.BatchGetDocuments, gax.WithClientMetrics(metrics))
-		callOpts.BeginTransaction = append(callOpts.BeginTransaction, gax.WithClientMetrics(metrics))
-		callOpts.Commit = append(callOpts.Commit, gax.WithClientMetrics(metrics))
-		callOpts.Rollback = append(callOpts.Rollback, gax.WithClientMetrics(metrics))
-		callOpts.RunQuery = append(callOpts.RunQuery, gax.WithClientMetrics(metrics))
-		callOpts.ExecutePipeline = append(callOpts.ExecutePipeline, gax.WithClientMetrics(metrics))
-		callOpts.RunAggregationQuery = append(callOpts.RunAggregationQuery, gax.WithClientMetrics(metrics))
-		callOpts.PartitionQuery = append(callOpts.PartitionQuery, gax.WithClientMetrics(metrics))
-		callOpts.Write = append(callOpts.Write, gax.WithClientMetrics(metrics))
-		callOpts.Listen = append(callOpts.Listen, gax.WithClientMetrics(metrics))
-		callOpts.ListCollectionIds = append(callOpts.ListCollectionIds, gax.WithClientMetrics(metrics))
-		callOpts.BatchWrite = append(callOpts.BatchWrite, gax.WithClientMetrics(metrics))
-		callOpts.CreateDocument = append(callOpts.CreateDocument, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDocument = append(client.CallOptions.GetDocument, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDocuments = append(client.CallOptions.ListDocuments, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateDocument = append(client.CallOptions.UpdateDocument, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteDocument = append(client.CallOptions.DeleteDocument, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchGetDocuments = append(client.CallOptions.BatchGetDocuments, gax.WithClientMetrics(metrics))
+		client.CallOptions.BeginTransaction = append(client.CallOptions.BeginTransaction, gax.WithClientMetrics(metrics))
+		client.CallOptions.Commit = append(client.CallOptions.Commit, gax.WithClientMetrics(metrics))
+		client.CallOptions.Rollback = append(client.CallOptions.Rollback, gax.WithClientMetrics(metrics))
+		client.CallOptions.RunQuery = append(client.CallOptions.RunQuery, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExecutePipeline = append(client.CallOptions.ExecutePipeline, gax.WithClientMetrics(metrics))
+		client.CallOptions.RunAggregationQuery = append(client.CallOptions.RunAggregationQuery, gax.WithClientMetrics(metrics))
+		client.CallOptions.PartitionQuery = append(client.CallOptions.PartitionQuery, gax.WithClientMetrics(metrics))
+		client.CallOptions.Write = append(client.CallOptions.Write, gax.WithClientMetrics(metrics))
+		client.CallOptions.Listen = append(client.CallOptions.Listen, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListCollectionIds = append(client.CallOptions.ListCollectionIds, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchWrite = append(client.CallOptions.BatchWrite, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateDocument = append(client.CallOptions.CreateDocument, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "firestore",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/firestore/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "firestore.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetDocument = append(client.CallOptions.GetDocument, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDocuments = append(client.CallOptions.ListDocuments, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDocument = append(client.CallOptions.UpdateDocument, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDocument = append(client.CallOptions.DeleteDocument, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchGetDocuments = append(client.CallOptions.BatchGetDocuments, gax.WithClientTracing(tracing))
+		client.CallOptions.BeginTransaction = append(client.CallOptions.BeginTransaction, gax.WithClientTracing(tracing))
+		client.CallOptions.Commit = append(client.CallOptions.Commit, gax.WithClientTracing(tracing))
+		client.CallOptions.Rollback = append(client.CallOptions.Rollback, gax.WithClientTracing(tracing))
+		client.CallOptions.RunQuery = append(client.CallOptions.RunQuery, gax.WithClientTracing(tracing))
+		client.CallOptions.ExecutePipeline = append(client.CallOptions.ExecutePipeline, gax.WithClientTracing(tracing))
+		client.CallOptions.RunAggregationQuery = append(client.CallOptions.RunAggregationQuery, gax.WithClientTracing(tracing))
+		client.CallOptions.PartitionQuery = append(client.CallOptions.PartitionQuery, gax.WithClientTracing(tracing))
+		client.CallOptions.Write = append(client.CallOptions.Write, gax.WithClientTracing(tracing))
+		client.CallOptions.Listen = append(client.CallOptions.Listen, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCollectionIds = append(client.CallOptions.ListCollectionIds, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchWrite = append(client.CallOptions.BatchWrite, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDocument = append(client.CallOptions.CreateDocument, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "firestore",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/firestore/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "firestore.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetDocument = append(client.CallOptions.GetDocument, gax.WithClientLogging(logging))
+		client.CallOptions.ListDocuments = append(client.CallOptions.ListDocuments, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDocument = append(client.CallOptions.UpdateDocument, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDocument = append(client.CallOptions.DeleteDocument, gax.WithClientLogging(logging))
+		client.CallOptions.BatchGetDocuments = append(client.CallOptions.BatchGetDocuments, gax.WithClientLogging(logging))
+		client.CallOptions.BeginTransaction = append(client.CallOptions.BeginTransaction, gax.WithClientLogging(logging))
+		client.CallOptions.Commit = append(client.CallOptions.Commit, gax.WithClientLogging(logging))
+		client.CallOptions.Rollback = append(client.CallOptions.Rollback, gax.WithClientLogging(logging))
+		client.CallOptions.RunQuery = append(client.CallOptions.RunQuery, gax.WithClientLogging(logging))
+		client.CallOptions.ExecutePipeline = append(client.CallOptions.ExecutePipeline, gax.WithClientLogging(logging))
+		client.CallOptions.RunAggregationQuery = append(client.CallOptions.RunAggregationQuery, gax.WithClientLogging(logging))
+		client.CallOptions.PartitionQuery = append(client.CallOptions.PartitionQuery, gax.WithClientLogging(logging))
+		client.CallOptions.Write = append(client.CallOptions.Write, gax.WithClientLogging(logging))
+		client.CallOptions.Listen = append(client.CallOptions.Listen, gax.WithClientLogging(logging))
+		client.CallOptions.ListCollectionIds = append(client.CallOptions.ListCollectionIds, gax.WithClientLogging(logging))
+		client.CallOptions.BatchWrite = append(client.CallOptions.BatchWrite, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDocument = append(client.CallOptions.CreateDocument, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -1580,6 +1708,11 @@ func (c *restClient) GetDocument(ctx context.Context, req *firestorepb.GetDocume
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -1595,6 +1728,11 @@ func (c *restClient) GetDocument(ctx context.Context, req *firestorepb.GetDocume
 			return nil, err
 		}
 		params.Add("readTime", string(field[1:len(field)-1]))
+	}
+	if items := req.GetRequestOptions().GetRequestTags(); len(items) > 0 {
+		for _, item := range items {
+			params.Add("requestOptions.requestTags", fmt.Sprintf("%v", item))
+		}
 	}
 	if req.GetTransaction() != nil {
 		params.Add("transaction", fmt.Sprintf("%v", req.GetTransaction()))
@@ -1645,6 +1783,11 @@ func (c *restClient) GetDocument(ctx context.Context, req *firestorepb.GetDocume
 
 // ListDocuments lists documents.
 func (c *restClient) ListDocuments(ctx context.Context, req *firestorepb.ListDocumentsRequest, opts ...gax.CallOption) *DocumentIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.firestore.v1.Firestore/ListDocuments")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/databases/*/documents/*/**}/{collection_id}")
+	}
+	opts = append((*c.CallOptions).ListDocuments[0:len((*c.CallOptions).ListDocuments):len((*c.CallOptions).ListDocuments)], opts...)
 	it := &DocumentIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1660,6 +1803,12 @@ func (c *restClient) ListDocuments(ctx context.Context, req *firestorepb.ListDoc
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+			req.GetCollectionId(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/%v", req.GetParent(), req.GetCollectionId())
@@ -1687,6 +1836,11 @@ func (c *restClient) ListDocuments(ctx context.Context, req *firestorepb.ListDoc
 			}
 			params.Add("readTime", string(field[1:len(field)-1]))
 		}
+		if items := req.GetRequestOptions().GetRequestTags(); len(items) > 0 {
+			for _, item := range items {
+				params.Add("requestOptions.requestTags", fmt.Sprintf("%v", item))
+			}
+		}
 		if req.GetShowMissing() {
 			params.Add("showMissing", fmt.Sprintf("%v", req.GetShowMissing()))
 		}
@@ -1697,7 +1851,10 @@ func (c *restClient) ListDocuments(ctx context.Context, req *firestorepb.ListDoc
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v&%s=%v", "parent", url.QueryEscape(req.GetParent()), "collection_id", url.QueryEscape(req.GetCollectionId()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1707,6 +1864,7 @@ func (c *restClient) ListDocuments(ctx context.Context, req *firestorepb.ListDoc
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDocuments")
@@ -1755,6 +1913,11 @@ func (c *restClient) UpdateDocument(ctx context.Context, req *firestorepb.Update
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetDocument().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetDocument().GetName())
 
 	params := url.Values{}
@@ -1772,6 +1935,11 @@ func (c *restClient) UpdateDocument(ctx context.Context, req *firestorepb.Update
 	if items := req.GetMask().GetFieldPaths(); len(items) > 0 {
 		for _, item := range items {
 			params.Add("mask.fieldPaths", fmt.Sprintf("%v", item))
+		}
+	}
+	if items := req.GetRequestOptions().GetRequestTags(); len(items) > 0 {
+		for _, item := range items {
+			params.Add("requestOptions.requestTags", fmt.Sprintf("%v", item))
 		}
 	}
 	if items := req.GetUpdateMask().GetFieldPaths(); len(items) > 0 {
@@ -1829,6 +1997,11 @@ func (c *restClient) DeleteDocument(ctx context.Context, req *firestorepb.Delete
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -1843,6 +2016,11 @@ func (c *restClient) DeleteDocument(ctx context.Context, req *firestorepb.Delete
 		}
 		params.Add("currentDocument.updateTime", string(field[1:len(field)-1]))
 	}
+	if items := req.GetRequestOptions().GetRequestTags(); len(items) > 0 {
+		for _, item := range items {
+			params.Add("requestOptions.requestTags", fmt.Sprintf("%v", item))
+		}
+	}
 
 	baseUrl.RawQuery = params.Encode()
 
@@ -1856,6 +2034,7 @@ func (c *restClient) DeleteDocument(ctx context.Context, req *firestorepb.Delete
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.firestore.v1.Firestore/DeleteDocument")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/databases/*/documents/*/**}")
 	}
+	opts = append((*c.CallOptions).DeleteDocument[0:len((*c.CallOptions).DeleteDocument):len((*c.CallOptions).DeleteDocument)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1887,6 +2066,11 @@ func (c *restClient) BatchGetDocuments(ctx context.Context, req *firestorepb.Bat
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetDatabase(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/documents:batchGet", req.GetDatabase())
 
 	params := url.Values{}
@@ -1904,6 +2088,7 @@ func (c *restClient) BatchGetDocuments(ctx context.Context, req *firestorepb.Bat
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.firestore.v1.Firestore/BatchGetDocuments")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{database=projects/*/databases/*}/documents:batchGet")
 	}
+	opts = append((*c.CallOptions).BatchGetDocuments[0:len((*c.CallOptions).BatchGetDocuments):len((*c.CallOptions).BatchGetDocuments)], opts...)
 	var streamClient *batchGetDocumentsRESTStreamClient
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
@@ -1993,6 +2178,11 @@ func (c *restClient) BeginTransaction(ctx context.Context, req *firestorepb.Begi
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetDatabase(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/documents:beginTransaction", req.GetDatabase())
 
 	params := url.Values{}
@@ -2051,6 +2241,11 @@ func (c *restClient) Commit(ctx context.Context, req *firestorepb.CommitRequest,
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetDatabase(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/documents:commit", req.GetDatabase())
@@ -2113,6 +2308,11 @@ func (c *restClient) Rollback(ctx context.Context, req *firestorepb.RollbackRequ
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetDatabase(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/documents:rollback", req.GetDatabase())
 
 	params := url.Values{}
@@ -2130,6 +2330,7 @@ func (c *restClient) Rollback(ctx context.Context, req *firestorepb.RollbackRequ
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.firestore.v1.Firestore/Rollback")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{database=projects/*/databases/*}/documents:rollback")
 	}
+	opts = append((*c.CallOptions).Rollback[0:len((*c.CallOptions).Rollback):len((*c.CallOptions).Rollback)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2158,6 +2359,11 @@ func (c *restClient) RunQuery(ctx context.Context, req *firestorepb.RunQueryRequ
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:runQuery", req.GetParent())
 
 	params := url.Values{}
@@ -2175,6 +2381,7 @@ func (c *restClient) RunQuery(ctx context.Context, req *firestorepb.RunQueryRequ
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.firestore.v1.Firestore/RunQuery")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/databases/*/documents}:runQuery")
 	}
+	opts = append((*c.CallOptions).RunQuery[0:len((*c.CallOptions).RunQuery):len((*c.CallOptions).RunQuery)], opts...)
 	var streamClient *runQueryRESTStreamClient
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
@@ -2264,6 +2471,11 @@ func (c *restClient) ExecutePipeline(ctx context.Context, req *firestorepb.Execu
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetDatabase(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/documents:executePipeline", req.GetDatabase())
 
 	params := url.Values{}
@@ -2298,6 +2510,7 @@ func (c *restClient) ExecutePipeline(ctx context.Context, req *firestorepb.Execu
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.firestore.v1.Firestore/ExecutePipeline")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{database=projects/*/databases/*}/documents:executePipeline")
 	}
+	opts = append((*c.CallOptions).ExecutePipeline[0:len((*c.CallOptions).ExecutePipeline):len((*c.CallOptions).ExecutePipeline)], opts...)
 	var streamClient *executePipelineRESTStreamClient
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
@@ -2394,6 +2607,11 @@ func (c *restClient) RunAggregationQuery(ctx context.Context, req *firestorepb.R
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:runAggregationQuery", req.GetParent())
 
 	params := url.Values{}
@@ -2411,6 +2629,7 @@ func (c *restClient) RunAggregationQuery(ctx context.Context, req *firestorepb.R
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.firestore.v1.Firestore/RunAggregationQuery")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/databases/*/documents}:runAggregationQuery")
 	}
+	opts = append((*c.CallOptions).RunAggregationQuery[0:len((*c.CallOptions).RunAggregationQuery):len((*c.CallOptions).RunAggregationQuery)], opts...)
 	var streamClient *runAggregationQueryRESTStreamClient
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
@@ -2492,6 +2711,11 @@ func (c *runAggregationQueryRESTStreamClient) RecvMsg(m interface{}) error {
 // the query in parallel. The returned partition cursors are split points that
 // can be used by RunQuery as starting/end points for the query results.
 func (c *restClient) PartitionQuery(ctx context.Context, req *firestorepb.PartitionQueryRequest, opts ...gax.CallOption) *CursorIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.firestore.v1.Firestore/PartitionQuery")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/databases/*/documents}:partitionQuery")
+	}
+	opts = append((*c.CallOptions).PartitionQuery[0:len((*c.CallOptions).PartitionQuery):len((*c.CallOptions).PartitionQuery)], opts...)
 	it := &CursorIterator{}
 	req = proto.CloneOf(req)
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
@@ -2515,6 +2739,11 @@ func (c *restClient) PartitionQuery(ctx context.Context, req *firestorepb.Partit
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v:partitionQuery", req.GetParent())
 
 		params := url.Values{}
@@ -2523,7 +2752,10 @@ func (c *restClient) PartitionQuery(ctx context.Context, req *firestorepb.Partit
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2533,6 +2765,7 @@ func (c *restClient) PartitionQuery(ctx context.Context, req *firestorepb.Partit
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "PartitionQuery")
@@ -2586,6 +2819,11 @@ func (c *restClient) Listen(ctx context.Context, opts ...gax.CallOption) (firest
 
 // ListCollectionIds lists all the collection IDs underneath a document.
 func (c *restClient) ListCollectionIds(ctx context.Context, req *firestorepb.ListCollectionIdsRequest, opts ...gax.CallOption) *StringIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.firestore.v1.Firestore/ListCollectionIds")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/databases/*/documents}:listCollectionIds")
+	}
+	opts = append((*c.CallOptions).ListCollectionIds[0:len((*c.CallOptions).ListCollectionIds):len((*c.CallOptions).ListCollectionIds)], opts...)
 	it := &StringIterator{}
 	req = proto.CloneOf(req)
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
@@ -2609,6 +2847,11 @@ func (c *restClient) ListCollectionIds(ctx context.Context, req *firestorepb.Lis
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v:listCollectionIds", req.GetParent())
 
 		params := url.Values{}
@@ -2617,7 +2860,10 @@ func (c *restClient) ListCollectionIds(ctx context.Context, req *firestorepb.Lis
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2627,6 +2873,7 @@ func (c *restClient) ListCollectionIds(ctx context.Context, req *firestorepb.Lis
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "ListCollectionIds")
@@ -2681,6 +2928,11 @@ func (c *restClient) BatchWrite(ctx context.Context, req *firestorepb.BatchWrite
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetDatabase(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/documents:batchWrite", req.GetDatabase())
@@ -2744,6 +2996,12 @@ func (c *restClient) CreateDocument(ctx context.Context, req *firestorepb.Create
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+		req.GetCollectionId(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/%v", req.GetParent(), req.GetCollectionId())
 
 	params := url.Values{}
@@ -2754,6 +3012,11 @@ func (c *restClient) CreateDocument(ctx context.Context, req *firestorepb.Create
 	if items := req.GetMask().GetFieldPaths(); len(items) > 0 {
 		for _, item := range items {
 			params.Add("mask.fieldPaths", fmt.Sprintf("%v", item))
+		}
+	}
+	if items := req.GetRequestOptions().GetRequestTags(); len(items) > 0 {
+		for _, item := range items {
+			params.Add("requestOptions.requestTags", fmt.Sprintf("%v", item))
 		}
 	}
 
@@ -2812,6 +3075,11 @@ func (c *restClient) CancelOperation(ctx context.Context, req *longrunningpb.Can
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:cancel", req.GetName())
 
 	params := url.Values{}
@@ -2829,6 +3097,7 @@ func (c *restClient) CancelOperation(ctx context.Context, req *longrunningpb.Can
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/databases/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2851,6 +3120,11 @@ func (c *restClient) DeleteOperation(ctx context.Context, req *longrunningpb.Del
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2868,6 +3142,7 @@ func (c *restClient) DeleteOperation(ctx context.Context, req *longrunningpb.Del
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/databases/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2888,6 +3163,11 @@ func (c *restClient) DeleteOperation(ctx context.Context, req *longrunningpb.Del
 func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -2940,6 +3220,11 @@ func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOpe
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/databases/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2955,6 +3240,11 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/operations", req.GetName())
@@ -2977,7 +3267,10 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2987,6 +3280,7 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

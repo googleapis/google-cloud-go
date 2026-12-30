@@ -376,10 +376,49 @@ func NewImageAnnotatorClient(ctx context.Context, opts ...option.ClientOption) (
 		client.CallOptions.AsyncBatchAnnotateFiles = append(client.CallOptions.AsyncBatchAnnotateFiles, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "vision",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/vision/v2/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "vision.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.BatchAnnotateImages = append(client.CallOptions.BatchAnnotateImages, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchAnnotateFiles = append(client.CallOptions.BatchAnnotateFiles, gax.WithClientTracing(tracing))
+		client.CallOptions.AsyncBatchAnnotateImages = append(client.CallOptions.AsyncBatchAnnotateImages, gax.WithClientTracing(tracing))
+		client.CallOptions.AsyncBatchAnnotateFiles = append(client.CallOptions.AsyncBatchAnnotateFiles, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "vision",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/vision/v2/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "vision.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.BatchAnnotateImages = append(client.CallOptions.BatchAnnotateImages, gax.WithClientLogging(logging))
+		client.CallOptions.BatchAnnotateFiles = append(client.CallOptions.BatchAnnotateFiles, gax.WithClientLogging(logging))
+		client.CallOptions.AsyncBatchAnnotateImages = append(client.CallOptions.AsyncBatchAnnotateImages, gax.WithClientLogging(logging))
+		client.CallOptions.AsyncBatchAnnotateFiles = append(client.CallOptions.AsyncBatchAnnotateFiles, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -462,11 +501,11 @@ func NewImageAnnotatorRESTClient(ctx context.Context, opts ...option.ClientOptio
 		return nil, err
 	}
 
-	callOpts := defaultImageAnnotatorRESTCallOptions()
+	client := ImageAnnotatorClient{CallOptions: defaultImageAnnotatorRESTCallOptions()}
 	c := &imageAnnotatorRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -483,16 +522,52 @@ func NewImageAnnotatorRESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.BatchAnnotateImages = append(callOpts.BatchAnnotateImages, gax.WithClientMetrics(metrics))
-		callOpts.BatchAnnotateFiles = append(callOpts.BatchAnnotateFiles, gax.WithClientMetrics(metrics))
-		callOpts.AsyncBatchAnnotateImages = append(callOpts.AsyncBatchAnnotateImages, gax.WithClientMetrics(metrics))
-		callOpts.AsyncBatchAnnotateFiles = append(callOpts.AsyncBatchAnnotateFiles, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchAnnotateImages = append(client.CallOptions.BatchAnnotateImages, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchAnnotateFiles = append(client.CallOptions.BatchAnnotateFiles, gax.WithClientMetrics(metrics))
+		client.CallOptions.AsyncBatchAnnotateImages = append(client.CallOptions.AsyncBatchAnnotateImages, gax.WithClientMetrics(metrics))
+		client.CallOptions.AsyncBatchAnnotateFiles = append(client.CallOptions.AsyncBatchAnnotateFiles, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "vision",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/vision/v2/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "vision.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.BatchAnnotateImages = append(client.CallOptions.BatchAnnotateImages, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchAnnotateFiles = append(client.CallOptions.BatchAnnotateFiles, gax.WithClientTracing(tracing))
+		client.CallOptions.AsyncBatchAnnotateImages = append(client.CallOptions.AsyncBatchAnnotateImages, gax.WithClientTracing(tracing))
+		client.CallOptions.AsyncBatchAnnotateFiles = append(client.CallOptions.AsyncBatchAnnotateFiles, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "vision",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/vision/v2/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "vision.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.BatchAnnotateImages = append(client.CallOptions.BatchAnnotateImages, gax.WithClientLogging(logging))
+		client.CallOptions.BatchAnnotateFiles = append(client.CallOptions.BatchAnnotateFiles, gax.WithClientLogging(logging))
+		client.CallOptions.AsyncBatchAnnotateImages = append(client.CallOptions.AsyncBatchAnnotateImages, gax.WithClientLogging(logging))
+		client.CallOptions.AsyncBatchAnnotateFiles = append(client.CallOptions.AsyncBatchAnnotateFiles, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -500,7 +575,8 @@ func NewImageAnnotatorRESTClient(ctx context.Context, opts ...option.ClientOptio
 	}
 	c.LROClient = &opClient
 
-	return &ImageAnnotatorClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultImageAnnotatorRESTClientOptions() []option.ClientOption {
@@ -820,6 +896,7 @@ func (c *imageAnnotatorRESTClient) AsyncBatchAnnotateImages(ctx context.Context,
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vision.v1.ImageAnnotator/AsyncBatchAnnotateImages")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/images:asyncBatchAnnotate")
 	}
+	opts = append((*c.CallOptions).AsyncBatchAnnotateImages[0:len((*c.CallOptions).AsyncBatchAnnotateImages):len((*c.CallOptions).AsyncBatchAnnotateImages)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -892,6 +969,7 @@ func (c *imageAnnotatorRESTClient) AsyncBatchAnnotateFiles(ctx context.Context, 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vision.v1.ImageAnnotator/AsyncBatchAnnotateFiles")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/files:asyncBatchAnnotate")
 	}
+	opts = append((*c.CallOptions).AsyncBatchAnnotateFiles[0:len((*c.CallOptions).AsyncBatchAnnotateFiles):len((*c.CallOptions).AsyncBatchAnnotateFiles)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -934,6 +1012,11 @@ func (c *imageAnnotatorRESTClient) AsyncBatchAnnotateFiles(ctx context.Context, 
 func (c *imageAnnotatorRESTClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())

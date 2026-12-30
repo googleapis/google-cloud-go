@@ -246,6 +246,35 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.ValidateAddress = append(client.CallOptions.ValidateAddress, gax.WithClientMetrics(metrics))
 		client.CallOptions.ProvideValidationFeedback = append(client.CallOptions.ProvideValidationFeedback, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "addressvalidation",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/maps/addressvalidation/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "addressvalidation.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ValidateAddress = append(client.CallOptions.ValidateAddress, gax.WithClientTracing(tracing))
+		client.CallOptions.ProvideValidationFeedback = append(client.CallOptions.ProvideValidationFeedback, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "addressvalidation",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/maps/addressvalidation/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "addressvalidation.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ValidateAddress = append(client.CallOptions.ValidateAddress, gax.WithClientLogging(logging))
+		client.CallOptions.ProvideValidationFeedback = append(client.CallOptions.ProvideValidationFeedback, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -314,11 +343,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -335,11 +364,41 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ValidateAddress = append(callOpts.ValidateAddress, gax.WithClientMetrics(metrics))
-		callOpts.ProvideValidationFeedback = append(callOpts.ProvideValidationFeedback, gax.WithClientMetrics(metrics))
+		client.CallOptions.ValidateAddress = append(client.CallOptions.ValidateAddress, gax.WithClientMetrics(metrics))
+		client.CallOptions.ProvideValidationFeedback = append(client.CallOptions.ProvideValidationFeedback, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "addressvalidation",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/maps/addressvalidation/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "addressvalidation.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ValidateAddress = append(client.CallOptions.ValidateAddress, gax.WithClientTracing(tracing))
+		client.CallOptions.ProvideValidationFeedback = append(client.CallOptions.ProvideValidationFeedback, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "addressvalidation",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/maps/addressvalidation/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "addressvalidation.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ValidateAddress = append(client.CallOptions.ValidateAddress, gax.WithClientLogging(logging))
+		client.CallOptions.ProvideValidationFeedback = append(client.CallOptions.ProvideValidationFeedback, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {

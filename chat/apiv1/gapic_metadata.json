@@ -10,6 +10,16 @@
         "grpc": {
           "libraryClient": "Client",
           "rpcs": {
+            "AppendStreamMessageContent": {
+              "methods": [
+                "AppendStreamMessageContent"
+              ]
+            },
+            "CommitStreamMessage": {
+              "methods": [
+                "CommitStreamMessage"
+              ]
+            },
             "CompleteImportSpace": {
               "methods": [
                 "CompleteImportSpace"
@@ -30,6 +40,11 @@
                 "CreateMessage"
               ]
             },
+            "CreateMessagePin": {
+              "methods": [
+                "CreateMessagePin"
+              ]
+            },
             "CreateReaction": {
               "methods": [
                 "CreateReaction"
@@ -43,6 +58,11 @@
             "CreateSpace": {
               "methods": [
                 "CreateSpace"
+              ]
+            },
+            "CreateStreamMessage": {
+              "methods": [
+                "CreateStreamMessage"
               ]
             },
             "DeleteCustomEmoji": {
@@ -60,6 +80,11 @@
                 "DeleteMessage"
               ]
             },
+            "DeleteMessagePin": {
+              "methods": [
+                "DeleteMessagePin"
+              ]
+            },
             "DeleteReaction": {
               "methods": [
                 "DeleteReaction"
@@ -73,6 +98,11 @@
             "DeleteSpace": {
               "methods": [
                 "DeleteSpace"
+              ]
+            },
+            "DeleteStreamMessage": {
+              "methods": [
+                "DeleteStreamMessage"
               ]
             },
             "FindDirectMessage": {
@@ -130,6 +160,11 @@
                 "GetSpaceReadState"
               ]
             },
+            "GetThread": {
+              "methods": [
+                "GetThread"
+              ]
+            },
             "GetThreadReadState": {
               "methods": [
                 "GetThreadReadState"
@@ -143,6 +178,11 @@
             "ListMemberships": {
               "methods": [
                 "ListMemberships"
+              ]
+            },
+            "ListMessagePins": {
+              "methods": [
+                "ListMessagePins"
               ]
             },
             "ListMessages": {
@@ -175,6 +215,11 @@
                 "ListSpaces"
               ]
             },
+            "ListThreads": {
+              "methods": [
+                "ListThreads"
+              ]
+            },
             "MarkAsActive": {
               "methods": [
                 "MarkAsActive"
@@ -198,6 +243,16 @@
             "PositionSection": {
               "methods": [
                 "PositionSection"
+              ]
+            },
+            "ReplaceMessageCards": {
+              "methods": [
+                "ReplaceMessageCards"
+              ]
+            },
+            "SearchMessages": {
+              "methods": [
+                "SearchMessages"
               ]
             },
             "SearchSpaces": {
@@ -243,6 +298,21 @@
             "UpdateSpaceReadState": {
               "methods": [
                 "UpdateSpaceReadState"
+              ]
+            },
+            "UpdateStreamMessage": {
+              "methods": [
+                "UpdateStreamMessage"
+              ]
+            },
+            "UpdateThread": {
+              "methods": [
+                "UpdateThread"
+              ]
+            },
+            "UpdateThreadReadState": {
+              "methods": [
+                "UpdateThreadReadState"
               ]
             },
             "UploadAttachment": {
@@ -255,6 +325,16 @@
         "rest": {
           "libraryClient": "Client",
           "rpcs": {
+            "AppendStreamMessageContent": {
+              "methods": [
+                "AppendStreamMessageContent"
+              ]
+            },
+            "CommitStreamMessage": {
+              "methods": [
+                "CommitStreamMessage"
+              ]
+            },
             "CompleteImportSpace": {
               "methods": [
                 "CompleteImportSpace"
@@ -275,6 +355,11 @@
                 "CreateMessage"
               ]
             },
+            "CreateMessagePin": {
+              "methods": [
+                "CreateMessagePin"
+              ]
+            },
             "CreateReaction": {
               "methods": [
                 "CreateReaction"
@@ -288,6 +373,11 @@
             "CreateSpace": {
               "methods": [
                 "CreateSpace"
+              ]
+            },
+            "CreateStreamMessage": {
+              "methods": [
+                "CreateStreamMessage"
               ]
             },
             "DeleteCustomEmoji": {
@@ -305,6 +395,11 @@
                 "DeleteMessage"
               ]
             },
+            "DeleteMessagePin": {
+              "methods": [
+                "DeleteMessagePin"
+              ]
+            },
             "DeleteReaction": {
               "methods": [
                 "DeleteReaction"
@@ -318,6 +413,11 @@
             "DeleteSpace": {
               "methods": [
                 "DeleteSpace"
+              ]
+            },
+            "DeleteStreamMessage": {
+              "methods": [
+                "DeleteStreamMessage"
               ]
             },
             "FindDirectMessage": {
@@ -375,6 +475,11 @@
                 "GetSpaceReadState"
               ]
             },
+            "GetThread": {
+              "methods": [
+                "GetThread"
+              ]
+            },
             "GetThreadReadState": {
               "methods": [
                 "GetThreadReadState"
@@ -388,6 +493,11 @@
             "ListMemberships": {
               "methods": [
                 "ListMemberships"
+              ]
+            },
+            "ListMessagePins": {
+              "methods": [
+                "ListMessagePins"
               ]
             },
             "ListMessages": {
@@ -420,6 +530,11 @@
                 "ListSpaces"
               ]
             },
+            "ListThreads": {
+              "methods": [
+                "ListThreads"
+              ]
+            },
             "MarkAsActive": {
               "methods": [
                 "MarkAsActive"
@@ -443,6 +558,16 @@
             "PositionSection": {
               "methods": [
                 "PositionSection"
+              ]
+            },
+            "ReplaceMessageCards": {
+              "methods": [
+                "ReplaceMessageCards"
+              ]
+            },
+            "SearchMessages": {
+              "methods": [
+                "SearchMessages"
               ]
             },
             "SearchSpaces": {
@@ -488,6 +613,21 @@
             "UpdateSpaceReadState": {
               "methods": [
                 "UpdateSpaceReadState"
+              ]
+            },
+            "UpdateStreamMessage": {
+              "methods": [
+                "UpdateStreamMessage"
+              ]
+            },
+            "UpdateThread": {
+              "methods": [
+                "UpdateThread"
+              ]
+            },
+            "UpdateThreadReadState": {
+              "methods": [
+                "UpdateThreadReadState"
               ]
             },
             "UploadAttachment": {

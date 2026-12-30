@@ -165,59 +165,59 @@ type PartialResultSet struct {
 	// Two or more chunked values can be merged to form a complete value as
 	// follows:
 	//
-	//   - `bool/number/null`: can't be chunked
-	//   - `string`: concatenate the strings
-	//   - `list`: concatenate the lists. If the last element in a list is a
+	//   * `bool/number/null`: can't be chunked
+	//   * `string`: concatenate the strings
+	//   * `list`: concatenate the lists. If the last element in a list is a
 	//     `string`, `list`, or `object`, merge it with the first element in
 	//     the next list by applying these rules recursively.
-	//   - `object`: concatenate the (field name, field value) pairs. If a
+	//   * `object`: concatenate the (field name, field value) pairs. If a
 	//     field name is duplicated, then apply these rules recursively
 	//     to merge the field values.
 	//
 	// Some examples of merging:
 	//
-	//	Strings are concatenated.
-	//	"foo", "bar" => "foobar"
+	//     Strings are concatenated.
+	//     "foo", "bar" => "foobar"
 	//
-	//	Lists of non-strings are concatenated.
-	//	[2, 3], [4] => [2, 3, 4]
+	//     Lists of non-strings are concatenated.
+	//     [2, 3], [4] => [2, 3, 4]
 	//
-	//	Lists are concatenated, but the last and first elements are merged
-	//	because they are strings.
-	//	["a", "b"], ["c", "d"] => ["a", "bc", "d"]
+	//     Lists are concatenated, but the last and first elements are merged
+	//     because they are strings.
+	//     ["a", "b"], ["c", "d"] => ["a", "bc", "d"]
 	//
-	//	Lists are concatenated, but the last and first elements are merged
-	//	because they are lists. Recursively, the last and first elements
-	//	of the inner lists are merged because they are strings.
-	//	["a", ["b", "c"]], [["d"], "e"] => ["a", ["b", "cd"], "e"]
+	//     Lists are concatenated, but the last and first elements are merged
+	//     because they are lists. Recursively, the last and first elements
+	//     of the inner lists are merged because they are strings.
+	//     ["a", ["b", "c"]], [["d"], "e"] => ["a", ["b", "cd"], "e"]
 	//
-	//	Non-overlapping object fields are combined.
-	//	{"a": "1"}, {"b": "2"} => {"a": "1", "b": 2"}
+	//     Non-overlapping object fields are combined.
+	//     {"a": "1"}, {"b": "2"} => {"a": "1", "b": 2"}
 	//
-	//	Overlapping object fields are merged.
-	//	{"a": "1"}, {"a": "2"} => {"a": "12"}
+	//     Overlapping object fields are merged.
+	//     {"a": "1"}, {"a": "2"} => {"a": "12"}
 	//
-	//	Examples of merging objects containing lists of strings.
-	//	{"a": ["1"]}, {"a": ["2"]} => {"a": ["12"]}
+	//     Examples of merging objects containing lists of strings.
+	//     {"a": ["1"]}, {"a": ["2"]} => {"a": ["12"]}
 	//
 	// For a more complete example, suppose a streaming SQL query is
 	// yielding a result set whose rows contain a single string
 	// field. The following `PartialResultSet`s might be yielded:
 	//
-	//	{
-	//	  "metadata": { ... }
-	//	  "values": ["Hello", "W"]
-	//	  "chunked_value": true
-	//	  "resume_token": "Af65..."
-	//	}
-	//	{
-	//	  "values": ["orl"]
-	//	  "chunked_value": true
-	//	}
-	//	{
-	//	  "values": ["d"]
-	//	  "resume_token": "Zx1B..."
-	//	}
+	//     {
+	//       "metadata": { ... }
+	//       "values": ["Hello", "W"]
+	//       "chunked_value": true
+	//       "resume_token": "Af65..."
+	//     }
+	//     {
+	//       "values": ["orl"]
+	//       "chunked_value": true
+	//     }
+	//     {
+	//       "values": ["d"]
+	//       "resume_token": "Zx1B..."
+	//     }
 	//
 	// This sequence of `PartialResultSet`s encodes two rows, one
 	// containing the field value `"Hello"`, and a second containing the
@@ -359,10 +359,10 @@ type ResultSetMetadata struct {
 	// set. For example, a SQL query like `"SELECT UserId, UserName FROM
 	// Users"` could return a `row_type` value like:
 	//
-	//	"fields": [
-	//	  { "name": "UserId", "type": { "code": "INT64" } },
-	//	  { "name": "UserName", "type": { "code": "STRING" } },
-	//	]
+	//     "fields": [
+	//       { "name": "UserId", "type": { "code": "INT64" } },
+	//       { "name": "UserName", "type": { "code": "STRING" } },
+	//     ]
 	RowType *StructType `protobuf:"bytes,1,opt,name=row_type,json=rowType,proto3" json:"row_type,omitempty"`
 	// If the read or SQL query began a transaction as a side-effect, the
 	// information about the new transaction is yielded here.
@@ -373,10 +373,10 @@ type ResultSetMetadata struct {
 	// Users where UserId = @userId and UserName = @userName "` could return a
 	// `undeclared_parameters` value like:
 	//
-	//	"fields": [
-	//	  { "name": "UserId", "type": { "code": "INT64" } },
-	//	  { "name": "UserName", "type": { "code": "STRING" } },
-	//	]
+	//     "fields": [
+	//       { "name": "UserId", "type": { "code": "INT64" } },
+	//       { "name": "UserName", "type": { "code": "STRING" } },
+	//     ]
 	UndeclaredParameters *StructType `protobuf:"bytes,3,opt,name=undeclared_parameters,json=undeclaredParameters,proto3" json:"undeclared_parameters,omitempty"`
 	unknownFields        protoimpl.UnknownFields
 	sizeCache            protoimpl.SizeCache
@@ -444,11 +444,11 @@ type ResultSetStats struct {
 	// the query is profiled. For example, a query could return the statistics as
 	// follows:
 	//
-	//	{
-	//	  "rows_returned": "3",
-	//	  "elapsed_time": "1.22 secs",
-	//	  "cpu_time": "1.19 secs"
-	//	}
+	//     {
+	//       "rows_returned": "3",
+	//       "elapsed_time": "1.22 secs",
+	//       "cpu_time": "1.19 secs"
+	//     }
 	QueryStats *structpb.Struct `protobuf:"bytes,2,opt,name=query_stats,json=queryStats,proto3" json:"query_stats,omitempty"`
 	// The number of rows modified by the DML statement.
 	//
@@ -553,23 +553,23 @@ var File_google_spanner_v1_result_set_proto protoreflect.FileDescriptor
 
 const file_google_spanner_v1_result_set_proto_rawDesc = "" +
 	"\n" +
-	"\"google/spanner/v1/result_set.proto\x12\x11google.spanner.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a google/spanner/v1/location.proto\x1a\"google/spanner/v1/query_plan.proto\x1a#google/spanner/v1/transaction.proto\x1a\x1cgoogle/spanner/v1/type.proto\"\xe1\x02\n" +
+	"\"google/spanner/v1/result_set.proto\x12\x11google.spanner.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a google/spanner/v1/location.proto\x1a\"google/spanner/v1/query_plan.proto\x1a#google/spanner/v1/transaction.proto\x1a\x1cgoogle/spanner/v1/type.proto\"\xe3\x02\n" +
 	"\tResultSet\x12@\n" +
 	"\bmetadata\x18\x01 \x01(\v2$.google.spanner.v1.ResultSetMetadataR\bmetadata\x12.\n" +
 	"\x04rows\x18\x02 \x03(\v2\x1a.google.protobuf.ListValueR\x04rows\x127\n" +
-	"\x05stats\x18\x03 \x01(\v2!.google.spanner.v1.ResultSetStatsR\x05stats\x12a\n" +
-	"\x0fprecommit_token\x18\x05 \x01(\v23.google.spanner.v1.MultiplexedSessionPrecommitTokenB\x03\xe0A\x01R\x0eprecommitToken\x12F\n" +
-	"\fcache_update\x18\x06 \x01(\v2\x1e.google.spanner.v1.CacheUpdateB\x03\xe0A\x01R\vcacheUpdate\"\xc9\x03\n" +
+	"\x05stats\x18\x03 \x01(\v2!.google.spanner.v1.ResultSetStatsR\x05stats\x12b\n" +
+	"\x0fprecommit_token\x18\x05 \x01(\v23.google.spanner.v1.MultiplexedSessionPrecommitTokenB\x04\xe2A\x01\x01R\x0eprecommitToken\x12G\n" +
+	"\fcache_update\x18\x06 \x01(\v2\x1e.google.spanner.v1.CacheUpdateB\x04\xe2A\x01\x01R\vcacheUpdate\"\xcc\x03\n" +
 	"\x10PartialResultSet\x12@\n" +
 	"\bmetadata\x18\x01 \x01(\v2$.google.spanner.v1.ResultSetMetadataR\bmetadata\x12.\n" +
 	"\x06values\x18\x02 \x03(\v2\x16.google.protobuf.ValueR\x06values\x12#\n" +
 	"\rchunked_value\x18\x03 \x01(\bR\fchunkedValue\x12!\n" +
 	"\fresume_token\x18\x04 \x01(\fR\vresumeToken\x127\n" +
-	"\x05stats\x18\x05 \x01(\v2!.google.spanner.v1.ResultSetStatsR\x05stats\x12a\n" +
-	"\x0fprecommit_token\x18\b \x01(\v23.google.spanner.v1.MultiplexedSessionPrecommitTokenB\x03\xe0A\x01R\x0eprecommitToken\x12\x17\n" +
-	"\x04last\x18\t \x01(\bB\x03\xe0A\x01R\x04last\x12F\n" +
+	"\x05stats\x18\x05 \x01(\v2!.google.spanner.v1.ResultSetStatsR\x05stats\x12b\n" +
+	"\x0fprecommit_token\x18\b \x01(\v23.google.spanner.v1.MultiplexedSessionPrecommitTokenB\x04\xe2A\x01\x01R\x0eprecommitToken\x12\x18\n" +
+	"\x04last\x18\t \x01(\bB\x04\xe2A\x01\x01R\x04last\x12G\n" +
 	"\fcache_update\x18\n" +
-	" \x01(\v2\x1e.google.spanner.v1.CacheUpdateB\x03\xe0A\x01R\vcacheUpdate\"\xe3\x01\n" +
+	" \x01(\v2\x1e.google.spanner.v1.CacheUpdateB\x04\xe2A\x01\x01R\vcacheUpdate\"\xe3\x01\n" +
 	"\x11ResultSetMetadata\x128\n" +
 	"\brow_type\x18\x01 \x01(\v2\x1d.google.spanner.v1.StructTypeR\arowType\x12@\n" +
 	"\vtransaction\x18\x02 \x01(\v2\x1e.google.spanner.v1.TransactionR\vtransaction\x12R\n" +

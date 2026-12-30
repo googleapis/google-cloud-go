@@ -389,6 +389,8 @@ type Place struct {
 	IconMaskBaseUri string `protobuf:"bytes,29,opt,name=icon_mask_base_uri,json=iconMaskBaseUri,proto3" json:"icon_mask_base_uri,omitempty"`
 	// Background color for icon_mask in hex format, e.g. #909CE1.
 	IconBackgroundColor string `protobuf:"bytes,30,opt,name=icon_background_color,json=iconBackgroundColor,proto3" json:"icon_background_color,omitempty"`
+	// Background color for icon_mask in dark mode in hex format, e.g. #F0B178.
+	DarkIconBackgroundColor string `protobuf:"bytes,102,opt,name=dark_icon_background_color,json=darkIconBackgroundColor,proto3" json:"dark_icon_background_color,omitempty"`
 	// Specifies if the business supports takeout.
 	Takeout *bool `protobuf:"varint,33,opt,name=takeout,proto3,oneof" json:"takeout,omitempty"`
 	// Specifies if the business supports delivery.
@@ -769,6 +771,13 @@ func (x *Place) GetIconMaskBaseUri() string {
 func (x *Place) GetIconBackgroundColor() string {
 	if x != nil {
 		return x.IconBackgroundColor
+	}
+	return ""
+}
+
+func (x *Place) GetDarkIconBackgroundColor() string {
+	if x != nil {
+		return x.DarkIconBackgroundColor
 	}
 	return ""
 }
@@ -2562,7 +2571,7 @@ var File_google_maps_places_v1_place_proto protoreflect.FileDescriptor
 
 const file_google_maps_places_v1_place_proto_rawDesc = "" +
 	"\n" +
-	"!google/maps/places/v1/place.proto\x12\x15google.maps.places.v1\x1a\x19google/api/resource.proto\x1a\x1egoogle/geo/type/viewport.proto\x1a.google/maps/places/v1/address_descriptor.proto\x1a)google/maps/places/v1/content_block.proto\x1a'google/maps/places/v1/ev_charging.proto\x1a(google/maps/places/v1/fuel_options.proto\x1a!google/maps/places/v1/photo.proto\x1a'google/maps/places/v1/price_range.proto\x1a\"google/maps/places/v1/review.proto\x1a#google/maps/places/v1/transit.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16google/type/date.proto\x1a\x1agoogle/type/datetime.proto\x1a\x18google/type/latlng.proto\x1a google/type/localized_text.proto\x1a google/type/postal_address.proto\"\xaeN\n" +
+	"!google/maps/places/v1/place.proto\x12\x15google.maps.places.v1\x1a\x19google/api/resource.proto\x1a\x1egoogle/geo/type/viewport.proto\x1a.google/maps/places/v1/address_descriptor.proto\x1a)google/maps/places/v1/content_block.proto\x1a'google/maps/places/v1/ev_charging.proto\x1a(google/maps/places/v1/fuel_options.proto\x1a!google/maps/places/v1/photo.proto\x1a'google/maps/places/v1/price_range.proto\x1a\"google/maps/places/v1/review.proto\x1a#google/maps/places/v1/transit.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16google/type/date.proto\x1a\x1agoogle/type/datetime.proto\x1a\x18google/type/latlng.proto\x1a google/type/localized_text.proto\x1a google/type/postal_address.proto\"\xebN\n" +
 	"\x05Place\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x0e\n" +
 	"\x02id\x18\x02 \x01(\tR\x02id\x12=\n" +
@@ -2598,7 +2607,8 @@ const file_google_maps_places_v1_place_proto_rawDesc = "" +
 	"\fattributions\x18\x1b \x03(\v2(.google.maps.places.v1.Place.AttributionR\fattributions\x12/\n" +
 	"\x11user_rating_count\x18\x1c \x01(\x05H\x01R\x0fuserRatingCount\x88\x01\x01\x12+\n" +
 	"\x12icon_mask_base_uri\x18\x1d \x01(\tR\x0ficonMaskBaseUri\x122\n" +
-	"\x15icon_background_color\x18\x1e \x01(\tR\x13iconBackgroundColor\x12\x1d\n" +
+	"\x15icon_background_color\x18\x1e \x01(\tR\x13iconBackgroundColor\x12;\n" +
+	"\x1adark_icon_background_color\x18f \x01(\tR\x17darkIconBackgroundColor\x12\x1d\n" +
 	"\atakeout\x18! \x01(\bH\x02R\atakeout\x88\x01\x01\x12\x1f\n" +
 	"\bdelivery\x18\" \x01(\bH\x03R\bdelivery\x88\x01\x01\x12\x1c\n" +
 	"\adine_in\x18# \x01(\bH\x04R\x06dineIn\x88\x01\x01\x12,\n" +

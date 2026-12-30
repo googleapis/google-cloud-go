@@ -31,6 +31,7 @@ import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	structpb "google.golang.org/protobuf/types/known/structpb"
+	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 )
 
 const (
@@ -180,7 +181,7 @@ func (x Metric_AggregationMetric) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Metric_AggregationMetric.Descriptor instead.
 func (Metric_AggregationMetric) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{7, 0}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{1, 0}
 }
 
 // Types of computation based metrics.
@@ -237,7 +238,7 @@ func (x ComputationBasedMetricSpec_ComputationBasedMetricType) Number() protoref
 
 // Deprecated: Use ComputationBasedMetricSpec_ComputationBasedMetricType.Descriptor instead.
 func (ComputationBasedMetricSpec_ComputationBasedMetricType) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{14, 0}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{19, 0}
 }
 
 // Comet version options.
@@ -287,7 +288,7 @@ func (x CometSpec_CometVersion) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use CometSpec_CometVersion.Descriptor instead.
 func (CometSpec_CometVersion) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{119, 0}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{126, 0}
 }
 
 // MetricX Version options.
@@ -345,903 +346,64 @@ func (x MetricxSpec_MetricxVersion) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use MetricxSpec_MetricxVersion.Descriptor instead.
 func (MetricxSpec_MetricxVersion) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{123, 0}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{130, 0}
 }
 
-// Operation metadata for Dataset Evaluation.
-type EvaluateDatasetOperationMetadata struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Generic operation metadata.
-	GenericMetadata *GenericOperationMetadata `protobuf:"bytes,1,opt,name=generic_metadata,json=genericMetadata,proto3" json:"generic_metadata,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
-}
+// Specifies the type of rubric content to generate.
+type RubricGenerationSpec_RubricContentType int32
 
-func (x *EvaluateDatasetOperationMetadata) Reset() {
-	*x = EvaluateDatasetOperationMetadata{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[0]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
+const (
+	// The content type to generate is not specified.
+	RubricGenerationSpec_RUBRIC_CONTENT_TYPE_UNSPECIFIED RubricGenerationSpec_RubricContentType = 0
+	// Generate rubrics based on properties.
+	RubricGenerationSpec_PROPERTY RubricGenerationSpec_RubricContentType = 1
+	// Generate rubrics in an NL question answer format.
+	RubricGenerationSpec_NL_QUESTION_ANSWER RubricGenerationSpec_RubricContentType = 2
+	// Generate rubrics in a unit test format.
+	RubricGenerationSpec_PYTHON_CODE_ASSERTION RubricGenerationSpec_RubricContentType = 3
+)
 
-func (x *EvaluateDatasetOperationMetadata) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*EvaluateDatasetOperationMetadata) ProtoMessage() {}
-
-func (x *EvaluateDatasetOperationMetadata) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[0]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
+// Enum value maps for RubricGenerationSpec_RubricContentType.
+var (
+	RubricGenerationSpec_RubricContentType_name = map[int32]string{
+		0: "RUBRIC_CONTENT_TYPE_UNSPECIFIED",
+		1: "PROPERTY",
+		2: "NL_QUESTION_ANSWER",
+		3: "PYTHON_CODE_ASSERTION",
 	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use EvaluateDatasetOperationMetadata.ProtoReflect.Descriptor instead.
-func (*EvaluateDatasetOperationMetadata) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{0}
-}
-
-func (x *EvaluateDatasetOperationMetadata) GetGenericMetadata() *GenericOperationMetadata {
-	if x != nil {
-		return x.GenericMetadata
+	RubricGenerationSpec_RubricContentType_value = map[string]int32{
+		"RUBRIC_CONTENT_TYPE_UNSPECIFIED": 0,
+		"PROPERTY":                        1,
+		"NL_QUESTION_ANSWER":              2,
+		"PYTHON_CODE_ASSERTION":           3,
 	}
-	return nil
-}
-
-// The results from an evaluation run performed by the EvaluationService.
-type EvaluateDatasetResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Output only. Aggregation statistics derived from results of
-	// EvaluationService.
-	AggregationOutput *AggregationOutput `protobuf:"bytes,1,opt,name=aggregation_output,json=aggregationOutput,proto3" json:"aggregation_output,omitempty"`
-	// Output only. Output info for EvaluationService.
-	OutputInfo    *OutputInfo `protobuf:"bytes,3,opt,name=output_info,json=outputInfo,proto3" json:"output_info,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *EvaluateDatasetResponse) Reset() {
-	*x = EvaluateDatasetResponse{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[1]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *EvaluateDatasetResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*EvaluateDatasetResponse) ProtoMessage() {}
-
-func (x *EvaluateDatasetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[1]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use EvaluateDatasetResponse.ProtoReflect.Descriptor instead.
-func (*EvaluateDatasetResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{1}
-}
-
-func (x *EvaluateDatasetResponse) GetAggregationOutput() *AggregationOutput {
-	if x != nil {
-		return x.AggregationOutput
-	}
-	return nil
-}
-
-func (x *EvaluateDatasetResponse) GetOutputInfo() *OutputInfo {
-	if x != nil {
-		return x.OutputInfo
-	}
-	return nil
-}
-
-// Describes the info for output of EvaluationService.
-type OutputInfo struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The output location into which evaluation output is written.
-	//
-	// Types that are valid to be assigned to OutputLocation:
-	//
-	//	*OutputInfo_GcsOutputDirectory
-	OutputLocation isOutputInfo_OutputLocation `protobuf_oneof:"output_location"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
-}
-
-func (x *OutputInfo) Reset() {
-	*x = OutputInfo{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[2]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *OutputInfo) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*OutputInfo) ProtoMessage() {}
-
-func (x *OutputInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[2]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use OutputInfo.ProtoReflect.Descriptor instead.
-func (*OutputInfo) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{2}
-}
-
-func (x *OutputInfo) GetOutputLocation() isOutputInfo_OutputLocation {
-	if x != nil {
-		return x.OutputLocation
-	}
-	return nil
-}
-
-func (x *OutputInfo) GetGcsOutputDirectory() string {
-	if x != nil {
-		if x, ok := x.OutputLocation.(*OutputInfo_GcsOutputDirectory); ok {
-			return x.GcsOutputDirectory
-		}
-	}
-	return ""
-}
-
-type isOutputInfo_OutputLocation interface {
-	isOutputInfo_OutputLocation()
-}
-
-type OutputInfo_GcsOutputDirectory struct {
-	// Output only. The full path of the Cloud Storage directory created, into
-	// which the evaluation results and aggregation results are written.
-	GcsOutputDirectory string `protobuf:"bytes,1,opt,name=gcs_output_directory,json=gcsOutputDirectory,proto3,oneof"`
-}
-
-func (*OutputInfo_GcsOutputDirectory) isOutputInfo_OutputLocation() {}
-
-// The aggregation result for the entire dataset and all metrics.
-type AggregationOutput struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The dataset used for evaluation & aggregation.
-	Dataset *EvaluationDataset `protobuf:"bytes,1,opt,name=dataset,proto3" json:"dataset,omitempty"`
-	// One AggregationResult per metric.
-	AggregationResults []*AggregationResult `protobuf:"bytes,2,rep,name=aggregation_results,json=aggregationResults,proto3" json:"aggregation_results,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
-}
-
-func (x *AggregationOutput) Reset() {
-	*x = AggregationOutput{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[3]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AggregationOutput) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AggregationOutput) ProtoMessage() {}
-
-func (x *AggregationOutput) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[3]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AggregationOutput.ProtoReflect.Descriptor instead.
-func (*AggregationOutput) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{3}
-}
-
-func (x *AggregationOutput) GetDataset() *EvaluationDataset {
-	if x != nil {
-		return x.Dataset
-	}
-	return nil
-}
-
-func (x *AggregationOutput) GetAggregationResults() []*AggregationResult {
-	if x != nil {
-		return x.AggregationResults
-	}
-	return nil
-}
-
-// The aggregation result for a single metric.
-type AggregationResult struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The aggregation result.
-	//
-	// Types that are valid to be assigned to AggregationResult:
-	//
-	//	*AggregationResult_PointwiseMetricResult
-	//	*AggregationResult_PairwiseMetricResult
-	//	*AggregationResult_ExactMatchMetricValue
-	//	*AggregationResult_BleuMetricValue
-	//	*AggregationResult_RougeMetricValue
-	AggregationResult isAggregationResult_AggregationResult `protobuf_oneof:"aggregation_result"`
-	// Aggregation metric.
-	AggregationMetric Metric_AggregationMetric `protobuf:"varint,4,opt,name=aggregation_metric,json=aggregationMetric,proto3,enum=google.cloud.aiplatform.v1beta1.Metric_AggregationMetric" json:"aggregation_metric,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
-}
-
-func (x *AggregationResult) Reset() {
-	*x = AggregationResult{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[4]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AggregationResult) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AggregationResult) ProtoMessage() {}
-
-func (x *AggregationResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[4]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AggregationResult.ProtoReflect.Descriptor instead.
-func (*AggregationResult) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{4}
-}
-
-func (x *AggregationResult) GetAggregationResult() isAggregationResult_AggregationResult {
-	if x != nil {
-		return x.AggregationResult
-	}
-	return nil
-}
-
-func (x *AggregationResult) GetPointwiseMetricResult() *PointwiseMetricResult {
-	if x != nil {
-		if x, ok := x.AggregationResult.(*AggregationResult_PointwiseMetricResult); ok {
-			return x.PointwiseMetricResult
-		}
-	}
-	return nil
-}
-
-func (x *AggregationResult) GetPairwiseMetricResult() *PairwiseMetricResult {
-	if x != nil {
-		if x, ok := x.AggregationResult.(*AggregationResult_PairwiseMetricResult); ok {
-			return x.PairwiseMetricResult
-		}
-	}
-	return nil
-}
-
-func (x *AggregationResult) GetExactMatchMetricValue() *ExactMatchMetricValue {
-	if x != nil {
-		if x, ok := x.AggregationResult.(*AggregationResult_ExactMatchMetricValue); ok {
-			return x.ExactMatchMetricValue
-		}
-	}
-	return nil
-}
-
-func (x *AggregationResult) GetBleuMetricValue() *BleuMetricValue {
-	if x != nil {
-		if x, ok := x.AggregationResult.(*AggregationResult_BleuMetricValue); ok {
-			return x.BleuMetricValue
-		}
-	}
-	return nil
-}
-
-func (x *AggregationResult) GetRougeMetricValue() *RougeMetricValue {
-	if x != nil {
-		if x, ok := x.AggregationResult.(*AggregationResult_RougeMetricValue); ok {
-			return x.RougeMetricValue
-		}
-	}
-	return nil
-}
-
-func (x *AggregationResult) GetAggregationMetric() Metric_AggregationMetric {
-	if x != nil {
-		return x.AggregationMetric
-	}
-	return Metric_AGGREGATION_METRIC_UNSPECIFIED
-}
-
-type isAggregationResult_AggregationResult interface {
-	isAggregationResult_AggregationResult()
-}
-
-type AggregationResult_PointwiseMetricResult struct {
-	// Result for pointwise metric.
-	PointwiseMetricResult *PointwiseMetricResult `protobuf:"bytes,5,opt,name=pointwise_metric_result,json=pointwiseMetricResult,proto3,oneof"`
-}
-
-type AggregationResult_PairwiseMetricResult struct {
-	// Result for pairwise metric.
-	PairwiseMetricResult *PairwiseMetricResult `protobuf:"bytes,6,opt,name=pairwise_metric_result,json=pairwiseMetricResult,proto3,oneof"`
-}
-
-type AggregationResult_ExactMatchMetricValue struct {
-	// Results for exact match metric.
-	ExactMatchMetricValue *ExactMatchMetricValue `protobuf:"bytes,7,opt,name=exact_match_metric_value,json=exactMatchMetricValue,proto3,oneof"`
-}
-
-type AggregationResult_BleuMetricValue struct {
-	// Results for bleu metric.
-	BleuMetricValue *BleuMetricValue `protobuf:"bytes,8,opt,name=bleu_metric_value,json=bleuMetricValue,proto3,oneof"`
-}
-
-type AggregationResult_RougeMetricValue struct {
-	// Results for rouge metric.
-	RougeMetricValue *RougeMetricValue `protobuf:"bytes,9,opt,name=rouge_metric_value,json=rougeMetricValue,proto3,oneof"`
-}
-
-func (*AggregationResult_PointwiseMetricResult) isAggregationResult_AggregationResult() {}
-
-func (*AggregationResult_PairwiseMetricResult) isAggregationResult_AggregationResult() {}
-
-func (*AggregationResult_ExactMatchMetricValue) isAggregationResult_AggregationResult() {}
-
-func (*AggregationResult_BleuMetricValue) isAggregationResult_AggregationResult() {}
-
-func (*AggregationResult_RougeMetricValue) isAggregationResult_AggregationResult() {}
-
-// Request message for EvaluationService.EvaluateDataset.
-type EvaluateDatasetRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The resource name of the Location to evaluate the dataset.
-	// Format: `projects/{project}/locations/{location}`
-	Location string `protobuf:"bytes,1,opt,name=location,proto3" json:"location,omitempty"`
-	// Required. The dataset used for evaluation.
-	Dataset *EvaluationDataset `protobuf:"bytes,2,opt,name=dataset,proto3" json:"dataset,omitempty"`
-	// Required. The metrics used for evaluation.
-	Metrics []*Metric `protobuf:"bytes,3,rep,name=metrics,proto3" json:"metrics,omitempty"`
-	// Required. Config for evaluation output.
-	OutputConfig *OutputConfig `protobuf:"bytes,4,opt,name=output_config,json=outputConfig,proto3" json:"output_config,omitempty"`
-	// Optional. Autorater config used for evaluation. Currently only publisher
-	// Gemini models are supported. Format:
-	// `projects/{PROJECT}/locations/{LOCATION}/publishers/google/models/{MODEL}.`
-	AutoraterConfig *AutoraterConfig `protobuf:"bytes,5,opt,name=autorater_config,json=autoraterConfig,proto3" json:"autorater_config,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
-}
-
-func (x *EvaluateDatasetRequest) Reset() {
-	*x = EvaluateDatasetRequest{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[5]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *EvaluateDatasetRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*EvaluateDatasetRequest) ProtoMessage() {}
-
-func (x *EvaluateDatasetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[5]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use EvaluateDatasetRequest.ProtoReflect.Descriptor instead.
-func (*EvaluateDatasetRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{5}
-}
-
-func (x *EvaluateDatasetRequest) GetLocation() string {
-	if x != nil {
-		return x.Location
-	}
-	return ""
-}
-
-func (x *EvaluateDatasetRequest) GetDataset() *EvaluationDataset {
-	if x != nil {
-		return x.Dataset
-	}
-	return nil
-}
-
-func (x *EvaluateDatasetRequest) GetMetrics() []*Metric {
-	if x != nil {
-		return x.Metrics
-	}
-	return nil
-}
+)
 
-func (x *EvaluateDatasetRequest) GetOutputConfig() *OutputConfig {
-	if x != nil {
-		return x.OutputConfig
-	}
-	return nil
+func (x RubricGenerationSpec_RubricContentType) Enum() *RubricGenerationSpec_RubricContentType {
+	p := new(RubricGenerationSpec_RubricContentType)
+	*p = x
+	return p
 }
-
-func (x *EvaluateDatasetRequest) GetAutoraterConfig() *AutoraterConfig {
-	if x != nil {
-		return x.AutoraterConfig
-	}
-	return nil
-}
-
-// Config for evaluation output.
-type OutputConfig struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The destination for evaluation output.
-	//
-	// Types that are valid to be assigned to Destination:
-	//
-	//	*OutputConfig_GcsDestination
-	Destination   isOutputConfig_Destination `protobuf_oneof:"destination"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *OutputConfig) Reset() {
-	*x = OutputConfig{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[6]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *OutputConfig) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*OutputConfig) ProtoMessage() {}
-
-func (x *OutputConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[6]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use OutputConfig.ProtoReflect.Descriptor instead.
-func (*OutputConfig) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{6}
-}
-
-func (x *OutputConfig) GetDestination() isOutputConfig_Destination {
-	if x != nil {
-		return x.Destination
-	}
-	return nil
-}
-
-func (x *OutputConfig) GetGcsDestination() *GcsDestination {
-	if x != nil {
-		if x, ok := x.Destination.(*OutputConfig_GcsDestination); ok {
-			return x.GcsDestination
-		}
-	}
-	return nil
-}
-
-type isOutputConfig_Destination interface {
-	isOutputConfig_Destination()
-}
-
-type OutputConfig_GcsDestination struct {
-	// Cloud storage destination for evaluation output.
-	GcsDestination *GcsDestination `protobuf:"bytes,1,opt,name=gcs_destination,json=gcsDestination,proto3,oneof"`
-}
-
-func (*OutputConfig_GcsDestination) isOutputConfig_Destination() {}
-
-// The metric used for running evaluations.
-type Metric struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The spec for the metric.
-	// It would be either a pre-defined metric, or a inline metric spec.
-	//
-	// Types that are valid to be assigned to MetricSpec:
-	//
-	//	*Metric_PredefinedMetricSpec
-	//	*Metric_ComputationBasedMetricSpec
-	//	*Metric_LlmBasedMetricSpec
-	//	*Metric_PointwiseMetricSpec
-	//	*Metric_PairwiseMetricSpec
-	//	*Metric_ExactMatchSpec
-	//	*Metric_BleuSpec
-	//	*Metric_RougeSpec
-	MetricSpec isMetric_MetricSpec `protobuf_oneof:"metric_spec"`
-	// Optional. The aggregation metrics to use.
-	AggregationMetrics []Metric_AggregationMetric `protobuf:"varint,1,rep,packed,name=aggregation_metrics,json=aggregationMetrics,proto3,enum=google.cloud.aiplatform.v1beta1.Metric_AggregationMetric" json:"aggregation_metrics,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
-}
-
-func (x *Metric) Reset() {
-	*x = Metric{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[7]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *Metric) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*Metric) ProtoMessage() {}
-
-func (x *Metric) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[7]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use Metric.ProtoReflect.Descriptor instead.
-func (*Metric) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{7}
-}
-
-func (x *Metric) GetMetricSpec() isMetric_MetricSpec {
-	if x != nil {
-		return x.MetricSpec
-	}
-	return nil
-}
-
-func (x *Metric) GetPredefinedMetricSpec() *PredefinedMetricSpec {
-	if x != nil {
-		if x, ok := x.MetricSpec.(*Metric_PredefinedMetricSpec); ok {
-			return x.PredefinedMetricSpec
-		}
-	}
-	return nil
-}
-
-func (x *Metric) GetComputationBasedMetricSpec() *ComputationBasedMetricSpec {
-	if x != nil {
-		if x, ok := x.MetricSpec.(*Metric_ComputationBasedMetricSpec); ok {
-			return x.ComputationBasedMetricSpec
-		}
-	}
-	return nil
-}
-
-func (x *Metric) GetLlmBasedMetricSpec() *LLMBasedMetricSpec {
-	if x != nil {
-		if x, ok := x.MetricSpec.(*Metric_LlmBasedMetricSpec); ok {
-			return x.LlmBasedMetricSpec
-		}
-	}
-	return nil
-}
-
-func (x *Metric) GetPointwiseMetricSpec() *PointwiseMetricSpec {
-	if x != nil {
-		if x, ok := x.MetricSpec.(*Metric_PointwiseMetricSpec); ok {
-			return x.PointwiseMetricSpec
-		}
-	}
-	return nil
-}
-
-func (x *Metric) GetPairwiseMetricSpec() *PairwiseMetricSpec {
-	if x != nil {
-		if x, ok := x.MetricSpec.(*Metric_PairwiseMetricSpec); ok {
-			return x.PairwiseMetricSpec
-		}
-	}
-	return nil
-}
-
-func (x *Metric) GetExactMatchSpec() *ExactMatchSpec {
-	if x != nil {
-		if x, ok := x.MetricSpec.(*Metric_ExactMatchSpec); ok {
-			return x.ExactMatchSpec
-		}
-	}
-	return nil
-}
-
-func (x *Metric) GetBleuSpec() *BleuSpec {
-	if x != nil {
-		if x, ok := x.MetricSpec.(*Metric_BleuSpec); ok {
-			return x.BleuSpec
-		}
-	}
-	return nil
-}
-
-func (x *Metric) GetRougeSpec() *RougeSpec {
-	if x != nil {
-		if x, ok := x.MetricSpec.(*Metric_RougeSpec); ok {
-			return x.RougeSpec
-		}
-	}
-	return nil
-}
-
-func (x *Metric) GetAggregationMetrics() []Metric_AggregationMetric {
-	if x != nil {
-		return x.AggregationMetrics
-	}
-	return nil
-}
-
-type isMetric_MetricSpec interface {
-	isMetric_MetricSpec()
-}
-
-type Metric_PredefinedMetricSpec struct {
-	// The spec for a pre-defined metric.
-	PredefinedMetricSpec *PredefinedMetricSpec `protobuf:"bytes,8,opt,name=predefined_metric_spec,json=predefinedMetricSpec,proto3,oneof"`
-}
-
-type Metric_ComputationBasedMetricSpec struct {
-	// Spec for a computation based metric.
-	ComputationBasedMetricSpec *ComputationBasedMetricSpec `protobuf:"bytes,9,opt,name=computation_based_metric_spec,json=computationBasedMetricSpec,proto3,oneof"`
-}
-
-type Metric_LlmBasedMetricSpec struct {
-	// Spec for an LLM based metric.
-	LlmBasedMetricSpec *LLMBasedMetricSpec `protobuf:"bytes,10,opt,name=llm_based_metric_spec,json=llmBasedMetricSpec,proto3,oneof"`
-}
-
-type Metric_PointwiseMetricSpec struct {
-	// Spec for pointwise metric.
-	PointwiseMetricSpec *PointwiseMetricSpec `protobuf:"bytes,2,opt,name=pointwise_metric_spec,json=pointwiseMetricSpec,proto3,oneof"`
-}
-
-type Metric_PairwiseMetricSpec struct {
-	// Spec for pairwise metric.
-	PairwiseMetricSpec *PairwiseMetricSpec `protobuf:"bytes,3,opt,name=pairwise_metric_spec,json=pairwiseMetricSpec,proto3,oneof"`
-}
-
-type Metric_ExactMatchSpec struct {
-	// Spec for exact match metric.
-	ExactMatchSpec *ExactMatchSpec `protobuf:"bytes,4,opt,name=exact_match_spec,json=exactMatchSpec,proto3,oneof"`
-}
-
-type Metric_BleuSpec struct {
-	// Spec for bleu metric.
-	BleuSpec *BleuSpec `protobuf:"bytes,5,opt,name=bleu_spec,json=bleuSpec,proto3,oneof"`
-}
-
-type Metric_RougeSpec struct {
-	// Spec for rouge metric.
-	RougeSpec *RougeSpec `protobuf:"bytes,6,opt,name=rouge_spec,json=rougeSpec,proto3,oneof"`
-}
-
-func (*Metric_PredefinedMetricSpec) isMetric_MetricSpec() {}
-
-func (*Metric_ComputationBasedMetricSpec) isMetric_MetricSpec() {}
-
-func (*Metric_LlmBasedMetricSpec) isMetric_MetricSpec() {}
-
-func (*Metric_PointwiseMetricSpec) isMetric_MetricSpec() {}
-
-func (*Metric_PairwiseMetricSpec) isMetric_MetricSpec() {}
-
-func (*Metric_ExactMatchSpec) isMetric_MetricSpec() {}
-
-func (*Metric_BleuSpec) isMetric_MetricSpec() {}
-
-func (*Metric_RougeSpec) isMetric_MetricSpec() {}
-
-// The dataset used for evaluation.
-type EvaluationDataset struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The source of the dataset.
-	//
-	// Types that are valid to be assigned to Source:
-	//
-	//	*EvaluationDataset_GcsSource
-	//	*EvaluationDataset_BigquerySource
-	Source        isEvaluationDataset_Source `protobuf_oneof:"source"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *EvaluationDataset) Reset() {
-	*x = EvaluationDataset{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[8]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *EvaluationDataset) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*EvaluationDataset) ProtoMessage() {}
-
-func (x *EvaluationDataset) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[8]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use EvaluationDataset.ProtoReflect.Descriptor instead.
-func (*EvaluationDataset) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{8}
-}
-
-func (x *EvaluationDataset) GetSource() isEvaluationDataset_Source {
-	if x != nil {
-		return x.Source
-	}
-	return nil
-}
-
-func (x *EvaluationDataset) GetGcsSource() *GcsSource {
-	if x != nil {
-		if x, ok := x.Source.(*EvaluationDataset_GcsSource); ok {
-			return x.GcsSource
-		}
-	}
-	return nil
-}
-
-func (x *EvaluationDataset) GetBigquerySource() *BigQuerySource {
-	if x != nil {
-		if x, ok := x.Source.(*EvaluationDataset_BigquerySource); ok {
-			return x.BigquerySource
-		}
-	}
-	return nil
-}
-
-type isEvaluationDataset_Source interface {
-	isEvaluationDataset_Source()
-}
-
-type EvaluationDataset_GcsSource struct {
-	// Cloud storage source holds the dataset. Currently only one Cloud Storage
-	// file path is supported.
-	GcsSource *GcsSource `protobuf:"bytes,1,opt,name=gcs_source,json=gcsSource,proto3,oneof"`
-}
-
-type EvaluationDataset_BigquerySource struct {
-	// BigQuery source holds the dataset.
-	BigquerySource *BigQuerySource `protobuf:"bytes,2,opt,name=bigquery_source,json=bigquerySource,proto3,oneof"`
-}
-
-func (*EvaluationDataset_GcsSource) isEvaluationDataset_Source() {}
-
-func (*EvaluationDataset_BigquerySource) isEvaluationDataset_Source() {}
-
-// The configs for autorater. This is applicable to both EvaluateInstances and
-// EvaluateDataset.
-type AutoraterConfig struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Optional. Number of samples for each instance in the dataset.
-	// If not specified, the default is 4. Minimum value is 1, maximum value
-	// is 32.
-	SamplingCount *int32 `protobuf:"varint,1,opt,name=sampling_count,json=samplingCount,proto3,oneof" json:"sampling_count,omitempty"`
-	// Optional. Default is true. Whether to flip the candidate and baseline
-	// responses. This is only applicable to the pairwise metric. If enabled, also
-	// provide PairwiseMetricSpec.candidate_response_field_name and
-	// PairwiseMetricSpec.baseline_response_field_name. When rendering
-	// PairwiseMetricSpec.metric_prompt_template, the candidate and baseline
-	// fields will be flipped for half of the samples to reduce bias.
-	FlipEnabled *bool `protobuf:"varint,2,opt,name=flip_enabled,json=flipEnabled,proto3,oneof" json:"flip_enabled,omitempty"`
-	// Optional. The fully qualified name of the publisher model or tuned
-	// autorater endpoint to use.
-	//
-	// Publisher model format:
-	// `projects/{project}/locations/{location}/publishers/*/models/*`
-	//
-	// Tuned model endpoint format:
-	// `projects/{project}/locations/{location}/endpoints/{endpoint}`
-	AutoraterModel string `protobuf:"bytes,3,opt,name=autorater_model,json=autoraterModel,proto3" json:"autorater_model,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
-}
-
-func (x *AutoraterConfig) Reset() {
-	*x = AutoraterConfig{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[9]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AutoraterConfig) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AutoraterConfig) ProtoMessage() {}
 
-func (x *AutoraterConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[9]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
+func (x RubricGenerationSpec_RubricContentType) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
 }
 
-// Deprecated: Use AutoraterConfig.ProtoReflect.Descriptor instead.
-func (*AutoraterConfig) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{9}
+func (RubricGenerationSpec_RubricContentType) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_enumTypes[5].Descriptor()
 }
 
-func (x *AutoraterConfig) GetSamplingCount() int32 {
-	if x != nil && x.SamplingCount != nil {
-		return *x.SamplingCount
-	}
-	return 0
+func (RubricGenerationSpec_RubricContentType) Type() protoreflect.EnumType {
+	return &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_enumTypes[5]
 }
 
-func (x *AutoraterConfig) GetFlipEnabled() bool {
-	if x != nil && x.FlipEnabled != nil {
-		return *x.FlipEnabled
-	}
-	return false
+func (x RubricGenerationSpec_RubricContentType) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
 }
 
-func (x *AutoraterConfig) GetAutoraterModel() string {
-	if x != nil {
-		return x.AutoraterModel
-	}
-	return ""
+// Deprecated: Use RubricGenerationSpec_RubricContentType.Descriptor instead.
+func (RubricGenerationSpec_RubricContentType) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{172, 0}
 }
 
 // Request message for EvaluationService.EvaluateInstances.
@@ -1287,6 +449,16 @@ type EvaluateInstancesRequest struct {
 	// Required. The resource name of the Location to evaluate the instances.
 	// Format: `projects/{project}/locations/{location}`
 	Location string `protobuf:"bytes,1,opt,name=location,proto3" json:"location,omitempty"`
+	// The metrics used for evaluation.
+	// Currently, we only support evaluating a single metric. If multiple metrics
+	// are provided, only the first one will be evaluated.
+	Metrics []*Metric `protobuf:"bytes,49,rep,name=metrics,proto3" json:"metrics,omitempty"`
+	// Optional. The metrics (either inline or registered) used for evaluation.
+	// Currently, we only support evaluating a single metric. If multiple metrics
+	// are provided, only the first one will be evaluated.
+	MetricSources []*MetricSource `protobuf:"bytes,52,rep,name=metric_sources,json=metricSources,proto3" json:"metric_sources,omitempty"`
+	// The instance to be evaluated.
+	Instance *EvaluationInstance `protobuf:"bytes,50,opt,name=instance,proto3" json:"instance,omitempty"`
 	// Optional. Autorater config used for evaluation.
 	AutoraterConfig *AutoraterConfig `protobuf:"bytes,30,opt,name=autorater_config,json=autoraterConfig,proto3" json:"autorater_config,omitempty"`
 	unknownFields   protoimpl.UnknownFields
@@ -1295,7 +467,7 @@ type EvaluateInstancesRequest struct {
 
 func (x *EvaluateInstancesRequest) Reset() {
 	*x = EvaluateInstancesRequest{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[10]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1307,7 +479,7 @@ func (x *EvaluateInstancesRequest) String() string {
 func (*EvaluateInstancesRequest) ProtoMessage() {}
 
 func (x *EvaluateInstancesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[10]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1320,7 +492,7 @@ func (x *EvaluateInstancesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EvaluateInstancesRequest.ProtoReflect.Descriptor instead.
 func (*EvaluateInstancesRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{10}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{0}
 }
 
 func (x *EvaluateInstancesRequest) GetMetricInputs() isEvaluateInstancesRequest_MetricInputs {
@@ -1625,6 +797,27 @@ func (x *EvaluateInstancesRequest) GetLocation() string {
 	return ""
 }
 
+func (x *EvaluateInstancesRequest) GetMetrics() []*Metric {
+	if x != nil {
+		return x.Metrics
+	}
+	return nil
+}
+
+func (x *EvaluateInstancesRequest) GetMetricSources() []*MetricSource {
+	if x != nil {
+		return x.MetricSources
+	}
+	return nil
+}
+
+func (x *EvaluateInstancesRequest) GetInstance() *EvaluationInstance {
+	if x != nil {
+		return x.Instance
+	}
+	return nil
+}
+
 func (x *EvaluateInstancesRequest) GetAutoraterConfig() *AutoraterConfig {
 	if x != nil {
 		return x.AutoraterConfig
@@ -1883,6 +1076,585 @@ func (*EvaluateInstancesRequest_TrajectorySingleToolUseInput) isEvaluateInstance
 func (*EvaluateInstancesRequest_RubricBasedInstructionFollowingInput) isEvaluateInstancesRequest_MetricInputs() {
 }
 
+// The metric used for running evaluations.
+type Metric struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The spec for the metric.
+	// It would be either a pre-defined metric, or a inline metric spec.
+	//
+	// Types that are valid to be assigned to MetricSpec:
+	//
+	//	*Metric_PredefinedMetricSpec
+	//	*Metric_ComputationBasedMetricSpec
+	//	*Metric_LlmBasedMetricSpec
+	//	*Metric_CustomCodeExecutionSpec
+	//	*Metric_PointwiseMetricSpec
+	//	*Metric_PairwiseMetricSpec
+	//	*Metric_ExactMatchSpec
+	//	*Metric_BleuSpec
+	//	*Metric_RougeSpec
+	MetricSpec isMetric_MetricSpec `protobuf_oneof:"metric_spec"`
+	// Optional. The aggregation metrics to use.
+	AggregationMetrics []Metric_AggregationMetric `protobuf:"varint,1,rep,packed,name=aggregation_metrics,json=aggregationMetrics,proto3,enum=google.cloud.aiplatform.v1beta1.Metric_AggregationMetric" json:"aggregation_metrics,omitempty"`
+	// Optional. Metadata about the metric, used for visualization and
+	// organization.
+	Metadata      *MetricMetadata `protobuf:"bytes,13,opt,name=metadata,proto3" json:"metadata,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Metric) Reset() {
+	*x = Metric{}
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Metric) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Metric) ProtoMessage() {}
+
+func (x *Metric) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Metric.ProtoReflect.Descriptor instead.
+func (*Metric) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *Metric) GetMetricSpec() isMetric_MetricSpec {
+	if x != nil {
+		return x.MetricSpec
+	}
+	return nil
+}
+
+func (x *Metric) GetPredefinedMetricSpec() *PredefinedMetricSpec {
+	if x != nil {
+		if x, ok := x.MetricSpec.(*Metric_PredefinedMetricSpec); ok {
+			return x.PredefinedMetricSpec
+		}
+	}
+	return nil
+}
+
+func (x *Metric) GetComputationBasedMetricSpec() *ComputationBasedMetricSpec {
+	if x != nil {
+		if x, ok := x.MetricSpec.(*Metric_ComputationBasedMetricSpec); ok {
+			return x.ComputationBasedMetricSpec
+		}
+	}
+	return nil
+}
+
+func (x *Metric) GetLlmBasedMetricSpec() *LLMBasedMetricSpec {
+	if x != nil {
+		if x, ok := x.MetricSpec.(*Metric_LlmBasedMetricSpec); ok {
+			return x.LlmBasedMetricSpec
+		}
+	}
+	return nil
+}
+
+func (x *Metric) GetCustomCodeExecutionSpec() *CustomCodeExecutionSpec {
+	if x != nil {
+		if x, ok := x.MetricSpec.(*Metric_CustomCodeExecutionSpec); ok {
+			return x.CustomCodeExecutionSpec
+		}
+	}
+	return nil
+}
+
+func (x *Metric) GetPointwiseMetricSpec() *PointwiseMetricSpec {
+	if x != nil {
+		if x, ok := x.MetricSpec.(*Metric_PointwiseMetricSpec); ok {
+			return x.PointwiseMetricSpec
+		}
+	}
+	return nil
+}
+
+func (x *Metric) GetPairwiseMetricSpec() *PairwiseMetricSpec {
+	if x != nil {
+		if x, ok := x.MetricSpec.(*Metric_PairwiseMetricSpec); ok {
+			return x.PairwiseMetricSpec
+		}
+	}
+	return nil
+}
+
+func (x *Metric) GetExactMatchSpec() *ExactMatchSpec {
+	if x != nil {
+		if x, ok := x.MetricSpec.(*Metric_ExactMatchSpec); ok {
+			return x.ExactMatchSpec
+		}
+	}
+	return nil
+}
+
+func (x *Metric) GetBleuSpec() *BleuSpec {
+	if x != nil {
+		if x, ok := x.MetricSpec.(*Metric_BleuSpec); ok {
+			return x.BleuSpec
+		}
+	}
+	return nil
+}
+
+func (x *Metric) GetRougeSpec() *RougeSpec {
+	if x != nil {
+		if x, ok := x.MetricSpec.(*Metric_RougeSpec); ok {
+			return x.RougeSpec
+		}
+	}
+	return nil
+}
+
+func (x *Metric) GetAggregationMetrics() []Metric_AggregationMetric {
+	if x != nil {
+		return x.AggregationMetrics
+	}
+	return nil
+}
+
+func (x *Metric) GetMetadata() *MetricMetadata {
+	if x != nil {
+		return x.Metadata
+	}
+	return nil
+}
+
+type isMetric_MetricSpec interface {
+	isMetric_MetricSpec()
+}
+
+type Metric_PredefinedMetricSpec struct {
+	// The spec for a pre-defined metric.
+	PredefinedMetricSpec *PredefinedMetricSpec `protobuf:"bytes,8,opt,name=predefined_metric_spec,json=predefinedMetricSpec,proto3,oneof"`
+}
+
+type Metric_ComputationBasedMetricSpec struct {
+	// Spec for a computation based metric.
+	ComputationBasedMetricSpec *ComputationBasedMetricSpec `protobuf:"bytes,9,opt,name=computation_based_metric_spec,json=computationBasedMetricSpec,proto3,oneof"`
+}
+
+type Metric_LlmBasedMetricSpec struct {
+	// Spec for an LLM based metric.
+	LlmBasedMetricSpec *LLMBasedMetricSpec `protobuf:"bytes,10,opt,name=llm_based_metric_spec,json=llmBasedMetricSpec,proto3,oneof"`
+}
+
+type Metric_CustomCodeExecutionSpec struct {
+	// Spec for Custom Code Execution metric.
+	CustomCodeExecutionSpec *CustomCodeExecutionSpec `protobuf:"bytes,11,opt,name=custom_code_execution_spec,json=customCodeExecutionSpec,proto3,oneof"`
+}
+
+type Metric_PointwiseMetricSpec struct {
+	// Spec for pointwise metric.
+	PointwiseMetricSpec *PointwiseMetricSpec `protobuf:"bytes,2,opt,name=pointwise_metric_spec,json=pointwiseMetricSpec,proto3,oneof"`
+}
+
+type Metric_PairwiseMetricSpec struct {
+	// Spec for pairwise metric.
+	PairwiseMetricSpec *PairwiseMetricSpec `protobuf:"bytes,3,opt,name=pairwise_metric_spec,json=pairwiseMetricSpec,proto3,oneof"`
+}
+
+type Metric_ExactMatchSpec struct {
+	// Spec for exact match metric.
+	ExactMatchSpec *ExactMatchSpec `protobuf:"bytes,4,opt,name=exact_match_spec,json=exactMatchSpec,proto3,oneof"`
+}
+
+type Metric_BleuSpec struct {
+	// Spec for bleu metric.
+	BleuSpec *BleuSpec `protobuf:"bytes,5,opt,name=bleu_spec,json=bleuSpec,proto3,oneof"`
+}
+
+type Metric_RougeSpec struct {
+	// Spec for rouge metric.
+	RougeSpec *RougeSpec `protobuf:"bytes,6,opt,name=rouge_spec,json=rougeSpec,proto3,oneof"`
+}
+
+func (*Metric_PredefinedMetricSpec) isMetric_MetricSpec() {}
+
+func (*Metric_ComputationBasedMetricSpec) isMetric_MetricSpec() {}
+
+func (*Metric_LlmBasedMetricSpec) isMetric_MetricSpec() {}
+
+func (*Metric_CustomCodeExecutionSpec) isMetric_MetricSpec() {}
+
+func (*Metric_PointwiseMetricSpec) isMetric_MetricSpec() {}
+
+func (*Metric_PairwiseMetricSpec) isMetric_MetricSpec() {}
+
+func (*Metric_ExactMatchSpec) isMetric_MetricSpec() {}
+
+func (*Metric_BleuSpec) isMetric_MetricSpec() {}
+
+func (*Metric_RougeSpec) isMetric_MetricSpec() {}
+
+// Metadata about the metric, used for visualization and organization.
+type MetricMetadata struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. The user-friendly name for the metric. If not set for a
+	// registered metric, it will default to the metric's display name.
+	Title string `protobuf:"bytes,1,opt,name=title,proto3" json:"title,omitempty"`
+	// Optional. The range of possible scores for this metric, used for plotting.
+	ScoreRange *MetricMetadata_ScoreRange `protobuf:"bytes,2,opt,name=score_range,json=scoreRange,proto3" json:"score_range,omitempty"`
+	// Optional. Flexible metadata for user-defined attributes.
+	OtherMetadata *structpb.Struct `protobuf:"bytes,3,opt,name=other_metadata,json=otherMetadata,proto3" json:"other_metadata,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MetricMetadata) Reset() {
+	*x = MetricMetadata{}
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MetricMetadata) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MetricMetadata) ProtoMessage() {}
+
+func (x *MetricMetadata) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MetricMetadata.ProtoReflect.Descriptor instead.
+func (*MetricMetadata) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *MetricMetadata) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *MetricMetadata) GetScoreRange() *MetricMetadata_ScoreRange {
+	if x != nil {
+		return x.ScoreRange
+	}
+	return nil
+}
+
+func (x *MetricMetadata) GetOtherMetadata() *structpb.Struct {
+	if x != nil {
+		return x.OtherMetadata
+	}
+	return nil
+}
+
+// The metric source used for evaluation.
+type MetricSource struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The source of the metric.
+	//
+	// Types that are valid to be assigned to MetricSource:
+	//
+	//	*MetricSource_Metric
+	//	*MetricSource_MetricResourceName
+	MetricSource  isMetricSource_MetricSource `protobuf_oneof:"metric_source"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MetricSource) Reset() {
+	*x = MetricSource{}
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MetricSource) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MetricSource) ProtoMessage() {}
+
+func (x *MetricSource) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MetricSource.ProtoReflect.Descriptor instead.
+func (*MetricSource) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *MetricSource) GetMetricSource() isMetricSource_MetricSource {
+	if x != nil {
+		return x.MetricSource
+	}
+	return nil
+}
+
+func (x *MetricSource) GetMetric() *Metric {
+	if x != nil {
+		if x, ok := x.MetricSource.(*MetricSource_Metric); ok {
+			return x.Metric
+		}
+	}
+	return nil
+}
+
+func (x *MetricSource) GetMetricResourceName() string {
+	if x != nil {
+		if x, ok := x.MetricSource.(*MetricSource_MetricResourceName); ok {
+			return x.MetricResourceName
+		}
+	}
+	return ""
+}
+
+type isMetricSource_MetricSource interface {
+	isMetricSource_MetricSource()
+}
+
+type MetricSource_Metric struct {
+	// Inline metric config.
+	Metric *Metric `protobuf:"bytes,1,opt,name=metric,proto3,oneof"`
+}
+
+type MetricSource_MetricResourceName struct {
+	// Resource name for registered metric.
+	MetricResourceName string `protobuf:"bytes,2,opt,name=metric_resource_name,json=metricResourceName,proto3,oneof"`
+}
+
+func (*MetricSource_Metric) isMetricSource_MetricSource() {}
+
+func (*MetricSource_MetricResourceName) isMetricSource_MetricSource() {}
+
+// A single instance to be evaluated.
+// Instances are used to specify the input data for evaluation, from
+// simple string comparisons to complex, multi-turn model evaluations
+type EvaluationInstance struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. Data used to populate placeholder `prompt` in a metric prompt
+	// template.
+	Prompt *EvaluationInstance_InstanceData `protobuf:"bytes,1,opt,name=prompt,proto3" json:"prompt,omitempty"`
+	// Optional. Named groups of rubrics associated with the prompt.
+	// This is used for rubric-based evaluations where rubrics can be referenced
+	// by a key. The key could represent versions, associated metrics, etc.
+	RubricGroups map[string]*RubricGroup `protobuf:"bytes,2,rep,name=rubric_groups,json=rubricGroups,proto3" json:"rubric_groups,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// Optional. Data used to populate placeholder `response` in a metric prompt
+	// template.
+	Response *EvaluationInstance_InstanceData `protobuf:"bytes,3,opt,name=response,proto3" json:"response,omitempty"`
+	// Optional. Data used to populate placeholder `reference` in a metric prompt
+	// template.
+	Reference *EvaluationInstance_InstanceData `protobuf:"bytes,4,opt,name=reference,proto3" json:"reference,omitempty"`
+	// Optional. Other data used to populate placeholders based on their key.
+	// If a key conflicts with a field in the EvaluationInstance (e.g. `prompt`),
+	// the value of the field will take precedence over the value in other_data.
+	OtherData *EvaluationInstance_MapInstance `protobuf:"bytes,5,opt,name=other_data,json=otherData,proto3" json:"other_data,omitempty"`
+	// Optional. Deprecated: Use `agent_eval_data` instead.
+	// Data used for agent evaluation.
+	//
+	// Deprecated: Marked as deprecated in google/cloud/aiplatform/v1beta1/evaluation_service.proto.
+	AgentData *EvaluationInstance_DeprecatedAgentData `protobuf:"bytes,6,opt,name=agent_data,json=agentData,proto3" json:"agent_data,omitempty"`
+	// Optional. Data used for agent evaluation.
+	AgentEvalData *AgentData `protobuf:"bytes,7,opt,name=agent_eval_data,json=agentEvalData,proto3" json:"agent_eval_data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EvaluationInstance) Reset() {
+	*x = EvaluationInstance{}
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EvaluationInstance) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EvaluationInstance) ProtoMessage() {}
+
+func (x *EvaluationInstance) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EvaluationInstance.ProtoReflect.Descriptor instead.
+func (*EvaluationInstance) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *EvaluationInstance) GetPrompt() *EvaluationInstance_InstanceData {
+	if x != nil {
+		return x.Prompt
+	}
+	return nil
+}
+
+func (x *EvaluationInstance) GetRubricGroups() map[string]*RubricGroup {
+	if x != nil {
+		return x.RubricGroups
+	}
+	return nil
+}
+
+func (x *EvaluationInstance) GetResponse() *EvaluationInstance_InstanceData {
+	if x != nil {
+		return x.Response
+	}
+	return nil
+}
+
+func (x *EvaluationInstance) GetReference() *EvaluationInstance_InstanceData {
+	if x != nil {
+		return x.Reference
+	}
+	return nil
+}
+
+func (x *EvaluationInstance) GetOtherData() *EvaluationInstance_MapInstance {
+	if x != nil {
+		return x.OtherData
+	}
+	return nil
+}
+
+// Deprecated: Marked as deprecated in google/cloud/aiplatform/v1beta1/evaluation_service.proto.
+func (x *EvaluationInstance) GetAgentData() *EvaluationInstance_DeprecatedAgentData {
+	if x != nil {
+		return x.AgentData
+	}
+	return nil
+}
+
+func (x *EvaluationInstance) GetAgentEvalData() *AgentData {
+	if x != nil {
+		return x.AgentEvalData
+	}
+	return nil
+}
+
+// The configs for autorater. This is applicable to both EvaluateInstances and
+// EvaluateDataset.
+type AutoraterConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. Number of samples for each instance in the dataset.
+	// If not specified, the default is 4. Minimum value is 1, maximum value
+	// is 32.
+	SamplingCount *int32 `protobuf:"varint,1,opt,name=sampling_count,json=samplingCount,proto3,oneof" json:"sampling_count,omitempty"`
+	// Optional. Default is true. Whether to flip the candidate and baseline
+	// responses. This is only applicable to the pairwise metric. If enabled, also
+	// provide PairwiseMetricSpec.candidate_response_field_name and
+	// PairwiseMetricSpec.baseline_response_field_name. When rendering
+	// PairwiseMetricSpec.metric_prompt_template, the candidate and baseline
+	// fields will be flipped for half of the samples to reduce bias.
+	FlipEnabled *bool `protobuf:"varint,2,opt,name=flip_enabled,json=flipEnabled,proto3,oneof" json:"flip_enabled,omitempty"`
+	// Optional. The fully qualified name of the publisher model or tuned
+	// autorater endpoint to use.
+	//
+	// Publisher model format:
+	// `projects/{project}/locations/{location}/publishers/*/models/*`
+	//
+	// Tuned model endpoint format:
+	// `projects/{project}/locations/{location}/endpoints/{endpoint}`
+	AutoraterModel string `protobuf:"bytes,3,opt,name=autorater_model,json=autoraterModel,proto3" json:"autorater_model,omitempty"`
+	// Optional. Configuration options for model generation and outputs.
+	GenerationConfig *GenerationConfig `protobuf:"bytes,4,opt,name=generation_config,json=generationConfig,proto3" json:"generation_config,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *AutoraterConfig) Reset() {
+	*x = AutoraterConfig{}
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AutoraterConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AutoraterConfig) ProtoMessage() {}
+
+func (x *AutoraterConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AutoraterConfig.ProtoReflect.Descriptor instead.
+func (*AutoraterConfig) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *AutoraterConfig) GetSamplingCount() int32 {
+	if x != nil && x.SamplingCount != nil {
+		return *x.SamplingCount
+	}
+	return 0
+}
+
+func (x *AutoraterConfig) GetFlipEnabled() bool {
+	if x != nil && x.FlipEnabled != nil {
+		return *x.FlipEnabled
+	}
+	return false
+}
+
+func (x *AutoraterConfig) GetAutoraterModel() string {
+	if x != nil {
+		return x.AutoraterModel
+	}
+	return ""
+}
+
+func (x *AutoraterConfig) GetGenerationConfig() *GenerationConfig {
+	if x != nil {
+		return x.GenerationConfig
+	}
+	return nil
+}
+
 // Response message for EvaluationService.EvaluateInstances.
 type EvaluateInstancesResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1934,7 +1706,7 @@ type EvaluateInstancesResponse struct {
 
 func (x *EvaluateInstancesResponse) Reset() {
 	*x = EvaluateInstancesResponse{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[11]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1946,7 +1718,7 @@ func (x *EvaluateInstancesResponse) String() string {
 func (*EvaluateInstancesResponse) ProtoMessage() {}
 
 func (x *EvaluateInstancesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[11]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1959,7 +1731,7 @@ func (x *EvaluateInstancesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EvaluateInstancesResponse.ProtoReflect.Descriptor instead.
 func (*EvaluateInstancesResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{11}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *EvaluateInstancesResponse) GetEvaluationResults() isEvaluateInstancesResponse_EvaluationResults {
@@ -2371,8 +2143,7 @@ type EvaluateInstancesResponse_PairwiseMetricResult struct {
 
 type EvaluateInstancesResponse_ToolCallValidResults struct {
 	// Tool call metrics.
-	//
-	//	Results for tool call valid metric.
+	//  Results for tool call valid metric.
 	ToolCallValidResults *ToolCallValidResults `protobuf:"bytes,18,opt,name=tool_call_valid_results,json=toolCallValidResults,proto3,oneof"`
 }
 
@@ -2530,6 +2301,8 @@ type MetricResult struct {
 	// Output only. The score for the metric.
 	// Please refer to each metric's documentation for the meaning of the score.
 	Score *float32 `protobuf:"fixed32,1,opt,name=score,proto3,oneof" json:"score,omitempty"`
+	// Output only. For rubric-based metrics, the verdicts for each rubric.
+	RubricVerdicts []*RubricVerdict `protobuf:"bytes,2,rep,name=rubric_verdicts,json=rubricVerdicts,proto3" json:"rubric_verdicts,omitempty"`
 	// Output only. The explanation for the metric result.
 	Explanation *string `protobuf:"bytes,3,opt,name=explanation,proto3,oneof" json:"explanation,omitempty"`
 	// Output only. The error status for the metric result.
@@ -2540,7 +2313,7 @@ type MetricResult struct {
 
 func (x *MetricResult) Reset() {
 	*x = MetricResult{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[12]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2552,7 +2325,7 @@ func (x *MetricResult) String() string {
 func (*MetricResult) ProtoMessage() {}
 
 func (x *MetricResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[12]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2565,7 +2338,7 @@ func (x *MetricResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MetricResult.ProtoReflect.Descriptor instead.
 func (*MetricResult) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{12}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *MetricResult) GetScore() float32 {
@@ -2573,6 +2346,13 @@ func (x *MetricResult) GetScore() float32 {
 		return *x.Score
 	}
 	return 0
+}
+
+func (x *MetricResult) GetRubricVerdicts() []*RubricVerdict {
+	if x != nil {
+		return x.RubricVerdicts
+	}
+	return nil
 }
 
 func (x *MetricResult) GetExplanation() string {
@@ -2589,6 +2369,778 @@ func (x *MetricResult) GetError() *status.Status {
 	return nil
 }
 
+// Request message for EvaluationService.GenerateInstanceRubrics.
+type GenerateInstanceRubricsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The resource name of the Location to generate rubrics from.
+	// Format: `projects/{project}/locations/{location}`
+	Location string `protobuf:"bytes,1,opt,name=location,proto3" json:"location,omitempty"`
+	// Required. The prompt to generate rubrics from.
+	// For single-turn queries, this is a single instance. For multi-turn queries,
+	// this is a repeated field that contains conversation history + latest
+	// request.
+	Contents []*Content `protobuf:"bytes,2,rep,name=contents,proto3" json:"contents,omitempty"`
+	// Optional. Specification for using the rubric generation configs of a
+	// pre-defined metric, e.g. "generic_quality_v1" and
+	// "instruction_following_v1". Some of the configs may be only used in rubric
+	// generation and not supporting evaluation, e.g.
+	// "fully_customized_generic_quality_v1". If this field is set, the
+	// `rubric_generation_spec` field will be ignored.
+	PredefinedRubricGenerationSpec *PredefinedMetricSpec `protobuf:"bytes,4,opt,name=predefined_rubric_generation_spec,json=predefinedRubricGenerationSpec,proto3" json:"predefined_rubric_generation_spec,omitempty"`
+	// Optional. Specification for how the rubrics should be generated.
+	RubricGenerationSpec *RubricGenerationSpec `protobuf:"bytes,3,opt,name=rubric_generation_spec,json=rubricGenerationSpec,proto3" json:"rubric_generation_spec,omitempty"`
+	// Optional. Agent configuration, required for agent-based rubric generation.
+	AgentConfig   *EvaluationInstance_DeprecatedAgentConfig `protobuf:"bytes,5,opt,name=agent_config,json=agentConfig,proto3" json:"agent_config,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GenerateInstanceRubricsRequest) Reset() {
+	*x = GenerateInstanceRubricsRequest{}
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GenerateInstanceRubricsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GenerateInstanceRubricsRequest) ProtoMessage() {}
+
+func (x *GenerateInstanceRubricsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GenerateInstanceRubricsRequest.ProtoReflect.Descriptor instead.
+func (*GenerateInstanceRubricsRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *GenerateInstanceRubricsRequest) GetLocation() string {
+	if x != nil {
+		return x.Location
+	}
+	return ""
+}
+
+func (x *GenerateInstanceRubricsRequest) GetContents() []*Content {
+	if x != nil {
+		return x.Contents
+	}
+	return nil
+}
+
+func (x *GenerateInstanceRubricsRequest) GetPredefinedRubricGenerationSpec() *PredefinedMetricSpec {
+	if x != nil {
+		return x.PredefinedRubricGenerationSpec
+	}
+	return nil
+}
+
+func (x *GenerateInstanceRubricsRequest) GetRubricGenerationSpec() *RubricGenerationSpec {
+	if x != nil {
+		return x.RubricGenerationSpec
+	}
+	return nil
+}
+
+func (x *GenerateInstanceRubricsRequest) GetAgentConfig() *EvaluationInstance_DeprecatedAgentConfig {
+	if x != nil {
+		return x.AgentConfig
+	}
+	return nil
+}
+
+// Response message for EvaluationService.GenerateInstanceRubrics.
+type GenerateInstanceRubricsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Output only. A list of generated rubrics.
+	GeneratedRubrics []*Rubric `protobuf:"bytes,1,rep,name=generated_rubrics,json=generatedRubrics,proto3" json:"generated_rubrics,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *GenerateInstanceRubricsResponse) Reset() {
+	*x = GenerateInstanceRubricsResponse{}
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GenerateInstanceRubricsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GenerateInstanceRubricsResponse) ProtoMessage() {}
+
+func (x *GenerateInstanceRubricsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GenerateInstanceRubricsResponse.ProtoReflect.Descriptor instead.
+func (*GenerateInstanceRubricsResponse) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *GenerateInstanceRubricsResponse) GetGeneratedRubrics() []*Rubric {
+	if x != nil {
+		return x.GeneratedRubrics
+	}
+	return nil
+}
+
+// Request message for EvaluationService.EvaluateDataset.
+type EvaluateDatasetRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The resource name of the Location to evaluate the dataset.
+	// Format: `projects/{project}/locations/{location}`
+	Location string `protobuf:"bytes,1,opt,name=location,proto3" json:"location,omitempty"`
+	// Required. The dataset used for evaluation.
+	Dataset *EvaluationDataset `protobuf:"bytes,2,opt,name=dataset,proto3" json:"dataset,omitempty"`
+	// Required. The metrics used for evaluation.
+	Metrics []*Metric `protobuf:"bytes,3,rep,name=metrics,proto3" json:"metrics,omitempty"`
+	// Required. Config for evaluation output.
+	OutputConfig *OutputConfig `protobuf:"bytes,4,opt,name=output_config,json=outputConfig,proto3" json:"output_config,omitempty"`
+	// Optional. Autorater config used for evaluation. Currently only publisher
+	// Gemini models are supported. Format:
+	// `projects/{PROJECT}/locations/{LOCATION}/publishers/google/models/{MODEL}.`
+	AutoraterConfig *AutoraterConfig `protobuf:"bytes,5,opt,name=autorater_config,json=autoraterConfig,proto3" json:"autorater_config,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *EvaluateDatasetRequest) Reset() {
+	*x = EvaluateDatasetRequest{}
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EvaluateDatasetRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EvaluateDatasetRequest) ProtoMessage() {}
+
+func (x *EvaluateDatasetRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EvaluateDatasetRequest.ProtoReflect.Descriptor instead.
+func (*EvaluateDatasetRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *EvaluateDatasetRequest) GetLocation() string {
+	if x != nil {
+		return x.Location
+	}
+	return ""
+}
+
+func (x *EvaluateDatasetRequest) GetDataset() *EvaluationDataset {
+	if x != nil {
+		return x.Dataset
+	}
+	return nil
+}
+
+func (x *EvaluateDatasetRequest) GetMetrics() []*Metric {
+	if x != nil {
+		return x.Metrics
+	}
+	return nil
+}
+
+func (x *EvaluateDatasetRequest) GetOutputConfig() *OutputConfig {
+	if x != nil {
+		return x.OutputConfig
+	}
+	return nil
+}
+
+func (x *EvaluateDatasetRequest) GetAutoraterConfig() *AutoraterConfig {
+	if x != nil {
+		return x.AutoraterConfig
+	}
+	return nil
+}
+
+// Config for evaluation output.
+type OutputConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The destination for evaluation output.
+	//
+	// Types that are valid to be assigned to Destination:
+	//
+	//	*OutputConfig_GcsDestination
+	Destination   isOutputConfig_Destination `protobuf_oneof:"destination"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *OutputConfig) Reset() {
+	*x = OutputConfig{}
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OutputConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OutputConfig) ProtoMessage() {}
+
+func (x *OutputConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OutputConfig.ProtoReflect.Descriptor instead.
+func (*OutputConfig) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *OutputConfig) GetDestination() isOutputConfig_Destination {
+	if x != nil {
+		return x.Destination
+	}
+	return nil
+}
+
+func (x *OutputConfig) GetGcsDestination() *GcsDestination {
+	if x != nil {
+		if x, ok := x.Destination.(*OutputConfig_GcsDestination); ok {
+			return x.GcsDestination
+		}
+	}
+	return nil
+}
+
+type isOutputConfig_Destination interface {
+	isOutputConfig_Destination()
+}
+
+type OutputConfig_GcsDestination struct {
+	// Cloud storage destination for evaluation output.
+	GcsDestination *GcsDestination `protobuf:"bytes,1,opt,name=gcs_destination,json=gcsDestination,proto3,oneof"`
+}
+
+func (*OutputConfig_GcsDestination) isOutputConfig_Destination() {}
+
+// The dataset used for evaluation.
+type EvaluationDataset struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The source of the dataset.
+	//
+	// Types that are valid to be assigned to Source:
+	//
+	//	*EvaluationDataset_GcsSource
+	//	*EvaluationDataset_BigquerySource
+	Source        isEvaluationDataset_Source `protobuf_oneof:"source"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EvaluationDataset) Reset() {
+	*x = EvaluationDataset{}
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EvaluationDataset) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EvaluationDataset) ProtoMessage() {}
+
+func (x *EvaluationDataset) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EvaluationDataset.ProtoReflect.Descriptor instead.
+func (*EvaluationDataset) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *EvaluationDataset) GetSource() isEvaluationDataset_Source {
+	if x != nil {
+		return x.Source
+	}
+	return nil
+}
+
+func (x *EvaluationDataset) GetGcsSource() *GcsSource {
+	if x != nil {
+		if x, ok := x.Source.(*EvaluationDataset_GcsSource); ok {
+			return x.GcsSource
+		}
+	}
+	return nil
+}
+
+func (x *EvaluationDataset) GetBigquerySource() *BigQuerySource {
+	if x != nil {
+		if x, ok := x.Source.(*EvaluationDataset_BigquerySource); ok {
+			return x.BigquerySource
+		}
+	}
+	return nil
+}
+
+type isEvaluationDataset_Source interface {
+	isEvaluationDataset_Source()
+}
+
+type EvaluationDataset_GcsSource struct {
+	// Cloud storage source holds the dataset. Currently only one Cloud Storage
+	// file path is supported.
+	GcsSource *GcsSource `protobuf:"bytes,1,opt,name=gcs_source,json=gcsSource,proto3,oneof"`
+}
+
+type EvaluationDataset_BigquerySource struct {
+	// BigQuery source holds the dataset.
+	BigquerySource *BigQuerySource `protobuf:"bytes,2,opt,name=bigquery_source,json=bigquerySource,proto3,oneof"`
+}
+
+func (*EvaluationDataset_GcsSource) isEvaluationDataset_Source() {}
+
+func (*EvaluationDataset_BigquerySource) isEvaluationDataset_Source() {}
+
+// The results from an evaluation run performed by the EvaluationService.
+type EvaluateDatasetResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Output only. Aggregation statistics derived from results of
+	// EvaluationService.
+	AggregationOutput *AggregationOutput `protobuf:"bytes,1,opt,name=aggregation_output,json=aggregationOutput,proto3" json:"aggregation_output,omitempty"`
+	// Output only. Output info for EvaluationService.
+	OutputInfo    *OutputInfo `protobuf:"bytes,3,opt,name=output_info,json=outputInfo,proto3" json:"output_info,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EvaluateDatasetResponse) Reset() {
+	*x = EvaluateDatasetResponse{}
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EvaluateDatasetResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EvaluateDatasetResponse) ProtoMessage() {}
+
+func (x *EvaluateDatasetResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EvaluateDatasetResponse.ProtoReflect.Descriptor instead.
+func (*EvaluateDatasetResponse) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *EvaluateDatasetResponse) GetAggregationOutput() *AggregationOutput {
+	if x != nil {
+		return x.AggregationOutput
+	}
+	return nil
+}
+
+func (x *EvaluateDatasetResponse) GetOutputInfo() *OutputInfo {
+	if x != nil {
+		return x.OutputInfo
+	}
+	return nil
+}
+
+// Operation metadata for Dataset Evaluation.
+type EvaluateDatasetOperationMetadata struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Generic operation metadata.
+	GenericMetadata *GenericOperationMetadata `protobuf:"bytes,1,opt,name=generic_metadata,json=genericMetadata,proto3" json:"generic_metadata,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *EvaluateDatasetOperationMetadata) Reset() {
+	*x = EvaluateDatasetOperationMetadata{}
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EvaluateDatasetOperationMetadata) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EvaluateDatasetOperationMetadata) ProtoMessage() {}
+
+func (x *EvaluateDatasetOperationMetadata) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EvaluateDatasetOperationMetadata.ProtoReflect.Descriptor instead.
+func (*EvaluateDatasetOperationMetadata) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *EvaluateDatasetOperationMetadata) GetGenericMetadata() *GenericOperationMetadata {
+	if x != nil {
+		return x.GenericMetadata
+	}
+	return nil
+}
+
+// Describes the info for output of EvaluationService.
+type OutputInfo struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The output location into which evaluation output is written.
+	//
+	// Types that are valid to be assigned to OutputLocation:
+	//
+	//	*OutputInfo_GcsOutputDirectory
+	OutputLocation isOutputInfo_OutputLocation `protobuf_oneof:"output_location"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *OutputInfo) Reset() {
+	*x = OutputInfo{}
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OutputInfo) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OutputInfo) ProtoMessage() {}
+
+func (x *OutputInfo) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OutputInfo.ProtoReflect.Descriptor instead.
+func (*OutputInfo) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *OutputInfo) GetOutputLocation() isOutputInfo_OutputLocation {
+	if x != nil {
+		return x.OutputLocation
+	}
+	return nil
+}
+
+func (x *OutputInfo) GetGcsOutputDirectory() string {
+	if x != nil {
+		if x, ok := x.OutputLocation.(*OutputInfo_GcsOutputDirectory); ok {
+			return x.GcsOutputDirectory
+		}
+	}
+	return ""
+}
+
+type isOutputInfo_OutputLocation interface {
+	isOutputInfo_OutputLocation()
+}
+
+type OutputInfo_GcsOutputDirectory struct {
+	// Output only. The full path of the Cloud Storage directory created, into
+	// which the evaluation results and aggregation results are written.
+	GcsOutputDirectory string `protobuf:"bytes,1,opt,name=gcs_output_directory,json=gcsOutputDirectory,proto3,oneof"`
+}
+
+func (*OutputInfo_GcsOutputDirectory) isOutputInfo_OutputLocation() {}
+
+// The aggregation result for the entire dataset and all metrics.
+type AggregationOutput struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The dataset used for evaluation & aggregation.
+	Dataset *EvaluationDataset `protobuf:"bytes,1,opt,name=dataset,proto3" json:"dataset,omitempty"`
+	// One AggregationResult per metric.
+	AggregationResults []*AggregationResult `protobuf:"bytes,2,rep,name=aggregation_results,json=aggregationResults,proto3" json:"aggregation_results,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *AggregationOutput) Reset() {
+	*x = AggregationOutput{}
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AggregationOutput) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AggregationOutput) ProtoMessage() {}
+
+func (x *AggregationOutput) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AggregationOutput.ProtoReflect.Descriptor instead.
+func (*AggregationOutput) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *AggregationOutput) GetDataset() *EvaluationDataset {
+	if x != nil {
+		return x.Dataset
+	}
+	return nil
+}
+
+func (x *AggregationOutput) GetAggregationResults() []*AggregationResult {
+	if x != nil {
+		return x.AggregationResults
+	}
+	return nil
+}
+
+// The aggregation result for a single metric.
+type AggregationResult struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The aggregation result.
+	//
+	// Types that are valid to be assigned to AggregationResult:
+	//
+	//	*AggregationResult_PointwiseMetricResult
+	//	*AggregationResult_PairwiseMetricResult
+	//	*AggregationResult_ExactMatchMetricValue
+	//	*AggregationResult_BleuMetricValue
+	//	*AggregationResult_RougeMetricValue
+	//	*AggregationResult_CustomCodeExecutionResult
+	AggregationResult isAggregationResult_AggregationResult `protobuf_oneof:"aggregation_result"`
+	// Aggregation metric.
+	AggregationMetric Metric_AggregationMetric `protobuf:"varint,4,opt,name=aggregation_metric,json=aggregationMetric,proto3,enum=google.cloud.aiplatform.v1beta1.Metric_AggregationMetric" json:"aggregation_metric,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *AggregationResult) Reset() {
+	*x = AggregationResult{}
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AggregationResult) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AggregationResult) ProtoMessage() {}
+
+func (x *AggregationResult) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AggregationResult.ProtoReflect.Descriptor instead.
+func (*AggregationResult) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *AggregationResult) GetAggregationResult() isAggregationResult_AggregationResult {
+	if x != nil {
+		return x.AggregationResult
+	}
+	return nil
+}
+
+func (x *AggregationResult) GetPointwiseMetricResult() *PointwiseMetricResult {
+	if x != nil {
+		if x, ok := x.AggregationResult.(*AggregationResult_PointwiseMetricResult); ok {
+			return x.PointwiseMetricResult
+		}
+	}
+	return nil
+}
+
+func (x *AggregationResult) GetPairwiseMetricResult() *PairwiseMetricResult {
+	if x != nil {
+		if x, ok := x.AggregationResult.(*AggregationResult_PairwiseMetricResult); ok {
+			return x.PairwiseMetricResult
+		}
+	}
+	return nil
+}
+
+func (x *AggregationResult) GetExactMatchMetricValue() *ExactMatchMetricValue {
+	if x != nil {
+		if x, ok := x.AggregationResult.(*AggregationResult_ExactMatchMetricValue); ok {
+			return x.ExactMatchMetricValue
+		}
+	}
+	return nil
+}
+
+func (x *AggregationResult) GetBleuMetricValue() *BleuMetricValue {
+	if x != nil {
+		if x, ok := x.AggregationResult.(*AggregationResult_BleuMetricValue); ok {
+			return x.BleuMetricValue
+		}
+	}
+	return nil
+}
+
+func (x *AggregationResult) GetRougeMetricValue() *RougeMetricValue {
+	if x != nil {
+		if x, ok := x.AggregationResult.(*AggregationResult_RougeMetricValue); ok {
+			return x.RougeMetricValue
+		}
+	}
+	return nil
+}
+
+func (x *AggregationResult) GetCustomCodeExecutionResult() *CustomCodeExecutionResult {
+	if x != nil {
+		if x, ok := x.AggregationResult.(*AggregationResult_CustomCodeExecutionResult); ok {
+			return x.CustomCodeExecutionResult
+		}
+	}
+	return nil
+}
+
+func (x *AggregationResult) GetAggregationMetric() Metric_AggregationMetric {
+	if x != nil {
+		return x.AggregationMetric
+	}
+	return Metric_AGGREGATION_METRIC_UNSPECIFIED
+}
+
+type isAggregationResult_AggregationResult interface {
+	isAggregationResult_AggregationResult()
+}
+
+type AggregationResult_PointwiseMetricResult struct {
+	// Result for pointwise metric.
+	PointwiseMetricResult *PointwiseMetricResult `protobuf:"bytes,5,opt,name=pointwise_metric_result,json=pointwiseMetricResult,proto3,oneof"`
+}
+
+type AggregationResult_PairwiseMetricResult struct {
+	// Result for pairwise metric.
+	PairwiseMetricResult *PairwiseMetricResult `protobuf:"bytes,6,opt,name=pairwise_metric_result,json=pairwiseMetricResult,proto3,oneof"`
+}
+
+type AggregationResult_ExactMatchMetricValue struct {
+	// Results for exact match metric.
+	ExactMatchMetricValue *ExactMatchMetricValue `protobuf:"bytes,7,opt,name=exact_match_metric_value,json=exactMatchMetricValue,proto3,oneof"`
+}
+
+type AggregationResult_BleuMetricValue struct {
+	// Results for bleu metric.
+	BleuMetricValue *BleuMetricValue `protobuf:"bytes,8,opt,name=bleu_metric_value,json=bleuMetricValue,proto3,oneof"`
+}
+
+type AggregationResult_RougeMetricValue struct {
+	// Results for rouge metric.
+	RougeMetricValue *RougeMetricValue `protobuf:"bytes,9,opt,name=rouge_metric_value,json=rougeMetricValue,proto3,oneof"`
+}
+
+type AggregationResult_CustomCodeExecutionResult struct {
+	// Result for code execution metric.
+	CustomCodeExecutionResult *CustomCodeExecutionResult `protobuf:"bytes,10,opt,name=custom_code_execution_result,json=customCodeExecutionResult,proto3,oneof"`
+}
+
+func (*AggregationResult_PointwiseMetricResult) isAggregationResult_AggregationResult() {}
+
+func (*AggregationResult_PairwiseMetricResult) isAggregationResult_AggregationResult() {}
+
+func (*AggregationResult_ExactMatchMetricValue) isAggregationResult_AggregationResult() {}
+
+func (*AggregationResult_BleuMetricValue) isAggregationResult_AggregationResult() {}
+
+func (*AggregationResult_RougeMetricValue) isAggregationResult_AggregationResult() {}
+
+func (*AggregationResult_CustomCodeExecutionResult) isAggregationResult_AggregationResult() {}
+
 // The spec for a pre-defined metric.
 type PredefinedMetricSpec struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -2603,7 +3155,7 @@ type PredefinedMetricSpec struct {
 
 func (x *PredefinedMetricSpec) Reset() {
 	*x = PredefinedMetricSpec{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[13]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2615,7 +3167,7 @@ func (x *PredefinedMetricSpec) String() string {
 func (*PredefinedMetricSpec) ProtoMessage() {}
 
 func (x *PredefinedMetricSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[13]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2628,7 +3180,7 @@ func (x *PredefinedMetricSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PredefinedMetricSpec.ProtoReflect.Descriptor instead.
 func (*PredefinedMetricSpec) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{13}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *PredefinedMetricSpec) GetMetricSpecName() string {
@@ -2659,7 +3211,7 @@ type ComputationBasedMetricSpec struct {
 
 func (x *ComputationBasedMetricSpec) Reset() {
 	*x = ComputationBasedMetricSpec{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[14]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2671,7 +3223,7 @@ func (x *ComputationBasedMetricSpec) String() string {
 func (*ComputationBasedMetricSpec) ProtoMessage() {}
 
 func (x *ComputationBasedMetricSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[14]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2684,7 +3236,7 @@ func (x *ComputationBasedMetricSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ComputationBasedMetricSpec.ProtoReflect.Descriptor instead.
 func (*ComputationBasedMetricSpec) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{14}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *ComputationBasedMetricSpec) GetType() ComputationBasedMetricSpec_ComputationBasedMetricType {
@@ -2709,6 +3261,7 @@ type LLMBasedMetricSpec struct {
 	// Types that are valid to be assigned to RubricsSource:
 	//
 	//	*LLMBasedMetricSpec_RubricGroupKey
+	//	*LLMBasedMetricSpec_RubricGenerationSpec
 	//	*LLMBasedMetricSpec_PredefinedRubricGenerationSpec
 	RubricsSource isLLMBasedMetricSpec_RubricsSource `protobuf_oneof:"rubrics_source"`
 	// Required. Template for the prompt sent to the judge model.
@@ -2719,13 +3272,15 @@ type LLMBasedMetricSpec struct {
 	JudgeAutoraterConfig *AutoraterConfig `protobuf:"bytes,3,opt,name=judge_autorater_config,json=judgeAutoraterConfig,proto3,oneof" json:"judge_autorater_config,omitempty"`
 	// Optional. Optional additional configuration for the metric.
 	AdditionalConfig *structpb.Struct `protobuf:"bytes,7,opt,name=additional_config,json=additionalConfig,proto3,oneof" json:"additional_config,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// Optional. The parser config for the metric result.
+	ResultParserConfig *EvaluationParserConfig `protobuf:"bytes,8,opt,name=result_parser_config,json=resultParserConfig,proto3" json:"result_parser_config,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *LLMBasedMetricSpec) Reset() {
 	*x = LLMBasedMetricSpec{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[15]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2737,7 +3292,7 @@ func (x *LLMBasedMetricSpec) String() string {
 func (*LLMBasedMetricSpec) ProtoMessage() {}
 
 func (x *LLMBasedMetricSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[15]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2750,7 +3305,7 @@ func (x *LLMBasedMetricSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LLMBasedMetricSpec.ProtoReflect.Descriptor instead.
 func (*LLMBasedMetricSpec) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{15}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *LLMBasedMetricSpec) GetRubricsSource() isLLMBasedMetricSpec_RubricsSource {
@@ -2767,6 +3322,15 @@ func (x *LLMBasedMetricSpec) GetRubricGroupKey() string {
 		}
 	}
 	return ""
+}
+
+func (x *LLMBasedMetricSpec) GetRubricGenerationSpec() *RubricGenerationSpec {
+	if x != nil {
+		if x, ok := x.RubricsSource.(*LLMBasedMetricSpec_RubricGenerationSpec); ok {
+			return x.RubricGenerationSpec
+		}
+	}
+	return nil
 }
 
 func (x *LLMBasedMetricSpec) GetPredefinedRubricGenerationSpec() *PredefinedMetricSpec {
@@ -2806,6 +3370,13 @@ func (x *LLMBasedMetricSpec) GetAdditionalConfig() *structpb.Struct {
 	return nil
 }
 
+func (x *LLMBasedMetricSpec) GetResultParserConfig() *EvaluationParserConfig {
+	if x != nil {
+		return x.ResultParserConfig
+	}
+	return nil
+}
+
 type isLLMBasedMetricSpec_RubricsSource interface {
 	isLLMBasedMetricSpec_RubricsSource()
 }
@@ -2816,6 +3387,11 @@ type LLMBasedMetricSpec_RubricGroupKey struct {
 	RubricGroupKey string `protobuf:"bytes,4,opt,name=rubric_group_key,json=rubricGroupKey,proto3,oneof"`
 }
 
+type LLMBasedMetricSpec_RubricGenerationSpec struct {
+	// Dynamically generate rubrics using this specification.
+	RubricGenerationSpec *RubricGenerationSpec `protobuf:"bytes,5,opt,name=rubric_generation_spec,json=rubricGenerationSpec,proto3,oneof"`
+}
+
 type LLMBasedMetricSpec_PredefinedRubricGenerationSpec struct {
 	// Dynamically generate rubrics using a predefined spec.
 	PredefinedRubricGenerationSpec *PredefinedMetricSpec `protobuf:"bytes,6,opt,name=predefined_rubric_generation_spec,json=predefinedRubricGenerationSpec,proto3,oneof"`
@@ -2823,7 +3399,90 @@ type LLMBasedMetricSpec_PredefinedRubricGenerationSpec struct {
 
 func (*LLMBasedMetricSpec_RubricGroupKey) isLLMBasedMetricSpec_RubricsSource() {}
 
+func (*LLMBasedMetricSpec_RubricGenerationSpec) isLLMBasedMetricSpec_RubricsSource() {}
+
 func (*LLMBasedMetricSpec_PredefinedRubricGenerationSpec) isLLMBasedMetricSpec_RubricsSource() {}
+
+// Specificies a metric that is populated by evaluating user-defined Python
+// code.
+type CustomCodeExecutionSpec struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Python function.
+	// Expected user to define the following function, e.g.:
+	//   def evaluate(instance: dict[str, Any]) -> float:
+	// Please include this function signature in the code snippet.
+	// Instance is the evaluation instance, any fields populated in the instance
+	// are available to the function as instance[field_name].
+	//
+	// Example:
+	//  Example input:
+	//  ```
+	//  instance= EvaluationInstance(
+	//      response=EvaluationInstance.InstanceData(text="The answer is 4."),
+	//      reference=EvaluationInstance.InstanceData(text="4")
+	//  )
+	//  ```
+	//
+	//  Example converted input:
+	//  ```
+	//  {
+	//   'response': {'text': 'The answer is 4.'},
+	//   'reference': {'text': '4'}
+	//  }
+	//  ```
+	//
+	//  Example python function:
+	//  ```
+	//   def evaluate(instance: dict[str, Any]) -> float:
+	//     if instance['response']['text'] == instance['reference']['text']:
+	//       return 1.0
+	//     return 0.0
+	//  ```
+	//
+	// CustomCodeExecutionSpec is also supported in Batch Evaluation (EvalDataset
+	// RPC) and Tuning Evaluation. Each line in the input jsonl file will be
+	// converted to dict[str, Any] and passed to the evaluation function.
+	EvaluationFunction *string `protobuf:"bytes,1,opt,name=evaluation_function,json=evaluationFunction,proto3,oneof" json:"evaluation_function,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *CustomCodeExecutionSpec) Reset() {
+	*x = CustomCodeExecutionSpec{}
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CustomCodeExecutionSpec) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CustomCodeExecutionSpec) ProtoMessage() {}
+
+func (x *CustomCodeExecutionSpec) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CustomCodeExecutionSpec.ProtoReflect.Descriptor instead.
+func (*CustomCodeExecutionSpec) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *CustomCodeExecutionSpec) GetEvaluationFunction() string {
+	if x != nil && x.EvaluationFunction != nil {
+		return *x.EvaluationFunction
+	}
+	return ""
+}
 
 // Input for exact match metric.
 type ExactMatchInput struct {
@@ -2838,7 +3497,7 @@ type ExactMatchInput struct {
 
 func (x *ExactMatchInput) Reset() {
 	*x = ExactMatchInput{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[16]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2850,7 +3509,7 @@ func (x *ExactMatchInput) String() string {
 func (*ExactMatchInput) ProtoMessage() {}
 
 func (x *ExactMatchInput) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[16]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2863,7 +3522,7 @@ func (x *ExactMatchInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExactMatchInput.ProtoReflect.Descriptor instead.
 func (*ExactMatchInput) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{16}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *ExactMatchInput) GetMetricSpec() *ExactMatchSpec {
@@ -2893,7 +3552,7 @@ type ExactMatchInstance struct {
 
 func (x *ExactMatchInstance) Reset() {
 	*x = ExactMatchInstance{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[17]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2905,7 +3564,7 @@ func (x *ExactMatchInstance) String() string {
 func (*ExactMatchInstance) ProtoMessage() {}
 
 func (x *ExactMatchInstance) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[17]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2918,7 +3577,7 @@ func (x *ExactMatchInstance) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExactMatchInstance.ProtoReflect.Descriptor instead.
 func (*ExactMatchInstance) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{17}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *ExactMatchInstance) GetPrediction() string {
@@ -2945,7 +3604,7 @@ type ExactMatchSpec struct {
 
 func (x *ExactMatchSpec) Reset() {
 	*x = ExactMatchSpec{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[18]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2957,7 +3616,7 @@ func (x *ExactMatchSpec) String() string {
 func (*ExactMatchSpec) ProtoMessage() {}
 
 func (x *ExactMatchSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[18]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2970,7 +3629,7 @@ func (x *ExactMatchSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExactMatchSpec.ProtoReflect.Descriptor instead.
 func (*ExactMatchSpec) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{18}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{24}
 }
 
 // Results for exact match metric.
@@ -2984,7 +3643,7 @@ type ExactMatchResults struct {
 
 func (x *ExactMatchResults) Reset() {
 	*x = ExactMatchResults{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[19]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2996,7 +3655,7 @@ func (x *ExactMatchResults) String() string {
 func (*ExactMatchResults) ProtoMessage() {}
 
 func (x *ExactMatchResults) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[19]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3009,7 +3668,7 @@ func (x *ExactMatchResults) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExactMatchResults.ProtoReflect.Descriptor instead.
 func (*ExactMatchResults) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{19}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *ExactMatchResults) GetExactMatchMetricValues() []*ExactMatchMetricValue {
@@ -3030,7 +3689,7 @@ type ExactMatchMetricValue struct {
 
 func (x *ExactMatchMetricValue) Reset() {
 	*x = ExactMatchMetricValue{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[20]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3042,7 +3701,7 @@ func (x *ExactMatchMetricValue) String() string {
 func (*ExactMatchMetricValue) ProtoMessage() {}
 
 func (x *ExactMatchMetricValue) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[20]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3055,7 +3714,7 @@ func (x *ExactMatchMetricValue) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExactMatchMetricValue.ProtoReflect.Descriptor instead.
 func (*ExactMatchMetricValue) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{20}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *ExactMatchMetricValue) GetScore() float32 {
@@ -3078,7 +3737,7 @@ type BleuInput struct {
 
 func (x *BleuInput) Reset() {
 	*x = BleuInput{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[21]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3090,7 +3749,7 @@ func (x *BleuInput) String() string {
 func (*BleuInput) ProtoMessage() {}
 
 func (x *BleuInput) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[21]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3103,7 +3762,7 @@ func (x *BleuInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BleuInput.ProtoReflect.Descriptor instead.
 func (*BleuInput) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{21}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *BleuInput) GetMetricSpec() *BleuSpec {
@@ -3133,7 +3792,7 @@ type BleuInstance struct {
 
 func (x *BleuInstance) Reset() {
 	*x = BleuInstance{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[22]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3145,7 +3804,7 @@ func (x *BleuInstance) String() string {
 func (*BleuInstance) ProtoMessage() {}
 
 func (x *BleuInstance) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[22]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3158,7 +3817,7 @@ func (x *BleuInstance) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BleuInstance.ProtoReflect.Descriptor instead.
 func (*BleuInstance) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{22}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *BleuInstance) GetPrediction() string {
@@ -3187,7 +3846,7 @@ type BleuSpec struct {
 
 func (x *BleuSpec) Reset() {
 	*x = BleuSpec{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[23]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3199,7 +3858,7 @@ func (x *BleuSpec) String() string {
 func (*BleuSpec) ProtoMessage() {}
 
 func (x *BleuSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[23]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3212,7 +3871,7 @@ func (x *BleuSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BleuSpec.ProtoReflect.Descriptor instead.
 func (*BleuSpec) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{23}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *BleuSpec) GetUseEffectiveOrder() bool {
@@ -3233,7 +3892,7 @@ type BleuResults struct {
 
 func (x *BleuResults) Reset() {
 	*x = BleuResults{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[24]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3245,7 +3904,7 @@ func (x *BleuResults) String() string {
 func (*BleuResults) ProtoMessage() {}
 
 func (x *BleuResults) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[24]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3258,7 +3917,7 @@ func (x *BleuResults) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BleuResults.ProtoReflect.Descriptor instead.
 func (*BleuResults) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{24}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *BleuResults) GetBleuMetricValues() []*BleuMetricValue {
@@ -3279,7 +3938,7 @@ type BleuMetricValue struct {
 
 func (x *BleuMetricValue) Reset() {
 	*x = BleuMetricValue{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[25]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3291,7 +3950,7 @@ func (x *BleuMetricValue) String() string {
 func (*BleuMetricValue) ProtoMessage() {}
 
 func (x *BleuMetricValue) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[25]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3304,7 +3963,7 @@ func (x *BleuMetricValue) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BleuMetricValue.ProtoReflect.Descriptor instead.
 func (*BleuMetricValue) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{25}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *BleuMetricValue) GetScore() float32 {
@@ -3327,7 +3986,7 @@ type RougeInput struct {
 
 func (x *RougeInput) Reset() {
 	*x = RougeInput{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[26]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3339,7 +3998,7 @@ func (x *RougeInput) String() string {
 func (*RougeInput) ProtoMessage() {}
 
 func (x *RougeInput) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[26]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3352,7 +4011,7 @@ func (x *RougeInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RougeInput.ProtoReflect.Descriptor instead.
 func (*RougeInput) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{26}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *RougeInput) GetMetricSpec() *RougeSpec {
@@ -3382,7 +4041,7 @@ type RougeInstance struct {
 
 func (x *RougeInstance) Reset() {
 	*x = RougeInstance{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[27]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3394,7 +4053,7 @@ func (x *RougeInstance) String() string {
 func (*RougeInstance) ProtoMessage() {}
 
 func (x *RougeInstance) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[27]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3407,7 +4066,7 @@ func (x *RougeInstance) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RougeInstance.ProtoReflect.Descriptor instead.
 func (*RougeInstance) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{27}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *RougeInstance) GetPrediction() string {
@@ -3440,7 +4099,7 @@ type RougeSpec struct {
 
 func (x *RougeSpec) Reset() {
 	*x = RougeSpec{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[28]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3452,7 +4111,7 @@ func (x *RougeSpec) String() string {
 func (*RougeSpec) ProtoMessage() {}
 
 func (x *RougeSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[28]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3465,7 +4124,7 @@ func (x *RougeSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RougeSpec.ProtoReflect.Descriptor instead.
 func (*RougeSpec) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{28}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *RougeSpec) GetRougeType() string {
@@ -3500,7 +4159,7 @@ type RougeResults struct {
 
 func (x *RougeResults) Reset() {
 	*x = RougeResults{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[29]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3512,7 +4171,7 @@ func (x *RougeResults) String() string {
 func (*RougeResults) ProtoMessage() {}
 
 func (x *RougeResults) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[29]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3525,7 +4184,7 @@ func (x *RougeResults) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RougeResults.ProtoReflect.Descriptor instead.
 func (*RougeResults) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{29}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *RougeResults) GetRougeMetricValues() []*RougeMetricValue {
@@ -3546,7 +4205,7 @@ type RougeMetricValue struct {
 
 func (x *RougeMetricValue) Reset() {
 	*x = RougeMetricValue{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[30]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3558,7 +4217,7 @@ func (x *RougeMetricValue) String() string {
 func (*RougeMetricValue) ProtoMessage() {}
 
 func (x *RougeMetricValue) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[30]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3571,10 +4230,56 @@ func (x *RougeMetricValue) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RougeMetricValue.ProtoReflect.Descriptor instead.
 func (*RougeMetricValue) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{30}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *RougeMetricValue) GetScore() float32 {
+	if x != nil && x.Score != nil {
+		return *x.Score
+	}
+	return 0
+}
+
+// Result for custom code execution metric.
+type CustomCodeExecutionResult struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Output only. Custom code execution score.
+	Score         *float32 `protobuf:"fixed32,1,opt,name=score,proto3,oneof" json:"score,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CustomCodeExecutionResult) Reset() {
+	*x = CustomCodeExecutionResult{}
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[37]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CustomCodeExecutionResult) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CustomCodeExecutionResult) ProtoMessage() {}
+
+func (x *CustomCodeExecutionResult) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[37]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CustomCodeExecutionResult.ProtoReflect.Descriptor instead.
+func (*CustomCodeExecutionResult) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{37}
+}
+
+func (x *CustomCodeExecutionResult) GetScore() float32 {
 	if x != nil && x.Score != nil {
 		return *x.Score
 	}
@@ -3594,7 +4299,7 @@ type CoherenceInput struct {
 
 func (x *CoherenceInput) Reset() {
 	*x = CoherenceInput{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[31]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3606,7 +4311,7 @@ func (x *CoherenceInput) String() string {
 func (*CoherenceInput) ProtoMessage() {}
 
 func (x *CoherenceInput) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[31]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3619,7 +4324,7 @@ func (x *CoherenceInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CoherenceInput.ProtoReflect.Descriptor instead.
 func (*CoherenceInput) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{31}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *CoherenceInput) GetMetricSpec() *CoherenceSpec {
@@ -3647,7 +4352,7 @@ type CoherenceInstance struct {
 
 func (x *CoherenceInstance) Reset() {
 	*x = CoherenceInstance{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[32]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3659,7 +4364,7 @@ func (x *CoherenceInstance) String() string {
 func (*CoherenceInstance) ProtoMessage() {}
 
 func (x *CoherenceInstance) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[32]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3672,7 +4377,7 @@ func (x *CoherenceInstance) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CoherenceInstance.ProtoReflect.Descriptor instead.
 func (*CoherenceInstance) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{32}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *CoherenceInstance) GetPrediction() string {
@@ -3693,7 +4398,7 @@ type CoherenceSpec struct {
 
 func (x *CoherenceSpec) Reset() {
 	*x = CoherenceSpec{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[33]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3705,7 +4410,7 @@ func (x *CoherenceSpec) String() string {
 func (*CoherenceSpec) ProtoMessage() {}
 
 func (x *CoherenceSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[33]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3718,7 +4423,7 @@ func (x *CoherenceSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CoherenceSpec.ProtoReflect.Descriptor instead.
 func (*CoherenceSpec) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{33}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *CoherenceSpec) GetVersion() int32 {
@@ -3743,7 +4448,7 @@ type CoherenceResult struct {
 
 func (x *CoherenceResult) Reset() {
 	*x = CoherenceResult{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[34]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3755,7 +4460,7 @@ func (x *CoherenceResult) String() string {
 func (*CoherenceResult) ProtoMessage() {}
 
 func (x *CoherenceResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[34]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3768,7 +4473,7 @@ func (x *CoherenceResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CoherenceResult.ProtoReflect.Descriptor instead.
 func (*CoherenceResult) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{34}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *CoherenceResult) GetScore() float32 {
@@ -3805,7 +4510,7 @@ type FluencyInput struct {
 
 func (x *FluencyInput) Reset() {
 	*x = FluencyInput{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[35]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3817,7 +4522,7 @@ func (x *FluencyInput) String() string {
 func (*FluencyInput) ProtoMessage() {}
 
 func (x *FluencyInput) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[35]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3830,7 +4535,7 @@ func (x *FluencyInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FluencyInput.ProtoReflect.Descriptor instead.
 func (*FluencyInput) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{35}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *FluencyInput) GetMetricSpec() *FluencySpec {
@@ -3858,7 +4563,7 @@ type FluencyInstance struct {
 
 func (x *FluencyInstance) Reset() {
 	*x = FluencyInstance{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[36]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3870,7 +4575,7 @@ func (x *FluencyInstance) String() string {
 func (*FluencyInstance) ProtoMessage() {}
 
 func (x *FluencyInstance) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[36]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3883,7 +4588,7 @@ func (x *FluencyInstance) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FluencyInstance.ProtoReflect.Descriptor instead.
 func (*FluencyInstance) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{36}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *FluencyInstance) GetPrediction() string {
@@ -3904,7 +4609,7 @@ type FluencySpec struct {
 
 func (x *FluencySpec) Reset() {
 	*x = FluencySpec{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[37]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3916,7 +4621,7 @@ func (x *FluencySpec) String() string {
 func (*FluencySpec) ProtoMessage() {}
 
 func (x *FluencySpec) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[37]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3929,7 +4634,7 @@ func (x *FluencySpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FluencySpec.ProtoReflect.Descriptor instead.
 func (*FluencySpec) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{37}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *FluencySpec) GetVersion() int32 {
@@ -3954,7 +4659,7 @@ type FluencyResult struct {
 
 func (x *FluencyResult) Reset() {
 	*x = FluencyResult{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[38]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3966,7 +4671,7 @@ func (x *FluencyResult) String() string {
 func (*FluencyResult) ProtoMessage() {}
 
 func (x *FluencyResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[38]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3979,7 +4684,7 @@ func (x *FluencyResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FluencyResult.ProtoReflect.Descriptor instead.
 func (*FluencyResult) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{38}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *FluencyResult) GetScore() float32 {
@@ -4016,7 +4721,7 @@ type SafetyInput struct {
 
 func (x *SafetyInput) Reset() {
 	*x = SafetyInput{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[39]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4028,7 +4733,7 @@ func (x *SafetyInput) String() string {
 func (*SafetyInput) ProtoMessage() {}
 
 func (x *SafetyInput) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[39]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4041,7 +4746,7 @@ func (x *SafetyInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SafetyInput.ProtoReflect.Descriptor instead.
 func (*SafetyInput) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{39}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *SafetyInput) GetMetricSpec() *SafetySpec {
@@ -4069,7 +4774,7 @@ type SafetyInstance struct {
 
 func (x *SafetyInstance) Reset() {
 	*x = SafetyInstance{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[40]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4081,7 +4786,7 @@ func (x *SafetyInstance) String() string {
 func (*SafetyInstance) ProtoMessage() {}
 
 func (x *SafetyInstance) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[40]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4094,7 +4799,7 @@ func (x *SafetyInstance) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SafetyInstance.ProtoReflect.Descriptor instead.
 func (*SafetyInstance) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{40}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *SafetyInstance) GetPrediction() string {
@@ -4115,7 +4820,7 @@ type SafetySpec struct {
 
 func (x *SafetySpec) Reset() {
 	*x = SafetySpec{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[41]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4127,7 +4832,7 @@ func (x *SafetySpec) String() string {
 func (*SafetySpec) ProtoMessage() {}
 
 func (x *SafetySpec) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[41]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4140,7 +4845,7 @@ func (x *SafetySpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SafetySpec.ProtoReflect.Descriptor instead.
 func (*SafetySpec) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{41}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *SafetySpec) GetVersion() int32 {
@@ -4165,7 +4870,7 @@ type SafetyResult struct {
 
 func (x *SafetyResult) Reset() {
 	*x = SafetyResult{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[42]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4177,7 +4882,7 @@ func (x *SafetyResult) String() string {
 func (*SafetyResult) ProtoMessage() {}
 
 func (x *SafetyResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[42]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4190,7 +4895,7 @@ func (x *SafetyResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SafetyResult.ProtoReflect.Descriptor instead.
 func (*SafetyResult) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{42}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *SafetyResult) GetScore() float32 {
@@ -4227,7 +4932,7 @@ type GroundednessInput struct {
 
 func (x *GroundednessInput) Reset() {
 	*x = GroundednessInput{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[43]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4239,7 +4944,7 @@ func (x *GroundednessInput) String() string {
 func (*GroundednessInput) ProtoMessage() {}
 
 func (x *GroundednessInput) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[43]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4252,7 +4957,7 @@ func (x *GroundednessInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GroundednessInput.ProtoReflect.Descriptor instead.
 func (*GroundednessInput) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{43}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *GroundednessInput) GetMetricSpec() *GroundednessSpec {
@@ -4283,7 +4988,7 @@ type GroundednessInstance struct {
 
 func (x *GroundednessInstance) Reset() {
 	*x = GroundednessInstance{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[44]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4295,7 +5000,7 @@ func (x *GroundednessInstance) String() string {
 func (*GroundednessInstance) ProtoMessage() {}
 
 func (x *GroundednessInstance) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[44]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4308,7 +5013,7 @@ func (x *GroundednessInstance) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GroundednessInstance.ProtoReflect.Descriptor instead.
 func (*GroundednessInstance) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{44}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *GroundednessInstance) GetPrediction() string {
@@ -4336,7 +5041,7 @@ type GroundednessSpec struct {
 
 func (x *GroundednessSpec) Reset() {
 	*x = GroundednessSpec{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[45]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4348,7 +5053,7 @@ func (x *GroundednessSpec) String() string {
 func (*GroundednessSpec) ProtoMessage() {}
 
 func (x *GroundednessSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[45]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4361,7 +5066,7 @@ func (x *GroundednessSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GroundednessSpec.ProtoReflect.Descriptor instead.
 func (*GroundednessSpec) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{45}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *GroundednessSpec) GetVersion() int32 {
@@ -4386,7 +5091,7 @@ type GroundednessResult struct {
 
 func (x *GroundednessResult) Reset() {
 	*x = GroundednessResult{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[46]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4398,7 +5103,7 @@ func (x *GroundednessResult) String() string {
 func (*GroundednessResult) ProtoMessage() {}
 
 func (x *GroundednessResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[46]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4411,7 +5116,7 @@ func (x *GroundednessResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GroundednessResult.ProtoReflect.Descriptor instead.
 func (*GroundednessResult) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{46}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *GroundednessResult) GetScore() float32 {
@@ -4448,7 +5153,7 @@ type FulfillmentInput struct {
 
 func (x *FulfillmentInput) Reset() {
 	*x = FulfillmentInput{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[47]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4460,7 +5165,7 @@ func (x *FulfillmentInput) String() string {
 func (*FulfillmentInput) ProtoMessage() {}
 
 func (x *FulfillmentInput) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[47]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4473,7 +5178,7 @@ func (x *FulfillmentInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FulfillmentInput.ProtoReflect.Descriptor instead.
 func (*FulfillmentInput) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{47}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *FulfillmentInput) GetMetricSpec() *FulfillmentSpec {
@@ -4503,7 +5208,7 @@ type FulfillmentInstance struct {
 
 func (x *FulfillmentInstance) Reset() {
 	*x = FulfillmentInstance{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[48]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4515,7 +5220,7 @@ func (x *FulfillmentInstance) String() string {
 func (*FulfillmentInstance) ProtoMessage() {}
 
 func (x *FulfillmentInstance) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[48]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4528,7 +5233,7 @@ func (x *FulfillmentInstance) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FulfillmentInstance.ProtoReflect.Descriptor instead.
 func (*FulfillmentInstance) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{48}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *FulfillmentInstance) GetPrediction() string {
@@ -4556,7 +5261,7 @@ type FulfillmentSpec struct {
 
 func (x *FulfillmentSpec) Reset() {
 	*x = FulfillmentSpec{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[49]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4568,7 +5273,7 @@ func (x *FulfillmentSpec) String() string {
 func (*FulfillmentSpec) ProtoMessage() {}
 
 func (x *FulfillmentSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[49]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4581,7 +5286,7 @@ func (x *FulfillmentSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FulfillmentSpec.ProtoReflect.Descriptor instead.
 func (*FulfillmentSpec) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{49}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *FulfillmentSpec) GetVersion() int32 {
@@ -4606,7 +5311,7 @@ type FulfillmentResult struct {
 
 func (x *FulfillmentResult) Reset() {
 	*x = FulfillmentResult{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[50]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4618,7 +5323,7 @@ func (x *FulfillmentResult) String() string {
 func (*FulfillmentResult) ProtoMessage() {}
 
 func (x *FulfillmentResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[50]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4631,7 +5336,7 @@ func (x *FulfillmentResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FulfillmentResult.ProtoReflect.Descriptor instead.
 func (*FulfillmentResult) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{50}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *FulfillmentResult) GetScore() float32 {
@@ -4668,7 +5373,7 @@ type SummarizationQualityInput struct {
 
 func (x *SummarizationQualityInput) Reset() {
 	*x = SummarizationQualityInput{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[51]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4680,7 +5385,7 @@ func (x *SummarizationQualityInput) String() string {
 func (*SummarizationQualityInput) ProtoMessage() {}
 
 func (x *SummarizationQualityInput) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[51]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4693,7 +5398,7 @@ func (x *SummarizationQualityInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SummarizationQualityInput.ProtoReflect.Descriptor instead.
 func (*SummarizationQualityInput) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{51}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *SummarizationQualityInput) GetMetricSpec() *SummarizationQualitySpec {
@@ -4727,7 +5432,7 @@ type SummarizationQualityInstance struct {
 
 func (x *SummarizationQualityInstance) Reset() {
 	*x = SummarizationQualityInstance{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[52]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4739,7 +5444,7 @@ func (x *SummarizationQualityInstance) String() string {
 func (*SummarizationQualityInstance) ProtoMessage() {}
 
 func (x *SummarizationQualityInstance) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[52]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4752,7 +5457,7 @@ func (x *SummarizationQualityInstance) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SummarizationQualityInstance.ProtoReflect.Descriptor instead.
 func (*SummarizationQualityInstance) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{52}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *SummarizationQualityInstance) GetPrediction() string {
@@ -4797,7 +5502,7 @@ type SummarizationQualitySpec struct {
 
 func (x *SummarizationQualitySpec) Reset() {
 	*x = SummarizationQualitySpec{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[53]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4809,7 +5514,7 @@ func (x *SummarizationQualitySpec) String() string {
 func (*SummarizationQualitySpec) ProtoMessage() {}
 
 func (x *SummarizationQualitySpec) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[53]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4822,7 +5527,7 @@ func (x *SummarizationQualitySpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SummarizationQualitySpec.ProtoReflect.Descriptor instead.
 func (*SummarizationQualitySpec) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{53}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *SummarizationQualitySpec) GetUseReference() bool {
@@ -4854,7 +5559,7 @@ type SummarizationQualityResult struct {
 
 func (x *SummarizationQualityResult) Reset() {
 	*x = SummarizationQualityResult{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[54]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4866,7 +5571,7 @@ func (x *SummarizationQualityResult) String() string {
 func (*SummarizationQualityResult) ProtoMessage() {}
 
 func (x *SummarizationQualityResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[54]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4879,7 +5584,7 @@ func (x *SummarizationQualityResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SummarizationQualityResult.ProtoReflect.Descriptor instead.
 func (*SummarizationQualityResult) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{54}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *SummarizationQualityResult) GetScore() float32 {
@@ -4916,7 +5621,7 @@ type PairwiseSummarizationQualityInput struct {
 
 func (x *PairwiseSummarizationQualityInput) Reset() {
 	*x = PairwiseSummarizationQualityInput{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[55]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4928,7 +5633,7 @@ func (x *PairwiseSummarizationQualityInput) String() string {
 func (*PairwiseSummarizationQualityInput) ProtoMessage() {}
 
 func (x *PairwiseSummarizationQualityInput) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[55]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4941,7 +5646,7 @@ func (x *PairwiseSummarizationQualityInput) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use PairwiseSummarizationQualityInput.ProtoReflect.Descriptor instead.
 func (*PairwiseSummarizationQualityInput) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{55}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *PairwiseSummarizationQualityInput) GetMetricSpec() *PairwiseSummarizationQualitySpec {
@@ -4977,7 +5682,7 @@ type PairwiseSummarizationQualityInstance struct {
 
 func (x *PairwiseSummarizationQualityInstance) Reset() {
 	*x = PairwiseSummarizationQualityInstance{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[56]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4989,7 +5694,7 @@ func (x *PairwiseSummarizationQualityInstance) String() string {
 func (*PairwiseSummarizationQualityInstance) ProtoMessage() {}
 
 func (x *PairwiseSummarizationQualityInstance) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[56]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5002,7 +5707,7 @@ func (x *PairwiseSummarizationQualityInstance) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use PairwiseSummarizationQualityInstance.ProtoReflect.Descriptor instead.
 func (*PairwiseSummarizationQualityInstance) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{56}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{63}
 }
 
 func (x *PairwiseSummarizationQualityInstance) GetPrediction() string {
@@ -5054,7 +5759,7 @@ type PairwiseSummarizationQualitySpec struct {
 
 func (x *PairwiseSummarizationQualitySpec) Reset() {
 	*x = PairwiseSummarizationQualitySpec{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[57]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5066,7 +5771,7 @@ func (x *PairwiseSummarizationQualitySpec) String() string {
 func (*PairwiseSummarizationQualitySpec) ProtoMessage() {}
 
 func (x *PairwiseSummarizationQualitySpec) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[57]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5079,7 +5784,7 @@ func (x *PairwiseSummarizationQualitySpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PairwiseSummarizationQualitySpec.ProtoReflect.Descriptor instead.
 func (*PairwiseSummarizationQualitySpec) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{57}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *PairwiseSummarizationQualitySpec) GetUseReference() bool {
@@ -5111,7 +5816,7 @@ type PairwiseSummarizationQualityResult struct {
 
 func (x *PairwiseSummarizationQualityResult) Reset() {
 	*x = PairwiseSummarizationQualityResult{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[58]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5123,7 +5828,7 @@ func (x *PairwiseSummarizationQualityResult) String() string {
 func (*PairwiseSummarizationQualityResult) ProtoMessage() {}
 
 func (x *PairwiseSummarizationQualityResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[58]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5136,7 +5841,7 @@ func (x *PairwiseSummarizationQualityResult) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use PairwiseSummarizationQualityResult.ProtoReflect.Descriptor instead.
 func (*PairwiseSummarizationQualityResult) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{58}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{65}
 }
 
 func (x *PairwiseSummarizationQualityResult) GetPairwiseChoice() PairwiseChoice {
@@ -5173,7 +5878,7 @@ type SummarizationHelpfulnessInput struct {
 
 func (x *SummarizationHelpfulnessInput) Reset() {
 	*x = SummarizationHelpfulnessInput{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[59]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5185,7 +5890,7 @@ func (x *SummarizationHelpfulnessInput) String() string {
 func (*SummarizationHelpfulnessInput) ProtoMessage() {}
 
 func (x *SummarizationHelpfulnessInput) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[59]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5198,7 +5903,7 @@ func (x *SummarizationHelpfulnessInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SummarizationHelpfulnessInput.ProtoReflect.Descriptor instead.
 func (*SummarizationHelpfulnessInput) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{59}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{66}
 }
 
 func (x *SummarizationHelpfulnessInput) GetMetricSpec() *SummarizationHelpfulnessSpec {
@@ -5232,7 +5937,7 @@ type SummarizationHelpfulnessInstance struct {
 
 func (x *SummarizationHelpfulnessInstance) Reset() {
 	*x = SummarizationHelpfulnessInstance{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[60]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5244,7 +5949,7 @@ func (x *SummarizationHelpfulnessInstance) String() string {
 func (*SummarizationHelpfulnessInstance) ProtoMessage() {}
 
 func (x *SummarizationHelpfulnessInstance) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[60]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5257,7 +5962,7 @@ func (x *SummarizationHelpfulnessInstance) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SummarizationHelpfulnessInstance.ProtoReflect.Descriptor instead.
 func (*SummarizationHelpfulnessInstance) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{60}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{67}
 }
 
 func (x *SummarizationHelpfulnessInstance) GetPrediction() string {
@@ -5302,7 +6007,7 @@ type SummarizationHelpfulnessSpec struct {
 
 func (x *SummarizationHelpfulnessSpec) Reset() {
 	*x = SummarizationHelpfulnessSpec{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[61]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5314,7 +6019,7 @@ func (x *SummarizationHelpfulnessSpec) String() string {
 func (*SummarizationHelpfulnessSpec) ProtoMessage() {}
 
 func (x *SummarizationHelpfulnessSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[61]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5327,7 +6032,7 @@ func (x *SummarizationHelpfulnessSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SummarizationHelpfulnessSpec.ProtoReflect.Descriptor instead.
 func (*SummarizationHelpfulnessSpec) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{61}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{68}
 }
 
 func (x *SummarizationHelpfulnessSpec) GetUseReference() bool {
@@ -5359,7 +6064,7 @@ type SummarizationHelpfulnessResult struct {
 
 func (x *SummarizationHelpfulnessResult) Reset() {
 	*x = SummarizationHelpfulnessResult{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[62]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5371,7 +6076,7 @@ func (x *SummarizationHelpfulnessResult) String() string {
 func (*SummarizationHelpfulnessResult) ProtoMessage() {}
 
 func (x *SummarizationHelpfulnessResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[62]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5384,7 +6089,7 @@ func (x *SummarizationHelpfulnessResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SummarizationHelpfulnessResult.ProtoReflect.Descriptor instead.
 func (*SummarizationHelpfulnessResult) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{62}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{69}
 }
 
 func (x *SummarizationHelpfulnessResult) GetScore() float32 {
@@ -5421,7 +6126,7 @@ type SummarizationVerbosityInput struct {
 
 func (x *SummarizationVerbosityInput) Reset() {
 	*x = SummarizationVerbosityInput{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[63]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5433,7 +6138,7 @@ func (x *SummarizationVerbosityInput) String() string {
 func (*SummarizationVerbosityInput) ProtoMessage() {}
 
 func (x *SummarizationVerbosityInput) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[63]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5446,7 +6151,7 @@ func (x *SummarizationVerbosityInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SummarizationVerbosityInput.ProtoReflect.Descriptor instead.
 func (*SummarizationVerbosityInput) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{63}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{70}
 }
 
 func (x *SummarizationVerbosityInput) GetMetricSpec() *SummarizationVerbositySpec {
@@ -5480,7 +6185,7 @@ type SummarizationVerbosityInstance struct {
 
 func (x *SummarizationVerbosityInstance) Reset() {
 	*x = SummarizationVerbosityInstance{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[64]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5492,7 +6197,7 @@ func (x *SummarizationVerbosityInstance) String() string {
 func (*SummarizationVerbosityInstance) ProtoMessage() {}
 
 func (x *SummarizationVerbosityInstance) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[64]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5505,7 +6210,7 @@ func (x *SummarizationVerbosityInstance) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SummarizationVerbosityInstance.ProtoReflect.Descriptor instead.
 func (*SummarizationVerbosityInstance) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{64}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{71}
 }
 
 func (x *SummarizationVerbosityInstance) GetPrediction() string {
@@ -5550,7 +6255,7 @@ type SummarizationVerbositySpec struct {
 
 func (x *SummarizationVerbositySpec) Reset() {
 	*x = SummarizationVerbositySpec{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[65]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5562,7 +6267,7 @@ func (x *SummarizationVerbositySpec) String() string {
 func (*SummarizationVerbositySpec) ProtoMessage() {}
 
 func (x *SummarizationVerbositySpec) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[65]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5575,7 +6280,7 @@ func (x *SummarizationVerbositySpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SummarizationVerbositySpec.ProtoReflect.Descriptor instead.
 func (*SummarizationVerbositySpec) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{65}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{72}
 }
 
 func (x *SummarizationVerbositySpec) GetUseReference() bool {
@@ -5607,7 +6312,7 @@ type SummarizationVerbosityResult struct {
 
 func (x *SummarizationVerbosityResult) Reset() {
 	*x = SummarizationVerbosityResult{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[66]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5619,7 +6324,7 @@ func (x *SummarizationVerbosityResult) String() string {
 func (*SummarizationVerbosityResult) ProtoMessage() {}
 
 func (x *SummarizationVerbosityResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[66]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5632,7 +6337,7 @@ func (x *SummarizationVerbosityResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SummarizationVerbosityResult.ProtoReflect.Descriptor instead.
 func (*SummarizationVerbosityResult) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{66}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{73}
 }
 
 func (x *SummarizationVerbosityResult) GetScore() float32 {
@@ -5669,7 +6374,7 @@ type QuestionAnsweringQualityInput struct {
 
 func (x *QuestionAnsweringQualityInput) Reset() {
 	*x = QuestionAnsweringQualityInput{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[67]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5681,7 +6386,7 @@ func (x *QuestionAnsweringQualityInput) String() string {
 func (*QuestionAnsweringQualityInput) ProtoMessage() {}
 
 func (x *QuestionAnsweringQualityInput) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[67]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5694,7 +6399,7 @@ func (x *QuestionAnsweringQualityInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QuestionAnsweringQualityInput.ProtoReflect.Descriptor instead.
 func (*QuestionAnsweringQualityInput) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{67}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{74}
 }
 
 func (x *QuestionAnsweringQualityInput) GetMetricSpec() *QuestionAnsweringQualitySpec {
@@ -5728,7 +6433,7 @@ type QuestionAnsweringQualityInstance struct {
 
 func (x *QuestionAnsweringQualityInstance) Reset() {
 	*x = QuestionAnsweringQualityInstance{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[68]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5740,7 +6445,7 @@ func (x *QuestionAnsweringQualityInstance) String() string {
 func (*QuestionAnsweringQualityInstance) ProtoMessage() {}
 
 func (x *QuestionAnsweringQualityInstance) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[68]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5753,7 +6458,7 @@ func (x *QuestionAnsweringQualityInstance) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QuestionAnsweringQualityInstance.ProtoReflect.Descriptor instead.
 func (*QuestionAnsweringQualityInstance) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{68}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{75}
 }
 
 func (x *QuestionAnsweringQualityInstance) GetPrediction() string {
@@ -5798,7 +6503,7 @@ type QuestionAnsweringQualitySpec struct {
 
 func (x *QuestionAnsweringQualitySpec) Reset() {
 	*x = QuestionAnsweringQualitySpec{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[69]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5810,7 +6515,7 @@ func (x *QuestionAnsweringQualitySpec) String() string {
 func (*QuestionAnsweringQualitySpec) ProtoMessage() {}
 
 func (x *QuestionAnsweringQualitySpec) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[69]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5823,7 +6528,7 @@ func (x *QuestionAnsweringQualitySpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QuestionAnsweringQualitySpec.ProtoReflect.Descriptor instead.
 func (*QuestionAnsweringQualitySpec) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{69}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{76}
 }
 
 func (x *QuestionAnsweringQualitySpec) GetUseReference() bool {
@@ -5855,7 +6560,7 @@ type QuestionAnsweringQualityResult struct {
 
 func (x *QuestionAnsweringQualityResult) Reset() {
 	*x = QuestionAnsweringQualityResult{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[70]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5867,7 +6572,7 @@ func (x *QuestionAnsweringQualityResult) String() string {
 func (*QuestionAnsweringQualityResult) ProtoMessage() {}
 
 func (x *QuestionAnsweringQualityResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[70]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5880,7 +6585,7 @@ func (x *QuestionAnsweringQualityResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QuestionAnsweringQualityResult.ProtoReflect.Descriptor instead.
 func (*QuestionAnsweringQualityResult) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{70}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{77}
 }
 
 func (x *QuestionAnsweringQualityResult) GetScore() float32 {
@@ -5917,7 +6622,7 @@ type PairwiseQuestionAnsweringQualityInput struct {
 
 func (x *PairwiseQuestionAnsweringQualityInput) Reset() {
 	*x = PairwiseQuestionAnsweringQualityInput{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[71]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5929,7 +6634,7 @@ func (x *PairwiseQuestionAnsweringQualityInput) String() string {
 func (*PairwiseQuestionAnsweringQualityInput) ProtoMessage() {}
 
 func (x *PairwiseQuestionAnsweringQualityInput) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[71]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5942,7 +6647,7 @@ func (x *PairwiseQuestionAnsweringQualityInput) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use PairwiseQuestionAnsweringQualityInput.ProtoReflect.Descriptor instead.
 func (*PairwiseQuestionAnsweringQualityInput) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{71}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{78}
 }
 
 func (x *PairwiseQuestionAnsweringQualityInput) GetMetricSpec() *PairwiseQuestionAnsweringQualitySpec {
@@ -5978,7 +6683,7 @@ type PairwiseQuestionAnsweringQualityInstance struct {
 
 func (x *PairwiseQuestionAnsweringQualityInstance) Reset() {
 	*x = PairwiseQuestionAnsweringQualityInstance{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[72]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5990,7 +6695,7 @@ func (x *PairwiseQuestionAnsweringQualityInstance) String() string {
 func (*PairwiseQuestionAnsweringQualityInstance) ProtoMessage() {}
 
 func (x *PairwiseQuestionAnsweringQualityInstance) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[72]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6003,7 +6708,7 @@ func (x *PairwiseQuestionAnsweringQualityInstance) ProtoReflect() protoreflect.M
 
 // Deprecated: Use PairwiseQuestionAnsweringQualityInstance.ProtoReflect.Descriptor instead.
 func (*PairwiseQuestionAnsweringQualityInstance) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{72}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{79}
 }
 
 func (x *PairwiseQuestionAnsweringQualityInstance) GetPrediction() string {
@@ -6055,7 +6760,7 @@ type PairwiseQuestionAnsweringQualitySpec struct {
 
 func (x *PairwiseQuestionAnsweringQualitySpec) Reset() {
 	*x = PairwiseQuestionAnsweringQualitySpec{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[73]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[80]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6067,7 +6772,7 @@ func (x *PairwiseQuestionAnsweringQualitySpec) String() string {
 func (*PairwiseQuestionAnsweringQualitySpec) ProtoMessage() {}
 
 func (x *PairwiseQuestionAnsweringQualitySpec) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[73]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[80]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6080,7 +6785,7 @@ func (x *PairwiseQuestionAnsweringQualitySpec) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use PairwiseQuestionAnsweringQualitySpec.ProtoReflect.Descriptor instead.
 func (*PairwiseQuestionAnsweringQualitySpec) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{73}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{80}
 }
 
 func (x *PairwiseQuestionAnsweringQualitySpec) GetUseReference() bool {
@@ -6112,7 +6817,7 @@ type PairwiseQuestionAnsweringQualityResult struct {
 
 func (x *PairwiseQuestionAnsweringQualityResult) Reset() {
 	*x = PairwiseQuestionAnsweringQualityResult{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[74]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6124,7 +6829,7 @@ func (x *PairwiseQuestionAnsweringQualityResult) String() string {
 func (*PairwiseQuestionAnsweringQualityResult) ProtoMessage() {}
 
 func (x *PairwiseQuestionAnsweringQualityResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[74]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6137,7 +6842,7 @@ func (x *PairwiseQuestionAnsweringQualityResult) ProtoReflect() protoreflect.Mes
 
 // Deprecated: Use PairwiseQuestionAnsweringQualityResult.ProtoReflect.Descriptor instead.
 func (*PairwiseQuestionAnsweringQualityResult) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{74}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{81}
 }
 
 func (x *PairwiseQuestionAnsweringQualityResult) GetPairwiseChoice() PairwiseChoice {
@@ -6174,7 +6879,7 @@ type QuestionAnsweringRelevanceInput struct {
 
 func (x *QuestionAnsweringRelevanceInput) Reset() {
 	*x = QuestionAnsweringRelevanceInput{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[75]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[82]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6186,7 +6891,7 @@ func (x *QuestionAnsweringRelevanceInput) String() string {
 func (*QuestionAnsweringRelevanceInput) ProtoMessage() {}
 
 func (x *QuestionAnsweringRelevanceInput) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[75]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[82]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6199,7 +6904,7 @@ func (x *QuestionAnsweringRelevanceInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QuestionAnsweringRelevanceInput.ProtoReflect.Descriptor instead.
 func (*QuestionAnsweringRelevanceInput) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{75}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{82}
 }
 
 func (x *QuestionAnsweringRelevanceInput) GetMetricSpec() *QuestionAnsweringRelevanceSpec {
@@ -6233,7 +6938,7 @@ type QuestionAnsweringRelevanceInstance struct {
 
 func (x *QuestionAnsweringRelevanceInstance) Reset() {
 	*x = QuestionAnsweringRelevanceInstance{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[76]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[83]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6245,7 +6950,7 @@ func (x *QuestionAnsweringRelevanceInstance) String() string {
 func (*QuestionAnsweringRelevanceInstance) ProtoMessage() {}
 
 func (x *QuestionAnsweringRelevanceInstance) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[76]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[83]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6258,7 +6963,7 @@ func (x *QuestionAnsweringRelevanceInstance) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use QuestionAnsweringRelevanceInstance.ProtoReflect.Descriptor instead.
 func (*QuestionAnsweringRelevanceInstance) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{76}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{83}
 }
 
 func (x *QuestionAnsweringRelevanceInstance) GetPrediction() string {
@@ -6303,7 +7008,7 @@ type QuestionAnsweringRelevanceSpec struct {
 
 func (x *QuestionAnsweringRelevanceSpec) Reset() {
 	*x = QuestionAnsweringRelevanceSpec{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[77]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[84]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6315,7 +7020,7 @@ func (x *QuestionAnsweringRelevanceSpec) String() string {
 func (*QuestionAnsweringRelevanceSpec) ProtoMessage() {}
 
 func (x *QuestionAnsweringRelevanceSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[77]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[84]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6328,7 +7033,7 @@ func (x *QuestionAnsweringRelevanceSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QuestionAnsweringRelevanceSpec.ProtoReflect.Descriptor instead.
 func (*QuestionAnsweringRelevanceSpec) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{77}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{84}
 }
 
 func (x *QuestionAnsweringRelevanceSpec) GetUseReference() bool {
@@ -6360,7 +7065,7 @@ type QuestionAnsweringRelevanceResult struct {
 
 func (x *QuestionAnsweringRelevanceResult) Reset() {
 	*x = QuestionAnsweringRelevanceResult{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[78]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[85]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6372,7 +7077,7 @@ func (x *QuestionAnsweringRelevanceResult) String() string {
 func (*QuestionAnsweringRelevanceResult) ProtoMessage() {}
 
 func (x *QuestionAnsweringRelevanceResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[78]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[85]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6385,7 +7090,7 @@ func (x *QuestionAnsweringRelevanceResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QuestionAnsweringRelevanceResult.ProtoReflect.Descriptor instead.
 func (*QuestionAnsweringRelevanceResult) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{78}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{85}
 }
 
 func (x *QuestionAnsweringRelevanceResult) GetScore() float32 {
@@ -6422,7 +7127,7 @@ type QuestionAnsweringHelpfulnessInput struct {
 
 func (x *QuestionAnsweringHelpfulnessInput) Reset() {
 	*x = QuestionAnsweringHelpfulnessInput{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[79]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[86]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6434,7 +7139,7 @@ func (x *QuestionAnsweringHelpfulnessInput) String() string {
 func (*QuestionAnsweringHelpfulnessInput) ProtoMessage() {}
 
 func (x *QuestionAnsweringHelpfulnessInput) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[79]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[86]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6447,7 +7152,7 @@ func (x *QuestionAnsweringHelpfulnessInput) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use QuestionAnsweringHelpfulnessInput.ProtoReflect.Descriptor instead.
 func (*QuestionAnsweringHelpfulnessInput) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{79}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{86}
 }
 
 func (x *QuestionAnsweringHelpfulnessInput) GetMetricSpec() *QuestionAnsweringHelpfulnessSpec {
@@ -6481,7 +7186,7 @@ type QuestionAnsweringHelpfulnessInstance struct {
 
 func (x *QuestionAnsweringHelpfulnessInstance) Reset() {
 	*x = QuestionAnsweringHelpfulnessInstance{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[80]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[87]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6493,7 +7198,7 @@ func (x *QuestionAnsweringHelpfulnessInstance) String() string {
 func (*QuestionAnsweringHelpfulnessInstance) ProtoMessage() {}
 
 func (x *QuestionAnsweringHelpfulnessInstance) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[80]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[87]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6506,7 +7211,7 @@ func (x *QuestionAnsweringHelpfulnessInstance) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use QuestionAnsweringHelpfulnessInstance.ProtoReflect.Descriptor instead.
 func (*QuestionAnsweringHelpfulnessInstance) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{80}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{87}
 }
 
 func (x *QuestionAnsweringHelpfulnessInstance) GetPrediction() string {
@@ -6551,7 +7256,7 @@ type QuestionAnsweringHelpfulnessSpec struct {
 
 func (x *QuestionAnsweringHelpfulnessSpec) Reset() {
 	*x = QuestionAnsweringHelpfulnessSpec{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[81]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[88]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6563,7 +7268,7 @@ func (x *QuestionAnsweringHelpfulnessSpec) String() string {
 func (*QuestionAnsweringHelpfulnessSpec) ProtoMessage() {}
 
 func (x *QuestionAnsweringHelpfulnessSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[81]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[88]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6576,7 +7281,7 @@ func (x *QuestionAnsweringHelpfulnessSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QuestionAnsweringHelpfulnessSpec.ProtoReflect.Descriptor instead.
 func (*QuestionAnsweringHelpfulnessSpec) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{81}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{88}
 }
 
 func (x *QuestionAnsweringHelpfulnessSpec) GetUseReference() bool {
@@ -6608,7 +7313,7 @@ type QuestionAnsweringHelpfulnessResult struct {
 
 func (x *QuestionAnsweringHelpfulnessResult) Reset() {
 	*x = QuestionAnsweringHelpfulnessResult{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[82]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[89]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6620,7 +7325,7 @@ func (x *QuestionAnsweringHelpfulnessResult) String() string {
 func (*QuestionAnsweringHelpfulnessResult) ProtoMessage() {}
 
 func (x *QuestionAnsweringHelpfulnessResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[82]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[89]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6633,7 +7338,7 @@ func (x *QuestionAnsweringHelpfulnessResult) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use QuestionAnsweringHelpfulnessResult.ProtoReflect.Descriptor instead.
 func (*QuestionAnsweringHelpfulnessResult) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{82}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{89}
 }
 
 func (x *QuestionAnsweringHelpfulnessResult) GetScore() float32 {
@@ -6670,7 +7375,7 @@ type QuestionAnsweringCorrectnessInput struct {
 
 func (x *QuestionAnsweringCorrectnessInput) Reset() {
 	*x = QuestionAnsweringCorrectnessInput{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[83]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[90]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6682,7 +7387,7 @@ func (x *QuestionAnsweringCorrectnessInput) String() string {
 func (*QuestionAnsweringCorrectnessInput) ProtoMessage() {}
 
 func (x *QuestionAnsweringCorrectnessInput) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[83]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[90]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6695,7 +7400,7 @@ func (x *QuestionAnsweringCorrectnessInput) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use QuestionAnsweringCorrectnessInput.ProtoReflect.Descriptor instead.
 func (*QuestionAnsweringCorrectnessInput) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{83}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{90}
 }
 
 func (x *QuestionAnsweringCorrectnessInput) GetMetricSpec() *QuestionAnsweringCorrectnessSpec {
@@ -6729,7 +7434,7 @@ type QuestionAnsweringCorrectnessInstance struct {
 
 func (x *QuestionAnsweringCorrectnessInstance) Reset() {
 	*x = QuestionAnsweringCorrectnessInstance{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[84]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[91]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6741,7 +7446,7 @@ func (x *QuestionAnsweringCorrectnessInstance) String() string {
 func (*QuestionAnsweringCorrectnessInstance) ProtoMessage() {}
 
 func (x *QuestionAnsweringCorrectnessInstance) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[84]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[91]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6754,7 +7459,7 @@ func (x *QuestionAnsweringCorrectnessInstance) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use QuestionAnsweringCorrectnessInstance.ProtoReflect.Descriptor instead.
 func (*QuestionAnsweringCorrectnessInstance) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{84}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{91}
 }
 
 func (x *QuestionAnsweringCorrectnessInstance) GetPrediction() string {
@@ -6799,7 +7504,7 @@ type QuestionAnsweringCorrectnessSpec struct {
 
 func (x *QuestionAnsweringCorrectnessSpec) Reset() {
 	*x = QuestionAnsweringCorrectnessSpec{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[85]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[92]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6811,7 +7516,7 @@ func (x *QuestionAnsweringCorrectnessSpec) String() string {
 func (*QuestionAnsweringCorrectnessSpec) ProtoMessage() {}
 
 func (x *QuestionAnsweringCorrectnessSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[85]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[92]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6824,7 +7529,7 @@ func (x *QuestionAnsweringCorrectnessSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QuestionAnsweringCorrectnessSpec.ProtoReflect.Descriptor instead.
 func (*QuestionAnsweringCorrectnessSpec) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{85}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{92}
 }
 
 func (x *QuestionAnsweringCorrectnessSpec) GetUseReference() bool {
@@ -6856,7 +7561,7 @@ type QuestionAnsweringCorrectnessResult struct {
 
 func (x *QuestionAnsweringCorrectnessResult) Reset() {
 	*x = QuestionAnsweringCorrectnessResult{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[86]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[93]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6868,7 +7573,7 @@ func (x *QuestionAnsweringCorrectnessResult) String() string {
 func (*QuestionAnsweringCorrectnessResult) ProtoMessage() {}
 
 func (x *QuestionAnsweringCorrectnessResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[86]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[93]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6881,7 +7586,7 @@ func (x *QuestionAnsweringCorrectnessResult) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use QuestionAnsweringCorrectnessResult.ProtoReflect.Descriptor instead.
 func (*QuestionAnsweringCorrectnessResult) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{86}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{93}
 }
 
 func (x *QuestionAnsweringCorrectnessResult) GetScore() float32 {
@@ -6918,7 +7623,7 @@ type PointwiseMetricInput struct {
 
 func (x *PointwiseMetricInput) Reset() {
 	*x = PointwiseMetricInput{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[87]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[94]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6930,7 +7635,7 @@ func (x *PointwiseMetricInput) String() string {
 func (*PointwiseMetricInput) ProtoMessage() {}
 
 func (x *PointwiseMetricInput) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[87]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[94]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6943,7 +7648,7 @@ func (x *PointwiseMetricInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PointwiseMetricInput.ProtoReflect.Descriptor instead.
 func (*PointwiseMetricInput) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{87}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{94}
 }
 
 func (x *PointwiseMetricInput) GetMetricSpec() *PointwiseMetricSpec {
@@ -6977,7 +7682,7 @@ type PointwiseMetricInstance struct {
 
 func (x *PointwiseMetricInstance) Reset() {
 	*x = PointwiseMetricInstance{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[88]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[95]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6989,7 +7694,7 @@ func (x *PointwiseMetricInstance) String() string {
 func (*PointwiseMetricInstance) ProtoMessage() {}
 
 func (x *PointwiseMetricInstance) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[88]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[95]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7002,7 +7707,7 @@ func (x *PointwiseMetricInstance) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PointwiseMetricInstance.ProtoReflect.Descriptor instead.
 func (*PointwiseMetricInstance) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{88}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{95}
 }
 
 func (x *PointwiseMetricInstance) GetInstance() isPointwiseMetricInstance_Instance {
@@ -7062,9 +7767,8 @@ type PointwiseMetricSpec struct {
 	// Optional. CustomOutputFormatConfig allows customization of metric output.
 	// By default, metrics return a score and explanation.
 	// When this config is set, the default output is replaced with either:
-	//   - The raw output string.
-	//   - A parsed output based on a user-defined schema.
-	//
+	//  - The raw output string.
+	//  - A parsed output based on a user-defined schema.
 	// If a custom format is chosen, the `score` and `explanation` fields in the
 	// corresponding metric result will be empty.
 	CustomOutputFormatConfig *CustomOutputFormatConfig `protobuf:"bytes,3,opt,name=custom_output_format_config,json=customOutputFormatConfig,proto3" json:"custom_output_format_config,omitempty"`
@@ -7074,7 +7778,7 @@ type PointwiseMetricSpec struct {
 
 func (x *PointwiseMetricSpec) Reset() {
 	*x = PointwiseMetricSpec{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[89]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[96]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7086,7 +7790,7 @@ func (x *PointwiseMetricSpec) String() string {
 func (*PointwiseMetricSpec) ProtoMessage() {}
 
 func (x *PointwiseMetricSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[89]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[96]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7099,7 +7803,7 @@ func (x *PointwiseMetricSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PointwiseMetricSpec.ProtoReflect.Descriptor instead.
 func (*PointwiseMetricSpec) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{89}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{96}
 }
 
 func (x *PointwiseMetricSpec) GetMetricPromptTemplate() string {
@@ -7138,7 +7842,7 @@ type CustomOutputFormatConfig struct {
 
 func (x *CustomOutputFormatConfig) Reset() {
 	*x = CustomOutputFormatConfig{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[90]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[97]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7150,7 +7854,7 @@ func (x *CustomOutputFormatConfig) String() string {
 func (*CustomOutputFormatConfig) ProtoMessage() {}
 
 func (x *CustomOutputFormatConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[90]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[97]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7163,7 +7867,7 @@ func (x *CustomOutputFormatConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CustomOutputFormatConfig.ProtoReflect.Descriptor instead.
 func (*CustomOutputFormatConfig) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{90}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{97}
 }
 
 func (x *CustomOutputFormatConfig) GetCustomOutputFormatConfig() isCustomOutputFormatConfig_CustomOutputFormatConfig {
@@ -7209,7 +7913,7 @@ type PointwiseMetricResult struct {
 
 func (x *PointwiseMetricResult) Reset() {
 	*x = PointwiseMetricResult{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[91]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[98]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7221,7 +7925,7 @@ func (x *PointwiseMetricResult) String() string {
 func (*PointwiseMetricResult) ProtoMessage() {}
 
 func (x *PointwiseMetricResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[91]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[98]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7234,7 +7938,7 @@ func (x *PointwiseMetricResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PointwiseMetricResult.ProtoReflect.Descriptor instead.
 func (*PointwiseMetricResult) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{91}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{98}
 }
 
 func (x *PointwiseMetricResult) GetScore() float32 {
@@ -7273,7 +7977,7 @@ type CustomOutput struct {
 
 func (x *CustomOutput) Reset() {
 	*x = CustomOutput{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[92]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[99]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7285,7 +7989,7 @@ func (x *CustomOutput) String() string {
 func (*CustomOutput) ProtoMessage() {}
 
 func (x *CustomOutput) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[92]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[99]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7298,7 +8002,7 @@ func (x *CustomOutput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CustomOutput.ProtoReflect.Descriptor instead.
 func (*CustomOutput) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{92}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{99}
 }
 
 func (x *CustomOutput) GetCustomOutput() isCustomOutput_CustomOutput {
@@ -7339,7 +8043,7 @@ type RawOutput struct {
 
 func (x *RawOutput) Reset() {
 	*x = RawOutput{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[93]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[100]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7351,7 +8055,7 @@ func (x *RawOutput) String() string {
 func (*RawOutput) ProtoMessage() {}
 
 func (x *RawOutput) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[93]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[100]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7364,7 +8068,7 @@ func (x *RawOutput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RawOutput.ProtoReflect.Descriptor instead.
 func (*RawOutput) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{93}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{100}
 }
 
 func (x *RawOutput) GetRawOutput() []string {
@@ -7387,7 +8091,7 @@ type PairwiseMetricInput struct {
 
 func (x *PairwiseMetricInput) Reset() {
 	*x = PairwiseMetricInput{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[94]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[101]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7399,7 +8103,7 @@ func (x *PairwiseMetricInput) String() string {
 func (*PairwiseMetricInput) ProtoMessage() {}
 
 func (x *PairwiseMetricInput) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[94]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[101]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7412,7 +8116,7 @@ func (x *PairwiseMetricInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PairwiseMetricInput.ProtoReflect.Descriptor instead.
 func (*PairwiseMetricInput) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{94}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{101}
 }
 
 func (x *PairwiseMetricInput) GetMetricSpec() *PairwiseMetricSpec {
@@ -7446,7 +8150,7 @@ type PairwiseMetricInstance struct {
 
 func (x *PairwiseMetricInstance) Reset() {
 	*x = PairwiseMetricInstance{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[95]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[102]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7458,7 +8162,7 @@ func (x *PairwiseMetricInstance) String() string {
 func (*PairwiseMetricInstance) ProtoMessage() {}
 
 func (x *PairwiseMetricInstance) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[95]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[102]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7471,7 +8175,7 @@ func (x *PairwiseMetricInstance) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PairwiseMetricInstance.ProtoReflect.Descriptor instead.
 func (*PairwiseMetricInstance) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{95}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{102}
 }
 
 func (x *PairwiseMetricInstance) GetInstance() isPairwiseMetricInstance_Instance {
@@ -7544,7 +8248,7 @@ type PairwiseMetricSpec struct {
 
 func (x *PairwiseMetricSpec) Reset() {
 	*x = PairwiseMetricSpec{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[96]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[103]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7556,7 +8260,7 @@ func (x *PairwiseMetricSpec) String() string {
 func (*PairwiseMetricSpec) ProtoMessage() {}
 
 func (x *PairwiseMetricSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[96]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[103]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7569,7 +8273,7 @@ func (x *PairwiseMetricSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PairwiseMetricSpec.ProtoReflect.Descriptor instead.
 func (*PairwiseMetricSpec) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{96}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{103}
 }
 
 func (x *PairwiseMetricSpec) GetMetricPromptTemplate() string {
@@ -7622,7 +8326,7 @@ type PairwiseMetricResult struct {
 
 func (x *PairwiseMetricResult) Reset() {
 	*x = PairwiseMetricResult{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[97]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[104]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7634,7 +8338,7 @@ func (x *PairwiseMetricResult) String() string {
 func (*PairwiseMetricResult) ProtoMessage() {}
 
 func (x *PairwiseMetricResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[97]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[104]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7647,7 +8351,7 @@ func (x *PairwiseMetricResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PairwiseMetricResult.ProtoReflect.Descriptor instead.
 func (*PairwiseMetricResult) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{97}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{104}
 }
 
 func (x *PairwiseMetricResult) GetPairwiseChoice() PairwiseChoice {
@@ -7684,7 +8388,7 @@ type ToolCallValidInput struct {
 
 func (x *ToolCallValidInput) Reset() {
 	*x = ToolCallValidInput{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[98]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[105]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7696,7 +8400,7 @@ func (x *ToolCallValidInput) String() string {
 func (*ToolCallValidInput) ProtoMessage() {}
 
 func (x *ToolCallValidInput) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[98]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[105]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7709,7 +8413,7 @@ func (x *ToolCallValidInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolCallValidInput.ProtoReflect.Descriptor instead.
 func (*ToolCallValidInput) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{98}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{105}
 }
 
 func (x *ToolCallValidInput) GetMetricSpec() *ToolCallValidSpec {
@@ -7735,7 +8439,7 @@ type ToolCallValidSpec struct {
 
 func (x *ToolCallValidSpec) Reset() {
 	*x = ToolCallValidSpec{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[99]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[106]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7747,7 +8451,7 @@ func (x *ToolCallValidSpec) String() string {
 func (*ToolCallValidSpec) ProtoMessage() {}
 
 func (x *ToolCallValidSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[99]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[106]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7760,7 +8464,7 @@ func (x *ToolCallValidSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolCallValidSpec.ProtoReflect.Descriptor instead.
 func (*ToolCallValidSpec) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{99}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{106}
 }
 
 // Spec for tool call valid instance.
@@ -7776,7 +8480,7 @@ type ToolCallValidInstance struct {
 
 func (x *ToolCallValidInstance) Reset() {
 	*x = ToolCallValidInstance{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[100]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[107]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7788,7 +8492,7 @@ func (x *ToolCallValidInstance) String() string {
 func (*ToolCallValidInstance) ProtoMessage() {}
 
 func (x *ToolCallValidInstance) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[100]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[107]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7801,7 +8505,7 @@ func (x *ToolCallValidInstance) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolCallValidInstance.ProtoReflect.Descriptor instead.
 func (*ToolCallValidInstance) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{100}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{107}
 }
 
 func (x *ToolCallValidInstance) GetPrediction() string {
@@ -7829,7 +8533,7 @@ type ToolCallValidResults struct {
 
 func (x *ToolCallValidResults) Reset() {
 	*x = ToolCallValidResults{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[101]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[108]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7841,7 +8545,7 @@ func (x *ToolCallValidResults) String() string {
 func (*ToolCallValidResults) ProtoMessage() {}
 
 func (x *ToolCallValidResults) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[101]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[108]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7854,7 +8558,7 @@ func (x *ToolCallValidResults) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolCallValidResults.ProtoReflect.Descriptor instead.
 func (*ToolCallValidResults) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{101}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{108}
 }
 
 func (x *ToolCallValidResults) GetToolCallValidMetricValues() []*ToolCallValidMetricValue {
@@ -7875,7 +8579,7 @@ type ToolCallValidMetricValue struct {
 
 func (x *ToolCallValidMetricValue) Reset() {
 	*x = ToolCallValidMetricValue{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[102]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[109]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7887,7 +8591,7 @@ func (x *ToolCallValidMetricValue) String() string {
 func (*ToolCallValidMetricValue) ProtoMessage() {}
 
 func (x *ToolCallValidMetricValue) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[102]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[109]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7900,7 +8604,7 @@ func (x *ToolCallValidMetricValue) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolCallValidMetricValue.ProtoReflect.Descriptor instead.
 func (*ToolCallValidMetricValue) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{102}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{109}
 }
 
 func (x *ToolCallValidMetricValue) GetScore() float32 {
@@ -7923,7 +8627,7 @@ type ToolNameMatchInput struct {
 
 func (x *ToolNameMatchInput) Reset() {
 	*x = ToolNameMatchInput{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[103]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[110]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7935,7 +8639,7 @@ func (x *ToolNameMatchInput) String() string {
 func (*ToolNameMatchInput) ProtoMessage() {}
 
 func (x *ToolNameMatchInput) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[103]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[110]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7948,7 +8652,7 @@ func (x *ToolNameMatchInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolNameMatchInput.ProtoReflect.Descriptor instead.
 func (*ToolNameMatchInput) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{103}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{110}
 }
 
 func (x *ToolNameMatchInput) GetMetricSpec() *ToolNameMatchSpec {
@@ -7974,7 +8678,7 @@ type ToolNameMatchSpec struct {
 
 func (x *ToolNameMatchSpec) Reset() {
 	*x = ToolNameMatchSpec{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[104]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[111]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7986,7 +8690,7 @@ func (x *ToolNameMatchSpec) String() string {
 func (*ToolNameMatchSpec) ProtoMessage() {}
 
 func (x *ToolNameMatchSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[104]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[111]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7999,7 +8703,7 @@ func (x *ToolNameMatchSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolNameMatchSpec.ProtoReflect.Descriptor instead.
 func (*ToolNameMatchSpec) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{104}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{111}
 }
 
 // Spec for tool name match instance.
@@ -8015,7 +8719,7 @@ type ToolNameMatchInstance struct {
 
 func (x *ToolNameMatchInstance) Reset() {
 	*x = ToolNameMatchInstance{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[105]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[112]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8027,7 +8731,7 @@ func (x *ToolNameMatchInstance) String() string {
 func (*ToolNameMatchInstance) ProtoMessage() {}
 
 func (x *ToolNameMatchInstance) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[105]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[112]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8040,7 +8744,7 @@ func (x *ToolNameMatchInstance) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolNameMatchInstance.ProtoReflect.Descriptor instead.
 func (*ToolNameMatchInstance) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{105}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{112}
 }
 
 func (x *ToolNameMatchInstance) GetPrediction() string {
@@ -8068,7 +8772,7 @@ type ToolNameMatchResults struct {
 
 func (x *ToolNameMatchResults) Reset() {
 	*x = ToolNameMatchResults{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[106]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[113]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8080,7 +8784,7 @@ func (x *ToolNameMatchResults) String() string {
 func (*ToolNameMatchResults) ProtoMessage() {}
 
 func (x *ToolNameMatchResults) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[106]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[113]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8093,7 +8797,7 @@ func (x *ToolNameMatchResults) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolNameMatchResults.ProtoReflect.Descriptor instead.
 func (*ToolNameMatchResults) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{106}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{113}
 }
 
 func (x *ToolNameMatchResults) GetToolNameMatchMetricValues() []*ToolNameMatchMetricValue {
@@ -8114,7 +8818,7 @@ type ToolNameMatchMetricValue struct {
 
 func (x *ToolNameMatchMetricValue) Reset() {
 	*x = ToolNameMatchMetricValue{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[107]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[114]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8126,7 +8830,7 @@ func (x *ToolNameMatchMetricValue) String() string {
 func (*ToolNameMatchMetricValue) ProtoMessage() {}
 
 func (x *ToolNameMatchMetricValue) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[107]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[114]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8139,7 +8843,7 @@ func (x *ToolNameMatchMetricValue) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolNameMatchMetricValue.ProtoReflect.Descriptor instead.
 func (*ToolNameMatchMetricValue) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{107}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{114}
 }
 
 func (x *ToolNameMatchMetricValue) GetScore() float32 {
@@ -8162,7 +8866,7 @@ type ToolParameterKeyMatchInput struct {
 
 func (x *ToolParameterKeyMatchInput) Reset() {
 	*x = ToolParameterKeyMatchInput{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[108]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[115]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8174,7 +8878,7 @@ func (x *ToolParameterKeyMatchInput) String() string {
 func (*ToolParameterKeyMatchInput) ProtoMessage() {}
 
 func (x *ToolParameterKeyMatchInput) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[108]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[115]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8187,7 +8891,7 @@ func (x *ToolParameterKeyMatchInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolParameterKeyMatchInput.ProtoReflect.Descriptor instead.
 func (*ToolParameterKeyMatchInput) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{108}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{115}
 }
 
 func (x *ToolParameterKeyMatchInput) GetMetricSpec() *ToolParameterKeyMatchSpec {
@@ -8213,7 +8917,7 @@ type ToolParameterKeyMatchSpec struct {
 
 func (x *ToolParameterKeyMatchSpec) Reset() {
 	*x = ToolParameterKeyMatchSpec{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[109]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[116]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8225,7 +8929,7 @@ func (x *ToolParameterKeyMatchSpec) String() string {
 func (*ToolParameterKeyMatchSpec) ProtoMessage() {}
 
 func (x *ToolParameterKeyMatchSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[109]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[116]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8238,7 +8942,7 @@ func (x *ToolParameterKeyMatchSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolParameterKeyMatchSpec.ProtoReflect.Descriptor instead.
 func (*ToolParameterKeyMatchSpec) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{109}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{116}
 }
 
 // Spec for tool parameter key match instance.
@@ -8254,7 +8958,7 @@ type ToolParameterKeyMatchInstance struct {
 
 func (x *ToolParameterKeyMatchInstance) Reset() {
 	*x = ToolParameterKeyMatchInstance{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[110]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[117]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8266,7 +8970,7 @@ func (x *ToolParameterKeyMatchInstance) String() string {
 func (*ToolParameterKeyMatchInstance) ProtoMessage() {}
 
 func (x *ToolParameterKeyMatchInstance) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[110]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[117]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8279,7 +8983,7 @@ func (x *ToolParameterKeyMatchInstance) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolParameterKeyMatchInstance.ProtoReflect.Descriptor instead.
 func (*ToolParameterKeyMatchInstance) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{110}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{117}
 }
 
 func (x *ToolParameterKeyMatchInstance) GetPrediction() string {
@@ -8307,7 +9011,7 @@ type ToolParameterKeyMatchResults struct {
 
 func (x *ToolParameterKeyMatchResults) Reset() {
 	*x = ToolParameterKeyMatchResults{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[111]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[118]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8319,7 +9023,7 @@ func (x *ToolParameterKeyMatchResults) String() string {
 func (*ToolParameterKeyMatchResults) ProtoMessage() {}
 
 func (x *ToolParameterKeyMatchResults) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[111]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[118]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8332,7 +9036,7 @@ func (x *ToolParameterKeyMatchResults) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolParameterKeyMatchResults.ProtoReflect.Descriptor instead.
 func (*ToolParameterKeyMatchResults) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{111}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{118}
 }
 
 func (x *ToolParameterKeyMatchResults) GetToolParameterKeyMatchMetricValues() []*ToolParameterKeyMatchMetricValue {
@@ -8353,7 +9057,7 @@ type ToolParameterKeyMatchMetricValue struct {
 
 func (x *ToolParameterKeyMatchMetricValue) Reset() {
 	*x = ToolParameterKeyMatchMetricValue{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[112]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[119]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8365,7 +9069,7 @@ func (x *ToolParameterKeyMatchMetricValue) String() string {
 func (*ToolParameterKeyMatchMetricValue) ProtoMessage() {}
 
 func (x *ToolParameterKeyMatchMetricValue) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[112]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[119]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8378,7 +9082,7 @@ func (x *ToolParameterKeyMatchMetricValue) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolParameterKeyMatchMetricValue.ProtoReflect.Descriptor instead.
 func (*ToolParameterKeyMatchMetricValue) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{112}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{119}
 }
 
 func (x *ToolParameterKeyMatchMetricValue) GetScore() float32 {
@@ -8401,7 +9105,7 @@ type ToolParameterKVMatchInput struct {
 
 func (x *ToolParameterKVMatchInput) Reset() {
 	*x = ToolParameterKVMatchInput{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[113]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[120]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8413,7 +9117,7 @@ func (x *ToolParameterKVMatchInput) String() string {
 func (*ToolParameterKVMatchInput) ProtoMessage() {}
 
 func (x *ToolParameterKVMatchInput) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[113]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[120]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8426,7 +9130,7 @@ func (x *ToolParameterKVMatchInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolParameterKVMatchInput.ProtoReflect.Descriptor instead.
 func (*ToolParameterKVMatchInput) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{113}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{120}
 }
 
 func (x *ToolParameterKVMatchInput) GetMetricSpec() *ToolParameterKVMatchSpec {
@@ -8454,7 +9158,7 @@ type ToolParameterKVMatchSpec struct {
 
 func (x *ToolParameterKVMatchSpec) Reset() {
 	*x = ToolParameterKVMatchSpec{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[114]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[121]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8466,7 +9170,7 @@ func (x *ToolParameterKVMatchSpec) String() string {
 func (*ToolParameterKVMatchSpec) ProtoMessage() {}
 
 func (x *ToolParameterKVMatchSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[114]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[121]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8479,7 +9183,7 @@ func (x *ToolParameterKVMatchSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolParameterKVMatchSpec.ProtoReflect.Descriptor instead.
 func (*ToolParameterKVMatchSpec) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{114}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{121}
 }
 
 func (x *ToolParameterKVMatchSpec) GetUseStrictStringMatch() bool {
@@ -8502,7 +9206,7 @@ type ToolParameterKVMatchInstance struct {
 
 func (x *ToolParameterKVMatchInstance) Reset() {
 	*x = ToolParameterKVMatchInstance{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[115]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[122]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8514,7 +9218,7 @@ func (x *ToolParameterKVMatchInstance) String() string {
 func (*ToolParameterKVMatchInstance) ProtoMessage() {}
 
 func (x *ToolParameterKVMatchInstance) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[115]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[122]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8527,7 +9231,7 @@ func (x *ToolParameterKVMatchInstance) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolParameterKVMatchInstance.ProtoReflect.Descriptor instead.
 func (*ToolParameterKVMatchInstance) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{115}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{122}
 }
 
 func (x *ToolParameterKVMatchInstance) GetPrediction() string {
@@ -8555,7 +9259,7 @@ type ToolParameterKVMatchResults struct {
 
 func (x *ToolParameterKVMatchResults) Reset() {
 	*x = ToolParameterKVMatchResults{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[116]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[123]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8567,7 +9271,7 @@ func (x *ToolParameterKVMatchResults) String() string {
 func (*ToolParameterKVMatchResults) ProtoMessage() {}
 
 func (x *ToolParameterKVMatchResults) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[116]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[123]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8580,7 +9284,7 @@ func (x *ToolParameterKVMatchResults) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolParameterKVMatchResults.ProtoReflect.Descriptor instead.
 func (*ToolParameterKVMatchResults) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{116}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{123}
 }
 
 func (x *ToolParameterKVMatchResults) GetToolParameterKvMatchMetricValues() []*ToolParameterKVMatchMetricValue {
@@ -8601,7 +9305,7 @@ type ToolParameterKVMatchMetricValue struct {
 
 func (x *ToolParameterKVMatchMetricValue) Reset() {
 	*x = ToolParameterKVMatchMetricValue{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[117]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[124]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8613,7 +9317,7 @@ func (x *ToolParameterKVMatchMetricValue) String() string {
 func (*ToolParameterKVMatchMetricValue) ProtoMessage() {}
 
 func (x *ToolParameterKVMatchMetricValue) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[117]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[124]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8626,7 +9330,7 @@ func (x *ToolParameterKVMatchMetricValue) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolParameterKVMatchMetricValue.ProtoReflect.Descriptor instead.
 func (*ToolParameterKVMatchMetricValue) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{117}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{124}
 }
 
 func (x *ToolParameterKVMatchMetricValue) GetScore() float32 {
@@ -8649,7 +9353,7 @@ type CometInput struct {
 
 func (x *CometInput) Reset() {
 	*x = CometInput{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[118]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[125]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8661,7 +9365,7 @@ func (x *CometInput) String() string {
 func (*CometInput) ProtoMessage() {}
 
 func (x *CometInput) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[118]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[125]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8674,7 +9378,7 @@ func (x *CometInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CometInput.ProtoReflect.Descriptor instead.
 func (*CometInput) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{118}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{125}
 }
 
 func (x *CometInput) GetMetricSpec() *CometSpec {
@@ -8707,7 +9411,7 @@ type CometSpec struct {
 
 func (x *CometSpec) Reset() {
 	*x = CometSpec{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[119]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[126]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8719,7 +9423,7 @@ func (x *CometSpec) String() string {
 func (*CometSpec) ProtoMessage() {}
 
 func (x *CometSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[119]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[126]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8732,7 +9436,7 @@ func (x *CometSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CometSpec.ProtoReflect.Descriptor instead.
 func (*CometSpec) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{119}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{126}
 }
 
 func (x *CometSpec) GetVersion() CometSpec_CometVersion {
@@ -8772,7 +9476,7 @@ type CometInstance struct {
 
 func (x *CometInstance) Reset() {
 	*x = CometInstance{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[120]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[127]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8784,7 +9488,7 @@ func (x *CometInstance) String() string {
 func (*CometInstance) ProtoMessage() {}
 
 func (x *CometInstance) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[120]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[127]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8797,7 +9501,7 @@ func (x *CometInstance) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CometInstance.ProtoReflect.Descriptor instead.
 func (*CometInstance) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{120}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{127}
 }
 
 func (x *CometInstance) GetPrediction() string {
@@ -8833,7 +9537,7 @@ type CometResult struct {
 
 func (x *CometResult) Reset() {
 	*x = CometResult{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[121]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[128]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8845,7 +9549,7 @@ func (x *CometResult) String() string {
 func (*CometResult) ProtoMessage() {}
 
 func (x *CometResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[121]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[128]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8858,7 +9562,7 @@ func (x *CometResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CometResult.ProtoReflect.Descriptor instead.
 func (*CometResult) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{121}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{128}
 }
 
 func (x *CometResult) GetScore() float32 {
@@ -8881,7 +9585,7 @@ type MetricxInput struct {
 
 func (x *MetricxInput) Reset() {
 	*x = MetricxInput{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[122]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[129]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8893,7 +9597,7 @@ func (x *MetricxInput) String() string {
 func (*MetricxInput) ProtoMessage() {}
 
 func (x *MetricxInput) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[122]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[129]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8906,7 +9610,7 @@ func (x *MetricxInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MetricxInput.ProtoReflect.Descriptor instead.
 func (*MetricxInput) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{122}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{129}
 }
 
 func (x *MetricxInput) GetMetricSpec() *MetricxSpec {
@@ -8939,7 +9643,7 @@ type MetricxSpec struct {
 
 func (x *MetricxSpec) Reset() {
 	*x = MetricxSpec{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[123]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[130]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8951,7 +9655,7 @@ func (x *MetricxSpec) String() string {
 func (*MetricxSpec) ProtoMessage() {}
 
 func (x *MetricxSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[123]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[130]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8964,7 +9668,7 @@ func (x *MetricxSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MetricxSpec.ProtoReflect.Descriptor instead.
 func (*MetricxSpec) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{123}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{130}
 }
 
 func (x *MetricxSpec) GetVersion() MetricxSpec_MetricxVersion {
@@ -9004,7 +9708,7 @@ type MetricxInstance struct {
 
 func (x *MetricxInstance) Reset() {
 	*x = MetricxInstance{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[124]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[131]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9016,7 +9720,7 @@ func (x *MetricxInstance) String() string {
 func (*MetricxInstance) ProtoMessage() {}
 
 func (x *MetricxInstance) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[124]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[131]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9029,7 +9733,7 @@ func (x *MetricxInstance) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MetricxInstance.ProtoReflect.Descriptor instead.
 func (*MetricxInstance) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{124}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{131}
 }
 
 func (x *MetricxInstance) GetPrediction() string {
@@ -9065,7 +9769,7 @@ type MetricxResult struct {
 
 func (x *MetricxResult) Reset() {
 	*x = MetricxResult{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[125]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[132]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9077,7 +9781,7 @@ func (x *MetricxResult) String() string {
 func (*MetricxResult) ProtoMessage() {}
 
 func (x *MetricxResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[125]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[132]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9090,7 +9794,7 @@ func (x *MetricxResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MetricxResult.ProtoReflect.Descriptor instead.
 func (*MetricxResult) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{125}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{132}
 }
 
 func (x *MetricxResult) GetScore() float32 {
@@ -9113,7 +9817,7 @@ type RubricBasedInstructionFollowingInput struct {
 
 func (x *RubricBasedInstructionFollowingInput) Reset() {
 	*x = RubricBasedInstructionFollowingInput{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[126]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[133]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9125,7 +9829,7 @@ func (x *RubricBasedInstructionFollowingInput) String() string {
 func (*RubricBasedInstructionFollowingInput) ProtoMessage() {}
 
 func (x *RubricBasedInstructionFollowingInput) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[126]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[133]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9138,7 +9842,7 @@ func (x *RubricBasedInstructionFollowingInput) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use RubricBasedInstructionFollowingInput.ProtoReflect.Descriptor instead.
 func (*RubricBasedInstructionFollowingInput) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{126}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{133}
 }
 
 func (x *RubricBasedInstructionFollowingInput) GetMetricSpec() *RubricBasedInstructionFollowingSpec {
@@ -9171,7 +9875,7 @@ type RubricBasedInstructionFollowingInstance struct {
 
 func (x *RubricBasedInstructionFollowingInstance) Reset() {
 	*x = RubricBasedInstructionFollowingInstance{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[127]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[134]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9183,7 +9887,7 @@ func (x *RubricBasedInstructionFollowingInstance) String() string {
 func (*RubricBasedInstructionFollowingInstance) ProtoMessage() {}
 
 func (x *RubricBasedInstructionFollowingInstance) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[127]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[134]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9196,7 +9900,7 @@ func (x *RubricBasedInstructionFollowingInstance) ProtoReflect() protoreflect.Me
 
 // Deprecated: Use RubricBasedInstructionFollowingInstance.ProtoReflect.Descriptor instead.
 func (*RubricBasedInstructionFollowingInstance) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{127}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{134}
 }
 
 func (x *RubricBasedInstructionFollowingInstance) GetInstance() isRubricBasedInstructionFollowingInstance_Instance {
@@ -9239,7 +9943,7 @@ type RubricBasedInstructionFollowingSpec struct {
 
 func (x *RubricBasedInstructionFollowingSpec) Reset() {
 	*x = RubricBasedInstructionFollowingSpec{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[128]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[135]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9251,7 +9955,7 @@ func (x *RubricBasedInstructionFollowingSpec) String() string {
 func (*RubricBasedInstructionFollowingSpec) ProtoMessage() {}
 
 func (x *RubricBasedInstructionFollowingSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[128]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[135]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9264,7 +9968,7 @@ func (x *RubricBasedInstructionFollowingSpec) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use RubricBasedInstructionFollowingSpec.ProtoReflect.Descriptor instead.
 func (*RubricBasedInstructionFollowingSpec) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{128}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{135}
 }
 
 // Result for RubricBasedInstructionFollowing metric.
@@ -9280,7 +9984,7 @@ type RubricBasedInstructionFollowingResult struct {
 
 func (x *RubricBasedInstructionFollowingResult) Reset() {
 	*x = RubricBasedInstructionFollowingResult{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[129]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[136]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9292,7 +9996,7 @@ func (x *RubricBasedInstructionFollowingResult) String() string {
 func (*RubricBasedInstructionFollowingResult) ProtoMessage() {}
 
 func (x *RubricBasedInstructionFollowingResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[129]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[136]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9305,7 +10009,7 @@ func (x *RubricBasedInstructionFollowingResult) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use RubricBasedInstructionFollowingResult.ProtoReflect.Descriptor instead.
 func (*RubricBasedInstructionFollowingResult) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{129}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{136}
 }
 
 func (x *RubricBasedInstructionFollowingResult) GetScore() float32 {
@@ -9336,7 +10040,7 @@ type RubricCritiqueResult struct {
 
 func (x *RubricCritiqueResult) Reset() {
 	*x = RubricCritiqueResult{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[130]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[137]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9348,7 +10052,7 @@ func (x *RubricCritiqueResult) String() string {
 func (*RubricCritiqueResult) ProtoMessage() {}
 
 func (x *RubricCritiqueResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[130]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[137]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9361,7 +10065,7 @@ func (x *RubricCritiqueResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RubricCritiqueResult.ProtoReflect.Descriptor instead.
 func (*RubricCritiqueResult) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{130}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{137}
 }
 
 func (x *RubricCritiqueResult) GetRubric() string {
@@ -9391,7 +10095,7 @@ type TrajectoryExactMatchInput struct {
 
 func (x *TrajectoryExactMatchInput) Reset() {
 	*x = TrajectoryExactMatchInput{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[131]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[138]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9403,7 +10107,7 @@ func (x *TrajectoryExactMatchInput) String() string {
 func (*TrajectoryExactMatchInput) ProtoMessage() {}
 
 func (x *TrajectoryExactMatchInput) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[131]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[138]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9416,7 +10120,7 @@ func (x *TrajectoryExactMatchInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TrajectoryExactMatchInput.ProtoReflect.Descriptor instead.
 func (*TrajectoryExactMatchInput) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{131}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{138}
 }
 
 func (x *TrajectoryExactMatchInput) GetMetricSpec() *TrajectoryExactMatchSpec {
@@ -9443,7 +10147,7 @@ type TrajectoryExactMatchSpec struct {
 
 func (x *TrajectoryExactMatchSpec) Reset() {
 	*x = TrajectoryExactMatchSpec{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[132]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[139]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9455,7 +10159,7 @@ func (x *TrajectoryExactMatchSpec) String() string {
 func (*TrajectoryExactMatchSpec) ProtoMessage() {}
 
 func (x *TrajectoryExactMatchSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[132]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[139]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9468,7 +10172,7 @@ func (x *TrajectoryExactMatchSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TrajectoryExactMatchSpec.ProtoReflect.Descriptor instead.
 func (*TrajectoryExactMatchSpec) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{132}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{139}
 }
 
 // Spec for TrajectoryExactMatch instance.
@@ -9484,7 +10188,7 @@ type TrajectoryExactMatchInstance struct {
 
 func (x *TrajectoryExactMatchInstance) Reset() {
 	*x = TrajectoryExactMatchInstance{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[133]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[140]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9496,7 +10200,7 @@ func (x *TrajectoryExactMatchInstance) String() string {
 func (*TrajectoryExactMatchInstance) ProtoMessage() {}
 
 func (x *TrajectoryExactMatchInstance) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[133]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[140]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9509,7 +10213,7 @@ func (x *TrajectoryExactMatchInstance) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TrajectoryExactMatchInstance.ProtoReflect.Descriptor instead.
 func (*TrajectoryExactMatchInstance) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{133}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{140}
 }
 
 func (x *TrajectoryExactMatchInstance) GetPredictedTrajectory() *Trajectory {
@@ -9537,7 +10241,7 @@ type TrajectoryExactMatchResults struct {
 
 func (x *TrajectoryExactMatchResults) Reset() {
 	*x = TrajectoryExactMatchResults{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[134]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[141]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9549,7 +10253,7 @@ func (x *TrajectoryExactMatchResults) String() string {
 func (*TrajectoryExactMatchResults) ProtoMessage() {}
 
 func (x *TrajectoryExactMatchResults) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[134]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[141]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9562,7 +10266,7 @@ func (x *TrajectoryExactMatchResults) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TrajectoryExactMatchResults.ProtoReflect.Descriptor instead.
 func (*TrajectoryExactMatchResults) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{134}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{141}
 }
 
 func (x *TrajectoryExactMatchResults) GetTrajectoryExactMatchMetricValues() []*TrajectoryExactMatchMetricValue {
@@ -9583,7 +10287,7 @@ type TrajectoryExactMatchMetricValue struct {
 
 func (x *TrajectoryExactMatchMetricValue) Reset() {
 	*x = TrajectoryExactMatchMetricValue{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[135]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[142]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9595,7 +10299,7 @@ func (x *TrajectoryExactMatchMetricValue) String() string {
 func (*TrajectoryExactMatchMetricValue) ProtoMessage() {}
 
 func (x *TrajectoryExactMatchMetricValue) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[135]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[142]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9608,7 +10312,7 @@ func (x *TrajectoryExactMatchMetricValue) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TrajectoryExactMatchMetricValue.ProtoReflect.Descriptor instead.
 func (*TrajectoryExactMatchMetricValue) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{135}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{142}
 }
 
 func (x *TrajectoryExactMatchMetricValue) GetScore() float32 {
@@ -9631,7 +10335,7 @@ type TrajectoryInOrderMatchInput struct {
 
 func (x *TrajectoryInOrderMatchInput) Reset() {
 	*x = TrajectoryInOrderMatchInput{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[136]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[143]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9643,7 +10347,7 @@ func (x *TrajectoryInOrderMatchInput) String() string {
 func (*TrajectoryInOrderMatchInput) ProtoMessage() {}
 
 func (x *TrajectoryInOrderMatchInput) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[136]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[143]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9656,7 +10360,7 @@ func (x *TrajectoryInOrderMatchInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TrajectoryInOrderMatchInput.ProtoReflect.Descriptor instead.
 func (*TrajectoryInOrderMatchInput) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{136}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{143}
 }
 
 func (x *TrajectoryInOrderMatchInput) GetMetricSpec() *TrajectoryInOrderMatchSpec {
@@ -9684,7 +10388,7 @@ type TrajectoryInOrderMatchSpec struct {
 
 func (x *TrajectoryInOrderMatchSpec) Reset() {
 	*x = TrajectoryInOrderMatchSpec{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[137]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[144]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9696,7 +10400,7 @@ func (x *TrajectoryInOrderMatchSpec) String() string {
 func (*TrajectoryInOrderMatchSpec) ProtoMessage() {}
 
 func (x *TrajectoryInOrderMatchSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[137]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[144]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9709,7 +10413,7 @@ func (x *TrajectoryInOrderMatchSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TrajectoryInOrderMatchSpec.ProtoReflect.Descriptor instead.
 func (*TrajectoryInOrderMatchSpec) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{137}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{144}
 }
 
 // Spec for TrajectoryInOrderMatch instance.
@@ -9725,7 +10429,7 @@ type TrajectoryInOrderMatchInstance struct {
 
 func (x *TrajectoryInOrderMatchInstance) Reset() {
 	*x = TrajectoryInOrderMatchInstance{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[138]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[145]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9737,7 +10441,7 @@ func (x *TrajectoryInOrderMatchInstance) String() string {
 func (*TrajectoryInOrderMatchInstance) ProtoMessage() {}
 
 func (x *TrajectoryInOrderMatchInstance) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[138]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[145]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9750,7 +10454,7 @@ func (x *TrajectoryInOrderMatchInstance) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TrajectoryInOrderMatchInstance.ProtoReflect.Descriptor instead.
 func (*TrajectoryInOrderMatchInstance) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{138}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{145}
 }
 
 func (x *TrajectoryInOrderMatchInstance) GetPredictedTrajectory() *Trajectory {
@@ -9778,7 +10482,7 @@ type TrajectoryInOrderMatchResults struct {
 
 func (x *TrajectoryInOrderMatchResults) Reset() {
 	*x = TrajectoryInOrderMatchResults{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[139]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[146]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9790,7 +10494,7 @@ func (x *TrajectoryInOrderMatchResults) String() string {
 func (*TrajectoryInOrderMatchResults) ProtoMessage() {}
 
 func (x *TrajectoryInOrderMatchResults) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[139]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[146]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9803,7 +10507,7 @@ func (x *TrajectoryInOrderMatchResults) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TrajectoryInOrderMatchResults.ProtoReflect.Descriptor instead.
 func (*TrajectoryInOrderMatchResults) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{139}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{146}
 }
 
 func (x *TrajectoryInOrderMatchResults) GetTrajectoryInOrderMatchMetricValues() []*TrajectoryInOrderMatchMetricValue {
@@ -9824,7 +10528,7 @@ type TrajectoryInOrderMatchMetricValue struct {
 
 func (x *TrajectoryInOrderMatchMetricValue) Reset() {
 	*x = TrajectoryInOrderMatchMetricValue{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[140]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[147]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9836,7 +10540,7 @@ func (x *TrajectoryInOrderMatchMetricValue) String() string {
 func (*TrajectoryInOrderMatchMetricValue) ProtoMessage() {}
 
 func (x *TrajectoryInOrderMatchMetricValue) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[140]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[147]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9849,7 +10553,7 @@ func (x *TrajectoryInOrderMatchMetricValue) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use TrajectoryInOrderMatchMetricValue.ProtoReflect.Descriptor instead.
 func (*TrajectoryInOrderMatchMetricValue) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{140}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{147}
 }
 
 func (x *TrajectoryInOrderMatchMetricValue) GetScore() float32 {
@@ -9872,7 +10576,7 @@ type TrajectoryAnyOrderMatchInput struct {
 
 func (x *TrajectoryAnyOrderMatchInput) Reset() {
 	*x = TrajectoryAnyOrderMatchInput{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[141]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[148]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9884,7 +10588,7 @@ func (x *TrajectoryAnyOrderMatchInput) String() string {
 func (*TrajectoryAnyOrderMatchInput) ProtoMessage() {}
 
 func (x *TrajectoryAnyOrderMatchInput) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[141]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[148]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9897,7 +10601,7 @@ func (x *TrajectoryAnyOrderMatchInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TrajectoryAnyOrderMatchInput.ProtoReflect.Descriptor instead.
 func (*TrajectoryAnyOrderMatchInput) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{141}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{148}
 }
 
 func (x *TrajectoryAnyOrderMatchInput) GetMetricSpec() *TrajectoryAnyOrderMatchSpec {
@@ -9925,7 +10629,7 @@ type TrajectoryAnyOrderMatchSpec struct {
 
 func (x *TrajectoryAnyOrderMatchSpec) Reset() {
 	*x = TrajectoryAnyOrderMatchSpec{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[142]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[149]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9937,7 +10641,7 @@ func (x *TrajectoryAnyOrderMatchSpec) String() string {
 func (*TrajectoryAnyOrderMatchSpec) ProtoMessage() {}
 
 func (x *TrajectoryAnyOrderMatchSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[142]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[149]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9950,7 +10654,7 @@ func (x *TrajectoryAnyOrderMatchSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TrajectoryAnyOrderMatchSpec.ProtoReflect.Descriptor instead.
 func (*TrajectoryAnyOrderMatchSpec) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{142}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{149}
 }
 
 // Spec for TrajectoryAnyOrderMatch instance.
@@ -9966,7 +10670,7 @@ type TrajectoryAnyOrderMatchInstance struct {
 
 func (x *TrajectoryAnyOrderMatchInstance) Reset() {
 	*x = TrajectoryAnyOrderMatchInstance{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[143]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[150]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9978,7 +10682,7 @@ func (x *TrajectoryAnyOrderMatchInstance) String() string {
 func (*TrajectoryAnyOrderMatchInstance) ProtoMessage() {}
 
 func (x *TrajectoryAnyOrderMatchInstance) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[143]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[150]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9991,7 +10695,7 @@ func (x *TrajectoryAnyOrderMatchInstance) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TrajectoryAnyOrderMatchInstance.ProtoReflect.Descriptor instead.
 func (*TrajectoryAnyOrderMatchInstance) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{143}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{150}
 }
 
 func (x *TrajectoryAnyOrderMatchInstance) GetPredictedTrajectory() *Trajectory {
@@ -10019,7 +10723,7 @@ type TrajectoryAnyOrderMatchResults struct {
 
 func (x *TrajectoryAnyOrderMatchResults) Reset() {
 	*x = TrajectoryAnyOrderMatchResults{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[144]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[151]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10031,7 +10735,7 @@ func (x *TrajectoryAnyOrderMatchResults) String() string {
 func (*TrajectoryAnyOrderMatchResults) ProtoMessage() {}
 
 func (x *TrajectoryAnyOrderMatchResults) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[144]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[151]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10044,7 +10748,7 @@ func (x *TrajectoryAnyOrderMatchResults) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TrajectoryAnyOrderMatchResults.ProtoReflect.Descriptor instead.
 func (*TrajectoryAnyOrderMatchResults) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{144}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{151}
 }
 
 func (x *TrajectoryAnyOrderMatchResults) GetTrajectoryAnyOrderMatchMetricValues() []*TrajectoryAnyOrderMatchMetricValue {
@@ -10065,7 +10769,7 @@ type TrajectoryAnyOrderMatchMetricValue struct {
 
 func (x *TrajectoryAnyOrderMatchMetricValue) Reset() {
 	*x = TrajectoryAnyOrderMatchMetricValue{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[145]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[152]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10077,7 +10781,7 @@ func (x *TrajectoryAnyOrderMatchMetricValue) String() string {
 func (*TrajectoryAnyOrderMatchMetricValue) ProtoMessage() {}
 
 func (x *TrajectoryAnyOrderMatchMetricValue) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[145]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[152]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10090,7 +10794,7 @@ func (x *TrajectoryAnyOrderMatchMetricValue) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use TrajectoryAnyOrderMatchMetricValue.ProtoReflect.Descriptor instead.
 func (*TrajectoryAnyOrderMatchMetricValue) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{145}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{152}
 }
 
 func (x *TrajectoryAnyOrderMatchMetricValue) GetScore() float32 {
@@ -10113,7 +10817,7 @@ type TrajectoryPrecisionInput struct {
 
 func (x *TrajectoryPrecisionInput) Reset() {
 	*x = TrajectoryPrecisionInput{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[146]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[153]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10125,7 +10829,7 @@ func (x *TrajectoryPrecisionInput) String() string {
 func (*TrajectoryPrecisionInput) ProtoMessage() {}
 
 func (x *TrajectoryPrecisionInput) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[146]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[153]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10138,7 +10842,7 @@ func (x *TrajectoryPrecisionInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TrajectoryPrecisionInput.ProtoReflect.Descriptor instead.
 func (*TrajectoryPrecisionInput) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{146}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{153}
 }
 
 func (x *TrajectoryPrecisionInput) GetMetricSpec() *TrajectoryPrecisionSpec {
@@ -10165,7 +10869,7 @@ type TrajectoryPrecisionSpec struct {
 
 func (x *TrajectoryPrecisionSpec) Reset() {
 	*x = TrajectoryPrecisionSpec{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[147]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[154]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10177,7 +10881,7 @@ func (x *TrajectoryPrecisionSpec) String() string {
 func (*TrajectoryPrecisionSpec) ProtoMessage() {}
 
 func (x *TrajectoryPrecisionSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[147]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[154]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10190,7 +10894,7 @@ func (x *TrajectoryPrecisionSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TrajectoryPrecisionSpec.ProtoReflect.Descriptor instead.
 func (*TrajectoryPrecisionSpec) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{147}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{154}
 }
 
 // Spec for TrajectoryPrecision instance.
@@ -10206,7 +10910,7 @@ type TrajectoryPrecisionInstance struct {
 
 func (x *TrajectoryPrecisionInstance) Reset() {
 	*x = TrajectoryPrecisionInstance{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[148]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[155]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10218,7 +10922,7 @@ func (x *TrajectoryPrecisionInstance) String() string {
 func (*TrajectoryPrecisionInstance) ProtoMessage() {}
 
 func (x *TrajectoryPrecisionInstance) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[148]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[155]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10231,7 +10935,7 @@ func (x *TrajectoryPrecisionInstance) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TrajectoryPrecisionInstance.ProtoReflect.Descriptor instead.
 func (*TrajectoryPrecisionInstance) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{148}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{155}
 }
 
 func (x *TrajectoryPrecisionInstance) GetPredictedTrajectory() *Trajectory {
@@ -10259,7 +10963,7 @@ type TrajectoryPrecisionResults struct {
 
 func (x *TrajectoryPrecisionResults) Reset() {
 	*x = TrajectoryPrecisionResults{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[149]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[156]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10271,7 +10975,7 @@ func (x *TrajectoryPrecisionResults) String() string {
 func (*TrajectoryPrecisionResults) ProtoMessage() {}
 
 func (x *TrajectoryPrecisionResults) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[149]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[156]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10284,7 +10988,7 @@ func (x *TrajectoryPrecisionResults) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TrajectoryPrecisionResults.ProtoReflect.Descriptor instead.
 func (*TrajectoryPrecisionResults) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{149}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{156}
 }
 
 func (x *TrajectoryPrecisionResults) GetTrajectoryPrecisionMetricValues() []*TrajectoryPrecisionMetricValue {
@@ -10305,7 +11009,7 @@ type TrajectoryPrecisionMetricValue struct {
 
 func (x *TrajectoryPrecisionMetricValue) Reset() {
 	*x = TrajectoryPrecisionMetricValue{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[150]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[157]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10317,7 +11021,7 @@ func (x *TrajectoryPrecisionMetricValue) String() string {
 func (*TrajectoryPrecisionMetricValue) ProtoMessage() {}
 
 func (x *TrajectoryPrecisionMetricValue) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[150]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[157]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10330,7 +11034,7 @@ func (x *TrajectoryPrecisionMetricValue) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TrajectoryPrecisionMetricValue.ProtoReflect.Descriptor instead.
 func (*TrajectoryPrecisionMetricValue) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{150}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{157}
 }
 
 func (x *TrajectoryPrecisionMetricValue) GetScore() float32 {
@@ -10353,7 +11057,7 @@ type TrajectoryRecallInput struct {
 
 func (x *TrajectoryRecallInput) Reset() {
 	*x = TrajectoryRecallInput{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[151]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[158]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10365,7 +11069,7 @@ func (x *TrajectoryRecallInput) String() string {
 func (*TrajectoryRecallInput) ProtoMessage() {}
 
 func (x *TrajectoryRecallInput) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[151]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[158]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10378,7 +11082,7 @@ func (x *TrajectoryRecallInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TrajectoryRecallInput.ProtoReflect.Descriptor instead.
 func (*TrajectoryRecallInput) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{151}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{158}
 }
 
 func (x *TrajectoryRecallInput) GetMetricSpec() *TrajectoryRecallSpec {
@@ -10405,7 +11109,7 @@ type TrajectoryRecallSpec struct {
 
 func (x *TrajectoryRecallSpec) Reset() {
 	*x = TrajectoryRecallSpec{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[152]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[159]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10417,7 +11121,7 @@ func (x *TrajectoryRecallSpec) String() string {
 func (*TrajectoryRecallSpec) ProtoMessage() {}
 
 func (x *TrajectoryRecallSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[152]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[159]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10430,7 +11134,7 @@ func (x *TrajectoryRecallSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TrajectoryRecallSpec.ProtoReflect.Descriptor instead.
 func (*TrajectoryRecallSpec) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{152}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{159}
 }
 
 // Spec for TrajectoryRecall instance.
@@ -10446,7 +11150,7 @@ type TrajectoryRecallInstance struct {
 
 func (x *TrajectoryRecallInstance) Reset() {
 	*x = TrajectoryRecallInstance{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[153]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[160]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10458,7 +11162,7 @@ func (x *TrajectoryRecallInstance) String() string {
 func (*TrajectoryRecallInstance) ProtoMessage() {}
 
 func (x *TrajectoryRecallInstance) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[153]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[160]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10471,7 +11175,7 @@ func (x *TrajectoryRecallInstance) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TrajectoryRecallInstance.ProtoReflect.Descriptor instead.
 func (*TrajectoryRecallInstance) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{153}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{160}
 }
 
 func (x *TrajectoryRecallInstance) GetPredictedTrajectory() *Trajectory {
@@ -10499,7 +11203,7 @@ type TrajectoryRecallResults struct {
 
 func (x *TrajectoryRecallResults) Reset() {
 	*x = TrajectoryRecallResults{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[154]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[161]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10511,7 +11215,7 @@ func (x *TrajectoryRecallResults) String() string {
 func (*TrajectoryRecallResults) ProtoMessage() {}
 
 func (x *TrajectoryRecallResults) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[154]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[161]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10524,7 +11228,7 @@ func (x *TrajectoryRecallResults) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TrajectoryRecallResults.ProtoReflect.Descriptor instead.
 func (*TrajectoryRecallResults) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{154}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{161}
 }
 
 func (x *TrajectoryRecallResults) GetTrajectoryRecallMetricValues() []*TrajectoryRecallMetricValue {
@@ -10545,7 +11249,7 @@ type TrajectoryRecallMetricValue struct {
 
 func (x *TrajectoryRecallMetricValue) Reset() {
 	*x = TrajectoryRecallMetricValue{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[155]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[162]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10557,7 +11261,7 @@ func (x *TrajectoryRecallMetricValue) String() string {
 func (*TrajectoryRecallMetricValue) ProtoMessage() {}
 
 func (x *TrajectoryRecallMetricValue) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[155]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[162]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10570,7 +11274,7 @@ func (x *TrajectoryRecallMetricValue) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TrajectoryRecallMetricValue.ProtoReflect.Descriptor instead.
 func (*TrajectoryRecallMetricValue) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{155}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{162}
 }
 
 func (x *TrajectoryRecallMetricValue) GetScore() float32 {
@@ -10593,7 +11297,7 @@ type TrajectorySingleToolUseInput struct {
 
 func (x *TrajectorySingleToolUseInput) Reset() {
 	*x = TrajectorySingleToolUseInput{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[156]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[163]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10605,7 +11309,7 @@ func (x *TrajectorySingleToolUseInput) String() string {
 func (*TrajectorySingleToolUseInput) ProtoMessage() {}
 
 func (x *TrajectorySingleToolUseInput) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[156]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[163]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10618,7 +11322,7 @@ func (x *TrajectorySingleToolUseInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TrajectorySingleToolUseInput.ProtoReflect.Descriptor instead.
 func (*TrajectorySingleToolUseInput) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{156}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{163}
 }
 
 func (x *TrajectorySingleToolUseInput) GetMetricSpec() *TrajectorySingleToolUseSpec {
@@ -10647,7 +11351,7 @@ type TrajectorySingleToolUseSpec struct {
 
 func (x *TrajectorySingleToolUseSpec) Reset() {
 	*x = TrajectorySingleToolUseSpec{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[157]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[164]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10659,7 +11363,7 @@ func (x *TrajectorySingleToolUseSpec) String() string {
 func (*TrajectorySingleToolUseSpec) ProtoMessage() {}
 
 func (x *TrajectorySingleToolUseSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[157]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[164]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10672,7 +11376,7 @@ func (x *TrajectorySingleToolUseSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TrajectorySingleToolUseSpec.ProtoReflect.Descriptor instead.
 func (*TrajectorySingleToolUseSpec) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{157}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{164}
 }
 
 func (x *TrajectorySingleToolUseSpec) GetToolName() string {
@@ -10693,7 +11397,7 @@ type TrajectorySingleToolUseInstance struct {
 
 func (x *TrajectorySingleToolUseInstance) Reset() {
 	*x = TrajectorySingleToolUseInstance{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[158]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[165]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10705,7 +11409,7 @@ func (x *TrajectorySingleToolUseInstance) String() string {
 func (*TrajectorySingleToolUseInstance) ProtoMessage() {}
 
 func (x *TrajectorySingleToolUseInstance) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[158]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[165]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10718,7 +11422,7 @@ func (x *TrajectorySingleToolUseInstance) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TrajectorySingleToolUseInstance.ProtoReflect.Descriptor instead.
 func (*TrajectorySingleToolUseInstance) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{158}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{165}
 }
 
 func (x *TrajectorySingleToolUseInstance) GetPredictedTrajectory() *Trajectory {
@@ -10739,7 +11443,7 @@ type TrajectorySingleToolUseResults struct {
 
 func (x *TrajectorySingleToolUseResults) Reset() {
 	*x = TrajectorySingleToolUseResults{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[159]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[166]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10751,7 +11455,7 @@ func (x *TrajectorySingleToolUseResults) String() string {
 func (*TrajectorySingleToolUseResults) ProtoMessage() {}
 
 func (x *TrajectorySingleToolUseResults) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[159]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[166]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10764,7 +11468,7 @@ func (x *TrajectorySingleToolUseResults) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TrajectorySingleToolUseResults.ProtoReflect.Descriptor instead.
 func (*TrajectorySingleToolUseResults) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{159}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{166}
 }
 
 func (x *TrajectorySingleToolUseResults) GetTrajectorySingleToolUseMetricValues() []*TrajectorySingleToolUseMetricValue {
@@ -10785,7 +11489,7 @@ type TrajectorySingleToolUseMetricValue struct {
 
 func (x *TrajectorySingleToolUseMetricValue) Reset() {
 	*x = TrajectorySingleToolUseMetricValue{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[160]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[167]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10797,7 +11501,7 @@ func (x *TrajectorySingleToolUseMetricValue) String() string {
 func (*TrajectorySingleToolUseMetricValue) ProtoMessage() {}
 
 func (x *TrajectorySingleToolUseMetricValue) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[160]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[167]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10810,7 +11514,7 @@ func (x *TrajectorySingleToolUseMetricValue) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use TrajectorySingleToolUseMetricValue.ProtoReflect.Descriptor instead.
 func (*TrajectorySingleToolUseMetricValue) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{160}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{167}
 }
 
 func (x *TrajectorySingleToolUseMetricValue) GetScore() float32 {
@@ -10831,7 +11535,7 @@ type Trajectory struct {
 
 func (x *Trajectory) Reset() {
 	*x = Trajectory{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[161]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[168]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10843,7 +11547,7 @@ func (x *Trajectory) String() string {
 func (*Trajectory) ProtoMessage() {}
 
 func (x *Trajectory) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[161]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[168]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10856,7 +11560,7 @@ func (x *Trajectory) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Trajectory.ProtoReflect.Descriptor instead.
 func (*Trajectory) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{161}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{168}
 }
 
 func (x *Trajectory) GetToolCalls() []*ToolCall {
@@ -10879,7 +11583,7 @@ type ToolCall struct {
 
 func (x *ToolCall) Reset() {
 	*x = ToolCall{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[162]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[169]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10891,7 +11595,7 @@ func (x *ToolCall) String() string {
 func (*ToolCall) ProtoMessage() {}
 
 func (x *ToolCall) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[162]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[169]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10904,7 +11608,7 @@ func (x *ToolCall) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolCall.ProtoReflect.Descriptor instead.
 func (*ToolCall) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{162}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{169}
 }
 
 func (x *ToolCall) GetToolName() string {
@@ -10932,7 +11636,7 @@ type ContentMap struct {
 
 func (x *ContentMap) Reset() {
 	*x = ContentMap{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[163]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[170]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10944,7 +11648,7 @@ func (x *ContentMap) String() string {
 func (*ContentMap) ProtoMessage() {}
 
 func (x *ContentMap) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[163]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[170]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10957,12 +11661,1043 @@ func (x *ContentMap) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContentMap.ProtoReflect.Descriptor instead.
 func (*ContentMap) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{163}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{170}
 }
 
 func (x *ContentMap) GetValues() map[string]*ContentMap_Contents {
 	if x != nil {
 		return x.Values
+	}
+	return nil
+}
+
+// Config for parsing LLM responses.
+// It can be used to parse the LLM response to be evaluated, or the LLM
+// response from LLM-based metrics/Autoraters.
+type EvaluationParserConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The parser to use.
+	//
+	// Types that are valid to be assigned to Parser:
+	//
+	//	*EvaluationParserConfig_CustomCodeParserConfig_
+	Parser        isEvaluationParserConfig_Parser `protobuf_oneof:"parser"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EvaluationParserConfig) Reset() {
+	*x = EvaluationParserConfig{}
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[171]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EvaluationParserConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EvaluationParserConfig) ProtoMessage() {}
+
+func (x *EvaluationParserConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[171]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EvaluationParserConfig.ProtoReflect.Descriptor instead.
+func (*EvaluationParserConfig) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{171}
+}
+
+func (x *EvaluationParserConfig) GetParser() isEvaluationParserConfig_Parser {
+	if x != nil {
+		return x.Parser
+	}
+	return nil
+}
+
+func (x *EvaluationParserConfig) GetCustomCodeParserConfig() *EvaluationParserConfig_CustomCodeParserConfig {
+	if x != nil {
+		if x, ok := x.Parser.(*EvaluationParserConfig_CustomCodeParserConfig_); ok {
+			return x.CustomCodeParserConfig
+		}
+	}
+	return nil
+}
+
+type isEvaluationParserConfig_Parser interface {
+	isEvaluationParserConfig_Parser()
+}
+
+type EvaluationParserConfig_CustomCodeParserConfig_ struct {
+	// Optional. Use custom code to parse the LLM response.
+	CustomCodeParserConfig *EvaluationParserConfig_CustomCodeParserConfig `protobuf:"bytes,2,opt,name=custom_code_parser_config,json=customCodeParserConfig,proto3,oneof"`
+}
+
+func (*EvaluationParserConfig_CustomCodeParserConfig_) isEvaluationParserConfig_Parser() {}
+
+// Specification for how rubrics should be generated.
+type RubricGenerationSpec struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Template for the prompt used to generate rubrics.
+	// The details should be updated based on the most-recent recipe requirements.
+	PromptTemplate string `protobuf:"bytes,1,opt,name=prompt_template,json=promptTemplate,proto3" json:"prompt_template,omitempty"`
+	// Configuration for the model used in rubric generation.
+	// Configs including sampling count and base model can be specified here.
+	// Flipping is not supported for rubric generation.
+	ModelConfig *AutoraterConfig `protobuf:"bytes,4,opt,name=model_config,json=modelConfig,proto3,oneof" json:"model_config,omitempty"`
+	// The type of rubric content to be generated.
+	RubricContentType RubricGenerationSpec_RubricContentType `protobuf:"varint,5,opt,name=rubric_content_type,json=rubricContentType,proto3,enum=google.cloud.aiplatform.v1beta1.RubricGenerationSpec_RubricContentType" json:"rubric_content_type,omitempty"`
+	// Optional. An optional, pre-defined list of allowed types for generated
+	// rubrics. If this field is provided, it implies `include_rubric_type` should
+	// be true, and the generated rubric types should be chosen from this
+	// ontology.
+	RubricTypeOntology []string `protobuf:"bytes,6,rep,name=rubric_type_ontology,json=rubricTypeOntology,proto3" json:"rubric_type_ontology,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *RubricGenerationSpec) Reset() {
+	*x = RubricGenerationSpec{}
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[172]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RubricGenerationSpec) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RubricGenerationSpec) ProtoMessage() {}
+
+func (x *RubricGenerationSpec) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[172]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RubricGenerationSpec.ProtoReflect.Descriptor instead.
+func (*RubricGenerationSpec) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{172}
+}
+
+func (x *RubricGenerationSpec) GetPromptTemplate() string {
+	if x != nil {
+		return x.PromptTemplate
+	}
+	return ""
+}
+
+func (x *RubricGenerationSpec) GetModelConfig() *AutoraterConfig {
+	if x != nil {
+		return x.ModelConfig
+	}
+	return nil
+}
+
+func (x *RubricGenerationSpec) GetRubricContentType() RubricGenerationSpec_RubricContentType {
+	if x != nil {
+		return x.RubricContentType
+	}
+	return RubricGenerationSpec_RUBRIC_CONTENT_TYPE_UNSPECIFIED
+}
+
+func (x *RubricGenerationSpec) GetRubricTypeOntology() []string {
+	if x != nil {
+		return x.RubricTypeOntology
+	}
+	return nil
+}
+
+// The range of possible scores for this metric, used for plotting.
+type MetricMetadata_ScoreRange struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The minimum value of the score range (inclusive).
+	Min *float64 `protobuf:"fixed64,1,opt,name=min,proto3,oneof" json:"min,omitempty"`
+	// Required. The maximum value of the score range (inclusive).
+	Max *float64 `protobuf:"fixed64,2,opt,name=max,proto3,oneof" json:"max,omitempty"`
+	// Optional. The distance between discrete steps in the range.
+	// If unset, the range is assumed to be continuous.
+	Step *float64 `protobuf:"fixed64,3,opt,name=step,proto3,oneof" json:"step,omitempty"`
+	// Optional. The description of the score explaining the directionality etc.
+	Description   string `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MetricMetadata_ScoreRange) Reset() {
+	*x = MetricMetadata_ScoreRange{}
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[173]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MetricMetadata_ScoreRange) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MetricMetadata_ScoreRange) ProtoMessage() {}
+
+func (x *MetricMetadata_ScoreRange) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[173]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MetricMetadata_ScoreRange.ProtoReflect.Descriptor instead.
+func (*MetricMetadata_ScoreRange) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{2, 0}
+}
+
+func (x *MetricMetadata_ScoreRange) GetMin() float64 {
+	if x != nil && x.Min != nil {
+		return *x.Min
+	}
+	return 0
+}
+
+func (x *MetricMetadata_ScoreRange) GetMax() float64 {
+	if x != nil && x.Max != nil {
+		return *x.Max
+	}
+	return 0
+}
+
+func (x *MetricMetadata_ScoreRange) GetStep() float64 {
+	if x != nil && x.Step != nil {
+		return *x.Step
+	}
+	return 0
+}
+
+func (x *MetricMetadata_ScoreRange) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+// Instance data used to populate placeholders in a metric prompt template.
+type EvaluationInstance_InstanceData struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Supported formats for instance data.
+	//
+	// Types that are valid to be assigned to Data:
+	//
+	//	*EvaluationInstance_InstanceData_Text
+	//	*EvaluationInstance_InstanceData_Contents_
+	Data          isEvaluationInstance_InstanceData_Data `protobuf_oneof:"data"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EvaluationInstance_InstanceData) Reset() {
+	*x = EvaluationInstance_InstanceData{}
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[174]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EvaluationInstance_InstanceData) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EvaluationInstance_InstanceData) ProtoMessage() {}
+
+func (x *EvaluationInstance_InstanceData) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[174]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EvaluationInstance_InstanceData.ProtoReflect.Descriptor instead.
+func (*EvaluationInstance_InstanceData) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{4, 0}
+}
+
+func (x *EvaluationInstance_InstanceData) GetData() isEvaluationInstance_InstanceData_Data {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+func (x *EvaluationInstance_InstanceData) GetText() string {
+	if x != nil {
+		if x, ok := x.Data.(*EvaluationInstance_InstanceData_Text); ok {
+			return x.Text
+		}
+	}
+	return ""
+}
+
+func (x *EvaluationInstance_InstanceData) GetContents() *EvaluationInstance_InstanceData_Contents {
+	if x != nil {
+		if x, ok := x.Data.(*EvaluationInstance_InstanceData_Contents_); ok {
+			return x.Contents
+		}
+	}
+	return nil
+}
+
+type isEvaluationInstance_InstanceData_Data interface {
+	isEvaluationInstance_InstanceData_Data()
+}
+
+type EvaluationInstance_InstanceData_Text struct {
+	// Text data.
+	Text string `protobuf:"bytes,1,opt,name=text,proto3,oneof"`
+}
+
+type EvaluationInstance_InstanceData_Contents_ struct {
+	// List of Gemini content data.
+	Contents *EvaluationInstance_InstanceData_Contents `protobuf:"bytes,2,opt,name=contents,proto3,oneof"`
+}
+
+func (*EvaluationInstance_InstanceData_Text) isEvaluationInstance_InstanceData_Data() {}
+
+func (*EvaluationInstance_InstanceData_Contents_) isEvaluationInstance_InstanceData_Data() {}
+
+// Instance data specified as a map.
+type EvaluationInstance_MapInstance struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. Map of instance data.
+	MapInstance   map[string]*EvaluationInstance_InstanceData `protobuf:"bytes,1,rep,name=map_instance,json=mapInstance,proto3" json:"map_instance,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EvaluationInstance_MapInstance) Reset() {
+	*x = EvaluationInstance_MapInstance{}
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[175]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EvaluationInstance_MapInstance) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EvaluationInstance_MapInstance) ProtoMessage() {}
+
+func (x *EvaluationInstance_MapInstance) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[175]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EvaluationInstance_MapInstance.ProtoReflect.Descriptor instead.
+func (*EvaluationInstance_MapInstance) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{4, 1}
+}
+
+func (x *EvaluationInstance_MapInstance) GetMapInstance() map[string]*EvaluationInstance_InstanceData {
+	if x != nil {
+		return x.MapInstance
+	}
+	return nil
+}
+
+// Deprecated: Use `agent_eval_data` instead.
+// Contains data specific to agent evaluations.
+//
+// Deprecated: Marked as deprecated in google/cloud/aiplatform/v1beta1/evaluation_service.proto.
+type EvaluationInstance_DeprecatedAgentData struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// --- Legacy fields below. To be deprecated. ---
+	// Deprecated: Use `agents` instead. Data for the tools available to the
+	// agent.
+	//
+	// Types that are valid to be assigned to ToolsData:
+	//
+	//	*EvaluationInstance_DeprecatedAgentData_ToolsText
+	//	*EvaluationInstance_DeprecatedAgentData_Tools_
+	ToolsData isEvaluationInstance_DeprecatedAgentData_ToolsData `protobuf_oneof:"tools_data"`
+	// The sequence of function calls and function responses that form the
+	// agent's trajectory.
+	//
+	// Types that are valid to be assigned to EventsData:
+	//
+	//	*EvaluationInstance_DeprecatedAgentData_Events_
+	EventsData isEvaluationInstance_DeprecatedAgentData_EventsData `protobuf_oneof:"events_data"`
+	// Optional. The static Agent Configuration.
+	// This map defines the graph structure of the agent system.
+	// Key: agent_id (matches the `author` field in events).
+	// Value: The static configuration of the agent (tools, instructions,
+	// sub-agents).
+	Agents map[string]*EvaluationInstance_DeprecatedAgentConfig `protobuf:"bytes,7,rep,name=agents,proto3" json:"agents,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// Optional. The chronological list of conversation turns.
+	// Each turn represents a logical execution cycle (e.g., User Input -> Agent
+	// Response).
+	Turns []*EvaluationInstance_DeprecatedAgentData_ConversationTurn `protobuf:"bytes,8,rep,name=turns,proto3" json:"turns,omitempty"`
+	// Optional. Deprecated:  Use `agents.developer_instruction` or
+	// `turns.events.active_instruction` instead.
+	// A field containing instructions from the developer for the agent.
+	//
+	// Deprecated: Marked as deprecated in google/cloud/aiplatform/v1beta1/evaluation_service.proto.
+	DeveloperInstruction *EvaluationInstance_InstanceData `protobuf:"bytes,3,opt,name=developer_instruction,json=developerInstruction,proto3" json:"developer_instruction,omitempty"`
+	// Optional. Deprecated: Use `agent_eval_data` instead.
+	// Agent configuration.
+	AgentConfig   *EvaluationInstance_DeprecatedAgentConfig `protobuf:"bytes,6,opt,name=agent_config,json=agentConfig,proto3" json:"agent_config,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EvaluationInstance_DeprecatedAgentData) Reset() {
+	*x = EvaluationInstance_DeprecatedAgentData{}
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[176]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EvaluationInstance_DeprecatedAgentData) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EvaluationInstance_DeprecatedAgentData) ProtoMessage() {}
+
+func (x *EvaluationInstance_DeprecatedAgentData) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[176]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EvaluationInstance_DeprecatedAgentData.ProtoReflect.Descriptor instead.
+func (*EvaluationInstance_DeprecatedAgentData) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{4, 2}
+}
+
+func (x *EvaluationInstance_DeprecatedAgentData) GetToolsData() isEvaluationInstance_DeprecatedAgentData_ToolsData {
+	if x != nil {
+		return x.ToolsData
+	}
+	return nil
+}
+
+// Deprecated: Marked as deprecated in google/cloud/aiplatform/v1beta1/evaluation_service.proto.
+func (x *EvaluationInstance_DeprecatedAgentData) GetToolsText() string {
+	if x != nil {
+		if x, ok := x.ToolsData.(*EvaluationInstance_DeprecatedAgentData_ToolsText); ok {
+			return x.ToolsText
+		}
+	}
+	return ""
+}
+
+// Deprecated: Marked as deprecated in google/cloud/aiplatform/v1beta1/evaluation_service.proto.
+func (x *EvaluationInstance_DeprecatedAgentData) GetTools() *EvaluationInstance_DeprecatedAgentData_Tools {
+	if x != nil {
+		if x, ok := x.ToolsData.(*EvaluationInstance_DeprecatedAgentData_Tools_); ok {
+			return x.Tools
+		}
+	}
+	return nil
+}
+
+func (x *EvaluationInstance_DeprecatedAgentData) GetEventsData() isEvaluationInstance_DeprecatedAgentData_EventsData {
+	if x != nil {
+		return x.EventsData
+	}
+	return nil
+}
+
+func (x *EvaluationInstance_DeprecatedAgentData) GetEvents() *EvaluationInstance_DeprecatedAgentData_Events {
+	if x != nil {
+		if x, ok := x.EventsData.(*EvaluationInstance_DeprecatedAgentData_Events_); ok {
+			return x.Events
+		}
+	}
+	return nil
+}
+
+func (x *EvaluationInstance_DeprecatedAgentData) GetAgents() map[string]*EvaluationInstance_DeprecatedAgentConfig {
+	if x != nil {
+		return x.Agents
+	}
+	return nil
+}
+
+func (x *EvaluationInstance_DeprecatedAgentData) GetTurns() []*EvaluationInstance_DeprecatedAgentData_ConversationTurn {
+	if x != nil {
+		return x.Turns
+	}
+	return nil
+}
+
+// Deprecated: Marked as deprecated in google/cloud/aiplatform/v1beta1/evaluation_service.proto.
+func (x *EvaluationInstance_DeprecatedAgentData) GetDeveloperInstruction() *EvaluationInstance_InstanceData {
+	if x != nil {
+		return x.DeveloperInstruction
+	}
+	return nil
+}
+
+func (x *EvaluationInstance_DeprecatedAgentData) GetAgentConfig() *EvaluationInstance_DeprecatedAgentConfig {
+	if x != nil {
+		return x.AgentConfig
+	}
+	return nil
+}
+
+type isEvaluationInstance_DeprecatedAgentData_ToolsData interface {
+	isEvaluationInstance_DeprecatedAgentData_ToolsData()
+}
+
+type EvaluationInstance_DeprecatedAgentData_ToolsText struct {
+	// A JSON string containing a list of tools available to an agent with
+	// info such as name, description, parameters and required parameters.
+	//
+	// Deprecated: Marked as deprecated in google/cloud/aiplatform/v1beta1/evaluation_service.proto.
+	ToolsText string `protobuf:"bytes,1,opt,name=tools_text,json=toolsText,proto3,oneof"`
+}
+
+type EvaluationInstance_DeprecatedAgentData_Tools_ struct {
+	// List of tools.
+	//
+	// Deprecated: Marked as deprecated in google/cloud/aiplatform/v1beta1/evaluation_service.proto.
+	Tools *EvaluationInstance_DeprecatedAgentData_Tools `protobuf:"bytes,2,opt,name=tools,proto3,oneof"`
+}
+
+func (*EvaluationInstance_DeprecatedAgentData_ToolsText) isEvaluationInstance_DeprecatedAgentData_ToolsData() {
+}
+
+func (*EvaluationInstance_DeprecatedAgentData_Tools_) isEvaluationInstance_DeprecatedAgentData_ToolsData() {
+}
+
+type isEvaluationInstance_DeprecatedAgentData_EventsData interface {
+	isEvaluationInstance_DeprecatedAgentData_EventsData()
+}
+
+type EvaluationInstance_DeprecatedAgentData_Events_ struct {
+	// A list of events.
+	Events *EvaluationInstance_DeprecatedAgentData_Events `protobuf:"bytes,5,opt,name=events,proto3,oneof"`
+}
+
+func (*EvaluationInstance_DeprecatedAgentData_Events_) isEvaluationInstance_DeprecatedAgentData_EventsData() {
+}
+
+// Deprecated: Use `google.cloud.aiplatform.master.AgentConfig` in
+// `agent_eval_data` instead.
+// Configuration for an Agent.
+//
+// Deprecated: Marked as deprecated in google/cloud/aiplatform/v1beta1/evaluation_service.proto.
+type EvaluationInstance_DeprecatedAgentConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Data for the tools available to the agent.
+	//
+	// Types that are valid to be assigned to ToolsData:
+	//
+	//	*EvaluationInstance_DeprecatedAgentConfig_ToolsText
+	//	*EvaluationInstance_DeprecatedAgentConfig_Tools_
+	ToolsData isEvaluationInstance_DeprecatedAgentConfig_ToolsData `protobuf_oneof:"tools_data"`
+	// Optional. Unique identifier of the agent.
+	// This ID is used to refer to this agent, e.g., in AgentEvent.author, or in
+	// the `sub_agents` field. It must be unique within the `agents` map.
+	AgentId string `protobuf:"bytes,4,opt,name=agent_id,json=agentId,proto3" json:"agent_id,omitempty"`
+	// Optional. The type or class of the agent (e.g., "LlmAgent",
+	// "RouterAgent", "ToolUseAgent"). Useful for the autorater to understand
+	// the expected behavior of the agent.
+	AgentType string `protobuf:"bytes,5,opt,name=agent_type,json=agentType,proto3" json:"agent_type,omitempty"`
+	// Optional. A high-level description of the agent's role and
+	// responsibilities. Critical for evaluating if the agent is routing tasks
+	// correctly.
+	Description string `protobuf:"bytes,6,opt,name=description,proto3" json:"description,omitempty"`
+	// Optional. The list of valid agent IDs (names) that this agent can
+	// delegate to. This defines the directed edges in the agent system graph
+	// topology.
+	SubAgents []string `protobuf:"bytes,7,rep,name=sub_agents,json=subAgents,proto3" json:"sub_agents,omitempty"`
+	// Optional. Contains instructions from the developer for the agent. Can be
+	// static or a dynamic prompt template used with the
+	// `AgentEvent.state_delta` field.
+	DeveloperInstruction *EvaluationInstance_InstanceData `protobuf:"bytes,3,opt,name=developer_instruction,json=developerInstruction,proto3" json:"developer_instruction,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
+}
+
+func (x *EvaluationInstance_DeprecatedAgentConfig) Reset() {
+	*x = EvaluationInstance_DeprecatedAgentConfig{}
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[177]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EvaluationInstance_DeprecatedAgentConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EvaluationInstance_DeprecatedAgentConfig) ProtoMessage() {}
+
+func (x *EvaluationInstance_DeprecatedAgentConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[177]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EvaluationInstance_DeprecatedAgentConfig.ProtoReflect.Descriptor instead.
+func (*EvaluationInstance_DeprecatedAgentConfig) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{4, 3}
+}
+
+func (x *EvaluationInstance_DeprecatedAgentConfig) GetToolsData() isEvaluationInstance_DeprecatedAgentConfig_ToolsData {
+	if x != nil {
+		return x.ToolsData
+	}
+	return nil
+}
+
+func (x *EvaluationInstance_DeprecatedAgentConfig) GetToolsText() string {
+	if x != nil {
+		if x, ok := x.ToolsData.(*EvaluationInstance_DeprecatedAgentConfig_ToolsText); ok {
+			return x.ToolsText
+		}
+	}
+	return ""
+}
+
+func (x *EvaluationInstance_DeprecatedAgentConfig) GetTools() *EvaluationInstance_DeprecatedAgentConfig_Tools {
+	if x != nil {
+		if x, ok := x.ToolsData.(*EvaluationInstance_DeprecatedAgentConfig_Tools_); ok {
+			return x.Tools
+		}
+	}
+	return nil
+}
+
+func (x *EvaluationInstance_DeprecatedAgentConfig) GetAgentId() string {
+	if x != nil {
+		return x.AgentId
+	}
+	return ""
+}
+
+func (x *EvaluationInstance_DeprecatedAgentConfig) GetAgentType() string {
+	if x != nil {
+		return x.AgentType
+	}
+	return ""
+}
+
+func (x *EvaluationInstance_DeprecatedAgentConfig) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *EvaluationInstance_DeprecatedAgentConfig) GetSubAgents() []string {
+	if x != nil {
+		return x.SubAgents
+	}
+	return nil
+}
+
+func (x *EvaluationInstance_DeprecatedAgentConfig) GetDeveloperInstruction() *EvaluationInstance_InstanceData {
+	if x != nil {
+		return x.DeveloperInstruction
+	}
+	return nil
+}
+
+type isEvaluationInstance_DeprecatedAgentConfig_ToolsData interface {
+	isEvaluationInstance_DeprecatedAgentConfig_ToolsData()
+}
+
+type EvaluationInstance_DeprecatedAgentConfig_ToolsText struct {
+	// A JSON string containing a list of tools available to an agent with
+	// info such as name, description, parameters and required parameters.
+	ToolsText string `protobuf:"bytes,1,opt,name=tools_text,json=toolsText,proto3,oneof"`
+}
+
+type EvaluationInstance_DeprecatedAgentConfig_Tools_ struct {
+	// List of tools.
+	Tools *EvaluationInstance_DeprecatedAgentConfig_Tools `protobuf:"bytes,2,opt,name=tools,proto3,oneof"`
+}
+
+func (*EvaluationInstance_DeprecatedAgentConfig_ToolsText) isEvaluationInstance_DeprecatedAgentConfig_ToolsData() {
+}
+
+func (*EvaluationInstance_DeprecatedAgentConfig_Tools_) isEvaluationInstance_DeprecatedAgentConfig_ToolsData() {
+}
+
+// List of standard Content messages from Gemini API.
+type EvaluationInstance_InstanceData_Contents struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. Repeated contents.
+	Contents      []*Content `protobuf:"bytes,1,rep,name=contents,proto3" json:"contents,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EvaluationInstance_InstanceData_Contents) Reset() {
+	*x = EvaluationInstance_InstanceData_Contents{}
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[179]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EvaluationInstance_InstanceData_Contents) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EvaluationInstance_InstanceData_Contents) ProtoMessage() {}
+
+func (x *EvaluationInstance_InstanceData_Contents) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[179]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EvaluationInstance_InstanceData_Contents.ProtoReflect.Descriptor instead.
+func (*EvaluationInstance_InstanceData_Contents) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{4, 0, 0}
+}
+
+func (x *EvaluationInstance_InstanceData_Contents) GetContents() []*Content {
+	if x != nil {
+		return x.Contents
+	}
+	return nil
+}
+
+// Represents a single turn/invocation in the conversation.
+type EvaluationInstance_DeprecatedAgentData_ConversationTurn struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The 0-based index of the turn in the conversation sequence.
+	TurnIndex *int32 `protobuf:"varint,1,opt,name=turn_index,json=turnIndex,proto3,oneof" json:"turn_index,omitempty"`
+	// Optional. A unique identifier for the turn.
+	// Useful for referencing specific turns across systems.
+	TurnId string `protobuf:"bytes,2,opt,name=turn_id,json=turnId,proto3" json:"turn_id,omitempty"`
+	// Optional. The list of events that occurred during this turn.
+	Events        []*EvaluationInstance_DeprecatedAgentData_AgentEvent `protobuf:"bytes,3,rep,name=events,proto3" json:"events,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EvaluationInstance_DeprecatedAgentData_ConversationTurn) Reset() {
+	*x = EvaluationInstance_DeprecatedAgentData_ConversationTurn{}
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[181]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EvaluationInstance_DeprecatedAgentData_ConversationTurn) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EvaluationInstance_DeprecatedAgentData_ConversationTurn) ProtoMessage() {}
+
+func (x *EvaluationInstance_DeprecatedAgentData_ConversationTurn) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[181]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EvaluationInstance_DeprecatedAgentData_ConversationTurn.ProtoReflect.Descriptor instead.
+func (*EvaluationInstance_DeprecatedAgentData_ConversationTurn) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{4, 2, 0}
+}
+
+func (x *EvaluationInstance_DeprecatedAgentData_ConversationTurn) GetTurnIndex() int32 {
+	if x != nil && x.TurnIndex != nil {
+		return *x.TurnIndex
+	}
+	return 0
+}
+
+func (x *EvaluationInstance_DeprecatedAgentData_ConversationTurn) GetTurnId() string {
+	if x != nil {
+		return x.TurnId
+	}
+	return ""
+}
+
+func (x *EvaluationInstance_DeprecatedAgentData_ConversationTurn) GetEvents() []*EvaluationInstance_DeprecatedAgentData_AgentEvent {
+	if x != nil {
+		return x.Events
+	}
+	return nil
+}
+
+// A single event in the execution trace.
+type EvaluationInstance_DeprecatedAgentData_AgentEvent struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The ID of the agent or entity that generated this event.
+	Author *string `protobuf:"bytes,1,opt,name=author,proto3,oneof" json:"author,omitempty"`
+	// Required. The content of the event (e.g., text response, tool call,
+	// tool response).
+	Content *Content `protobuf:"bytes,2,opt,name=content,proto3" json:"content,omitempty"`
+	// Optional. The timestamp when the event occurred.
+	EventTime *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=event_time,json=eventTime,proto3" json:"event_time,omitempty"`
+	// Optional. The change in the session state caused by this event. This is
+	// a key-value map of fields that were modified or added by the event.
+	StateDelta *structpb.Struct `protobuf:"bytes,4,opt,name=state_delta,json=stateDelta,proto3" json:"state_delta,omitempty"`
+	// Optional. The list of tools that were active/available to the agent at
+	// the time of this event. This overrides the `AgentConfig.tools` if set.
+	ActiveTools   []*Tool `protobuf:"bytes,5,rep,name=active_tools,json=activeTools,proto3" json:"active_tools,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EvaluationInstance_DeprecatedAgentData_AgentEvent) Reset() {
+	*x = EvaluationInstance_DeprecatedAgentData_AgentEvent{}
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[182]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EvaluationInstance_DeprecatedAgentData_AgentEvent) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EvaluationInstance_DeprecatedAgentData_AgentEvent) ProtoMessage() {}
+
+func (x *EvaluationInstance_DeprecatedAgentData_AgentEvent) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[182]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EvaluationInstance_DeprecatedAgentData_AgentEvent.ProtoReflect.Descriptor instead.
+func (*EvaluationInstance_DeprecatedAgentData_AgentEvent) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{4, 2, 1}
+}
+
+func (x *EvaluationInstance_DeprecatedAgentData_AgentEvent) GetAuthor() string {
+	if x != nil && x.Author != nil {
+		return *x.Author
+	}
+	return ""
+}
+
+func (x *EvaluationInstance_DeprecatedAgentData_AgentEvent) GetContent() *Content {
+	if x != nil {
+		return x.Content
+	}
+	return nil
+}
+
+func (x *EvaluationInstance_DeprecatedAgentData_AgentEvent) GetEventTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.EventTime
+	}
+	return nil
+}
+
+func (x *EvaluationInstance_DeprecatedAgentData_AgentEvent) GetStateDelta() *structpb.Struct {
+	if x != nil {
+		return x.StateDelta
+	}
+	return nil
+}
+
+func (x *EvaluationInstance_DeprecatedAgentData_AgentEvent) GetActiveTools() []*Tool {
+	if x != nil {
+		return x.ActiveTools
+	}
+	return nil
+}
+
+// Deprecated: Use `agent_eval_data` instead. Represents a list of tools for
+// an agent.
+type EvaluationInstance_DeprecatedAgentData_Tools struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. List of tools: each tool can have multiple function
+	// declarations.
+	//
+	// Deprecated: Marked as deprecated in google/cloud/aiplatform/v1beta1/evaluation_service.proto.
+	Tool          []*Tool `protobuf:"bytes,1,rep,name=tool,proto3" json:"tool,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EvaluationInstance_DeprecatedAgentData_Tools) Reset() {
+	*x = EvaluationInstance_DeprecatedAgentData_Tools{}
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[183]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EvaluationInstance_DeprecatedAgentData_Tools) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EvaluationInstance_DeprecatedAgentData_Tools) ProtoMessage() {}
+
+func (x *EvaluationInstance_DeprecatedAgentData_Tools) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[183]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EvaluationInstance_DeprecatedAgentData_Tools.ProtoReflect.Descriptor instead.
+func (*EvaluationInstance_DeprecatedAgentData_Tools) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{4, 2, 2}
+}
+
+// Deprecated: Marked as deprecated in google/cloud/aiplatform/v1beta1/evaluation_service.proto.
+func (x *EvaluationInstance_DeprecatedAgentData_Tools) GetTool() []*Tool {
+	if x != nil {
+		return x.Tool
+	}
+	return nil
+}
+
+// Represents a list of events for an agent.
+type EvaluationInstance_DeprecatedAgentData_Events struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. A list of events.
+	Event         []*Content `protobuf:"bytes,1,rep,name=event,proto3" json:"event,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EvaluationInstance_DeprecatedAgentData_Events) Reset() {
+	*x = EvaluationInstance_DeprecatedAgentData_Events{}
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[184]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EvaluationInstance_DeprecatedAgentData_Events) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EvaluationInstance_DeprecatedAgentData_Events) ProtoMessage() {}
+
+func (x *EvaluationInstance_DeprecatedAgentData_Events) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[184]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EvaluationInstance_DeprecatedAgentData_Events.ProtoReflect.Descriptor instead.
+func (*EvaluationInstance_DeprecatedAgentData_Events) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{4, 2, 3}
+}
+
+func (x *EvaluationInstance_DeprecatedAgentData_Events) GetEvent() []*Content {
+	if x != nil {
+		return x.Event
+	}
+	return nil
+}
+
+// Represents a list of tools for an agent.
+type EvaluationInstance_DeprecatedAgentConfig_Tools struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. List of tools: each tool can have multiple function
+	// declarations.
+	Tool          []*Tool `protobuf:"bytes,1,rep,name=tool,proto3" json:"tool,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EvaluationInstance_DeprecatedAgentConfig_Tools) Reset() {
+	*x = EvaluationInstance_DeprecatedAgentConfig_Tools{}
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[186]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EvaluationInstance_DeprecatedAgentConfig_Tools) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EvaluationInstance_DeprecatedAgentConfig_Tools) ProtoMessage() {}
+
+func (x *EvaluationInstance_DeprecatedAgentConfig_Tools) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[186]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EvaluationInstance_DeprecatedAgentConfig_Tools.ProtoReflect.Descriptor instead.
+func (*EvaluationInstance_DeprecatedAgentConfig_Tools) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{4, 3, 0}
+}
+
+func (x *EvaluationInstance_DeprecatedAgentConfig_Tools) GetTool() []*Tool {
+	if x != nil {
+		return x.Tool
 	}
 	return nil
 }
@@ -10978,7 +12713,7 @@ type ContentMap_Contents struct {
 
 func (x *ContentMap_Contents) Reset() {
 	*x = ContentMap_Contents{}
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[164]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[187]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10990,7 +12725,7 @@ func (x *ContentMap_Contents) String() string {
 func (*ContentMap_Contents) ProtoMessage() {}
 
 func (x *ContentMap_Contents) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[164]
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[187]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11003,7 +12738,7 @@ func (x *ContentMap_Contents) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContentMap_Contents.ProtoReflect.Descriptor instead.
 func (*ContentMap_Contents) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{163, 0}
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{170, 0}
 }
 
 func (x *ContentMap_Contents) GetContents() []*Content {
@@ -11013,80 +12748,94 @@ func (x *ContentMap_Contents) GetContents() []*Content {
 	return nil
 }
 
+// Configuration for parsing the LLM response using custom code.
+type EvaluationParserConfig_CustomCodeParserConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Python function for parsing results. The function should be
+	// defined within this string.
+	//
+	// The function takes a list of strings (LLM responses) and should return
+	// either a list of dictionaries (for rubrics) or a single dictionary
+	// (for a metric result).
+	//
+	// Example function signature:
+	// def parse(responses: list[str]) -> list[dict[str, Any]] | dict[str, Any]:
+	//
+	//  When parsing rubrics, return a list of dictionaries, where each
+	//  dictionary represents a Rubric.
+	//  Example for rubrics:
+	//  [
+	//    {
+	//      "content": {"property": {"description": "The response is
+	//  factual."}},
+	//      "type": "FACTUALITY",
+	//      "importance": "HIGH"
+	//    },
+	//    {
+	//      "content": {"property": {"description": "The response is
+	//  fluent."}},
+	//      "type": "FLUENCY",
+	//      "importance": "MEDIUM"
+	//    }
+	//  ]
+	//
+	//  When parsing critique results, return a dictionary representing a
+	//  MetricResult.
+	//  Example for a metric result:
+	//  {
+	//    "score": 0.8,
+	//    "explanation": "The model followed most instructions.",
+	//    "rubric_verdicts": [...]
+	//  }
+	//
+	//  ... code for result extraction and aggregation
+	ParsingFunction *string `protobuf:"bytes,1,opt,name=parsing_function,json=parsingFunction,proto3,oneof" json:"parsing_function,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *EvaluationParserConfig_CustomCodeParserConfig) Reset() {
+	*x = EvaluationParserConfig_CustomCodeParserConfig{}
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[189]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EvaluationParserConfig_CustomCodeParserConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EvaluationParserConfig_CustomCodeParserConfig) ProtoMessage() {}
+
+func (x *EvaluationParserConfig_CustomCodeParserConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[189]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EvaluationParserConfig_CustomCodeParserConfig.ProtoReflect.Descriptor instead.
+func (*EvaluationParserConfig_CustomCodeParserConfig) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP(), []int{171, 0}
+}
+
+func (x *EvaluationParserConfig_CustomCodeParserConfig) GetParsingFunction() string {
+	if x != nil && x.ParsingFunction != nil {
+		return *x.ParsingFunction
+	}
+	return ""
+}
+
 var File_google_cloud_aiplatform_v1beta1_evaluation_service_proto protoreflect.FileDescriptor
 
 const file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDesc = "" +
 	"\n" +
-	"8google/cloud/aiplatform/v1beta1/evaluation_service.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a-google/cloud/aiplatform/v1beta1/content.proto\x1a(google/cloud/aiplatform/v1beta1/io.proto\x1a/google/cloud/aiplatform/v1beta1/operation.proto\x1a#google/longrunning/operations.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x17google/rpc/status.proto\"\x88\x01\n" +
-	" EvaluateDatasetOperationMetadata\x12d\n" +
-	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"\xd4\x01\n" +
-	"\x17EvaluateDatasetResponse\x12f\n" +
-	"\x12aggregation_output\x18\x01 \x01(\v22.google.cloud.aiplatform.v1beta1.AggregationOutputB\x03\xe0A\x03R\x11aggregationOutput\x12Q\n" +
-	"\voutput_info\x18\x03 \x01(\v2+.google.cloud.aiplatform.v1beta1.OutputInfoB\x03\xe0A\x03R\n" +
-	"outputInfo\"X\n" +
-	"\n" +
-	"OutputInfo\x127\n" +
-	"\x14gcs_output_directory\x18\x01 \x01(\tB\x03\xe0A\x03H\x00R\x12gcsOutputDirectoryB\x11\n" +
-	"\x0foutput_location\"\xc6\x01\n" +
-	"\x11AggregationOutput\x12L\n" +
-	"\adataset\x18\x01 \x01(\v22.google.cloud.aiplatform.v1beta1.EvaluationDatasetR\adataset\x12c\n" +
-	"\x13aggregation_results\x18\x02 \x03(\v22.google.cloud.aiplatform.v1beta1.AggregationResultR\x12aggregationResults\"\xaa\x05\n" +
-	"\x11AggregationResult\x12p\n" +
-	"\x17pointwise_metric_result\x18\x05 \x01(\v26.google.cloud.aiplatform.v1beta1.PointwiseMetricResultH\x00R\x15pointwiseMetricResult\x12m\n" +
-	"\x16pairwise_metric_result\x18\x06 \x01(\v25.google.cloud.aiplatform.v1beta1.PairwiseMetricResultH\x00R\x14pairwiseMetricResult\x12q\n" +
-	"\x18exact_match_metric_value\x18\a \x01(\v26.google.cloud.aiplatform.v1beta1.ExactMatchMetricValueH\x00R\x15exactMatchMetricValue\x12^\n" +
-	"\x11bleu_metric_value\x18\b \x01(\v20.google.cloud.aiplatform.v1beta1.BleuMetricValueH\x00R\x0fbleuMetricValue\x12a\n" +
-	"\x12rouge_metric_value\x18\t \x01(\v21.google.cloud.aiplatform.v1beta1.RougeMetricValueH\x00R\x10rougeMetricValue\x12h\n" +
-	"\x12aggregation_metric\x18\x04 \x01(\x0e29.google.cloud.aiplatform.v1beta1.Metric.AggregationMetricR\x11aggregationMetricB\x14\n" +
-	"\x12aggregation_result\"\xb5\x03\n" +
-	"\x16EvaluateDatasetRequest\x12E\n" +
-	"\blocation\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\blocation\x12Q\n" +
-	"\adataset\x18\x02 \x01(\v22.google.cloud.aiplatform.v1beta1.EvaluationDatasetB\x03\xe0A\x02R\adataset\x12F\n" +
-	"\ametrics\x18\x03 \x03(\v2'.google.cloud.aiplatform.v1beta1.MetricB\x03\xe0A\x02R\ametrics\x12W\n" +
-	"\routput_config\x18\x04 \x01(\v2-.google.cloud.aiplatform.v1beta1.OutputConfigB\x03\xe0A\x02R\foutputConfig\x12`\n" +
-	"\x10autorater_config\x18\x05 \x01(\v20.google.cloud.aiplatform.v1beta1.AutoraterConfigB\x03\xe0A\x01R\x0fautoraterConfig\"y\n" +
-	"\fOutputConfig\x12Z\n" +
-	"\x0fgcs_destination\x18\x01 \x01(\v2/.google.cloud.aiplatform.v1beta1.GcsDestinationH\x00R\x0egcsDestinationB\r\n" +
-	"\vdestination\"\x86\t\n" +
-	"\x06Metric\x12m\n" +
-	"\x16predefined_metric_spec\x18\b \x01(\v25.google.cloud.aiplatform.v1beta1.PredefinedMetricSpecH\x00R\x14predefinedMetricSpec\x12\x80\x01\n" +
-	"\x1dcomputation_based_metric_spec\x18\t \x01(\v2;.google.cloud.aiplatform.v1beta1.ComputationBasedMetricSpecH\x00R\x1acomputationBasedMetricSpec\x12h\n" +
-	"\x15llm_based_metric_spec\x18\n" +
-	" \x01(\v23.google.cloud.aiplatform.v1beta1.LLMBasedMetricSpecH\x00R\x12llmBasedMetricSpec\x12j\n" +
-	"\x15pointwise_metric_spec\x18\x02 \x01(\v24.google.cloud.aiplatform.v1beta1.PointwiseMetricSpecH\x00R\x13pointwiseMetricSpec\x12g\n" +
-	"\x14pairwise_metric_spec\x18\x03 \x01(\v23.google.cloud.aiplatform.v1beta1.PairwiseMetricSpecH\x00R\x12pairwiseMetricSpec\x12[\n" +
-	"\x10exact_match_spec\x18\x04 \x01(\v2/.google.cloud.aiplatform.v1beta1.ExactMatchSpecH\x00R\x0eexactMatchSpec\x12H\n" +
-	"\tbleu_spec\x18\x05 \x01(\v2).google.cloud.aiplatform.v1beta1.BleuSpecH\x00R\bbleuSpec\x12K\n" +
-	"\n" +
-	"rouge_spec\x18\x06 \x01(\v2*.google.cloud.aiplatform.v1beta1.RougeSpecH\x00R\trougeSpec\x12o\n" +
-	"\x13aggregation_metrics\x18\x01 \x03(\x0e29.google.cloud.aiplatform.v1beta1.Metric.AggregationMetricB\x03\xe0A\x01R\x12aggregationMetrics\"\xd6\x01\n" +
-	"\x11AggregationMetric\x12\"\n" +
-	"\x1eAGGREGATION_METRIC_UNSPECIFIED\x10\x00\x12\v\n" +
-	"\aAVERAGE\x10\x01\x12\b\n" +
-	"\x04MODE\x10\x02\x12\x16\n" +
-	"\x12STANDARD_DEVIATION\x10\x03\x12\f\n" +
-	"\bVARIANCE\x10\x04\x12\v\n" +
-	"\aMINIMUM\x10\x05\x12\v\n" +
-	"\aMAXIMUM\x10\x06\x12\n" +
-	"\n" +
-	"\x06MEDIAN\x10\a\x12\x12\n" +
-	"\x0ePERCENTILE_P90\x10\b\x12\x12\n" +
-	"\x0ePERCENTILE_P95\x10\t\x12\x12\n" +
-	"\x0ePERCENTILE_P99\x10\n" +
-	"B\r\n" +
-	"\vmetric_spec\"\xc6\x01\n" +
-	"\x11EvaluationDataset\x12K\n" +
-	"\n" +
-	"gcs_source\x18\x01 \x01(\v2*.google.cloud.aiplatform.v1beta1.GcsSourceH\x00R\tgcsSource\x12Z\n" +
-	"\x0fbigquery_source\x18\x02 \x01(\v2/.google.cloud.aiplatform.v1beta1.BigQuerySourceH\x00R\x0ebigquerySourceB\b\n" +
-	"\x06source\"\xc1\x01\n" +
-	"\x0fAutoraterConfig\x12/\n" +
-	"\x0esampling_count\x18\x01 \x01(\x05B\x03\xe0A\x01H\x00R\rsamplingCount\x88\x01\x01\x12+\n" +
-	"\fflip_enabled\x18\x02 \x01(\bB\x03\xe0A\x01H\x01R\vflipEnabled\x88\x01\x01\x12,\n" +
-	"\x0fautorater_model\x18\x03 \x01(\tB\x03\xe0A\x01R\x0eautoraterModelB\x11\n" +
-	"\x0f_sampling_countB\x0f\n" +
-	"\r_flip_enabled\"\xb8\x1f\n" +
+	"8google/cloud/aiplatform/v1beta1/evaluation_service.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a-google/cloud/aiplatform/v1beta1/content.proto\x1a;google/cloud/aiplatform/v1beta1/evaluation_agent_data.proto\x1a7google/cloud/aiplatform/v1beta1/evaluation_rubric.proto\x1a(google/cloud/aiplatform/v1beta1/io.proto\x1a/google/cloud/aiplatform/v1beta1/operation.proto\x1a*google/cloud/aiplatform/v1beta1/tool.proto\x1a#google/longrunning/operations.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\"\xaa!\n" +
 	"\x18EvaluateInstancesRequest\x12^\n" +
 	"\x11exact_match_input\x18\x02 \x01(\v20.google.cloud.aiplatform.v1beta1.ExactMatchInputH\x00R\x0fexactMatchInput\x12K\n" +
 	"\n" +
@@ -11123,11 +12872,143 @@ const file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDesc = ""
 	"\x1atrajectory_precision_input\x18% \x01(\v29.google.cloud.aiplatform.v1beta1.TrajectoryPrecisionInputH\x00R\x18trajectoryPrecisionInput\x12p\n" +
 	"\x17trajectory_recall_input\x18& \x01(\v26.google.cloud.aiplatform.v1beta1.TrajectoryRecallInputH\x00R\x15trajectoryRecallInput\x12\x87\x01\n" +
 	" trajectory_single_tool_use_input\x18' \x01(\v2=.google.cloud.aiplatform.v1beta1.TrajectorySingleToolUseInputH\x00R\x1ctrajectorySingleToolUseInput\x12\x9f\x01\n" +
-	"(rubric_based_instruction_following_input\x18( \x01(\v2E.google.cloud.aiplatform.v1beta1.RubricBasedInstructionFollowingInputH\x00R$rubricBasedInstructionFollowingInput\x12E\n" +
-	"\blocation\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\blocation\x12`\n" +
-	"\x10autorater_config\x18\x1e \x01(\v20.google.cloud.aiplatform.v1beta1.AutoraterConfigB\x03\xe0A\x01R\x0fautoraterConfigB\x0f\n" +
-	"\rmetric_inputs\"\xf4\x1f\n" +
+	"(rubric_based_instruction_following_input\x18( \x01(\v2E.google.cloud.aiplatform.v1beta1.RubricBasedInstructionFollowingInputH\x00R$rubricBasedInstructionFollowingInput\x12F\n" +
+	"\blocation\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\blocation\x12A\n" +
+	"\ametrics\x181 \x03(\v2'.google.cloud.aiplatform.v1beta1.MetricR\ametrics\x12Z\n" +
+	"\x0emetric_sources\x184 \x03(\v2-.google.cloud.aiplatform.v1beta1.MetricSourceB\x04\xe2A\x01\x01R\rmetricSources\x12O\n" +
+	"\binstance\x182 \x01(\v23.google.cloud.aiplatform.v1beta1.EvaluationInstanceR\binstance\x12a\n" +
+	"\x10autorater_config\x18\x1e \x01(\v20.google.cloud.aiplatform.v1beta1.AutoraterConfigB\x04\xe2A\x01\x01R\x0fautoraterConfigB\x0f\n" +
+	"\rmetric_inputs\"\xd3\n" +
+	"\n" +
+	"\x06Metric\x12m\n" +
+	"\x16predefined_metric_spec\x18\b \x01(\v25.google.cloud.aiplatform.v1beta1.PredefinedMetricSpecH\x00R\x14predefinedMetricSpec\x12\x80\x01\n" +
+	"\x1dcomputation_based_metric_spec\x18\t \x01(\v2;.google.cloud.aiplatform.v1beta1.ComputationBasedMetricSpecH\x00R\x1acomputationBasedMetricSpec\x12h\n" +
+	"\x15llm_based_metric_spec\x18\n" +
+	" \x01(\v23.google.cloud.aiplatform.v1beta1.LLMBasedMetricSpecH\x00R\x12llmBasedMetricSpec\x12w\n" +
+	"\x1acustom_code_execution_spec\x18\v \x01(\v28.google.cloud.aiplatform.v1beta1.CustomCodeExecutionSpecH\x00R\x17customCodeExecutionSpec\x12j\n" +
+	"\x15pointwise_metric_spec\x18\x02 \x01(\v24.google.cloud.aiplatform.v1beta1.PointwiseMetricSpecH\x00R\x13pointwiseMetricSpec\x12g\n" +
+	"\x14pairwise_metric_spec\x18\x03 \x01(\v23.google.cloud.aiplatform.v1beta1.PairwiseMetricSpecH\x00R\x12pairwiseMetricSpec\x12[\n" +
+	"\x10exact_match_spec\x18\x04 \x01(\v2/.google.cloud.aiplatform.v1beta1.ExactMatchSpecH\x00R\x0eexactMatchSpec\x12H\n" +
+	"\tbleu_spec\x18\x05 \x01(\v2).google.cloud.aiplatform.v1beta1.BleuSpecH\x00R\bbleuSpec\x12K\n" +
+	"\n" +
+	"rouge_spec\x18\x06 \x01(\v2*.google.cloud.aiplatform.v1beta1.RougeSpecH\x00R\trougeSpec\x12p\n" +
+	"\x13aggregation_metrics\x18\x01 \x03(\x0e29.google.cloud.aiplatform.v1beta1.Metric.AggregationMetricB\x04\xe2A\x01\x01R\x12aggregationMetrics\x12Q\n" +
+	"\bmetadata\x18\r \x01(\v2/.google.cloud.aiplatform.v1beta1.MetricMetadataB\x04\xe2A\x01\x01R\bmetadata\"\xd6\x01\n" +
+	"\x11AggregationMetric\x12\"\n" +
+	"\x1eAGGREGATION_METRIC_UNSPECIFIED\x10\x00\x12\v\n" +
+	"\aAVERAGE\x10\x01\x12\b\n" +
+	"\x04MODE\x10\x02\x12\x16\n" +
+	"\x12STANDARD_DEVIATION\x10\x03\x12\f\n" +
+	"\bVARIANCE\x10\x04\x12\v\n" +
+	"\aMINIMUM\x10\x05\x12\v\n" +
+	"\aMAXIMUM\x10\x06\x12\n" +
+	"\n" +
+	"\x06MEDIAN\x10\a\x12\x12\n" +
+	"\x0ePERCENTILE_P90\x10\b\x12\x12\n" +
+	"\x0ePERCENTILE_P95\x10\t\x12\x12\n" +
+	"\x0ePERCENTILE_P99\x10\n" +
+	"B\r\n" +
+	"\vmetric_spec\"\xfe\x02\n" +
+	"\x0eMetricMetadata\x12\x1a\n" +
+	"\x05title\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\x05title\x12a\n" +
+	"\vscore_range\x18\x02 \x01(\v2:.google.cloud.aiplatform.v1beta1.MetricMetadata.ScoreRangeB\x04\xe2A\x01\x01R\n" +
+	"scoreRange\x12D\n" +
+	"\x0eother_metadata\x18\x03 \x01(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x01R\rotherMetadata\x1a\xa6\x01\n" +
+	"\n" +
+	"ScoreRange\x12\x1b\n" +
+	"\x03min\x18\x01 \x01(\x01B\x04\xe2A\x01\x02H\x00R\x03min\x88\x01\x01\x12\x1b\n" +
+	"\x03max\x18\x02 \x01(\x01B\x04\xe2A\x01\x02H\x01R\x03max\x88\x01\x01\x12\x1d\n" +
+	"\x04step\x18\x03 \x01(\x01B\x04\xe2A\x01\x01H\x02R\x04step\x88\x01\x01\x12&\n" +
+	"\vdescription\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\vdescriptionB\x06\n" +
+	"\x04_minB\x06\n" +
+	"\x04_maxB\a\n" +
+	"\x05_step\"\x96\x01\n" +
+	"\fMetricSource\x12A\n" +
+	"\x06metric\x18\x01 \x01(\v2'.google.cloud.aiplatform.v1beta1.MetricH\x00R\x06metric\x122\n" +
+	"\x14metric_resource_name\x18\x02 \x01(\tH\x00R\x12metricResourceNameB\x0f\n" +
+	"\rmetric_source\"\xc6\x1b\n" +
+	"\x12EvaluationInstance\x12^\n" +
+	"\x06prompt\x18\x01 \x01(\v2@.google.cloud.aiplatform.v1beta1.EvaluationInstance.InstanceDataB\x04\xe2A\x01\x01R\x06prompt\x12p\n" +
+	"\rrubric_groups\x18\x02 \x03(\v2E.google.cloud.aiplatform.v1beta1.EvaluationInstance.RubricGroupsEntryB\x04\xe2A\x01\x01R\frubricGroups\x12b\n" +
+	"\bresponse\x18\x03 \x01(\v2@.google.cloud.aiplatform.v1beta1.EvaluationInstance.InstanceDataB\x04\xe2A\x01\x01R\bresponse\x12d\n" +
+	"\treference\x18\x04 \x01(\v2@.google.cloud.aiplatform.v1beta1.EvaluationInstance.InstanceDataB\x04\xe2A\x01\x01R\treference\x12d\n" +
+	"\n" +
+	"other_data\x18\x05 \x01(\v2?.google.cloud.aiplatform.v1beta1.EvaluationInstance.MapInstanceB\x04\xe2A\x01\x01R\totherData\x12n\n" +
+	"\n" +
+	"agent_data\x18\x06 \x01(\v2G.google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentDataB\x06\xe2A\x01\x01\x18\x01R\tagentData\x12X\n" +
+	"\x0fagent_eval_data\x18\a \x01(\v2*.google.cloud.aiplatform.v1beta1.AgentDataB\x04\xe2A\x01\x01R\ragentEvalData\x1a\xed\x01\n" +
+	"\fInstanceData\x12\x14\n" +
+	"\x04text\x18\x01 \x01(\tH\x00R\x04text\x12g\n" +
+	"\bcontents\x18\x02 \x01(\v2I.google.cloud.aiplatform.v1beta1.EvaluationInstance.InstanceData.ContentsH\x00R\bcontents\x1aV\n" +
+	"\bContents\x12J\n" +
+	"\bcontents\x18\x01 \x03(\v2(.google.cloud.aiplatform.v1beta1.ContentB\x04\xe2A\x01\x01R\bcontentsB\x06\n" +
+	"\x04data\x1a\x8b\x02\n" +
+	"\vMapInstance\x12y\n" +
+	"\fmap_instance\x18\x01 \x03(\v2P.google.cloud.aiplatform.v1beta1.EvaluationInstance.MapInstance.MapInstanceEntryB\x04\xe2A\x01\x01R\vmapInstance\x1a\x80\x01\n" +
+	"\x10MapInstanceEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12V\n" +
+	"\x05value\x18\x02 \x01(\v2@.google.cloud.aiplatform.v1beta1.EvaluationInstance.InstanceDataR\x05value:\x028\x01\x1a\xe6\f\n" +
+	"\x13DeprecatedAgentData\x12#\n" +
+	"\n" +
+	"tools_text\x18\x01 \x01(\tB\x02\x18\x01H\x00R\ttoolsText\x12i\n" +
+	"\x05tools\x18\x02 \x01(\v2M.google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentData.ToolsB\x02\x18\x01H\x00R\x05tools\x12h\n" +
+	"\x06events\x18\x05 \x01(\v2N.google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentData.EventsH\x01R\x06events\x12q\n" +
+	"\x06agents\x18\a \x03(\v2S.google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentData.AgentsEntryB\x04\xe2A\x01\x01R\x06agents\x12t\n" +
+	"\x05turns\x18\b \x03(\v2X.google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentData.ConversationTurnB\x04\xe2A\x01\x01R\x05turns\x12}\n" +
+	"\x15developer_instruction\x18\x03 \x01(\v2@.google.cloud.aiplatform.v1beta1.EvaluationInstance.InstanceDataB\x06\xe2A\x01\x01\x18\x01R\x14developerInstruction\x12r\n" +
+	"\fagent_config\x18\x06 \x01(\v2I.google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentConfigB\x04\xe2A\x01\x01R\vagentConfig\x1a\xdc\x01\n" +
+	"\x10ConversationTurn\x12(\n" +
+	"\n" +
+	"turn_index\x18\x01 \x01(\x05B\x04\xe2A\x01\x02H\x00R\tturnIndex\x88\x01\x01\x12\x1d\n" +
+	"\aturn_id\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x06turnId\x12p\n" +
+	"\x06events\x18\x03 \x03(\v2R.google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentData.AgentEventB\x04\xe2A\x01\x01R\x06eventsB\r\n" +
+	"\v_turn_index\x1a\xd5\x02\n" +
+	"\n" +
+	"AgentEvent\x12!\n" +
+	"\x06author\x18\x01 \x01(\tB\x04\xe2A\x01\x02H\x00R\x06author\x88\x01\x01\x12H\n" +
+	"\acontent\x18\x02 \x01(\v2(.google.cloud.aiplatform.v1beta1.ContentB\x04\xe2A\x01\x02R\acontent\x12?\n" +
+	"\n" +
+	"event_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x01R\teventTime\x12>\n" +
+	"\vstate_delta\x18\x04 \x01(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x01R\n" +
+	"stateDelta\x12N\n" +
+	"\factive_tools\x18\x05 \x03(\v2%.google.cloud.aiplatform.v1beta1.ToolB\x04\xe2A\x01\x01R\vactiveToolsB\t\n" +
+	"\a_author\x1aJ\n" +
+	"\x05Tools\x12A\n" +
+	"\x04tool\x18\x01 \x03(\v2%.google.cloud.aiplatform.v1beta1.ToolB\x06\xe2A\x01\x01\x18\x01R\x04tool\x1aN\n" +
+	"\x06Events\x12D\n" +
+	"\x05event\x18\x01 \x03(\v2(.google.cloud.aiplatform.v1beta1.ContentB\x04\xe2A\x01\x01R\x05event\x1a\x84\x01\n" +
+	"\vAgentsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12_\n" +
+	"\x05value\x18\x02 \x01(\v2I.google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentConfigR\x05value:\x028\x01:\x02\x18\x01B\f\n" +
+	"\n" +
+	"tools_dataB\r\n" +
+	"\vevents_data\x1a\x8d\x04\n" +
+	"\x15DeprecatedAgentConfig\x12\x1f\n" +
+	"\n" +
+	"tools_text\x18\x01 \x01(\tH\x00R\ttoolsText\x12g\n" +
+	"\x05tools\x18\x02 \x01(\v2O.google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentConfig.ToolsH\x00R\x05tools\x12\x1f\n" +
+	"\bagent_id\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\aagentId\x12#\n" +
+	"\n" +
+	"agent_type\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\tagentType\x12&\n" +
+	"\vdescription\x18\x06 \x01(\tB\x04\xe2A\x01\x01R\vdescription\x12#\n" +
+	"\n" +
+	"sub_agents\x18\a \x03(\tB\x04\xe2A\x01\x01R\tsubAgents\x12{\n" +
+	"\x15developer_instruction\x18\x03 \x01(\v2@.google.cloud.aiplatform.v1beta1.EvaluationInstance.InstanceDataB\x04\xe2A\x01\x01R\x14developerInstruction\x1aH\n" +
+	"\x05Tools\x12?\n" +
+	"\x04tool\x18\x01 \x03(\v2%.google.cloud.aiplatform.v1beta1.ToolB\x04\xe2A\x01\x01R\x04tool:\x02\x18\x01B\f\n" +
+	"\n" +
+	"tools_data\x1am\n" +
+	"\x11RubricGroupsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12B\n" +
+	"\x05value\x18\x02 \x01(\v2,.google.cloud.aiplatform.v1beta1.RubricGroupR\x05value:\x028\x01\"\xaa\x02\n" +
+	"\x0fAutoraterConfig\x120\n" +
+	"\x0esampling_count\x18\x01 \x01(\x05B\x04\xe2A\x01\x01H\x00R\rsamplingCount\x88\x01\x01\x12,\n" +
+	"\fflip_enabled\x18\x02 \x01(\bB\x04\xe2A\x01\x01H\x01R\vflipEnabled\x88\x01\x01\x12-\n" +
+	"\x0fautorater_model\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\x0eautoraterModel\x12d\n" +
+	"\x11generation_config\x18\x04 \x01(\v21.google.cloud.aiplatform.v1beta1.GenerationConfigB\x04\xe2A\x01\x01R\x10generationConfigB\x11\n" +
+	"\x0f_sampling_countB\x0f\n" +
+	"\r_flip_enabled\"\xf4\x1f\n" +
 	"\x19EvaluateInstancesResponse\x12d\n" +
 	"\x13exact_match_results\x18\x01 \x01(\v22.google.cloud.aiplatform.v1beta1.ExactMatchResultsH\x00R\x11exactMatchResults\x12Q\n" +
 	"\fbleu_results\x18\x02 \x01(\v2,.google.cloud.aiplatform.v1beta1.BleuResultsH\x00R\vbleuResults\x12T\n" +
@@ -11162,21 +13043,69 @@ const file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDesc = ""
 	"\"trajectory_single_tool_use_results\x18% \x01(\v2?.google.cloud.aiplatform.v1beta1.TrajectorySingleToolUseResultsH\x00R\x1etrajectorySingleToolUseResults\x12\xa2\x01\n" +
 	")rubric_based_instruction_following_result\x18& \x01(\v2F.google.cloud.aiplatform.v1beta1.RubricBasedInstructionFollowingResultH\x00R%rubricBasedInstructionFollowingResult\x12T\n" +
 	"\x0emetric_results\x18+ \x03(\v2-.google.cloud.aiplatform.v1beta1.MetricResultR\rmetricResultsB\x14\n" +
-	"\x12evaluation_results\"\xb2\x01\n" +
-	"\fMetricResult\x12\x1e\n" +
-	"\x05score\x18\x01 \x01(\x02B\x03\xe0A\x03H\x00R\x05score\x88\x01\x01\x12*\n" +
-	"\vexplanation\x18\x03 \x01(\tB\x03\xe0A\x03H\x01R\vexplanation\x88\x01\x01\x122\n" +
-	"\x05error\x18\x04 \x01(\v2\x12.google.rpc.StatusB\x03\xe0A\x03H\x02R\x05error\x88\x01\x01B\b\n" +
+	"\x12evaluation_results\"\x94\x02\n" +
+	"\fMetricResult\x12\x1f\n" +
+	"\x05score\x18\x01 \x01(\x02B\x04\xe2A\x01\x03H\x00R\x05score\x88\x01\x01\x12]\n" +
+	"\x0frubric_verdicts\x18\x02 \x03(\v2..google.cloud.aiplatform.v1beta1.RubricVerdictB\x04\xe2A\x01\x03R\x0erubricVerdicts\x12+\n" +
+	"\vexplanation\x18\x03 \x01(\tB\x04\xe2A\x01\x03H\x01R\vexplanation\x88\x01\x01\x123\n" +
+	"\x05error\x18\x04 \x01(\v2\x12.google.rpc.StatusB\x04\xe2A\x01\x03H\x02R\x05error\x88\x01\x01B\b\n" +
 	"\x06_scoreB\x0e\n" +
 	"\f_explanationB\b\n" +
-	"\x06_error\"\x99\x01\n" +
-	"\x14PredefinedMetricSpec\x12-\n" +
-	"\x10metric_spec_name\x18\x01 \x01(\tB\x03\xe0A\x02R\x0emetricSpecName\x12R\n" +
-	"\x16metric_spec_parameters\x18\x02 \x01(\v2\x17.google.protobuf.StructB\x03\xe0A\x01R\x14metricSpecParameters\"\xe0\x02\n" +
-	"\x1aComputationBasedMetricSpec\x12t\n" +
-	"\x04type\x18\x01 \x01(\x0e2V.google.cloud.aiplatform.v1beta1.ComputationBasedMetricSpec.ComputationBasedMetricTypeB\x03\xe0A\x02H\x00R\x04type\x88\x01\x01\x12A\n" +
+	"\x06_error\"\xa4\x04\n" +
+	"\x1eGenerateInstanceRubricsRequest\x12F\n" +
+	"\blocation\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\blocation\x12J\n" +
+	"\bcontents\x18\x02 \x03(\v2(.google.cloud.aiplatform.v1beta1.ContentB\x04\xe2A\x01\x02R\bcontents\x12\x86\x01\n" +
+	"!predefined_rubric_generation_spec\x18\x04 \x01(\v25.google.cloud.aiplatform.v1beta1.PredefinedMetricSpecB\x04\xe2A\x01\x01R\x1epredefinedRubricGenerationSpec\x12q\n" +
+	"\x16rubric_generation_spec\x18\x03 \x01(\v25.google.cloud.aiplatform.v1beta1.RubricGenerationSpecB\x04\xe2A\x01\x01R\x14rubricGenerationSpec\x12r\n" +
+	"\fagent_config\x18\x05 \x01(\v2I.google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentConfigB\x04\xe2A\x01\x01R\vagentConfig\"}\n" +
+	"\x1fGenerateInstanceRubricsResponse\x12Z\n" +
+	"\x11generated_rubrics\x18\x01 \x03(\v2'.google.cloud.aiplatform.v1beta1.RubricB\x04\xe2A\x01\x03R\x10generatedRubrics\"\xba\x03\n" +
+	"\x16EvaluateDatasetRequest\x12F\n" +
+	"\blocation\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\blocation\x12R\n" +
+	"\adataset\x18\x02 \x01(\v22.google.cloud.aiplatform.v1beta1.EvaluationDatasetB\x04\xe2A\x01\x02R\adataset\x12G\n" +
+	"\ametrics\x18\x03 \x03(\v2'.google.cloud.aiplatform.v1beta1.MetricB\x04\xe2A\x01\x02R\ametrics\x12X\n" +
+	"\routput_config\x18\x04 \x01(\v2-.google.cloud.aiplatform.v1beta1.OutputConfigB\x04\xe2A\x01\x02R\foutputConfig\x12a\n" +
+	"\x10autorater_config\x18\x05 \x01(\v20.google.cloud.aiplatform.v1beta1.AutoraterConfigB\x04\xe2A\x01\x01R\x0fautoraterConfig\"y\n" +
+	"\fOutputConfig\x12Z\n" +
+	"\x0fgcs_destination\x18\x01 \x01(\v2/.google.cloud.aiplatform.v1beta1.GcsDestinationH\x00R\x0egcsDestinationB\r\n" +
+	"\vdestination\"\xc6\x01\n" +
+	"\x11EvaluationDataset\x12K\n" +
 	"\n" +
-	"parameters\x18\x02 \x01(\v2\x17.google.protobuf.StructB\x03\xe0A\x01H\x01R\n" +
+	"gcs_source\x18\x01 \x01(\v2*.google.cloud.aiplatform.v1beta1.GcsSourceH\x00R\tgcsSource\x12Z\n" +
+	"\x0fbigquery_source\x18\x02 \x01(\v2/.google.cloud.aiplatform.v1beta1.BigQuerySourceH\x00R\x0ebigquerySourceB\b\n" +
+	"\x06source\"\xd6\x01\n" +
+	"\x17EvaluateDatasetResponse\x12g\n" +
+	"\x12aggregation_output\x18\x01 \x01(\v22.google.cloud.aiplatform.v1beta1.AggregationOutputB\x04\xe2A\x01\x03R\x11aggregationOutput\x12R\n" +
+	"\voutput_info\x18\x03 \x01(\v2+.google.cloud.aiplatform.v1beta1.OutputInfoB\x04\xe2A\x01\x03R\n" +
+	"outputInfo\"\x88\x01\n" +
+	" EvaluateDatasetOperationMetadata\x12d\n" +
+	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"Y\n" +
+	"\n" +
+	"OutputInfo\x128\n" +
+	"\x14gcs_output_directory\x18\x01 \x01(\tB\x04\xe2A\x01\x03H\x00R\x12gcsOutputDirectoryB\x11\n" +
+	"\x0foutput_location\"\xc6\x01\n" +
+	"\x11AggregationOutput\x12L\n" +
+	"\adataset\x18\x01 \x01(\v22.google.cloud.aiplatform.v1beta1.EvaluationDatasetR\adataset\x12c\n" +
+	"\x13aggregation_results\x18\x02 \x03(\v22.google.cloud.aiplatform.v1beta1.AggregationResultR\x12aggregationResults\"\xa9\x06\n" +
+	"\x11AggregationResult\x12p\n" +
+	"\x17pointwise_metric_result\x18\x05 \x01(\v26.google.cloud.aiplatform.v1beta1.PointwiseMetricResultH\x00R\x15pointwiseMetricResult\x12m\n" +
+	"\x16pairwise_metric_result\x18\x06 \x01(\v25.google.cloud.aiplatform.v1beta1.PairwiseMetricResultH\x00R\x14pairwiseMetricResult\x12q\n" +
+	"\x18exact_match_metric_value\x18\a \x01(\v26.google.cloud.aiplatform.v1beta1.ExactMatchMetricValueH\x00R\x15exactMatchMetricValue\x12^\n" +
+	"\x11bleu_metric_value\x18\b \x01(\v20.google.cloud.aiplatform.v1beta1.BleuMetricValueH\x00R\x0fbleuMetricValue\x12a\n" +
+	"\x12rouge_metric_value\x18\t \x01(\v21.google.cloud.aiplatform.v1beta1.RougeMetricValueH\x00R\x10rougeMetricValue\x12}\n" +
+	"\x1ccustom_code_execution_result\x18\n" +
+	" \x01(\v2:.google.cloud.aiplatform.v1beta1.CustomCodeExecutionResultH\x00R\x19customCodeExecutionResult\x12h\n" +
+	"\x12aggregation_metric\x18\x04 \x01(\x0e29.google.cloud.aiplatform.v1beta1.Metric.AggregationMetricR\x11aggregationMetricB\x14\n" +
+	"\x12aggregation_result\"\x9b\x01\n" +
+	"\x14PredefinedMetricSpec\x12.\n" +
+	"\x10metric_spec_name\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x0emetricSpecName\x12S\n" +
+	"\x16metric_spec_parameters\x18\x02 \x01(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x01R\x14metricSpecParameters\"\xe2\x02\n" +
+	"\x1aComputationBasedMetricSpec\x12u\n" +
+	"\x04type\x18\x01 \x01(\x0e2V.google.cloud.aiplatform.v1beta1.ComputationBasedMetricSpec.ComputationBasedMetricTypeB\x04\xe2A\x01\x02H\x00R\x04type\x88\x01\x01\x12B\n" +
+	"\n" +
+	"parameters\x18\x02 \x01(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x01H\x01R\n" +
 	"parameters\x88\x01\x01\"q\n" +
 	"\x1aComputationBasedMetricType\x12-\n" +
 	")COMPUTATION_BASED_METRIC_TYPE_UNSPECIFIED\x10\x00\x12\x0f\n" +
@@ -11184,749 +13113,775 @@ const file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDesc = ""
 	"\x04BLEU\x10\x02\x12\t\n" +
 	"\x05ROUGE\x10\x03B\a\n" +
 	"\x05_typeB\r\n" +
-	"\v_parameters\"\xf5\x04\n" +
+	"\v_parameters\"\xd9\x06\n" +
 	"\x12LLMBasedMetricSpec\x12*\n" +
-	"\x10rubric_group_key\x18\x04 \x01(\tH\x00R\x0erubricGroupKey\x12\x82\x01\n" +
-	"!predefined_rubric_generation_spec\x18\x06 \x01(\v25.google.cloud.aiplatform.v1beta1.PredefinedMetricSpecH\x00R\x1epredefinedRubricGenerationSpec\x12>\n" +
-	"\x16metric_prompt_template\x18\x01 \x01(\tB\x03\xe0A\x02H\x01R\x14metricPromptTemplate\x88\x01\x01\x127\n" +
-	"\x12system_instruction\x18\x02 \x01(\tB\x03\xe0A\x01H\x02R\x11systemInstruction\x88\x01\x01\x12p\n" +
-	"\x16judge_autorater_config\x18\x03 \x01(\v20.google.cloud.aiplatform.v1beta1.AutoraterConfigB\x03\xe0A\x01H\x03R\x14judgeAutoraterConfig\x88\x01\x01\x12N\n" +
-	"\x11additional_config\x18\a \x01(\v2\x17.google.protobuf.StructB\x03\xe0A\x01H\x04R\x10additionalConfig\x88\x01\x01B\x10\n" +
+	"\x10rubric_group_key\x18\x04 \x01(\tH\x00R\x0erubricGroupKey\x12m\n" +
+	"\x16rubric_generation_spec\x18\x05 \x01(\v25.google.cloud.aiplatform.v1beta1.RubricGenerationSpecH\x00R\x14rubricGenerationSpec\x12\x82\x01\n" +
+	"!predefined_rubric_generation_spec\x18\x06 \x01(\v25.google.cloud.aiplatform.v1beta1.PredefinedMetricSpecH\x00R\x1epredefinedRubricGenerationSpec\x12?\n" +
+	"\x16metric_prompt_template\x18\x01 \x01(\tB\x04\xe2A\x01\x02H\x01R\x14metricPromptTemplate\x88\x01\x01\x128\n" +
+	"\x12system_instruction\x18\x02 \x01(\tB\x04\xe2A\x01\x01H\x02R\x11systemInstruction\x88\x01\x01\x12q\n" +
+	"\x16judge_autorater_config\x18\x03 \x01(\v20.google.cloud.aiplatform.v1beta1.AutoraterConfigB\x04\xe2A\x01\x01H\x03R\x14judgeAutoraterConfig\x88\x01\x01\x12O\n" +
+	"\x11additional_config\x18\a \x01(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x01H\x04R\x10additionalConfig\x88\x01\x01\x12o\n" +
+	"\x14result_parser_config\x18\b \x01(\v27.google.cloud.aiplatform.v1beta1.EvaluationParserConfigB\x04\xe2A\x01\x01R\x12resultParserConfigB\x10\n" +
 	"\x0erubrics_sourceB\x19\n" +
 	"\x17_metric_prompt_templateB\x15\n" +
 	"\x13_system_instructionB\x19\n" +
 	"\x17_judge_autorater_configB\x14\n" +
-	"\x12_additional_config\"\xc0\x01\n" +
-	"\x0fExactMatchInput\x12U\n" +
-	"\vmetric_spec\x18\x01 \x01(\v2/.google.cloud.aiplatform.v1beta1.ExactMatchSpecB\x03\xe0A\x02R\n" +
-	"metricSpec\x12V\n" +
-	"\tinstances\x18\x02 \x03(\v23.google.cloud.aiplatform.v1beta1.ExactMatchInstanceB\x03\xe0A\x02R\tinstances\"\x83\x01\n" +
-	"\x12ExactMatchInstance\x12(\n" +
+	"\x12_additional_config\"m\n" +
+	"\x17CustomCodeExecutionSpec\x12:\n" +
+	"\x13evaluation_function\x18\x01 \x01(\tB\x04\xe2A\x01\x02H\x00R\x12evaluationFunction\x88\x01\x01B\x16\n" +
+	"\x14_evaluation_function\"\xc2\x01\n" +
+	"\x0fExactMatchInput\x12V\n" +
+	"\vmetric_spec\x18\x01 \x01(\v2/.google.cloud.aiplatform.v1beta1.ExactMatchSpecB\x04\xe2A\x01\x02R\n" +
+	"metricSpec\x12W\n" +
+	"\tinstances\x18\x02 \x03(\v23.google.cloud.aiplatform.v1beta1.ExactMatchInstanceB\x04\xe2A\x01\x02R\tinstances\"\x85\x01\n" +
+	"\x12ExactMatchInstance\x12)\n" +
 	"\n" +
-	"prediction\x18\x01 \x01(\tB\x03\xe0A\x02H\x00R\n" +
-	"prediction\x88\x01\x01\x12&\n" +
-	"\treference\x18\x02 \x01(\tB\x03\xe0A\x02H\x01R\treference\x88\x01\x01B\r\n" +
+	"prediction\x18\x01 \x01(\tB\x04\xe2A\x01\x02H\x00R\n" +
+	"prediction\x88\x01\x01\x12'\n" +
+	"\treference\x18\x02 \x01(\tB\x04\xe2A\x01\x02H\x01R\treference\x88\x01\x01B\r\n" +
 	"\v_predictionB\f\n" +
 	"\n" +
 	"_reference\"\x10\n" +
-	"\x0eExactMatchSpec\"\x8b\x01\n" +
-	"\x11ExactMatchResults\x12v\n" +
-	"\x19exact_match_metric_values\x18\x01 \x03(\v26.google.cloud.aiplatform.v1beta1.ExactMatchMetricValueB\x03\xe0A\x03R\x16exactMatchMetricValues\"A\n" +
-	"\x15ExactMatchMetricValue\x12\x1e\n" +
-	"\x05score\x18\x01 \x01(\x02B\x03\xe0A\x03H\x00R\x05score\x88\x01\x01B\b\n" +
-	"\x06_score\"\xae\x01\n" +
-	"\tBleuInput\x12O\n" +
-	"\vmetric_spec\x18\x01 \x01(\v2).google.cloud.aiplatform.v1beta1.BleuSpecB\x03\xe0A\x02R\n" +
-	"metricSpec\x12P\n" +
-	"\tinstances\x18\x02 \x03(\v2-.google.cloud.aiplatform.v1beta1.BleuInstanceB\x03\xe0A\x02R\tinstances\"}\n" +
-	"\fBleuInstance\x12(\n" +
-	"\n" +
-	"prediction\x18\x01 \x01(\tB\x03\xe0A\x02H\x00R\n" +
-	"prediction\x88\x01\x01\x12&\n" +
-	"\treference\x18\x02 \x01(\tB\x03\xe0A\x02H\x01R\treference\x88\x01\x01B\r\n" +
-	"\v_predictionB\f\n" +
-	"\n" +
-	"_reference\"?\n" +
-	"\bBleuSpec\x123\n" +
-	"\x13use_effective_order\x18\x01 \x01(\bB\x03\xe0A\x01R\x11useEffectiveOrder\"r\n" +
-	"\vBleuResults\x12c\n" +
-	"\x12bleu_metric_values\x18\x01 \x03(\v20.google.cloud.aiplatform.v1beta1.BleuMetricValueB\x03\xe0A\x03R\x10bleuMetricValues\";\n" +
-	"\x0fBleuMetricValue\x12\x1e\n" +
-	"\x05score\x18\x01 \x01(\x02B\x03\xe0A\x03H\x00R\x05score\x88\x01\x01B\b\n" +
-	"\x06_score\"\xb1\x01\n" +
-	"\n" +
-	"RougeInput\x12P\n" +
-	"\vmetric_spec\x18\x01 \x01(\v2*.google.cloud.aiplatform.v1beta1.RougeSpecB\x03\xe0A\x02R\n" +
+	"\x0eExactMatchSpec\"\x8c\x01\n" +
+	"\x11ExactMatchResults\x12w\n" +
+	"\x19exact_match_metric_values\x18\x01 \x03(\v26.google.cloud.aiplatform.v1beta1.ExactMatchMetricValueB\x04\xe2A\x01\x03R\x16exactMatchMetricValues\"B\n" +
+	"\x15ExactMatchMetricValue\x12\x1f\n" +
+	"\x05score\x18\x01 \x01(\x02B\x04\xe2A\x01\x03H\x00R\x05score\x88\x01\x01B\b\n" +
+	"\x06_score\"\xb0\x01\n" +
+	"\tBleuInput\x12P\n" +
+	"\vmetric_spec\x18\x01 \x01(\v2).google.cloud.aiplatform.v1beta1.BleuSpecB\x04\xe2A\x01\x02R\n" +
 	"metricSpec\x12Q\n" +
-	"\tinstances\x18\x02 \x03(\v2..google.cloud.aiplatform.v1beta1.RougeInstanceB\x03\xe0A\x02R\tinstances\"~\n" +
-	"\rRougeInstance\x12(\n" +
+	"\tinstances\x18\x02 \x03(\v2-.google.cloud.aiplatform.v1beta1.BleuInstanceB\x04\xe2A\x01\x02R\tinstances\"\x7f\n" +
+	"\fBleuInstance\x12)\n" +
 	"\n" +
-	"prediction\x18\x01 \x01(\tB\x03\xe0A\x02H\x00R\n" +
-	"prediction\x88\x01\x01\x12&\n" +
-	"\treference\x18\x02 \x01(\tB\x03\xe0A\x02H\x01R\treference\x88\x01\x01B\r\n" +
+	"prediction\x18\x01 \x01(\tB\x04\xe2A\x01\x02H\x00R\n" +
+	"prediction\x88\x01\x01\x12'\n" +
+	"\treference\x18\x02 \x01(\tB\x04\xe2A\x01\x02H\x01R\treference\x88\x01\x01B\r\n" +
 	"\v_predictionB\f\n" +
 	"\n" +
-	"_reference\"\x83\x01\n" +
-	"\tRougeSpec\x12\"\n" +
+	"_reference\"@\n" +
+	"\bBleuSpec\x124\n" +
+	"\x13use_effective_order\x18\x01 \x01(\bB\x04\xe2A\x01\x01R\x11useEffectiveOrder\"s\n" +
+	"\vBleuResults\x12d\n" +
+	"\x12bleu_metric_values\x18\x01 \x03(\v20.google.cloud.aiplatform.v1beta1.BleuMetricValueB\x04\xe2A\x01\x03R\x10bleuMetricValues\"<\n" +
+	"\x0fBleuMetricValue\x12\x1f\n" +
+	"\x05score\x18\x01 \x01(\x02B\x04\xe2A\x01\x03H\x00R\x05score\x88\x01\x01B\b\n" +
+	"\x06_score\"\xb3\x01\n" +
 	"\n" +
-	"rouge_type\x18\x01 \x01(\tB\x03\xe0A\x01R\trougeType\x12$\n" +
-	"\vuse_stemmer\x18\x02 \x01(\bB\x03\xe0A\x01R\n" +
-	"useStemmer\x12,\n" +
-	"\x0fsplit_summaries\x18\x03 \x01(\bB\x03\xe0A\x01R\x0esplitSummaries\"v\n" +
-	"\fRougeResults\x12f\n" +
-	"\x13rouge_metric_values\x18\x01 \x03(\v21.google.cloud.aiplatform.v1beta1.RougeMetricValueB\x03\xe0A\x03R\x11rougeMetricValues\"<\n" +
-	"\x10RougeMetricValue\x12\x1e\n" +
-	"\x05score\x18\x01 \x01(\x02B\x03\xe0A\x03H\x00R\x05score\x88\x01\x01B\b\n" +
-	"\x06_score\"\xbb\x01\n" +
-	"\x0eCoherenceInput\x12T\n" +
-	"\vmetric_spec\x18\x01 \x01(\v2..google.cloud.aiplatform.v1beta1.CoherenceSpecB\x03\xe0A\x02R\n" +
-	"metricSpec\x12S\n" +
-	"\binstance\x18\x02 \x01(\v22.google.cloud.aiplatform.v1beta1.CoherenceInstanceB\x03\xe0A\x02R\binstance\"L\n" +
-	"\x11CoherenceInstance\x12(\n" +
+	"RougeInput\x12Q\n" +
+	"\vmetric_spec\x18\x01 \x01(\v2*.google.cloud.aiplatform.v1beta1.RougeSpecB\x04\xe2A\x01\x02R\n" +
+	"metricSpec\x12R\n" +
+	"\tinstances\x18\x02 \x03(\v2..google.cloud.aiplatform.v1beta1.RougeInstanceB\x04\xe2A\x01\x02R\tinstances\"\x80\x01\n" +
+	"\rRougeInstance\x12)\n" +
 	"\n" +
-	"prediction\x18\x01 \x01(\tB\x03\xe0A\x02H\x00R\n" +
+	"prediction\x18\x01 \x01(\tB\x04\xe2A\x01\x02H\x00R\n" +
+	"prediction\x88\x01\x01\x12'\n" +
+	"\treference\x18\x02 \x01(\tB\x04\xe2A\x01\x02H\x01R\treference\x88\x01\x01B\r\n" +
+	"\v_predictionB\f\n" +
+	"\n" +
+	"_reference\"\x86\x01\n" +
+	"\tRougeSpec\x12#\n" +
+	"\n" +
+	"rouge_type\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\trougeType\x12%\n" +
+	"\vuse_stemmer\x18\x02 \x01(\bB\x04\xe2A\x01\x01R\n" +
+	"useStemmer\x12-\n" +
+	"\x0fsplit_summaries\x18\x03 \x01(\bB\x04\xe2A\x01\x01R\x0esplitSummaries\"w\n" +
+	"\fRougeResults\x12g\n" +
+	"\x13rouge_metric_values\x18\x01 \x03(\v21.google.cloud.aiplatform.v1beta1.RougeMetricValueB\x04\xe2A\x01\x03R\x11rougeMetricValues\"=\n" +
+	"\x10RougeMetricValue\x12\x1f\n" +
+	"\x05score\x18\x01 \x01(\x02B\x04\xe2A\x01\x03H\x00R\x05score\x88\x01\x01B\b\n" +
+	"\x06_score\"F\n" +
+	"\x19CustomCodeExecutionResult\x12\x1f\n" +
+	"\x05score\x18\x01 \x01(\x02B\x04\xe2A\x01\x03H\x00R\x05score\x88\x01\x01B\b\n" +
+	"\x06_score\"\xbd\x01\n" +
+	"\x0eCoherenceInput\x12U\n" +
+	"\vmetric_spec\x18\x01 \x01(\v2..google.cloud.aiplatform.v1beta1.CoherenceSpecB\x04\xe2A\x01\x02R\n" +
+	"metricSpec\x12T\n" +
+	"\binstance\x18\x02 \x01(\v22.google.cloud.aiplatform.v1beta1.CoherenceInstanceB\x04\xe2A\x01\x02R\binstance\"M\n" +
+	"\x11CoherenceInstance\x12)\n" +
+	"\n" +
+	"prediction\x18\x01 \x01(\tB\x04\xe2A\x01\x02H\x00R\n" +
 	"prediction\x88\x01\x01B\r\n" +
-	"\v_prediction\".\n" +
-	"\rCoherenceSpec\x12\x1d\n" +
-	"\aversion\x18\x01 \x01(\x05B\x03\xe0A\x01R\aversion\"\x9b\x01\n" +
-	"\x0fCoherenceResult\x12\x1e\n" +
-	"\x05score\x18\x01 \x01(\x02B\x03\xe0A\x03H\x00R\x05score\x88\x01\x01\x12%\n" +
-	"\vexplanation\x18\x02 \x01(\tB\x03\xe0A\x03R\vexplanation\x12(\n" +
+	"\v_prediction\"/\n" +
+	"\rCoherenceSpec\x12\x1e\n" +
+	"\aversion\x18\x01 \x01(\x05B\x04\xe2A\x01\x01R\aversion\"\x9e\x01\n" +
+	"\x0fCoherenceResult\x12\x1f\n" +
+	"\x05score\x18\x01 \x01(\x02B\x04\xe2A\x01\x03H\x00R\x05score\x88\x01\x01\x12&\n" +
+	"\vexplanation\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\vexplanation\x12)\n" +
 	"\n" +
-	"confidence\x18\x03 \x01(\x02B\x03\xe0A\x03H\x01R\n" +
+	"confidence\x18\x03 \x01(\x02B\x04\xe2A\x01\x03H\x01R\n" +
 	"confidence\x88\x01\x01B\b\n" +
 	"\x06_scoreB\r\n" +
-	"\v_confidence\"\xb5\x01\n" +
-	"\fFluencyInput\x12R\n" +
-	"\vmetric_spec\x18\x01 \x01(\v2,.google.cloud.aiplatform.v1beta1.FluencySpecB\x03\xe0A\x02R\n" +
-	"metricSpec\x12Q\n" +
-	"\binstance\x18\x02 \x01(\v20.google.cloud.aiplatform.v1beta1.FluencyInstanceB\x03\xe0A\x02R\binstance\"J\n" +
-	"\x0fFluencyInstance\x12(\n" +
+	"\v_confidence\"\xb7\x01\n" +
+	"\fFluencyInput\x12S\n" +
+	"\vmetric_spec\x18\x01 \x01(\v2,.google.cloud.aiplatform.v1beta1.FluencySpecB\x04\xe2A\x01\x02R\n" +
+	"metricSpec\x12R\n" +
+	"\binstance\x18\x02 \x01(\v20.google.cloud.aiplatform.v1beta1.FluencyInstanceB\x04\xe2A\x01\x02R\binstance\"K\n" +
+	"\x0fFluencyInstance\x12)\n" +
 	"\n" +
-	"prediction\x18\x01 \x01(\tB\x03\xe0A\x02H\x00R\n" +
+	"prediction\x18\x01 \x01(\tB\x04\xe2A\x01\x02H\x00R\n" +
+	"prediction\x88\x01\x01B\r\n" +
+	"\v_prediction\"-\n" +
+	"\vFluencySpec\x12\x1e\n" +
+	"\aversion\x18\x01 \x01(\x05B\x04\xe2A\x01\x01R\aversion\"\x9c\x01\n" +
+	"\rFluencyResult\x12\x1f\n" +
+	"\x05score\x18\x01 \x01(\x02B\x04\xe2A\x01\x03H\x00R\x05score\x88\x01\x01\x12&\n" +
+	"\vexplanation\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\vexplanation\x12)\n" +
+	"\n" +
+	"confidence\x18\x03 \x01(\x02B\x04\xe2A\x01\x03H\x01R\n" +
+	"confidence\x88\x01\x01B\b\n" +
+	"\x06_scoreB\r\n" +
+	"\v_confidence\"\xb4\x01\n" +
+	"\vSafetyInput\x12R\n" +
+	"\vmetric_spec\x18\x01 \x01(\v2+.google.cloud.aiplatform.v1beta1.SafetySpecB\x04\xe2A\x01\x02R\n" +
+	"metricSpec\x12Q\n" +
+	"\binstance\x18\x02 \x01(\v2/.google.cloud.aiplatform.v1beta1.SafetyInstanceB\x04\xe2A\x01\x02R\binstance\"J\n" +
+	"\x0eSafetyInstance\x12)\n" +
+	"\n" +
+	"prediction\x18\x01 \x01(\tB\x04\xe2A\x01\x02H\x00R\n" +
 	"prediction\x88\x01\x01B\r\n" +
 	"\v_prediction\",\n" +
-	"\vFluencySpec\x12\x1d\n" +
-	"\aversion\x18\x01 \x01(\x05B\x03\xe0A\x01R\aversion\"\x99\x01\n" +
-	"\rFluencyResult\x12\x1e\n" +
-	"\x05score\x18\x01 \x01(\x02B\x03\xe0A\x03H\x00R\x05score\x88\x01\x01\x12%\n" +
-	"\vexplanation\x18\x02 \x01(\tB\x03\xe0A\x03R\vexplanation\x12(\n" +
 	"\n" +
-	"confidence\x18\x03 \x01(\x02B\x03\xe0A\x03H\x01R\n" +
+	"SafetySpec\x12\x1e\n" +
+	"\aversion\x18\x01 \x01(\x05B\x04\xe2A\x01\x01R\aversion\"\x9b\x01\n" +
+	"\fSafetyResult\x12\x1f\n" +
+	"\x05score\x18\x01 \x01(\x02B\x04\xe2A\x01\x03H\x00R\x05score\x88\x01\x01\x12&\n" +
+	"\vexplanation\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\vexplanation\x12)\n" +
+	"\n" +
+	"confidence\x18\x03 \x01(\x02B\x04\xe2A\x01\x03H\x01R\n" +
 	"confidence\x88\x01\x01B\b\n" +
 	"\x06_scoreB\r\n" +
-	"\v_confidence\"\xb2\x01\n" +
-	"\vSafetyInput\x12Q\n" +
-	"\vmetric_spec\x18\x01 \x01(\v2+.google.cloud.aiplatform.v1beta1.SafetySpecB\x03\xe0A\x02R\n" +
-	"metricSpec\x12P\n" +
-	"\binstance\x18\x02 \x01(\v2/.google.cloud.aiplatform.v1beta1.SafetyInstanceB\x03\xe0A\x02R\binstance\"I\n" +
-	"\x0eSafetyInstance\x12(\n" +
+	"\v_confidence\"\xc6\x01\n" +
+	"\x11GroundednessInput\x12X\n" +
+	"\vmetric_spec\x18\x01 \x01(\v21.google.cloud.aiplatform.v1beta1.GroundednessSpecB\x04\xe2A\x01\x02R\n" +
+	"metricSpec\x12W\n" +
+	"\binstance\x18\x02 \x01(\v25.google.cloud.aiplatform.v1beta1.GroundednessInstanceB\x04\xe2A\x01\x02R\binstance\"\x81\x01\n" +
+	"\x14GroundednessInstance\x12)\n" +
 	"\n" +
-	"prediction\x18\x01 \x01(\tB\x03\xe0A\x02H\x00R\n" +
-	"prediction\x88\x01\x01B\r\n" +
-	"\v_prediction\"+\n" +
-	"\n" +
-	"SafetySpec\x12\x1d\n" +
-	"\aversion\x18\x01 \x01(\x05B\x03\xe0A\x01R\aversion\"\x98\x01\n" +
-	"\fSafetyResult\x12\x1e\n" +
-	"\x05score\x18\x01 \x01(\x02B\x03\xe0A\x03H\x00R\x05score\x88\x01\x01\x12%\n" +
-	"\vexplanation\x18\x02 \x01(\tB\x03\xe0A\x03R\vexplanation\x12(\n" +
-	"\n" +
-	"confidence\x18\x03 \x01(\x02B\x03\xe0A\x03H\x01R\n" +
-	"confidence\x88\x01\x01B\b\n" +
-	"\x06_scoreB\r\n" +
-	"\v_confidence\"\xc4\x01\n" +
-	"\x11GroundednessInput\x12W\n" +
-	"\vmetric_spec\x18\x01 \x01(\v21.google.cloud.aiplatform.v1beta1.GroundednessSpecB\x03\xe0A\x02R\n" +
-	"metricSpec\x12V\n" +
-	"\binstance\x18\x02 \x01(\v25.google.cloud.aiplatform.v1beta1.GroundednessInstanceB\x03\xe0A\x02R\binstance\"\x7f\n" +
-	"\x14GroundednessInstance\x12(\n" +
-	"\n" +
-	"prediction\x18\x01 \x01(\tB\x03\xe0A\x02H\x00R\n" +
-	"prediction\x88\x01\x01\x12\"\n" +
-	"\acontext\x18\x02 \x01(\tB\x03\xe0A\x02H\x01R\acontext\x88\x01\x01B\r\n" +
+	"prediction\x18\x01 \x01(\tB\x04\xe2A\x01\x02H\x00R\n" +
+	"prediction\x88\x01\x01\x12#\n" +
+	"\acontext\x18\x02 \x01(\tB\x04\xe2A\x01\x02H\x01R\acontext\x88\x01\x01B\r\n" +
 	"\v_predictionB\n" +
 	"\n" +
-	"\b_context\"1\n" +
-	"\x10GroundednessSpec\x12\x1d\n" +
-	"\aversion\x18\x01 \x01(\x05B\x03\xe0A\x01R\aversion\"\x9e\x01\n" +
-	"\x12GroundednessResult\x12\x1e\n" +
-	"\x05score\x18\x01 \x01(\x02B\x03\xe0A\x03H\x00R\x05score\x88\x01\x01\x12%\n" +
-	"\vexplanation\x18\x02 \x01(\tB\x03\xe0A\x03R\vexplanation\x12(\n" +
+	"\b_context\"2\n" +
+	"\x10GroundednessSpec\x12\x1e\n" +
+	"\aversion\x18\x01 \x01(\x05B\x04\xe2A\x01\x01R\aversion\"\xa1\x01\n" +
+	"\x12GroundednessResult\x12\x1f\n" +
+	"\x05score\x18\x01 \x01(\x02B\x04\xe2A\x01\x03H\x00R\x05score\x88\x01\x01\x12&\n" +
+	"\vexplanation\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\vexplanation\x12)\n" +
 	"\n" +
-	"confidence\x18\x03 \x01(\x02B\x03\xe0A\x03H\x01R\n" +
+	"confidence\x18\x03 \x01(\x02B\x04\xe2A\x01\x03H\x01R\n" +
 	"confidence\x88\x01\x01B\b\n" +
 	"\x06_scoreB\r\n" +
-	"\v_confidence\"\xc1\x01\n" +
-	"\x10FulfillmentInput\x12V\n" +
-	"\vmetric_spec\x18\x01 \x01(\v20.google.cloud.aiplatform.v1beta1.FulfillmentSpecB\x03\xe0A\x02R\n" +
-	"metricSpec\x12U\n" +
-	"\binstance\x18\x02 \x01(\v24.google.cloud.aiplatform.v1beta1.FulfillmentInstanceB\x03\xe0A\x02R\binstance\"\x8a\x01\n" +
-	"\x13FulfillmentInstance\x12(\n" +
+	"\v_confidence\"\xc3\x01\n" +
+	"\x10FulfillmentInput\x12W\n" +
+	"\vmetric_spec\x18\x01 \x01(\v20.google.cloud.aiplatform.v1beta1.FulfillmentSpecB\x04\xe2A\x01\x02R\n" +
+	"metricSpec\x12V\n" +
+	"\binstance\x18\x02 \x01(\v24.google.cloud.aiplatform.v1beta1.FulfillmentInstanceB\x04\xe2A\x01\x02R\binstance\"\x8c\x01\n" +
+	"\x13FulfillmentInstance\x12)\n" +
 	"\n" +
-	"prediction\x18\x01 \x01(\tB\x03\xe0A\x02H\x00R\n" +
-	"prediction\x88\x01\x01\x12*\n" +
-	"\vinstruction\x18\x02 \x01(\tB\x03\xe0A\x02H\x01R\vinstruction\x88\x01\x01B\r\n" +
+	"prediction\x18\x01 \x01(\tB\x04\xe2A\x01\x02H\x00R\n" +
+	"prediction\x88\x01\x01\x12+\n" +
+	"\vinstruction\x18\x02 \x01(\tB\x04\xe2A\x01\x02H\x01R\vinstruction\x88\x01\x01B\r\n" +
 	"\v_predictionB\x0e\n" +
-	"\f_instruction\"0\n" +
-	"\x0fFulfillmentSpec\x12\x1d\n" +
-	"\aversion\x18\x01 \x01(\x05B\x03\xe0A\x01R\aversion\"\x9d\x01\n" +
-	"\x11FulfillmentResult\x12\x1e\n" +
-	"\x05score\x18\x01 \x01(\x02B\x03\xe0A\x03H\x00R\x05score\x88\x01\x01\x12%\n" +
-	"\vexplanation\x18\x02 \x01(\tB\x03\xe0A\x03R\vexplanation\x12(\n" +
+	"\f_instruction\"1\n" +
+	"\x0fFulfillmentSpec\x12\x1e\n" +
+	"\aversion\x18\x01 \x01(\x05B\x04\xe2A\x01\x01R\aversion\"\xa0\x01\n" +
+	"\x11FulfillmentResult\x12\x1f\n" +
+	"\x05score\x18\x01 \x01(\x02B\x04\xe2A\x01\x03H\x00R\x05score\x88\x01\x01\x12&\n" +
+	"\vexplanation\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\vexplanation\x12)\n" +
 	"\n" +
-	"confidence\x18\x03 \x01(\x02B\x03\xe0A\x03H\x01R\n" +
+	"confidence\x18\x03 \x01(\x02B\x04\xe2A\x01\x03H\x01R\n" +
 	"confidence\x88\x01\x01B\b\n" +
 	"\x06_scoreB\r\n" +
-	"\v_confidence\"\xdc\x01\n" +
-	"\x19SummarizationQualityInput\x12_\n" +
-	"\vmetric_spec\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.SummarizationQualitySpecB\x03\xe0A\x02R\n" +
-	"metricSpec\x12^\n" +
-	"\binstance\x18\x02 \x01(\v2=.google.cloud.aiplatform.v1beta1.SummarizationQualityInstanceB\x03\xe0A\x02R\binstance\"\xf9\x01\n" +
-	"\x1cSummarizationQualityInstance\x12(\n" +
+	"\v_confidence\"\xde\x01\n" +
+	"\x19SummarizationQualityInput\x12`\n" +
+	"\vmetric_spec\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.SummarizationQualitySpecB\x04\xe2A\x01\x02R\n" +
+	"metricSpec\x12_\n" +
+	"\binstance\x18\x02 \x01(\v2=.google.cloud.aiplatform.v1beta1.SummarizationQualityInstanceB\x04\xe2A\x01\x02R\binstance\"\xfd\x01\n" +
+	"\x1cSummarizationQualityInstance\x12)\n" +
 	"\n" +
-	"prediction\x18\x01 \x01(\tB\x03\xe0A\x02H\x00R\n" +
-	"prediction\x88\x01\x01\x12&\n" +
-	"\treference\x18\x02 \x01(\tB\x03\xe0A\x01H\x01R\treference\x88\x01\x01\x12\"\n" +
-	"\acontext\x18\x03 \x01(\tB\x03\xe0A\x02H\x02R\acontext\x88\x01\x01\x12*\n" +
-	"\vinstruction\x18\x04 \x01(\tB\x03\xe0A\x02H\x03R\vinstruction\x88\x01\x01B\r\n" +
-	"\v_predictionB\f\n" +
-	"\n" +
-	"_referenceB\n" +
-	"\n" +
-	"\b_contextB\x0e\n" +
-	"\f_instruction\"c\n" +
-	"\x18SummarizationQualitySpec\x12(\n" +
-	"\ruse_reference\x18\x01 \x01(\bB\x03\xe0A\x01R\fuseReference\x12\x1d\n" +
-	"\aversion\x18\x02 \x01(\x05B\x03\xe0A\x01R\aversion\"\xa6\x01\n" +
-	"\x1aSummarizationQualityResult\x12\x1e\n" +
-	"\x05score\x18\x01 \x01(\x02B\x03\xe0A\x03H\x00R\x05score\x88\x01\x01\x12%\n" +
-	"\vexplanation\x18\x02 \x01(\tB\x03\xe0A\x03R\vexplanation\x12(\n" +
-	"\n" +
-	"confidence\x18\x03 \x01(\x02B\x03\xe0A\x03H\x01R\n" +
-	"confidence\x88\x01\x01B\b\n" +
-	"\x06_scoreB\r\n" +
-	"\v_confidence\"\xf4\x01\n" +
-	"!PairwiseSummarizationQualityInput\x12g\n" +
-	"\vmetric_spec\x18\x01 \x01(\v2A.google.cloud.aiplatform.v1beta1.PairwiseSummarizationQualitySpecB\x03\xe0A\x02R\n" +
-	"metricSpec\x12f\n" +
-	"\binstance\x18\x02 \x01(\v2E.google.cloud.aiplatform.v1beta1.PairwiseSummarizationQualityInstanceB\x03\xe0A\x02R\binstance\"\xd4\x02\n" +
-	"$PairwiseSummarizationQualityInstance\x12(\n" +
-	"\n" +
-	"prediction\x18\x01 \x01(\tB\x03\xe0A\x02H\x00R\n" +
-	"prediction\x88\x01\x01\x129\n" +
-	"\x13baseline_prediction\x18\x02 \x01(\tB\x03\xe0A\x02H\x01R\x12baselinePrediction\x88\x01\x01\x12&\n" +
-	"\treference\x18\x03 \x01(\tB\x03\xe0A\x01H\x02R\treference\x88\x01\x01\x12\"\n" +
-	"\acontext\x18\x04 \x01(\tB\x03\xe0A\x02H\x03R\acontext\x88\x01\x01\x12*\n" +
-	"\vinstruction\x18\x05 \x01(\tB\x03\xe0A\x02H\x04R\vinstruction\x88\x01\x01B\r\n" +
-	"\v_predictionB\x16\n" +
-	"\x14_baseline_predictionB\f\n" +
-	"\n" +
-	"_referenceB\n" +
-	"\n" +
-	"\b_contextB\x0e\n" +
-	"\f_instruction\"k\n" +
-	" PairwiseSummarizationQualitySpec\x12(\n" +
-	"\ruse_reference\x18\x01 \x01(\bB\x03\xe0A\x01R\fuseReference\x12\x1d\n" +
-	"\aversion\x18\x02 \x01(\x05B\x03\xe0A\x01R\aversion\"\xe3\x01\n" +
-	"\"PairwiseSummarizationQualityResult\x12]\n" +
-	"\x0fpairwise_choice\x18\x01 \x01(\x0e2/.google.cloud.aiplatform.v1beta1.PairwiseChoiceB\x03\xe0A\x03R\x0epairwiseChoice\x12%\n" +
-	"\vexplanation\x18\x02 \x01(\tB\x03\xe0A\x03R\vexplanation\x12(\n" +
-	"\n" +
-	"confidence\x18\x03 \x01(\x02B\x03\xe0A\x03H\x00R\n" +
-	"confidence\x88\x01\x01B\r\n" +
-	"\v_confidence\"\xe8\x01\n" +
-	"\x1dSummarizationHelpfulnessInput\x12c\n" +
-	"\vmetric_spec\x18\x01 \x01(\v2=.google.cloud.aiplatform.v1beta1.SummarizationHelpfulnessSpecB\x03\xe0A\x02R\n" +
-	"metricSpec\x12b\n" +
-	"\binstance\x18\x02 \x01(\v2A.google.cloud.aiplatform.v1beta1.SummarizationHelpfulnessInstanceB\x03\xe0A\x02R\binstance\"\xfd\x01\n" +
-	" SummarizationHelpfulnessInstance\x12(\n" +
-	"\n" +
-	"prediction\x18\x01 \x01(\tB\x03\xe0A\x02H\x00R\n" +
-	"prediction\x88\x01\x01\x12&\n" +
-	"\treference\x18\x02 \x01(\tB\x03\xe0A\x01H\x01R\treference\x88\x01\x01\x12\"\n" +
-	"\acontext\x18\x03 \x01(\tB\x03\xe0A\x02H\x02R\acontext\x88\x01\x01\x12*\n" +
-	"\vinstruction\x18\x04 \x01(\tB\x03\xe0A\x01H\x03R\vinstruction\x88\x01\x01B\r\n" +
-	"\v_predictionB\f\n" +
-	"\n" +
-	"_referenceB\n" +
-	"\n" +
-	"\b_contextB\x0e\n" +
-	"\f_instruction\"g\n" +
-	"\x1cSummarizationHelpfulnessSpec\x12(\n" +
-	"\ruse_reference\x18\x01 \x01(\bB\x03\xe0A\x01R\fuseReference\x12\x1d\n" +
-	"\aversion\x18\x02 \x01(\x05B\x03\xe0A\x01R\aversion\"\xaa\x01\n" +
-	"\x1eSummarizationHelpfulnessResult\x12\x1e\n" +
-	"\x05score\x18\x01 \x01(\x02B\x03\xe0A\x03H\x00R\x05score\x88\x01\x01\x12%\n" +
-	"\vexplanation\x18\x02 \x01(\tB\x03\xe0A\x03R\vexplanation\x12(\n" +
-	"\n" +
-	"confidence\x18\x03 \x01(\x02B\x03\xe0A\x03H\x01R\n" +
-	"confidence\x88\x01\x01B\b\n" +
-	"\x06_scoreB\r\n" +
-	"\v_confidence\"\xe2\x01\n" +
-	"\x1bSummarizationVerbosityInput\x12a\n" +
-	"\vmetric_spec\x18\x01 \x01(\v2;.google.cloud.aiplatform.v1beta1.SummarizationVerbositySpecB\x03\xe0A\x02R\n" +
-	"metricSpec\x12`\n" +
-	"\binstance\x18\x02 \x01(\v2?.google.cloud.aiplatform.v1beta1.SummarizationVerbosityInstanceB\x03\xe0A\x02R\binstance\"\xfb\x01\n" +
-	"\x1eSummarizationVerbosityInstance\x12(\n" +
-	"\n" +
-	"prediction\x18\x01 \x01(\tB\x03\xe0A\x02H\x00R\n" +
-	"prediction\x88\x01\x01\x12&\n" +
-	"\treference\x18\x02 \x01(\tB\x03\xe0A\x01H\x01R\treference\x88\x01\x01\x12\"\n" +
-	"\acontext\x18\x03 \x01(\tB\x03\xe0A\x02H\x02R\acontext\x88\x01\x01\x12*\n" +
-	"\vinstruction\x18\x04 \x01(\tB\x03\xe0A\x01H\x03R\vinstruction\x88\x01\x01B\r\n" +
+	"prediction\x18\x01 \x01(\tB\x04\xe2A\x01\x02H\x00R\n" +
+	"prediction\x88\x01\x01\x12'\n" +
+	"\treference\x18\x02 \x01(\tB\x04\xe2A\x01\x01H\x01R\treference\x88\x01\x01\x12#\n" +
+	"\acontext\x18\x03 \x01(\tB\x04\xe2A\x01\x02H\x02R\acontext\x88\x01\x01\x12+\n" +
+	"\vinstruction\x18\x04 \x01(\tB\x04\xe2A\x01\x02H\x03R\vinstruction\x88\x01\x01B\r\n" +
 	"\v_predictionB\f\n" +
 	"\n" +
 	"_referenceB\n" +
 	"\n" +
 	"\b_contextB\x0e\n" +
 	"\f_instruction\"e\n" +
-	"\x1aSummarizationVerbositySpec\x12(\n" +
-	"\ruse_reference\x18\x01 \x01(\bB\x03\xe0A\x01R\fuseReference\x12\x1d\n" +
-	"\aversion\x18\x02 \x01(\x05B\x03\xe0A\x01R\aversion\"\xa8\x01\n" +
-	"\x1cSummarizationVerbosityResult\x12\x1e\n" +
-	"\x05score\x18\x01 \x01(\x02B\x03\xe0A\x03H\x00R\x05score\x88\x01\x01\x12%\n" +
-	"\vexplanation\x18\x02 \x01(\tB\x03\xe0A\x03R\vexplanation\x12(\n" +
+	"\x18SummarizationQualitySpec\x12)\n" +
+	"\ruse_reference\x18\x01 \x01(\bB\x04\xe2A\x01\x01R\fuseReference\x12\x1e\n" +
+	"\aversion\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\aversion\"\xa9\x01\n" +
+	"\x1aSummarizationQualityResult\x12\x1f\n" +
+	"\x05score\x18\x01 \x01(\x02B\x04\xe2A\x01\x03H\x00R\x05score\x88\x01\x01\x12&\n" +
+	"\vexplanation\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\vexplanation\x12)\n" +
 	"\n" +
-	"confidence\x18\x03 \x01(\x02B\x03\xe0A\x03H\x01R\n" +
+	"confidence\x18\x03 \x01(\x02B\x04\xe2A\x01\x03H\x01R\n" +
 	"confidence\x88\x01\x01B\b\n" +
 	"\x06_scoreB\r\n" +
-	"\v_confidence\"\xe8\x01\n" +
-	"\x1dQuestionAnsweringQualityInput\x12c\n" +
-	"\vmetric_spec\x18\x01 \x01(\v2=.google.cloud.aiplatform.v1beta1.QuestionAnsweringQualitySpecB\x03\xe0A\x02R\n" +
-	"metricSpec\x12b\n" +
-	"\binstance\x18\x02 \x01(\v2A.google.cloud.aiplatform.v1beta1.QuestionAnsweringQualityInstanceB\x03\xe0A\x02R\binstance\"\xfd\x01\n" +
-	" QuestionAnsweringQualityInstance\x12(\n" +
+	"\v_confidence\"\xf6\x01\n" +
+	"!PairwiseSummarizationQualityInput\x12h\n" +
+	"\vmetric_spec\x18\x01 \x01(\v2A.google.cloud.aiplatform.v1beta1.PairwiseSummarizationQualitySpecB\x04\xe2A\x01\x02R\n" +
+	"metricSpec\x12g\n" +
+	"\binstance\x18\x02 \x01(\v2E.google.cloud.aiplatform.v1beta1.PairwiseSummarizationQualityInstanceB\x04\xe2A\x01\x02R\binstance\"\xd9\x02\n" +
+	"$PairwiseSummarizationQualityInstance\x12)\n" +
 	"\n" +
-	"prediction\x18\x01 \x01(\tB\x03\xe0A\x02H\x00R\n" +
-	"prediction\x88\x01\x01\x12&\n" +
-	"\treference\x18\x02 \x01(\tB\x03\xe0A\x01H\x01R\treference\x88\x01\x01\x12\"\n" +
-	"\acontext\x18\x03 \x01(\tB\x03\xe0A\x02H\x02R\acontext\x88\x01\x01\x12*\n" +
-	"\vinstruction\x18\x04 \x01(\tB\x03\xe0A\x02H\x03R\vinstruction\x88\x01\x01B\r\n" +
-	"\v_predictionB\f\n" +
-	"\n" +
-	"_referenceB\n" +
-	"\n" +
-	"\b_contextB\x0e\n" +
-	"\f_instruction\"g\n" +
-	"\x1cQuestionAnsweringQualitySpec\x12(\n" +
-	"\ruse_reference\x18\x01 \x01(\bB\x03\xe0A\x01R\fuseReference\x12\x1d\n" +
-	"\aversion\x18\x02 \x01(\x05B\x03\xe0A\x01R\aversion\"\xaa\x01\n" +
-	"\x1eQuestionAnsweringQualityResult\x12\x1e\n" +
-	"\x05score\x18\x01 \x01(\x02B\x03\xe0A\x03H\x00R\x05score\x88\x01\x01\x12%\n" +
-	"\vexplanation\x18\x02 \x01(\tB\x03\xe0A\x03R\vexplanation\x12(\n" +
-	"\n" +
-	"confidence\x18\x03 \x01(\x02B\x03\xe0A\x03H\x01R\n" +
-	"confidence\x88\x01\x01B\b\n" +
-	"\x06_scoreB\r\n" +
-	"\v_confidence\"\x80\x02\n" +
-	"%PairwiseQuestionAnsweringQualityInput\x12k\n" +
-	"\vmetric_spec\x18\x01 \x01(\v2E.google.cloud.aiplatform.v1beta1.PairwiseQuestionAnsweringQualitySpecB\x03\xe0A\x02R\n" +
-	"metricSpec\x12j\n" +
-	"\binstance\x18\x02 \x01(\v2I.google.cloud.aiplatform.v1beta1.PairwiseQuestionAnsweringQualityInstanceB\x03\xe0A\x02R\binstance\"\xd8\x02\n" +
-	"(PairwiseQuestionAnsweringQualityInstance\x12(\n" +
-	"\n" +
-	"prediction\x18\x01 \x01(\tB\x03\xe0A\x02H\x00R\n" +
-	"prediction\x88\x01\x01\x129\n" +
-	"\x13baseline_prediction\x18\x02 \x01(\tB\x03\xe0A\x02H\x01R\x12baselinePrediction\x88\x01\x01\x12&\n" +
-	"\treference\x18\x03 \x01(\tB\x03\xe0A\x01H\x02R\treference\x88\x01\x01\x12\"\n" +
-	"\acontext\x18\x04 \x01(\tB\x03\xe0A\x02H\x03R\acontext\x88\x01\x01\x12*\n" +
-	"\vinstruction\x18\x05 \x01(\tB\x03\xe0A\x02H\x04R\vinstruction\x88\x01\x01B\r\n" +
+	"prediction\x18\x01 \x01(\tB\x04\xe2A\x01\x02H\x00R\n" +
+	"prediction\x88\x01\x01\x12:\n" +
+	"\x13baseline_prediction\x18\x02 \x01(\tB\x04\xe2A\x01\x02H\x01R\x12baselinePrediction\x88\x01\x01\x12'\n" +
+	"\treference\x18\x03 \x01(\tB\x04\xe2A\x01\x01H\x02R\treference\x88\x01\x01\x12#\n" +
+	"\acontext\x18\x04 \x01(\tB\x04\xe2A\x01\x02H\x03R\acontext\x88\x01\x01\x12+\n" +
+	"\vinstruction\x18\x05 \x01(\tB\x04\xe2A\x01\x02H\x04R\vinstruction\x88\x01\x01B\r\n" +
 	"\v_predictionB\x16\n" +
 	"\x14_baseline_predictionB\f\n" +
 	"\n" +
 	"_referenceB\n" +
 	"\n" +
 	"\b_contextB\x0e\n" +
-	"\f_instruction\"o\n" +
-	"$PairwiseQuestionAnsweringQualitySpec\x12(\n" +
-	"\ruse_reference\x18\x01 \x01(\bB\x03\xe0A\x01R\fuseReference\x12\x1d\n" +
-	"\aversion\x18\x02 \x01(\x05B\x03\xe0A\x01R\aversion\"\xe7\x01\n" +
-	"&PairwiseQuestionAnsweringQualityResult\x12]\n" +
-	"\x0fpairwise_choice\x18\x01 \x01(\x0e2/.google.cloud.aiplatform.v1beta1.PairwiseChoiceB\x03\xe0A\x03R\x0epairwiseChoice\x12%\n" +
-	"\vexplanation\x18\x02 \x01(\tB\x03\xe0A\x03R\vexplanation\x12(\n" +
+	"\f_instruction\"m\n" +
+	" PairwiseSummarizationQualitySpec\x12)\n" +
+	"\ruse_reference\x18\x01 \x01(\bB\x04\xe2A\x01\x01R\fuseReference\x12\x1e\n" +
+	"\aversion\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\aversion\"\xe6\x01\n" +
+	"\"PairwiseSummarizationQualityResult\x12^\n" +
+	"\x0fpairwise_choice\x18\x01 \x01(\x0e2/.google.cloud.aiplatform.v1beta1.PairwiseChoiceB\x04\xe2A\x01\x03R\x0epairwiseChoice\x12&\n" +
+	"\vexplanation\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\vexplanation\x12)\n" +
 	"\n" +
-	"confidence\x18\x03 \x01(\x02B\x03\xe0A\x03H\x00R\n" +
+	"confidence\x18\x03 \x01(\x02B\x04\xe2A\x01\x03H\x00R\n" +
 	"confidence\x88\x01\x01B\r\n" +
-	"\v_confidence\"\xee\x01\n" +
-	"\x1fQuestionAnsweringRelevanceInput\x12e\n" +
-	"\vmetric_spec\x18\x01 \x01(\v2?.google.cloud.aiplatform.v1beta1.QuestionAnsweringRelevanceSpecB\x03\xe0A\x02R\n" +
-	"metricSpec\x12d\n" +
-	"\binstance\x18\x02 \x01(\v2C.google.cloud.aiplatform.v1beta1.QuestionAnsweringRelevanceInstanceB\x03\xe0A\x02R\binstance\"\xff\x01\n" +
-	"\"QuestionAnsweringRelevanceInstance\x12(\n" +
+	"\v_confidence\"\xea\x01\n" +
+	"\x1dSummarizationHelpfulnessInput\x12d\n" +
+	"\vmetric_spec\x18\x01 \x01(\v2=.google.cloud.aiplatform.v1beta1.SummarizationHelpfulnessSpecB\x04\xe2A\x01\x02R\n" +
+	"metricSpec\x12c\n" +
+	"\binstance\x18\x02 \x01(\v2A.google.cloud.aiplatform.v1beta1.SummarizationHelpfulnessInstanceB\x04\xe2A\x01\x02R\binstance\"\x81\x02\n" +
+	" SummarizationHelpfulnessInstance\x12)\n" +
 	"\n" +
-	"prediction\x18\x01 \x01(\tB\x03\xe0A\x02H\x00R\n" +
-	"prediction\x88\x01\x01\x12&\n" +
-	"\treference\x18\x02 \x01(\tB\x03\xe0A\x01H\x01R\treference\x88\x01\x01\x12\"\n" +
-	"\acontext\x18\x03 \x01(\tB\x03\xe0A\x01H\x02R\acontext\x88\x01\x01\x12*\n" +
-	"\vinstruction\x18\x04 \x01(\tB\x03\xe0A\x02H\x03R\vinstruction\x88\x01\x01B\r\n" +
+	"prediction\x18\x01 \x01(\tB\x04\xe2A\x01\x02H\x00R\n" +
+	"prediction\x88\x01\x01\x12'\n" +
+	"\treference\x18\x02 \x01(\tB\x04\xe2A\x01\x01H\x01R\treference\x88\x01\x01\x12#\n" +
+	"\acontext\x18\x03 \x01(\tB\x04\xe2A\x01\x02H\x02R\acontext\x88\x01\x01\x12+\n" +
+	"\vinstruction\x18\x04 \x01(\tB\x04\xe2A\x01\x01H\x03R\vinstruction\x88\x01\x01B\r\n" +
 	"\v_predictionB\f\n" +
 	"\n" +
 	"_referenceB\n" +
 	"\n" +
 	"\b_contextB\x0e\n" +
 	"\f_instruction\"i\n" +
-	"\x1eQuestionAnsweringRelevanceSpec\x12(\n" +
-	"\ruse_reference\x18\x01 \x01(\bB\x03\xe0A\x01R\fuseReference\x12\x1d\n" +
-	"\aversion\x18\x02 \x01(\x05B\x03\xe0A\x01R\aversion\"\xac\x01\n" +
-	" QuestionAnsweringRelevanceResult\x12\x1e\n" +
-	"\x05score\x18\x01 \x01(\x02B\x03\xe0A\x03H\x00R\x05score\x88\x01\x01\x12%\n" +
-	"\vexplanation\x18\x02 \x01(\tB\x03\xe0A\x03R\vexplanation\x12(\n" +
+	"\x1cSummarizationHelpfulnessSpec\x12)\n" +
+	"\ruse_reference\x18\x01 \x01(\bB\x04\xe2A\x01\x01R\fuseReference\x12\x1e\n" +
+	"\aversion\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\aversion\"\xad\x01\n" +
+	"\x1eSummarizationHelpfulnessResult\x12\x1f\n" +
+	"\x05score\x18\x01 \x01(\x02B\x04\xe2A\x01\x03H\x00R\x05score\x88\x01\x01\x12&\n" +
+	"\vexplanation\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\vexplanation\x12)\n" +
 	"\n" +
-	"confidence\x18\x03 \x01(\x02B\x03\xe0A\x03H\x01R\n" +
+	"confidence\x18\x03 \x01(\x02B\x04\xe2A\x01\x03H\x01R\n" +
 	"confidence\x88\x01\x01B\b\n" +
 	"\x06_scoreB\r\n" +
-	"\v_confidence\"\xf4\x01\n" +
-	"!QuestionAnsweringHelpfulnessInput\x12g\n" +
-	"\vmetric_spec\x18\x01 \x01(\v2A.google.cloud.aiplatform.v1beta1.QuestionAnsweringHelpfulnessSpecB\x03\xe0A\x02R\n" +
-	"metricSpec\x12f\n" +
-	"\binstance\x18\x02 \x01(\v2E.google.cloud.aiplatform.v1beta1.QuestionAnsweringHelpfulnessInstanceB\x03\xe0A\x02R\binstance\"\x81\x02\n" +
-	"$QuestionAnsweringHelpfulnessInstance\x12(\n" +
+	"\v_confidence\"\xe4\x01\n" +
+	"\x1bSummarizationVerbosityInput\x12b\n" +
+	"\vmetric_spec\x18\x01 \x01(\v2;.google.cloud.aiplatform.v1beta1.SummarizationVerbositySpecB\x04\xe2A\x01\x02R\n" +
+	"metricSpec\x12a\n" +
+	"\binstance\x18\x02 \x01(\v2?.google.cloud.aiplatform.v1beta1.SummarizationVerbosityInstanceB\x04\xe2A\x01\x02R\binstance\"\xff\x01\n" +
+	"\x1eSummarizationVerbosityInstance\x12)\n" +
 	"\n" +
-	"prediction\x18\x01 \x01(\tB\x03\xe0A\x02H\x00R\n" +
-	"prediction\x88\x01\x01\x12&\n" +
-	"\treference\x18\x02 \x01(\tB\x03\xe0A\x01H\x01R\treference\x88\x01\x01\x12\"\n" +
-	"\acontext\x18\x03 \x01(\tB\x03\xe0A\x01H\x02R\acontext\x88\x01\x01\x12*\n" +
-	"\vinstruction\x18\x04 \x01(\tB\x03\xe0A\x02H\x03R\vinstruction\x88\x01\x01B\r\n" +
+	"prediction\x18\x01 \x01(\tB\x04\xe2A\x01\x02H\x00R\n" +
+	"prediction\x88\x01\x01\x12'\n" +
+	"\treference\x18\x02 \x01(\tB\x04\xe2A\x01\x01H\x01R\treference\x88\x01\x01\x12#\n" +
+	"\acontext\x18\x03 \x01(\tB\x04\xe2A\x01\x02H\x02R\acontext\x88\x01\x01\x12+\n" +
+	"\vinstruction\x18\x04 \x01(\tB\x04\xe2A\x01\x01H\x03R\vinstruction\x88\x01\x01B\r\n" +
+	"\v_predictionB\f\n" +
+	"\n" +
+	"_referenceB\n" +
+	"\n" +
+	"\b_contextB\x0e\n" +
+	"\f_instruction\"g\n" +
+	"\x1aSummarizationVerbositySpec\x12)\n" +
+	"\ruse_reference\x18\x01 \x01(\bB\x04\xe2A\x01\x01R\fuseReference\x12\x1e\n" +
+	"\aversion\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\aversion\"\xab\x01\n" +
+	"\x1cSummarizationVerbosityResult\x12\x1f\n" +
+	"\x05score\x18\x01 \x01(\x02B\x04\xe2A\x01\x03H\x00R\x05score\x88\x01\x01\x12&\n" +
+	"\vexplanation\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\vexplanation\x12)\n" +
+	"\n" +
+	"confidence\x18\x03 \x01(\x02B\x04\xe2A\x01\x03H\x01R\n" +
+	"confidence\x88\x01\x01B\b\n" +
+	"\x06_scoreB\r\n" +
+	"\v_confidence\"\xea\x01\n" +
+	"\x1dQuestionAnsweringQualityInput\x12d\n" +
+	"\vmetric_spec\x18\x01 \x01(\v2=.google.cloud.aiplatform.v1beta1.QuestionAnsweringQualitySpecB\x04\xe2A\x01\x02R\n" +
+	"metricSpec\x12c\n" +
+	"\binstance\x18\x02 \x01(\v2A.google.cloud.aiplatform.v1beta1.QuestionAnsweringQualityInstanceB\x04\xe2A\x01\x02R\binstance\"\x81\x02\n" +
+	" QuestionAnsweringQualityInstance\x12)\n" +
+	"\n" +
+	"prediction\x18\x01 \x01(\tB\x04\xe2A\x01\x02H\x00R\n" +
+	"prediction\x88\x01\x01\x12'\n" +
+	"\treference\x18\x02 \x01(\tB\x04\xe2A\x01\x01H\x01R\treference\x88\x01\x01\x12#\n" +
+	"\acontext\x18\x03 \x01(\tB\x04\xe2A\x01\x02H\x02R\acontext\x88\x01\x01\x12+\n" +
+	"\vinstruction\x18\x04 \x01(\tB\x04\xe2A\x01\x02H\x03R\vinstruction\x88\x01\x01B\r\n" +
+	"\v_predictionB\f\n" +
+	"\n" +
+	"_referenceB\n" +
+	"\n" +
+	"\b_contextB\x0e\n" +
+	"\f_instruction\"i\n" +
+	"\x1cQuestionAnsweringQualitySpec\x12)\n" +
+	"\ruse_reference\x18\x01 \x01(\bB\x04\xe2A\x01\x01R\fuseReference\x12\x1e\n" +
+	"\aversion\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\aversion\"\xad\x01\n" +
+	"\x1eQuestionAnsweringQualityResult\x12\x1f\n" +
+	"\x05score\x18\x01 \x01(\x02B\x04\xe2A\x01\x03H\x00R\x05score\x88\x01\x01\x12&\n" +
+	"\vexplanation\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\vexplanation\x12)\n" +
+	"\n" +
+	"confidence\x18\x03 \x01(\x02B\x04\xe2A\x01\x03H\x01R\n" +
+	"confidence\x88\x01\x01B\b\n" +
+	"\x06_scoreB\r\n" +
+	"\v_confidence\"\x82\x02\n" +
+	"%PairwiseQuestionAnsweringQualityInput\x12l\n" +
+	"\vmetric_spec\x18\x01 \x01(\v2E.google.cloud.aiplatform.v1beta1.PairwiseQuestionAnsweringQualitySpecB\x04\xe2A\x01\x02R\n" +
+	"metricSpec\x12k\n" +
+	"\binstance\x18\x02 \x01(\v2I.google.cloud.aiplatform.v1beta1.PairwiseQuestionAnsweringQualityInstanceB\x04\xe2A\x01\x02R\binstance\"\xdd\x02\n" +
+	"(PairwiseQuestionAnsweringQualityInstance\x12)\n" +
+	"\n" +
+	"prediction\x18\x01 \x01(\tB\x04\xe2A\x01\x02H\x00R\n" +
+	"prediction\x88\x01\x01\x12:\n" +
+	"\x13baseline_prediction\x18\x02 \x01(\tB\x04\xe2A\x01\x02H\x01R\x12baselinePrediction\x88\x01\x01\x12'\n" +
+	"\treference\x18\x03 \x01(\tB\x04\xe2A\x01\x01H\x02R\treference\x88\x01\x01\x12#\n" +
+	"\acontext\x18\x04 \x01(\tB\x04\xe2A\x01\x02H\x03R\acontext\x88\x01\x01\x12+\n" +
+	"\vinstruction\x18\x05 \x01(\tB\x04\xe2A\x01\x02H\x04R\vinstruction\x88\x01\x01B\r\n" +
+	"\v_predictionB\x16\n" +
+	"\x14_baseline_predictionB\f\n" +
+	"\n" +
+	"_referenceB\n" +
+	"\n" +
+	"\b_contextB\x0e\n" +
+	"\f_instruction\"q\n" +
+	"$PairwiseQuestionAnsweringQualitySpec\x12)\n" +
+	"\ruse_reference\x18\x01 \x01(\bB\x04\xe2A\x01\x01R\fuseReference\x12\x1e\n" +
+	"\aversion\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\aversion\"\xea\x01\n" +
+	"&PairwiseQuestionAnsweringQualityResult\x12^\n" +
+	"\x0fpairwise_choice\x18\x01 \x01(\x0e2/.google.cloud.aiplatform.v1beta1.PairwiseChoiceB\x04\xe2A\x01\x03R\x0epairwiseChoice\x12&\n" +
+	"\vexplanation\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\vexplanation\x12)\n" +
+	"\n" +
+	"confidence\x18\x03 \x01(\x02B\x04\xe2A\x01\x03H\x00R\n" +
+	"confidence\x88\x01\x01B\r\n" +
+	"\v_confidence\"\xf0\x01\n" +
+	"\x1fQuestionAnsweringRelevanceInput\x12f\n" +
+	"\vmetric_spec\x18\x01 \x01(\v2?.google.cloud.aiplatform.v1beta1.QuestionAnsweringRelevanceSpecB\x04\xe2A\x01\x02R\n" +
+	"metricSpec\x12e\n" +
+	"\binstance\x18\x02 \x01(\v2C.google.cloud.aiplatform.v1beta1.QuestionAnsweringRelevanceInstanceB\x04\xe2A\x01\x02R\binstance\"\x83\x02\n" +
+	"\"QuestionAnsweringRelevanceInstance\x12)\n" +
+	"\n" +
+	"prediction\x18\x01 \x01(\tB\x04\xe2A\x01\x02H\x00R\n" +
+	"prediction\x88\x01\x01\x12'\n" +
+	"\treference\x18\x02 \x01(\tB\x04\xe2A\x01\x01H\x01R\treference\x88\x01\x01\x12#\n" +
+	"\acontext\x18\x03 \x01(\tB\x04\xe2A\x01\x01H\x02R\acontext\x88\x01\x01\x12+\n" +
+	"\vinstruction\x18\x04 \x01(\tB\x04\xe2A\x01\x02H\x03R\vinstruction\x88\x01\x01B\r\n" +
 	"\v_predictionB\f\n" +
 	"\n" +
 	"_referenceB\n" +
 	"\n" +
 	"\b_contextB\x0e\n" +
 	"\f_instruction\"k\n" +
-	" QuestionAnsweringHelpfulnessSpec\x12(\n" +
-	"\ruse_reference\x18\x01 \x01(\bB\x03\xe0A\x01R\fuseReference\x12\x1d\n" +
-	"\aversion\x18\x02 \x01(\x05B\x03\xe0A\x01R\aversion\"\xae\x01\n" +
-	"\"QuestionAnsweringHelpfulnessResult\x12\x1e\n" +
-	"\x05score\x18\x01 \x01(\x02B\x03\xe0A\x03H\x00R\x05score\x88\x01\x01\x12%\n" +
-	"\vexplanation\x18\x02 \x01(\tB\x03\xe0A\x03R\vexplanation\x12(\n" +
+	"\x1eQuestionAnsweringRelevanceSpec\x12)\n" +
+	"\ruse_reference\x18\x01 \x01(\bB\x04\xe2A\x01\x01R\fuseReference\x12\x1e\n" +
+	"\aversion\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\aversion\"\xaf\x01\n" +
+	" QuestionAnsweringRelevanceResult\x12\x1f\n" +
+	"\x05score\x18\x01 \x01(\x02B\x04\xe2A\x01\x03H\x00R\x05score\x88\x01\x01\x12&\n" +
+	"\vexplanation\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\vexplanation\x12)\n" +
 	"\n" +
-	"confidence\x18\x03 \x01(\x02B\x03\xe0A\x03H\x01R\n" +
+	"confidence\x18\x03 \x01(\x02B\x04\xe2A\x01\x03H\x01R\n" +
 	"confidence\x88\x01\x01B\b\n" +
 	"\x06_scoreB\r\n" +
-	"\v_confidence\"\xf4\x01\n" +
-	"!QuestionAnsweringCorrectnessInput\x12g\n" +
-	"\vmetric_spec\x18\x01 \x01(\v2A.google.cloud.aiplatform.v1beta1.QuestionAnsweringCorrectnessSpecB\x03\xe0A\x02R\n" +
-	"metricSpec\x12f\n" +
-	"\binstance\x18\x02 \x01(\v2E.google.cloud.aiplatform.v1beta1.QuestionAnsweringCorrectnessInstanceB\x03\xe0A\x02R\binstance\"\x81\x02\n" +
-	"$QuestionAnsweringCorrectnessInstance\x12(\n" +
+	"\v_confidence\"\xf6\x01\n" +
+	"!QuestionAnsweringHelpfulnessInput\x12h\n" +
+	"\vmetric_spec\x18\x01 \x01(\v2A.google.cloud.aiplatform.v1beta1.QuestionAnsweringHelpfulnessSpecB\x04\xe2A\x01\x02R\n" +
+	"metricSpec\x12g\n" +
+	"\binstance\x18\x02 \x01(\v2E.google.cloud.aiplatform.v1beta1.QuestionAnsweringHelpfulnessInstanceB\x04\xe2A\x01\x02R\binstance\"\x85\x02\n" +
+	"$QuestionAnsweringHelpfulnessInstance\x12)\n" +
 	"\n" +
-	"prediction\x18\x01 \x01(\tB\x03\xe0A\x02H\x00R\n" +
-	"prediction\x88\x01\x01\x12&\n" +
-	"\treference\x18\x02 \x01(\tB\x03\xe0A\x01H\x01R\treference\x88\x01\x01\x12\"\n" +
-	"\acontext\x18\x03 \x01(\tB\x03\xe0A\x01H\x02R\acontext\x88\x01\x01\x12*\n" +
-	"\vinstruction\x18\x04 \x01(\tB\x03\xe0A\x02H\x03R\vinstruction\x88\x01\x01B\r\n" +
+	"prediction\x18\x01 \x01(\tB\x04\xe2A\x01\x02H\x00R\n" +
+	"prediction\x88\x01\x01\x12'\n" +
+	"\treference\x18\x02 \x01(\tB\x04\xe2A\x01\x01H\x01R\treference\x88\x01\x01\x12#\n" +
+	"\acontext\x18\x03 \x01(\tB\x04\xe2A\x01\x01H\x02R\acontext\x88\x01\x01\x12+\n" +
+	"\vinstruction\x18\x04 \x01(\tB\x04\xe2A\x01\x02H\x03R\vinstruction\x88\x01\x01B\r\n" +
 	"\v_predictionB\f\n" +
 	"\n" +
 	"_referenceB\n" +
 	"\n" +
 	"\b_contextB\x0e\n" +
-	"\f_instruction\"k\n" +
-	" QuestionAnsweringCorrectnessSpec\x12(\n" +
-	"\ruse_reference\x18\x01 \x01(\bB\x03\xe0A\x01R\fuseReference\x12\x1d\n" +
-	"\aversion\x18\x02 \x01(\x05B\x03\xe0A\x01R\aversion\"\xae\x01\n" +
-	"\"QuestionAnsweringCorrectnessResult\x12\x1e\n" +
-	"\x05score\x18\x01 \x01(\x02B\x03\xe0A\x03H\x00R\x05score\x88\x01\x01\x12%\n" +
-	"\vexplanation\x18\x02 \x01(\tB\x03\xe0A\x03R\vexplanation\x12(\n" +
+	"\f_instruction\"m\n" +
+	" QuestionAnsweringHelpfulnessSpec\x12)\n" +
+	"\ruse_reference\x18\x01 \x01(\bB\x04\xe2A\x01\x01R\fuseReference\x12\x1e\n" +
+	"\aversion\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\aversion\"\xb1\x01\n" +
+	"\"QuestionAnsweringHelpfulnessResult\x12\x1f\n" +
+	"\x05score\x18\x01 \x01(\x02B\x04\xe2A\x01\x03H\x00R\x05score\x88\x01\x01\x12&\n" +
+	"\vexplanation\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\vexplanation\x12)\n" +
 	"\n" +
-	"confidence\x18\x03 \x01(\x02B\x03\xe0A\x03H\x01R\n" +
+	"confidence\x18\x03 \x01(\x02B\x04\xe2A\x01\x03H\x01R\n" +
 	"confidence\x88\x01\x01B\b\n" +
 	"\x06_scoreB\r\n" +
-	"\v_confidence\"\xcd\x01\n" +
-	"\x14PointwiseMetricInput\x12Z\n" +
-	"\vmetric_spec\x18\x01 \x01(\v24.google.cloud.aiplatform.v1beta1.PointwiseMetricSpecB\x03\xe0A\x02R\n" +
-	"metricSpec\x12Y\n" +
-	"\binstance\x18\x02 \x01(\v28.google.cloud.aiplatform.v1beta1.PointwiseMetricInstanceB\x03\xe0A\x02R\binstance\"\xad\x01\n" +
+	"\v_confidence\"\xf6\x01\n" +
+	"!QuestionAnsweringCorrectnessInput\x12h\n" +
+	"\vmetric_spec\x18\x01 \x01(\v2A.google.cloud.aiplatform.v1beta1.QuestionAnsweringCorrectnessSpecB\x04\xe2A\x01\x02R\n" +
+	"metricSpec\x12g\n" +
+	"\binstance\x18\x02 \x01(\v2E.google.cloud.aiplatform.v1beta1.QuestionAnsweringCorrectnessInstanceB\x04\xe2A\x01\x02R\binstance\"\x85\x02\n" +
+	"$QuestionAnsweringCorrectnessInstance\x12)\n" +
+	"\n" +
+	"prediction\x18\x01 \x01(\tB\x04\xe2A\x01\x02H\x00R\n" +
+	"prediction\x88\x01\x01\x12'\n" +
+	"\treference\x18\x02 \x01(\tB\x04\xe2A\x01\x01H\x01R\treference\x88\x01\x01\x12#\n" +
+	"\acontext\x18\x03 \x01(\tB\x04\xe2A\x01\x01H\x02R\acontext\x88\x01\x01\x12+\n" +
+	"\vinstruction\x18\x04 \x01(\tB\x04\xe2A\x01\x02H\x03R\vinstruction\x88\x01\x01B\r\n" +
+	"\v_predictionB\f\n" +
+	"\n" +
+	"_referenceB\n" +
+	"\n" +
+	"\b_contextB\x0e\n" +
+	"\f_instruction\"m\n" +
+	" QuestionAnsweringCorrectnessSpec\x12)\n" +
+	"\ruse_reference\x18\x01 \x01(\bB\x04\xe2A\x01\x01R\fuseReference\x12\x1e\n" +
+	"\aversion\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\aversion\"\xb1\x01\n" +
+	"\"QuestionAnsweringCorrectnessResult\x12\x1f\n" +
+	"\x05score\x18\x01 \x01(\x02B\x04\xe2A\x01\x03H\x00R\x05score\x88\x01\x01\x12&\n" +
+	"\vexplanation\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\vexplanation\x12)\n" +
+	"\n" +
+	"confidence\x18\x03 \x01(\x02B\x04\xe2A\x01\x03H\x01R\n" +
+	"confidence\x88\x01\x01B\b\n" +
+	"\x06_scoreB\r\n" +
+	"\v_confidence\"\xcf\x01\n" +
+	"\x14PointwiseMetricInput\x12[\n" +
+	"\vmetric_spec\x18\x01 \x01(\v24.google.cloud.aiplatform.v1beta1.PointwiseMetricSpecB\x04\xe2A\x01\x02R\n" +
+	"metricSpec\x12Z\n" +
+	"\binstance\x18\x02 \x01(\v28.google.cloud.aiplatform.v1beta1.PointwiseMetricInstanceB\x04\xe2A\x01\x02R\binstance\"\xad\x01\n" +
 	"\x17PointwiseMetricInstance\x12%\n" +
 	"\rjson_instance\x18\x01 \x01(\tH\x00R\fjsonInstance\x12_\n" +
 	"\x14content_map_instance\x18\x02 \x01(\v2+.google.cloud.aiplatform.v1beta1.ContentMapH\x00R\x12contentMapInstanceB\n" +
 	"\n" +
-	"\binstance\"\xbf\x02\n" +
-	"\x13PointwiseMetricSpec\x12>\n" +
-	"\x16metric_prompt_template\x18\x01 \x01(\tB\x03\xe0A\x02H\x00R\x14metricPromptTemplate\x88\x01\x01\x127\n" +
-	"\x12system_instruction\x18\x02 \x01(\tB\x03\xe0A\x01H\x01R\x11systemInstruction\x88\x01\x01\x12}\n" +
-	"\x1bcustom_output_format_config\x18\x03 \x01(\v29.google.cloud.aiplatform.v1beta1.CustomOutputFormatConfigB\x03\xe0A\x01R\x18customOutputFormatConfigB\x19\n" +
+	"\binstance\"\xc2\x02\n" +
+	"\x13PointwiseMetricSpec\x12?\n" +
+	"\x16metric_prompt_template\x18\x01 \x01(\tB\x04\xe2A\x01\x02H\x00R\x14metricPromptTemplate\x88\x01\x01\x128\n" +
+	"\x12system_instruction\x18\x02 \x01(\tB\x04\xe2A\x01\x01H\x01R\x11systemInstruction\x88\x01\x01\x12~\n" +
+	"\x1bcustom_output_format_config\x18\x03 \x01(\v29.google.cloud.aiplatform.v1beta1.CustomOutputFormatConfigB\x04\xe2A\x01\x01R\x18customOutputFormatConfigB\x19\n" +
 	"\x17_metric_prompt_templateB\x15\n" +
-	"\x13_system_instruction\"l\n" +
-	"\x18CustomOutputFormatConfig\x121\n" +
-	"\x11return_raw_output\x18\x01 \x01(\bB\x03\xe0A\x01H\x00R\x0freturnRawOutputB\x1d\n" +
-	"\x1bcustom_output_format_config\"\xc1\x01\n" +
-	"\x15PointwiseMetricResult\x12\x1e\n" +
-	"\x05score\x18\x01 \x01(\x02B\x03\xe0A\x03H\x00R\x05score\x88\x01\x01\x12%\n" +
-	"\vexplanation\x18\x02 \x01(\tB\x03\xe0A\x03R\vexplanation\x12W\n" +
-	"\rcustom_output\x18\x03 \x01(\v2-.google.cloud.aiplatform.v1beta1.CustomOutputB\x03\xe0A\x03R\fcustomOutputB\b\n" +
-	"\x06_score\"s\n" +
-	"\fCustomOutput\x12R\n" +
-	"\vraw_outputs\x18\x01 \x01(\v2*.google.cloud.aiplatform.v1beta1.RawOutputB\x03\xe0A\x03H\x00R\n" +
+	"\x13_system_instruction\"m\n" +
+	"\x18CustomOutputFormatConfig\x122\n" +
+	"\x11return_raw_output\x18\x01 \x01(\bB\x04\xe2A\x01\x01H\x00R\x0freturnRawOutputB\x1d\n" +
+	"\x1bcustom_output_format_config\"\xc4\x01\n" +
+	"\x15PointwiseMetricResult\x12\x1f\n" +
+	"\x05score\x18\x01 \x01(\x02B\x04\xe2A\x01\x03H\x00R\x05score\x88\x01\x01\x12&\n" +
+	"\vexplanation\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\vexplanation\x12X\n" +
+	"\rcustom_output\x18\x03 \x01(\v2-.google.cloud.aiplatform.v1beta1.CustomOutputB\x04\xe2A\x01\x03R\fcustomOutputB\b\n" +
+	"\x06_score\"t\n" +
+	"\fCustomOutput\x12S\n" +
+	"\vraw_outputs\x18\x01 \x01(\v2*.google.cloud.aiplatform.v1beta1.RawOutputB\x04\xe2A\x01\x03H\x00R\n" +
 	"rawOutputsB\x0f\n" +
-	"\rcustom_output\"/\n" +
-	"\tRawOutput\x12\"\n" +
+	"\rcustom_output\"0\n" +
+	"\tRawOutput\x12#\n" +
 	"\n" +
-	"raw_output\x18\x01 \x03(\tB\x03\xe0A\x03R\trawOutput\"\xca\x01\n" +
-	"\x13PairwiseMetricInput\x12Y\n" +
-	"\vmetric_spec\x18\x01 \x01(\v23.google.cloud.aiplatform.v1beta1.PairwiseMetricSpecB\x03\xe0A\x02R\n" +
-	"metricSpec\x12X\n" +
-	"\binstance\x18\x02 \x01(\v27.google.cloud.aiplatform.v1beta1.PairwiseMetricInstanceB\x03\xe0A\x02R\binstance\"\xac\x01\n" +
+	"raw_output\x18\x01 \x03(\tB\x04\xe2A\x01\x03R\trawOutput\"\xcc\x01\n" +
+	"\x13PairwiseMetricInput\x12Z\n" +
+	"\vmetric_spec\x18\x01 \x01(\v23.google.cloud.aiplatform.v1beta1.PairwiseMetricSpecB\x04\xe2A\x01\x02R\n" +
+	"metricSpec\x12Y\n" +
+	"\binstance\x18\x02 \x01(\v27.google.cloud.aiplatform.v1beta1.PairwiseMetricInstanceB\x04\xe2A\x01\x02R\binstance\"\xac\x01\n" +
 	"\x16PairwiseMetricInstance\x12%\n" +
 	"\rjson_instance\x18\x01 \x01(\tH\x00R\fjsonInstance\x12_\n" +
 	"\x14content_map_instance\x18\x02 \x01(\v2+.google.cloud.aiplatform.v1beta1.ContentMapH\x00R\x12contentMapInstanceB\n" +
 	"\n" +
-	"\binstance\"\xcc\x03\n" +
-	"\x12PairwiseMetricSpec\x12>\n" +
-	"\x16metric_prompt_template\x18\x01 \x01(\tB\x03\xe0A\x02H\x00R\x14metricPromptTemplate\x88\x01\x01\x12F\n" +
-	"\x1dcandidate_response_field_name\x18\x02 \x01(\tB\x03\xe0A\x01R\x1acandidateResponseFieldName\x12D\n" +
-	"\x1cbaseline_response_field_name\x18\x03 \x01(\tB\x03\xe0A\x01R\x19baselineResponseFieldName\x127\n" +
-	"\x12system_instruction\x18\x04 \x01(\tB\x03\xe0A\x01H\x01R\x11systemInstruction\x88\x01\x01\x12}\n" +
-	"\x1bcustom_output_format_config\x18\x05 \x01(\v29.google.cloud.aiplatform.v1beta1.CustomOutputFormatConfigB\x03\xe0A\x01R\x18customOutputFormatConfigB\x19\n" +
+	"\binstance\"\xd1\x03\n" +
+	"\x12PairwiseMetricSpec\x12?\n" +
+	"\x16metric_prompt_template\x18\x01 \x01(\tB\x04\xe2A\x01\x02H\x00R\x14metricPromptTemplate\x88\x01\x01\x12G\n" +
+	"\x1dcandidate_response_field_name\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x1acandidateResponseFieldName\x12E\n" +
+	"\x1cbaseline_response_field_name\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\x19baselineResponseFieldName\x128\n" +
+	"\x12system_instruction\x18\x04 \x01(\tB\x04\xe2A\x01\x01H\x01R\x11systemInstruction\x88\x01\x01\x12~\n" +
+	"\x1bcustom_output_format_config\x18\x05 \x01(\v29.google.cloud.aiplatform.v1beta1.CustomOutputFormatConfigB\x04\xe2A\x01\x01R\x18customOutputFormatConfigB\x19\n" +
 	"\x17_metric_prompt_templateB\x15\n" +
-	"\x13_system_instruction\"\xf5\x01\n" +
-	"\x14PairwiseMetricResult\x12]\n" +
-	"\x0fpairwise_choice\x18\x01 \x01(\x0e2/.google.cloud.aiplatform.v1beta1.PairwiseChoiceB\x03\xe0A\x03R\x0epairwiseChoice\x12%\n" +
-	"\vexplanation\x18\x02 \x01(\tB\x03\xe0A\x03R\vexplanation\x12W\n" +
-	"\rcustom_output\x18\x03 \x01(\v2-.google.cloud.aiplatform.v1beta1.CustomOutputB\x03\xe0A\x03R\fcustomOutput\"\xc9\x01\n" +
-	"\x12ToolCallValidInput\x12X\n" +
-	"\vmetric_spec\x18\x01 \x01(\v22.google.cloud.aiplatform.v1beta1.ToolCallValidSpecB\x03\xe0A\x02R\n" +
-	"metricSpec\x12Y\n" +
-	"\tinstances\x18\x02 \x03(\v26.google.cloud.aiplatform.v1beta1.ToolCallValidInstanceB\x03\xe0A\x02R\tinstances\"\x13\n" +
-	"\x11ToolCallValidSpec\"\x86\x01\n" +
-	"\x15ToolCallValidInstance\x12(\n" +
+	"\x13_system_instruction\"\xf8\x01\n" +
+	"\x14PairwiseMetricResult\x12^\n" +
+	"\x0fpairwise_choice\x18\x01 \x01(\x0e2/.google.cloud.aiplatform.v1beta1.PairwiseChoiceB\x04\xe2A\x01\x03R\x0epairwiseChoice\x12&\n" +
+	"\vexplanation\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\vexplanation\x12X\n" +
+	"\rcustom_output\x18\x03 \x01(\v2-.google.cloud.aiplatform.v1beta1.CustomOutputB\x04\xe2A\x01\x03R\fcustomOutput\"\xcb\x01\n" +
+	"\x12ToolCallValidInput\x12Y\n" +
+	"\vmetric_spec\x18\x01 \x01(\v22.google.cloud.aiplatform.v1beta1.ToolCallValidSpecB\x04\xe2A\x01\x02R\n" +
+	"metricSpec\x12Z\n" +
+	"\tinstances\x18\x02 \x03(\v26.google.cloud.aiplatform.v1beta1.ToolCallValidInstanceB\x04\xe2A\x01\x02R\tinstances\"\x13\n" +
+	"\x11ToolCallValidSpec\"\x88\x01\n" +
+	"\x15ToolCallValidInstance\x12)\n" +
 	"\n" +
-	"prediction\x18\x01 \x01(\tB\x03\xe0A\x02H\x00R\n" +
-	"prediction\x88\x01\x01\x12&\n" +
-	"\treference\x18\x02 \x01(\tB\x03\xe0A\x02H\x01R\treference\x88\x01\x01B\r\n" +
+	"prediction\x18\x01 \x01(\tB\x04\xe2A\x01\x02H\x00R\n" +
+	"prediction\x88\x01\x01\x12'\n" +
+	"\treference\x18\x02 \x01(\tB\x04\xe2A\x01\x02H\x01R\treference\x88\x01\x01B\r\n" +
 	"\v_predictionB\f\n" +
 	"\n" +
-	"_reference\"\x99\x01\n" +
-	"\x14ToolCallValidResults\x12\x80\x01\n" +
-	"\x1dtool_call_valid_metric_values\x18\x01 \x03(\v29.google.cloud.aiplatform.v1beta1.ToolCallValidMetricValueB\x03\xe0A\x03R\x19toolCallValidMetricValues\"D\n" +
-	"\x18ToolCallValidMetricValue\x12\x1e\n" +
-	"\x05score\x18\x01 \x01(\x02B\x03\xe0A\x03H\x00R\x05score\x88\x01\x01B\b\n" +
-	"\x06_score\"\xc9\x01\n" +
-	"\x12ToolNameMatchInput\x12X\n" +
-	"\vmetric_spec\x18\x01 \x01(\v22.google.cloud.aiplatform.v1beta1.ToolNameMatchSpecB\x03\xe0A\x02R\n" +
-	"metricSpec\x12Y\n" +
-	"\tinstances\x18\x02 \x03(\v26.google.cloud.aiplatform.v1beta1.ToolNameMatchInstanceB\x03\xe0A\x02R\tinstances\"\x13\n" +
-	"\x11ToolNameMatchSpec\"\x86\x01\n" +
-	"\x15ToolNameMatchInstance\x12(\n" +
+	"_reference\"\x9a\x01\n" +
+	"\x14ToolCallValidResults\x12\x81\x01\n" +
+	"\x1dtool_call_valid_metric_values\x18\x01 \x03(\v29.google.cloud.aiplatform.v1beta1.ToolCallValidMetricValueB\x04\xe2A\x01\x03R\x19toolCallValidMetricValues\"E\n" +
+	"\x18ToolCallValidMetricValue\x12\x1f\n" +
+	"\x05score\x18\x01 \x01(\x02B\x04\xe2A\x01\x03H\x00R\x05score\x88\x01\x01B\b\n" +
+	"\x06_score\"\xcb\x01\n" +
+	"\x12ToolNameMatchInput\x12Y\n" +
+	"\vmetric_spec\x18\x01 \x01(\v22.google.cloud.aiplatform.v1beta1.ToolNameMatchSpecB\x04\xe2A\x01\x02R\n" +
+	"metricSpec\x12Z\n" +
+	"\tinstances\x18\x02 \x03(\v26.google.cloud.aiplatform.v1beta1.ToolNameMatchInstanceB\x04\xe2A\x01\x02R\tinstances\"\x13\n" +
+	"\x11ToolNameMatchSpec\"\x88\x01\n" +
+	"\x15ToolNameMatchInstance\x12)\n" +
 	"\n" +
-	"prediction\x18\x01 \x01(\tB\x03\xe0A\x02H\x00R\n" +
-	"prediction\x88\x01\x01\x12&\n" +
-	"\treference\x18\x02 \x01(\tB\x03\xe0A\x02H\x01R\treference\x88\x01\x01B\r\n" +
+	"prediction\x18\x01 \x01(\tB\x04\xe2A\x01\x02H\x00R\n" +
+	"prediction\x88\x01\x01\x12'\n" +
+	"\treference\x18\x02 \x01(\tB\x04\xe2A\x01\x02H\x01R\treference\x88\x01\x01B\r\n" +
 	"\v_predictionB\f\n" +
 	"\n" +
-	"_reference\"\x99\x01\n" +
-	"\x14ToolNameMatchResults\x12\x80\x01\n" +
-	"\x1dtool_name_match_metric_values\x18\x01 \x03(\v29.google.cloud.aiplatform.v1beta1.ToolNameMatchMetricValueB\x03\xe0A\x03R\x19toolNameMatchMetricValues\"D\n" +
-	"\x18ToolNameMatchMetricValue\x12\x1e\n" +
-	"\x05score\x18\x01 \x01(\x02B\x03\xe0A\x03H\x00R\x05score\x88\x01\x01B\b\n" +
-	"\x06_score\"\xe1\x01\n" +
-	"\x1aToolParameterKeyMatchInput\x12`\n" +
-	"\vmetric_spec\x18\x01 \x01(\v2:.google.cloud.aiplatform.v1beta1.ToolParameterKeyMatchSpecB\x03\xe0A\x02R\n" +
+	"_reference\"\x9a\x01\n" +
+	"\x14ToolNameMatchResults\x12\x81\x01\n" +
+	"\x1dtool_name_match_metric_values\x18\x01 \x03(\v29.google.cloud.aiplatform.v1beta1.ToolNameMatchMetricValueB\x04\xe2A\x01\x03R\x19toolNameMatchMetricValues\"E\n" +
+	"\x18ToolNameMatchMetricValue\x12\x1f\n" +
+	"\x05score\x18\x01 \x01(\x02B\x04\xe2A\x01\x03H\x00R\x05score\x88\x01\x01B\b\n" +
+	"\x06_score\"\xe3\x01\n" +
+	"\x1aToolParameterKeyMatchInput\x12a\n" +
+	"\vmetric_spec\x18\x01 \x01(\v2:.google.cloud.aiplatform.v1beta1.ToolParameterKeyMatchSpecB\x04\xe2A\x01\x02R\n" +
+	"metricSpec\x12b\n" +
+	"\tinstances\x18\x02 \x03(\v2>.google.cloud.aiplatform.v1beta1.ToolParameterKeyMatchInstanceB\x04\xe2A\x01\x02R\tinstances\"\x1b\n" +
+	"\x19ToolParameterKeyMatchSpec\"\x90\x01\n" +
+	"\x1dToolParameterKeyMatchInstance\x12)\n" +
+	"\n" +
+	"prediction\x18\x01 \x01(\tB\x04\xe2A\x01\x02H\x00R\n" +
+	"prediction\x88\x01\x01\x12'\n" +
+	"\treference\x18\x02 \x01(\tB\x04\xe2A\x01\x02H\x01R\treference\x88\x01\x01B\r\n" +
+	"\v_predictionB\f\n" +
+	"\n" +
+	"_reference\"\xbb\x01\n" +
+	"\x1cToolParameterKeyMatchResults\x12\x9a\x01\n" +
+	"&tool_parameter_key_match_metric_values\x18\x01 \x03(\v2A.google.cloud.aiplatform.v1beta1.ToolParameterKeyMatchMetricValueB\x04\xe2A\x01\x03R!toolParameterKeyMatchMetricValues\"M\n" +
+	" ToolParameterKeyMatchMetricValue\x12\x1f\n" +
+	"\x05score\x18\x01 \x01(\x02B\x04\xe2A\x01\x03H\x00R\x05score\x88\x01\x01B\b\n" +
+	"\x06_score\"\xe0\x01\n" +
+	"\x19ToolParameterKVMatchInput\x12`\n" +
+	"\vmetric_spec\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.ToolParameterKVMatchSpecB\x04\xe2A\x01\x02R\n" +
 	"metricSpec\x12a\n" +
-	"\tinstances\x18\x02 \x03(\v2>.google.cloud.aiplatform.v1beta1.ToolParameterKeyMatchInstanceB\x03\xe0A\x02R\tinstances\"\x1b\n" +
-	"\x19ToolParameterKeyMatchSpec\"\x8e\x01\n" +
-	"\x1dToolParameterKeyMatchInstance\x12(\n" +
+	"\tinstances\x18\x02 \x03(\v2=.google.cloud.aiplatform.v1beta1.ToolParameterKVMatchInstanceB\x04\xe2A\x01\x02R\tinstances\"W\n" +
+	"\x18ToolParameterKVMatchSpec\x12;\n" +
+	"\x17use_strict_string_match\x18\x01 \x01(\bB\x04\xe2A\x01\x01R\x14useStrictStringMatch\"\x8f\x01\n" +
+	"\x1cToolParameterKVMatchInstance\x12)\n" +
 	"\n" +
-	"prediction\x18\x01 \x01(\tB\x03\xe0A\x02H\x00R\n" +
-	"prediction\x88\x01\x01\x12&\n" +
-	"\treference\x18\x02 \x01(\tB\x03\xe0A\x02H\x01R\treference\x88\x01\x01B\r\n" +
+	"prediction\x18\x01 \x01(\tB\x04\xe2A\x01\x02H\x00R\n" +
+	"prediction\x88\x01\x01\x12'\n" +
+	"\treference\x18\x02 \x01(\tB\x04\xe2A\x01\x02H\x01R\treference\x88\x01\x01B\r\n" +
 	"\v_predictionB\f\n" +
 	"\n" +
-	"_reference\"\xba\x01\n" +
-	"\x1cToolParameterKeyMatchResults\x12\x99\x01\n" +
-	"&tool_parameter_key_match_metric_values\x18\x01 \x03(\v2A.google.cloud.aiplatform.v1beta1.ToolParameterKeyMatchMetricValueB\x03\xe0A\x03R!toolParameterKeyMatchMetricValues\"L\n" +
-	" ToolParameterKeyMatchMetricValue\x12\x1e\n" +
-	"\x05score\x18\x01 \x01(\x02B\x03\xe0A\x03H\x00R\x05score\x88\x01\x01B\b\n" +
-	"\x06_score\"\xde\x01\n" +
-	"\x19ToolParameterKVMatchInput\x12_\n" +
-	"\vmetric_spec\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.ToolParameterKVMatchSpecB\x03\xe0A\x02R\n" +
-	"metricSpec\x12`\n" +
-	"\tinstances\x18\x02 \x03(\v2=.google.cloud.aiplatform.v1beta1.ToolParameterKVMatchInstanceB\x03\xe0A\x02R\tinstances\"V\n" +
-	"\x18ToolParameterKVMatchSpec\x12:\n" +
-	"\x17use_strict_string_match\x18\x01 \x01(\bB\x03\xe0A\x01R\x14useStrictStringMatch\"\x8d\x01\n" +
-	"\x1cToolParameterKVMatchInstance\x12(\n" +
+	"_reference\"\xb7\x01\n" +
+	"\x1bToolParameterKVMatchResults\x12\x97\x01\n" +
+	"%tool_parameter_kv_match_metric_values\x18\x01 \x03(\v2@.google.cloud.aiplatform.v1beta1.ToolParameterKVMatchMetricValueB\x04\xe2A\x01\x03R toolParameterKvMatchMetricValues\"L\n" +
+	"\x1fToolParameterKVMatchMetricValue\x12\x1f\n" +
+	"\x05score\x18\x01 \x01(\x02B\x04\xe2A\x01\x03H\x00R\x05score\x88\x01\x01B\b\n" +
+	"\x06_score\"\xb1\x01\n" +
 	"\n" +
-	"prediction\x18\x01 \x01(\tB\x03\xe0A\x02H\x00R\n" +
-	"prediction\x88\x01\x01\x12&\n" +
-	"\treference\x18\x02 \x01(\tB\x03\xe0A\x02H\x01R\treference\x88\x01\x01B\r\n" +
-	"\v_predictionB\f\n" +
-	"\n" +
-	"_reference\"\xb6\x01\n" +
-	"\x1bToolParameterKVMatchResults\x12\x96\x01\n" +
-	"%tool_parameter_kv_match_metric_values\x18\x01 \x03(\v2@.google.cloud.aiplatform.v1beta1.ToolParameterKVMatchMetricValueB\x03\xe0A\x03R toolParameterKvMatchMetricValues\"K\n" +
-	"\x1fToolParameterKVMatchMetricValue\x12\x1e\n" +
-	"\x05score\x18\x01 \x01(\x02B\x03\xe0A\x03H\x00R\x05score\x88\x01\x01B\b\n" +
-	"\x06_score\"\xaf\x01\n" +
-	"\n" +
-	"CometInput\x12P\n" +
-	"\vmetric_spec\x18\x01 \x01(\v2*.google.cloud.aiplatform.v1beta1.CometSpecB\x03\xe0A\x02R\n" +
-	"metricSpec\x12O\n" +
-	"\binstance\x18\x02 \x01(\v2..google.cloud.aiplatform.v1beta1.CometInstanceB\x03\xe0A\x02R\binstance\"\x95\x02\n" +
-	"\tCometSpec\x12[\n" +
-	"\aversion\x18\x01 \x01(\x0e27.google.cloud.aiplatform.v1beta1.CometSpec.CometVersionB\x03\xe0A\x02H\x00R\aversion\x88\x01\x01\x12,\n" +
-	"\x0fsource_language\x18\x02 \x01(\tB\x03\xe0A\x01R\x0esourceLanguage\x12,\n" +
-	"\x0ftarget_language\x18\x03 \x01(\tB\x03\xe0A\x01R\x0etargetLanguage\"C\n" +
+	"CometInput\x12Q\n" +
+	"\vmetric_spec\x18\x01 \x01(\v2*.google.cloud.aiplatform.v1beta1.CometSpecB\x04\xe2A\x01\x02R\n" +
+	"metricSpec\x12P\n" +
+	"\binstance\x18\x02 \x01(\v2..google.cloud.aiplatform.v1beta1.CometInstanceB\x04\xe2A\x01\x02R\binstance\"\x98\x02\n" +
+	"\tCometSpec\x12\\\n" +
+	"\aversion\x18\x01 \x01(\x0e27.google.cloud.aiplatform.v1beta1.CometSpec.CometVersionB\x04\xe2A\x01\x02H\x00R\aversion\x88\x01\x01\x12-\n" +
+	"\x0fsource_language\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x0esourceLanguage\x12-\n" +
+	"\x0ftarget_language\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\x0etargetLanguage\"C\n" +
 	"\fCometVersion\x12\x1d\n" +
 	"\x19COMET_VERSION_UNSPECIFIED\x10\x00\x12\x14\n" +
 	"\x10COMET_22_SRC_REF\x10\x02B\n" +
 	"\n" +
-	"\b_version\"\xab\x01\n" +
-	"\rCometInstance\x12(\n" +
+	"\b_version\"\xae\x01\n" +
+	"\rCometInstance\x12)\n" +
 	"\n" +
-	"prediction\x18\x01 \x01(\tB\x03\xe0A\x02H\x00R\n" +
-	"prediction\x88\x01\x01\x12&\n" +
-	"\treference\x18\x02 \x01(\tB\x03\xe0A\x01H\x01R\treference\x88\x01\x01\x12 \n" +
-	"\x06source\x18\x03 \x01(\tB\x03\xe0A\x01H\x02R\x06source\x88\x01\x01B\r\n" +
+	"prediction\x18\x01 \x01(\tB\x04\xe2A\x01\x02H\x00R\n" +
+	"prediction\x88\x01\x01\x12'\n" +
+	"\treference\x18\x02 \x01(\tB\x04\xe2A\x01\x01H\x01R\treference\x88\x01\x01\x12!\n" +
+	"\x06source\x18\x03 \x01(\tB\x04\xe2A\x01\x01H\x02R\x06source\x88\x01\x01B\r\n" +
 	"\v_predictionB\f\n" +
 	"\n" +
 	"_referenceB\t\n" +
-	"\a_source\"7\n" +
-	"\vCometResult\x12\x1e\n" +
-	"\x05score\x18\x01 \x01(\x02B\x03\xe0A\x03H\x00R\x05score\x88\x01\x01B\b\n" +
-	"\x06_score\"\xb5\x01\n" +
-	"\fMetricxInput\x12R\n" +
-	"\vmetric_spec\x18\x01 \x01(\v2,.google.cloud.aiplatform.v1beta1.MetricxSpecB\x03\xe0A\x02R\n" +
-	"metricSpec\x12Q\n" +
-	"\binstance\x18\x02 \x01(\v20.google.cloud.aiplatform.v1beta1.MetricxInstanceB\x03\xe0A\x02R\binstance\"\xc9\x02\n" +
-	"\vMetricxSpec\x12_\n" +
-	"\aversion\x18\x01 \x01(\x0e2;.google.cloud.aiplatform.v1beta1.MetricxSpec.MetricxVersionB\x03\xe0A\x02H\x00R\aversion\x88\x01\x01\x12,\n" +
-	"\x0fsource_language\x18\x02 \x01(\tB\x03\xe0A\x01R\x0esourceLanguage\x12,\n" +
-	"\x0ftarget_language\x18\x03 \x01(\tB\x03\xe0A\x01R\x0etargetLanguage\"q\n" +
+	"\a_source\"8\n" +
+	"\vCometResult\x12\x1f\n" +
+	"\x05score\x18\x01 \x01(\x02B\x04\xe2A\x01\x03H\x00R\x05score\x88\x01\x01B\b\n" +
+	"\x06_score\"\xb7\x01\n" +
+	"\fMetricxInput\x12S\n" +
+	"\vmetric_spec\x18\x01 \x01(\v2,.google.cloud.aiplatform.v1beta1.MetricxSpecB\x04\xe2A\x01\x02R\n" +
+	"metricSpec\x12R\n" +
+	"\binstance\x18\x02 \x01(\v20.google.cloud.aiplatform.v1beta1.MetricxInstanceB\x04\xe2A\x01\x02R\binstance\"\xcc\x02\n" +
+	"\vMetricxSpec\x12`\n" +
+	"\aversion\x18\x01 \x01(\x0e2;.google.cloud.aiplatform.v1beta1.MetricxSpec.MetricxVersionB\x04\xe2A\x01\x02H\x00R\aversion\x88\x01\x01\x12-\n" +
+	"\x0fsource_language\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x0esourceLanguage\x12-\n" +
+	"\x0ftarget_language\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\x0etargetLanguage\"q\n" +
 	"\x0eMetricxVersion\x12\x1f\n" +
 	"\x1bMETRICX_VERSION_UNSPECIFIED\x10\x00\x12\x12\n" +
 	"\x0eMETRICX_24_REF\x10\x01\x12\x12\n" +
 	"\x0eMETRICX_24_SRC\x10\x02\x12\x16\n" +
 	"\x12METRICX_24_SRC_REF\x10\x03B\n" +
 	"\n" +
-	"\b_version\"\xad\x01\n" +
-	"\x0fMetricxInstance\x12(\n" +
+	"\b_version\"\xb0\x01\n" +
+	"\x0fMetricxInstance\x12)\n" +
 	"\n" +
-	"prediction\x18\x01 \x01(\tB\x03\xe0A\x02H\x00R\n" +
-	"prediction\x88\x01\x01\x12&\n" +
-	"\treference\x18\x02 \x01(\tB\x03\xe0A\x01H\x01R\treference\x88\x01\x01\x12 \n" +
-	"\x06source\x18\x03 \x01(\tB\x03\xe0A\x01H\x02R\x06source\x88\x01\x01B\r\n" +
+	"prediction\x18\x01 \x01(\tB\x04\xe2A\x01\x02H\x00R\n" +
+	"prediction\x88\x01\x01\x12'\n" +
+	"\treference\x18\x02 \x01(\tB\x04\xe2A\x01\x01H\x01R\treference\x88\x01\x01\x12!\n" +
+	"\x06source\x18\x03 \x01(\tB\x04\xe2A\x01\x01H\x02R\x06source\x88\x01\x01B\r\n" +
 	"\v_predictionB\f\n" +
 	"\n" +
 	"_referenceB\t\n" +
-	"\a_source\"9\n" +
-	"\rMetricxResult\x12\x1e\n" +
-	"\x05score\x18\x01 \x01(\x02B\x03\xe0A\x03H\x00R\x05score\x88\x01\x01B\b\n" +
-	"\x06_score\"\xfd\x01\n" +
-	"$RubricBasedInstructionFollowingInput\x12j\n" +
-	"\vmetric_spec\x18\x01 \x01(\v2D.google.cloud.aiplatform.v1beta1.RubricBasedInstructionFollowingSpecB\x03\xe0A\x02R\n" +
-	"metricSpec\x12i\n" +
-	"\binstance\x18\x02 \x01(\v2H.google.cloud.aiplatform.v1beta1.RubricBasedInstructionFollowingInstanceB\x03\xe0A\x02R\binstance\"a\n" +
-	"'RubricBasedInstructionFollowingInstance\x12*\n" +
-	"\rjson_instance\x18\x01 \x01(\tB\x03\xe0A\x02H\x00R\fjsonInstanceB\n" +
+	"\a_source\":\n" +
+	"\rMetricxResult\x12\x1f\n" +
+	"\x05score\x18\x01 \x01(\x02B\x04\xe2A\x01\x03H\x00R\x05score\x88\x01\x01B\b\n" +
+	"\x06_score\"\xff\x01\n" +
+	"$RubricBasedInstructionFollowingInput\x12k\n" +
+	"\vmetric_spec\x18\x01 \x01(\v2D.google.cloud.aiplatform.v1beta1.RubricBasedInstructionFollowingSpecB\x04\xe2A\x01\x02R\n" +
+	"metricSpec\x12j\n" +
+	"\binstance\x18\x02 \x01(\v2H.google.cloud.aiplatform.v1beta1.RubricBasedInstructionFollowingInstanceB\x04\xe2A\x01\x02R\binstance\"b\n" +
+	"'RubricBasedInstructionFollowingInstance\x12+\n" +
+	"\rjson_instance\x18\x01 \x01(\tB\x04\xe2A\x01\x02H\x00R\fjsonInstanceB\n" +
 	"\n" +
 	"\binstance\"%\n" +
-	"#RubricBasedInstructionFollowingSpec\"\xc5\x01\n" +
-	"%RubricBasedInstructionFollowingResult\x12\x1e\n" +
-	"\x05score\x18\x01 \x01(\x02B\x03\xe0A\x03H\x00R\x05score\x88\x01\x01\x12r\n" +
-	"\x17rubric_critique_results\x18\x02 \x03(\v25.google.cloud.aiplatform.v1beta1.RubricCritiqueResultB\x03\xe0A\x03R\x15rubricCritiqueResultsB\b\n" +
-	"\x06_score\"R\n" +
-	"\x14RubricCritiqueResult\x12\x1b\n" +
-	"\x06rubric\x18\x01 \x01(\tB\x03\xe0A\x03R\x06rubric\x12\x1d\n" +
-	"\averdict\x18\x02 \x01(\bB\x03\xe0A\x03R\averdict\"\xde\x01\n" +
-	"\x19TrajectoryExactMatchInput\x12_\n" +
-	"\vmetric_spec\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.TrajectoryExactMatchSpecB\x03\xe0A\x02R\n" +
+	"#RubricBasedInstructionFollowingSpec\"\xc7\x01\n" +
+	"%RubricBasedInstructionFollowingResult\x12\x1f\n" +
+	"\x05score\x18\x01 \x01(\x02B\x04\xe2A\x01\x03H\x00R\x05score\x88\x01\x01\x12s\n" +
+	"\x17rubric_critique_results\x18\x02 \x03(\v25.google.cloud.aiplatform.v1beta1.RubricCritiqueResultB\x04\xe2A\x01\x03R\x15rubricCritiqueResultsB\b\n" +
+	"\x06_score\"T\n" +
+	"\x14RubricCritiqueResult\x12\x1c\n" +
+	"\x06rubric\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x06rubric\x12\x1e\n" +
+	"\averdict\x18\x02 \x01(\bB\x04\xe2A\x01\x03R\averdict\"\xe0\x01\n" +
+	"\x19TrajectoryExactMatchInput\x12`\n" +
+	"\vmetric_spec\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.TrajectoryExactMatchSpecB\x04\xe2A\x01\x02R\n" +
+	"metricSpec\x12a\n" +
+	"\tinstances\x18\x02 \x03(\v2=.google.cloud.aiplatform.v1beta1.TrajectoryExactMatchInstanceB\x04\xe2A\x01\x02R\tinstances\"\x1a\n" +
+	"\x18TrajectoryExactMatchSpec\"\xa6\x02\n" +
+	"\x1cTrajectoryExactMatchInstance\x12i\n" +
+	"\x14predicted_trajectory\x18\x01 \x01(\v2+.google.cloud.aiplatform.v1beta1.TrajectoryB\x04\xe2A\x01\x02H\x00R\x13predictedTrajectory\x88\x01\x01\x12i\n" +
+	"\x14reference_trajectory\x18\x02 \x01(\v2+.google.cloud.aiplatform.v1beta1.TrajectoryB\x04\xe2A\x01\x02H\x01R\x13referenceTrajectory\x88\x01\x01B\x17\n" +
+	"\x15_predicted_trajectoryB\x17\n" +
+	"\x15_reference_trajectory\"\xb6\x01\n" +
+	"\x1bTrajectoryExactMatchResults\x12\x96\x01\n" +
+	"$trajectory_exact_match_metric_values\x18\x01 \x03(\v2@.google.cloud.aiplatform.v1beta1.TrajectoryExactMatchMetricValueB\x04\xe2A\x01\x03R trajectoryExactMatchMetricValues\"L\n" +
+	"\x1fTrajectoryExactMatchMetricValue\x12\x1f\n" +
+	"\x05score\x18\x01 \x01(\x02B\x04\xe2A\x01\x03H\x00R\x05score\x88\x01\x01B\b\n" +
+	"\x06_score\"\xe6\x01\n" +
+	"\x1bTrajectoryInOrderMatchInput\x12b\n" +
+	"\vmetric_spec\x18\x01 \x01(\v2;.google.cloud.aiplatform.v1beta1.TrajectoryInOrderMatchSpecB\x04\xe2A\x01\x02R\n" +
+	"metricSpec\x12c\n" +
+	"\tinstances\x18\x02 \x03(\v2?.google.cloud.aiplatform.v1beta1.TrajectoryInOrderMatchInstanceB\x04\xe2A\x01\x02R\tinstances\"\x1c\n" +
+	"\x1aTrajectoryInOrderMatchSpec\"\xa8\x02\n" +
+	"\x1eTrajectoryInOrderMatchInstance\x12i\n" +
+	"\x14predicted_trajectory\x18\x01 \x01(\v2+.google.cloud.aiplatform.v1beta1.TrajectoryB\x04\xe2A\x01\x02H\x00R\x13predictedTrajectory\x88\x01\x01\x12i\n" +
+	"\x14reference_trajectory\x18\x02 \x01(\v2+.google.cloud.aiplatform.v1beta1.TrajectoryB\x04\xe2A\x01\x02H\x01R\x13referenceTrajectory\x88\x01\x01B\x17\n" +
+	"\x15_predicted_trajectoryB\x17\n" +
+	"\x15_reference_trajectory\"\xbf\x01\n" +
+	"\x1dTrajectoryInOrderMatchResults\x12\x9d\x01\n" +
+	"'trajectory_in_order_match_metric_values\x18\x01 \x03(\v2B.google.cloud.aiplatform.v1beta1.TrajectoryInOrderMatchMetricValueB\x04\xe2A\x01\x03R\"trajectoryInOrderMatchMetricValues\"N\n" +
+	"!TrajectoryInOrderMatchMetricValue\x12\x1f\n" +
+	"\x05score\x18\x01 \x01(\x02B\x04\xe2A\x01\x03H\x00R\x05score\x88\x01\x01B\b\n" +
+	"\x06_score\"\xe9\x01\n" +
+	"\x1cTrajectoryAnyOrderMatchInput\x12c\n" +
+	"\vmetric_spec\x18\x01 \x01(\v2<.google.cloud.aiplatform.v1beta1.TrajectoryAnyOrderMatchSpecB\x04\xe2A\x01\x02R\n" +
+	"metricSpec\x12d\n" +
+	"\tinstances\x18\x02 \x03(\v2@.google.cloud.aiplatform.v1beta1.TrajectoryAnyOrderMatchInstanceB\x04\xe2A\x01\x02R\tinstances\"\x1d\n" +
+	"\x1bTrajectoryAnyOrderMatchSpec\"\xa9\x02\n" +
+	"\x1fTrajectoryAnyOrderMatchInstance\x12i\n" +
+	"\x14predicted_trajectory\x18\x01 \x01(\v2+.google.cloud.aiplatform.v1beta1.TrajectoryB\x04\xe2A\x01\x02H\x00R\x13predictedTrajectory\x88\x01\x01\x12i\n" +
+	"\x14reference_trajectory\x18\x02 \x01(\v2+.google.cloud.aiplatform.v1beta1.TrajectoryB\x04\xe2A\x01\x02H\x01R\x13referenceTrajectory\x88\x01\x01B\x17\n" +
+	"\x15_predicted_trajectoryB\x17\n" +
+	"\x15_reference_trajectory\"\xc3\x01\n" +
+	"\x1eTrajectoryAnyOrderMatchResults\x12\xa0\x01\n" +
+	"(trajectory_any_order_match_metric_values\x18\x01 \x03(\v2C.google.cloud.aiplatform.v1beta1.TrajectoryAnyOrderMatchMetricValueB\x04\xe2A\x01\x03R#trajectoryAnyOrderMatchMetricValues\"O\n" +
+	"\"TrajectoryAnyOrderMatchMetricValue\x12\x1f\n" +
+	"\x05score\x18\x01 \x01(\x02B\x04\xe2A\x01\x03H\x00R\x05score\x88\x01\x01B\b\n" +
+	"\x06_score\"\xdd\x01\n" +
+	"\x18TrajectoryPrecisionInput\x12_\n" +
+	"\vmetric_spec\x18\x01 \x01(\v28.google.cloud.aiplatform.v1beta1.TrajectoryPrecisionSpecB\x04\xe2A\x01\x02R\n" +
 	"metricSpec\x12`\n" +
-	"\tinstances\x18\x02 \x03(\v2=.google.cloud.aiplatform.v1beta1.TrajectoryExactMatchInstanceB\x03\xe0A\x02R\tinstances\"\x1a\n" +
-	"\x18TrajectoryExactMatchSpec\"\xa4\x02\n" +
-	"\x1cTrajectoryExactMatchInstance\x12h\n" +
-	"\x14predicted_trajectory\x18\x01 \x01(\v2+.google.cloud.aiplatform.v1beta1.TrajectoryB\x03\xe0A\x02H\x00R\x13predictedTrajectory\x88\x01\x01\x12h\n" +
-	"\x14reference_trajectory\x18\x02 \x01(\v2+.google.cloud.aiplatform.v1beta1.TrajectoryB\x03\xe0A\x02H\x01R\x13referenceTrajectory\x88\x01\x01B\x17\n" +
+	"\tinstances\x18\x02 \x03(\v2<.google.cloud.aiplatform.v1beta1.TrajectoryPrecisionInstanceB\x04\xe2A\x01\x02R\tinstances\"\x19\n" +
+	"\x17TrajectoryPrecisionSpec\"\xa5\x02\n" +
+	"\x1bTrajectoryPrecisionInstance\x12i\n" +
+	"\x14predicted_trajectory\x18\x01 \x01(\v2+.google.cloud.aiplatform.v1beta1.TrajectoryB\x04\xe2A\x01\x02H\x00R\x13predictedTrajectory\x88\x01\x01\x12i\n" +
+	"\x14reference_trajectory\x18\x02 \x01(\v2+.google.cloud.aiplatform.v1beta1.TrajectoryB\x04\xe2A\x01\x02H\x01R\x13referenceTrajectory\x88\x01\x01B\x17\n" +
 	"\x15_predicted_trajectoryB\x17\n" +
-	"\x15_reference_trajectory\"\xb5\x01\n" +
-	"\x1bTrajectoryExactMatchResults\x12\x95\x01\n" +
-	"$trajectory_exact_match_metric_values\x18\x01 \x03(\v2@.google.cloud.aiplatform.v1beta1.TrajectoryExactMatchMetricValueB\x03\xe0A\x03R trajectoryExactMatchMetricValues\"K\n" +
-	"\x1fTrajectoryExactMatchMetricValue\x12\x1e\n" +
-	"\x05score\x18\x01 \x01(\x02B\x03\xe0A\x03H\x00R\x05score\x88\x01\x01B\b\n" +
-	"\x06_score\"\xe4\x01\n" +
-	"\x1bTrajectoryInOrderMatchInput\x12a\n" +
-	"\vmetric_spec\x18\x01 \x01(\v2;.google.cloud.aiplatform.v1beta1.TrajectoryInOrderMatchSpecB\x03\xe0A\x02R\n" +
-	"metricSpec\x12b\n" +
-	"\tinstances\x18\x02 \x03(\v2?.google.cloud.aiplatform.v1beta1.TrajectoryInOrderMatchInstanceB\x03\xe0A\x02R\tinstances\"\x1c\n" +
-	"\x1aTrajectoryInOrderMatchSpec\"\xa6\x02\n" +
-	"\x1eTrajectoryInOrderMatchInstance\x12h\n" +
-	"\x14predicted_trajectory\x18\x01 \x01(\v2+.google.cloud.aiplatform.v1beta1.TrajectoryB\x03\xe0A\x02H\x00R\x13predictedTrajectory\x88\x01\x01\x12h\n" +
-	"\x14reference_trajectory\x18\x02 \x01(\v2+.google.cloud.aiplatform.v1beta1.TrajectoryB\x03\xe0A\x02H\x01R\x13referenceTrajectory\x88\x01\x01B\x17\n" +
+	"\x15_reference_trajectory\"\xb1\x01\n" +
+	"\x1aTrajectoryPrecisionResults\x12\x92\x01\n" +
+	"\"trajectory_precision_metric_values\x18\x01 \x03(\v2?.google.cloud.aiplatform.v1beta1.TrajectoryPrecisionMetricValueB\x04\xe2A\x01\x03R\x1ftrajectoryPrecisionMetricValues\"K\n" +
+	"\x1eTrajectoryPrecisionMetricValue\x12\x1f\n" +
+	"\x05score\x18\x01 \x01(\x02B\x04\xe2A\x01\x03H\x00R\x05score\x88\x01\x01B\b\n" +
+	"\x06_score\"\xd4\x01\n" +
+	"\x15TrajectoryRecallInput\x12\\\n" +
+	"\vmetric_spec\x18\x01 \x01(\v25.google.cloud.aiplatform.v1beta1.TrajectoryRecallSpecB\x04\xe2A\x01\x02R\n" +
+	"metricSpec\x12]\n" +
+	"\tinstances\x18\x02 \x03(\v29.google.cloud.aiplatform.v1beta1.TrajectoryRecallInstanceB\x04\xe2A\x01\x02R\tinstances\"\x16\n" +
+	"\x14TrajectoryRecallSpec\"\xa2\x02\n" +
+	"\x18TrajectoryRecallInstance\x12i\n" +
+	"\x14predicted_trajectory\x18\x01 \x01(\v2+.google.cloud.aiplatform.v1beta1.TrajectoryB\x04\xe2A\x01\x02H\x00R\x13predictedTrajectory\x88\x01\x01\x12i\n" +
+	"\x14reference_trajectory\x18\x02 \x01(\v2+.google.cloud.aiplatform.v1beta1.TrajectoryB\x04\xe2A\x01\x02H\x01R\x13referenceTrajectory\x88\x01\x01B\x17\n" +
 	"\x15_predicted_trajectoryB\x17\n" +
-	"\x15_reference_trajectory\"\xbe\x01\n" +
-	"\x1dTrajectoryInOrderMatchResults\x12\x9c\x01\n" +
-	"'trajectory_in_order_match_metric_values\x18\x01 \x03(\v2B.google.cloud.aiplatform.v1beta1.TrajectoryInOrderMatchMetricValueB\x03\xe0A\x03R\"trajectoryInOrderMatchMetricValues\"M\n" +
-	"!TrajectoryInOrderMatchMetricValue\x12\x1e\n" +
-	"\x05score\x18\x01 \x01(\x02B\x03\xe0A\x03H\x00R\x05score\x88\x01\x01B\b\n" +
-	"\x06_score\"\xe7\x01\n" +
-	"\x1cTrajectoryAnyOrderMatchInput\x12b\n" +
-	"\vmetric_spec\x18\x01 \x01(\v2<.google.cloud.aiplatform.v1beta1.TrajectoryAnyOrderMatchSpecB\x03\xe0A\x02R\n" +
-	"metricSpec\x12c\n" +
-	"\tinstances\x18\x02 \x03(\v2@.google.cloud.aiplatform.v1beta1.TrajectoryAnyOrderMatchInstanceB\x03\xe0A\x02R\tinstances\"\x1d\n" +
-	"\x1bTrajectoryAnyOrderMatchSpec\"\xa7\x02\n" +
-	"\x1fTrajectoryAnyOrderMatchInstance\x12h\n" +
-	"\x14predicted_trajectory\x18\x01 \x01(\v2+.google.cloud.aiplatform.v1beta1.TrajectoryB\x03\xe0A\x02H\x00R\x13predictedTrajectory\x88\x01\x01\x12h\n" +
-	"\x14reference_trajectory\x18\x02 \x01(\v2+.google.cloud.aiplatform.v1beta1.TrajectoryB\x03\xe0A\x02H\x01R\x13referenceTrajectory\x88\x01\x01B\x17\n" +
-	"\x15_predicted_trajectoryB\x17\n" +
-	"\x15_reference_trajectory\"\xc2\x01\n" +
-	"\x1eTrajectoryAnyOrderMatchResults\x12\x9f\x01\n" +
-	"(trajectory_any_order_match_metric_values\x18\x01 \x03(\v2C.google.cloud.aiplatform.v1beta1.TrajectoryAnyOrderMatchMetricValueB\x03\xe0A\x03R#trajectoryAnyOrderMatchMetricValues\"N\n" +
-	"\"TrajectoryAnyOrderMatchMetricValue\x12\x1e\n" +
-	"\x05score\x18\x01 \x01(\x02B\x03\xe0A\x03H\x00R\x05score\x88\x01\x01B\b\n" +
-	"\x06_score\"\xdb\x01\n" +
-	"\x18TrajectoryPrecisionInput\x12^\n" +
-	"\vmetric_spec\x18\x01 \x01(\v28.google.cloud.aiplatform.v1beta1.TrajectoryPrecisionSpecB\x03\xe0A\x02R\n" +
-	"metricSpec\x12_\n" +
-	"\tinstances\x18\x02 \x03(\v2<.google.cloud.aiplatform.v1beta1.TrajectoryPrecisionInstanceB\x03\xe0A\x02R\tinstances\"\x19\n" +
-	"\x17TrajectoryPrecisionSpec\"\xa3\x02\n" +
-	"\x1bTrajectoryPrecisionInstance\x12h\n" +
-	"\x14predicted_trajectory\x18\x01 \x01(\v2+.google.cloud.aiplatform.v1beta1.TrajectoryB\x03\xe0A\x02H\x00R\x13predictedTrajectory\x88\x01\x01\x12h\n" +
-	"\x14reference_trajectory\x18\x02 \x01(\v2+.google.cloud.aiplatform.v1beta1.TrajectoryB\x03\xe0A\x02H\x01R\x13referenceTrajectory\x88\x01\x01B\x17\n" +
-	"\x15_predicted_trajectoryB\x17\n" +
-	"\x15_reference_trajectory\"\xb0\x01\n" +
-	"\x1aTrajectoryPrecisionResults\x12\x91\x01\n" +
-	"\"trajectory_precision_metric_values\x18\x01 \x03(\v2?.google.cloud.aiplatform.v1beta1.TrajectoryPrecisionMetricValueB\x03\xe0A\x03R\x1ftrajectoryPrecisionMetricValues\"J\n" +
-	"\x1eTrajectoryPrecisionMetricValue\x12\x1e\n" +
-	"\x05score\x18\x01 \x01(\x02B\x03\xe0A\x03H\x00R\x05score\x88\x01\x01B\b\n" +
-	"\x06_score\"\xd2\x01\n" +
-	"\x15TrajectoryRecallInput\x12[\n" +
-	"\vmetric_spec\x18\x01 \x01(\v25.google.cloud.aiplatform.v1beta1.TrajectoryRecallSpecB\x03\xe0A\x02R\n" +
-	"metricSpec\x12\\\n" +
-	"\tinstances\x18\x02 \x03(\v29.google.cloud.aiplatform.v1beta1.TrajectoryRecallInstanceB\x03\xe0A\x02R\tinstances\"\x16\n" +
-	"\x14TrajectoryRecallSpec\"\xa0\x02\n" +
-	"\x18TrajectoryRecallInstance\x12h\n" +
-	"\x14predicted_trajectory\x18\x01 \x01(\v2+.google.cloud.aiplatform.v1beta1.TrajectoryB\x03\xe0A\x02H\x00R\x13predictedTrajectory\x88\x01\x01\x12h\n" +
-	"\x14reference_trajectory\x18\x02 \x01(\v2+.google.cloud.aiplatform.v1beta1.TrajectoryB\x03\xe0A\x02H\x01R\x13referenceTrajectory\x88\x01\x01B\x17\n" +
-	"\x15_predicted_trajectoryB\x17\n" +
-	"\x15_reference_trajectory\"\xa4\x01\n" +
-	"\x17TrajectoryRecallResults\x12\x88\x01\n" +
-	"\x1ftrajectory_recall_metric_values\x18\x01 \x03(\v2<.google.cloud.aiplatform.v1beta1.TrajectoryRecallMetricValueB\x03\xe0A\x03R\x1ctrajectoryRecallMetricValues\"G\n" +
-	"\x1bTrajectoryRecallMetricValue\x12\x1e\n" +
-	"\x05score\x18\x01 \x01(\x02B\x03\xe0A\x03H\x00R\x05score\x88\x01\x01B\b\n" +
-	"\x06_score\"\xe7\x01\n" +
-	"\x1cTrajectorySingleToolUseInput\x12b\n" +
-	"\vmetric_spec\x18\x01 \x01(\v2<.google.cloud.aiplatform.v1beta1.TrajectorySingleToolUseSpecB\x03\xe0A\x02R\n" +
-	"metricSpec\x12c\n" +
-	"\tinstances\x18\x02 \x03(\v2@.google.cloud.aiplatform.v1beta1.TrajectorySingleToolUseInstanceB\x03\xe0A\x02R\tinstances\"R\n" +
-	"\x1bTrajectorySingleToolUseSpec\x12%\n" +
-	"\ttool_name\x18\x01 \x01(\tB\x03\xe0A\x02H\x00R\btoolName\x88\x01\x01B\f\n" +
+	"\x15_reference_trajectory\"\xa5\x01\n" +
+	"\x17TrajectoryRecallResults\x12\x89\x01\n" +
+	"\x1ftrajectory_recall_metric_values\x18\x01 \x03(\v2<.google.cloud.aiplatform.v1beta1.TrajectoryRecallMetricValueB\x04\xe2A\x01\x03R\x1ctrajectoryRecallMetricValues\"H\n" +
+	"\x1bTrajectoryRecallMetricValue\x12\x1f\n" +
+	"\x05score\x18\x01 \x01(\x02B\x04\xe2A\x01\x03H\x00R\x05score\x88\x01\x01B\b\n" +
+	"\x06_score\"\xe9\x01\n" +
+	"\x1cTrajectorySingleToolUseInput\x12c\n" +
+	"\vmetric_spec\x18\x01 \x01(\v2<.google.cloud.aiplatform.v1beta1.TrajectorySingleToolUseSpecB\x04\xe2A\x01\x02R\n" +
+	"metricSpec\x12d\n" +
+	"\tinstances\x18\x02 \x03(\v2@.google.cloud.aiplatform.v1beta1.TrajectorySingleToolUseInstanceB\x04\xe2A\x01\x02R\tinstances\"S\n" +
+	"\x1bTrajectorySingleToolUseSpec\x12&\n" +
+	"\ttool_name\x18\x01 \x01(\tB\x04\xe2A\x01\x02H\x00R\btoolName\x88\x01\x01B\f\n" +
 	"\n" +
-	"_tool_name\"\xa4\x01\n" +
-	"\x1fTrajectorySingleToolUseInstance\x12h\n" +
-	"\x14predicted_trajectory\x18\x01 \x01(\v2+.google.cloud.aiplatform.v1beta1.TrajectoryB\x03\xe0A\x02H\x00R\x13predictedTrajectory\x88\x01\x01B\x17\n" +
-	"\x15_predicted_trajectory\"\xc2\x01\n" +
-	"\x1eTrajectorySingleToolUseResults\x12\x9f\x01\n" +
-	"(trajectory_single_tool_use_metric_values\x18\x01 \x03(\v2C.google.cloud.aiplatform.v1beta1.TrajectorySingleToolUseMetricValueB\x03\xe0A\x03R#trajectorySingleToolUseMetricValues\"N\n" +
-	"\"TrajectorySingleToolUseMetricValue\x12\x1e\n" +
-	"\x05score\x18\x01 \x01(\x02B\x03\xe0A\x03H\x00R\x05score\x88\x01\x01B\b\n" +
-	"\x06_score\"[\n" +
+	"_tool_name\"\xa5\x01\n" +
+	"\x1fTrajectorySingleToolUseInstance\x12i\n" +
+	"\x14predicted_trajectory\x18\x01 \x01(\v2+.google.cloud.aiplatform.v1beta1.TrajectoryB\x04\xe2A\x01\x02H\x00R\x13predictedTrajectory\x88\x01\x01B\x17\n" +
+	"\x15_predicted_trajectory\"\xc3\x01\n" +
+	"\x1eTrajectorySingleToolUseResults\x12\xa0\x01\n" +
+	"(trajectory_single_tool_use_metric_values\x18\x01 \x03(\v2C.google.cloud.aiplatform.v1beta1.TrajectorySingleToolUseMetricValueB\x04\xe2A\x01\x03R#trajectorySingleToolUseMetricValues\"O\n" +
+	"\"TrajectorySingleToolUseMetricValue\x12\x1f\n" +
+	"\x05score\x18\x01 \x01(\x02B\x04\xe2A\x01\x03H\x00R\x05score\x88\x01\x01B\b\n" +
+	"\x06_score\"\\\n" +
 	"\n" +
-	"Trajectory\x12M\n" +
+	"Trajectory\x12N\n" +
 	"\n" +
-	"tool_calls\x18\x01 \x03(\v2).google.cloud.aiplatform.v1beta1.ToolCallB\x03\xe0A\x02R\ttoolCalls\"w\n" +
-	"\bToolCall\x12%\n" +
-	"\ttool_name\x18\x01 \x01(\tB\x03\xe0A\x02H\x00R\btoolName\x88\x01\x01\x12'\n" +
+	"tool_calls\x18\x01 \x03(\v2).google.cloud.aiplatform.v1beta1.ToolCallB\x04\xe2A\x01\x02R\ttoolCalls\"y\n" +
+	"\bToolCall\x12&\n" +
+	"\ttool_name\x18\x01 \x01(\tB\x04\xe2A\x01\x02H\x00R\btoolName\x88\x01\x01\x12(\n" +
 	"\n" +
-	"tool_input\x18\x02 \x01(\tB\x03\xe0A\x01H\x01R\ttoolInput\x88\x01\x01B\f\n" +
+	"tool_input\x18\x02 \x01(\tB\x04\xe2A\x01\x01H\x01R\ttoolInput\x88\x01\x01B\f\n" +
 	"\n" +
 	"_tool_nameB\r\n" +
-	"\v_tool_input\"\xaa\x02\n" +
+	"\v_tool_input\"\xac\x02\n" +
 	"\n" +
-	"ContentMap\x12T\n" +
-	"\x06values\x18\x01 \x03(\v27.google.cloud.aiplatform.v1beta1.ContentMap.ValuesEntryB\x03\xe0A\x01R\x06values\x1aU\n" +
-	"\bContents\x12I\n" +
-	"\bcontents\x18\x01 \x03(\v2(.google.cloud.aiplatform.v1beta1.ContentB\x03\xe0A\x01R\bcontents\x1ao\n" +
+	"ContentMap\x12U\n" +
+	"\x06values\x18\x01 \x03(\v27.google.cloud.aiplatform.v1beta1.ContentMap.ValuesEntryB\x04\xe2A\x01\x01R\x06values\x1aV\n" +
+	"\bContents\x12J\n" +
+	"\bcontents\x18\x01 \x03(\v2(.google.cloud.aiplatform.v1beta1.ContentB\x04\xe2A\x01\x01R\bcontents\x1ao\n" +
 	"\vValuesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12J\n" +
-	"\x05value\x18\x02 \x01(\v24.google.cloud.aiplatform.v1beta1.ContentMap.ContentsR\x05value:\x028\x01*W\n" +
+	"\x05value\x18\x02 \x01(\v24.google.cloud.aiplatform.v1beta1.ContentMap.ContentsR\x05value:\x028\x01\"\x9b\x02\n" +
+	"\x16EvaluationParserConfig\x12\x91\x01\n" +
+	"\x19custom_code_parser_config\x18\x02 \x01(\v2N.google.cloud.aiplatform.v1beta1.EvaluationParserConfig.CustomCodeParserConfigB\x04\xe2A\x01\x01H\x00R\x16customCodeParserConfig\x1ac\n" +
+	"\x16CustomCodeParserConfig\x124\n" +
+	"\x10parsing_function\x18\x01 \x01(\tB\x04\xe2A\x01\x02H\x00R\x0fparsingFunction\x88\x01\x01B\x13\n" +
+	"\x11_parsing_functionB\b\n" +
+	"\x06parser\"\xd6\x03\n" +
+	"\x14RubricGenerationSpec\x12'\n" +
+	"\x0fprompt_template\x18\x01 \x01(\tR\x0epromptTemplate\x12X\n" +
+	"\fmodel_config\x18\x04 \x01(\v20.google.cloud.aiplatform.v1beta1.AutoraterConfigH\x00R\vmodelConfig\x88\x01\x01\x12w\n" +
+	"\x13rubric_content_type\x18\x05 \x01(\x0e2G.google.cloud.aiplatform.v1beta1.RubricGenerationSpec.RubricContentTypeR\x11rubricContentType\x126\n" +
+	"\x14rubric_type_ontology\x18\x06 \x03(\tB\x04\xe2A\x01\x01R\x12rubricTypeOntology\"y\n" +
+	"\x11RubricContentType\x12#\n" +
+	"\x1fRUBRIC_CONTENT_TYPE_UNSPECIFIED\x10\x00\x12\f\n" +
+	"\bPROPERTY\x10\x01\x12\x16\n" +
+	"\x12NL_QUESTION_ANSWER\x10\x02\x12\x19\n" +
+	"\x15PYTHON_CODE_ASSERTION\x10\x03B\x0f\n" +
+	"\r_model_config*W\n" +
 	"\x0ePairwiseChoice\x12\x1f\n" +
 	"\x1bPAIRWISE_CHOICE_UNSPECIFIED\x10\x00\x12\f\n" +
 	"\bBASELINE\x10\x01\x12\r\n" +
 	"\tCANDIDATE\x10\x02\x12\a\n" +
-	"\x03TIE\x10\x032\xea\x04\n" +
+	"\x03TIE\x10\x032\xff\x06\n" +
 	"\x11EvaluationService\x12\xf4\x01\n" +
 	"\x11EvaluateInstances\x129.google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest\x1a:.google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse\"h\x82\xd3\xe4\x93\x02b:\x01*Z\x1f:\x01*\"\x1a/v1beta1:evaluateInstances\"</v1beta1/{location=projects/*/locations/*}:evaluateInstances\x12\x8e\x02\n" +
 	"\x0fEvaluateDataset\x127.google.cloud.aiplatform.v1beta1.EvaluateDatasetRequest\x1a\x1d.google.longrunning.Operation\"\xa2\x01\xcaA;\n" +
-	"\x17EvaluateDatasetResponse\x12 EvaluateDatasetOperationMetadata\x82\xd3\xe4\x93\x02^:\x01*Z\x1d:\x01*\"\x18/v1beta1:evaluateDataset\":/v1beta1/{location=projects/*/locations/*}:evaluateDataset\x1aM\xcaA\x19aiplatform.googleapis.com\xd2A.https://www.googleapis.com/auth/cloud-platformB\xed\x01\n" +
+	"\x17EvaluateDatasetResponse\x12 EvaluateDatasetOperationMetadata\x82\xd3\xe4\x93\x02^:\x01*Z\x1d:\x01*\"\x18/v1beta1:evaluateDataset\":/v1beta1/{location=projects/*/locations/*}:evaluateDataset\x12\x92\x02\n" +
+	"\x17GenerateInstanceRubrics\x12?.google.cloud.aiplatform.v1beta1.GenerateInstanceRubricsRequest\x1a@.google.cloud.aiplatform.v1beta1.GenerateInstanceRubricsResponse\"t\x82\xd3\xe4\x93\x02n:\x01*Z%:\x01*\" /v1beta1:generateInstanceRubrics\"B/v1beta1/{location=projects/*/locations/*}:generateInstanceRubrics\x1aM\xcaA\x19aiplatform.googleapis.com\xd2A.https://www.googleapis.com/auth/cloud-platformB\xed\x01\n" +
 	"#com.google.cloud.aiplatform.v1beta1B\x16EvaluationServiceProtoP\x01ZCcloud.google.com/go/aiplatform/apiv1beta1/aiplatformpb;aiplatformpb\xaa\x02\x1fGoogle.Cloud.AIPlatform.V1Beta1\xca\x02\x1fGoogle\\Cloud\\AIPlatform\\V1beta1\xea\x02\"Google::Cloud::AIPlatform::V1beta1b\x06proto3"
 
 var (
@@ -11941,404 +13896,488 @@ func file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescGZIP()
 	return file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDescData
 }
 
-var file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
-var file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes = make([]protoimpl.MessageInfo, 166)
+var file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
+var file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes = make([]protoimpl.MessageInfo, 190)
 var file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_goTypes = []any{
 	(PairwiseChoice)(0),                                        // 0: google.cloud.aiplatform.v1beta1.PairwiseChoice
 	(Metric_AggregationMetric)(0),                              // 1: google.cloud.aiplatform.v1beta1.Metric.AggregationMetric
 	(ComputationBasedMetricSpec_ComputationBasedMetricType)(0), // 2: google.cloud.aiplatform.v1beta1.ComputationBasedMetricSpec.ComputationBasedMetricType
 	(CometSpec_CometVersion)(0),                                // 3: google.cloud.aiplatform.v1beta1.CometSpec.CometVersion
 	(MetricxSpec_MetricxVersion)(0),                            // 4: google.cloud.aiplatform.v1beta1.MetricxSpec.MetricxVersion
-	(*EvaluateDatasetOperationMetadata)(nil),                   // 5: google.cloud.aiplatform.v1beta1.EvaluateDatasetOperationMetadata
-	(*EvaluateDatasetResponse)(nil),                            // 6: google.cloud.aiplatform.v1beta1.EvaluateDatasetResponse
-	(*OutputInfo)(nil),                                         // 7: google.cloud.aiplatform.v1beta1.OutputInfo
-	(*AggregationOutput)(nil),                                  // 8: google.cloud.aiplatform.v1beta1.AggregationOutput
-	(*AggregationResult)(nil),                                  // 9: google.cloud.aiplatform.v1beta1.AggregationResult
-	(*EvaluateDatasetRequest)(nil),                             // 10: google.cloud.aiplatform.v1beta1.EvaluateDatasetRequest
-	(*OutputConfig)(nil),                                       // 11: google.cloud.aiplatform.v1beta1.OutputConfig
-	(*Metric)(nil),                                             // 12: google.cloud.aiplatform.v1beta1.Metric
-	(*EvaluationDataset)(nil),                                  // 13: google.cloud.aiplatform.v1beta1.EvaluationDataset
-	(*AutoraterConfig)(nil),                                    // 14: google.cloud.aiplatform.v1beta1.AutoraterConfig
-	(*EvaluateInstancesRequest)(nil),                           // 15: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest
-	(*EvaluateInstancesResponse)(nil),                          // 16: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse
-	(*MetricResult)(nil),                                       // 17: google.cloud.aiplatform.v1beta1.MetricResult
-	(*PredefinedMetricSpec)(nil),                               // 18: google.cloud.aiplatform.v1beta1.PredefinedMetricSpec
-	(*ComputationBasedMetricSpec)(nil),                         // 19: google.cloud.aiplatform.v1beta1.ComputationBasedMetricSpec
-	(*LLMBasedMetricSpec)(nil),                                 // 20: google.cloud.aiplatform.v1beta1.LLMBasedMetricSpec
-	(*ExactMatchInput)(nil),                                    // 21: google.cloud.aiplatform.v1beta1.ExactMatchInput
-	(*ExactMatchInstance)(nil),                                 // 22: google.cloud.aiplatform.v1beta1.ExactMatchInstance
-	(*ExactMatchSpec)(nil),                                     // 23: google.cloud.aiplatform.v1beta1.ExactMatchSpec
-	(*ExactMatchResults)(nil),                                  // 24: google.cloud.aiplatform.v1beta1.ExactMatchResults
-	(*ExactMatchMetricValue)(nil),                              // 25: google.cloud.aiplatform.v1beta1.ExactMatchMetricValue
-	(*BleuInput)(nil),                                          // 26: google.cloud.aiplatform.v1beta1.BleuInput
-	(*BleuInstance)(nil),                                       // 27: google.cloud.aiplatform.v1beta1.BleuInstance
-	(*BleuSpec)(nil),                                           // 28: google.cloud.aiplatform.v1beta1.BleuSpec
-	(*BleuResults)(nil),                                        // 29: google.cloud.aiplatform.v1beta1.BleuResults
-	(*BleuMetricValue)(nil),                                    // 30: google.cloud.aiplatform.v1beta1.BleuMetricValue
-	(*RougeInput)(nil),                                         // 31: google.cloud.aiplatform.v1beta1.RougeInput
-	(*RougeInstance)(nil),                                      // 32: google.cloud.aiplatform.v1beta1.RougeInstance
-	(*RougeSpec)(nil),                                          // 33: google.cloud.aiplatform.v1beta1.RougeSpec
-	(*RougeResults)(nil),                                       // 34: google.cloud.aiplatform.v1beta1.RougeResults
-	(*RougeMetricValue)(nil),                                   // 35: google.cloud.aiplatform.v1beta1.RougeMetricValue
-	(*CoherenceInput)(nil),                                     // 36: google.cloud.aiplatform.v1beta1.CoherenceInput
-	(*CoherenceInstance)(nil),                                  // 37: google.cloud.aiplatform.v1beta1.CoherenceInstance
-	(*CoherenceSpec)(nil),                                      // 38: google.cloud.aiplatform.v1beta1.CoherenceSpec
-	(*CoherenceResult)(nil),                                    // 39: google.cloud.aiplatform.v1beta1.CoherenceResult
-	(*FluencyInput)(nil),                                       // 40: google.cloud.aiplatform.v1beta1.FluencyInput
-	(*FluencyInstance)(nil),                                    // 41: google.cloud.aiplatform.v1beta1.FluencyInstance
-	(*FluencySpec)(nil),                                        // 42: google.cloud.aiplatform.v1beta1.FluencySpec
-	(*FluencyResult)(nil),                                      // 43: google.cloud.aiplatform.v1beta1.FluencyResult
-	(*SafetyInput)(nil),                                        // 44: google.cloud.aiplatform.v1beta1.SafetyInput
-	(*SafetyInstance)(nil),                                     // 45: google.cloud.aiplatform.v1beta1.SafetyInstance
-	(*SafetySpec)(nil),                                         // 46: google.cloud.aiplatform.v1beta1.SafetySpec
-	(*SafetyResult)(nil),                                       // 47: google.cloud.aiplatform.v1beta1.SafetyResult
-	(*GroundednessInput)(nil),                                  // 48: google.cloud.aiplatform.v1beta1.GroundednessInput
-	(*GroundednessInstance)(nil),                               // 49: google.cloud.aiplatform.v1beta1.GroundednessInstance
-	(*GroundednessSpec)(nil),                                   // 50: google.cloud.aiplatform.v1beta1.GroundednessSpec
-	(*GroundednessResult)(nil),                                 // 51: google.cloud.aiplatform.v1beta1.GroundednessResult
-	(*FulfillmentInput)(nil),                                   // 52: google.cloud.aiplatform.v1beta1.FulfillmentInput
-	(*FulfillmentInstance)(nil),                                // 53: google.cloud.aiplatform.v1beta1.FulfillmentInstance
-	(*FulfillmentSpec)(nil),                                    // 54: google.cloud.aiplatform.v1beta1.FulfillmentSpec
-	(*FulfillmentResult)(nil),                                  // 55: google.cloud.aiplatform.v1beta1.FulfillmentResult
-	(*SummarizationQualityInput)(nil),                          // 56: google.cloud.aiplatform.v1beta1.SummarizationQualityInput
-	(*SummarizationQualityInstance)(nil),                       // 57: google.cloud.aiplatform.v1beta1.SummarizationQualityInstance
-	(*SummarizationQualitySpec)(nil),                           // 58: google.cloud.aiplatform.v1beta1.SummarizationQualitySpec
-	(*SummarizationQualityResult)(nil),                         // 59: google.cloud.aiplatform.v1beta1.SummarizationQualityResult
-	(*PairwiseSummarizationQualityInput)(nil),                  // 60: google.cloud.aiplatform.v1beta1.PairwiseSummarizationQualityInput
-	(*PairwiseSummarizationQualityInstance)(nil),               // 61: google.cloud.aiplatform.v1beta1.PairwiseSummarizationQualityInstance
-	(*PairwiseSummarizationQualitySpec)(nil),                   // 62: google.cloud.aiplatform.v1beta1.PairwiseSummarizationQualitySpec
-	(*PairwiseSummarizationQualityResult)(nil),                 // 63: google.cloud.aiplatform.v1beta1.PairwiseSummarizationQualityResult
-	(*SummarizationHelpfulnessInput)(nil),                      // 64: google.cloud.aiplatform.v1beta1.SummarizationHelpfulnessInput
-	(*SummarizationHelpfulnessInstance)(nil),                   // 65: google.cloud.aiplatform.v1beta1.SummarizationHelpfulnessInstance
-	(*SummarizationHelpfulnessSpec)(nil),                       // 66: google.cloud.aiplatform.v1beta1.SummarizationHelpfulnessSpec
-	(*SummarizationHelpfulnessResult)(nil),                     // 67: google.cloud.aiplatform.v1beta1.SummarizationHelpfulnessResult
-	(*SummarizationVerbosityInput)(nil),                        // 68: google.cloud.aiplatform.v1beta1.SummarizationVerbosityInput
-	(*SummarizationVerbosityInstance)(nil),                     // 69: google.cloud.aiplatform.v1beta1.SummarizationVerbosityInstance
-	(*SummarizationVerbositySpec)(nil),                         // 70: google.cloud.aiplatform.v1beta1.SummarizationVerbositySpec
-	(*SummarizationVerbosityResult)(nil),                       // 71: google.cloud.aiplatform.v1beta1.SummarizationVerbosityResult
-	(*QuestionAnsweringQualityInput)(nil),                      // 72: google.cloud.aiplatform.v1beta1.QuestionAnsweringQualityInput
-	(*QuestionAnsweringQualityInstance)(nil),                   // 73: google.cloud.aiplatform.v1beta1.QuestionAnsweringQualityInstance
-	(*QuestionAnsweringQualitySpec)(nil),                       // 74: google.cloud.aiplatform.v1beta1.QuestionAnsweringQualitySpec
-	(*QuestionAnsweringQualityResult)(nil),                     // 75: google.cloud.aiplatform.v1beta1.QuestionAnsweringQualityResult
-	(*PairwiseQuestionAnsweringQualityInput)(nil),              // 76: google.cloud.aiplatform.v1beta1.PairwiseQuestionAnsweringQualityInput
-	(*PairwiseQuestionAnsweringQualityInstance)(nil),           // 77: google.cloud.aiplatform.v1beta1.PairwiseQuestionAnsweringQualityInstance
-	(*PairwiseQuestionAnsweringQualitySpec)(nil),               // 78: google.cloud.aiplatform.v1beta1.PairwiseQuestionAnsweringQualitySpec
-	(*PairwiseQuestionAnsweringQualityResult)(nil),             // 79: google.cloud.aiplatform.v1beta1.PairwiseQuestionAnsweringQualityResult
-	(*QuestionAnsweringRelevanceInput)(nil),                    // 80: google.cloud.aiplatform.v1beta1.QuestionAnsweringRelevanceInput
-	(*QuestionAnsweringRelevanceInstance)(nil),                 // 81: google.cloud.aiplatform.v1beta1.QuestionAnsweringRelevanceInstance
-	(*QuestionAnsweringRelevanceSpec)(nil),                     // 82: google.cloud.aiplatform.v1beta1.QuestionAnsweringRelevanceSpec
-	(*QuestionAnsweringRelevanceResult)(nil),                   // 83: google.cloud.aiplatform.v1beta1.QuestionAnsweringRelevanceResult
-	(*QuestionAnsweringHelpfulnessInput)(nil),                  // 84: google.cloud.aiplatform.v1beta1.QuestionAnsweringHelpfulnessInput
-	(*QuestionAnsweringHelpfulnessInstance)(nil),               // 85: google.cloud.aiplatform.v1beta1.QuestionAnsweringHelpfulnessInstance
-	(*QuestionAnsweringHelpfulnessSpec)(nil),                   // 86: google.cloud.aiplatform.v1beta1.QuestionAnsweringHelpfulnessSpec
-	(*QuestionAnsweringHelpfulnessResult)(nil),                 // 87: google.cloud.aiplatform.v1beta1.QuestionAnsweringHelpfulnessResult
-	(*QuestionAnsweringCorrectnessInput)(nil),                  // 88: google.cloud.aiplatform.v1beta1.QuestionAnsweringCorrectnessInput
-	(*QuestionAnsweringCorrectnessInstance)(nil),               // 89: google.cloud.aiplatform.v1beta1.QuestionAnsweringCorrectnessInstance
-	(*QuestionAnsweringCorrectnessSpec)(nil),                   // 90: google.cloud.aiplatform.v1beta1.QuestionAnsweringCorrectnessSpec
-	(*QuestionAnsweringCorrectnessResult)(nil),                 // 91: google.cloud.aiplatform.v1beta1.QuestionAnsweringCorrectnessResult
-	(*PointwiseMetricInput)(nil),                               // 92: google.cloud.aiplatform.v1beta1.PointwiseMetricInput
-	(*PointwiseMetricInstance)(nil),                            // 93: google.cloud.aiplatform.v1beta1.PointwiseMetricInstance
-	(*PointwiseMetricSpec)(nil),                                // 94: google.cloud.aiplatform.v1beta1.PointwiseMetricSpec
-	(*CustomOutputFormatConfig)(nil),                           // 95: google.cloud.aiplatform.v1beta1.CustomOutputFormatConfig
-	(*PointwiseMetricResult)(nil),                              // 96: google.cloud.aiplatform.v1beta1.PointwiseMetricResult
-	(*CustomOutput)(nil),                                       // 97: google.cloud.aiplatform.v1beta1.CustomOutput
-	(*RawOutput)(nil),                                          // 98: google.cloud.aiplatform.v1beta1.RawOutput
-	(*PairwiseMetricInput)(nil),                                // 99: google.cloud.aiplatform.v1beta1.PairwiseMetricInput
-	(*PairwiseMetricInstance)(nil),                             // 100: google.cloud.aiplatform.v1beta1.PairwiseMetricInstance
-	(*PairwiseMetricSpec)(nil),                                 // 101: google.cloud.aiplatform.v1beta1.PairwiseMetricSpec
-	(*PairwiseMetricResult)(nil),                               // 102: google.cloud.aiplatform.v1beta1.PairwiseMetricResult
-	(*ToolCallValidInput)(nil),                                 // 103: google.cloud.aiplatform.v1beta1.ToolCallValidInput
-	(*ToolCallValidSpec)(nil),                                  // 104: google.cloud.aiplatform.v1beta1.ToolCallValidSpec
-	(*ToolCallValidInstance)(nil),                              // 105: google.cloud.aiplatform.v1beta1.ToolCallValidInstance
-	(*ToolCallValidResults)(nil),                               // 106: google.cloud.aiplatform.v1beta1.ToolCallValidResults
-	(*ToolCallValidMetricValue)(nil),                           // 107: google.cloud.aiplatform.v1beta1.ToolCallValidMetricValue
-	(*ToolNameMatchInput)(nil),                                 // 108: google.cloud.aiplatform.v1beta1.ToolNameMatchInput
-	(*ToolNameMatchSpec)(nil),                                  // 109: google.cloud.aiplatform.v1beta1.ToolNameMatchSpec
-	(*ToolNameMatchInstance)(nil),                              // 110: google.cloud.aiplatform.v1beta1.ToolNameMatchInstance
-	(*ToolNameMatchResults)(nil),                               // 111: google.cloud.aiplatform.v1beta1.ToolNameMatchResults
-	(*ToolNameMatchMetricValue)(nil),                           // 112: google.cloud.aiplatform.v1beta1.ToolNameMatchMetricValue
-	(*ToolParameterKeyMatchInput)(nil),                         // 113: google.cloud.aiplatform.v1beta1.ToolParameterKeyMatchInput
-	(*ToolParameterKeyMatchSpec)(nil),                          // 114: google.cloud.aiplatform.v1beta1.ToolParameterKeyMatchSpec
-	(*ToolParameterKeyMatchInstance)(nil),                      // 115: google.cloud.aiplatform.v1beta1.ToolParameterKeyMatchInstance
-	(*ToolParameterKeyMatchResults)(nil),                       // 116: google.cloud.aiplatform.v1beta1.ToolParameterKeyMatchResults
-	(*ToolParameterKeyMatchMetricValue)(nil),                   // 117: google.cloud.aiplatform.v1beta1.ToolParameterKeyMatchMetricValue
-	(*ToolParameterKVMatchInput)(nil),                          // 118: google.cloud.aiplatform.v1beta1.ToolParameterKVMatchInput
-	(*ToolParameterKVMatchSpec)(nil),                           // 119: google.cloud.aiplatform.v1beta1.ToolParameterKVMatchSpec
-	(*ToolParameterKVMatchInstance)(nil),                       // 120: google.cloud.aiplatform.v1beta1.ToolParameterKVMatchInstance
-	(*ToolParameterKVMatchResults)(nil),                        // 121: google.cloud.aiplatform.v1beta1.ToolParameterKVMatchResults
-	(*ToolParameterKVMatchMetricValue)(nil),                    // 122: google.cloud.aiplatform.v1beta1.ToolParameterKVMatchMetricValue
-	(*CometInput)(nil),                                         // 123: google.cloud.aiplatform.v1beta1.CometInput
-	(*CometSpec)(nil),                                          // 124: google.cloud.aiplatform.v1beta1.CometSpec
-	(*CometInstance)(nil),                                      // 125: google.cloud.aiplatform.v1beta1.CometInstance
-	(*CometResult)(nil),                                        // 126: google.cloud.aiplatform.v1beta1.CometResult
-	(*MetricxInput)(nil),                                       // 127: google.cloud.aiplatform.v1beta1.MetricxInput
-	(*MetricxSpec)(nil),                                        // 128: google.cloud.aiplatform.v1beta1.MetricxSpec
-	(*MetricxInstance)(nil),                                    // 129: google.cloud.aiplatform.v1beta1.MetricxInstance
-	(*MetricxResult)(nil),                                      // 130: google.cloud.aiplatform.v1beta1.MetricxResult
-	(*RubricBasedInstructionFollowingInput)(nil),               // 131: google.cloud.aiplatform.v1beta1.RubricBasedInstructionFollowingInput
-	(*RubricBasedInstructionFollowingInstance)(nil),            // 132: google.cloud.aiplatform.v1beta1.RubricBasedInstructionFollowingInstance
-	(*RubricBasedInstructionFollowingSpec)(nil),                // 133: google.cloud.aiplatform.v1beta1.RubricBasedInstructionFollowingSpec
-	(*RubricBasedInstructionFollowingResult)(nil),              // 134: google.cloud.aiplatform.v1beta1.RubricBasedInstructionFollowingResult
-	(*RubricCritiqueResult)(nil),                               // 135: google.cloud.aiplatform.v1beta1.RubricCritiqueResult
-	(*TrajectoryExactMatchInput)(nil),                          // 136: google.cloud.aiplatform.v1beta1.TrajectoryExactMatchInput
-	(*TrajectoryExactMatchSpec)(nil),                           // 137: google.cloud.aiplatform.v1beta1.TrajectoryExactMatchSpec
-	(*TrajectoryExactMatchInstance)(nil),                       // 138: google.cloud.aiplatform.v1beta1.TrajectoryExactMatchInstance
-	(*TrajectoryExactMatchResults)(nil),                        // 139: google.cloud.aiplatform.v1beta1.TrajectoryExactMatchResults
-	(*TrajectoryExactMatchMetricValue)(nil),                    // 140: google.cloud.aiplatform.v1beta1.TrajectoryExactMatchMetricValue
-	(*TrajectoryInOrderMatchInput)(nil),                        // 141: google.cloud.aiplatform.v1beta1.TrajectoryInOrderMatchInput
-	(*TrajectoryInOrderMatchSpec)(nil),                         // 142: google.cloud.aiplatform.v1beta1.TrajectoryInOrderMatchSpec
-	(*TrajectoryInOrderMatchInstance)(nil),                     // 143: google.cloud.aiplatform.v1beta1.TrajectoryInOrderMatchInstance
-	(*TrajectoryInOrderMatchResults)(nil),                      // 144: google.cloud.aiplatform.v1beta1.TrajectoryInOrderMatchResults
-	(*TrajectoryInOrderMatchMetricValue)(nil),                  // 145: google.cloud.aiplatform.v1beta1.TrajectoryInOrderMatchMetricValue
-	(*TrajectoryAnyOrderMatchInput)(nil),                       // 146: google.cloud.aiplatform.v1beta1.TrajectoryAnyOrderMatchInput
-	(*TrajectoryAnyOrderMatchSpec)(nil),                        // 147: google.cloud.aiplatform.v1beta1.TrajectoryAnyOrderMatchSpec
-	(*TrajectoryAnyOrderMatchInstance)(nil),                    // 148: google.cloud.aiplatform.v1beta1.TrajectoryAnyOrderMatchInstance
-	(*TrajectoryAnyOrderMatchResults)(nil),                     // 149: google.cloud.aiplatform.v1beta1.TrajectoryAnyOrderMatchResults
-	(*TrajectoryAnyOrderMatchMetricValue)(nil),                 // 150: google.cloud.aiplatform.v1beta1.TrajectoryAnyOrderMatchMetricValue
-	(*TrajectoryPrecisionInput)(nil),                           // 151: google.cloud.aiplatform.v1beta1.TrajectoryPrecisionInput
-	(*TrajectoryPrecisionSpec)(nil),                            // 152: google.cloud.aiplatform.v1beta1.TrajectoryPrecisionSpec
-	(*TrajectoryPrecisionInstance)(nil),                        // 153: google.cloud.aiplatform.v1beta1.TrajectoryPrecisionInstance
-	(*TrajectoryPrecisionResults)(nil),                         // 154: google.cloud.aiplatform.v1beta1.TrajectoryPrecisionResults
-	(*TrajectoryPrecisionMetricValue)(nil),                     // 155: google.cloud.aiplatform.v1beta1.TrajectoryPrecisionMetricValue
-	(*TrajectoryRecallInput)(nil),                              // 156: google.cloud.aiplatform.v1beta1.TrajectoryRecallInput
-	(*TrajectoryRecallSpec)(nil),                               // 157: google.cloud.aiplatform.v1beta1.TrajectoryRecallSpec
-	(*TrajectoryRecallInstance)(nil),                           // 158: google.cloud.aiplatform.v1beta1.TrajectoryRecallInstance
-	(*TrajectoryRecallResults)(nil),                            // 159: google.cloud.aiplatform.v1beta1.TrajectoryRecallResults
-	(*TrajectoryRecallMetricValue)(nil),                        // 160: google.cloud.aiplatform.v1beta1.TrajectoryRecallMetricValue
-	(*TrajectorySingleToolUseInput)(nil),                       // 161: google.cloud.aiplatform.v1beta1.TrajectorySingleToolUseInput
-	(*TrajectorySingleToolUseSpec)(nil),                        // 162: google.cloud.aiplatform.v1beta1.TrajectorySingleToolUseSpec
-	(*TrajectorySingleToolUseInstance)(nil),                    // 163: google.cloud.aiplatform.v1beta1.TrajectorySingleToolUseInstance
-	(*TrajectorySingleToolUseResults)(nil),                     // 164: google.cloud.aiplatform.v1beta1.TrajectorySingleToolUseResults
-	(*TrajectorySingleToolUseMetricValue)(nil),                 // 165: google.cloud.aiplatform.v1beta1.TrajectorySingleToolUseMetricValue
-	(*Trajectory)(nil),                                         // 166: google.cloud.aiplatform.v1beta1.Trajectory
-	(*ToolCall)(nil),                                           // 167: google.cloud.aiplatform.v1beta1.ToolCall
-	(*ContentMap)(nil),                                         // 168: google.cloud.aiplatform.v1beta1.ContentMap
-	(*ContentMap_Contents)(nil),                                // 169: google.cloud.aiplatform.v1beta1.ContentMap.Contents
-	nil,                                                        // 170: google.cloud.aiplatform.v1beta1.ContentMap.ValuesEntry
-	(*GenericOperationMetadata)(nil),                           // 171: google.cloud.aiplatform.v1beta1.GenericOperationMetadata
-	(*GcsDestination)(nil),                                     // 172: google.cloud.aiplatform.v1beta1.GcsDestination
-	(*GcsSource)(nil),                                          // 173: google.cloud.aiplatform.v1beta1.GcsSource
-	(*BigQuerySource)(nil),                                     // 174: google.cloud.aiplatform.v1beta1.BigQuerySource
-	(*status.Status)(nil),                                      // 175: google.rpc.Status
-	(*structpb.Struct)(nil),                                    // 176: google.protobuf.Struct
-	(*Content)(nil),                                            // 177: google.cloud.aiplatform.v1beta1.Content
-	(*longrunningpb.Operation)(nil),                            // 178: google.longrunning.Operation
+	(RubricGenerationSpec_RubricContentType)(0),                // 5: google.cloud.aiplatform.v1beta1.RubricGenerationSpec.RubricContentType
+	(*EvaluateInstancesRequest)(nil),                           // 6: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest
+	(*Metric)(nil),                                             // 7: google.cloud.aiplatform.v1beta1.Metric
+	(*MetricMetadata)(nil),                                     // 8: google.cloud.aiplatform.v1beta1.MetricMetadata
+	(*MetricSource)(nil),                                       // 9: google.cloud.aiplatform.v1beta1.MetricSource
+	(*EvaluationInstance)(nil),                                 // 10: google.cloud.aiplatform.v1beta1.EvaluationInstance
+	(*AutoraterConfig)(nil),                                    // 11: google.cloud.aiplatform.v1beta1.AutoraterConfig
+	(*EvaluateInstancesResponse)(nil),                          // 12: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse
+	(*MetricResult)(nil),                                       // 13: google.cloud.aiplatform.v1beta1.MetricResult
+	(*GenerateInstanceRubricsRequest)(nil),                     // 14: google.cloud.aiplatform.v1beta1.GenerateInstanceRubricsRequest
+	(*GenerateInstanceRubricsResponse)(nil),                    // 15: google.cloud.aiplatform.v1beta1.GenerateInstanceRubricsResponse
+	(*EvaluateDatasetRequest)(nil),                             // 16: google.cloud.aiplatform.v1beta1.EvaluateDatasetRequest
+	(*OutputConfig)(nil),                                       // 17: google.cloud.aiplatform.v1beta1.OutputConfig
+	(*EvaluationDataset)(nil),                                  // 18: google.cloud.aiplatform.v1beta1.EvaluationDataset
+	(*EvaluateDatasetResponse)(nil),                            // 19: google.cloud.aiplatform.v1beta1.EvaluateDatasetResponse
+	(*EvaluateDatasetOperationMetadata)(nil),                   // 20: google.cloud.aiplatform.v1beta1.EvaluateDatasetOperationMetadata
+	(*OutputInfo)(nil),                                         // 21: google.cloud.aiplatform.v1beta1.OutputInfo
+	(*AggregationOutput)(nil),                                  // 22: google.cloud.aiplatform.v1beta1.AggregationOutput
+	(*AggregationResult)(nil),                                  // 23: google.cloud.aiplatform.v1beta1.AggregationResult
+	(*PredefinedMetricSpec)(nil),                               // 24: google.cloud.aiplatform.v1beta1.PredefinedMetricSpec
+	(*ComputationBasedMetricSpec)(nil),                         // 25: google.cloud.aiplatform.v1beta1.ComputationBasedMetricSpec
+	(*LLMBasedMetricSpec)(nil),                                 // 26: google.cloud.aiplatform.v1beta1.LLMBasedMetricSpec
+	(*CustomCodeExecutionSpec)(nil),                            // 27: google.cloud.aiplatform.v1beta1.CustomCodeExecutionSpec
+	(*ExactMatchInput)(nil),                                    // 28: google.cloud.aiplatform.v1beta1.ExactMatchInput
+	(*ExactMatchInstance)(nil),                                 // 29: google.cloud.aiplatform.v1beta1.ExactMatchInstance
+	(*ExactMatchSpec)(nil),                                     // 30: google.cloud.aiplatform.v1beta1.ExactMatchSpec
+	(*ExactMatchResults)(nil),                                  // 31: google.cloud.aiplatform.v1beta1.ExactMatchResults
+	(*ExactMatchMetricValue)(nil),                              // 32: google.cloud.aiplatform.v1beta1.ExactMatchMetricValue
+	(*BleuInput)(nil),                                          // 33: google.cloud.aiplatform.v1beta1.BleuInput
+	(*BleuInstance)(nil),                                       // 34: google.cloud.aiplatform.v1beta1.BleuInstance
+	(*BleuSpec)(nil),                                           // 35: google.cloud.aiplatform.v1beta1.BleuSpec
+	(*BleuResults)(nil),                                        // 36: google.cloud.aiplatform.v1beta1.BleuResults
+	(*BleuMetricValue)(nil),                                    // 37: google.cloud.aiplatform.v1beta1.BleuMetricValue
+	(*RougeInput)(nil),                                         // 38: google.cloud.aiplatform.v1beta1.RougeInput
+	(*RougeInstance)(nil),                                      // 39: google.cloud.aiplatform.v1beta1.RougeInstance
+	(*RougeSpec)(nil),                                          // 40: google.cloud.aiplatform.v1beta1.RougeSpec
+	(*RougeResults)(nil),                                       // 41: google.cloud.aiplatform.v1beta1.RougeResults
+	(*RougeMetricValue)(nil),                                   // 42: google.cloud.aiplatform.v1beta1.RougeMetricValue
+	(*CustomCodeExecutionResult)(nil),                          // 43: google.cloud.aiplatform.v1beta1.CustomCodeExecutionResult
+	(*CoherenceInput)(nil),                                     // 44: google.cloud.aiplatform.v1beta1.CoherenceInput
+	(*CoherenceInstance)(nil),                                  // 45: google.cloud.aiplatform.v1beta1.CoherenceInstance
+	(*CoherenceSpec)(nil),                                      // 46: google.cloud.aiplatform.v1beta1.CoherenceSpec
+	(*CoherenceResult)(nil),                                    // 47: google.cloud.aiplatform.v1beta1.CoherenceResult
+	(*FluencyInput)(nil),                                       // 48: google.cloud.aiplatform.v1beta1.FluencyInput
+	(*FluencyInstance)(nil),                                    // 49: google.cloud.aiplatform.v1beta1.FluencyInstance
+	(*FluencySpec)(nil),                                        // 50: google.cloud.aiplatform.v1beta1.FluencySpec
+	(*FluencyResult)(nil),                                      // 51: google.cloud.aiplatform.v1beta1.FluencyResult
+	(*SafetyInput)(nil),                                        // 52: google.cloud.aiplatform.v1beta1.SafetyInput
+	(*SafetyInstance)(nil),                                     // 53: google.cloud.aiplatform.v1beta1.SafetyInstance
+	(*SafetySpec)(nil),                                         // 54: google.cloud.aiplatform.v1beta1.SafetySpec
+	(*SafetyResult)(nil),                                       // 55: google.cloud.aiplatform.v1beta1.SafetyResult
+	(*GroundednessInput)(nil),                                  // 56: google.cloud.aiplatform.v1beta1.GroundednessInput
+	(*GroundednessInstance)(nil),                               // 57: google.cloud.aiplatform.v1beta1.GroundednessInstance
+	(*GroundednessSpec)(nil),                                   // 58: google.cloud.aiplatform.v1beta1.GroundednessSpec
+	(*GroundednessResult)(nil),                                 // 59: google.cloud.aiplatform.v1beta1.GroundednessResult
+	(*FulfillmentInput)(nil),                                   // 60: google.cloud.aiplatform.v1beta1.FulfillmentInput
+	(*FulfillmentInstance)(nil),                                // 61: google.cloud.aiplatform.v1beta1.FulfillmentInstance
+	(*FulfillmentSpec)(nil),                                    // 62: google.cloud.aiplatform.v1beta1.FulfillmentSpec
+	(*FulfillmentResult)(nil),                                  // 63: google.cloud.aiplatform.v1beta1.FulfillmentResult
+	(*SummarizationQualityInput)(nil),                          // 64: google.cloud.aiplatform.v1beta1.SummarizationQualityInput
+	(*SummarizationQualityInstance)(nil),                       // 65: google.cloud.aiplatform.v1beta1.SummarizationQualityInstance
+	(*SummarizationQualitySpec)(nil),                           // 66: google.cloud.aiplatform.v1beta1.SummarizationQualitySpec
+	(*SummarizationQualityResult)(nil),                         // 67: google.cloud.aiplatform.v1beta1.SummarizationQualityResult
+	(*PairwiseSummarizationQualityInput)(nil),                  // 68: google.cloud.aiplatform.v1beta1.PairwiseSummarizationQualityInput
+	(*PairwiseSummarizationQualityInstance)(nil),               // 69: google.cloud.aiplatform.v1beta1.PairwiseSummarizationQualityInstance
+	(*PairwiseSummarizationQualitySpec)(nil),                   // 70: google.cloud.aiplatform.v1beta1.PairwiseSummarizationQualitySpec
+	(*PairwiseSummarizationQualityResult)(nil),                 // 71: google.cloud.aiplatform.v1beta1.PairwiseSummarizationQualityResult
+	(*SummarizationHelpfulnessInput)(nil),                      // 72: google.cloud.aiplatform.v1beta1.SummarizationHelpfulnessInput
+	(*SummarizationHelpfulnessInstance)(nil),                   // 73: google.cloud.aiplatform.v1beta1.SummarizationHelpfulnessInstance
+	(*SummarizationHelpfulnessSpec)(nil),                       // 74: google.cloud.aiplatform.v1beta1.SummarizationHelpfulnessSpec
+	(*SummarizationHelpfulnessResult)(nil),                     // 75: google.cloud.aiplatform.v1beta1.SummarizationHelpfulnessResult
+	(*SummarizationVerbosityInput)(nil),                        // 76: google.cloud.aiplatform.v1beta1.SummarizationVerbosityInput
+	(*SummarizationVerbosityInstance)(nil),                     // 77: google.cloud.aiplatform.v1beta1.SummarizationVerbosityInstance
+	(*SummarizationVerbositySpec)(nil),                         // 78: google.cloud.aiplatform.v1beta1.SummarizationVerbositySpec
+	(*SummarizationVerbosityResult)(nil),                       // 79: google.cloud.aiplatform.v1beta1.SummarizationVerbosityResult
+	(*QuestionAnsweringQualityInput)(nil),                      // 80: google.cloud.aiplatform.v1beta1.QuestionAnsweringQualityInput
+	(*QuestionAnsweringQualityInstance)(nil),                   // 81: google.cloud.aiplatform.v1beta1.QuestionAnsweringQualityInstance
+	(*QuestionAnsweringQualitySpec)(nil),                       // 82: google.cloud.aiplatform.v1beta1.QuestionAnsweringQualitySpec
+	(*QuestionAnsweringQualityResult)(nil),                     // 83: google.cloud.aiplatform.v1beta1.QuestionAnsweringQualityResult
+	(*PairwiseQuestionAnsweringQualityInput)(nil),              // 84: google.cloud.aiplatform.v1beta1.PairwiseQuestionAnsweringQualityInput
+	(*PairwiseQuestionAnsweringQualityInstance)(nil),           // 85: google.cloud.aiplatform.v1beta1.PairwiseQuestionAnsweringQualityInstance
+	(*PairwiseQuestionAnsweringQualitySpec)(nil),               // 86: google.cloud.aiplatform.v1beta1.PairwiseQuestionAnsweringQualitySpec
+	(*PairwiseQuestionAnsweringQualityResult)(nil),             // 87: google.cloud.aiplatform.v1beta1.PairwiseQuestionAnsweringQualityResult
+	(*QuestionAnsweringRelevanceInput)(nil),                    // 88: google.cloud.aiplatform.v1beta1.QuestionAnsweringRelevanceInput
+	(*QuestionAnsweringRelevanceInstance)(nil),                 // 89: google.cloud.aiplatform.v1beta1.QuestionAnsweringRelevanceInstance
+	(*QuestionAnsweringRelevanceSpec)(nil),                     // 90: google.cloud.aiplatform.v1beta1.QuestionAnsweringRelevanceSpec
+	(*QuestionAnsweringRelevanceResult)(nil),                   // 91: google.cloud.aiplatform.v1beta1.QuestionAnsweringRelevanceResult
+	(*QuestionAnsweringHelpfulnessInput)(nil),                  // 92: google.cloud.aiplatform.v1beta1.QuestionAnsweringHelpfulnessInput
+	(*QuestionAnsweringHelpfulnessInstance)(nil),               // 93: google.cloud.aiplatform.v1beta1.QuestionAnsweringHelpfulnessInstance
+	(*QuestionAnsweringHelpfulnessSpec)(nil),                   // 94: google.cloud.aiplatform.v1beta1.QuestionAnsweringHelpfulnessSpec
+	(*QuestionAnsweringHelpfulnessResult)(nil),                 // 95: google.cloud.aiplatform.v1beta1.QuestionAnsweringHelpfulnessResult
+	(*QuestionAnsweringCorrectnessInput)(nil),                  // 96: google.cloud.aiplatform.v1beta1.QuestionAnsweringCorrectnessInput
+	(*QuestionAnsweringCorrectnessInstance)(nil),               // 97: google.cloud.aiplatform.v1beta1.QuestionAnsweringCorrectnessInstance
+	(*QuestionAnsweringCorrectnessSpec)(nil),                   // 98: google.cloud.aiplatform.v1beta1.QuestionAnsweringCorrectnessSpec
+	(*QuestionAnsweringCorrectnessResult)(nil),                 // 99: google.cloud.aiplatform.v1beta1.QuestionAnsweringCorrectnessResult
+	(*PointwiseMetricInput)(nil),                               // 100: google.cloud.aiplatform.v1beta1.PointwiseMetricInput
+	(*PointwiseMetricInstance)(nil),                            // 101: google.cloud.aiplatform.v1beta1.PointwiseMetricInstance
+	(*PointwiseMetricSpec)(nil),                                // 102: google.cloud.aiplatform.v1beta1.PointwiseMetricSpec
+	(*CustomOutputFormatConfig)(nil),                           // 103: google.cloud.aiplatform.v1beta1.CustomOutputFormatConfig
+	(*PointwiseMetricResult)(nil),                              // 104: google.cloud.aiplatform.v1beta1.PointwiseMetricResult
+	(*CustomOutput)(nil),                                       // 105: google.cloud.aiplatform.v1beta1.CustomOutput
+	(*RawOutput)(nil),                                          // 106: google.cloud.aiplatform.v1beta1.RawOutput
+	(*PairwiseMetricInput)(nil),                                // 107: google.cloud.aiplatform.v1beta1.PairwiseMetricInput
+	(*PairwiseMetricInstance)(nil),                             // 108: google.cloud.aiplatform.v1beta1.PairwiseMetricInstance
+	(*PairwiseMetricSpec)(nil),                                 // 109: google.cloud.aiplatform.v1beta1.PairwiseMetricSpec
+	(*PairwiseMetricResult)(nil),                               // 110: google.cloud.aiplatform.v1beta1.PairwiseMetricResult
+	(*ToolCallValidInput)(nil),                                 // 111: google.cloud.aiplatform.v1beta1.ToolCallValidInput
+	(*ToolCallValidSpec)(nil),                                  // 112: google.cloud.aiplatform.v1beta1.ToolCallValidSpec
+	(*ToolCallValidInstance)(nil),                              // 113: google.cloud.aiplatform.v1beta1.ToolCallValidInstance
+	(*ToolCallValidResults)(nil),                               // 114: google.cloud.aiplatform.v1beta1.ToolCallValidResults
+	(*ToolCallValidMetricValue)(nil),                           // 115: google.cloud.aiplatform.v1beta1.ToolCallValidMetricValue
+	(*ToolNameMatchInput)(nil),                                 // 116: google.cloud.aiplatform.v1beta1.ToolNameMatchInput
+	(*ToolNameMatchSpec)(nil),                                  // 117: google.cloud.aiplatform.v1beta1.ToolNameMatchSpec
+	(*ToolNameMatchInstance)(nil),                              // 118: google.cloud.aiplatform.v1beta1.ToolNameMatchInstance
+	(*ToolNameMatchResults)(nil),                               // 119: google.cloud.aiplatform.v1beta1.ToolNameMatchResults
+	(*ToolNameMatchMetricValue)(nil),                           // 120: google.cloud.aiplatform.v1beta1.ToolNameMatchMetricValue
+	(*ToolParameterKeyMatchInput)(nil),                         // 121: google.cloud.aiplatform.v1beta1.ToolParameterKeyMatchInput
+	(*ToolParameterKeyMatchSpec)(nil),                          // 122: google.cloud.aiplatform.v1beta1.ToolParameterKeyMatchSpec
+	(*ToolParameterKeyMatchInstance)(nil),                      // 123: google.cloud.aiplatform.v1beta1.ToolParameterKeyMatchInstance
+	(*ToolParameterKeyMatchResults)(nil),                       // 124: google.cloud.aiplatform.v1beta1.ToolParameterKeyMatchResults
+	(*ToolParameterKeyMatchMetricValue)(nil),                   // 125: google.cloud.aiplatform.v1beta1.ToolParameterKeyMatchMetricValue
+	(*ToolParameterKVMatchInput)(nil),                          // 126: google.cloud.aiplatform.v1beta1.ToolParameterKVMatchInput
+	(*ToolParameterKVMatchSpec)(nil),                           // 127: google.cloud.aiplatform.v1beta1.ToolParameterKVMatchSpec
+	(*ToolParameterKVMatchInstance)(nil),                       // 128: google.cloud.aiplatform.v1beta1.ToolParameterKVMatchInstance
+	(*ToolParameterKVMatchResults)(nil),                        // 129: google.cloud.aiplatform.v1beta1.ToolParameterKVMatchResults
+	(*ToolParameterKVMatchMetricValue)(nil),                    // 130: google.cloud.aiplatform.v1beta1.ToolParameterKVMatchMetricValue
+	(*CometInput)(nil),                                         // 131: google.cloud.aiplatform.v1beta1.CometInput
+	(*CometSpec)(nil),                                          // 132: google.cloud.aiplatform.v1beta1.CometSpec
+	(*CometInstance)(nil),                                      // 133: google.cloud.aiplatform.v1beta1.CometInstance
+	(*CometResult)(nil),                                        // 134: google.cloud.aiplatform.v1beta1.CometResult
+	(*MetricxInput)(nil),                                       // 135: google.cloud.aiplatform.v1beta1.MetricxInput
+	(*MetricxSpec)(nil),                                        // 136: google.cloud.aiplatform.v1beta1.MetricxSpec
+	(*MetricxInstance)(nil),                                    // 137: google.cloud.aiplatform.v1beta1.MetricxInstance
+	(*MetricxResult)(nil),                                      // 138: google.cloud.aiplatform.v1beta1.MetricxResult
+	(*RubricBasedInstructionFollowingInput)(nil),               // 139: google.cloud.aiplatform.v1beta1.RubricBasedInstructionFollowingInput
+	(*RubricBasedInstructionFollowingInstance)(nil),            // 140: google.cloud.aiplatform.v1beta1.RubricBasedInstructionFollowingInstance
+	(*RubricBasedInstructionFollowingSpec)(nil),                // 141: google.cloud.aiplatform.v1beta1.RubricBasedInstructionFollowingSpec
+	(*RubricBasedInstructionFollowingResult)(nil),              // 142: google.cloud.aiplatform.v1beta1.RubricBasedInstructionFollowingResult
+	(*RubricCritiqueResult)(nil),                               // 143: google.cloud.aiplatform.v1beta1.RubricCritiqueResult
+	(*TrajectoryExactMatchInput)(nil),                          // 144: google.cloud.aiplatform.v1beta1.TrajectoryExactMatchInput
+	(*TrajectoryExactMatchSpec)(nil),                           // 145: google.cloud.aiplatform.v1beta1.TrajectoryExactMatchSpec
+	(*TrajectoryExactMatchInstance)(nil),                       // 146: google.cloud.aiplatform.v1beta1.TrajectoryExactMatchInstance
+	(*TrajectoryExactMatchResults)(nil),                        // 147: google.cloud.aiplatform.v1beta1.TrajectoryExactMatchResults
+	(*TrajectoryExactMatchMetricValue)(nil),                    // 148: google.cloud.aiplatform.v1beta1.TrajectoryExactMatchMetricValue
+	(*TrajectoryInOrderMatchInput)(nil),                        // 149: google.cloud.aiplatform.v1beta1.TrajectoryInOrderMatchInput
+	(*TrajectoryInOrderMatchSpec)(nil),                         // 150: google.cloud.aiplatform.v1beta1.TrajectoryInOrderMatchSpec
+	(*TrajectoryInOrderMatchInstance)(nil),                     // 151: google.cloud.aiplatform.v1beta1.TrajectoryInOrderMatchInstance
+	(*TrajectoryInOrderMatchResults)(nil),                      // 152: google.cloud.aiplatform.v1beta1.TrajectoryInOrderMatchResults
+	(*TrajectoryInOrderMatchMetricValue)(nil),                  // 153: google.cloud.aiplatform.v1beta1.TrajectoryInOrderMatchMetricValue
+	(*TrajectoryAnyOrderMatchInput)(nil),                       // 154: google.cloud.aiplatform.v1beta1.TrajectoryAnyOrderMatchInput
+	(*TrajectoryAnyOrderMatchSpec)(nil),                        // 155: google.cloud.aiplatform.v1beta1.TrajectoryAnyOrderMatchSpec
+	(*TrajectoryAnyOrderMatchInstance)(nil),                    // 156: google.cloud.aiplatform.v1beta1.TrajectoryAnyOrderMatchInstance
+	(*TrajectoryAnyOrderMatchResults)(nil),                     // 157: google.cloud.aiplatform.v1beta1.TrajectoryAnyOrderMatchResults
+	(*TrajectoryAnyOrderMatchMetricValue)(nil),                 // 158: google.cloud.aiplatform.v1beta1.TrajectoryAnyOrderMatchMetricValue
+	(*TrajectoryPrecisionInput)(nil),                           // 159: google.cloud.aiplatform.v1beta1.TrajectoryPrecisionInput
+	(*TrajectoryPrecisionSpec)(nil),                            // 160: google.cloud.aiplatform.v1beta1.TrajectoryPrecisionSpec
+	(*TrajectoryPrecisionInstance)(nil),                        // 161: google.cloud.aiplatform.v1beta1.TrajectoryPrecisionInstance
+	(*TrajectoryPrecisionResults)(nil),                         // 162: google.cloud.aiplatform.v1beta1.TrajectoryPrecisionResults
+	(*TrajectoryPrecisionMetricValue)(nil),                     // 163: google.cloud.aiplatform.v1beta1.TrajectoryPrecisionMetricValue
+	(*TrajectoryRecallInput)(nil),                              // 164: google.cloud.aiplatform.v1beta1.TrajectoryRecallInput
+	(*TrajectoryRecallSpec)(nil),                               // 165: google.cloud.aiplatform.v1beta1.TrajectoryRecallSpec
+	(*TrajectoryRecallInstance)(nil),                           // 166: google.cloud.aiplatform.v1beta1.TrajectoryRecallInstance
+	(*TrajectoryRecallResults)(nil),                            // 167: google.cloud.aiplatform.v1beta1.TrajectoryRecallResults
+	(*TrajectoryRecallMetricValue)(nil),                        // 168: google.cloud.aiplatform.v1beta1.TrajectoryRecallMetricValue
+	(*TrajectorySingleToolUseInput)(nil),                       // 169: google.cloud.aiplatform.v1beta1.TrajectorySingleToolUseInput
+	(*TrajectorySingleToolUseSpec)(nil),                        // 170: google.cloud.aiplatform.v1beta1.TrajectorySingleToolUseSpec
+	(*TrajectorySingleToolUseInstance)(nil),                    // 171: google.cloud.aiplatform.v1beta1.TrajectorySingleToolUseInstance
+	(*TrajectorySingleToolUseResults)(nil),                     // 172: google.cloud.aiplatform.v1beta1.TrajectorySingleToolUseResults
+	(*TrajectorySingleToolUseMetricValue)(nil),                 // 173: google.cloud.aiplatform.v1beta1.TrajectorySingleToolUseMetricValue
+	(*Trajectory)(nil),                                         // 174: google.cloud.aiplatform.v1beta1.Trajectory
+	(*ToolCall)(nil),                                           // 175: google.cloud.aiplatform.v1beta1.ToolCall
+	(*ContentMap)(nil),                                         // 176: google.cloud.aiplatform.v1beta1.ContentMap
+	(*EvaluationParserConfig)(nil),                             // 177: google.cloud.aiplatform.v1beta1.EvaluationParserConfig
+	(*RubricGenerationSpec)(nil),                               // 178: google.cloud.aiplatform.v1beta1.RubricGenerationSpec
+	(*MetricMetadata_ScoreRange)(nil),                          // 179: google.cloud.aiplatform.v1beta1.MetricMetadata.ScoreRange
+	(*EvaluationInstance_InstanceData)(nil),                    // 180: google.cloud.aiplatform.v1beta1.EvaluationInstance.InstanceData
+	(*EvaluationInstance_MapInstance)(nil),                     // 181: google.cloud.aiplatform.v1beta1.EvaluationInstance.MapInstance
+	(*EvaluationInstance_DeprecatedAgentData)(nil),             // 182: google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentData
+	(*EvaluationInstance_DeprecatedAgentConfig)(nil),           // 183: google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentConfig
+	nil, // 184: google.cloud.aiplatform.v1beta1.EvaluationInstance.RubricGroupsEntry
+	(*EvaluationInstance_InstanceData_Contents)(nil), // 185: google.cloud.aiplatform.v1beta1.EvaluationInstance.InstanceData.Contents
+	nil, // 186: google.cloud.aiplatform.v1beta1.EvaluationInstance.MapInstance.MapInstanceEntry
+	(*EvaluationInstance_DeprecatedAgentData_ConversationTurn)(nil), // 187: google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentData.ConversationTurn
+	(*EvaluationInstance_DeprecatedAgentData_AgentEvent)(nil),       // 188: google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentData.AgentEvent
+	(*EvaluationInstance_DeprecatedAgentData_Tools)(nil),            // 189: google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentData.Tools
+	(*EvaluationInstance_DeprecatedAgentData_Events)(nil),           // 190: google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentData.Events
+	nil, // 191: google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentData.AgentsEntry
+	(*EvaluationInstance_DeprecatedAgentConfig_Tools)(nil), // 192: google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentConfig.Tools
+	(*ContentMap_Contents)(nil),                            // 193: google.cloud.aiplatform.v1beta1.ContentMap.Contents
+	nil,                                                    // 194: google.cloud.aiplatform.v1beta1.ContentMap.ValuesEntry
+	(*EvaluationParserConfig_CustomCodeParserConfig)(nil), // 195: google.cloud.aiplatform.v1beta1.EvaluationParserConfig.CustomCodeParserConfig
+	(*structpb.Struct)(nil),                               // 196: google.protobuf.Struct
+	(*AgentData)(nil),                                     // 197: google.cloud.aiplatform.v1beta1.AgentData
+	(*GenerationConfig)(nil),                              // 198: google.cloud.aiplatform.v1beta1.GenerationConfig
+	(*RubricVerdict)(nil),                                 // 199: google.cloud.aiplatform.v1beta1.RubricVerdict
+	(*status.Status)(nil),                                 // 200: google.rpc.Status
+	(*Content)(nil),                                       // 201: google.cloud.aiplatform.v1beta1.Content
+	(*Rubric)(nil),                                        // 202: google.cloud.aiplatform.v1beta1.Rubric
+	(*GcsDestination)(nil),                                // 203: google.cloud.aiplatform.v1beta1.GcsDestination
+	(*GcsSource)(nil),                                     // 204: google.cloud.aiplatform.v1beta1.GcsSource
+	(*BigQuerySource)(nil),                                // 205: google.cloud.aiplatform.v1beta1.BigQuerySource
+	(*GenericOperationMetadata)(nil),                      // 206: google.cloud.aiplatform.v1beta1.GenericOperationMetadata
+	(*RubricGroup)(nil),                                   // 207: google.cloud.aiplatform.v1beta1.RubricGroup
+	(*timestamppb.Timestamp)(nil),                         // 208: google.protobuf.Timestamp
+	(*Tool)(nil),                                          // 209: google.cloud.aiplatform.v1beta1.Tool
+	(*longrunningpb.Operation)(nil),                       // 210: google.longrunning.Operation
 }
 var file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_depIdxs = []int32{
-	171, // 0: google.cloud.aiplatform.v1beta1.EvaluateDatasetOperationMetadata.generic_metadata:type_name -> google.cloud.aiplatform.v1beta1.GenericOperationMetadata
-	8,   // 1: google.cloud.aiplatform.v1beta1.EvaluateDatasetResponse.aggregation_output:type_name -> google.cloud.aiplatform.v1beta1.AggregationOutput
-	7,   // 2: google.cloud.aiplatform.v1beta1.EvaluateDatasetResponse.output_info:type_name -> google.cloud.aiplatform.v1beta1.OutputInfo
-	13,  // 3: google.cloud.aiplatform.v1beta1.AggregationOutput.dataset:type_name -> google.cloud.aiplatform.v1beta1.EvaluationDataset
-	9,   // 4: google.cloud.aiplatform.v1beta1.AggregationOutput.aggregation_results:type_name -> google.cloud.aiplatform.v1beta1.AggregationResult
-	96,  // 5: google.cloud.aiplatform.v1beta1.AggregationResult.pointwise_metric_result:type_name -> google.cloud.aiplatform.v1beta1.PointwiseMetricResult
-	102, // 6: google.cloud.aiplatform.v1beta1.AggregationResult.pairwise_metric_result:type_name -> google.cloud.aiplatform.v1beta1.PairwiseMetricResult
-	25,  // 7: google.cloud.aiplatform.v1beta1.AggregationResult.exact_match_metric_value:type_name -> google.cloud.aiplatform.v1beta1.ExactMatchMetricValue
-	30,  // 8: google.cloud.aiplatform.v1beta1.AggregationResult.bleu_metric_value:type_name -> google.cloud.aiplatform.v1beta1.BleuMetricValue
-	35,  // 9: google.cloud.aiplatform.v1beta1.AggregationResult.rouge_metric_value:type_name -> google.cloud.aiplatform.v1beta1.RougeMetricValue
-	1,   // 10: google.cloud.aiplatform.v1beta1.AggregationResult.aggregation_metric:type_name -> google.cloud.aiplatform.v1beta1.Metric.AggregationMetric
-	13,  // 11: google.cloud.aiplatform.v1beta1.EvaluateDatasetRequest.dataset:type_name -> google.cloud.aiplatform.v1beta1.EvaluationDataset
-	12,  // 12: google.cloud.aiplatform.v1beta1.EvaluateDatasetRequest.metrics:type_name -> google.cloud.aiplatform.v1beta1.Metric
-	11,  // 13: google.cloud.aiplatform.v1beta1.EvaluateDatasetRequest.output_config:type_name -> google.cloud.aiplatform.v1beta1.OutputConfig
-	14,  // 14: google.cloud.aiplatform.v1beta1.EvaluateDatasetRequest.autorater_config:type_name -> google.cloud.aiplatform.v1beta1.AutoraterConfig
-	172, // 15: google.cloud.aiplatform.v1beta1.OutputConfig.gcs_destination:type_name -> google.cloud.aiplatform.v1beta1.GcsDestination
-	18,  // 16: google.cloud.aiplatform.v1beta1.Metric.predefined_metric_spec:type_name -> google.cloud.aiplatform.v1beta1.PredefinedMetricSpec
-	19,  // 17: google.cloud.aiplatform.v1beta1.Metric.computation_based_metric_spec:type_name -> google.cloud.aiplatform.v1beta1.ComputationBasedMetricSpec
-	20,  // 18: google.cloud.aiplatform.v1beta1.Metric.llm_based_metric_spec:type_name -> google.cloud.aiplatform.v1beta1.LLMBasedMetricSpec
-	94,  // 19: google.cloud.aiplatform.v1beta1.Metric.pointwise_metric_spec:type_name -> google.cloud.aiplatform.v1beta1.PointwiseMetricSpec
-	101, // 20: google.cloud.aiplatform.v1beta1.Metric.pairwise_metric_spec:type_name -> google.cloud.aiplatform.v1beta1.PairwiseMetricSpec
-	23,  // 21: google.cloud.aiplatform.v1beta1.Metric.exact_match_spec:type_name -> google.cloud.aiplatform.v1beta1.ExactMatchSpec
-	28,  // 22: google.cloud.aiplatform.v1beta1.Metric.bleu_spec:type_name -> google.cloud.aiplatform.v1beta1.BleuSpec
-	33,  // 23: google.cloud.aiplatform.v1beta1.Metric.rouge_spec:type_name -> google.cloud.aiplatform.v1beta1.RougeSpec
-	1,   // 24: google.cloud.aiplatform.v1beta1.Metric.aggregation_metrics:type_name -> google.cloud.aiplatform.v1beta1.Metric.AggregationMetric
-	173, // 25: google.cloud.aiplatform.v1beta1.EvaluationDataset.gcs_source:type_name -> google.cloud.aiplatform.v1beta1.GcsSource
-	174, // 26: google.cloud.aiplatform.v1beta1.EvaluationDataset.bigquery_source:type_name -> google.cloud.aiplatform.v1beta1.BigQuerySource
-	21,  // 27: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.exact_match_input:type_name -> google.cloud.aiplatform.v1beta1.ExactMatchInput
-	26,  // 28: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.bleu_input:type_name -> google.cloud.aiplatform.v1beta1.BleuInput
-	31,  // 29: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.rouge_input:type_name -> google.cloud.aiplatform.v1beta1.RougeInput
-	40,  // 30: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.fluency_input:type_name -> google.cloud.aiplatform.v1beta1.FluencyInput
-	36,  // 31: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.coherence_input:type_name -> google.cloud.aiplatform.v1beta1.CoherenceInput
-	44,  // 32: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.safety_input:type_name -> google.cloud.aiplatform.v1beta1.SafetyInput
-	48,  // 33: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.groundedness_input:type_name -> google.cloud.aiplatform.v1beta1.GroundednessInput
-	52,  // 34: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.fulfillment_input:type_name -> google.cloud.aiplatform.v1beta1.FulfillmentInput
-	56,  // 35: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.summarization_quality_input:type_name -> google.cloud.aiplatform.v1beta1.SummarizationQualityInput
-	60,  // 36: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.pairwise_summarization_quality_input:type_name -> google.cloud.aiplatform.v1beta1.PairwiseSummarizationQualityInput
-	64,  // 37: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.summarization_helpfulness_input:type_name -> google.cloud.aiplatform.v1beta1.SummarizationHelpfulnessInput
-	68,  // 38: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.summarization_verbosity_input:type_name -> google.cloud.aiplatform.v1beta1.SummarizationVerbosityInput
-	72,  // 39: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.question_answering_quality_input:type_name -> google.cloud.aiplatform.v1beta1.QuestionAnsweringQualityInput
-	76,  // 40: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.pairwise_question_answering_quality_input:type_name -> google.cloud.aiplatform.v1beta1.PairwiseQuestionAnsweringQualityInput
-	80,  // 41: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.question_answering_relevance_input:type_name -> google.cloud.aiplatform.v1beta1.QuestionAnsweringRelevanceInput
-	84,  // 42: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.question_answering_helpfulness_input:type_name -> google.cloud.aiplatform.v1beta1.QuestionAnsweringHelpfulnessInput
-	88,  // 43: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.question_answering_correctness_input:type_name -> google.cloud.aiplatform.v1beta1.QuestionAnsweringCorrectnessInput
-	92,  // 44: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.pointwise_metric_input:type_name -> google.cloud.aiplatform.v1beta1.PointwiseMetricInput
-	99,  // 45: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.pairwise_metric_input:type_name -> google.cloud.aiplatform.v1beta1.PairwiseMetricInput
-	103, // 46: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.tool_call_valid_input:type_name -> google.cloud.aiplatform.v1beta1.ToolCallValidInput
-	108, // 47: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.tool_name_match_input:type_name -> google.cloud.aiplatform.v1beta1.ToolNameMatchInput
-	113, // 48: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.tool_parameter_key_match_input:type_name -> google.cloud.aiplatform.v1beta1.ToolParameterKeyMatchInput
-	118, // 49: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.tool_parameter_kv_match_input:type_name -> google.cloud.aiplatform.v1beta1.ToolParameterKVMatchInput
-	123, // 50: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.comet_input:type_name -> google.cloud.aiplatform.v1beta1.CometInput
-	127, // 51: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.metricx_input:type_name -> google.cloud.aiplatform.v1beta1.MetricxInput
-	136, // 52: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.trajectory_exact_match_input:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryExactMatchInput
-	141, // 53: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.trajectory_in_order_match_input:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryInOrderMatchInput
-	146, // 54: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.trajectory_any_order_match_input:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryAnyOrderMatchInput
-	151, // 55: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.trajectory_precision_input:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryPrecisionInput
-	156, // 56: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.trajectory_recall_input:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryRecallInput
-	161, // 57: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.trajectory_single_tool_use_input:type_name -> google.cloud.aiplatform.v1beta1.TrajectorySingleToolUseInput
-	131, // 58: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.rubric_based_instruction_following_input:type_name -> google.cloud.aiplatform.v1beta1.RubricBasedInstructionFollowingInput
-	14,  // 59: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.autorater_config:type_name -> google.cloud.aiplatform.v1beta1.AutoraterConfig
-	24,  // 60: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.exact_match_results:type_name -> google.cloud.aiplatform.v1beta1.ExactMatchResults
-	29,  // 61: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.bleu_results:type_name -> google.cloud.aiplatform.v1beta1.BleuResults
-	34,  // 62: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.rouge_results:type_name -> google.cloud.aiplatform.v1beta1.RougeResults
-	43,  // 63: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.fluency_result:type_name -> google.cloud.aiplatform.v1beta1.FluencyResult
-	39,  // 64: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.coherence_result:type_name -> google.cloud.aiplatform.v1beta1.CoherenceResult
-	47,  // 65: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.safety_result:type_name -> google.cloud.aiplatform.v1beta1.SafetyResult
-	51,  // 66: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.groundedness_result:type_name -> google.cloud.aiplatform.v1beta1.GroundednessResult
-	55,  // 67: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.fulfillment_result:type_name -> google.cloud.aiplatform.v1beta1.FulfillmentResult
-	59,  // 68: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.summarization_quality_result:type_name -> google.cloud.aiplatform.v1beta1.SummarizationQualityResult
-	63,  // 69: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.pairwise_summarization_quality_result:type_name -> google.cloud.aiplatform.v1beta1.PairwiseSummarizationQualityResult
-	67,  // 70: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.summarization_helpfulness_result:type_name -> google.cloud.aiplatform.v1beta1.SummarizationHelpfulnessResult
-	71,  // 71: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.summarization_verbosity_result:type_name -> google.cloud.aiplatform.v1beta1.SummarizationVerbosityResult
-	75,  // 72: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.question_answering_quality_result:type_name -> google.cloud.aiplatform.v1beta1.QuestionAnsweringQualityResult
-	79,  // 73: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.pairwise_question_answering_quality_result:type_name -> google.cloud.aiplatform.v1beta1.PairwiseQuestionAnsweringQualityResult
-	83,  // 74: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.question_answering_relevance_result:type_name -> google.cloud.aiplatform.v1beta1.QuestionAnsweringRelevanceResult
-	87,  // 75: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.question_answering_helpfulness_result:type_name -> google.cloud.aiplatform.v1beta1.QuestionAnsweringHelpfulnessResult
-	91,  // 76: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.question_answering_correctness_result:type_name -> google.cloud.aiplatform.v1beta1.QuestionAnsweringCorrectnessResult
-	96,  // 77: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.pointwise_metric_result:type_name -> google.cloud.aiplatform.v1beta1.PointwiseMetricResult
-	102, // 78: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.pairwise_metric_result:type_name -> google.cloud.aiplatform.v1beta1.PairwiseMetricResult
-	106, // 79: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.tool_call_valid_results:type_name -> google.cloud.aiplatform.v1beta1.ToolCallValidResults
-	111, // 80: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.tool_name_match_results:type_name -> google.cloud.aiplatform.v1beta1.ToolNameMatchResults
-	116, // 81: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.tool_parameter_key_match_results:type_name -> google.cloud.aiplatform.v1beta1.ToolParameterKeyMatchResults
-	121, // 82: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.tool_parameter_kv_match_results:type_name -> google.cloud.aiplatform.v1beta1.ToolParameterKVMatchResults
-	126, // 83: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.comet_result:type_name -> google.cloud.aiplatform.v1beta1.CometResult
-	130, // 84: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.metricx_result:type_name -> google.cloud.aiplatform.v1beta1.MetricxResult
-	139, // 85: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.trajectory_exact_match_results:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryExactMatchResults
-	144, // 86: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.trajectory_in_order_match_results:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryInOrderMatchResults
-	149, // 87: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.trajectory_any_order_match_results:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryAnyOrderMatchResults
-	154, // 88: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.trajectory_precision_results:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryPrecisionResults
-	159, // 89: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.trajectory_recall_results:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryRecallResults
-	164, // 90: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.trajectory_single_tool_use_results:type_name -> google.cloud.aiplatform.v1beta1.TrajectorySingleToolUseResults
-	134, // 91: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.rubric_based_instruction_following_result:type_name -> google.cloud.aiplatform.v1beta1.RubricBasedInstructionFollowingResult
-	17,  // 92: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.metric_results:type_name -> google.cloud.aiplatform.v1beta1.MetricResult
-	175, // 93: google.cloud.aiplatform.v1beta1.MetricResult.error:type_name -> google.rpc.Status
-	176, // 94: google.cloud.aiplatform.v1beta1.PredefinedMetricSpec.metric_spec_parameters:type_name -> google.protobuf.Struct
-	2,   // 95: google.cloud.aiplatform.v1beta1.ComputationBasedMetricSpec.type:type_name -> google.cloud.aiplatform.v1beta1.ComputationBasedMetricSpec.ComputationBasedMetricType
-	176, // 96: google.cloud.aiplatform.v1beta1.ComputationBasedMetricSpec.parameters:type_name -> google.protobuf.Struct
-	18,  // 97: google.cloud.aiplatform.v1beta1.LLMBasedMetricSpec.predefined_rubric_generation_spec:type_name -> google.cloud.aiplatform.v1beta1.PredefinedMetricSpec
-	14,  // 98: google.cloud.aiplatform.v1beta1.LLMBasedMetricSpec.judge_autorater_config:type_name -> google.cloud.aiplatform.v1beta1.AutoraterConfig
-	176, // 99: google.cloud.aiplatform.v1beta1.LLMBasedMetricSpec.additional_config:type_name -> google.protobuf.Struct
-	23,  // 100: google.cloud.aiplatform.v1beta1.ExactMatchInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.ExactMatchSpec
-	22,  // 101: google.cloud.aiplatform.v1beta1.ExactMatchInput.instances:type_name -> google.cloud.aiplatform.v1beta1.ExactMatchInstance
-	25,  // 102: google.cloud.aiplatform.v1beta1.ExactMatchResults.exact_match_metric_values:type_name -> google.cloud.aiplatform.v1beta1.ExactMatchMetricValue
-	28,  // 103: google.cloud.aiplatform.v1beta1.BleuInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.BleuSpec
-	27,  // 104: google.cloud.aiplatform.v1beta1.BleuInput.instances:type_name -> google.cloud.aiplatform.v1beta1.BleuInstance
-	30,  // 105: google.cloud.aiplatform.v1beta1.BleuResults.bleu_metric_values:type_name -> google.cloud.aiplatform.v1beta1.BleuMetricValue
-	33,  // 106: google.cloud.aiplatform.v1beta1.RougeInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.RougeSpec
-	32,  // 107: google.cloud.aiplatform.v1beta1.RougeInput.instances:type_name -> google.cloud.aiplatform.v1beta1.RougeInstance
-	35,  // 108: google.cloud.aiplatform.v1beta1.RougeResults.rouge_metric_values:type_name -> google.cloud.aiplatform.v1beta1.RougeMetricValue
-	38,  // 109: google.cloud.aiplatform.v1beta1.CoherenceInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.CoherenceSpec
-	37,  // 110: google.cloud.aiplatform.v1beta1.CoherenceInput.instance:type_name -> google.cloud.aiplatform.v1beta1.CoherenceInstance
-	42,  // 111: google.cloud.aiplatform.v1beta1.FluencyInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.FluencySpec
-	41,  // 112: google.cloud.aiplatform.v1beta1.FluencyInput.instance:type_name -> google.cloud.aiplatform.v1beta1.FluencyInstance
-	46,  // 113: google.cloud.aiplatform.v1beta1.SafetyInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.SafetySpec
-	45,  // 114: google.cloud.aiplatform.v1beta1.SafetyInput.instance:type_name -> google.cloud.aiplatform.v1beta1.SafetyInstance
-	50,  // 115: google.cloud.aiplatform.v1beta1.GroundednessInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.GroundednessSpec
-	49,  // 116: google.cloud.aiplatform.v1beta1.GroundednessInput.instance:type_name -> google.cloud.aiplatform.v1beta1.GroundednessInstance
-	54,  // 117: google.cloud.aiplatform.v1beta1.FulfillmentInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.FulfillmentSpec
-	53,  // 118: google.cloud.aiplatform.v1beta1.FulfillmentInput.instance:type_name -> google.cloud.aiplatform.v1beta1.FulfillmentInstance
-	58,  // 119: google.cloud.aiplatform.v1beta1.SummarizationQualityInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.SummarizationQualitySpec
-	57,  // 120: google.cloud.aiplatform.v1beta1.SummarizationQualityInput.instance:type_name -> google.cloud.aiplatform.v1beta1.SummarizationQualityInstance
-	62,  // 121: google.cloud.aiplatform.v1beta1.PairwiseSummarizationQualityInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.PairwiseSummarizationQualitySpec
-	61,  // 122: google.cloud.aiplatform.v1beta1.PairwiseSummarizationQualityInput.instance:type_name -> google.cloud.aiplatform.v1beta1.PairwiseSummarizationQualityInstance
-	0,   // 123: google.cloud.aiplatform.v1beta1.PairwiseSummarizationQualityResult.pairwise_choice:type_name -> google.cloud.aiplatform.v1beta1.PairwiseChoice
-	66,  // 124: google.cloud.aiplatform.v1beta1.SummarizationHelpfulnessInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.SummarizationHelpfulnessSpec
-	65,  // 125: google.cloud.aiplatform.v1beta1.SummarizationHelpfulnessInput.instance:type_name -> google.cloud.aiplatform.v1beta1.SummarizationHelpfulnessInstance
-	70,  // 126: google.cloud.aiplatform.v1beta1.SummarizationVerbosityInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.SummarizationVerbositySpec
-	69,  // 127: google.cloud.aiplatform.v1beta1.SummarizationVerbosityInput.instance:type_name -> google.cloud.aiplatform.v1beta1.SummarizationVerbosityInstance
-	74,  // 128: google.cloud.aiplatform.v1beta1.QuestionAnsweringQualityInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.QuestionAnsweringQualitySpec
-	73,  // 129: google.cloud.aiplatform.v1beta1.QuestionAnsweringQualityInput.instance:type_name -> google.cloud.aiplatform.v1beta1.QuestionAnsweringQualityInstance
-	78,  // 130: google.cloud.aiplatform.v1beta1.PairwiseQuestionAnsweringQualityInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.PairwiseQuestionAnsweringQualitySpec
-	77,  // 131: google.cloud.aiplatform.v1beta1.PairwiseQuestionAnsweringQualityInput.instance:type_name -> google.cloud.aiplatform.v1beta1.PairwiseQuestionAnsweringQualityInstance
-	0,   // 132: google.cloud.aiplatform.v1beta1.PairwiseQuestionAnsweringQualityResult.pairwise_choice:type_name -> google.cloud.aiplatform.v1beta1.PairwiseChoice
-	82,  // 133: google.cloud.aiplatform.v1beta1.QuestionAnsweringRelevanceInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.QuestionAnsweringRelevanceSpec
-	81,  // 134: google.cloud.aiplatform.v1beta1.QuestionAnsweringRelevanceInput.instance:type_name -> google.cloud.aiplatform.v1beta1.QuestionAnsweringRelevanceInstance
-	86,  // 135: google.cloud.aiplatform.v1beta1.QuestionAnsweringHelpfulnessInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.QuestionAnsweringHelpfulnessSpec
-	85,  // 136: google.cloud.aiplatform.v1beta1.QuestionAnsweringHelpfulnessInput.instance:type_name -> google.cloud.aiplatform.v1beta1.QuestionAnsweringHelpfulnessInstance
-	90,  // 137: google.cloud.aiplatform.v1beta1.QuestionAnsweringCorrectnessInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.QuestionAnsweringCorrectnessSpec
-	89,  // 138: google.cloud.aiplatform.v1beta1.QuestionAnsweringCorrectnessInput.instance:type_name -> google.cloud.aiplatform.v1beta1.QuestionAnsweringCorrectnessInstance
-	94,  // 139: google.cloud.aiplatform.v1beta1.PointwiseMetricInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.PointwiseMetricSpec
-	93,  // 140: google.cloud.aiplatform.v1beta1.PointwiseMetricInput.instance:type_name -> google.cloud.aiplatform.v1beta1.PointwiseMetricInstance
-	168, // 141: google.cloud.aiplatform.v1beta1.PointwiseMetricInstance.content_map_instance:type_name -> google.cloud.aiplatform.v1beta1.ContentMap
-	95,  // 142: google.cloud.aiplatform.v1beta1.PointwiseMetricSpec.custom_output_format_config:type_name -> google.cloud.aiplatform.v1beta1.CustomOutputFormatConfig
-	97,  // 143: google.cloud.aiplatform.v1beta1.PointwiseMetricResult.custom_output:type_name -> google.cloud.aiplatform.v1beta1.CustomOutput
-	98,  // 144: google.cloud.aiplatform.v1beta1.CustomOutput.raw_outputs:type_name -> google.cloud.aiplatform.v1beta1.RawOutput
-	101, // 145: google.cloud.aiplatform.v1beta1.PairwiseMetricInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.PairwiseMetricSpec
-	100, // 146: google.cloud.aiplatform.v1beta1.PairwiseMetricInput.instance:type_name -> google.cloud.aiplatform.v1beta1.PairwiseMetricInstance
-	168, // 147: google.cloud.aiplatform.v1beta1.PairwiseMetricInstance.content_map_instance:type_name -> google.cloud.aiplatform.v1beta1.ContentMap
-	95,  // 148: google.cloud.aiplatform.v1beta1.PairwiseMetricSpec.custom_output_format_config:type_name -> google.cloud.aiplatform.v1beta1.CustomOutputFormatConfig
-	0,   // 149: google.cloud.aiplatform.v1beta1.PairwiseMetricResult.pairwise_choice:type_name -> google.cloud.aiplatform.v1beta1.PairwiseChoice
-	97,  // 150: google.cloud.aiplatform.v1beta1.PairwiseMetricResult.custom_output:type_name -> google.cloud.aiplatform.v1beta1.CustomOutput
-	104, // 151: google.cloud.aiplatform.v1beta1.ToolCallValidInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.ToolCallValidSpec
-	105, // 152: google.cloud.aiplatform.v1beta1.ToolCallValidInput.instances:type_name -> google.cloud.aiplatform.v1beta1.ToolCallValidInstance
-	107, // 153: google.cloud.aiplatform.v1beta1.ToolCallValidResults.tool_call_valid_metric_values:type_name -> google.cloud.aiplatform.v1beta1.ToolCallValidMetricValue
-	109, // 154: google.cloud.aiplatform.v1beta1.ToolNameMatchInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.ToolNameMatchSpec
-	110, // 155: google.cloud.aiplatform.v1beta1.ToolNameMatchInput.instances:type_name -> google.cloud.aiplatform.v1beta1.ToolNameMatchInstance
-	112, // 156: google.cloud.aiplatform.v1beta1.ToolNameMatchResults.tool_name_match_metric_values:type_name -> google.cloud.aiplatform.v1beta1.ToolNameMatchMetricValue
-	114, // 157: google.cloud.aiplatform.v1beta1.ToolParameterKeyMatchInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.ToolParameterKeyMatchSpec
-	115, // 158: google.cloud.aiplatform.v1beta1.ToolParameterKeyMatchInput.instances:type_name -> google.cloud.aiplatform.v1beta1.ToolParameterKeyMatchInstance
-	117, // 159: google.cloud.aiplatform.v1beta1.ToolParameterKeyMatchResults.tool_parameter_key_match_metric_values:type_name -> google.cloud.aiplatform.v1beta1.ToolParameterKeyMatchMetricValue
-	119, // 160: google.cloud.aiplatform.v1beta1.ToolParameterKVMatchInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.ToolParameterKVMatchSpec
-	120, // 161: google.cloud.aiplatform.v1beta1.ToolParameterKVMatchInput.instances:type_name -> google.cloud.aiplatform.v1beta1.ToolParameterKVMatchInstance
-	122, // 162: google.cloud.aiplatform.v1beta1.ToolParameterKVMatchResults.tool_parameter_kv_match_metric_values:type_name -> google.cloud.aiplatform.v1beta1.ToolParameterKVMatchMetricValue
-	124, // 163: google.cloud.aiplatform.v1beta1.CometInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.CometSpec
-	125, // 164: google.cloud.aiplatform.v1beta1.CometInput.instance:type_name -> google.cloud.aiplatform.v1beta1.CometInstance
-	3,   // 165: google.cloud.aiplatform.v1beta1.CometSpec.version:type_name -> google.cloud.aiplatform.v1beta1.CometSpec.CometVersion
-	128, // 166: google.cloud.aiplatform.v1beta1.MetricxInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.MetricxSpec
-	129, // 167: google.cloud.aiplatform.v1beta1.MetricxInput.instance:type_name -> google.cloud.aiplatform.v1beta1.MetricxInstance
-	4,   // 168: google.cloud.aiplatform.v1beta1.MetricxSpec.version:type_name -> google.cloud.aiplatform.v1beta1.MetricxSpec.MetricxVersion
-	133, // 169: google.cloud.aiplatform.v1beta1.RubricBasedInstructionFollowingInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.RubricBasedInstructionFollowingSpec
-	132, // 170: google.cloud.aiplatform.v1beta1.RubricBasedInstructionFollowingInput.instance:type_name -> google.cloud.aiplatform.v1beta1.RubricBasedInstructionFollowingInstance
-	135, // 171: google.cloud.aiplatform.v1beta1.RubricBasedInstructionFollowingResult.rubric_critique_results:type_name -> google.cloud.aiplatform.v1beta1.RubricCritiqueResult
-	137, // 172: google.cloud.aiplatform.v1beta1.TrajectoryExactMatchInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryExactMatchSpec
-	138, // 173: google.cloud.aiplatform.v1beta1.TrajectoryExactMatchInput.instances:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryExactMatchInstance
-	166, // 174: google.cloud.aiplatform.v1beta1.TrajectoryExactMatchInstance.predicted_trajectory:type_name -> google.cloud.aiplatform.v1beta1.Trajectory
-	166, // 175: google.cloud.aiplatform.v1beta1.TrajectoryExactMatchInstance.reference_trajectory:type_name -> google.cloud.aiplatform.v1beta1.Trajectory
-	140, // 176: google.cloud.aiplatform.v1beta1.TrajectoryExactMatchResults.trajectory_exact_match_metric_values:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryExactMatchMetricValue
-	142, // 177: google.cloud.aiplatform.v1beta1.TrajectoryInOrderMatchInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryInOrderMatchSpec
-	143, // 178: google.cloud.aiplatform.v1beta1.TrajectoryInOrderMatchInput.instances:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryInOrderMatchInstance
-	166, // 179: google.cloud.aiplatform.v1beta1.TrajectoryInOrderMatchInstance.predicted_trajectory:type_name -> google.cloud.aiplatform.v1beta1.Trajectory
-	166, // 180: google.cloud.aiplatform.v1beta1.TrajectoryInOrderMatchInstance.reference_trajectory:type_name -> google.cloud.aiplatform.v1beta1.Trajectory
-	145, // 181: google.cloud.aiplatform.v1beta1.TrajectoryInOrderMatchResults.trajectory_in_order_match_metric_values:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryInOrderMatchMetricValue
-	147, // 182: google.cloud.aiplatform.v1beta1.TrajectoryAnyOrderMatchInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryAnyOrderMatchSpec
-	148, // 183: google.cloud.aiplatform.v1beta1.TrajectoryAnyOrderMatchInput.instances:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryAnyOrderMatchInstance
-	166, // 184: google.cloud.aiplatform.v1beta1.TrajectoryAnyOrderMatchInstance.predicted_trajectory:type_name -> google.cloud.aiplatform.v1beta1.Trajectory
-	166, // 185: google.cloud.aiplatform.v1beta1.TrajectoryAnyOrderMatchInstance.reference_trajectory:type_name -> google.cloud.aiplatform.v1beta1.Trajectory
-	150, // 186: google.cloud.aiplatform.v1beta1.TrajectoryAnyOrderMatchResults.trajectory_any_order_match_metric_values:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryAnyOrderMatchMetricValue
-	152, // 187: google.cloud.aiplatform.v1beta1.TrajectoryPrecisionInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryPrecisionSpec
-	153, // 188: google.cloud.aiplatform.v1beta1.TrajectoryPrecisionInput.instances:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryPrecisionInstance
-	166, // 189: google.cloud.aiplatform.v1beta1.TrajectoryPrecisionInstance.predicted_trajectory:type_name -> google.cloud.aiplatform.v1beta1.Trajectory
-	166, // 190: google.cloud.aiplatform.v1beta1.TrajectoryPrecisionInstance.reference_trajectory:type_name -> google.cloud.aiplatform.v1beta1.Trajectory
-	155, // 191: google.cloud.aiplatform.v1beta1.TrajectoryPrecisionResults.trajectory_precision_metric_values:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryPrecisionMetricValue
-	157, // 192: google.cloud.aiplatform.v1beta1.TrajectoryRecallInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryRecallSpec
-	158, // 193: google.cloud.aiplatform.v1beta1.TrajectoryRecallInput.instances:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryRecallInstance
-	166, // 194: google.cloud.aiplatform.v1beta1.TrajectoryRecallInstance.predicted_trajectory:type_name -> google.cloud.aiplatform.v1beta1.Trajectory
-	166, // 195: google.cloud.aiplatform.v1beta1.TrajectoryRecallInstance.reference_trajectory:type_name -> google.cloud.aiplatform.v1beta1.Trajectory
-	160, // 196: google.cloud.aiplatform.v1beta1.TrajectoryRecallResults.trajectory_recall_metric_values:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryRecallMetricValue
-	162, // 197: google.cloud.aiplatform.v1beta1.TrajectorySingleToolUseInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.TrajectorySingleToolUseSpec
-	163, // 198: google.cloud.aiplatform.v1beta1.TrajectorySingleToolUseInput.instances:type_name -> google.cloud.aiplatform.v1beta1.TrajectorySingleToolUseInstance
-	166, // 199: google.cloud.aiplatform.v1beta1.TrajectorySingleToolUseInstance.predicted_trajectory:type_name -> google.cloud.aiplatform.v1beta1.Trajectory
-	165, // 200: google.cloud.aiplatform.v1beta1.TrajectorySingleToolUseResults.trajectory_single_tool_use_metric_values:type_name -> google.cloud.aiplatform.v1beta1.TrajectorySingleToolUseMetricValue
-	167, // 201: google.cloud.aiplatform.v1beta1.Trajectory.tool_calls:type_name -> google.cloud.aiplatform.v1beta1.ToolCall
-	170, // 202: google.cloud.aiplatform.v1beta1.ContentMap.values:type_name -> google.cloud.aiplatform.v1beta1.ContentMap.ValuesEntry
-	177, // 203: google.cloud.aiplatform.v1beta1.ContentMap.Contents.contents:type_name -> google.cloud.aiplatform.v1beta1.Content
-	169, // 204: google.cloud.aiplatform.v1beta1.ContentMap.ValuesEntry.value:type_name -> google.cloud.aiplatform.v1beta1.ContentMap.Contents
-	15,  // 205: google.cloud.aiplatform.v1beta1.EvaluationService.EvaluateInstances:input_type -> google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest
-	10,  // 206: google.cloud.aiplatform.v1beta1.EvaluationService.EvaluateDataset:input_type -> google.cloud.aiplatform.v1beta1.EvaluateDatasetRequest
-	16,  // 207: google.cloud.aiplatform.v1beta1.EvaluationService.EvaluateInstances:output_type -> google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse
-	178, // 208: google.cloud.aiplatform.v1beta1.EvaluationService.EvaluateDataset:output_type -> google.longrunning.Operation
-	207, // [207:209] is the sub-list for method output_type
-	205, // [205:207] is the sub-list for method input_type
-	205, // [205:205] is the sub-list for extension type_name
-	205, // [205:205] is the sub-list for extension extendee
-	0,   // [0:205] is the sub-list for field type_name
+	28,  // 0: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.exact_match_input:type_name -> google.cloud.aiplatform.v1beta1.ExactMatchInput
+	33,  // 1: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.bleu_input:type_name -> google.cloud.aiplatform.v1beta1.BleuInput
+	38,  // 2: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.rouge_input:type_name -> google.cloud.aiplatform.v1beta1.RougeInput
+	48,  // 3: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.fluency_input:type_name -> google.cloud.aiplatform.v1beta1.FluencyInput
+	44,  // 4: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.coherence_input:type_name -> google.cloud.aiplatform.v1beta1.CoherenceInput
+	52,  // 5: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.safety_input:type_name -> google.cloud.aiplatform.v1beta1.SafetyInput
+	56,  // 6: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.groundedness_input:type_name -> google.cloud.aiplatform.v1beta1.GroundednessInput
+	60,  // 7: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.fulfillment_input:type_name -> google.cloud.aiplatform.v1beta1.FulfillmentInput
+	64,  // 8: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.summarization_quality_input:type_name -> google.cloud.aiplatform.v1beta1.SummarizationQualityInput
+	68,  // 9: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.pairwise_summarization_quality_input:type_name -> google.cloud.aiplatform.v1beta1.PairwiseSummarizationQualityInput
+	72,  // 10: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.summarization_helpfulness_input:type_name -> google.cloud.aiplatform.v1beta1.SummarizationHelpfulnessInput
+	76,  // 11: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.summarization_verbosity_input:type_name -> google.cloud.aiplatform.v1beta1.SummarizationVerbosityInput
+	80,  // 12: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.question_answering_quality_input:type_name -> google.cloud.aiplatform.v1beta1.QuestionAnsweringQualityInput
+	84,  // 13: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.pairwise_question_answering_quality_input:type_name -> google.cloud.aiplatform.v1beta1.PairwiseQuestionAnsweringQualityInput
+	88,  // 14: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.question_answering_relevance_input:type_name -> google.cloud.aiplatform.v1beta1.QuestionAnsweringRelevanceInput
+	92,  // 15: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.question_answering_helpfulness_input:type_name -> google.cloud.aiplatform.v1beta1.QuestionAnsweringHelpfulnessInput
+	96,  // 16: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.question_answering_correctness_input:type_name -> google.cloud.aiplatform.v1beta1.QuestionAnsweringCorrectnessInput
+	100, // 17: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.pointwise_metric_input:type_name -> google.cloud.aiplatform.v1beta1.PointwiseMetricInput
+	107, // 18: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.pairwise_metric_input:type_name -> google.cloud.aiplatform.v1beta1.PairwiseMetricInput
+	111, // 19: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.tool_call_valid_input:type_name -> google.cloud.aiplatform.v1beta1.ToolCallValidInput
+	116, // 20: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.tool_name_match_input:type_name -> google.cloud.aiplatform.v1beta1.ToolNameMatchInput
+	121, // 21: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.tool_parameter_key_match_input:type_name -> google.cloud.aiplatform.v1beta1.ToolParameterKeyMatchInput
+	126, // 22: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.tool_parameter_kv_match_input:type_name -> google.cloud.aiplatform.v1beta1.ToolParameterKVMatchInput
+	131, // 23: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.comet_input:type_name -> google.cloud.aiplatform.v1beta1.CometInput
+	135, // 24: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.metricx_input:type_name -> google.cloud.aiplatform.v1beta1.MetricxInput
+	144, // 25: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.trajectory_exact_match_input:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryExactMatchInput
+	149, // 26: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.trajectory_in_order_match_input:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryInOrderMatchInput
+	154, // 27: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.trajectory_any_order_match_input:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryAnyOrderMatchInput
+	159, // 28: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.trajectory_precision_input:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryPrecisionInput
+	164, // 29: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.trajectory_recall_input:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryRecallInput
+	169, // 30: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.trajectory_single_tool_use_input:type_name -> google.cloud.aiplatform.v1beta1.TrajectorySingleToolUseInput
+	139, // 31: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.rubric_based_instruction_following_input:type_name -> google.cloud.aiplatform.v1beta1.RubricBasedInstructionFollowingInput
+	7,   // 32: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.metrics:type_name -> google.cloud.aiplatform.v1beta1.Metric
+	9,   // 33: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.metric_sources:type_name -> google.cloud.aiplatform.v1beta1.MetricSource
+	10,  // 34: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.instance:type_name -> google.cloud.aiplatform.v1beta1.EvaluationInstance
+	11,  // 35: google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest.autorater_config:type_name -> google.cloud.aiplatform.v1beta1.AutoraterConfig
+	24,  // 36: google.cloud.aiplatform.v1beta1.Metric.predefined_metric_spec:type_name -> google.cloud.aiplatform.v1beta1.PredefinedMetricSpec
+	25,  // 37: google.cloud.aiplatform.v1beta1.Metric.computation_based_metric_spec:type_name -> google.cloud.aiplatform.v1beta1.ComputationBasedMetricSpec
+	26,  // 38: google.cloud.aiplatform.v1beta1.Metric.llm_based_metric_spec:type_name -> google.cloud.aiplatform.v1beta1.LLMBasedMetricSpec
+	27,  // 39: google.cloud.aiplatform.v1beta1.Metric.custom_code_execution_spec:type_name -> google.cloud.aiplatform.v1beta1.CustomCodeExecutionSpec
+	102, // 40: google.cloud.aiplatform.v1beta1.Metric.pointwise_metric_spec:type_name -> google.cloud.aiplatform.v1beta1.PointwiseMetricSpec
+	109, // 41: google.cloud.aiplatform.v1beta1.Metric.pairwise_metric_spec:type_name -> google.cloud.aiplatform.v1beta1.PairwiseMetricSpec
+	30,  // 42: google.cloud.aiplatform.v1beta1.Metric.exact_match_spec:type_name -> google.cloud.aiplatform.v1beta1.ExactMatchSpec
+	35,  // 43: google.cloud.aiplatform.v1beta1.Metric.bleu_spec:type_name -> google.cloud.aiplatform.v1beta1.BleuSpec
+	40,  // 44: google.cloud.aiplatform.v1beta1.Metric.rouge_spec:type_name -> google.cloud.aiplatform.v1beta1.RougeSpec
+	1,   // 45: google.cloud.aiplatform.v1beta1.Metric.aggregation_metrics:type_name -> google.cloud.aiplatform.v1beta1.Metric.AggregationMetric
+	8,   // 46: google.cloud.aiplatform.v1beta1.Metric.metadata:type_name -> google.cloud.aiplatform.v1beta1.MetricMetadata
+	179, // 47: google.cloud.aiplatform.v1beta1.MetricMetadata.score_range:type_name -> google.cloud.aiplatform.v1beta1.MetricMetadata.ScoreRange
+	196, // 48: google.cloud.aiplatform.v1beta1.MetricMetadata.other_metadata:type_name -> google.protobuf.Struct
+	7,   // 49: google.cloud.aiplatform.v1beta1.MetricSource.metric:type_name -> google.cloud.aiplatform.v1beta1.Metric
+	180, // 50: google.cloud.aiplatform.v1beta1.EvaluationInstance.prompt:type_name -> google.cloud.aiplatform.v1beta1.EvaluationInstance.InstanceData
+	184, // 51: google.cloud.aiplatform.v1beta1.EvaluationInstance.rubric_groups:type_name -> google.cloud.aiplatform.v1beta1.EvaluationInstance.RubricGroupsEntry
+	180, // 52: google.cloud.aiplatform.v1beta1.EvaluationInstance.response:type_name -> google.cloud.aiplatform.v1beta1.EvaluationInstance.InstanceData
+	180, // 53: google.cloud.aiplatform.v1beta1.EvaluationInstance.reference:type_name -> google.cloud.aiplatform.v1beta1.EvaluationInstance.InstanceData
+	181, // 54: google.cloud.aiplatform.v1beta1.EvaluationInstance.other_data:type_name -> google.cloud.aiplatform.v1beta1.EvaluationInstance.MapInstance
+	182, // 55: google.cloud.aiplatform.v1beta1.EvaluationInstance.agent_data:type_name -> google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentData
+	197, // 56: google.cloud.aiplatform.v1beta1.EvaluationInstance.agent_eval_data:type_name -> google.cloud.aiplatform.v1beta1.AgentData
+	198, // 57: google.cloud.aiplatform.v1beta1.AutoraterConfig.generation_config:type_name -> google.cloud.aiplatform.v1beta1.GenerationConfig
+	31,  // 58: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.exact_match_results:type_name -> google.cloud.aiplatform.v1beta1.ExactMatchResults
+	36,  // 59: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.bleu_results:type_name -> google.cloud.aiplatform.v1beta1.BleuResults
+	41,  // 60: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.rouge_results:type_name -> google.cloud.aiplatform.v1beta1.RougeResults
+	51,  // 61: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.fluency_result:type_name -> google.cloud.aiplatform.v1beta1.FluencyResult
+	47,  // 62: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.coherence_result:type_name -> google.cloud.aiplatform.v1beta1.CoherenceResult
+	55,  // 63: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.safety_result:type_name -> google.cloud.aiplatform.v1beta1.SafetyResult
+	59,  // 64: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.groundedness_result:type_name -> google.cloud.aiplatform.v1beta1.GroundednessResult
+	63,  // 65: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.fulfillment_result:type_name -> google.cloud.aiplatform.v1beta1.FulfillmentResult
+	67,  // 66: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.summarization_quality_result:type_name -> google.cloud.aiplatform.v1beta1.SummarizationQualityResult
+	71,  // 67: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.pairwise_summarization_quality_result:type_name -> google.cloud.aiplatform.v1beta1.PairwiseSummarizationQualityResult
+	75,  // 68: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.summarization_helpfulness_result:type_name -> google.cloud.aiplatform.v1beta1.SummarizationHelpfulnessResult
+	79,  // 69: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.summarization_verbosity_result:type_name -> google.cloud.aiplatform.v1beta1.SummarizationVerbosityResult
+	83,  // 70: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.question_answering_quality_result:type_name -> google.cloud.aiplatform.v1beta1.QuestionAnsweringQualityResult
+	87,  // 71: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.pairwise_question_answering_quality_result:type_name -> google.cloud.aiplatform.v1beta1.PairwiseQuestionAnsweringQualityResult
+	91,  // 72: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.question_answering_relevance_result:type_name -> google.cloud.aiplatform.v1beta1.QuestionAnsweringRelevanceResult
+	95,  // 73: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.question_answering_helpfulness_result:type_name -> google.cloud.aiplatform.v1beta1.QuestionAnsweringHelpfulnessResult
+	99,  // 74: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.question_answering_correctness_result:type_name -> google.cloud.aiplatform.v1beta1.QuestionAnsweringCorrectnessResult
+	104, // 75: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.pointwise_metric_result:type_name -> google.cloud.aiplatform.v1beta1.PointwiseMetricResult
+	110, // 76: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.pairwise_metric_result:type_name -> google.cloud.aiplatform.v1beta1.PairwiseMetricResult
+	114, // 77: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.tool_call_valid_results:type_name -> google.cloud.aiplatform.v1beta1.ToolCallValidResults
+	119, // 78: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.tool_name_match_results:type_name -> google.cloud.aiplatform.v1beta1.ToolNameMatchResults
+	124, // 79: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.tool_parameter_key_match_results:type_name -> google.cloud.aiplatform.v1beta1.ToolParameterKeyMatchResults
+	129, // 80: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.tool_parameter_kv_match_results:type_name -> google.cloud.aiplatform.v1beta1.ToolParameterKVMatchResults
+	134, // 81: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.comet_result:type_name -> google.cloud.aiplatform.v1beta1.CometResult
+	138, // 82: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.metricx_result:type_name -> google.cloud.aiplatform.v1beta1.MetricxResult
+	147, // 83: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.trajectory_exact_match_results:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryExactMatchResults
+	152, // 84: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.trajectory_in_order_match_results:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryInOrderMatchResults
+	157, // 85: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.trajectory_any_order_match_results:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryAnyOrderMatchResults
+	162, // 86: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.trajectory_precision_results:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryPrecisionResults
+	167, // 87: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.trajectory_recall_results:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryRecallResults
+	172, // 88: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.trajectory_single_tool_use_results:type_name -> google.cloud.aiplatform.v1beta1.TrajectorySingleToolUseResults
+	142, // 89: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.rubric_based_instruction_following_result:type_name -> google.cloud.aiplatform.v1beta1.RubricBasedInstructionFollowingResult
+	13,  // 90: google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse.metric_results:type_name -> google.cloud.aiplatform.v1beta1.MetricResult
+	199, // 91: google.cloud.aiplatform.v1beta1.MetricResult.rubric_verdicts:type_name -> google.cloud.aiplatform.v1beta1.RubricVerdict
+	200, // 92: google.cloud.aiplatform.v1beta1.MetricResult.error:type_name -> google.rpc.Status
+	201, // 93: google.cloud.aiplatform.v1beta1.GenerateInstanceRubricsRequest.contents:type_name -> google.cloud.aiplatform.v1beta1.Content
+	24,  // 94: google.cloud.aiplatform.v1beta1.GenerateInstanceRubricsRequest.predefined_rubric_generation_spec:type_name -> google.cloud.aiplatform.v1beta1.PredefinedMetricSpec
+	178, // 95: google.cloud.aiplatform.v1beta1.GenerateInstanceRubricsRequest.rubric_generation_spec:type_name -> google.cloud.aiplatform.v1beta1.RubricGenerationSpec
+	183, // 96: google.cloud.aiplatform.v1beta1.GenerateInstanceRubricsRequest.agent_config:type_name -> google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentConfig
+	202, // 97: google.cloud.aiplatform.v1beta1.GenerateInstanceRubricsResponse.generated_rubrics:type_name -> google.cloud.aiplatform.v1beta1.Rubric
+	18,  // 98: google.cloud.aiplatform.v1beta1.EvaluateDatasetRequest.dataset:type_name -> google.cloud.aiplatform.v1beta1.EvaluationDataset
+	7,   // 99: google.cloud.aiplatform.v1beta1.EvaluateDatasetRequest.metrics:type_name -> google.cloud.aiplatform.v1beta1.Metric
+	17,  // 100: google.cloud.aiplatform.v1beta1.EvaluateDatasetRequest.output_config:type_name -> google.cloud.aiplatform.v1beta1.OutputConfig
+	11,  // 101: google.cloud.aiplatform.v1beta1.EvaluateDatasetRequest.autorater_config:type_name -> google.cloud.aiplatform.v1beta1.AutoraterConfig
+	203, // 102: google.cloud.aiplatform.v1beta1.OutputConfig.gcs_destination:type_name -> google.cloud.aiplatform.v1beta1.GcsDestination
+	204, // 103: google.cloud.aiplatform.v1beta1.EvaluationDataset.gcs_source:type_name -> google.cloud.aiplatform.v1beta1.GcsSource
+	205, // 104: google.cloud.aiplatform.v1beta1.EvaluationDataset.bigquery_source:type_name -> google.cloud.aiplatform.v1beta1.BigQuerySource
+	22,  // 105: google.cloud.aiplatform.v1beta1.EvaluateDatasetResponse.aggregation_output:type_name -> google.cloud.aiplatform.v1beta1.AggregationOutput
+	21,  // 106: google.cloud.aiplatform.v1beta1.EvaluateDatasetResponse.output_info:type_name -> google.cloud.aiplatform.v1beta1.OutputInfo
+	206, // 107: google.cloud.aiplatform.v1beta1.EvaluateDatasetOperationMetadata.generic_metadata:type_name -> google.cloud.aiplatform.v1beta1.GenericOperationMetadata
+	18,  // 108: google.cloud.aiplatform.v1beta1.AggregationOutput.dataset:type_name -> google.cloud.aiplatform.v1beta1.EvaluationDataset
+	23,  // 109: google.cloud.aiplatform.v1beta1.AggregationOutput.aggregation_results:type_name -> google.cloud.aiplatform.v1beta1.AggregationResult
+	104, // 110: google.cloud.aiplatform.v1beta1.AggregationResult.pointwise_metric_result:type_name -> google.cloud.aiplatform.v1beta1.PointwiseMetricResult
+	110, // 111: google.cloud.aiplatform.v1beta1.AggregationResult.pairwise_metric_result:type_name -> google.cloud.aiplatform.v1beta1.PairwiseMetricResult
+	32,  // 112: google.cloud.aiplatform.v1beta1.AggregationResult.exact_match_metric_value:type_name -> google.cloud.aiplatform.v1beta1.ExactMatchMetricValue
+	37,  // 113: google.cloud.aiplatform.v1beta1.AggregationResult.bleu_metric_value:type_name -> google.cloud.aiplatform.v1beta1.BleuMetricValue
+	42,  // 114: google.cloud.aiplatform.v1beta1.AggregationResult.rouge_metric_value:type_name -> google.cloud.aiplatform.v1beta1.RougeMetricValue
+	43,  // 115: google.cloud.aiplatform.v1beta1.AggregationResult.custom_code_execution_result:type_name -> google.cloud.aiplatform.v1beta1.CustomCodeExecutionResult
+	1,   // 116: google.cloud.aiplatform.v1beta1.AggregationResult.aggregation_metric:type_name -> google.cloud.aiplatform.v1beta1.Metric.AggregationMetric
+	196, // 117: google.cloud.aiplatform.v1beta1.PredefinedMetricSpec.metric_spec_parameters:type_name -> google.protobuf.Struct
+	2,   // 118: google.cloud.aiplatform.v1beta1.ComputationBasedMetricSpec.type:type_name -> google.cloud.aiplatform.v1beta1.ComputationBasedMetricSpec.ComputationBasedMetricType
+	196, // 119: google.cloud.aiplatform.v1beta1.ComputationBasedMetricSpec.parameters:type_name -> google.protobuf.Struct
+	178, // 120: google.cloud.aiplatform.v1beta1.LLMBasedMetricSpec.rubric_generation_spec:type_name -> google.cloud.aiplatform.v1beta1.RubricGenerationSpec
+	24,  // 121: google.cloud.aiplatform.v1beta1.LLMBasedMetricSpec.predefined_rubric_generation_spec:type_name -> google.cloud.aiplatform.v1beta1.PredefinedMetricSpec
+	11,  // 122: google.cloud.aiplatform.v1beta1.LLMBasedMetricSpec.judge_autorater_config:type_name -> google.cloud.aiplatform.v1beta1.AutoraterConfig
+	196, // 123: google.cloud.aiplatform.v1beta1.LLMBasedMetricSpec.additional_config:type_name -> google.protobuf.Struct
+	177, // 124: google.cloud.aiplatform.v1beta1.LLMBasedMetricSpec.result_parser_config:type_name -> google.cloud.aiplatform.v1beta1.EvaluationParserConfig
+	30,  // 125: google.cloud.aiplatform.v1beta1.ExactMatchInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.ExactMatchSpec
+	29,  // 126: google.cloud.aiplatform.v1beta1.ExactMatchInput.instances:type_name -> google.cloud.aiplatform.v1beta1.ExactMatchInstance
+	32,  // 127: google.cloud.aiplatform.v1beta1.ExactMatchResults.exact_match_metric_values:type_name -> google.cloud.aiplatform.v1beta1.ExactMatchMetricValue
+	35,  // 128: google.cloud.aiplatform.v1beta1.BleuInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.BleuSpec
+	34,  // 129: google.cloud.aiplatform.v1beta1.BleuInput.instances:type_name -> google.cloud.aiplatform.v1beta1.BleuInstance
+	37,  // 130: google.cloud.aiplatform.v1beta1.BleuResults.bleu_metric_values:type_name -> google.cloud.aiplatform.v1beta1.BleuMetricValue
+	40,  // 131: google.cloud.aiplatform.v1beta1.RougeInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.RougeSpec
+	39,  // 132: google.cloud.aiplatform.v1beta1.RougeInput.instances:type_name -> google.cloud.aiplatform.v1beta1.RougeInstance
+	42,  // 133: google.cloud.aiplatform.v1beta1.RougeResults.rouge_metric_values:type_name -> google.cloud.aiplatform.v1beta1.RougeMetricValue
+	46,  // 134: google.cloud.aiplatform.v1beta1.CoherenceInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.CoherenceSpec
+	45,  // 135: google.cloud.aiplatform.v1beta1.CoherenceInput.instance:type_name -> google.cloud.aiplatform.v1beta1.CoherenceInstance
+	50,  // 136: google.cloud.aiplatform.v1beta1.FluencyInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.FluencySpec
+	49,  // 137: google.cloud.aiplatform.v1beta1.FluencyInput.instance:type_name -> google.cloud.aiplatform.v1beta1.FluencyInstance
+	54,  // 138: google.cloud.aiplatform.v1beta1.SafetyInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.SafetySpec
+	53,  // 139: google.cloud.aiplatform.v1beta1.SafetyInput.instance:type_name -> google.cloud.aiplatform.v1beta1.SafetyInstance
+	58,  // 140: google.cloud.aiplatform.v1beta1.GroundednessInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.GroundednessSpec
+	57,  // 141: google.cloud.aiplatform.v1beta1.GroundednessInput.instance:type_name -> google.cloud.aiplatform.v1beta1.GroundednessInstance
+	62,  // 142: google.cloud.aiplatform.v1beta1.FulfillmentInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.FulfillmentSpec
+	61,  // 143: google.cloud.aiplatform.v1beta1.FulfillmentInput.instance:type_name -> google.cloud.aiplatform.v1beta1.FulfillmentInstance
+	66,  // 144: google.cloud.aiplatform.v1beta1.SummarizationQualityInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.SummarizationQualitySpec
+	65,  // 145: google.cloud.aiplatform.v1beta1.SummarizationQualityInput.instance:type_name -> google.cloud.aiplatform.v1beta1.SummarizationQualityInstance
+	70,  // 146: google.cloud.aiplatform.v1beta1.PairwiseSummarizationQualityInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.PairwiseSummarizationQualitySpec
+	69,  // 147: google.cloud.aiplatform.v1beta1.PairwiseSummarizationQualityInput.instance:type_name -> google.cloud.aiplatform.v1beta1.PairwiseSummarizationQualityInstance
+	0,   // 148: google.cloud.aiplatform.v1beta1.PairwiseSummarizationQualityResult.pairwise_choice:type_name -> google.cloud.aiplatform.v1beta1.PairwiseChoice
+	74,  // 149: google.cloud.aiplatform.v1beta1.SummarizationHelpfulnessInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.SummarizationHelpfulnessSpec
+	73,  // 150: google.cloud.aiplatform.v1beta1.SummarizationHelpfulnessInput.instance:type_name -> google.cloud.aiplatform.v1beta1.SummarizationHelpfulnessInstance
+	78,  // 151: google.cloud.aiplatform.v1beta1.SummarizationVerbosityInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.SummarizationVerbositySpec
+	77,  // 152: google.cloud.aiplatform.v1beta1.SummarizationVerbosityInput.instance:type_name -> google.cloud.aiplatform.v1beta1.SummarizationVerbosityInstance
+	82,  // 153: google.cloud.aiplatform.v1beta1.QuestionAnsweringQualityInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.QuestionAnsweringQualitySpec
+	81,  // 154: google.cloud.aiplatform.v1beta1.QuestionAnsweringQualityInput.instance:type_name -> google.cloud.aiplatform.v1beta1.QuestionAnsweringQualityInstance
+	86,  // 155: google.cloud.aiplatform.v1beta1.PairwiseQuestionAnsweringQualityInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.PairwiseQuestionAnsweringQualitySpec
+	85,  // 156: google.cloud.aiplatform.v1beta1.PairwiseQuestionAnsweringQualityInput.instance:type_name -> google.cloud.aiplatform.v1beta1.PairwiseQuestionAnsweringQualityInstance
+	0,   // 157: google.cloud.aiplatform.v1beta1.PairwiseQuestionAnsweringQualityResult.pairwise_choice:type_name -> google.cloud.aiplatform.v1beta1.PairwiseChoice
+	90,  // 158: google.cloud.aiplatform.v1beta1.QuestionAnsweringRelevanceInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.QuestionAnsweringRelevanceSpec
+	89,  // 159: google.cloud.aiplatform.v1beta1.QuestionAnsweringRelevanceInput.instance:type_name -> google.cloud.aiplatform.v1beta1.QuestionAnsweringRelevanceInstance
+	94,  // 160: google.cloud.aiplatform.v1beta1.QuestionAnsweringHelpfulnessInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.QuestionAnsweringHelpfulnessSpec
+	93,  // 161: google.cloud.aiplatform.v1beta1.QuestionAnsweringHelpfulnessInput.instance:type_name -> google.cloud.aiplatform.v1beta1.QuestionAnsweringHelpfulnessInstance
+	98,  // 162: google.cloud.aiplatform.v1beta1.QuestionAnsweringCorrectnessInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.QuestionAnsweringCorrectnessSpec
+	97,  // 163: google.cloud.aiplatform.v1beta1.QuestionAnsweringCorrectnessInput.instance:type_name -> google.cloud.aiplatform.v1beta1.QuestionAnsweringCorrectnessInstance
+	102, // 164: google.cloud.aiplatform.v1beta1.PointwiseMetricInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.PointwiseMetricSpec
+	101, // 165: google.cloud.aiplatform.v1beta1.PointwiseMetricInput.instance:type_name -> google.cloud.aiplatform.v1beta1.PointwiseMetricInstance
+	176, // 166: google.cloud.aiplatform.v1beta1.PointwiseMetricInstance.content_map_instance:type_name -> google.cloud.aiplatform.v1beta1.ContentMap
+	103, // 167: google.cloud.aiplatform.v1beta1.PointwiseMetricSpec.custom_output_format_config:type_name -> google.cloud.aiplatform.v1beta1.CustomOutputFormatConfig
+	105, // 168: google.cloud.aiplatform.v1beta1.PointwiseMetricResult.custom_output:type_name -> google.cloud.aiplatform.v1beta1.CustomOutput
+	106, // 169: google.cloud.aiplatform.v1beta1.CustomOutput.raw_outputs:type_name -> google.cloud.aiplatform.v1beta1.RawOutput
+	109, // 170: google.cloud.aiplatform.v1beta1.PairwiseMetricInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.PairwiseMetricSpec
+	108, // 171: google.cloud.aiplatform.v1beta1.PairwiseMetricInput.instance:type_name -> google.cloud.aiplatform.v1beta1.PairwiseMetricInstance
+	176, // 172: google.cloud.aiplatform.v1beta1.PairwiseMetricInstance.content_map_instance:type_name -> google.cloud.aiplatform.v1beta1.ContentMap
+	103, // 173: google.cloud.aiplatform.v1beta1.PairwiseMetricSpec.custom_output_format_config:type_name -> google.cloud.aiplatform.v1beta1.CustomOutputFormatConfig
+	0,   // 174: google.cloud.aiplatform.v1beta1.PairwiseMetricResult.pairwise_choice:type_name -> google.cloud.aiplatform.v1beta1.PairwiseChoice
+	105, // 175: google.cloud.aiplatform.v1beta1.PairwiseMetricResult.custom_output:type_name -> google.cloud.aiplatform.v1beta1.CustomOutput
+	112, // 176: google.cloud.aiplatform.v1beta1.ToolCallValidInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.ToolCallValidSpec
+	113, // 177: google.cloud.aiplatform.v1beta1.ToolCallValidInput.instances:type_name -> google.cloud.aiplatform.v1beta1.ToolCallValidInstance
+	115, // 178: google.cloud.aiplatform.v1beta1.ToolCallValidResults.tool_call_valid_metric_values:type_name -> google.cloud.aiplatform.v1beta1.ToolCallValidMetricValue
+	117, // 179: google.cloud.aiplatform.v1beta1.ToolNameMatchInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.ToolNameMatchSpec
+	118, // 180: google.cloud.aiplatform.v1beta1.ToolNameMatchInput.instances:type_name -> google.cloud.aiplatform.v1beta1.ToolNameMatchInstance
+	120, // 181: google.cloud.aiplatform.v1beta1.ToolNameMatchResults.tool_name_match_metric_values:type_name -> google.cloud.aiplatform.v1beta1.ToolNameMatchMetricValue
+	122, // 182: google.cloud.aiplatform.v1beta1.ToolParameterKeyMatchInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.ToolParameterKeyMatchSpec
+	123, // 183: google.cloud.aiplatform.v1beta1.ToolParameterKeyMatchInput.instances:type_name -> google.cloud.aiplatform.v1beta1.ToolParameterKeyMatchInstance
+	125, // 184: google.cloud.aiplatform.v1beta1.ToolParameterKeyMatchResults.tool_parameter_key_match_metric_values:type_name -> google.cloud.aiplatform.v1beta1.ToolParameterKeyMatchMetricValue
+	127, // 185: google.cloud.aiplatform.v1beta1.ToolParameterKVMatchInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.ToolParameterKVMatchSpec
+	128, // 186: google.cloud.aiplatform.v1beta1.ToolParameterKVMatchInput.instances:type_name -> google.cloud.aiplatform.v1beta1.ToolParameterKVMatchInstance
+	130, // 187: google.cloud.aiplatform.v1beta1.ToolParameterKVMatchResults.tool_parameter_kv_match_metric_values:type_name -> google.cloud.aiplatform.v1beta1.ToolParameterKVMatchMetricValue
+	132, // 188: google.cloud.aiplatform.v1beta1.CometInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.CometSpec
+	133, // 189: google.cloud.aiplatform.v1beta1.CometInput.instance:type_name -> google.cloud.aiplatform.v1beta1.CometInstance
+	3,   // 190: google.cloud.aiplatform.v1beta1.CometSpec.version:type_name -> google.cloud.aiplatform.v1beta1.CometSpec.CometVersion
+	136, // 191: google.cloud.aiplatform.v1beta1.MetricxInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.MetricxSpec
+	137, // 192: google.cloud.aiplatform.v1beta1.MetricxInput.instance:type_name -> google.cloud.aiplatform.v1beta1.MetricxInstance
+	4,   // 193: google.cloud.aiplatform.v1beta1.MetricxSpec.version:type_name -> google.cloud.aiplatform.v1beta1.MetricxSpec.MetricxVersion
+	141, // 194: google.cloud.aiplatform.v1beta1.RubricBasedInstructionFollowingInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.RubricBasedInstructionFollowingSpec
+	140, // 195: google.cloud.aiplatform.v1beta1.RubricBasedInstructionFollowingInput.instance:type_name -> google.cloud.aiplatform.v1beta1.RubricBasedInstructionFollowingInstance
+	143, // 196: google.cloud.aiplatform.v1beta1.RubricBasedInstructionFollowingResult.rubric_critique_results:type_name -> google.cloud.aiplatform.v1beta1.RubricCritiqueResult
+	145, // 197: google.cloud.aiplatform.v1beta1.TrajectoryExactMatchInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryExactMatchSpec
+	146, // 198: google.cloud.aiplatform.v1beta1.TrajectoryExactMatchInput.instances:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryExactMatchInstance
+	174, // 199: google.cloud.aiplatform.v1beta1.TrajectoryExactMatchInstance.predicted_trajectory:type_name -> google.cloud.aiplatform.v1beta1.Trajectory
+	174, // 200: google.cloud.aiplatform.v1beta1.TrajectoryExactMatchInstance.reference_trajectory:type_name -> google.cloud.aiplatform.v1beta1.Trajectory
+	148, // 201: google.cloud.aiplatform.v1beta1.TrajectoryExactMatchResults.trajectory_exact_match_metric_values:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryExactMatchMetricValue
+	150, // 202: google.cloud.aiplatform.v1beta1.TrajectoryInOrderMatchInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryInOrderMatchSpec
+	151, // 203: google.cloud.aiplatform.v1beta1.TrajectoryInOrderMatchInput.instances:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryInOrderMatchInstance
+	174, // 204: google.cloud.aiplatform.v1beta1.TrajectoryInOrderMatchInstance.predicted_trajectory:type_name -> google.cloud.aiplatform.v1beta1.Trajectory
+	174, // 205: google.cloud.aiplatform.v1beta1.TrajectoryInOrderMatchInstance.reference_trajectory:type_name -> google.cloud.aiplatform.v1beta1.Trajectory
+	153, // 206: google.cloud.aiplatform.v1beta1.TrajectoryInOrderMatchResults.trajectory_in_order_match_metric_values:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryInOrderMatchMetricValue
+	155, // 207: google.cloud.aiplatform.v1beta1.TrajectoryAnyOrderMatchInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryAnyOrderMatchSpec
+	156, // 208: google.cloud.aiplatform.v1beta1.TrajectoryAnyOrderMatchInput.instances:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryAnyOrderMatchInstance
+	174, // 209: google.cloud.aiplatform.v1beta1.TrajectoryAnyOrderMatchInstance.predicted_trajectory:type_name -> google.cloud.aiplatform.v1beta1.Trajectory
+	174, // 210: google.cloud.aiplatform.v1beta1.TrajectoryAnyOrderMatchInstance.reference_trajectory:type_name -> google.cloud.aiplatform.v1beta1.Trajectory
+	158, // 211: google.cloud.aiplatform.v1beta1.TrajectoryAnyOrderMatchResults.trajectory_any_order_match_metric_values:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryAnyOrderMatchMetricValue
+	160, // 212: google.cloud.aiplatform.v1beta1.TrajectoryPrecisionInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryPrecisionSpec
+	161, // 213: google.cloud.aiplatform.v1beta1.TrajectoryPrecisionInput.instances:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryPrecisionInstance
+	174, // 214: google.cloud.aiplatform.v1beta1.TrajectoryPrecisionInstance.predicted_trajectory:type_name -> google.cloud.aiplatform.v1beta1.Trajectory
+	174, // 215: google.cloud.aiplatform.v1beta1.TrajectoryPrecisionInstance.reference_trajectory:type_name -> google.cloud.aiplatform.v1beta1.Trajectory
+	163, // 216: google.cloud.aiplatform.v1beta1.TrajectoryPrecisionResults.trajectory_precision_metric_values:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryPrecisionMetricValue
+	165, // 217: google.cloud.aiplatform.v1beta1.TrajectoryRecallInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryRecallSpec
+	166, // 218: google.cloud.aiplatform.v1beta1.TrajectoryRecallInput.instances:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryRecallInstance
+	174, // 219: google.cloud.aiplatform.v1beta1.TrajectoryRecallInstance.predicted_trajectory:type_name -> google.cloud.aiplatform.v1beta1.Trajectory
+	174, // 220: google.cloud.aiplatform.v1beta1.TrajectoryRecallInstance.reference_trajectory:type_name -> google.cloud.aiplatform.v1beta1.Trajectory
+	168, // 221: google.cloud.aiplatform.v1beta1.TrajectoryRecallResults.trajectory_recall_metric_values:type_name -> google.cloud.aiplatform.v1beta1.TrajectoryRecallMetricValue
+	170, // 222: google.cloud.aiplatform.v1beta1.TrajectorySingleToolUseInput.metric_spec:type_name -> google.cloud.aiplatform.v1beta1.TrajectorySingleToolUseSpec
+	171, // 223: google.cloud.aiplatform.v1beta1.TrajectorySingleToolUseInput.instances:type_name -> google.cloud.aiplatform.v1beta1.TrajectorySingleToolUseInstance
+	174, // 224: google.cloud.aiplatform.v1beta1.TrajectorySingleToolUseInstance.predicted_trajectory:type_name -> google.cloud.aiplatform.v1beta1.Trajectory
+	173, // 225: google.cloud.aiplatform.v1beta1.TrajectorySingleToolUseResults.trajectory_single_tool_use_metric_values:type_name -> google.cloud.aiplatform.v1beta1.TrajectorySingleToolUseMetricValue
+	175, // 226: google.cloud.aiplatform.v1beta1.Trajectory.tool_calls:type_name -> google.cloud.aiplatform.v1beta1.ToolCall
+	194, // 227: google.cloud.aiplatform.v1beta1.ContentMap.values:type_name -> google.cloud.aiplatform.v1beta1.ContentMap.ValuesEntry
+	195, // 228: google.cloud.aiplatform.v1beta1.EvaluationParserConfig.custom_code_parser_config:type_name -> google.cloud.aiplatform.v1beta1.EvaluationParserConfig.CustomCodeParserConfig
+	11,  // 229: google.cloud.aiplatform.v1beta1.RubricGenerationSpec.model_config:type_name -> google.cloud.aiplatform.v1beta1.AutoraterConfig
+	5,   // 230: google.cloud.aiplatform.v1beta1.RubricGenerationSpec.rubric_content_type:type_name -> google.cloud.aiplatform.v1beta1.RubricGenerationSpec.RubricContentType
+	185, // 231: google.cloud.aiplatform.v1beta1.EvaluationInstance.InstanceData.contents:type_name -> google.cloud.aiplatform.v1beta1.EvaluationInstance.InstanceData.Contents
+	186, // 232: google.cloud.aiplatform.v1beta1.EvaluationInstance.MapInstance.map_instance:type_name -> google.cloud.aiplatform.v1beta1.EvaluationInstance.MapInstance.MapInstanceEntry
+	189, // 233: google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentData.tools:type_name -> google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentData.Tools
+	190, // 234: google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentData.events:type_name -> google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentData.Events
+	191, // 235: google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentData.agents:type_name -> google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentData.AgentsEntry
+	187, // 236: google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentData.turns:type_name -> google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentData.ConversationTurn
+	180, // 237: google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentData.developer_instruction:type_name -> google.cloud.aiplatform.v1beta1.EvaluationInstance.InstanceData
+	183, // 238: google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentData.agent_config:type_name -> google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentConfig
+	192, // 239: google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentConfig.tools:type_name -> google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentConfig.Tools
+	180, // 240: google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentConfig.developer_instruction:type_name -> google.cloud.aiplatform.v1beta1.EvaluationInstance.InstanceData
+	207, // 241: google.cloud.aiplatform.v1beta1.EvaluationInstance.RubricGroupsEntry.value:type_name -> google.cloud.aiplatform.v1beta1.RubricGroup
+	201, // 242: google.cloud.aiplatform.v1beta1.EvaluationInstance.InstanceData.Contents.contents:type_name -> google.cloud.aiplatform.v1beta1.Content
+	180, // 243: google.cloud.aiplatform.v1beta1.EvaluationInstance.MapInstance.MapInstanceEntry.value:type_name -> google.cloud.aiplatform.v1beta1.EvaluationInstance.InstanceData
+	188, // 244: google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentData.ConversationTurn.events:type_name -> google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentData.AgentEvent
+	201, // 245: google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentData.AgentEvent.content:type_name -> google.cloud.aiplatform.v1beta1.Content
+	208, // 246: google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentData.AgentEvent.event_time:type_name -> google.protobuf.Timestamp
+	196, // 247: google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentData.AgentEvent.state_delta:type_name -> google.protobuf.Struct
+	209, // 248: google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentData.AgentEvent.active_tools:type_name -> google.cloud.aiplatform.v1beta1.Tool
+	209, // 249: google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentData.Tools.tool:type_name -> google.cloud.aiplatform.v1beta1.Tool
+	201, // 250: google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentData.Events.event:type_name -> google.cloud.aiplatform.v1beta1.Content
+	183, // 251: google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentData.AgentsEntry.value:type_name -> google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentConfig
+	209, // 252: google.cloud.aiplatform.v1beta1.EvaluationInstance.DeprecatedAgentConfig.Tools.tool:type_name -> google.cloud.aiplatform.v1beta1.Tool
+	201, // 253: google.cloud.aiplatform.v1beta1.ContentMap.Contents.contents:type_name -> google.cloud.aiplatform.v1beta1.Content
+	193, // 254: google.cloud.aiplatform.v1beta1.ContentMap.ValuesEntry.value:type_name -> google.cloud.aiplatform.v1beta1.ContentMap.Contents
+	6,   // 255: google.cloud.aiplatform.v1beta1.EvaluationService.EvaluateInstances:input_type -> google.cloud.aiplatform.v1beta1.EvaluateInstancesRequest
+	16,  // 256: google.cloud.aiplatform.v1beta1.EvaluationService.EvaluateDataset:input_type -> google.cloud.aiplatform.v1beta1.EvaluateDatasetRequest
+	14,  // 257: google.cloud.aiplatform.v1beta1.EvaluationService.GenerateInstanceRubrics:input_type -> google.cloud.aiplatform.v1beta1.GenerateInstanceRubricsRequest
+	12,  // 258: google.cloud.aiplatform.v1beta1.EvaluationService.EvaluateInstances:output_type -> google.cloud.aiplatform.v1beta1.EvaluateInstancesResponse
+	210, // 259: google.cloud.aiplatform.v1beta1.EvaluationService.EvaluateDataset:output_type -> google.longrunning.Operation
+	15,  // 260: google.cloud.aiplatform.v1beta1.EvaluationService.GenerateInstanceRubrics:output_type -> google.cloud.aiplatform.v1beta1.GenerateInstanceRubricsResponse
+	258, // [258:261] is the sub-list for method output_type
+	255, // [255:258] is the sub-list for method input_type
+	255, // [255:255] is the sub-list for extension type_name
+	255, // [255:255] is the sub-list for extension extendee
+	0,   // [0:255] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_init() }
@@ -12347,37 +14386,12 @@ func file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_init() {
 		return
 	}
 	file_google_cloud_aiplatform_v1beta1_content_proto_init()
+	file_google_cloud_aiplatform_v1beta1_evaluation_agent_data_proto_init()
+	file_google_cloud_aiplatform_v1beta1_evaluation_rubric_proto_init()
 	file_google_cloud_aiplatform_v1beta1_io_proto_init()
 	file_google_cloud_aiplatform_v1beta1_operation_proto_init()
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[2].OneofWrappers = []any{
-		(*OutputInfo_GcsOutputDirectory)(nil),
-	}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[4].OneofWrappers = []any{
-		(*AggregationResult_PointwiseMetricResult)(nil),
-		(*AggregationResult_PairwiseMetricResult)(nil),
-		(*AggregationResult_ExactMatchMetricValue)(nil),
-		(*AggregationResult_BleuMetricValue)(nil),
-		(*AggregationResult_RougeMetricValue)(nil),
-	}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[6].OneofWrappers = []any{
-		(*OutputConfig_GcsDestination)(nil),
-	}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[7].OneofWrappers = []any{
-		(*Metric_PredefinedMetricSpec)(nil),
-		(*Metric_ComputationBasedMetricSpec)(nil),
-		(*Metric_LlmBasedMetricSpec)(nil),
-		(*Metric_PointwiseMetricSpec)(nil),
-		(*Metric_PairwiseMetricSpec)(nil),
-		(*Metric_ExactMatchSpec)(nil),
-		(*Metric_BleuSpec)(nil),
-		(*Metric_RougeSpec)(nil),
-	}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[8].OneofWrappers = []any{
-		(*EvaluationDataset_GcsSource)(nil),
-		(*EvaluationDataset_BigquerySource)(nil),
-	}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[9].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[10].OneofWrappers = []any{
+	file_google_cloud_aiplatform_v1beta1_tool_proto_init()
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[0].OneofWrappers = []any{
 		(*EvaluateInstancesRequest_ExactMatchInput)(nil),
 		(*EvaluateInstancesRequest_BleuInput)(nil),
 		(*EvaluateInstancesRequest_RougeInput)(nil),
@@ -12411,7 +14425,23 @@ func file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_init() {
 		(*EvaluateInstancesRequest_TrajectorySingleToolUseInput)(nil),
 		(*EvaluateInstancesRequest_RubricBasedInstructionFollowingInput)(nil),
 	}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[11].OneofWrappers = []any{
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[1].OneofWrappers = []any{
+		(*Metric_PredefinedMetricSpec)(nil),
+		(*Metric_ComputationBasedMetricSpec)(nil),
+		(*Metric_LlmBasedMetricSpec)(nil),
+		(*Metric_CustomCodeExecutionSpec)(nil),
+		(*Metric_PointwiseMetricSpec)(nil),
+		(*Metric_PairwiseMetricSpec)(nil),
+		(*Metric_ExactMatchSpec)(nil),
+		(*Metric_BleuSpec)(nil),
+		(*Metric_RougeSpec)(nil),
+	}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[3].OneofWrappers = []any{
+		(*MetricSource_Metric)(nil),
+		(*MetricSource_MetricResourceName)(nil),
+	}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[5].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[6].OneofWrappers = []any{
 		(*EvaluateInstancesResponse_ExactMatchResults)(nil),
 		(*EvaluateInstancesResponse_BleuResults)(nil),
 		(*EvaluateInstancesResponse_RougeResults)(nil),
@@ -12445,102 +14475,144 @@ func file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_init() {
 		(*EvaluateInstancesResponse_TrajectorySingleToolUseResults)(nil),
 		(*EvaluateInstancesResponse_RubricBasedInstructionFollowingResult)(nil),
 	}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[12].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[14].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[7].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[11].OneofWrappers = []any{
+		(*OutputConfig_GcsDestination)(nil),
+	}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[12].OneofWrappers = []any{
+		(*EvaluationDataset_GcsSource)(nil),
+		(*EvaluationDataset_BigquerySource)(nil),
+	}
 	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[15].OneofWrappers = []any{
+		(*OutputInfo_GcsOutputDirectory)(nil),
+	}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[17].OneofWrappers = []any{
+		(*AggregationResult_PointwiseMetricResult)(nil),
+		(*AggregationResult_PairwiseMetricResult)(nil),
+		(*AggregationResult_ExactMatchMetricValue)(nil),
+		(*AggregationResult_BleuMetricValue)(nil),
+		(*AggregationResult_RougeMetricValue)(nil),
+		(*AggregationResult_CustomCodeExecutionResult)(nil),
+	}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[19].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[20].OneofWrappers = []any{
 		(*LLMBasedMetricSpec_RubricGroupKey)(nil),
+		(*LLMBasedMetricSpec_RubricGenerationSpec)(nil),
 		(*LLMBasedMetricSpec_PredefinedRubricGenerationSpec)(nil),
 	}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[17].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[20].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[22].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[25].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[27].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[30].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[32].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[34].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[21].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[23].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[26].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[28].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[31].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[33].OneofWrappers = []any{}
 	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[36].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[38].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[40].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[42].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[44].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[46].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[48].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[50].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[52].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[54].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[56].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[58].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[60].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[62].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[64].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[66].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[68].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[70].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[72].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[74].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[76].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[78].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[80].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[82].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[84].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[86].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[88].OneofWrappers = []any{
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[37].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[39].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[41].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[43].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[45].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[47].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[49].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[51].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[53].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[55].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[57].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[59].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[61].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[63].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[65].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[67].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[69].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[71].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[73].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[75].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[77].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[79].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[81].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[83].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[85].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[87].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[89].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[91].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[93].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[95].OneofWrappers = []any{
 		(*PointwiseMetricInstance_JsonInstance)(nil),
 		(*PointwiseMetricInstance_ContentMapInstance)(nil),
 	}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[89].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[90].OneofWrappers = []any{
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[96].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[97].OneofWrappers = []any{
 		(*CustomOutputFormatConfig_ReturnRawOutput)(nil),
 	}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[91].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[92].OneofWrappers = []any{
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[98].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[99].OneofWrappers = []any{
 		(*CustomOutput_RawOutputs)(nil),
 	}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[95].OneofWrappers = []any{
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[102].OneofWrappers = []any{
 		(*PairwiseMetricInstance_JsonInstance)(nil),
 		(*PairwiseMetricInstance_ContentMapInstance)(nil),
 	}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[96].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[100].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[102].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[105].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[103].OneofWrappers = []any{}
 	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[107].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[110].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[109].OneofWrappers = []any{}
 	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[112].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[115].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[114].OneofWrappers = []any{}
 	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[117].OneofWrappers = []any{}
 	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[119].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[120].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[121].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[123].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[122].OneofWrappers = []any{}
 	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[124].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[125].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[127].OneofWrappers = []any{
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[126].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[127].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[128].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[130].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[131].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[132].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[134].OneofWrappers = []any{
 		(*RubricBasedInstructionFollowingInstance_JsonInstance)(nil),
 	}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[129].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[133].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[135].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[138].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[136].OneofWrappers = []any{}
 	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[140].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[143].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[142].OneofWrappers = []any{}
 	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[145].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[148].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[147].OneofWrappers = []any{}
 	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[150].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[153].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[152].OneofWrappers = []any{}
 	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[155].OneofWrappers = []any{}
 	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[157].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[158].OneofWrappers = []any{}
 	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[160].OneofWrappers = []any{}
 	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[162].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[164].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[165].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[167].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[169].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[171].OneofWrappers = []any{
+		(*EvaluationParserConfig_CustomCodeParserConfig_)(nil),
+	}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[172].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[173].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[174].OneofWrappers = []any{
+		(*EvaluationInstance_InstanceData_Text)(nil),
+		(*EvaluationInstance_InstanceData_Contents_)(nil),
+	}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[176].OneofWrappers = []any{
+		(*EvaluationInstance_DeprecatedAgentData_ToolsText)(nil),
+		(*EvaluationInstance_DeprecatedAgentData_Tools_)(nil),
+		(*EvaluationInstance_DeprecatedAgentData_Events_)(nil),
+	}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[177].OneofWrappers = []any{
+		(*EvaluationInstance_DeprecatedAgentConfig_ToolsText)(nil),
+		(*EvaluationInstance_DeprecatedAgentConfig_Tools_)(nil),
+	}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[181].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[182].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_msgTypes[189].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDesc), len(file_google_cloud_aiplatform_v1beta1_evaluation_service_proto_rawDesc)),
-			NumEnums:      5,
-			NumMessages:   166,
+			NumEnums:      6,
+			NumMessages:   190,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

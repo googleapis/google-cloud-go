@@ -222,6 +222,37 @@ func NewAccountManagementClient(ctx context.Context, opts ...option.ClientOption
 		client.CallOptions.StartMfaEnrollment = append(client.CallOptions.StartMfaEnrollment, gax.WithClientMetrics(metrics))
 		client.CallOptions.WithdrawMfa = append(client.CallOptions.WithdrawMfa, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "identitytoolkit",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/identitytoolkit/apiv2",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "identitytoolkit.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.FinalizeMfaEnrollment = append(client.CallOptions.FinalizeMfaEnrollment, gax.WithClientTracing(tracing))
+		client.CallOptions.StartMfaEnrollment = append(client.CallOptions.StartMfaEnrollment, gax.WithClientTracing(tracing))
+		client.CallOptions.WithdrawMfa = append(client.CallOptions.WithdrawMfa, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "identitytoolkit",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/identitytoolkit/apiv2",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "identitytoolkit.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.FinalizeMfaEnrollment = append(client.CallOptions.FinalizeMfaEnrollment, gax.WithClientLogging(logging))
+		client.CallOptions.StartMfaEnrollment = append(client.CallOptions.StartMfaEnrollment, gax.WithClientLogging(logging))
+		client.CallOptions.WithdrawMfa = append(client.CallOptions.WithdrawMfa, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -290,11 +321,11 @@ func NewAccountManagementRESTClient(ctx context.Context, opts ...option.ClientOp
 		return nil, err
 	}
 
-	callOpts := defaultAccountManagementRESTCallOptions()
+	client := AccountManagementClient{CallOptions: defaultAccountManagementRESTCallOptions()}
 	c := &accountManagementRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -311,12 +342,44 @@ func NewAccountManagementRESTClient(ctx context.Context, opts ...option.ClientOp
 			}),
 		)
 
-		callOpts.FinalizeMfaEnrollment = append(callOpts.FinalizeMfaEnrollment, gax.WithClientMetrics(metrics))
-		callOpts.StartMfaEnrollment = append(callOpts.StartMfaEnrollment, gax.WithClientMetrics(metrics))
-		callOpts.WithdrawMfa = append(callOpts.WithdrawMfa, gax.WithClientMetrics(metrics))
+		client.CallOptions.FinalizeMfaEnrollment = append(client.CallOptions.FinalizeMfaEnrollment, gax.WithClientMetrics(metrics))
+		client.CallOptions.StartMfaEnrollment = append(client.CallOptions.StartMfaEnrollment, gax.WithClientMetrics(metrics))
+		client.CallOptions.WithdrawMfa = append(client.CallOptions.WithdrawMfa, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "identitytoolkit",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/identitytoolkit/apiv2",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "identitytoolkit.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.FinalizeMfaEnrollment = append(client.CallOptions.FinalizeMfaEnrollment, gax.WithClientTracing(tracing))
+		client.CallOptions.StartMfaEnrollment = append(client.CallOptions.StartMfaEnrollment, gax.WithClientTracing(tracing))
+		client.CallOptions.WithdrawMfa = append(client.CallOptions.WithdrawMfa, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "identitytoolkit",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/identitytoolkit/apiv2",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "identitytoolkit.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.FinalizeMfaEnrollment = append(client.CallOptions.FinalizeMfaEnrollment, gax.WithClientLogging(logging))
+		client.CallOptions.StartMfaEnrollment = append(client.CallOptions.StartMfaEnrollment, gax.WithClientLogging(logging))
+		client.CallOptions.WithdrawMfa = append(client.CallOptions.WithdrawMfa, gax.WithClientLogging(logging))
 	}
 
-	return &AccountManagementClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultAccountManagementRESTClientOptions() []option.ClientOption {

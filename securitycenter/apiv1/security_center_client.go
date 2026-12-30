@@ -1374,10 +1374,173 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "securitycenter",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/securitycenter/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "securitycenter.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.BulkMuteFindings = append(client.CallOptions.BulkMuteFindings, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSecurityHealthAnalyticsCustomModule = append(client.CallOptions.CreateSecurityHealthAnalyticsCustomModule, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSource = append(client.CallOptions.CreateSource, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateFinding = append(client.CallOptions.CreateFinding, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateMuteConfig = append(client.CallOptions.CreateMuteConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateNotificationConfig = append(client.CallOptions.CreateNotificationConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteMuteConfig = append(client.CallOptions.DeleteMuteConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteNotificationConfig = append(client.CallOptions.DeleteNotificationConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSecurityHealthAnalyticsCustomModule = append(client.CallOptions.DeleteSecurityHealthAnalyticsCustomModule, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSimulation = append(client.CallOptions.GetSimulation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetValuedResource = append(client.CallOptions.GetValuedResource, gax.WithClientTracing(tracing))
+		client.CallOptions.GetBigQueryExport = append(client.CallOptions.GetBigQueryExport, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.GetMuteConfig = append(client.CallOptions.GetMuteConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetNotificationConfig = append(client.CallOptions.GetNotificationConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOrganizationSettings = append(client.CallOptions.GetOrganizationSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.GetEffectiveSecurityHealthAnalyticsCustomModule = append(client.CallOptions.GetEffectiveSecurityHealthAnalyticsCustomModule, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSecurityHealthAnalyticsCustomModule = append(client.CallOptions.GetSecurityHealthAnalyticsCustomModule, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSource = append(client.CallOptions.GetSource, gax.WithClientTracing(tracing))
+		client.CallOptions.GroupAssets = append(client.CallOptions.GroupAssets, gax.WithClientTracing(tracing))
+		client.CallOptions.GroupFindings = append(client.CallOptions.GroupFindings, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAssets = append(client.CallOptions.ListAssets, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDescendantSecurityHealthAnalyticsCustomModules = append(client.CallOptions.ListDescendantSecurityHealthAnalyticsCustomModules, gax.WithClientTracing(tracing))
+		client.CallOptions.ListFindings = append(client.CallOptions.ListFindings, gax.WithClientTracing(tracing))
+		client.CallOptions.ListMuteConfigs = append(client.CallOptions.ListMuteConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.ListNotificationConfigs = append(client.CallOptions.ListNotificationConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.ListEffectiveSecurityHealthAnalyticsCustomModules = append(client.CallOptions.ListEffectiveSecurityHealthAnalyticsCustomModules, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSecurityHealthAnalyticsCustomModules = append(client.CallOptions.ListSecurityHealthAnalyticsCustomModules, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSources = append(client.CallOptions.ListSources, gax.WithClientTracing(tracing))
+		client.CallOptions.RunAssetDiscovery = append(client.CallOptions.RunAssetDiscovery, gax.WithClientTracing(tracing))
+		client.CallOptions.SetFindingState = append(client.CallOptions.SetFindingState, gax.WithClientTracing(tracing))
+		client.CallOptions.SetMute = append(client.CallOptions.SetMute, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.SimulateSecurityHealthAnalyticsCustomModule = append(client.CallOptions.SimulateSecurityHealthAnalyticsCustomModule, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateExternalSystem = append(client.CallOptions.UpdateExternalSystem, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateFinding = append(client.CallOptions.UpdateFinding, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateMuteConfig = append(client.CallOptions.UpdateMuteConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateNotificationConfig = append(client.CallOptions.UpdateNotificationConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateOrganizationSettings = append(client.CallOptions.UpdateOrganizationSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSecurityHealthAnalyticsCustomModule = append(client.CallOptions.UpdateSecurityHealthAnalyticsCustomModule, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSource = append(client.CallOptions.UpdateSource, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSecurityMarks = append(client.CallOptions.UpdateSecurityMarks, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateBigQueryExport = append(client.CallOptions.CreateBigQueryExport, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteBigQueryExport = append(client.CallOptions.DeleteBigQueryExport, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateBigQueryExport = append(client.CallOptions.UpdateBigQueryExport, gax.WithClientTracing(tracing))
+		client.CallOptions.ListBigQueryExports = append(client.CallOptions.ListBigQueryExports, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateEventThreatDetectionCustomModule = append(client.CallOptions.CreateEventThreatDetectionCustomModule, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteEventThreatDetectionCustomModule = append(client.CallOptions.DeleteEventThreatDetectionCustomModule, gax.WithClientTracing(tracing))
+		client.CallOptions.GetEventThreatDetectionCustomModule = append(client.CallOptions.GetEventThreatDetectionCustomModule, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDescendantEventThreatDetectionCustomModules = append(client.CallOptions.ListDescendantEventThreatDetectionCustomModules, gax.WithClientTracing(tracing))
+		client.CallOptions.ListEventThreatDetectionCustomModules = append(client.CallOptions.ListEventThreatDetectionCustomModules, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateEventThreatDetectionCustomModule = append(client.CallOptions.UpdateEventThreatDetectionCustomModule, gax.WithClientTracing(tracing))
+		client.CallOptions.ValidateEventThreatDetectionCustomModule = append(client.CallOptions.ValidateEventThreatDetectionCustomModule, gax.WithClientTracing(tracing))
+		client.CallOptions.GetEffectiveEventThreatDetectionCustomModule = append(client.CallOptions.GetEffectiveEventThreatDetectionCustomModule, gax.WithClientTracing(tracing))
+		client.CallOptions.ListEffectiveEventThreatDetectionCustomModules = append(client.CallOptions.ListEffectiveEventThreatDetectionCustomModules, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchCreateResourceValueConfigs = append(client.CallOptions.BatchCreateResourceValueConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteResourceValueConfig = append(client.CallOptions.DeleteResourceValueConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetResourceValueConfig = append(client.CallOptions.GetResourceValueConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ListResourceValueConfigs = append(client.CallOptions.ListResourceValueConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateResourceValueConfig = append(client.CallOptions.UpdateResourceValueConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ListValuedResources = append(client.CallOptions.ListValuedResources, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAttackPaths = append(client.CallOptions.ListAttackPaths, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "securitycenter",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/securitycenter/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "securitycenter.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.BulkMuteFindings = append(client.CallOptions.BulkMuteFindings, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSecurityHealthAnalyticsCustomModule = append(client.CallOptions.CreateSecurityHealthAnalyticsCustomModule, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSource = append(client.CallOptions.CreateSource, gax.WithClientLogging(logging))
+		client.CallOptions.CreateFinding = append(client.CallOptions.CreateFinding, gax.WithClientLogging(logging))
+		client.CallOptions.CreateMuteConfig = append(client.CallOptions.CreateMuteConfig, gax.WithClientLogging(logging))
+		client.CallOptions.CreateNotificationConfig = append(client.CallOptions.CreateNotificationConfig, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteMuteConfig = append(client.CallOptions.DeleteMuteConfig, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteNotificationConfig = append(client.CallOptions.DeleteNotificationConfig, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSecurityHealthAnalyticsCustomModule = append(client.CallOptions.DeleteSecurityHealthAnalyticsCustomModule, gax.WithClientLogging(logging))
+		client.CallOptions.GetSimulation = append(client.CallOptions.GetSimulation, gax.WithClientLogging(logging))
+		client.CallOptions.GetValuedResource = append(client.CallOptions.GetValuedResource, gax.WithClientLogging(logging))
+		client.CallOptions.GetBigQueryExport = append(client.CallOptions.GetBigQueryExport, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.GetMuteConfig = append(client.CallOptions.GetMuteConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetNotificationConfig = append(client.CallOptions.GetNotificationConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetOrganizationSettings = append(client.CallOptions.GetOrganizationSettings, gax.WithClientLogging(logging))
+		client.CallOptions.GetEffectiveSecurityHealthAnalyticsCustomModule = append(client.CallOptions.GetEffectiveSecurityHealthAnalyticsCustomModule, gax.WithClientLogging(logging))
+		client.CallOptions.GetSecurityHealthAnalyticsCustomModule = append(client.CallOptions.GetSecurityHealthAnalyticsCustomModule, gax.WithClientLogging(logging))
+		client.CallOptions.GetSource = append(client.CallOptions.GetSource, gax.WithClientLogging(logging))
+		client.CallOptions.GroupAssets = append(client.CallOptions.GroupAssets, gax.WithClientLogging(logging))
+		client.CallOptions.GroupFindings = append(client.CallOptions.GroupFindings, gax.WithClientLogging(logging))
+		client.CallOptions.ListAssets = append(client.CallOptions.ListAssets, gax.WithClientLogging(logging))
+		client.CallOptions.ListDescendantSecurityHealthAnalyticsCustomModules = append(client.CallOptions.ListDescendantSecurityHealthAnalyticsCustomModules, gax.WithClientLogging(logging))
+		client.CallOptions.ListFindings = append(client.CallOptions.ListFindings, gax.WithClientLogging(logging))
+		client.CallOptions.ListMuteConfigs = append(client.CallOptions.ListMuteConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.ListNotificationConfigs = append(client.CallOptions.ListNotificationConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.ListEffectiveSecurityHealthAnalyticsCustomModules = append(client.CallOptions.ListEffectiveSecurityHealthAnalyticsCustomModules, gax.WithClientLogging(logging))
+		client.CallOptions.ListSecurityHealthAnalyticsCustomModules = append(client.CallOptions.ListSecurityHealthAnalyticsCustomModules, gax.WithClientLogging(logging))
+		client.CallOptions.ListSources = append(client.CallOptions.ListSources, gax.WithClientLogging(logging))
+		client.CallOptions.RunAssetDiscovery = append(client.CallOptions.RunAssetDiscovery, gax.WithClientLogging(logging))
+		client.CallOptions.SetFindingState = append(client.CallOptions.SetFindingState, gax.WithClientLogging(logging))
+		client.CallOptions.SetMute = append(client.CallOptions.SetMute, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.SimulateSecurityHealthAnalyticsCustomModule = append(client.CallOptions.SimulateSecurityHealthAnalyticsCustomModule, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateExternalSystem = append(client.CallOptions.UpdateExternalSystem, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateFinding = append(client.CallOptions.UpdateFinding, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateMuteConfig = append(client.CallOptions.UpdateMuteConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateNotificationConfig = append(client.CallOptions.UpdateNotificationConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateOrganizationSettings = append(client.CallOptions.UpdateOrganizationSettings, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSecurityHealthAnalyticsCustomModule = append(client.CallOptions.UpdateSecurityHealthAnalyticsCustomModule, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSource = append(client.CallOptions.UpdateSource, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSecurityMarks = append(client.CallOptions.UpdateSecurityMarks, gax.WithClientLogging(logging))
+		client.CallOptions.CreateBigQueryExport = append(client.CallOptions.CreateBigQueryExport, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteBigQueryExport = append(client.CallOptions.DeleteBigQueryExport, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateBigQueryExport = append(client.CallOptions.UpdateBigQueryExport, gax.WithClientLogging(logging))
+		client.CallOptions.ListBigQueryExports = append(client.CallOptions.ListBigQueryExports, gax.WithClientLogging(logging))
+		client.CallOptions.CreateEventThreatDetectionCustomModule = append(client.CallOptions.CreateEventThreatDetectionCustomModule, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteEventThreatDetectionCustomModule = append(client.CallOptions.DeleteEventThreatDetectionCustomModule, gax.WithClientLogging(logging))
+		client.CallOptions.GetEventThreatDetectionCustomModule = append(client.CallOptions.GetEventThreatDetectionCustomModule, gax.WithClientLogging(logging))
+		client.CallOptions.ListDescendantEventThreatDetectionCustomModules = append(client.CallOptions.ListDescendantEventThreatDetectionCustomModules, gax.WithClientLogging(logging))
+		client.CallOptions.ListEventThreatDetectionCustomModules = append(client.CallOptions.ListEventThreatDetectionCustomModules, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateEventThreatDetectionCustomModule = append(client.CallOptions.UpdateEventThreatDetectionCustomModule, gax.WithClientLogging(logging))
+		client.CallOptions.ValidateEventThreatDetectionCustomModule = append(client.CallOptions.ValidateEventThreatDetectionCustomModule, gax.WithClientLogging(logging))
+		client.CallOptions.GetEffectiveEventThreatDetectionCustomModule = append(client.CallOptions.GetEffectiveEventThreatDetectionCustomModule, gax.WithClientLogging(logging))
+		client.CallOptions.ListEffectiveEventThreatDetectionCustomModules = append(client.CallOptions.ListEffectiveEventThreatDetectionCustomModules, gax.WithClientLogging(logging))
+		client.CallOptions.BatchCreateResourceValueConfigs = append(client.CallOptions.BatchCreateResourceValueConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteResourceValueConfig = append(client.CallOptions.DeleteResourceValueConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetResourceValueConfig = append(client.CallOptions.GetResourceValueConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ListResourceValueConfigs = append(client.CallOptions.ListResourceValueConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateResourceValueConfig = append(client.CallOptions.UpdateResourceValueConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ListValuedResources = append(client.CallOptions.ListValuedResources, gax.WithClientLogging(logging))
+		client.CallOptions.ListAttackPaths = append(client.CallOptions.ListAttackPaths, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -1458,11 +1621,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -1479,78 +1642,238 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.BulkMuteFindings = append(callOpts.BulkMuteFindings, gax.WithClientMetrics(metrics))
-		callOpts.CreateSecurityHealthAnalyticsCustomModule = append(callOpts.CreateSecurityHealthAnalyticsCustomModule, gax.WithClientMetrics(metrics))
-		callOpts.CreateSource = append(callOpts.CreateSource, gax.WithClientMetrics(metrics))
-		callOpts.CreateFinding = append(callOpts.CreateFinding, gax.WithClientMetrics(metrics))
-		callOpts.CreateMuteConfig = append(callOpts.CreateMuteConfig, gax.WithClientMetrics(metrics))
-		callOpts.CreateNotificationConfig = append(callOpts.CreateNotificationConfig, gax.WithClientMetrics(metrics))
-		callOpts.DeleteMuteConfig = append(callOpts.DeleteMuteConfig, gax.WithClientMetrics(metrics))
-		callOpts.DeleteNotificationConfig = append(callOpts.DeleteNotificationConfig, gax.WithClientMetrics(metrics))
-		callOpts.DeleteSecurityHealthAnalyticsCustomModule = append(callOpts.DeleteSecurityHealthAnalyticsCustomModule, gax.WithClientMetrics(metrics))
-		callOpts.GetSimulation = append(callOpts.GetSimulation, gax.WithClientMetrics(metrics))
-		callOpts.GetValuedResource = append(callOpts.GetValuedResource, gax.WithClientMetrics(metrics))
-		callOpts.GetBigQueryExport = append(callOpts.GetBigQueryExport, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.GetMuteConfig = append(callOpts.GetMuteConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetNotificationConfig = append(callOpts.GetNotificationConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetOrganizationSettings = append(callOpts.GetOrganizationSettings, gax.WithClientMetrics(metrics))
-		callOpts.GetEffectiveSecurityHealthAnalyticsCustomModule = append(callOpts.GetEffectiveSecurityHealthAnalyticsCustomModule, gax.WithClientMetrics(metrics))
-		callOpts.GetSecurityHealthAnalyticsCustomModule = append(callOpts.GetSecurityHealthAnalyticsCustomModule, gax.WithClientMetrics(metrics))
-		callOpts.GetSource = append(callOpts.GetSource, gax.WithClientMetrics(metrics))
-		callOpts.GroupAssets = append(callOpts.GroupAssets, gax.WithClientMetrics(metrics))
-		callOpts.GroupFindings = append(callOpts.GroupFindings, gax.WithClientMetrics(metrics))
-		callOpts.ListAssets = append(callOpts.ListAssets, gax.WithClientMetrics(metrics))
-		callOpts.ListDescendantSecurityHealthAnalyticsCustomModules = append(callOpts.ListDescendantSecurityHealthAnalyticsCustomModules, gax.WithClientMetrics(metrics))
-		callOpts.ListFindings = append(callOpts.ListFindings, gax.WithClientMetrics(metrics))
-		callOpts.ListMuteConfigs = append(callOpts.ListMuteConfigs, gax.WithClientMetrics(metrics))
-		callOpts.ListNotificationConfigs = append(callOpts.ListNotificationConfigs, gax.WithClientMetrics(metrics))
-		callOpts.ListEffectiveSecurityHealthAnalyticsCustomModules = append(callOpts.ListEffectiveSecurityHealthAnalyticsCustomModules, gax.WithClientMetrics(metrics))
-		callOpts.ListSecurityHealthAnalyticsCustomModules = append(callOpts.ListSecurityHealthAnalyticsCustomModules, gax.WithClientMetrics(metrics))
-		callOpts.ListSources = append(callOpts.ListSources, gax.WithClientMetrics(metrics))
-		callOpts.RunAssetDiscovery = append(callOpts.RunAssetDiscovery, gax.WithClientMetrics(metrics))
-		callOpts.SetFindingState = append(callOpts.SetFindingState, gax.WithClientMetrics(metrics))
-		callOpts.SetMute = append(callOpts.SetMute, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.SimulateSecurityHealthAnalyticsCustomModule = append(callOpts.SimulateSecurityHealthAnalyticsCustomModule, gax.WithClientMetrics(metrics))
-		callOpts.UpdateExternalSystem = append(callOpts.UpdateExternalSystem, gax.WithClientMetrics(metrics))
-		callOpts.UpdateFinding = append(callOpts.UpdateFinding, gax.WithClientMetrics(metrics))
-		callOpts.UpdateMuteConfig = append(callOpts.UpdateMuteConfig, gax.WithClientMetrics(metrics))
-		callOpts.UpdateNotificationConfig = append(callOpts.UpdateNotificationConfig, gax.WithClientMetrics(metrics))
-		callOpts.UpdateOrganizationSettings = append(callOpts.UpdateOrganizationSettings, gax.WithClientMetrics(metrics))
-		callOpts.UpdateSecurityHealthAnalyticsCustomModule = append(callOpts.UpdateSecurityHealthAnalyticsCustomModule, gax.WithClientMetrics(metrics))
-		callOpts.UpdateSource = append(callOpts.UpdateSource, gax.WithClientMetrics(metrics))
-		callOpts.UpdateSecurityMarks = append(callOpts.UpdateSecurityMarks, gax.WithClientMetrics(metrics))
-		callOpts.CreateBigQueryExport = append(callOpts.CreateBigQueryExport, gax.WithClientMetrics(metrics))
-		callOpts.DeleteBigQueryExport = append(callOpts.DeleteBigQueryExport, gax.WithClientMetrics(metrics))
-		callOpts.UpdateBigQueryExport = append(callOpts.UpdateBigQueryExport, gax.WithClientMetrics(metrics))
-		callOpts.ListBigQueryExports = append(callOpts.ListBigQueryExports, gax.WithClientMetrics(metrics))
-		callOpts.CreateEventThreatDetectionCustomModule = append(callOpts.CreateEventThreatDetectionCustomModule, gax.WithClientMetrics(metrics))
-		callOpts.DeleteEventThreatDetectionCustomModule = append(callOpts.DeleteEventThreatDetectionCustomModule, gax.WithClientMetrics(metrics))
-		callOpts.GetEventThreatDetectionCustomModule = append(callOpts.GetEventThreatDetectionCustomModule, gax.WithClientMetrics(metrics))
-		callOpts.ListDescendantEventThreatDetectionCustomModules = append(callOpts.ListDescendantEventThreatDetectionCustomModules, gax.WithClientMetrics(metrics))
-		callOpts.ListEventThreatDetectionCustomModules = append(callOpts.ListEventThreatDetectionCustomModules, gax.WithClientMetrics(metrics))
-		callOpts.UpdateEventThreatDetectionCustomModule = append(callOpts.UpdateEventThreatDetectionCustomModule, gax.WithClientMetrics(metrics))
-		callOpts.ValidateEventThreatDetectionCustomModule = append(callOpts.ValidateEventThreatDetectionCustomModule, gax.WithClientMetrics(metrics))
-		callOpts.GetEffectiveEventThreatDetectionCustomModule = append(callOpts.GetEffectiveEventThreatDetectionCustomModule, gax.WithClientMetrics(metrics))
-		callOpts.ListEffectiveEventThreatDetectionCustomModules = append(callOpts.ListEffectiveEventThreatDetectionCustomModules, gax.WithClientMetrics(metrics))
-		callOpts.BatchCreateResourceValueConfigs = append(callOpts.BatchCreateResourceValueConfigs, gax.WithClientMetrics(metrics))
-		callOpts.DeleteResourceValueConfig = append(callOpts.DeleteResourceValueConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetResourceValueConfig = append(callOpts.GetResourceValueConfig, gax.WithClientMetrics(metrics))
-		callOpts.ListResourceValueConfigs = append(callOpts.ListResourceValueConfigs, gax.WithClientMetrics(metrics))
-		callOpts.UpdateResourceValueConfig = append(callOpts.UpdateResourceValueConfig, gax.WithClientMetrics(metrics))
-		callOpts.ListValuedResources = append(callOpts.ListValuedResources, gax.WithClientMetrics(metrics))
-		callOpts.ListAttackPaths = append(callOpts.ListAttackPaths, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.BulkMuteFindings = append(client.CallOptions.BulkMuteFindings, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateSecurityHealthAnalyticsCustomModule = append(client.CallOptions.CreateSecurityHealthAnalyticsCustomModule, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateSource = append(client.CallOptions.CreateSource, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateFinding = append(client.CallOptions.CreateFinding, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateMuteConfig = append(client.CallOptions.CreateMuteConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateNotificationConfig = append(client.CallOptions.CreateNotificationConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteMuteConfig = append(client.CallOptions.DeleteMuteConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteNotificationConfig = append(client.CallOptions.DeleteNotificationConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteSecurityHealthAnalyticsCustomModule = append(client.CallOptions.DeleteSecurityHealthAnalyticsCustomModule, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSimulation = append(client.CallOptions.GetSimulation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetValuedResource = append(client.CallOptions.GetValuedResource, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetBigQueryExport = append(client.CallOptions.GetBigQueryExport, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetMuteConfig = append(client.CallOptions.GetMuteConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetNotificationConfig = append(client.CallOptions.GetNotificationConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOrganizationSettings = append(client.CallOptions.GetOrganizationSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetEffectiveSecurityHealthAnalyticsCustomModule = append(client.CallOptions.GetEffectiveSecurityHealthAnalyticsCustomModule, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSecurityHealthAnalyticsCustomModule = append(client.CallOptions.GetSecurityHealthAnalyticsCustomModule, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSource = append(client.CallOptions.GetSource, gax.WithClientMetrics(metrics))
+		client.CallOptions.GroupAssets = append(client.CallOptions.GroupAssets, gax.WithClientMetrics(metrics))
+		client.CallOptions.GroupFindings = append(client.CallOptions.GroupFindings, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAssets = append(client.CallOptions.ListAssets, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDescendantSecurityHealthAnalyticsCustomModules = append(client.CallOptions.ListDescendantSecurityHealthAnalyticsCustomModules, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListFindings = append(client.CallOptions.ListFindings, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListMuteConfigs = append(client.CallOptions.ListMuteConfigs, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListNotificationConfigs = append(client.CallOptions.ListNotificationConfigs, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListEffectiveSecurityHealthAnalyticsCustomModules = append(client.CallOptions.ListEffectiveSecurityHealthAnalyticsCustomModules, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSecurityHealthAnalyticsCustomModules = append(client.CallOptions.ListSecurityHealthAnalyticsCustomModules, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSources = append(client.CallOptions.ListSources, gax.WithClientMetrics(metrics))
+		client.CallOptions.RunAssetDiscovery = append(client.CallOptions.RunAssetDiscovery, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetFindingState = append(client.CallOptions.SetFindingState, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetMute = append(client.CallOptions.SetMute, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.SimulateSecurityHealthAnalyticsCustomModule = append(client.CallOptions.SimulateSecurityHealthAnalyticsCustomModule, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateExternalSystem = append(client.CallOptions.UpdateExternalSystem, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateFinding = append(client.CallOptions.UpdateFinding, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateMuteConfig = append(client.CallOptions.UpdateMuteConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateNotificationConfig = append(client.CallOptions.UpdateNotificationConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateOrganizationSettings = append(client.CallOptions.UpdateOrganizationSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSecurityHealthAnalyticsCustomModule = append(client.CallOptions.UpdateSecurityHealthAnalyticsCustomModule, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSource = append(client.CallOptions.UpdateSource, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSecurityMarks = append(client.CallOptions.UpdateSecurityMarks, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateBigQueryExport = append(client.CallOptions.CreateBigQueryExport, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteBigQueryExport = append(client.CallOptions.DeleteBigQueryExport, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateBigQueryExport = append(client.CallOptions.UpdateBigQueryExport, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListBigQueryExports = append(client.CallOptions.ListBigQueryExports, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateEventThreatDetectionCustomModule = append(client.CallOptions.CreateEventThreatDetectionCustomModule, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteEventThreatDetectionCustomModule = append(client.CallOptions.DeleteEventThreatDetectionCustomModule, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetEventThreatDetectionCustomModule = append(client.CallOptions.GetEventThreatDetectionCustomModule, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDescendantEventThreatDetectionCustomModules = append(client.CallOptions.ListDescendantEventThreatDetectionCustomModules, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListEventThreatDetectionCustomModules = append(client.CallOptions.ListEventThreatDetectionCustomModules, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateEventThreatDetectionCustomModule = append(client.CallOptions.UpdateEventThreatDetectionCustomModule, gax.WithClientMetrics(metrics))
+		client.CallOptions.ValidateEventThreatDetectionCustomModule = append(client.CallOptions.ValidateEventThreatDetectionCustomModule, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetEffectiveEventThreatDetectionCustomModule = append(client.CallOptions.GetEffectiveEventThreatDetectionCustomModule, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListEffectiveEventThreatDetectionCustomModules = append(client.CallOptions.ListEffectiveEventThreatDetectionCustomModules, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchCreateResourceValueConfigs = append(client.CallOptions.BatchCreateResourceValueConfigs, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteResourceValueConfig = append(client.CallOptions.DeleteResourceValueConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetResourceValueConfig = append(client.CallOptions.GetResourceValueConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListResourceValueConfigs = append(client.CallOptions.ListResourceValueConfigs, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateResourceValueConfig = append(client.CallOptions.UpdateResourceValueConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListValuedResources = append(client.CallOptions.ListValuedResources, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAttackPaths = append(client.CallOptions.ListAttackPaths, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "securitycenter",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/securitycenter/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "securitycenter.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.BulkMuteFindings = append(client.CallOptions.BulkMuteFindings, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSecurityHealthAnalyticsCustomModule = append(client.CallOptions.CreateSecurityHealthAnalyticsCustomModule, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSource = append(client.CallOptions.CreateSource, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateFinding = append(client.CallOptions.CreateFinding, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateMuteConfig = append(client.CallOptions.CreateMuteConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateNotificationConfig = append(client.CallOptions.CreateNotificationConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteMuteConfig = append(client.CallOptions.DeleteMuteConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteNotificationConfig = append(client.CallOptions.DeleteNotificationConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSecurityHealthAnalyticsCustomModule = append(client.CallOptions.DeleteSecurityHealthAnalyticsCustomModule, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSimulation = append(client.CallOptions.GetSimulation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetValuedResource = append(client.CallOptions.GetValuedResource, gax.WithClientTracing(tracing))
+		client.CallOptions.GetBigQueryExport = append(client.CallOptions.GetBigQueryExport, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.GetMuteConfig = append(client.CallOptions.GetMuteConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetNotificationConfig = append(client.CallOptions.GetNotificationConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOrganizationSettings = append(client.CallOptions.GetOrganizationSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.GetEffectiveSecurityHealthAnalyticsCustomModule = append(client.CallOptions.GetEffectiveSecurityHealthAnalyticsCustomModule, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSecurityHealthAnalyticsCustomModule = append(client.CallOptions.GetSecurityHealthAnalyticsCustomModule, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSource = append(client.CallOptions.GetSource, gax.WithClientTracing(tracing))
+		client.CallOptions.GroupAssets = append(client.CallOptions.GroupAssets, gax.WithClientTracing(tracing))
+		client.CallOptions.GroupFindings = append(client.CallOptions.GroupFindings, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAssets = append(client.CallOptions.ListAssets, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDescendantSecurityHealthAnalyticsCustomModules = append(client.CallOptions.ListDescendantSecurityHealthAnalyticsCustomModules, gax.WithClientTracing(tracing))
+		client.CallOptions.ListFindings = append(client.CallOptions.ListFindings, gax.WithClientTracing(tracing))
+		client.CallOptions.ListMuteConfigs = append(client.CallOptions.ListMuteConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.ListNotificationConfigs = append(client.CallOptions.ListNotificationConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.ListEffectiveSecurityHealthAnalyticsCustomModules = append(client.CallOptions.ListEffectiveSecurityHealthAnalyticsCustomModules, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSecurityHealthAnalyticsCustomModules = append(client.CallOptions.ListSecurityHealthAnalyticsCustomModules, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSources = append(client.CallOptions.ListSources, gax.WithClientTracing(tracing))
+		client.CallOptions.RunAssetDiscovery = append(client.CallOptions.RunAssetDiscovery, gax.WithClientTracing(tracing))
+		client.CallOptions.SetFindingState = append(client.CallOptions.SetFindingState, gax.WithClientTracing(tracing))
+		client.CallOptions.SetMute = append(client.CallOptions.SetMute, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.SimulateSecurityHealthAnalyticsCustomModule = append(client.CallOptions.SimulateSecurityHealthAnalyticsCustomModule, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateExternalSystem = append(client.CallOptions.UpdateExternalSystem, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateFinding = append(client.CallOptions.UpdateFinding, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateMuteConfig = append(client.CallOptions.UpdateMuteConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateNotificationConfig = append(client.CallOptions.UpdateNotificationConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateOrganizationSettings = append(client.CallOptions.UpdateOrganizationSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSecurityHealthAnalyticsCustomModule = append(client.CallOptions.UpdateSecurityHealthAnalyticsCustomModule, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSource = append(client.CallOptions.UpdateSource, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSecurityMarks = append(client.CallOptions.UpdateSecurityMarks, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateBigQueryExport = append(client.CallOptions.CreateBigQueryExport, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteBigQueryExport = append(client.CallOptions.DeleteBigQueryExport, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateBigQueryExport = append(client.CallOptions.UpdateBigQueryExport, gax.WithClientTracing(tracing))
+		client.CallOptions.ListBigQueryExports = append(client.CallOptions.ListBigQueryExports, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateEventThreatDetectionCustomModule = append(client.CallOptions.CreateEventThreatDetectionCustomModule, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteEventThreatDetectionCustomModule = append(client.CallOptions.DeleteEventThreatDetectionCustomModule, gax.WithClientTracing(tracing))
+		client.CallOptions.GetEventThreatDetectionCustomModule = append(client.CallOptions.GetEventThreatDetectionCustomModule, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDescendantEventThreatDetectionCustomModules = append(client.CallOptions.ListDescendantEventThreatDetectionCustomModules, gax.WithClientTracing(tracing))
+		client.CallOptions.ListEventThreatDetectionCustomModules = append(client.CallOptions.ListEventThreatDetectionCustomModules, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateEventThreatDetectionCustomModule = append(client.CallOptions.UpdateEventThreatDetectionCustomModule, gax.WithClientTracing(tracing))
+		client.CallOptions.ValidateEventThreatDetectionCustomModule = append(client.CallOptions.ValidateEventThreatDetectionCustomModule, gax.WithClientTracing(tracing))
+		client.CallOptions.GetEffectiveEventThreatDetectionCustomModule = append(client.CallOptions.GetEffectiveEventThreatDetectionCustomModule, gax.WithClientTracing(tracing))
+		client.CallOptions.ListEffectiveEventThreatDetectionCustomModules = append(client.CallOptions.ListEffectiveEventThreatDetectionCustomModules, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchCreateResourceValueConfigs = append(client.CallOptions.BatchCreateResourceValueConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteResourceValueConfig = append(client.CallOptions.DeleteResourceValueConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetResourceValueConfig = append(client.CallOptions.GetResourceValueConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ListResourceValueConfigs = append(client.CallOptions.ListResourceValueConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateResourceValueConfig = append(client.CallOptions.UpdateResourceValueConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ListValuedResources = append(client.CallOptions.ListValuedResources, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAttackPaths = append(client.CallOptions.ListAttackPaths, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "securitycenter",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/securitycenter/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "securitycenter.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.BulkMuteFindings = append(client.CallOptions.BulkMuteFindings, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSecurityHealthAnalyticsCustomModule = append(client.CallOptions.CreateSecurityHealthAnalyticsCustomModule, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSource = append(client.CallOptions.CreateSource, gax.WithClientLogging(logging))
+		client.CallOptions.CreateFinding = append(client.CallOptions.CreateFinding, gax.WithClientLogging(logging))
+		client.CallOptions.CreateMuteConfig = append(client.CallOptions.CreateMuteConfig, gax.WithClientLogging(logging))
+		client.CallOptions.CreateNotificationConfig = append(client.CallOptions.CreateNotificationConfig, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteMuteConfig = append(client.CallOptions.DeleteMuteConfig, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteNotificationConfig = append(client.CallOptions.DeleteNotificationConfig, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSecurityHealthAnalyticsCustomModule = append(client.CallOptions.DeleteSecurityHealthAnalyticsCustomModule, gax.WithClientLogging(logging))
+		client.CallOptions.GetSimulation = append(client.CallOptions.GetSimulation, gax.WithClientLogging(logging))
+		client.CallOptions.GetValuedResource = append(client.CallOptions.GetValuedResource, gax.WithClientLogging(logging))
+		client.CallOptions.GetBigQueryExport = append(client.CallOptions.GetBigQueryExport, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.GetMuteConfig = append(client.CallOptions.GetMuteConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetNotificationConfig = append(client.CallOptions.GetNotificationConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetOrganizationSettings = append(client.CallOptions.GetOrganizationSettings, gax.WithClientLogging(logging))
+		client.CallOptions.GetEffectiveSecurityHealthAnalyticsCustomModule = append(client.CallOptions.GetEffectiveSecurityHealthAnalyticsCustomModule, gax.WithClientLogging(logging))
+		client.CallOptions.GetSecurityHealthAnalyticsCustomModule = append(client.CallOptions.GetSecurityHealthAnalyticsCustomModule, gax.WithClientLogging(logging))
+		client.CallOptions.GetSource = append(client.CallOptions.GetSource, gax.WithClientLogging(logging))
+		client.CallOptions.GroupAssets = append(client.CallOptions.GroupAssets, gax.WithClientLogging(logging))
+		client.CallOptions.GroupFindings = append(client.CallOptions.GroupFindings, gax.WithClientLogging(logging))
+		client.CallOptions.ListAssets = append(client.CallOptions.ListAssets, gax.WithClientLogging(logging))
+		client.CallOptions.ListDescendantSecurityHealthAnalyticsCustomModules = append(client.CallOptions.ListDescendantSecurityHealthAnalyticsCustomModules, gax.WithClientLogging(logging))
+		client.CallOptions.ListFindings = append(client.CallOptions.ListFindings, gax.WithClientLogging(logging))
+		client.CallOptions.ListMuteConfigs = append(client.CallOptions.ListMuteConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.ListNotificationConfigs = append(client.CallOptions.ListNotificationConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.ListEffectiveSecurityHealthAnalyticsCustomModules = append(client.CallOptions.ListEffectiveSecurityHealthAnalyticsCustomModules, gax.WithClientLogging(logging))
+		client.CallOptions.ListSecurityHealthAnalyticsCustomModules = append(client.CallOptions.ListSecurityHealthAnalyticsCustomModules, gax.WithClientLogging(logging))
+		client.CallOptions.ListSources = append(client.CallOptions.ListSources, gax.WithClientLogging(logging))
+		client.CallOptions.RunAssetDiscovery = append(client.CallOptions.RunAssetDiscovery, gax.WithClientLogging(logging))
+		client.CallOptions.SetFindingState = append(client.CallOptions.SetFindingState, gax.WithClientLogging(logging))
+		client.CallOptions.SetMute = append(client.CallOptions.SetMute, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.SimulateSecurityHealthAnalyticsCustomModule = append(client.CallOptions.SimulateSecurityHealthAnalyticsCustomModule, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateExternalSystem = append(client.CallOptions.UpdateExternalSystem, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateFinding = append(client.CallOptions.UpdateFinding, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateMuteConfig = append(client.CallOptions.UpdateMuteConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateNotificationConfig = append(client.CallOptions.UpdateNotificationConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateOrganizationSettings = append(client.CallOptions.UpdateOrganizationSettings, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSecurityHealthAnalyticsCustomModule = append(client.CallOptions.UpdateSecurityHealthAnalyticsCustomModule, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSource = append(client.CallOptions.UpdateSource, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSecurityMarks = append(client.CallOptions.UpdateSecurityMarks, gax.WithClientLogging(logging))
+		client.CallOptions.CreateBigQueryExport = append(client.CallOptions.CreateBigQueryExport, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteBigQueryExport = append(client.CallOptions.DeleteBigQueryExport, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateBigQueryExport = append(client.CallOptions.UpdateBigQueryExport, gax.WithClientLogging(logging))
+		client.CallOptions.ListBigQueryExports = append(client.CallOptions.ListBigQueryExports, gax.WithClientLogging(logging))
+		client.CallOptions.CreateEventThreatDetectionCustomModule = append(client.CallOptions.CreateEventThreatDetectionCustomModule, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteEventThreatDetectionCustomModule = append(client.CallOptions.DeleteEventThreatDetectionCustomModule, gax.WithClientLogging(logging))
+		client.CallOptions.GetEventThreatDetectionCustomModule = append(client.CallOptions.GetEventThreatDetectionCustomModule, gax.WithClientLogging(logging))
+		client.CallOptions.ListDescendantEventThreatDetectionCustomModules = append(client.CallOptions.ListDescendantEventThreatDetectionCustomModules, gax.WithClientLogging(logging))
+		client.CallOptions.ListEventThreatDetectionCustomModules = append(client.CallOptions.ListEventThreatDetectionCustomModules, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateEventThreatDetectionCustomModule = append(client.CallOptions.UpdateEventThreatDetectionCustomModule, gax.WithClientLogging(logging))
+		client.CallOptions.ValidateEventThreatDetectionCustomModule = append(client.CallOptions.ValidateEventThreatDetectionCustomModule, gax.WithClientLogging(logging))
+		client.CallOptions.GetEffectiveEventThreatDetectionCustomModule = append(client.CallOptions.GetEffectiveEventThreatDetectionCustomModule, gax.WithClientLogging(logging))
+		client.CallOptions.ListEffectiveEventThreatDetectionCustomModules = append(client.CallOptions.ListEffectiveEventThreatDetectionCustomModules, gax.WithClientLogging(logging))
+		client.CallOptions.BatchCreateResourceValueConfigs = append(client.CallOptions.BatchCreateResourceValueConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteResourceValueConfig = append(client.CallOptions.DeleteResourceValueConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetResourceValueConfig = append(client.CallOptions.GetResourceValueConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ListResourceValueConfigs = append(client.CallOptions.ListResourceValueConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateResourceValueConfig = append(client.CallOptions.UpdateResourceValueConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ListValuedResources = append(client.CallOptions.ListValuedResources, gax.WithClientLogging(logging))
+		client.CallOptions.ListAttackPaths = append(client.CallOptions.ListAttackPaths, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -1558,7 +1881,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	}
 	c.LROClient = &opClient
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -1603,9 +1927,6 @@ func (c *gRPCClient) BulkMuteFindings(ctx context.Context, req *securitycenterpb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/BulkMuteFindings")
 	}
@@ -1633,9 +1954,6 @@ func (c *gRPCClient) CreateSecurityHealthAnalyticsCustomModule(ctx context.Conte
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/CreateSecurityHealthAnalyticsCustomModule")
 	}
@@ -1657,9 +1975,6 @@ func (c *gRPCClient) CreateSource(ctx context.Context, req *securitycenterpb.Cre
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/CreateSource")
 	}
@@ -1681,9 +1996,6 @@ func (c *gRPCClient) CreateFinding(ctx context.Context, req *securitycenterpb.Cr
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/CreateFinding")
 	}
@@ -1705,9 +2017,6 @@ func (c *gRPCClient) CreateMuteConfig(ctx context.Context, req *securitycenterpb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/CreateMuteConfig")
 	}
@@ -1729,9 +2038,6 @@ func (c *gRPCClient) CreateNotificationConfig(ctx context.Context, req *security
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/CreateNotificationConfig")
 	}
@@ -1753,9 +2059,6 @@ func (c *gRPCClient) DeleteMuteConfig(ctx context.Context, req *securitycenterpb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/DeleteMuteConfig")
 	}
@@ -1773,9 +2076,6 @@ func (c *gRPCClient) DeleteNotificationConfig(ctx context.Context, req *security
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/DeleteNotificationConfig")
 	}
@@ -1793,9 +2093,6 @@ func (c *gRPCClient) DeleteSecurityHealthAnalyticsCustomModule(ctx context.Conte
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/DeleteSecurityHealthAnalyticsCustomModule")
 	}
@@ -1813,9 +2110,6 @@ func (c *gRPCClient) GetSimulation(ctx context.Context, req *securitycenterpb.Ge
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/GetSimulation")
 	}
@@ -1837,9 +2131,6 @@ func (c *gRPCClient) GetValuedResource(ctx context.Context, req *securitycenterp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/GetValuedResource")
 	}
@@ -1861,9 +2152,6 @@ func (c *gRPCClient) GetBigQueryExport(ctx context.Context, req *securitycenterp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/GetBigQueryExport")
 	}
@@ -1885,9 +2173,6 @@ func (c *gRPCClient) GetIamPolicy(ctx context.Context, req *iampb.GetIamPolicyRe
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/GetIamPolicy")
 	}
@@ -1909,9 +2194,6 @@ func (c *gRPCClient) GetMuteConfig(ctx context.Context, req *securitycenterpb.Ge
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/GetMuteConfig")
 	}
@@ -1933,9 +2215,6 @@ func (c *gRPCClient) GetNotificationConfig(ctx context.Context, req *securitycen
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/GetNotificationConfig")
 	}
@@ -1957,9 +2236,6 @@ func (c *gRPCClient) GetOrganizationSettings(ctx context.Context, req *securityc
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/GetOrganizationSettings")
 	}
@@ -1981,9 +2257,6 @@ func (c *gRPCClient) GetEffectiveSecurityHealthAnalyticsCustomModule(ctx context
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/GetEffectiveSecurityHealthAnalyticsCustomModule")
 	}
@@ -2005,9 +2278,6 @@ func (c *gRPCClient) GetSecurityHealthAnalyticsCustomModule(ctx context.Context,
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/GetSecurityHealthAnalyticsCustomModule")
 	}
@@ -2029,9 +2299,6 @@ func (c *gRPCClient) GetSource(ctx context.Context, req *securitycenterpb.GetSou
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/GetSource")
 	}
@@ -2053,9 +2320,6 @@ func (c *gRPCClient) GroupAssets(ctx context.Context, req *securitycenterpb.Grou
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/GroupAssets")
 	}
@@ -2105,9 +2369,6 @@ func (c *gRPCClient) GroupFindings(ctx context.Context, req *securitycenterpb.Gr
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/GroupFindings")
 	}
@@ -2157,9 +2418,6 @@ func (c *gRPCClient) ListAssets(ctx context.Context, req *securitycenterpb.ListA
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/ListAssets")
 	}
@@ -2209,9 +2467,6 @@ func (c *gRPCClient) ListDescendantSecurityHealthAnalyticsCustomModules(ctx cont
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/ListDescendantSecurityHealthAnalyticsCustomModules")
 	}
@@ -2261,9 +2516,6 @@ func (c *gRPCClient) ListFindings(ctx context.Context, req *securitycenterpb.Lis
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/ListFindings")
 	}
@@ -2313,9 +2565,6 @@ func (c *gRPCClient) ListMuteConfigs(ctx context.Context, req *securitycenterpb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/ListMuteConfigs")
 	}
@@ -2365,9 +2614,6 @@ func (c *gRPCClient) ListNotificationConfigs(ctx context.Context, req *securityc
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/ListNotificationConfigs")
 	}
@@ -2417,9 +2663,6 @@ func (c *gRPCClient) ListEffectiveSecurityHealthAnalyticsCustomModules(ctx conte
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/ListEffectiveSecurityHealthAnalyticsCustomModules")
 	}
@@ -2469,9 +2712,6 @@ func (c *gRPCClient) ListSecurityHealthAnalyticsCustomModules(ctx context.Contex
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/ListSecurityHealthAnalyticsCustomModules")
 	}
@@ -2521,9 +2761,6 @@ func (c *gRPCClient) ListSources(ctx context.Context, req *securitycenterpb.List
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/ListSources")
 	}
@@ -2573,9 +2810,6 @@ func (c *gRPCClient) RunAssetDiscovery(ctx context.Context, req *securitycenterp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/RunAssetDiscovery")
 	}
@@ -2603,9 +2837,6 @@ func (c *gRPCClient) SetFindingState(ctx context.Context, req *securitycenterpb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/SetFindingState")
 	}
@@ -2627,9 +2858,6 @@ func (c *gRPCClient) SetMute(ctx context.Context, req *securitycenterpb.SetMuteR
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/SetMute")
 	}
@@ -2651,9 +2879,6 @@ func (c *gRPCClient) SetIamPolicy(ctx context.Context, req *iampb.SetIamPolicyRe
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/SetIamPolicy")
 	}
@@ -2675,9 +2900,6 @@ func (c *gRPCClient) TestIamPermissions(ctx context.Context, req *iampb.TestIamP
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/TestIamPermissions")
 	}
@@ -2888,9 +3110,6 @@ func (c *gRPCClient) CreateBigQueryExport(ctx context.Context, req *securitycent
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/CreateBigQueryExport")
 	}
@@ -2912,9 +3131,6 @@ func (c *gRPCClient) DeleteBigQueryExport(ctx context.Context, req *securitycent
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/DeleteBigQueryExport")
 	}
@@ -2953,9 +3169,6 @@ func (c *gRPCClient) ListBigQueryExports(ctx context.Context, req *securitycente
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/ListBigQueryExports")
 	}
@@ -3005,9 +3218,6 @@ func (c *gRPCClient) CreateEventThreatDetectionCustomModule(ctx context.Context,
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/CreateEventThreatDetectionCustomModule")
 	}
@@ -3029,9 +3239,6 @@ func (c *gRPCClient) DeleteEventThreatDetectionCustomModule(ctx context.Context,
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/DeleteEventThreatDetectionCustomModule")
 	}
@@ -3049,9 +3256,6 @@ func (c *gRPCClient) GetEventThreatDetectionCustomModule(ctx context.Context, re
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/GetEventThreatDetectionCustomModule")
 	}
@@ -3073,9 +3277,6 @@ func (c *gRPCClient) ListDescendantEventThreatDetectionCustomModules(ctx context
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/ListDescendantEventThreatDetectionCustomModules")
 	}
@@ -3125,9 +3326,6 @@ func (c *gRPCClient) ListEventThreatDetectionCustomModules(ctx context.Context, 
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/ListEventThreatDetectionCustomModules")
 	}
@@ -3198,9 +3396,6 @@ func (c *gRPCClient) ValidateEventThreatDetectionCustomModule(ctx context.Contex
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/ValidateEventThreatDetectionCustomModule")
 	}
@@ -3222,9 +3417,6 @@ func (c *gRPCClient) GetEffectiveEventThreatDetectionCustomModule(ctx context.Co
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/GetEffectiveEventThreatDetectionCustomModule")
 	}
@@ -3246,9 +3438,6 @@ func (c *gRPCClient) ListEffectiveEventThreatDetectionCustomModules(ctx context.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/ListEffectiveEventThreatDetectionCustomModules")
 	}
@@ -3298,9 +3487,6 @@ func (c *gRPCClient) BatchCreateResourceValueConfigs(ctx context.Context, req *s
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/BatchCreateResourceValueConfigs")
 	}
@@ -3322,9 +3508,6 @@ func (c *gRPCClient) DeleteResourceValueConfig(ctx context.Context, req *securit
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/DeleteResourceValueConfig")
 	}
@@ -3342,9 +3525,6 @@ func (c *gRPCClient) GetResourceValueConfig(ctx context.Context, req *securityce
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/GetResourceValueConfig")
 	}
@@ -3366,9 +3546,6 @@ func (c *gRPCClient) ListResourceValueConfigs(ctx context.Context, req *security
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/ListResourceValueConfigs")
 	}
@@ -3439,9 +3616,6 @@ func (c *gRPCClient) ListValuedResources(ctx context.Context, req *securitycente
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/ListValuedResources")
 	}
@@ -3491,9 +3665,6 @@ func (c *gRPCClient) ListAttackPaths(ctx context.Context, req *securitycenterpb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/ListAttackPaths")
 	}
@@ -3656,6 +3827,11 @@ func (c *restClient) BulkMuteFindings(ctx context.Context, req *securitycenterpb
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/findings:bulkMute", req.GetParent())
 
 	params := url.Values{}
@@ -3669,13 +3845,11 @@ func (c *restClient) BulkMuteFindings(ctx context.Context, req *securitycenterpb
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/BulkMuteFindings")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*}/findings:bulkMute")
 	}
+	opts = append((*c.CallOptions).BulkMuteFindings[0:len((*c.CallOptions).BulkMuteFindings):len((*c.CallOptions).BulkMuteFindings)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3730,6 +3904,11 @@ func (c *restClient) CreateSecurityHealthAnalyticsCustomModule(ctx context.Conte
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/customModules", req.GetParent())
 
 	params := url.Values{}
@@ -3743,9 +3922,6 @@ func (c *restClient) CreateSecurityHealthAnalyticsCustomModule(ctx context.Conte
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/CreateSecurityHealthAnalyticsCustomModule")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*/securityHealthAnalyticsSettings}/customModules")
@@ -3794,6 +3970,11 @@ func (c *restClient) CreateSource(ctx context.Context, req *securitycenterpb.Cre
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/sources", req.GetParent())
 
 	params := url.Values{}
@@ -3807,9 +3988,6 @@ func (c *restClient) CreateSource(ctx context.Context, req *securitycenterpb.Cre
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/CreateSource")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*}/sources")
@@ -3859,6 +4037,11 @@ func (c *restClient) CreateFinding(ctx context.Context, req *securitycenterpb.Cr
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/findings", req.GetParent())
 
 	params := url.Values{}
@@ -3873,9 +4056,6 @@ func (c *restClient) CreateFinding(ctx context.Context, req *securitycenterpb.Cr
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/CreateFinding")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*/sources/*}/findings")
@@ -3924,6 +4104,11 @@ func (c *restClient) CreateMuteConfig(ctx context.Context, req *securitycenterpb
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/muteConfigs", req.GetParent())
 
 	params := url.Values{}
@@ -3938,9 +4123,6 @@ func (c *restClient) CreateMuteConfig(ctx context.Context, req *securitycenterpb
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/CreateMuteConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*}/muteConfigs")
@@ -3989,6 +4171,11 @@ func (c *restClient) CreateNotificationConfig(ctx context.Context, req *security
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/notificationConfigs", req.GetParent())
 
 	params := url.Values{}
@@ -4003,9 +4190,6 @@ func (c *restClient) CreateNotificationConfig(ctx context.Context, req *security
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/CreateNotificationConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*}/notificationConfigs")
@@ -4047,6 +4231,11 @@ func (c *restClient) DeleteMuteConfig(ctx context.Context, req *securitycenterpb
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -4060,13 +4249,11 @@ func (c *restClient) DeleteMuteConfig(ctx context.Context, req *securitycenterpb
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/DeleteMuteConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/muteConfigs/*}")
 	}
+	opts = append((*c.CallOptions).DeleteMuteConfig[0:len((*c.CallOptions).DeleteMuteConfig):len((*c.CallOptions).DeleteMuteConfig)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -4089,6 +4276,11 @@ func (c *restClient) DeleteNotificationConfig(ctx context.Context, req *security
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -4102,13 +4294,11 @@ func (c *restClient) DeleteNotificationConfig(ctx context.Context, req *security
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/DeleteNotificationConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/notificationConfigs/*}")
 	}
+	opts = append((*c.CallOptions).DeleteNotificationConfig[0:len((*c.CallOptions).DeleteNotificationConfig):len((*c.CallOptions).DeleteNotificationConfig)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -4133,6 +4323,11 @@ func (c *restClient) DeleteSecurityHealthAnalyticsCustomModule(ctx context.Conte
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -4146,13 +4341,11 @@ func (c *restClient) DeleteSecurityHealthAnalyticsCustomModule(ctx context.Conte
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/DeleteSecurityHealthAnalyticsCustomModule")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/securityHealthAnalyticsSettings/customModules/*}")
 	}
+	opts = append((*c.CallOptions).DeleteSecurityHealthAnalyticsCustomModule[0:len((*c.CallOptions).DeleteSecurityHealthAnalyticsCustomModule):len((*c.CallOptions).DeleteSecurityHealthAnalyticsCustomModule)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -4176,6 +4369,11 @@ func (c *restClient) GetSimulation(ctx context.Context, req *securitycenterpb.Ge
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -4189,9 +4387,6 @@ func (c *restClient) GetSimulation(ctx context.Context, req *securitycenterpb.Ge
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/GetSimulation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/simulations/*}")
@@ -4233,6 +4428,11 @@ func (c *restClient) GetValuedResource(ctx context.Context, req *securitycenterp
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -4246,9 +4446,6 @@ func (c *restClient) GetValuedResource(ctx context.Context, req *securitycenterp
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/GetValuedResource")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/simulations/*/valuedResources/*}")
@@ -4290,6 +4487,11 @@ func (c *restClient) GetBigQueryExport(ctx context.Context, req *securitycenterp
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -4303,9 +4505,6 @@ func (c *restClient) GetBigQueryExport(ctx context.Context, req *securitycenterp
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/GetBigQueryExport")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/bigQueryExports/*}")
@@ -4353,6 +4552,11 @@ func (c *restClient) GetIamPolicy(ctx context.Context, req *iampb.GetIamPolicyRe
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:getIamPolicy", req.GetResource())
 
 	params := url.Values{}
@@ -4366,9 +4570,6 @@ func (c *restClient) GetIamPolicy(ctx context.Context, req *iampb.GetIamPolicyRe
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/GetIamPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{resource=organizations/*/sources/*}:getIamPolicy")
@@ -4410,6 +4611,11 @@ func (c *restClient) GetMuteConfig(ctx context.Context, req *securitycenterpb.Ge
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -4423,9 +4629,6 @@ func (c *restClient) GetMuteConfig(ctx context.Context, req *securitycenterpb.Ge
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/GetMuteConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/muteConfigs/*}")
@@ -4467,6 +4670,11 @@ func (c *restClient) GetNotificationConfig(ctx context.Context, req *securitycen
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -4480,9 +4688,6 @@ func (c *restClient) GetNotificationConfig(ctx context.Context, req *securitycen
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/GetNotificationConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/notificationConfigs/*}")
@@ -4524,6 +4729,11 @@ func (c *restClient) GetOrganizationSettings(ctx context.Context, req *securityc
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -4537,9 +4747,6 @@ func (c *restClient) GetOrganizationSettings(ctx context.Context, req *securityc
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/GetOrganizationSettings")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/organizationSettings}")
@@ -4581,6 +4788,11 @@ func (c *restClient) GetEffectiveSecurityHealthAnalyticsCustomModule(ctx context
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -4594,9 +4806,6 @@ func (c *restClient) GetEffectiveSecurityHealthAnalyticsCustomModule(ctx context
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/GetEffectiveSecurityHealthAnalyticsCustomModule")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/securityHealthAnalyticsSettings/effectiveCustomModules/*}")
@@ -4638,6 +4847,11 @@ func (c *restClient) GetSecurityHealthAnalyticsCustomModule(ctx context.Context,
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -4651,9 +4865,6 @@ func (c *restClient) GetSecurityHealthAnalyticsCustomModule(ctx context.Context,
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/GetSecurityHealthAnalyticsCustomModule")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/securityHealthAnalyticsSettings/customModules/*}")
@@ -4695,6 +4906,11 @@ func (c *restClient) GetSource(ctx context.Context, req *securitycenterpb.GetSou
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -4708,9 +4924,6 @@ func (c *restClient) GetSource(ctx context.Context, req *securitycenterpb.GetSou
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/GetSource")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/sources/*}")
@@ -4751,6 +4964,11 @@ func (c *restClient) GetSource(ctx context.Context, req *securitycenterpb.GetSou
 //
 // Deprecated: GroupAssets may be removed in a future version.
 func (c *restClient) GroupAssets(ctx context.Context, req *securitycenterpb.GroupAssetsRequest, opts ...gax.CallOption) *GroupResultIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/GroupAssets")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*}/assets:group")
+	}
+	opts = append((*c.CallOptions).GroupAssets[0:len((*c.CallOptions).GroupAssets):len((*c.CallOptions).GroupAssets)], opts...)
 	it := &GroupResultIterator{}
 	req = proto.CloneOf(req)
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
@@ -4774,6 +4992,11 @@ func (c *restClient) GroupAssets(ctx context.Context, req *securitycenterpb.Grou
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/assets:group", req.GetParent())
 
 		params := url.Values{}
@@ -4782,7 +5005,10 @@ func (c *restClient) GroupAssets(ctx context.Context, req *securitycenterpb.Grou
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4792,6 +5018,7 @@ func (c *restClient) GroupAssets(ctx context.Context, req *securitycenterpb.Grou
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "GroupAssets")
@@ -4835,6 +5062,11 @@ func (c *restClient) GroupAssets(ctx context.Context, req *securitycenterpb.Grou
 // /v1/folders/{folder_id}/sources/-/findings,
 // /v1/projects/{project_id}/sources/-/findings
 func (c *restClient) GroupFindings(ctx context.Context, req *securitycenterpb.GroupFindingsRequest, opts ...gax.CallOption) *GroupResultIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/GroupFindings")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*/sources/*}/findings:group")
+	}
+	opts = append((*c.CallOptions).GroupFindings[0:len((*c.CallOptions).GroupFindings):len((*c.CallOptions).GroupFindings)], opts...)
 	it := &GroupResultIterator{}
 	req = proto.CloneOf(req)
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
@@ -4858,6 +5090,11 @@ func (c *restClient) GroupFindings(ctx context.Context, req *securitycenterpb.Gr
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/findings:group", req.GetParent())
 
 		params := url.Values{}
@@ -4866,7 +5103,10 @@ func (c *restClient) GroupFindings(ctx context.Context, req *securitycenterpb.Gr
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4876,6 +5116,7 @@ func (c *restClient) GroupFindings(ctx context.Context, req *securitycenterpb.Gr
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "GroupFindings")
@@ -4915,6 +5156,11 @@ func (c *restClient) GroupFindings(ctx context.Context, req *securitycenterpb.Gr
 //
 // Deprecated: ListAssets may be removed in a future version.
 func (c *restClient) ListAssets(ctx context.Context, req *securitycenterpb.ListAssetsRequest, opts ...gax.CallOption) *ListAssetsResponse_ListAssetsResultIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/ListAssets")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*}/assets")
+	}
+	opts = append((*c.CallOptions).ListAssets[0:len((*c.CallOptions).ListAssets):len((*c.CallOptions).ListAssets)], opts...)
 	it := &ListAssetsResponse_ListAssetsResultIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4930,6 +5176,11 @@ func (c *restClient) ListAssets(ctx context.Context, req *securitycenterpb.ListA
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/assets", req.GetParent())
@@ -4973,7 +5224,10 @@ func (c *restClient) ListAssets(ctx context.Context, req *securitycenterpb.ListA
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4983,6 +5237,7 @@ func (c *restClient) ListAssets(ctx context.Context, req *securitycenterpb.ListA
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAssets")
@@ -5021,6 +5276,11 @@ func (c *restClient) ListAssets(ctx context.Context, req *securitycenterpb.ListA
 // ListDescendantSecurityHealthAnalyticsCustomModules returns a list of all resident SecurityHealthAnalyticsCustomModules under
 // the given CRM parent and all of the parent’s CRM descendants.
 func (c *restClient) ListDescendantSecurityHealthAnalyticsCustomModules(ctx context.Context, req *securitycenterpb.ListDescendantSecurityHealthAnalyticsCustomModulesRequest, opts ...gax.CallOption) *SecurityHealthAnalyticsCustomModuleIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/ListDescendantSecurityHealthAnalyticsCustomModules")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*/securityHealthAnalyticsSettings}/customModules:listDescendant")
+	}
+	opts = append((*c.CallOptions).ListDescendantSecurityHealthAnalyticsCustomModules[0:len((*c.CallOptions).ListDescendantSecurityHealthAnalyticsCustomModules):len((*c.CallOptions).ListDescendantSecurityHealthAnalyticsCustomModules)], opts...)
 	it := &SecurityHealthAnalyticsCustomModuleIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5038,6 +5298,11 @@ func (c *restClient) ListDescendantSecurityHealthAnalyticsCustomModules(ctx cont
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/customModules:listDescendant", req.GetParent())
 
 		params := url.Values{}
@@ -5052,7 +5317,10 @@ func (c *restClient) ListDescendantSecurityHealthAnalyticsCustomModules(ctx cont
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5062,6 +5330,7 @@ func (c *restClient) ListDescendantSecurityHealthAnalyticsCustomModules(ctx cont
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDescendantSecurityHealthAnalyticsCustomModules")
@@ -5102,6 +5371,11 @@ func (c *restClient) ListDescendantSecurityHealthAnalyticsCustomModules(ctx cont
 // To list across all sources provide a - as the source id.
 // Example: /v1/organizations/{organization_id}/sources/-/findings
 func (c *restClient) ListFindings(ctx context.Context, req *securitycenterpb.ListFindingsRequest, opts ...gax.CallOption) *ListFindingsResponse_ListFindingsResultIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/ListFindings")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*/sources/*}/findings")
+	}
+	opts = append((*c.CallOptions).ListFindings[0:len((*c.CallOptions).ListFindings):len((*c.CallOptions).ListFindings)], opts...)
 	it := &ListFindingsResponse_ListFindingsResultIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5117,6 +5391,11 @@ func (c *restClient) ListFindings(ctx context.Context, req *securitycenterpb.Lis
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/findings", req.GetParent())
@@ -5160,7 +5439,10 @@ func (c *restClient) ListFindings(ctx context.Context, req *securitycenterpb.Lis
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5170,6 +5452,7 @@ func (c *restClient) ListFindings(ctx context.Context, req *securitycenterpb.Lis
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListFindings")
@@ -5207,6 +5490,11 @@ func (c *restClient) ListFindings(ctx context.Context, req *securitycenterpb.Lis
 
 // ListMuteConfigs lists mute configs.
 func (c *restClient) ListMuteConfigs(ctx context.Context, req *securitycenterpb.ListMuteConfigsRequest, opts ...gax.CallOption) *MuteConfigIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/ListMuteConfigs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*}/muteConfigs")
+	}
+	opts = append((*c.CallOptions).ListMuteConfigs[0:len((*c.CallOptions).ListMuteConfigs):len((*c.CallOptions).ListMuteConfigs)], opts...)
 	it := &MuteConfigIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5224,6 +5512,11 @@ func (c *restClient) ListMuteConfigs(ctx context.Context, req *securitycenterpb.
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/muteConfigs", req.GetParent())
 
 		params := url.Values{}
@@ -5238,7 +5531,10 @@ func (c *restClient) ListMuteConfigs(ctx context.Context, req *securitycenterpb.
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5248,6 +5544,7 @@ func (c *restClient) ListMuteConfigs(ctx context.Context, req *securitycenterpb.
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListMuteConfigs")
@@ -5285,6 +5582,11 @@ func (c *restClient) ListMuteConfigs(ctx context.Context, req *securitycenterpb.
 
 // ListNotificationConfigs lists notification configs.
 func (c *restClient) ListNotificationConfigs(ctx context.Context, req *securitycenterpb.ListNotificationConfigsRequest, opts ...gax.CallOption) *NotificationConfigIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/ListNotificationConfigs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*}/notificationConfigs")
+	}
+	opts = append((*c.CallOptions).ListNotificationConfigs[0:len((*c.CallOptions).ListNotificationConfigs):len((*c.CallOptions).ListNotificationConfigs)], opts...)
 	it := &NotificationConfigIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5302,6 +5604,11 @@ func (c *restClient) ListNotificationConfigs(ctx context.Context, req *securityc
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/notificationConfigs", req.GetParent())
 
 		params := url.Values{}
@@ -5316,7 +5623,10 @@ func (c *restClient) ListNotificationConfigs(ctx context.Context, req *securityc
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5326,6 +5636,7 @@ func (c *restClient) ListNotificationConfigs(ctx context.Context, req *securityc
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListNotificationConfigs")
@@ -5365,6 +5676,11 @@ func (c *restClient) ListNotificationConfigs(ctx context.Context, req *securityc
 // given parent. This includes resident modules defined at the scope of the
 // parent, and inherited modules, inherited from CRM ancestors.
 func (c *restClient) ListEffectiveSecurityHealthAnalyticsCustomModules(ctx context.Context, req *securitycenterpb.ListEffectiveSecurityHealthAnalyticsCustomModulesRequest, opts ...gax.CallOption) *EffectiveSecurityHealthAnalyticsCustomModuleIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/ListEffectiveSecurityHealthAnalyticsCustomModules")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*/securityHealthAnalyticsSettings}/effectiveCustomModules")
+	}
+	opts = append((*c.CallOptions).ListEffectiveSecurityHealthAnalyticsCustomModules[0:len((*c.CallOptions).ListEffectiveSecurityHealthAnalyticsCustomModules):len((*c.CallOptions).ListEffectiveSecurityHealthAnalyticsCustomModules)], opts...)
 	it := &EffectiveSecurityHealthAnalyticsCustomModuleIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5382,6 +5698,11 @@ func (c *restClient) ListEffectiveSecurityHealthAnalyticsCustomModules(ctx conte
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/effectiveCustomModules", req.GetParent())
 
 		params := url.Values{}
@@ -5396,7 +5717,10 @@ func (c *restClient) ListEffectiveSecurityHealthAnalyticsCustomModules(ctx conte
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5406,6 +5730,7 @@ func (c *restClient) ListEffectiveSecurityHealthAnalyticsCustomModules(ctx conte
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListEffectiveSecurityHealthAnalyticsCustomModules")
@@ -5445,6 +5770,11 @@ func (c *restClient) ListEffectiveSecurityHealthAnalyticsCustomModules(ctx conte
 // parent. This includes resident modules defined at the scope of the parent,
 // and inherited modules, inherited from CRM ancestors.
 func (c *restClient) ListSecurityHealthAnalyticsCustomModules(ctx context.Context, req *securitycenterpb.ListSecurityHealthAnalyticsCustomModulesRequest, opts ...gax.CallOption) *SecurityHealthAnalyticsCustomModuleIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/ListSecurityHealthAnalyticsCustomModules")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*/securityHealthAnalyticsSettings}/customModules")
+	}
+	opts = append((*c.CallOptions).ListSecurityHealthAnalyticsCustomModules[0:len((*c.CallOptions).ListSecurityHealthAnalyticsCustomModules):len((*c.CallOptions).ListSecurityHealthAnalyticsCustomModules)], opts...)
 	it := &SecurityHealthAnalyticsCustomModuleIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5462,6 +5792,11 @@ func (c *restClient) ListSecurityHealthAnalyticsCustomModules(ctx context.Contex
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/customModules", req.GetParent())
 
 		params := url.Values{}
@@ -5476,7 +5811,10 @@ func (c *restClient) ListSecurityHealthAnalyticsCustomModules(ctx context.Contex
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5486,6 +5824,7 @@ func (c *restClient) ListSecurityHealthAnalyticsCustomModules(ctx context.Contex
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSecurityHealthAnalyticsCustomModules")
@@ -5523,6 +5862,11 @@ func (c *restClient) ListSecurityHealthAnalyticsCustomModules(ctx context.Contex
 
 // ListSources lists all sources belonging to an organization.
 func (c *restClient) ListSources(ctx context.Context, req *securitycenterpb.ListSourcesRequest, opts ...gax.CallOption) *SourceIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/ListSources")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*}/sources")
+	}
+	opts = append((*c.CallOptions).ListSources[0:len((*c.CallOptions).ListSources):len((*c.CallOptions).ListSources)], opts...)
 	it := &SourceIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5540,6 +5884,11 @@ func (c *restClient) ListSources(ctx context.Context, req *securitycenterpb.List
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/sources", req.GetParent())
 
 		params := url.Values{}
@@ -5554,7 +5903,10 @@ func (c *restClient) ListSources(ctx context.Context, req *securitycenterpb.List
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5564,6 +5916,7 @@ func (c *restClient) ListSources(ctx context.Context, req *securitycenterpb.List
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSources")
@@ -5618,6 +5971,11 @@ func (c *restClient) RunAssetDiscovery(ctx context.Context, req *securitycenterp
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/assets:runDiscovery", req.GetParent())
 
 	params := url.Values{}
@@ -5631,13 +5989,11 @@ func (c *restClient) RunAssetDiscovery(ctx context.Context, req *securitycenterp
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/RunAssetDiscovery")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*}/assets:runDiscovery")
 	}
+	opts = append((*c.CallOptions).RunAssetDiscovery[0:len((*c.CallOptions).RunAssetDiscovery):len((*c.CallOptions).RunAssetDiscovery)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5688,6 +6044,11 @@ func (c *restClient) SetFindingState(ctx context.Context, req *securitycenterpb.
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:setState", req.GetName())
 
 	params := url.Values{}
@@ -5701,9 +6062,6 @@ func (c *restClient) SetFindingState(ctx context.Context, req *securitycenterpb.
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/SetFindingState")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/sources/*/findings/*}:setState")
@@ -5751,6 +6109,11 @@ func (c *restClient) SetMute(ctx context.Context, req *securitycenterpb.SetMuteR
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:setMute", req.GetName())
 
 	params := url.Values{}
@@ -5764,9 +6127,6 @@ func (c *restClient) SetMute(ctx context.Context, req *securitycenterpb.SetMuteR
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/SetMute")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/sources/*/findings/*}:setMute")
@@ -5814,6 +6174,11 @@ func (c *restClient) SetIamPolicy(ctx context.Context, req *iampb.SetIamPolicyRe
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:setIamPolicy", req.GetResource())
 
 	params := url.Values{}
@@ -5827,9 +6192,6 @@ func (c *restClient) SetIamPolicy(ctx context.Context, req *iampb.SetIamPolicyRe
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/SetIamPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{resource=organizations/*/sources/*}:setIamPolicy")
@@ -5877,6 +6239,11 @@ func (c *restClient) TestIamPermissions(ctx context.Context, req *iampb.TestIamP
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:testIamPermissions", req.GetResource())
 
 	params := url.Values{}
@@ -5890,9 +6257,6 @@ func (c *restClient) TestIamPermissions(ctx context.Context, req *iampb.TestIamP
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/TestIamPermissions")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{resource=organizations/*/sources/*}:testIamPermissions")
@@ -5938,6 +6302,11 @@ func (c *restClient) SimulateSecurityHealthAnalyticsCustomModule(ctx context.Con
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/customModules:simulate", req.GetParent())
@@ -5999,6 +6368,11 @@ func (c *restClient) UpdateExternalSystem(ctx context.Context, req *securitycent
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetExternalSystem().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetExternalSystem().GetName())
@@ -6070,6 +6444,11 @@ func (c *restClient) UpdateFinding(ctx context.Context, req *securitycenterpb.Up
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetFinding().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetFinding().GetName())
 
 	params := url.Values{}
@@ -6136,6 +6515,11 @@ func (c *restClient) UpdateMuteConfig(ctx context.Context, req *securitycenterpb
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetMuteConfig().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetMuteConfig().GetName())
@@ -6207,6 +6591,11 @@ func (c *restClient) UpdateNotificationConfig(ctx context.Context, req *security
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetNotificationConfig().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetNotificationConfig().GetName())
 
 	params := url.Values{}
@@ -6273,6 +6662,11 @@ func (c *restClient) UpdateOrganizationSettings(ctx context.Context, req *securi
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetOrganizationSettings().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetOrganizationSettings().GetName())
@@ -6347,6 +6741,11 @@ func (c *restClient) UpdateSecurityHealthAnalyticsCustomModule(ctx context.Conte
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetSecurityHealthAnalyticsCustomModule().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetSecurityHealthAnalyticsCustomModule().GetName())
 
 	params := url.Values{}
@@ -6415,6 +6814,11 @@ func (c *restClient) UpdateSource(ctx context.Context, req *securitycenterpb.Upd
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetSource().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetSource().GetName())
 
 	params := url.Values{}
@@ -6481,6 +6885,11 @@ func (c *restClient) UpdateSecurityMarks(ctx context.Context, req *securitycente
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetSecurityMarks().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetSecurityMarks().GetName())
@@ -6558,6 +6967,11 @@ func (c *restClient) CreateBigQueryExport(ctx context.Context, req *securitycent
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/bigQueryExports", req.GetParent())
 
 	params := url.Values{}
@@ -6572,9 +6986,6 @@ func (c *restClient) CreateBigQueryExport(ctx context.Context, req *securitycent
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/CreateBigQueryExport")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*}/bigQueryExports")
@@ -6616,6 +7027,11 @@ func (c *restClient) DeleteBigQueryExport(ctx context.Context, req *securitycent
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -6629,13 +7045,11 @@ func (c *restClient) DeleteBigQueryExport(ctx context.Context, req *securitycent
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/DeleteBigQueryExport")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/bigQueryExports/*}")
 	}
+	opts = append((*c.CallOptions).DeleteBigQueryExport[0:len((*c.CallOptions).DeleteBigQueryExport):len((*c.CallOptions).DeleteBigQueryExport)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -6663,6 +7077,11 @@ func (c *restClient) UpdateBigQueryExport(ctx context.Context, req *securitycent
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetBigQueryExport().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetBigQueryExport().GetName())
@@ -6726,6 +7145,11 @@ func (c *restClient) UpdateBigQueryExport(ctx context.Context, req *securitycent
 // immediately under the folder plus the ones created under the projects
 // within the folder are returned.
 func (c *restClient) ListBigQueryExports(ctx context.Context, req *securitycenterpb.ListBigQueryExportsRequest, opts ...gax.CallOption) *BigQueryExportIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/ListBigQueryExports")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*}/bigQueryExports")
+	}
+	opts = append((*c.CallOptions).ListBigQueryExports[0:len((*c.CallOptions).ListBigQueryExports):len((*c.CallOptions).ListBigQueryExports)], opts...)
 	it := &BigQueryExportIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6743,6 +7167,11 @@ func (c *restClient) ListBigQueryExports(ctx context.Context, req *securitycente
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/bigQueryExports", req.GetParent())
 
 		params := url.Values{}
@@ -6757,7 +7186,10 @@ func (c *restClient) ListBigQueryExports(ctx context.Context, req *securitycente
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -6767,6 +7199,7 @@ func (c *restClient) ListBigQueryExports(ctx context.Context, req *securitycente
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListBigQueryExports")
@@ -6818,6 +7251,11 @@ func (c *restClient) CreateEventThreatDetectionCustomModule(ctx context.Context,
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/customModules", req.GetParent())
 
 	params := url.Values{}
@@ -6831,9 +7269,6 @@ func (c *restClient) CreateEventThreatDetectionCustomModule(ctx context.Context,
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/CreateEventThreatDetectionCustomModule")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*/eventThreatDetectionSettings}/customModules")
@@ -6877,6 +7312,11 @@ func (c *restClient) DeleteEventThreatDetectionCustomModule(ctx context.Context,
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -6890,13 +7330,11 @@ func (c *restClient) DeleteEventThreatDetectionCustomModule(ctx context.Context,
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/DeleteEventThreatDetectionCustomModule")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/eventThreatDetectionSettings/customModules/*}")
 	}
+	opts = append((*c.CallOptions).DeleteEventThreatDetectionCustomModule[0:len((*c.CallOptions).DeleteEventThreatDetectionCustomModule):len((*c.CallOptions).DeleteEventThreatDetectionCustomModule)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -6919,6 +7357,11 @@ func (c *restClient) GetEventThreatDetectionCustomModule(ctx context.Context, re
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -6932,9 +7375,6 @@ func (c *restClient) GetEventThreatDetectionCustomModule(ctx context.Context, re
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/GetEventThreatDetectionCustomModule")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/eventThreatDetectionSettings/customModules/*}")
@@ -6973,6 +7413,11 @@ func (c *restClient) GetEventThreatDetectionCustomModule(ctx context.Context, re
 // ListDescendantEventThreatDetectionCustomModules lists all resident Event Threat Detection custom modules under the
 // given Resource Manager parent and its descendants.
 func (c *restClient) ListDescendantEventThreatDetectionCustomModules(ctx context.Context, req *securitycenterpb.ListDescendantEventThreatDetectionCustomModulesRequest, opts ...gax.CallOption) *EventThreatDetectionCustomModuleIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/ListDescendantEventThreatDetectionCustomModules")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*/eventThreatDetectionSettings}/customModules:listDescendant")
+	}
+	opts = append((*c.CallOptions).ListDescendantEventThreatDetectionCustomModules[0:len((*c.CallOptions).ListDescendantEventThreatDetectionCustomModules):len((*c.CallOptions).ListDescendantEventThreatDetectionCustomModules)], opts...)
 	it := &EventThreatDetectionCustomModuleIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6990,6 +7435,11 @@ func (c *restClient) ListDescendantEventThreatDetectionCustomModules(ctx context
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/customModules:listDescendant", req.GetParent())
 
 		params := url.Values{}
@@ -7004,7 +7454,10 @@ func (c *restClient) ListDescendantEventThreatDetectionCustomModules(ctx context
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -7014,6 +7467,7 @@ func (c *restClient) ListDescendantEventThreatDetectionCustomModules(ctx context
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDescendantEventThreatDetectionCustomModules")
@@ -7053,6 +7507,11 @@ func (c *restClient) ListDescendantEventThreatDetectionCustomModules(ctx context
 // Resource Manager parent. This includes resident modules defined at the
 // scope of the parent along with modules inherited from ancestors.
 func (c *restClient) ListEventThreatDetectionCustomModules(ctx context.Context, req *securitycenterpb.ListEventThreatDetectionCustomModulesRequest, opts ...gax.CallOption) *EventThreatDetectionCustomModuleIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/ListEventThreatDetectionCustomModules")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*/eventThreatDetectionSettings}/customModules")
+	}
+	opts = append((*c.CallOptions).ListEventThreatDetectionCustomModules[0:len((*c.CallOptions).ListEventThreatDetectionCustomModules):len((*c.CallOptions).ListEventThreatDetectionCustomModules)], opts...)
 	it := &EventThreatDetectionCustomModuleIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -7070,6 +7529,11 @@ func (c *restClient) ListEventThreatDetectionCustomModules(ctx context.Context, 
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/customModules", req.GetParent())
 
 		params := url.Values{}
@@ -7084,7 +7548,10 @@ func (c *restClient) ListEventThreatDetectionCustomModules(ctx context.Context, 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -7094,6 +7561,7 @@ func (c *restClient) ListEventThreatDetectionCustomModules(ctx context.Context, 
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListEventThreatDetectionCustomModules")
@@ -7145,6 +7613,11 @@ func (c *restClient) UpdateEventThreatDetectionCustomModule(ctx context.Context,
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetEventThreatDetectionCustomModule().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetEventThreatDetectionCustomModule().GetName())
@@ -7214,6 +7687,11 @@ func (c *restClient) ValidateEventThreatDetectionCustomModule(ctx context.Contex
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:validateCustomModule", req.GetParent())
 
 	params := url.Values{}
@@ -7227,9 +7705,6 @@ func (c *restClient) ValidateEventThreatDetectionCustomModule(ctx context.Contex
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/ValidateEventThreatDetectionCustomModule")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*/eventThreatDetectionSettings}:validateCustomModule")
@@ -7271,6 +7746,11 @@ func (c *restClient) GetEffectiveEventThreatDetectionCustomModule(ctx context.Co
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -7284,9 +7764,6 @@ func (c *restClient) GetEffectiveEventThreatDetectionCustomModule(ctx context.Co
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/GetEffectiveEventThreatDetectionCustomModule")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/eventThreatDetectionSettings/effectiveCustomModules/*}")
@@ -7326,6 +7803,11 @@ func (c *restClient) GetEffectiveEventThreatDetectionCustomModule(ctx context.Co
 // given parent. This includes resident modules defined at the scope of the
 // parent along with modules inherited from its ancestors.
 func (c *restClient) ListEffectiveEventThreatDetectionCustomModules(ctx context.Context, req *securitycenterpb.ListEffectiveEventThreatDetectionCustomModulesRequest, opts ...gax.CallOption) *EffectiveEventThreatDetectionCustomModuleIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/ListEffectiveEventThreatDetectionCustomModules")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*/eventThreatDetectionSettings}/effectiveCustomModules")
+	}
+	opts = append((*c.CallOptions).ListEffectiveEventThreatDetectionCustomModules[0:len((*c.CallOptions).ListEffectiveEventThreatDetectionCustomModules):len((*c.CallOptions).ListEffectiveEventThreatDetectionCustomModules)], opts...)
 	it := &EffectiveEventThreatDetectionCustomModuleIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -7343,6 +7825,11 @@ func (c *restClient) ListEffectiveEventThreatDetectionCustomModules(ctx context.
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/effectiveCustomModules", req.GetParent())
 
 		params := url.Values{}
@@ -7357,7 +7844,10 @@ func (c *restClient) ListEffectiveEventThreatDetectionCustomModules(ctx context.
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -7367,6 +7857,7 @@ func (c *restClient) ListEffectiveEventThreatDetectionCustomModules(ctx context.
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListEffectiveEventThreatDetectionCustomModules")
@@ -7415,6 +7906,11 @@ func (c *restClient) BatchCreateResourceValueConfigs(ctx context.Context, req *s
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/resourceValueConfigs:batchCreate", req.GetParent())
 
 	params := url.Values{}
@@ -7428,9 +7924,6 @@ func (c *restClient) BatchCreateResourceValueConfigs(ctx context.Context, req *s
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/BatchCreateResourceValueConfigs")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*}/resourceValueConfigs:batchCreate")
@@ -7472,6 +7965,11 @@ func (c *restClient) DeleteResourceValueConfig(ctx context.Context, req *securit
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -7485,13 +7983,11 @@ func (c *restClient) DeleteResourceValueConfig(ctx context.Context, req *securit
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/DeleteResourceValueConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/resourceValueConfigs/*}")
 	}
+	opts = append((*c.CallOptions).DeleteResourceValueConfig[0:len((*c.CallOptions).DeleteResourceValueConfig):len((*c.CallOptions).DeleteResourceValueConfig)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -7514,6 +8010,11 @@ func (c *restClient) GetResourceValueConfig(ctx context.Context, req *securityce
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -7527,9 +8028,6 @@ func (c *restClient) GetResourceValueConfig(ctx context.Context, req *securityce
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securitycenter.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/GetResourceValueConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/resourceValueConfigs/*}")
@@ -7567,6 +8065,11 @@ func (c *restClient) GetResourceValueConfig(ctx context.Context, req *securityce
 
 // ListResourceValueConfigs lists all ResourceValueConfigs.
 func (c *restClient) ListResourceValueConfigs(ctx context.Context, req *securitycenterpb.ListResourceValueConfigsRequest, opts ...gax.CallOption) *ResourceValueConfigIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/ListResourceValueConfigs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*}/resourceValueConfigs")
+	}
+	opts = append((*c.CallOptions).ListResourceValueConfigs[0:len((*c.CallOptions).ListResourceValueConfigs):len((*c.CallOptions).ListResourceValueConfigs)], opts...)
 	it := &ResourceValueConfigIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -7584,6 +8087,11 @@ func (c *restClient) ListResourceValueConfigs(ctx context.Context, req *security
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/resourceValueConfigs", req.GetParent())
 
 		params := url.Values{}
@@ -7598,7 +8106,10 @@ func (c *restClient) ListResourceValueConfigs(ctx context.Context, req *security
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -7608,6 +8119,7 @@ func (c *restClient) ListResourceValueConfigs(ctx context.Context, req *security
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListResourceValueConfigs")
@@ -7654,6 +8166,11 @@ func (c *restClient) UpdateResourceValueConfig(ctx context.Context, req *securit
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResourceValueConfig().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetResourceValueConfig().GetName())
@@ -7713,6 +8230,11 @@ func (c *restClient) UpdateResourceValueConfig(ctx context.Context, req *securit
 
 // ListValuedResources lists the valued resources for a set of simulation results and filter.
 func (c *restClient) ListValuedResources(ctx context.Context, req *securitycenterpb.ListValuedResourcesRequest, opts ...gax.CallOption) *ValuedResourceIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/ListValuedResources")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*/simulations/*}/valuedResources")
+	}
+	opts = append((*c.CallOptions).ListValuedResources[0:len((*c.CallOptions).ListValuedResources):len((*c.CallOptions).ListValuedResources)], opts...)
 	it := &ValuedResourceIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -7728,6 +8250,11 @@ func (c *restClient) ListValuedResources(ctx context.Context, req *securitycente
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/valuedResources", req.GetParent())
@@ -7750,7 +8277,10 @@ func (c *restClient) ListValuedResources(ctx context.Context, req *securitycente
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -7760,6 +8290,7 @@ func (c *restClient) ListValuedResources(ctx context.Context, req *securitycente
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListValuedResources")
@@ -7798,6 +8329,11 @@ func (c *restClient) ListValuedResources(ctx context.Context, req *securitycente
 // ListAttackPaths lists the attack paths for a set of simulation results or valued resources
 // and filter.
 func (c *restClient) ListAttackPaths(ctx context.Context, req *securitycenterpb.ListAttackPathsRequest, opts ...gax.CallOption) *AttackPathIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v1.SecurityCenter/ListAttackPaths")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*/simulations/*}/attackPaths")
+	}
+	opts = append((*c.CallOptions).ListAttackPaths[0:len((*c.CallOptions).ListAttackPaths):len((*c.CallOptions).ListAttackPaths)], opts...)
 	it := &AttackPathIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -7813,6 +8349,11 @@ func (c *restClient) ListAttackPaths(ctx context.Context, req *securitycenterpb.
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/attackPaths", req.GetParent())
@@ -7832,7 +8373,10 @@ func (c *restClient) ListAttackPaths(ctx context.Context, req *securitycenterpb.
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -7842,6 +8386,7 @@ func (c *restClient) ListAttackPaths(ctx context.Context, req *securitycenterpb.
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAttackPaths")
@@ -7883,6 +8428,11 @@ func (c *restClient) CancelOperation(ctx context.Context, req *longrunningpb.Can
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:cancel", req.GetName())
 
 	params := url.Values{}
@@ -7900,6 +8450,7 @@ func (c *restClient) CancelOperation(ctx context.Context, req *longrunningpb.Can
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -7922,6 +8473,11 @@ func (c *restClient) DeleteOperation(ctx context.Context, req *longrunningpb.Del
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -7939,6 +8495,7 @@ func (c *restClient) DeleteOperation(ctx context.Context, req *longrunningpb.Del
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -7959,6 +8516,11 @@ func (c *restClient) DeleteOperation(ctx context.Context, req *longrunningpb.Del
 func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -8011,6 +8573,11 @@ func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOpe
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/operations}")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -8026,6 +8593,11 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -8048,7 +8620,10 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -8058,6 +8633,7 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

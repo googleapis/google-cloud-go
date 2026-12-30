@@ -167,3 +167,29 @@ func ExampleLfpStoreClient_ListLfpStores() {
 		_ = it.Response.(*lfppb.ListLfpStoresResponse)
 	}
 }
+
+func ExampleLfpStoreClient_ListLfpStores_all() {
+	ctx := context.Background()
+	// This snippet has been automatically generated and should be regarded as a code template only.
+	// It will require modifications to work:
+	// - It may require correct/in-range values for request initialization.
+	// - It may require specifying regional endpoints when creating the service client as shown in:
+	//   https://pkg.go.dev/cloud.google.com/go#hdr-Client_Options
+	c, err := lfp.NewLfpStoreClient(ctx)
+	if err != nil {
+		// TODO: Handle error.
+	}
+	defer c.Close()
+
+	req := &lfppb.ListLfpStoresRequest{
+		// TODO: Fill request struct fields.
+		// See https://pkg.go.dev/cloud.google.com/go/shopping/merchant/lfp/apiv1/lfppb#ListLfpStoresRequest.
+	}
+	for resp, err := range c.ListLfpStores(ctx, req).All() {
+		if err != nil {
+			// TODO: Handle error and break/return/continue. Iteration will stop after any error.
+		}
+		// TODO: Use resp.
+		_ = resp
+	}
+}

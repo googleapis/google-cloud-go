@@ -522,6 +522,179 @@ func TestToProtoValue_Embedded(t *testing.T) {
 	if !testEqual(got, want) {
 		t.Errorf("got %+v, want %+v", got, want)
 	}
+
+	// Nil embedded leaf pointers should still encode as null values.
+	got, _, err = toProtoValue(reflect.ValueOf(embed{}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want = mapval(map[string]*pb.Value{
+		"Time":      tsval(time.Time{}),
+		"LatLng":    nullValue,
+		"Timestamp": nullValue,
+	})
+	if !testEqual(got, want) {
+		t.Errorf("got %+v, want %+v", got, want)
+	}
+}
+
+func TestToProtoValue_EmbeddedPointers(t *testing.T) {
+	type Profile struct {
+		Age int
+	}
+	type User struct {
+		*Profile
+		Name string
+	}
+	type OnlyEmbed struct {
+		*Profile
+	}
+	type Inner struct {
+		X int
+	}
+	type Middle struct {
+		*Inner
+	}
+	type Outer struct {
+		*Middle
+		Name string
+	}
+	type unexported struct {
+		Age int
+	}
+	type OuterUnexported struct {
+		*unexported
+		Name string
+	}
+	type InnerShadow struct {
+		Name string
+		Age  int
+	}
+	type OuterShadow struct {
+		*InnerShadow
+		Name string
+	}
+	type TaggedEmbed struct {
+		*Profile `firestore:"profile"`
+		Name     string
+	}
+	type Timestamps struct {
+		CreatedAt time.Time `firestore:",serverTimestamp"`
+	}
+	type WithTimestamps struct {
+		*Timestamps
+		Name string
+	}
+	type OnlyTimestamps struct {
+		*Timestamps
+	}
+
+	for _, test := range []struct {
+		desc             string
+		in               interface{}
+		want             *pb.Value
+		wantSawTransform bool
+	}{
+		{
+			desc: "nil embedded struct pointer",
+			in:   User{Name: "Alice"},
+			want: mapval(map[string]*pb.Value{"Name": strval("Alice")}),
+		},
+		{
+			desc: "pointer to struct with nil embedded struct pointer",
+			in:   &User{Name: "Alice"},
+			want: mapval(map[string]*pb.Value{"Name": strval("Alice")}),
+		},
+		{
+			desc: "non-nil embedded struct pointer",
+			in:   User{Profile: &Profile{Age: 30}, Name: "Alice"},
+			want: mapval(map[string]*pb.Value{"Age": intval(30), "Name": strval("Alice")}),
+		},
+		{
+			desc: "struct with only nil embedded struct pointer",
+			in:   OnlyEmbed{},
+			want: mapval(map[string]*pb.Value{}),
+		},
+		{
+			desc: "multi-level embedded pointers outer nil",
+			in:   Outer{Name: "Alice"},
+			want: mapval(map[string]*pb.Value{"Name": strval("Alice")}),
+		},
+		{
+			desc: "multi-level embedded pointers inner nil",
+			in:   Outer{Middle: &Middle{}, Name: "Alice"},
+			want: mapval(map[string]*pb.Value{"Name": strval("Alice")}),
+		},
+		{
+			desc: "multi-level embedded pointers populated",
+			in:   Outer{Middle: &Middle{Inner: &Inner{X: 7}}, Name: "Alice"},
+			want: mapval(map[string]*pb.Value{"X": intval(7), "Name": strval("Alice")}),
+		},
+		{
+			desc: "nil unexported embedded struct pointer",
+			in:   OuterUnexported{Name: "Alice"},
+			want: mapval(map[string]*pb.Value{"Name": strval("Alice")}),
+		},
+		{
+			desc: "non-nil unexported embedded struct pointer",
+			in:   OuterUnexported{unexported: &unexported{Age: 30}, Name: "Alice"},
+			want: mapval(map[string]*pb.Value{"Age": intval(30), "Name": strval("Alice")}),
+		},
+		{
+			desc: "shadowed field with nil embedded pointer",
+			in:   OuterShadow{Name: "Alice"},
+			want: mapval(map[string]*pb.Value{"Name": strval("Alice")}),
+		},
+		{
+			desc: "tagged embedded struct pointer when nil encodes as null",
+			in:   TaggedEmbed{Name: "Alice"},
+			want: mapval(map[string]*pb.Value{"profile": nullValue, "Name": strval("Alice")}),
+		},
+		{
+			desc:             "nil embedded struct pointer with serverTimestamp",
+			in:               WithTimestamps{Name: "Alice"},
+			want:             mapval(map[string]*pb.Value{"Name": strval("Alice")}),
+			wantSawTransform: false,
+		},
+		{
+			desc:             "non-nil embedded struct pointer with serverTimestamp",
+			in:               WithTimestamps{Timestamps: &Timestamps{}, Name: "Alice"},
+			want:             mapval(map[string]*pb.Value{"Name": strval("Alice")}),
+			wantSawTransform: true,
+		},
+		{
+			desc:             "only nil embedded struct pointer with serverTimestamp",
+			in:               OnlyTimestamps{},
+			want:             mapval(map[string]*pb.Value{}),
+			wantSawTransform: false,
+		},
+		{
+			desc:             "only non-nil embedded struct pointer with serverTimestamp",
+			in:               OnlyTimestamps{Timestamps: &Timestamps{}},
+			want:             nil,
+			wantSawTransform: true,
+		},
+		{
+			desc: "nested struct in map with nil embedded pointer",
+			in:   map[string]interface{}{"user": User{Name: "Alice"}},
+			want: mapval(map[string]*pb.Value{
+				"user": mapval(map[string]*pb.Value{"Name": strval("Alice")}),
+			}),
+		},
+	} {
+		t.Run(test.desc, func(t *testing.T) {
+			got, sawTransform, err := toProtoValue(reflect.ValueOf(test.in))
+			if err != nil {
+				t.Fatalf("toProtoValue(%+v): %v", test.in, err)
+			}
+			if sawTransform != test.wantSawTransform {
+				t.Errorf("sawTransform: got %t, want %t", sawTransform, test.wantSawTransform)
+			}
+			if !testEqual(got, test.want) {
+				t.Errorf("got\n%+v\nwant\n%+v", got, test.want)
+			}
+		})
+	}
 }
 
 func TestIsEmpty(t *testing.T) {

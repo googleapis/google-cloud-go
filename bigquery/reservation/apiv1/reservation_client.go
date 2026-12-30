@@ -74,6 +74,7 @@ type CallOptions struct {
 	GetReservationGroup      []gax.CallOption
 	DeleteReservationGroup   []gax.CallOption
 	ListReservationGroups    []gax.CallOption
+	UpdateReservationGroup   []gax.CallOption
 }
 
 func defaultGRPCClientOptions() []option.ClientOption {
@@ -262,6 +263,7 @@ func defaultCallOptions() *CallOptions {
 		GetReservationGroup:    []gax.CallOption{},
 		DeleteReservationGroup: []gax.CallOption{},
 		ListReservationGroups:  []gax.CallOption{},
+		UpdateReservationGroup: []gax.CallOption{},
 	}
 }
 
@@ -426,6 +428,7 @@ func defaultRESTCallOptions() *CallOptions {
 		GetReservationGroup:    []gax.CallOption{},
 		DeleteReservationGroup: []gax.CallOption{},
 		ListReservationGroups:  []gax.CallOption{},
+		UpdateReservationGroup: []gax.CallOption{},
 	}
 }
 
@@ -463,6 +466,7 @@ type internalClient interface {
 	GetReservationGroup(context.Context, *reservationpb.GetReservationGroupRequest, ...gax.CallOption) (*reservationpb.ReservationGroup, error)
 	DeleteReservationGroup(context.Context, *reservationpb.DeleteReservationGroupRequest, ...gax.CallOption) error
 	ListReservationGroups(context.Context, *reservationpb.ListReservationGroupsRequest, ...gax.CallOption) *ReservationGroupIterator
+	UpdateReservationGroup(context.Context, *reservationpb.UpdateReservationGroupRequest, ...gax.CallOption) (*reservationpb.ReservationGroup, error)
 }
 
 // Client is a client for interacting with BigQuery Reservation API.
@@ -859,6 +863,11 @@ func (c *Client) ListReservationGroups(ctx context.Context, req *reservationpb.L
 	return c.internalClient.ListReservationGroups(ctx, req, opts...)
 }
 
+// UpdateReservationGroup updates an existing reservation group resource.
+func (c *Client) UpdateReservationGroup(ctx context.Context, req *reservationpb.UpdateReservationGroupRequest, opts ...gax.CallOption) (*reservationpb.ReservationGroup, error) {
+	return c.internalClient.UpdateReservationGroup(ctx, req, opts...)
+}
+
 // gRPCClient is a client for interacting with BigQuery Reservation API over gRPC transport.
 //
 // Methods, except Close, may be called concurrently. However, fields must not be modified concurrently with method calls.
@@ -970,6 +979,92 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.GetReservationGroup = append(client.CallOptions.GetReservationGroup, gax.WithClientMetrics(metrics))
 		client.CallOptions.DeleteReservationGroup = append(client.CallOptions.DeleteReservationGroup, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListReservationGroups = append(client.CallOptions.ListReservationGroups, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateReservationGroup = append(client.CallOptions.UpdateReservationGroup, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "bigqueryreservation",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/bigquery/reservation/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "bigqueryreservation.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateReservation = append(client.CallOptions.CreateReservation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListReservations = append(client.CallOptions.ListReservations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetReservation = append(client.CallOptions.GetReservation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteReservation = append(client.CallOptions.DeleteReservation, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateReservation = append(client.CallOptions.UpdateReservation, gax.WithClientTracing(tracing))
+		client.CallOptions.FailoverReservation = append(client.CallOptions.FailoverReservation, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateCapacityCommitment = append(client.CallOptions.CreateCapacityCommitment, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCapacityCommitments = append(client.CallOptions.ListCapacityCommitments, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCapacityCommitment = append(client.CallOptions.GetCapacityCommitment, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteCapacityCommitment = append(client.CallOptions.DeleteCapacityCommitment, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCapacityCommitment = append(client.CallOptions.UpdateCapacityCommitment, gax.WithClientTracing(tracing))
+		client.CallOptions.SplitCapacityCommitment = append(client.CallOptions.SplitCapacityCommitment, gax.WithClientTracing(tracing))
+		client.CallOptions.MergeCapacityCommitments = append(client.CallOptions.MergeCapacityCommitments, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAssignment = append(client.CallOptions.CreateAssignment, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAssignments = append(client.CallOptions.ListAssignments, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAssignment = append(client.CallOptions.DeleteAssignment, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchAssignments = append(client.CallOptions.SearchAssignments, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchAllAssignments = append(client.CallOptions.SearchAllAssignments, gax.WithClientTracing(tracing))
+		client.CallOptions.MoveAssignment = append(client.CallOptions.MoveAssignment, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAssignment = append(client.CallOptions.UpdateAssignment, gax.WithClientTracing(tracing))
+		client.CallOptions.GetBiReservation = append(client.CallOptions.GetBiReservation, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateBiReservation = append(client.CallOptions.UpdateBiReservation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateReservationGroup = append(client.CallOptions.CreateReservationGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.GetReservationGroup = append(client.CallOptions.GetReservationGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteReservationGroup = append(client.CallOptions.DeleteReservationGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.ListReservationGroups = append(client.CallOptions.ListReservationGroups, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateReservationGroup = append(client.CallOptions.UpdateReservationGroup, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "bigqueryreservation",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/bigquery/reservation/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "bigqueryreservation.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateReservation = append(client.CallOptions.CreateReservation, gax.WithClientLogging(logging))
+		client.CallOptions.ListReservations = append(client.CallOptions.ListReservations, gax.WithClientLogging(logging))
+		client.CallOptions.GetReservation = append(client.CallOptions.GetReservation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteReservation = append(client.CallOptions.DeleteReservation, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateReservation = append(client.CallOptions.UpdateReservation, gax.WithClientLogging(logging))
+		client.CallOptions.FailoverReservation = append(client.CallOptions.FailoverReservation, gax.WithClientLogging(logging))
+		client.CallOptions.CreateCapacityCommitment = append(client.CallOptions.CreateCapacityCommitment, gax.WithClientLogging(logging))
+		client.CallOptions.ListCapacityCommitments = append(client.CallOptions.ListCapacityCommitments, gax.WithClientLogging(logging))
+		client.CallOptions.GetCapacityCommitment = append(client.CallOptions.GetCapacityCommitment, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteCapacityCommitment = append(client.CallOptions.DeleteCapacityCommitment, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCapacityCommitment = append(client.CallOptions.UpdateCapacityCommitment, gax.WithClientLogging(logging))
+		client.CallOptions.SplitCapacityCommitment = append(client.CallOptions.SplitCapacityCommitment, gax.WithClientLogging(logging))
+		client.CallOptions.MergeCapacityCommitments = append(client.CallOptions.MergeCapacityCommitments, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAssignment = append(client.CallOptions.CreateAssignment, gax.WithClientLogging(logging))
+		client.CallOptions.ListAssignments = append(client.CallOptions.ListAssignments, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAssignment = append(client.CallOptions.DeleteAssignment, gax.WithClientLogging(logging))
+		client.CallOptions.SearchAssignments = append(client.CallOptions.SearchAssignments, gax.WithClientLogging(logging))
+		client.CallOptions.SearchAllAssignments = append(client.CallOptions.SearchAllAssignments, gax.WithClientLogging(logging))
+		client.CallOptions.MoveAssignment = append(client.CallOptions.MoveAssignment, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAssignment = append(client.CallOptions.UpdateAssignment, gax.WithClientLogging(logging))
+		client.CallOptions.GetBiReservation = append(client.CallOptions.GetBiReservation, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateBiReservation = append(client.CallOptions.UpdateBiReservation, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CreateReservationGroup = append(client.CallOptions.CreateReservationGroup, gax.WithClientLogging(logging))
+		client.CallOptions.GetReservationGroup = append(client.CallOptions.GetReservationGroup, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteReservationGroup = append(client.CallOptions.DeleteReservationGroup, gax.WithClientLogging(logging))
+		client.CallOptions.ListReservationGroups = append(client.CallOptions.ListReservationGroups, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateReservationGroup = append(client.CallOptions.UpdateReservationGroup, gax.WithClientLogging(logging))
 	}
 
 	client.internalClient = c
@@ -1053,11 +1148,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -1074,38 +1169,125 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateReservation = append(callOpts.CreateReservation, gax.WithClientMetrics(metrics))
-		callOpts.ListReservations = append(callOpts.ListReservations, gax.WithClientMetrics(metrics))
-		callOpts.GetReservation = append(callOpts.GetReservation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteReservation = append(callOpts.DeleteReservation, gax.WithClientMetrics(metrics))
-		callOpts.UpdateReservation = append(callOpts.UpdateReservation, gax.WithClientMetrics(metrics))
-		callOpts.FailoverReservation = append(callOpts.FailoverReservation, gax.WithClientMetrics(metrics))
-		callOpts.CreateCapacityCommitment = append(callOpts.CreateCapacityCommitment, gax.WithClientMetrics(metrics))
-		callOpts.ListCapacityCommitments = append(callOpts.ListCapacityCommitments, gax.WithClientMetrics(metrics))
-		callOpts.GetCapacityCommitment = append(callOpts.GetCapacityCommitment, gax.WithClientMetrics(metrics))
-		callOpts.DeleteCapacityCommitment = append(callOpts.DeleteCapacityCommitment, gax.WithClientMetrics(metrics))
-		callOpts.UpdateCapacityCommitment = append(callOpts.UpdateCapacityCommitment, gax.WithClientMetrics(metrics))
-		callOpts.SplitCapacityCommitment = append(callOpts.SplitCapacityCommitment, gax.WithClientMetrics(metrics))
-		callOpts.MergeCapacityCommitments = append(callOpts.MergeCapacityCommitments, gax.WithClientMetrics(metrics))
-		callOpts.CreateAssignment = append(callOpts.CreateAssignment, gax.WithClientMetrics(metrics))
-		callOpts.ListAssignments = append(callOpts.ListAssignments, gax.WithClientMetrics(metrics))
-		callOpts.DeleteAssignment = append(callOpts.DeleteAssignment, gax.WithClientMetrics(metrics))
-		callOpts.SearchAssignments = append(callOpts.SearchAssignments, gax.WithClientMetrics(metrics))
-		callOpts.SearchAllAssignments = append(callOpts.SearchAllAssignments, gax.WithClientMetrics(metrics))
-		callOpts.MoveAssignment = append(callOpts.MoveAssignment, gax.WithClientMetrics(metrics))
-		callOpts.UpdateAssignment = append(callOpts.UpdateAssignment, gax.WithClientMetrics(metrics))
-		callOpts.GetBiReservation = append(callOpts.GetBiReservation, gax.WithClientMetrics(metrics))
-		callOpts.UpdateBiReservation = append(callOpts.UpdateBiReservation, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.CreateReservationGroup = append(callOpts.CreateReservationGroup, gax.WithClientMetrics(metrics))
-		callOpts.GetReservationGroup = append(callOpts.GetReservationGroup, gax.WithClientMetrics(metrics))
-		callOpts.DeleteReservationGroup = append(callOpts.DeleteReservationGroup, gax.WithClientMetrics(metrics))
-		callOpts.ListReservationGroups = append(callOpts.ListReservationGroups, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateReservation = append(client.CallOptions.CreateReservation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListReservations = append(client.CallOptions.ListReservations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetReservation = append(client.CallOptions.GetReservation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteReservation = append(client.CallOptions.DeleteReservation, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateReservation = append(client.CallOptions.UpdateReservation, gax.WithClientMetrics(metrics))
+		client.CallOptions.FailoverReservation = append(client.CallOptions.FailoverReservation, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateCapacityCommitment = append(client.CallOptions.CreateCapacityCommitment, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListCapacityCommitments = append(client.CallOptions.ListCapacityCommitments, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetCapacityCommitment = append(client.CallOptions.GetCapacityCommitment, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteCapacityCommitment = append(client.CallOptions.DeleteCapacityCommitment, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateCapacityCommitment = append(client.CallOptions.UpdateCapacityCommitment, gax.WithClientMetrics(metrics))
+		client.CallOptions.SplitCapacityCommitment = append(client.CallOptions.SplitCapacityCommitment, gax.WithClientMetrics(metrics))
+		client.CallOptions.MergeCapacityCommitments = append(client.CallOptions.MergeCapacityCommitments, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateAssignment = append(client.CallOptions.CreateAssignment, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAssignments = append(client.CallOptions.ListAssignments, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteAssignment = append(client.CallOptions.DeleteAssignment, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchAssignments = append(client.CallOptions.SearchAssignments, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchAllAssignments = append(client.CallOptions.SearchAllAssignments, gax.WithClientMetrics(metrics))
+		client.CallOptions.MoveAssignment = append(client.CallOptions.MoveAssignment, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateAssignment = append(client.CallOptions.UpdateAssignment, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetBiReservation = append(client.CallOptions.GetBiReservation, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateBiReservation = append(client.CallOptions.UpdateBiReservation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateReservationGroup = append(client.CallOptions.CreateReservationGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetReservationGroup = append(client.CallOptions.GetReservationGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteReservationGroup = append(client.CallOptions.DeleteReservationGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListReservationGroups = append(client.CallOptions.ListReservationGroups, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateReservationGroup = append(client.CallOptions.UpdateReservationGroup, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "bigqueryreservation",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/bigquery/reservation/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "bigqueryreservation.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateReservation = append(client.CallOptions.CreateReservation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListReservations = append(client.CallOptions.ListReservations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetReservation = append(client.CallOptions.GetReservation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteReservation = append(client.CallOptions.DeleteReservation, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateReservation = append(client.CallOptions.UpdateReservation, gax.WithClientTracing(tracing))
+		client.CallOptions.FailoverReservation = append(client.CallOptions.FailoverReservation, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateCapacityCommitment = append(client.CallOptions.CreateCapacityCommitment, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCapacityCommitments = append(client.CallOptions.ListCapacityCommitments, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCapacityCommitment = append(client.CallOptions.GetCapacityCommitment, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteCapacityCommitment = append(client.CallOptions.DeleteCapacityCommitment, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCapacityCommitment = append(client.CallOptions.UpdateCapacityCommitment, gax.WithClientTracing(tracing))
+		client.CallOptions.SplitCapacityCommitment = append(client.CallOptions.SplitCapacityCommitment, gax.WithClientTracing(tracing))
+		client.CallOptions.MergeCapacityCommitments = append(client.CallOptions.MergeCapacityCommitments, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAssignment = append(client.CallOptions.CreateAssignment, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAssignments = append(client.CallOptions.ListAssignments, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAssignment = append(client.CallOptions.DeleteAssignment, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchAssignments = append(client.CallOptions.SearchAssignments, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchAllAssignments = append(client.CallOptions.SearchAllAssignments, gax.WithClientTracing(tracing))
+		client.CallOptions.MoveAssignment = append(client.CallOptions.MoveAssignment, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAssignment = append(client.CallOptions.UpdateAssignment, gax.WithClientTracing(tracing))
+		client.CallOptions.GetBiReservation = append(client.CallOptions.GetBiReservation, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateBiReservation = append(client.CallOptions.UpdateBiReservation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateReservationGroup = append(client.CallOptions.CreateReservationGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.GetReservationGroup = append(client.CallOptions.GetReservationGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteReservationGroup = append(client.CallOptions.DeleteReservationGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.ListReservationGroups = append(client.CallOptions.ListReservationGroups, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateReservationGroup = append(client.CallOptions.UpdateReservationGroup, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "bigqueryreservation",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/bigquery/reservation/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "bigqueryreservation.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateReservation = append(client.CallOptions.CreateReservation, gax.WithClientLogging(logging))
+		client.CallOptions.ListReservations = append(client.CallOptions.ListReservations, gax.WithClientLogging(logging))
+		client.CallOptions.GetReservation = append(client.CallOptions.GetReservation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteReservation = append(client.CallOptions.DeleteReservation, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateReservation = append(client.CallOptions.UpdateReservation, gax.WithClientLogging(logging))
+		client.CallOptions.FailoverReservation = append(client.CallOptions.FailoverReservation, gax.WithClientLogging(logging))
+		client.CallOptions.CreateCapacityCommitment = append(client.CallOptions.CreateCapacityCommitment, gax.WithClientLogging(logging))
+		client.CallOptions.ListCapacityCommitments = append(client.CallOptions.ListCapacityCommitments, gax.WithClientLogging(logging))
+		client.CallOptions.GetCapacityCommitment = append(client.CallOptions.GetCapacityCommitment, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteCapacityCommitment = append(client.CallOptions.DeleteCapacityCommitment, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCapacityCommitment = append(client.CallOptions.UpdateCapacityCommitment, gax.WithClientLogging(logging))
+		client.CallOptions.SplitCapacityCommitment = append(client.CallOptions.SplitCapacityCommitment, gax.WithClientLogging(logging))
+		client.CallOptions.MergeCapacityCommitments = append(client.CallOptions.MergeCapacityCommitments, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAssignment = append(client.CallOptions.CreateAssignment, gax.WithClientLogging(logging))
+		client.CallOptions.ListAssignments = append(client.CallOptions.ListAssignments, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAssignment = append(client.CallOptions.DeleteAssignment, gax.WithClientLogging(logging))
+		client.CallOptions.SearchAssignments = append(client.CallOptions.SearchAssignments, gax.WithClientLogging(logging))
+		client.CallOptions.SearchAllAssignments = append(client.CallOptions.SearchAllAssignments, gax.WithClientLogging(logging))
+		client.CallOptions.MoveAssignment = append(client.CallOptions.MoveAssignment, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAssignment = append(client.CallOptions.UpdateAssignment, gax.WithClientLogging(logging))
+		client.CallOptions.GetBiReservation = append(client.CallOptions.GetBiReservation, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateBiReservation = append(client.CallOptions.UpdateBiReservation, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CreateReservationGroup = append(client.CallOptions.CreateReservationGroup, gax.WithClientLogging(logging))
+		client.CallOptions.GetReservationGroup = append(client.CallOptions.GetReservationGroup, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteReservationGroup = append(client.CallOptions.DeleteReservationGroup, gax.WithClientLogging(logging))
+		client.CallOptions.ListReservationGroups = append(client.CallOptions.ListReservationGroups, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateReservationGroup = append(client.CallOptions.UpdateReservationGroup, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -1150,9 +1332,6 @@ func (c *gRPCClient) CreateReservation(ctx context.Context, req *reservationpb.C
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/CreateReservation")
 	}
@@ -1174,9 +1353,6 @@ func (c *gRPCClient) ListReservations(ctx context.Context, req *reservationpb.Li
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/ListReservations")
 	}
@@ -1226,9 +1402,6 @@ func (c *gRPCClient) GetReservation(ctx context.Context, req *reservationpb.GetR
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/GetReservation")
 	}
@@ -1250,9 +1423,6 @@ func (c *gRPCClient) DeleteReservation(ctx context.Context, req *reservationpb.D
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/DeleteReservation")
 	}
@@ -1270,9 +1440,6 @@ func (c *gRPCClient) UpdateReservation(ctx context.Context, req *reservationpb.U
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetReservation().GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/UpdateReservation")
 	}
@@ -1294,9 +1461,6 @@ func (c *gRPCClient) FailoverReservation(ctx context.Context, req *reservationpb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/FailoverReservation")
 	}
@@ -1318,9 +1482,6 @@ func (c *gRPCClient) CreateCapacityCommitment(ctx context.Context, req *reservat
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/CreateCapacityCommitment")
 	}
@@ -1342,9 +1503,6 @@ func (c *gRPCClient) ListCapacityCommitments(ctx context.Context, req *reservati
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/ListCapacityCommitments")
 	}
@@ -1394,9 +1552,6 @@ func (c *gRPCClient) GetCapacityCommitment(ctx context.Context, req *reservation
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/GetCapacityCommitment")
 	}
@@ -1418,9 +1573,6 @@ func (c *gRPCClient) DeleteCapacityCommitment(ctx context.Context, req *reservat
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/DeleteCapacityCommitment")
 	}
@@ -1438,9 +1590,6 @@ func (c *gRPCClient) UpdateCapacityCommitment(ctx context.Context, req *reservat
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetCapacityCommitment().GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/UpdateCapacityCommitment")
 	}
@@ -1462,9 +1611,6 @@ func (c *gRPCClient) SplitCapacityCommitment(ctx context.Context, req *reservati
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/SplitCapacityCommitment")
 	}
@@ -1486,9 +1632,6 @@ func (c *gRPCClient) MergeCapacityCommitments(ctx context.Context, req *reservat
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/MergeCapacityCommitments")
 	}
@@ -1510,9 +1653,6 @@ func (c *gRPCClient) CreateAssignment(ctx context.Context, req *reservationpb.Cr
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/CreateAssignment")
 	}
@@ -1534,9 +1674,6 @@ func (c *gRPCClient) ListAssignments(ctx context.Context, req *reservationpb.Lis
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/ListAssignments")
 	}
@@ -1586,9 +1723,6 @@ func (c *gRPCClient) DeleteAssignment(ctx context.Context, req *reservationpb.De
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/DeleteAssignment")
 	}
@@ -1606,9 +1740,6 @@ func (c *gRPCClient) SearchAssignments(ctx context.Context, req *reservationpb.S
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/SearchAssignments")
 	}
@@ -1658,9 +1789,6 @@ func (c *gRPCClient) SearchAllAssignments(ctx context.Context, req *reservationp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/SearchAllAssignments")
 	}
@@ -1710,9 +1838,6 @@ func (c *gRPCClient) MoveAssignment(ctx context.Context, req *reservationpb.Move
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/MoveAssignment")
 	}
@@ -1734,9 +1859,6 @@ func (c *gRPCClient) UpdateAssignment(ctx context.Context, req *reservationpb.Up
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetAssignment().GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/UpdateAssignment")
 	}
@@ -1758,9 +1880,6 @@ func (c *gRPCClient) GetBiReservation(ctx context.Context, req *reservationpb.Ge
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/GetBiReservation")
 	}
@@ -1782,9 +1901,6 @@ func (c *gRPCClient) UpdateBiReservation(ctx context.Context, req *reservationpb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetBiReservation().GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/UpdateBiReservation")
 	}
@@ -1806,9 +1922,6 @@ func (c *gRPCClient) GetIamPolicy(ctx context.Context, req *iampb.GetIamPolicyRe
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/GetIamPolicy")
 	}
@@ -1830,9 +1943,6 @@ func (c *gRPCClient) SetIamPolicy(ctx context.Context, req *iampb.SetIamPolicyRe
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/SetIamPolicy")
 	}
@@ -1854,9 +1964,6 @@ func (c *gRPCClient) TestIamPermissions(ctx context.Context, req *iampb.TestIamP
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/TestIamPermissions")
 	}
@@ -1878,9 +1985,6 @@ func (c *gRPCClient) CreateReservationGroup(ctx context.Context, req *reservatio
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/CreateReservationGroup")
 	}
@@ -1902,9 +2006,6 @@ func (c *gRPCClient) GetReservationGroup(ctx context.Context, req *reservationpb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/GetReservationGroup")
 	}
@@ -1926,9 +2027,6 @@ func (c *gRPCClient) DeleteReservationGroup(ctx context.Context, req *reservatio
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/DeleteReservationGroup")
 	}
@@ -1946,9 +2044,6 @@ func (c *gRPCClient) ListReservationGroups(ctx context.Context, req *reservation
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/ListReservationGroups")
 	}
@@ -1993,6 +2088,27 @@ func (c *gRPCClient) ListReservationGroups(ctx context.Context, req *reservation
 	return it
 }
 
+func (c *gRPCClient) UpdateReservationGroup(ctx context.Context, req *reservationpb.UpdateReservationGroupRequest, opts ...gax.CallOption) (*reservationpb.ReservationGroup, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "reservation_group.name", url.QueryEscape(req.GetReservationGroup().GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/UpdateReservationGroup")
+	}
+	opts = append((*c.CallOptions).UpdateReservationGroup[0:len((*c.CallOptions).UpdateReservationGroup):len((*c.CallOptions).UpdateReservationGroup)], opts...)
+	var resp *reservationpb.ReservationGroup
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.UpdateReservationGroup, req, settings.GRPC, c.logger, "UpdateReservationGroup")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
 // CreateReservation creates a new reservation resource.
 func (c *restClient) CreateReservation(ctx context.Context, req *reservationpb.CreateReservationRequest, opts ...gax.CallOption) (*reservationpb.Reservation, error) {
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
@@ -2004,6 +2120,11 @@ func (c *restClient) CreateReservation(ctx context.Context, req *reservationpb.C
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/reservations", req.GetParent())
@@ -2022,9 +2143,6 @@ func (c *restClient) CreateReservation(ctx context.Context, req *reservationpb.C
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/CreateReservation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/reservations")
@@ -2062,6 +2180,11 @@ func (c *restClient) CreateReservation(ctx context.Context, req *reservationpb.C
 
 // ListReservations lists all the reservations for the project in the specified location.
 func (c *restClient) ListReservations(ctx context.Context, req *reservationpb.ListReservationsRequest, opts ...gax.CallOption) *ReservationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/ListReservations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/reservations")
+	}
+	opts = append((*c.CallOptions).ListReservations[0:len((*c.CallOptions).ListReservations):len((*c.CallOptions).ListReservations)], opts...)
 	it := &ReservationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2079,6 +2202,11 @@ func (c *restClient) ListReservations(ctx context.Context, req *reservationpb.Li
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/reservations", req.GetParent())
 
 		params := url.Values{}
@@ -2093,7 +2221,10 @@ func (c *restClient) ListReservations(ctx context.Context, req *reservationpb.Li
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2103,6 +2234,7 @@ func (c *restClient) ListReservations(ctx context.Context, req *reservationpb.Li
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListReservations")
@@ -2144,6 +2276,11 @@ func (c *restClient) GetReservation(ctx context.Context, req *reservationpb.GetR
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2157,9 +2294,6 @@ func (c *restClient) GetReservation(ctx context.Context, req *reservationpb.GetR
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/GetReservation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/reservations/*}")
@@ -2203,6 +2337,11 @@ func (c *restClient) DeleteReservation(ctx context.Context, req *reservationpb.D
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2216,13 +2355,11 @@ func (c *restClient) DeleteReservation(ctx context.Context, req *reservationpb.D
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/DeleteReservation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/reservations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteReservation[0:len((*c.CallOptions).DeleteReservation):len((*c.CallOptions).DeleteReservation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2252,6 +2389,11 @@ func (c *restClient) UpdateReservation(ctx context.Context, req *reservationpb.U
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetReservation().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetReservation().GetName())
 
 	params := url.Values{}
@@ -2272,9 +2414,6 @@ func (c *restClient) UpdateReservation(ctx context.Context, req *reservationpb.U
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetReservation().GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/UpdateReservation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{reservation.name=projects/*/locations/*/reservations/*}")
@@ -2326,6 +2465,11 @@ func (c *restClient) FailoverReservation(ctx context.Context, req *reservationpb
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:failoverReservation", req.GetName())
 
 	params := url.Values{}
@@ -2339,9 +2483,6 @@ func (c *restClient) FailoverReservation(ctx context.Context, req *reservationpb
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/FailoverReservation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/reservations/*}:failoverReservation")
@@ -2390,6 +2531,11 @@ func (c *restClient) CreateCapacityCommitment(ctx context.Context, req *reservat
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/capacityCommitments", req.GetParent())
 
 	params := url.Values{}
@@ -2409,9 +2555,6 @@ func (c *restClient) CreateCapacityCommitment(ctx context.Context, req *reservat
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/CreateCapacityCommitment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/capacityCommitments")
@@ -2449,6 +2592,11 @@ func (c *restClient) CreateCapacityCommitment(ctx context.Context, req *reservat
 
 // ListCapacityCommitments lists all the capacity commitments for the admin project.
 func (c *restClient) ListCapacityCommitments(ctx context.Context, req *reservationpb.ListCapacityCommitmentsRequest, opts ...gax.CallOption) *CapacityCommitmentIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/ListCapacityCommitments")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/capacityCommitments")
+	}
+	opts = append((*c.CallOptions).ListCapacityCommitments[0:len((*c.CallOptions).ListCapacityCommitments):len((*c.CallOptions).ListCapacityCommitments)], opts...)
 	it := &CapacityCommitmentIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2466,6 +2614,11 @@ func (c *restClient) ListCapacityCommitments(ctx context.Context, req *reservati
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/capacityCommitments", req.GetParent())
 
 		params := url.Values{}
@@ -2480,7 +2633,10 @@ func (c *restClient) ListCapacityCommitments(ctx context.Context, req *reservati
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2490,6 +2646,7 @@ func (c *restClient) ListCapacityCommitments(ctx context.Context, req *reservati
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListCapacityCommitments")
@@ -2531,6 +2688,11 @@ func (c *restClient) GetCapacityCommitment(ctx context.Context, req *reservation
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2544,9 +2706,6 @@ func (c *restClient) GetCapacityCommitment(ctx context.Context, req *reservation
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/GetCapacityCommitment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/capacityCommitments/*}")
@@ -2590,6 +2749,11 @@ func (c *restClient) DeleteCapacityCommitment(ctx context.Context, req *reservat
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2606,13 +2770,11 @@ func (c *restClient) DeleteCapacityCommitment(ctx context.Context, req *reservat
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/DeleteCapacityCommitment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/capacityCommitments/*}")
 	}
+	opts = append((*c.CallOptions).DeleteCapacityCommitment[0:len((*c.CallOptions).DeleteCapacityCommitment):len((*c.CallOptions).DeleteCapacityCommitment)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2648,6 +2810,11 @@ func (c *restClient) UpdateCapacityCommitment(ctx context.Context, req *reservat
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetCapacityCommitment().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetCapacityCommitment().GetName())
 
 	params := url.Values{}
@@ -2668,9 +2835,6 @@ func (c *restClient) UpdateCapacityCommitment(ctx context.Context, req *reservat
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetCapacityCommitment().GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/UpdateCapacityCommitment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{capacity_commitment.name=projects/*/locations/*/capacityCommitments/*}")
@@ -2725,6 +2889,11 @@ func (c *restClient) SplitCapacityCommitment(ctx context.Context, req *reservati
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:split", req.GetName())
 
 	params := url.Values{}
@@ -2738,9 +2907,6 @@ func (c *restClient) SplitCapacityCommitment(ctx context.Context, req *reservati
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/SplitCapacityCommitment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/capacityCommitments/*}:split")
@@ -2794,6 +2960,11 @@ func (c *restClient) MergeCapacityCommitments(ctx context.Context, req *reservat
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/capacityCommitments:merge", req.GetParent())
 
 	params := url.Values{}
@@ -2807,9 +2978,6 @@ func (c *restClient) MergeCapacityCommitments(ctx context.Context, req *reservat
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/MergeCapacityCommitments")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/capacityCommitments:merge")
@@ -2893,6 +3061,11 @@ func (c *restClient) CreateAssignment(ctx context.Context, req *reservationpb.Cr
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/assignments", req.GetParent())
 
 	params := url.Values{}
@@ -2909,9 +3082,6 @@ func (c *restClient) CreateAssignment(ctx context.Context, req *reservationpb.Cr
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/CreateAssignment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/reservations/*}/assignments")
@@ -2971,6 +3141,11 @@ func (c *restClient) CreateAssignment(ctx context.Context, req *reservationpb.Cr
 //
 // Note "-" cannot be used for projects nor locations.
 func (c *restClient) ListAssignments(ctx context.Context, req *reservationpb.ListAssignmentsRequest, opts ...gax.CallOption) *AssignmentIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/ListAssignments")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/reservations/*}/assignments")
+	}
+	opts = append((*c.CallOptions).ListAssignments[0:len((*c.CallOptions).ListAssignments):len((*c.CallOptions).ListAssignments)], opts...)
 	it := &AssignmentIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2988,6 +3163,11 @@ func (c *restClient) ListAssignments(ctx context.Context, req *reservationpb.Lis
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/assignments", req.GetParent())
 
 		params := url.Values{}
@@ -3002,7 +3182,10 @@ func (c *restClient) ListAssignments(ctx context.Context, req *reservationpb.Lis
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3012,6 +3195,7 @@ func (c *restClient) ListAssignments(ctx context.Context, req *reservationpb.Lis
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAssignments")
@@ -3069,6 +3253,11 @@ func (c *restClient) DeleteAssignment(ctx context.Context, req *reservationpb.De
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -3082,13 +3271,11 @@ func (c *restClient) DeleteAssignment(ctx context.Context, req *reservationpb.De
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/DeleteAssignment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/reservations/*/assignments/*}")
 	}
+	opts = append((*c.CallOptions).DeleteAssignment[0:len((*c.CallOptions).DeleteAssignment):len((*c.CallOptions).DeleteAssignment)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3135,6 +3322,11 @@ func (c *restClient) DeleteAssignment(ctx context.Context, req *reservationpb.De
 //
 // Deprecated: SearchAssignments may be removed in a future version.
 func (c *restClient) SearchAssignments(ctx context.Context, req *reservationpb.SearchAssignmentsRequest, opts ...gax.CallOption) *AssignmentIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/SearchAssignments")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}:searchAssignments")
+	}
+	opts = append((*c.CallOptions).SearchAssignments[0:len((*c.CallOptions).SearchAssignments):len((*c.CallOptions).SearchAssignments)], opts...)
 	it := &AssignmentIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3150,6 +3342,11 @@ func (c *restClient) SearchAssignments(ctx context.Context, req *reservationpb.S
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v:searchAssignments", req.GetParent())
@@ -3169,7 +3366,10 @@ func (c *restClient) SearchAssignments(ctx context.Context, req *reservationpb.S
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3179,6 +3379,7 @@ func (c *restClient) SearchAssignments(ctx context.Context, req *reservationpb.S
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SearchAssignments")
@@ -3239,6 +3440,11 @@ func (c *restClient) SearchAssignments(ctx context.Context, req *reservationpb.S
 // Parent here is projects/*/locations/*, instead of
 // projects/*/locations/*reservations/*.
 func (c *restClient) SearchAllAssignments(ctx context.Context, req *reservationpb.SearchAllAssignmentsRequest, opts ...gax.CallOption) *AssignmentIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/SearchAllAssignments")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}:searchAllAssignments")
+	}
+	opts = append((*c.CallOptions).SearchAllAssignments[0:len((*c.CallOptions).SearchAllAssignments):len((*c.CallOptions).SearchAllAssignments)], opts...)
 	it := &AssignmentIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3254,6 +3460,11 @@ func (c *restClient) SearchAllAssignments(ctx context.Context, req *reservationp
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v:searchAllAssignments", req.GetParent())
@@ -3273,7 +3484,10 @@ func (c *restClient) SearchAllAssignments(ctx context.Context, req *reservationp
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3283,6 +3497,7 @@ func (c *restClient) SearchAllAssignments(ctx context.Context, req *reservationp
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SearchAllAssignments")
@@ -3334,6 +3549,11 @@ func (c *restClient) MoveAssignment(ctx context.Context, req *reservationpb.Move
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:move", req.GetName())
 
 	params := url.Values{}
@@ -3347,9 +3567,6 @@ func (c *restClient) MoveAssignment(ctx context.Context, req *reservationpb.Move
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/MoveAssignment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/reservations/*/assignments/*}:move")
@@ -3400,6 +3617,11 @@ func (c *restClient) UpdateAssignment(ctx context.Context, req *reservationpb.Up
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetAssignment().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetAssignment().GetName())
 
 	params := url.Values{}
@@ -3420,9 +3642,6 @@ func (c *restClient) UpdateAssignment(ctx context.Context, req *reservationpb.Up
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetAssignment().GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/UpdateAssignment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{assignment.name=projects/*/locations/*/reservations/*/assignments/*}")
@@ -3464,6 +3683,11 @@ func (c *restClient) GetBiReservation(ctx context.Context, req *reservationpb.Ge
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -3477,9 +3701,6 @@ func (c *restClient) GetBiReservation(ctx context.Context, req *reservationpb.Ge
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/GetBiReservation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/biReservation}")
@@ -3535,6 +3756,11 @@ func (c *restClient) UpdateBiReservation(ctx context.Context, req *reservationpb
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetBiReservation().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetBiReservation().GetName())
 
 	params := url.Values{}
@@ -3555,9 +3781,6 @@ func (c *restClient) UpdateBiReservation(ctx context.Context, req *reservationpb
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetBiReservation().GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/UpdateBiReservation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{bi_reservation.name=projects/*/locations/*/biReservation}")
@@ -3616,6 +3839,11 @@ func (c *restClient) GetIamPolicy(ctx context.Context, req *iampb.GetIamPolicyRe
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:getIamPolicy", req.GetResource())
 
 	params := url.Values{}
@@ -3632,9 +3860,6 @@ func (c *restClient) GetIamPolicy(ctx context.Context, req *iampb.GetIamPolicyRe
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/GetIamPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{resource=projects/*/locations/*/reservations/*}:getIamPolicy")
@@ -3692,6 +3917,11 @@ func (c *restClient) SetIamPolicy(ctx context.Context, req *iampb.SetIamPolicyRe
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:setIamPolicy", req.GetResource())
 
 	params := url.Values{}
@@ -3705,9 +3935,6 @@ func (c *restClient) SetIamPolicy(ctx context.Context, req *iampb.SetIamPolicyRe
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/SetIamPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{resource=projects/*/locations/*/reservations/*}:setIamPolicy")
@@ -3762,6 +3989,11 @@ func (c *restClient) TestIamPermissions(ctx context.Context, req *iampb.TestIamP
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:testIamPermissions", req.GetResource())
 
 	params := url.Values{}
@@ -3775,9 +4007,6 @@ func (c *restClient) TestIamPermissions(ctx context.Context, req *iampb.TestIamP
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/TestIamPermissions")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{resource=projects/*/locations/*/reservations/*}:testIamPermissions")
@@ -3826,6 +4055,11 @@ func (c *restClient) CreateReservationGroup(ctx context.Context, req *reservatio
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/reservationGroups", req.GetParent())
 
 	params := url.Values{}
@@ -3840,9 +4074,6 @@ func (c *restClient) CreateReservationGroup(ctx context.Context, req *reservatio
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/CreateReservationGroup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/reservationGroups")
@@ -3884,6 +4115,11 @@ func (c *restClient) GetReservationGroup(ctx context.Context, req *reservationpb
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -3897,9 +4133,6 @@ func (c *restClient) GetReservationGroup(ctx context.Context, req *reservationpb
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/GetReservationGroup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/reservationGroups/*}")
@@ -3943,6 +4176,11 @@ func (c *restClient) DeleteReservationGroup(ctx context.Context, req *reservatio
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -3956,13 +4194,11 @@ func (c *restClient) DeleteReservationGroup(ctx context.Context, req *reservatio
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigqueryreservation.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/DeleteReservationGroup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/reservationGroups/*}")
 	}
+	opts = append((*c.CallOptions).DeleteReservationGroup[0:len((*c.CallOptions).DeleteReservationGroup):len((*c.CallOptions).DeleteReservationGroup)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3981,6 +4217,11 @@ func (c *restClient) DeleteReservationGroup(ctx context.Context, req *reservatio
 
 // ListReservationGroups lists all the reservation groups for the project in the specified location.
 func (c *restClient) ListReservationGroups(ctx context.Context, req *reservationpb.ListReservationGroupsRequest, opts ...gax.CallOption) *ReservationGroupIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/ListReservationGroups")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/reservationGroups")
+	}
+	opts = append((*c.CallOptions).ListReservationGroups[0:len((*c.CallOptions).ListReservationGroups):len((*c.CallOptions).ListReservationGroups)], opts...)
 	it := &ReservationGroupIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3998,6 +4239,11 @@ func (c *restClient) ListReservationGroups(ctx context.Context, req *reservation
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/reservationGroups", req.GetParent())
 
 		params := url.Values{}
@@ -4012,7 +4258,10 @@ func (c *restClient) ListReservationGroups(ctx context.Context, req *reservation
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4022,6 +4271,7 @@ func (c *restClient) ListReservationGroups(ctx context.Context, req *reservation
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListReservationGroups")
@@ -4055,4 +4305,77 @@ func (c *restClient) ListReservationGroups(ctx context.Context, req *reservation
 	it.pageInfo.Token = req.GetPageToken()
 
 	return it
+}
+
+// UpdateReservationGroup updates an existing reservation group resource.
+func (c *restClient) UpdateReservationGroup(ctx context.Context, req *reservationpb.UpdateReservationGroupRequest, opts ...gax.CallOption) (*reservationpb.ReservationGroup, error) {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	body := req.GetReservationGroup()
+	jsonReq, err := m.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetReservationGroup().GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetReservationGroup().GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	if req.GetUpdateMask() != nil {
+		field, err := protojson.Marshal(req.GetUpdateMask())
+		if err != nil {
+			return nil, err
+		}
+		params.Add("updateMask", string(field[1:len(field)-1]))
+	}
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "reservation_group.name", url.QueryEscape(req.GetReservationGroup().GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.reservation.v1.ReservationService/UpdateReservationGroup")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{reservation_group.name=projects/*/locations/*/reservationGroups/*}")
+	}
+	opts = append((*c.CallOptions).UpdateReservationGroup[0:len((*c.CallOptions).UpdateReservationGroup):len((*c.CallOptions).UpdateReservationGroup)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &reservationpb.ReservationGroup{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("PATCH", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "UpdateReservationGroup")
+		if err != nil {
+			return err
+		}
+
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+	return resp, nil
 }

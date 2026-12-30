@@ -29,6 +29,7 @@ import (
 	dayofweek "google.golang.org/genproto/googleapis/type/dayofweek"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	fieldmaskpb "google.golang.org/protobuf/types/known/fieldmaskpb"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -648,24 +649,24 @@ type GoldengateDeployment struct {
 	// format:
 	// projects/{project}/locations/{region}/goldengateDeployments/{goldengate_deployment}
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// Required. The properties of the GoldengateDeployment.
+	// Required. Immutable. The properties of the GoldengateDeployment.
 	Properties *GoldengateDeploymentProperties `protobuf:"bytes,2,opt,name=properties,proto3" json:"properties,omitempty"`
-	// Optional. The GCP Oracle zone where Oracle GoldengateDeployment is hosted.
-	// Example: us-east4-b-r2.
-	// If not specified, the system will pick a zone based on availability.
+	// Optional. Immutable. The GCP Oracle zone where Oracle GoldengateDeployment
+	// is hosted. Example: us-east4-b-r2. If not specified, the system will pick a
+	// zone based on availability.
 	GcpOracleZone string `protobuf:"bytes,3,opt,name=gcp_oracle_zone,json=gcpOracleZone,proto3" json:"gcp_oracle_zone,omitempty"`
 	// Optional. The labels or tags associated with the GoldengateDeployment.
 	Labels map[string]string `protobuf:"bytes,4,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	// Optional. The name of the OdbNetwork associated with the
+	// Optional. Immutable. The name of the OdbNetwork associated with the
 	// GoldengateDeployment.
 	OdbNetwork string `protobuf:"bytes,5,opt,name=odb_network,json=odbNetwork,proto3" json:"odb_network,omitempty"`
-	// Required. The name of the OdbSubnet associated with the
+	// Required. Immutable. The name of the OdbSubnet associated with the
 	// GoldengateDeployment for IP allocation.
 	OdbSubnet string `protobuf:"bytes,6,opt,name=odb_subnet,json=odbSubnet,proto3" json:"odb_subnet,omitempty"`
 	// Output only. The ID of the subscription entitlement associated with the
 	// GoldengateDeployment
 	EntitlementId string `protobuf:"bytes,7,opt,name=entitlement_id,json=entitlementId,proto3" json:"entitlement_id,omitempty"`
-	// Required. The display name for the GoldengateDeployment.
+	// Required. Immutable. The display name for the GoldengateDeployment.
 	DisplayName string `protobuf:"bytes,8,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
 	// Output only. The date and time that the GoldengateDeployment was created.
 	CreateTime *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
@@ -1345,7 +1346,8 @@ type isGoldengateOggDeployment_DeploymentPasswordOptions interface {
 }
 
 type GoldengateOggDeployment_AdminPassword struct {
-	// Optional. The Goldengate deployment console password in plain text.
+	// Optional. Input only. The Goldengate deployment console password in plain
+	// text.
 	AdminPassword string `protobuf:"bytes,3,opt,name=admin_password,json=adminPassword,proto3,oneof"`
 }
 
@@ -2037,6 +2039,86 @@ func (x *CreateGoldengateDeploymentRequest) GetRequestId() string {
 	return ""
 }
 
+// The request for `GoldengateDeployment.Update`.
+type UpdateGoldengateDeploymentRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. A mask specifying which fields in the GoldengateDeployment should
+	// be updated. A field specified in the mask is updated. If a mask isn't
+	// provided, the service treats this as an implied field mask equivalent to
+	// all fields that are populated (have a non-empty value). To clear or unset
+	// a field, the field must be explicitly specified in the `update_mask`.
+	UpdateMask *fieldmaskpb.FieldMask `protobuf:"bytes,1,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
+	// Required. The resource being updated. Note only labels can be updated.
+	// The provided labels will completely replace the existing labels.
+	// Any existing label keys that are not included in the update request will be
+	// deleted. Not providing labels and update_mask will not update the labels.
+	// To clear all labels, specify `labels` in the `update_mask` and omit or
+	// leave the `labels` field empty in the update request.
+	GoldengateDeployment *GoldengateDeployment `protobuf:"bytes,2,opt,name=goldengate_deployment,json=goldengateDeployment,proto3" json:"goldengate_deployment,omitempty"`
+	// Optional. An optional ID to identify the request. This value is used to
+	// identify duplicate requests. If you make a request with the same request ID
+	// and the original request is still in progress or completed, the server
+	// ignores the second request. This prevents clients from
+	// accidentally creating duplicate commitments.
+	//
+	// The request ID must be a valid UUID with the exception that zero UUID is
+	// not supported (00000000-0000-0000-0000-000000000000).
+	RequestId     string `protobuf:"bytes,3,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateGoldengateDeploymentRequest) Reset() {
+	*x = UpdateGoldengateDeploymentRequest{}
+	mi := &file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateGoldengateDeploymentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateGoldengateDeploymentRequest) ProtoMessage() {}
+
+func (x *UpdateGoldengateDeploymentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateGoldengateDeploymentRequest.ProtoReflect.Descriptor instead.
+func (*UpdateGoldengateDeploymentRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *UpdateGoldengateDeploymentRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
+	if x != nil {
+		return x.UpdateMask
+	}
+	return nil
+}
+
+func (x *UpdateGoldengateDeploymentRequest) GetGoldengateDeployment() *GoldengateDeployment {
+	if x != nil {
+		return x.GoldengateDeployment
+	}
+	return nil
+}
+
+func (x *UpdateGoldengateDeploymentRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
 // The request for `GoldengateDeployment.Delete`.
 type DeleteGoldengateDeploymentRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -2058,7 +2140,7 @@ type DeleteGoldengateDeploymentRequest struct {
 
 func (x *DeleteGoldengateDeploymentRequest) Reset() {
 	*x = DeleteGoldengateDeploymentRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_msgTypes[12]
+	mi := &file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2070,7 +2152,7 @@ func (x *DeleteGoldengateDeploymentRequest) String() string {
 func (*DeleteGoldengateDeploymentRequest) ProtoMessage() {}
 
 func (x *DeleteGoldengateDeploymentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_msgTypes[12]
+	mi := &file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2083,7 +2165,7 @@ func (x *DeleteGoldengateDeploymentRequest) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use DeleteGoldengateDeploymentRequest.ProtoReflect.Descriptor instead.
 func (*DeleteGoldengateDeploymentRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_rawDescGZIP(), []int{12}
+	return file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *DeleteGoldengateDeploymentRequest) GetName() string {
@@ -2112,7 +2194,7 @@ type GetGoldengateDeploymentRequest struct {
 
 func (x *GetGoldengateDeploymentRequest) Reset() {
 	*x = GetGoldengateDeploymentRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_msgTypes[13]
+	mi := &file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2124,7 +2206,7 @@ func (x *GetGoldengateDeploymentRequest) String() string {
 func (*GetGoldengateDeploymentRequest) ProtoMessage() {}
 
 func (x *GetGoldengateDeploymentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_msgTypes[13]
+	mi := &file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2137,7 +2219,7 @@ func (x *GetGoldengateDeploymentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGoldengateDeploymentRequest.ProtoReflect.Descriptor instead.
 func (*GetGoldengateDeploymentRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_rawDescGZIP(), []int{13}
+	return file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *GetGoldengateDeploymentRequest) GetName() string {
@@ -2170,7 +2252,7 @@ type ListGoldengateDeploymentsRequest struct {
 
 func (x *ListGoldengateDeploymentsRequest) Reset() {
 	*x = ListGoldengateDeploymentsRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_msgTypes[14]
+	mi := &file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2182,7 +2264,7 @@ func (x *ListGoldengateDeploymentsRequest) String() string {
 func (*ListGoldengateDeploymentsRequest) ProtoMessage() {}
 
 func (x *ListGoldengateDeploymentsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_msgTypes[14]
+	mi := &file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2195,7 +2277,7 @@ func (x *ListGoldengateDeploymentsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGoldengateDeploymentsRequest.ProtoReflect.Descriptor instead.
 func (*ListGoldengateDeploymentsRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_rawDescGZIP(), []int{14}
+	return file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *ListGoldengateDeploymentsRequest) GetParent() string {
@@ -2248,7 +2330,7 @@ type ListGoldengateDeploymentsResponse struct {
 
 func (x *ListGoldengateDeploymentsResponse) Reset() {
 	*x = ListGoldengateDeploymentsResponse{}
-	mi := &file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_msgTypes[15]
+	mi := &file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2260,7 +2342,7 @@ func (x *ListGoldengateDeploymentsResponse) String() string {
 func (*ListGoldengateDeploymentsResponse) ProtoMessage() {}
 
 func (x *ListGoldengateDeploymentsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_msgTypes[15]
+	mi := &file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2273,7 +2355,7 @@ func (x *ListGoldengateDeploymentsResponse) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use ListGoldengateDeploymentsResponse.ProtoReflect.Descriptor instead.
 func (*ListGoldengateDeploymentsResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_rawDescGZIP(), []int{15}
+	return file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *ListGoldengateDeploymentsResponse) GetGoldengateDeployments() []*GoldengateDeployment {
@@ -2309,7 +2391,7 @@ type StopGoldengateDeploymentRequest struct {
 
 func (x *StopGoldengateDeploymentRequest) Reset() {
 	*x = StopGoldengateDeploymentRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_msgTypes[16]
+	mi := &file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2321,7 +2403,7 @@ func (x *StopGoldengateDeploymentRequest) String() string {
 func (*StopGoldengateDeploymentRequest) ProtoMessage() {}
 
 func (x *StopGoldengateDeploymentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_msgTypes[16]
+	mi := &file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2334,7 +2416,7 @@ func (x *StopGoldengateDeploymentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StopGoldengateDeploymentRequest.ProtoReflect.Descriptor instead.
 func (*StopGoldengateDeploymentRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_rawDescGZIP(), []int{16}
+	return file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *StopGoldengateDeploymentRequest) GetName() string {
@@ -2356,7 +2438,7 @@ type StartGoldengateDeploymentRequest struct {
 
 func (x *StartGoldengateDeploymentRequest) Reset() {
 	*x = StartGoldengateDeploymentRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_msgTypes[17]
+	mi := &file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2368,7 +2450,7 @@ func (x *StartGoldengateDeploymentRequest) String() string {
 func (*StartGoldengateDeploymentRequest) ProtoMessage() {}
 
 func (x *StartGoldengateDeploymentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_msgTypes[17]
+	mi := &file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2381,7 +2463,7 @@ func (x *StartGoldengateDeploymentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartGoldengateDeploymentRequest.ProtoReflect.Descriptor instead.
 func (*StartGoldengateDeploymentRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_rawDescGZIP(), []int{17}
+	return file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *StartGoldengateDeploymentRequest) GetName() string {
@@ -2395,77 +2477,77 @@ var File_google_cloud_oracledatabase_v1_goldengate_deployment_proto protoreflect
 
 const file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_rawDesc = "" +
 	"\n" +
-	":google/cloud/oracledatabase/v1/goldengate_deployment.proto\x12\x1egoogle.cloud.oracledatabase.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bgoogle/type/dayofweek.proto\"\xf1\x06\n" +
-	"\x14GoldengateDeployment\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12c\n" +
+	":google/cloud/oracledatabase/v1/goldengate_deployment.proto\x12\x1egoogle.cloud.oracledatabase.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bgoogle/type/dayofweek.proto\"\x80\a\n" +
+	"\x14GoldengateDeployment\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12e\n" +
 	"\n" +
-	"properties\x18\x02 \x01(\v2>.google.cloud.oracledatabase.v1.GoldengateDeploymentPropertiesB\x03\xe0A\x02R\n" +
-	"properties\x12+\n" +
-	"\x0fgcp_oracle_zone\x18\x03 \x01(\tB\x03\xe0A\x01R\rgcpOracleZone\x12]\n" +
-	"\x06labels\x18\x04 \x03(\v2@.google.cloud.oracledatabase.v1.GoldengateDeployment.LabelsEntryB\x03\xe0A\x01R\x06labels\x12Q\n" +
-	"\vodb_network\x18\x05 \x01(\tB0\xe0A\x01\xfaA*\n" +
+	"properties\x18\x02 \x01(\v2>.google.cloud.oracledatabase.v1.GoldengateDeploymentPropertiesB\x05\xe2A\x02\x02\x05R\n" +
+	"properties\x12-\n" +
+	"\x0fgcp_oracle_zone\x18\x03 \x01(\tB\x05\xe2A\x02\x01\x05R\rgcpOracleZone\x12^\n" +
+	"\x06labels\x18\x04 \x03(\v2@.google.cloud.oracledatabase.v1.GoldengateDeployment.LabelsEntryB\x04\xe2A\x01\x01R\x06labels\x12S\n" +
+	"\vodb_network\x18\x05 \x01(\tB2\xe2A\x02\x01\x05\xfaA*\n" +
 	"(oracledatabase.googleapis.com/OdbNetworkR\n" +
-	"odbNetwork\x12N\n" +
+	"odbNetwork\x12P\n" +
 	"\n" +
-	"odb_subnet\x18\x06 \x01(\tB/\xe0A\x02\xfaA)\n" +
-	"'oracledatabase.googleapis.com/OdbSubnetR\todbSubnet\x12*\n" +
-	"\x0eentitlement_id\x18\a \x01(\tB\x03\xe0A\x03R\rentitlementId\x12&\n" +
-	"\fdisplay_name\x18\b \x01(\tB\x03\xe0A\x02R\vdisplayName\x12@\n" +
-	"\vcreate_time\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12\x1c\n" +
+	"odb_subnet\x18\x06 \x01(\tB1\xe2A\x02\x02\x05\xfaA)\n" +
+	"'oracledatabase.googleapis.com/OdbSubnetR\todbSubnet\x12+\n" +
+	"\x0eentitlement_id\x18\a \x01(\tB\x04\xe2A\x01\x03R\rentitlementId\x12(\n" +
+	"\fdisplay_name\x18\b \x01(\tB\x05\xe2A\x02\x02\x05R\vdisplayName\x12A\n" +
+	"\vcreate_time\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12\x1d\n" +
 	"\aoci_url\x18\n" +
-	" \x01(\tB\x03\xe0A\x03R\x06ociUrl\x1a9\n" +
+	" \x01(\tB\x04\xe2A\x01\x03R\x06ociUrl\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\xbc\x01\xeaA\xb8\x01\n" +
-	"2oracledatabase.googleapis.com/GoldengateDeployment\x12Uprojects/{project}/locations/{location}/goldengateDeployments/{goldengate_deployment}*\x15goldengateDeployments2\x14goldengateDeployment\"\xf9 \n" +
-	"\x1eGoldengateDeploymentProperties\x12\x17\n" +
-	"\x04ocid\x18\x01 \x01(\tB\x03\xe0A\x03R\x04ocid\x12\x8f\x01\n" +
-	"\x0flifecycle_state\x18\x02 \x01(\x0e2a.google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.GoldengateDeploymentLifecycleStateB\x03\xe0A\x03R\x0elifecycleState\x12u\n" +
-	"\rlicense_model\x18\x03 \x01(\x0e2K.google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.LicenseModelB\x03\xe0A\x01R\flicenseModel\x12.\n" +
-	"\x10environment_type\x18\x04 \x01(\tB\x03\xe0A\x01R\x0fenvironmentType\x12)\n" +
-	"\x0ecpu_core_count\x18\x05 \x01(\x05B\x03\xe0A\x01R\fcpuCoreCount\x12:\n" +
-	"\x17is_auto_scaling_enabled\x18\x06 \x01(\bB\x03\xe0A\x01R\x14isAutoScalingEnabled\x12%\n" +
-	"\vdescription\x18\a \x01(\tB\x03\xe0A\x01R\vdescription\x12,\n" +
-	"\x0fdeployment_type\x18\b \x01(\tB\x03\xe0A\x02R\x0edeploymentType\x12W\n" +
-	"\bogg_data\x18\t \x01(\v27.google.cloud.oracledatabase.v1.GoldengateOggDeploymentB\x03\xe0A\x02R\aoggData\x12o\n" +
+	"2oracledatabase.googleapis.com/GoldengateDeployment\x12Uprojects/{project}/locations/{location}/goldengateDeployments/{goldengate_deployment}*\x15goldengateDeployments2\x14goldengateDeployment\"\xa3!\n" +
+	"\x1eGoldengateDeploymentProperties\x12\x18\n" +
+	"\x04ocid\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04ocid\x12\x90\x01\n" +
+	"\x0flifecycle_state\x18\x02 \x01(\x0e2a.google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.GoldengateDeploymentLifecycleStateB\x04\xe2A\x01\x03R\x0elifecycleState\x12v\n" +
+	"\rlicense_model\x18\x03 \x01(\x0e2K.google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.LicenseModelB\x04\xe2A\x01\x01R\flicenseModel\x12/\n" +
+	"\x10environment_type\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\x0fenvironmentType\x12*\n" +
+	"\x0ecpu_core_count\x18\x05 \x01(\x05B\x04\xe2A\x01\x01R\fcpuCoreCount\x12;\n" +
+	"\x17is_auto_scaling_enabled\x18\x06 \x01(\bB\x04\xe2A\x01\x01R\x14isAutoScalingEnabled\x12&\n" +
+	"\vdescription\x18\a \x01(\tB\x04\xe2A\x01\x01R\vdescription\x12-\n" +
+	"\x0fdeployment_type\x18\b \x01(\tB\x04\xe2A\x01\x02R\x0edeploymentType\x12X\n" +
+	"\bogg_data\x18\t \x01(\v27.google.cloud.oracledatabase.v1.GoldengateOggDeploymentB\x04\xe2A\x01\x02R\aoggData\x12p\n" +
 	"\x12maintenance_window\x18\n" +
-	" \x01(\v2;.google.cloud.oracledatabase.v1.GoldengateMaintenanceWindowB\x03\xe0A\x01R\x11maintenanceWindow\x12o\n" +
-	"\x12maintenance_config\x18\v \x01(\v2;.google.cloud.oracledatabase.v1.GoldengateMaintenanceConfigB\x03\xe0A\x01R\x11maintenanceConfig\x12\x17\n" +
-	"\x04fqdn\x18\f \x01(\tB\x03\xe0A\x03R\x04fqdn\x12\x99\x01\n" +
-	"\x13lifecycle_sub_state\x18\r \x01(\x0e2d.google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.GoldengateDeploymentLifecycleSubStateB\x03\xe0A\x03R\x11lifecycleSubState\x12|\n" +
-	"\bcategory\x18\x0e \x01(\x0e2[.google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.GoldengateDeploymentCategoryB\x03\xe0A\x03R\bcategory\x125\n" +
-	"\x14deployment_backup_id\x18\x0f \x01(\tB\x03\xe0A\x03R\x12deploymentBackupId\x12@\n" +
-	"\vupdate_time\x18\x10 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x120\n" +
-	"\x11lifecycle_details\x18\x11 \x01(\tB\x03\xe0A\x03R\x10lifecycleDetails\x12\x1d\n" +
-	"\ahealthy\x18\x12 \x01(\bB\x03\xe0A\x03R\ahealthy\x12:\n" +
-	"\x17load_balancer_subnet_id\x18\x13 \x01(\tB\x03\xe0A\x03R\x14loadBalancerSubnetId\x12-\n" +
-	"\x10load_balancer_id\x18\x14 \x01(\tB\x03\xe0A\x03R\x0eloadBalancerId\x12\x1c\n" +
-	"\ansg_ids\x18\x15 \x03(\tB\x03\xe0A\x03R\x06nsgIds\x12 \n" +
-	"\tis_public\x18\x16 \x01(\bB\x03\xe0A\x03R\bisPublic\x127\n" +
-	"\x11public_ip_address\x18\x17 \x01(\tB\v\xe0A\x03\xe2\x8c\xcf\xd7\b\x02\b\x04R\x0fpublicIpAddress\x129\n" +
-	"\x12private_ip_address\x18\x18 \x01(\tB\v\xe0A\x03\xe2\x8c\xcf\xd7\b\x02\b\x04R\x10privateIpAddress\x12*\n" +
-	"\x0edeployment_url\x18\x19 \x01(\tB\x03\xe0A\x03R\rdeploymentUrl\x12/\n" +
-	"\x11is_latest_version\x18\x1a \x01(\bB\x03\xe0A\x03R\x0fisLatestVersion\x12S\n" +
-	"\x15upgrade_required_time\x18\x1b \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\x13upgradeRequiredTime\x12?\n" +
-	"\x19storage_utilization_bytes\x18\x1c \x01(\x03B\x03\xe0A\x03R\x17storageUtilizationBytes\x12U\n" +
-	"%is_storage_utilization_limit_exceeded\x18\x1d \x01(\bB\x03\xe0A\x03R!isStorageUtilizationLimitExceeded\x12{\n" +
-	"\x1adeployment_diagnostic_data\x18\x1e \x01(\v28.google.cloud.oracledatabase.v1.DeploymentDiagnosticDataB\x03\xe0A\x03R\x18deploymentDiagnosticData\x12f\n" +
-	"\x0fbackup_schedule\x18\x1f \x01(\v28.google.cloud.oracledatabase.v1.GoldengateBackupScheduleB\x03\xe0A\x03R\x0ebackupSchedule\x12S\n" +
-	"\x15next_maintenance_time\x18  \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\x13nextMaintenanceTime\x12\x9e\x01\n" +
-	"\x1cnext_maintenance_action_type\x18! \x01(\x0e2X.google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.NextMaintenanceActionTypeB\x03\xe0A\x03R\x19nextMaintenanceActionType\x12E\n" +
-	"\x1cnext_maintenance_description\x18\" \x01(\tB\x03\xe0A\x03R\x1anextMaintenanceDescription\x12_\n" +
-	"\x1cogg_version_support_end_time\x18# \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\x18oggVersionSupportEndTime\x12O\n" +
-	"\vingress_ips\x18$ \x03(\v2).google.cloud.oracledatabase.v1.IngressIpB\x03\xe0A\x03R\n" +
-	"ingressIps\x12\x89\x01\n" +
-	"\x0fdeployment_role\x18% \x01(\x0e2[.google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.GoldengateDeploymentRoleTypeB\x03\xe0A\x03R\x0edeploymentRole\x12Z\n" +
-	"\x19last_backup_schedule_time\x18& \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\x16lastBackupScheduleTime\x12Z\n" +
-	"\x19next_backup_schedule_time\x18' \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\x16nextBackupScheduleTime\x12I\n" +
-	"\x10role_change_time\x18( \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\x0eroleChangeTime\x12S\n" +
-	"\x05locks\x18) \x03(\v28.google.cloud.oracledatabase.v1.GoldengateDeploymentLockB\x03\xe0A\x03R\x05locks\x12X\n" +
+	" \x01(\v2;.google.cloud.oracledatabase.v1.GoldengateMaintenanceWindowB\x04\xe2A\x01\x01R\x11maintenanceWindow\x12p\n" +
+	"\x12maintenance_config\x18\v \x01(\v2;.google.cloud.oracledatabase.v1.GoldengateMaintenanceConfigB\x04\xe2A\x01\x01R\x11maintenanceConfig\x12\x18\n" +
+	"\x04fqdn\x18\f \x01(\tB\x04\xe2A\x01\x03R\x04fqdn\x12\x9a\x01\n" +
+	"\x13lifecycle_sub_state\x18\r \x01(\x0e2d.google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.GoldengateDeploymentLifecycleSubStateB\x04\xe2A\x01\x03R\x11lifecycleSubState\x12}\n" +
+	"\bcategory\x18\x0e \x01(\x0e2[.google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.GoldengateDeploymentCategoryB\x04\xe2A\x01\x03R\bcategory\x126\n" +
+	"\x14deployment_backup_id\x18\x0f \x01(\tB\x04\xe2A\x01\x03R\x12deploymentBackupId\x12A\n" +
+	"\vupdate_time\x18\x10 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x121\n" +
+	"\x11lifecycle_details\x18\x11 \x01(\tB\x04\xe2A\x01\x03R\x10lifecycleDetails\x12\x1e\n" +
+	"\ahealthy\x18\x12 \x01(\bB\x04\xe2A\x01\x03R\ahealthy\x12;\n" +
+	"\x17load_balancer_subnet_id\x18\x13 \x01(\tB\x04\xe2A\x01\x03R\x14loadBalancerSubnetId\x12.\n" +
+	"\x10load_balancer_id\x18\x14 \x01(\tB\x04\xe2A\x01\x03R\x0eloadBalancerId\x12\x1d\n" +
+	"\ansg_ids\x18\x15 \x03(\tB\x04\xe2A\x01\x03R\x06nsgIds\x12!\n" +
+	"\tis_public\x18\x16 \x01(\bB\x04\xe2A\x01\x03R\bisPublic\x128\n" +
+	"\x11public_ip_address\x18\x17 \x01(\tB\f\xe2A\x01\x03\xe2\x8c\xcf\xd7\b\x02\b\x04R\x0fpublicIpAddress\x12:\n" +
+	"\x12private_ip_address\x18\x18 \x01(\tB\f\xe2A\x01\x03\xe2\x8c\xcf\xd7\b\x02\b\x04R\x10privateIpAddress\x12+\n" +
+	"\x0edeployment_url\x18\x19 \x01(\tB\x04\xe2A\x01\x03R\rdeploymentUrl\x120\n" +
+	"\x11is_latest_version\x18\x1a \x01(\bB\x04\xe2A\x01\x03R\x0fisLatestVersion\x12T\n" +
+	"\x15upgrade_required_time\x18\x1b \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\x13upgradeRequiredTime\x12@\n" +
+	"\x19storage_utilization_bytes\x18\x1c \x01(\x03B\x04\xe2A\x01\x03R\x17storageUtilizationBytes\x12V\n" +
+	"%is_storage_utilization_limit_exceeded\x18\x1d \x01(\bB\x04\xe2A\x01\x03R!isStorageUtilizationLimitExceeded\x12|\n" +
+	"\x1adeployment_diagnostic_data\x18\x1e \x01(\v28.google.cloud.oracledatabase.v1.DeploymentDiagnosticDataB\x04\xe2A\x01\x03R\x18deploymentDiagnosticData\x12g\n" +
+	"\x0fbackup_schedule\x18\x1f \x01(\v28.google.cloud.oracledatabase.v1.GoldengateBackupScheduleB\x04\xe2A\x01\x03R\x0ebackupSchedule\x12T\n" +
+	"\x15next_maintenance_time\x18  \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\x13nextMaintenanceTime\x12\x9f\x01\n" +
+	"\x1cnext_maintenance_action_type\x18! \x01(\x0e2X.google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.NextMaintenanceActionTypeB\x04\xe2A\x01\x03R\x19nextMaintenanceActionType\x12F\n" +
+	"\x1cnext_maintenance_description\x18\" \x01(\tB\x04\xe2A\x01\x03R\x1anextMaintenanceDescription\x12`\n" +
+	"\x1cogg_version_support_end_time\x18# \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\x18oggVersionSupportEndTime\x12P\n" +
+	"\vingress_ips\x18$ \x03(\v2).google.cloud.oracledatabase.v1.IngressIpB\x04\xe2A\x01\x03R\n" +
+	"ingressIps\x12\x8a\x01\n" +
+	"\x0fdeployment_role\x18% \x01(\x0e2[.google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.GoldengateDeploymentRoleTypeB\x04\xe2A\x01\x03R\x0edeploymentRole\x12[\n" +
+	"\x19last_backup_schedule_time\x18& \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\x16lastBackupScheduleTime\x12[\n" +
+	"\x19next_backup_schedule_time\x18' \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\x16nextBackupScheduleTime\x12J\n" +
+	"\x10role_change_time\x18( \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\x0eroleChangeTime\x12T\n" +
+	"\x05locks\x18) \x03(\v28.google.cloud.oracledatabase.v1.GoldengateDeploymentLockB\x04\xe2A\x01\x03R\x05locks\x12Y\n" +
 	"\n" +
-	"placements\x18* \x03(\v23.google.cloud.oracledatabase.v1.GoldengatePlacementB\x03\xe0A\x03R\n" +
+	"placements\x18* \x03(\v23.google.cloud.oracledatabase.v1.GoldengatePlacementB\x04\xe2A\x01\x03R\n" +
 	"placements\"\x99\x02\n" +
 	"\"GoldengateDeploymentLifecycleState\x125\n" +
 	"1GOLDENGATE_DEPLOYMENT_LIFECYCLE_STATE_UNSPECIFIED\x10\x00\x12\f\n" +
@@ -2513,117 +2595,123 @@ const file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_rawDesc = 
 	"\x1cGoldengateDeploymentRoleType\x12/\n" +
 	"+GOLDENGATE_DEPLOYMENT_ROLE_TYPE_UNSPECIFIED\x10\x00\x12\v\n" +
 	"\aPRIMARY\x10\x01\x12\v\n" +
-	"\aSTANDBY\x10\x02\"\xa1\x06\n" +
-	"\x17GoldengateOggDeployment\x12,\n" +
-	"\x0eadmin_password\x18\x03 \x01(\tB\x03\xe0A\x01H\x00R\radminPassword\x12z\n" +
+	"\aSTANDBY\x10\x02\"\xaa\x06\n" +
+	"\x17GoldengateOggDeployment\x12.\n" +
+	"\x0eadmin_password\x18\x03 \x01(\tB\x05\xe2A\x02\x01\x04H\x00R\radminPassword\x12y\n" +
 	"\x1dadmin_password_secret_version\x18\n" +
-	" \x01(\tB5\xe0A\x01\xe0A\x04\xfaA,\n" +
-	"*secretmanager.googleapis.com/SecretVersionH\x00R\x1aadminPasswordSecretVersion\x12#\n" +
+	" \x01(\tB4\xe2A\x02\x01\x04\xfaA,\n" +
+	"*secretmanager.googleapis.com/SecretVersionH\x00R\x1aadminPasswordSecretVersion\x12$\n" +
 	"\n" +
-	"deployment\x18\x01 \x01(\tB\x03\xe0A\x02R\n" +
-	"deployment\x12*\n" +
-	"\x0eadmin_username\x18\x02 \x01(\tB\x03\xe0A\x02R\radminUsername\x12$\n" +
-	"\vogg_version\x18\x04 \x01(\tB\x03\xe0A\x01R\n" +
-	"oggVersion\x12%\n" +
-	"\vcertificate\x18\x05 \x01(\tB\x03\xe0A\x03R\vcertificate\x12w\n" +
-	"\x10credential_store\x18\x06 \x01(\x0e2G.google.cloud.oracledatabase.v1.GoldengateOggDeployment.CredentialStoreB\x03\xe0A\x03R\x0fcredentialStore\x121\n" +
-	"\x12identity_domain_id\x18\a \x01(\tB\x03\xe0A\x03R\x10identityDomainId\x121\n" +
-	"\x12password_secret_id\x18\b \x01(\tB\x03\xe0A\x03R\x10passwordSecretId\x12r\n" +
-	"\x13group_roles_mapping\x18\t \x01(\v2=.google.cloud.oracledatabase.v1.GoldengateGroupToRolesMappingB\x03\xe0A\x03R\x11groupRolesMapping\"L\n" +
+	"deployment\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\n" +
+	"deployment\x12+\n" +
+	"\x0eadmin_username\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\radminUsername\x12%\n" +
+	"\vogg_version\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\n" +
+	"oggVersion\x12&\n" +
+	"\vcertificate\x18\x05 \x01(\tB\x04\xe2A\x01\x03R\vcertificate\x12x\n" +
+	"\x10credential_store\x18\x06 \x01(\x0e2G.google.cloud.oracledatabase.v1.GoldengateOggDeployment.CredentialStoreB\x04\xe2A\x01\x03R\x0fcredentialStore\x122\n" +
+	"\x12identity_domain_id\x18\a \x01(\tB\x04\xe2A\x01\x03R\x10identityDomainId\x122\n" +
+	"\x12password_secret_id\x18\b \x01(\tB\x04\xe2A\x01\x03R\x10passwordSecretId\x12s\n" +
+	"\x13group_roles_mapping\x18\t \x01(\v2=.google.cloud.oracledatabase.v1.GoldengateGroupToRolesMappingB\x04\xe2A\x01\x03R\x11groupRolesMapping\"L\n" +
 	"\x0fCredentialStore\x12 \n" +
 	"\x1cCREDENTIAL_STORE_UNSPECIFIED\x10\x00\x12\x0e\n" +
 	"\n" +
 	"GOLDENGATE\x10\x01\x12\a\n" +
 	"\x03IAM\x10\x02B\x1d\n" +
-	"\x1bdeployment_password_options\"p\n" +
-	"\x1bGoldengateMaintenanceWindow\x12-\n" +
-	"\x03day\x18\x01 \x01(\x0e2\x16.google.type.DayOfWeekB\x03\xe0A\x02R\x03day\x12\"\n" +
+	"\x1bdeployment_password_options\"r\n" +
+	"\x1bGoldengateMaintenanceWindow\x12.\n" +
+	"\x03day\x18\x01 \x01(\x0e2\x16.google.type.DayOfWeekB\x04\xe2A\x01\x02R\x03day\x12#\n" +
 	"\n" +
-	"start_hour\x18\x02 \x01(\x05B\x03\xe0A\x02R\tstartHour\"\xbb\x03\n" +
-	"\x1bGoldengateMaintenanceConfig\x12X\n" +
-	"'is_interim_release_auto_upgrade_enabled\x18\x01 \x01(\bB\x03\xe0A\x01R\"isInterimReleaseAutoUpgradeEnabled\x12Q\n" +
-	"#interim_release_upgrade_period_days\x18\x02 \x01(\x05B\x03\xe0A\x01R\x1finterimReleaseUpgradePeriodDays\x12O\n" +
-	"\"bundle_release_upgrade_period_days\x18\x03 \x01(\x05B\x03\xe0A\x01R\x1ebundleReleaseUpgradePeriodDays\x12M\n" +
-	"!major_release_upgrade_period_days\x18\x04 \x01(\x05B\x03\xe0A\x01R\x1dmajorReleaseUpgradePeriodDays\x12O\n" +
-	"\"security_patch_upgrade_period_days\x18\x05 \x01(\x05B\x03\xe0A\x01R\x1esecurityPatchUpgradePeriodDays\"\xf8\x03\n" +
-	"\x18DeploymentDiagnosticData\x12!\n" +
-	"\tnamespace\x18\x01 \x01(\tB\x03\xe0A\x03R\tnamespace\x12\x1b\n" +
-	"\x06bucket\x18\x02 \x01(\tB\x03\xe0A\x03R\x06bucket\x12\x1b\n" +
-	"\x06object\x18\x03 \x01(\tB\x03\xe0A\x03R\x06object\x12x\n" +
-	"\x10diagnostic_state\x18\x04 \x01(\x0e2H.google.cloud.oracledatabase.v1.DeploymentDiagnosticData.DiagnosticStateB\x03\xe0A\x03R\x0fdiagnosticState\x12S\n" +
-	"\x15diagnostic_start_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\x13diagnosticStartTime\x12O\n" +
-	"\x13diagnostic_end_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\x11diagnosticEndTime\"_\n" +
+	"start_hour\x18\x02 \x01(\x05B\x04\xe2A\x01\x02R\tstartHour\"\xc0\x03\n" +
+	"\x1bGoldengateMaintenanceConfig\x12Y\n" +
+	"'is_interim_release_auto_upgrade_enabled\x18\x01 \x01(\bB\x04\xe2A\x01\x01R\"isInterimReleaseAutoUpgradeEnabled\x12R\n" +
+	"#interim_release_upgrade_period_days\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\x1finterimReleaseUpgradePeriodDays\x12P\n" +
+	"\"bundle_release_upgrade_period_days\x18\x03 \x01(\x05B\x04\xe2A\x01\x01R\x1ebundleReleaseUpgradePeriodDays\x12N\n" +
+	"!major_release_upgrade_period_days\x18\x04 \x01(\x05B\x04\xe2A\x01\x01R\x1dmajorReleaseUpgradePeriodDays\x12P\n" +
+	"\"security_patch_upgrade_period_days\x18\x05 \x01(\x05B\x04\xe2A\x01\x01R\x1esecurityPatchUpgradePeriodDays\"\xfe\x03\n" +
+	"\x18DeploymentDiagnosticData\x12\"\n" +
+	"\tnamespace\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\tnamespace\x12\x1c\n" +
+	"\x06bucket\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\x06bucket\x12\x1c\n" +
+	"\x06object\x18\x03 \x01(\tB\x04\xe2A\x01\x03R\x06object\x12y\n" +
+	"\x10diagnostic_state\x18\x04 \x01(\x0e2H.google.cloud.oracledatabase.v1.DeploymentDiagnosticData.DiagnosticStateB\x04\xe2A\x01\x03R\x0fdiagnosticState\x12T\n" +
+	"\x15diagnostic_start_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\x13diagnosticStartTime\x12P\n" +
+	"\x13diagnostic_end_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\x11diagnosticEndTime\"_\n" +
 	"\x0fDiagnosticState\x12 \n" +
 	"\x1cDIAGNOSTIC_STATE_UNSPECIFIED\x10\x00\x12\x0f\n" +
 	"\vIN_PROGRESS\x10\x01\x12\r\n" +
 	"\tSUCCEEDED\x10\x02\x12\n" +
 	"\n" +
-	"\x06FAILED\x10\x03\"\x88\x04\n" +
-	"\x18GoldengateBackupSchedule\x12\x1b\n" +
-	"\x06bucket\x18\x01 \x01(\tB\x03\xe0A\x03R\x06bucket\x12*\n" +
-	"\x0ecompartment_id\x18\x02 \x01(\tB\x03\xe0A\x03R\rcompartmentId\x12\x94\x01\n" +
-	"\x1afrequency_backup_scheduled\x18\x03 \x01(\x0e2Q.google.cloud.oracledatabase.v1.GoldengateBackupSchedule.FrequencyBackupScheduledB\x03\xe0A\x03R\x18frequencyBackupScheduled\x12(\n" +
-	"\rmetadata_only\x18\x04 \x01(\bB\x03\xe0A\x03R\fmetadataOnly\x12!\n" +
-	"\tnamespace\x18\x05 \x01(\tB\x03\xe0A\x03R\tnamespace\x12S\n" +
-	"\x15backup_scheduled_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\x13backupScheduledTime\"j\n" +
+	"\x06FAILED\x10\x03\"\x8e\x04\n" +
+	"\x18GoldengateBackupSchedule\x12\x1c\n" +
+	"\x06bucket\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x06bucket\x12+\n" +
+	"\x0ecompartment_id\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\rcompartmentId\x12\x95\x01\n" +
+	"\x1afrequency_backup_scheduled\x18\x03 \x01(\x0e2Q.google.cloud.oracledatabase.v1.GoldengateBackupSchedule.FrequencyBackupScheduledB\x04\xe2A\x01\x03R\x18frequencyBackupScheduled\x12)\n" +
+	"\rmetadata_only\x18\x04 \x01(\bB\x04\xe2A\x01\x03R\fmetadataOnly\x12\"\n" +
+	"\tnamespace\x18\x05 \x01(\tB\x04\xe2A\x01\x03R\tnamespace\x12T\n" +
+	"\x15backup_scheduled_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\x13backupScheduledTime\"j\n" +
 	"\x18FrequencyBackupScheduled\x12*\n" +
 	"&FREQUENCY_BACKUP_SCHEDULED_UNSPECIFIED\x10\x00\x12\t\n" +
 	"\x05DAILY\x10\x01\x12\n" +
 	"\n" +
 	"\x06WEEKLY\x10\x02\x12\v\n" +
-	"\aMONTHLY\x10\x03\"F\n" +
-	"\tIngressIp\x129\n" +
-	"\x12ingress_ip_address\x18\x01 \x01(\tB\v\xe0A\x03\xe2\x8c\xcf\xd7\b\x02\b\x04R\x10ingressIpAddress\"\xf5\x02\n" +
-	"\x18GoldengateDeploymentLock\x12Z\n" +
-	"\x04type\x18\x01 \x01(\x0e2A.google.cloud.oracledatabase.v1.GoldengateDeploymentLock.LockTypeB\x03\xe0A\x03R\x04type\x12*\n" +
-	"\x0ecompartment_id\x18\x02 \x01(\tB\x03\xe0A\x03R\rcompartmentId\x123\n" +
-	"\x13related_resource_id\x18\x03 \x01(\tB\x03\xe0A\x03R\x11relatedResourceId\x12\x1d\n" +
-	"\amessage\x18\x04 \x01(\tB\x03\xe0A\x03R\amessage\x12@\n" +
-	"\vcreate_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
+	"\aMONTHLY\x10\x03\"G\n" +
+	"\tIngressIp\x12:\n" +
+	"\x12ingress_ip_address\x18\x01 \x01(\tB\f\xe2A\x01\x03\xe2\x8c\xcf\xd7\b\x02\b\x04R\x10ingressIpAddress\"\xfa\x02\n" +
+	"\x18GoldengateDeploymentLock\x12[\n" +
+	"\x04type\x18\x01 \x01(\x0e2A.google.cloud.oracledatabase.v1.GoldengateDeploymentLock.LockTypeB\x04\xe2A\x01\x03R\x04type\x12+\n" +
+	"\x0ecompartment_id\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\rcompartmentId\x124\n" +
+	"\x13related_resource_id\x18\x03 \x01(\tB\x04\xe2A\x01\x03R\x11relatedResourceId\x12\x1e\n" +
+	"\amessage\x18\x04 \x01(\tB\x04\xe2A\x01\x03R\amessage\x12A\n" +
+	"\vcreate_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
 	"createTime\";\n" +
 	"\bLockType\x12\x19\n" +
 	"\x15LOCK_TYPE_UNSPECIFIED\x10\x00\x12\b\n" +
 	"\x04FULL\x10\x01\x12\n" +
 	"\n" +
-	"\x06DELETE\x10\x02\"s\n" +
-	"\x13GoldengatePlacement\x124\n" +
-	"\x13availability_domain\x18\x01 \x01(\tB\x03\xe0A\x03R\x12availabilityDomain\x12&\n" +
-	"\ffault_domain\x18\x02 \x01(\tB\x03\xe0A\x03R\vfaultDomain\"\xe5\x01\n" +
-	"\x1dGoldengateGroupToRolesMapping\x12/\n" +
-	"\x11security_group_id\x18\x01 \x01(\tB\x03\xe0A\x03R\x0fsecurityGroupId\x129\n" +
-	"\x16administrator_group_id\x18\x02 \x01(\tB\x03\xe0A\x03R\x14administratorGroupId\x12/\n" +
-	"\x11operator_group_id\x18\x03 \x01(\tB\x03\xe0A\x03R\x0foperatorGroupId\x12'\n" +
-	"\ruser_group_id\x18\x04 \x01(\tB\x03\xe0A\x03R\vuserGroupId\"\xd2\x02\n" +
-	"!CreateGoldengateDeploymentRequest\x12R\n" +
-	"\x06parent\x18\x01 \x01(\tB:\xe0A\x02\xfaA4\x122oracledatabase.googleapis.com/GoldengateDeploymentR\x06parent\x12=\n" +
-	"\x18goldengate_deployment_id\x18\x02 \x01(\tB\x03\xe0A\x02R\x16goldengateDeploymentId\x12n\n" +
-	"\x15goldengate_deployment\x18\x03 \x01(\v24.google.cloud.oracledatabase.v1.GoldengateDeploymentB\x03\xe0A\x02R\x14goldengateDeployment\x12*\n" +
+	"\x06DELETE\x10\x02\"u\n" +
+	"\x13GoldengatePlacement\x125\n" +
+	"\x13availability_domain\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x12availabilityDomain\x12'\n" +
+	"\ffault_domain\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\vfaultDomain\"\xe9\x01\n" +
+	"\x1dGoldengateGroupToRolesMapping\x120\n" +
+	"\x11security_group_id\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x0fsecurityGroupId\x12:\n" +
+	"\x16administrator_group_id\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\x14administratorGroupId\x120\n" +
+	"\x11operator_group_id\x18\x03 \x01(\tB\x04\xe2A\x01\x03R\x0foperatorGroupId\x12(\n" +
+	"\ruser_group_id\x18\x04 \x01(\tB\x04\xe2A\x01\x03R\vuserGroupId\"\xd6\x02\n" +
+	"!CreateGoldengateDeploymentRequest\x12S\n" +
+	"\x06parent\x18\x01 \x01(\tB;\xe2A\x01\x02\xfaA4\x122oracledatabase.googleapis.com/GoldengateDeploymentR\x06parent\x12>\n" +
+	"\x18goldengate_deployment_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x16goldengateDeploymentId\x12o\n" +
+	"\x15goldengate_deployment\x18\x03 \x01(\v24.google.cloud.oracledatabase.v1.GoldengateDeploymentB\x04\xe2A\x01\x02R\x14goldengateDeployment\x12+\n" +
 	"\n" +
-	"request_id\x18\x04 \x01(\tB\v\xe0A\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\x9f\x01\n" +
-	"!DeleteGoldengateDeploymentRequest\x12N\n" +
-	"\x04name\x18\x01 \x01(\tB:\xe0A\x02\xfaA4\n" +
-	"2oracledatabase.googleapis.com/GoldengateDeploymentR\x04name\x12*\n" +
+	"request_id\x18\x04 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\x84\x02\n" +
+	"!UpdateGoldengateDeploymentRequest\x12A\n" +
+	"\vupdate_mask\x18\x01 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\n" +
+	"updateMask\x12o\n" +
+	"\x15goldengate_deployment\x18\x02 \x01(\v24.google.cloud.oracledatabase.v1.GoldengateDeploymentB\x04\xe2A\x01\x02R\x14goldengateDeployment\x12+\n" +
 	"\n" +
-	"request_id\x18\x02 \x01(\tB\v\xe0A\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"p\n" +
-	"\x1eGetGoldengateDeploymentRequest\x12N\n" +
-	"\x04name\x18\x01 \x01(\tB:\xe0A\x02\xfaA4\n" +
-	"2oracledatabase.googleapis.com/GoldengateDeploymentR\x04name\"\xf9\x01\n" +
-	" ListGoldengateDeploymentsRequest\x12R\n" +
-	"\x06parent\x18\x01 \x01(\tB:\xe0A\x02\xfaA4\x122oracledatabase.googleapis.com/GoldengateDeploymentR\x06parent\x12 \n" +
-	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xa1\x01\n" +
+	"!DeleteGoldengateDeploymentRequest\x12O\n" +
+	"\x04name\x18\x01 \x01(\tB;\xe2A\x01\x02\xfaA4\n" +
+	"2oracledatabase.googleapis.com/GoldengateDeploymentR\x04name\x12+\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\x12\x1b\n" +
-	"\x06filter\x18\x04 \x01(\tB\x03\xe0A\x01R\x06filter\x12\x1e\n" +
-	"\border_by\x18\x05 \x01(\tB\x03\xe0A\x01R\aorderBy\"\xdf\x01\n" +
+	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"q\n" +
+	"\x1eGetGoldengateDeploymentRequest\x12O\n" +
+	"\x04name\x18\x01 \x01(\tB;\xe2A\x01\x02\xfaA4\n" +
+	"2oracledatabase.googleapis.com/GoldengateDeploymentR\x04name\"\xfe\x01\n" +
+	" ListGoldengateDeploymentsRequest\x12S\n" +
+	"\x06parent\x18\x01 \x01(\tB;\xe2A\x01\x02\xfaA4\x122oracledatabase.googleapis.com/GoldengateDeploymentR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
+	"\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12\x1c\n" +
+	"\x06filter\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\x06filter\x12\x1f\n" +
+	"\border_by\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\aorderBy\"\xe0\x01\n" +
 	"!ListGoldengateDeploymentsResponse\x12k\n" +
 	"\x16goldengate_deployments\x18\x01 \x03(\v24.google.cloud.oracledatabase.v1.GoldengateDeploymentR\x15goldengateDeployments\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x12%\n" +
-	"\vunreachable\x18\x03 \x03(\tB\x03\xe0A\x01R\vunreachable\"q\n" +
-	"\x1fStopGoldengateDeploymentRequest\x12N\n" +
-	"\x04name\x18\x01 \x01(\tB:\xe0A\x02\xfaA4\n" +
-	"2oracledatabase.googleapis.com/GoldengateDeploymentR\x04name\"r\n" +
-	" StartGoldengateDeploymentRequest\x12N\n" +
-	"\x04name\x18\x01 \x01(\tB:\xe0A\x02\xfaA4\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x12&\n" +
+	"\vunreachable\x18\x03 \x03(\tB\x04\xe2A\x01\x01R\vunreachable\"r\n" +
+	"\x1fStopGoldengateDeploymentRequest\x12O\n" +
+	"\x04name\x18\x01 \x01(\tB;\xe2A\x01\x02\xfaA4\n" +
+	"2oracledatabase.googleapis.com/GoldengateDeploymentR\x04name\"s\n" +
+	" StartGoldengateDeploymentRequest\x12O\n" +
+	"\x04name\x18\x01 \x01(\tB;\xe2A\x01\x02\xfaA4\n" +
 	"2oracledatabase.googleapis.com/GoldengateDeploymentR\x04nameB\xf3\x01\n" +
 	"\"com.google.cloud.oracledatabase.v1B\x19GoldengateDeploymentProtoP\x01ZJcloud.google.com/go/oracledatabase/apiv1/oracledatabasepb;oracledatabasepb\xaa\x02\x1eGoogle.Cloud.OracleDatabase.V1\xca\x02\x1eGoogle\\Cloud\\OracleDatabase\\V1\xea\x02!Google::Cloud::OracleDatabase::V1b\x06proto3"
 
@@ -2640,7 +2728,7 @@ func file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_rawDescGZIP
 }
 
 var file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_enumTypes = make([]protoimpl.EnumInfo, 10)
-var file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_msgTypes = make([]protoimpl.MessageInfo, 19)
+var file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
 var file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_goTypes = []any{
 	(GoldengateDeploymentProperties_GoldengateDeploymentLifecycleState)(0),    // 0: google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.GoldengateDeploymentLifecycleState
 	(GoldengateDeploymentProperties_LicenseModel)(0),                          // 1: google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.LicenseModel
@@ -2664,20 +2752,22 @@ var file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_goTypes = []
 	(*GoldengatePlacement)(nil),                                               // 19: google.cloud.oracledatabase.v1.GoldengatePlacement
 	(*GoldengateGroupToRolesMapping)(nil),                                     // 20: google.cloud.oracledatabase.v1.GoldengateGroupToRolesMapping
 	(*CreateGoldengateDeploymentRequest)(nil),                                 // 21: google.cloud.oracledatabase.v1.CreateGoldengateDeploymentRequest
-	(*DeleteGoldengateDeploymentRequest)(nil),                                 // 22: google.cloud.oracledatabase.v1.DeleteGoldengateDeploymentRequest
-	(*GetGoldengateDeploymentRequest)(nil),                                    // 23: google.cloud.oracledatabase.v1.GetGoldengateDeploymentRequest
-	(*ListGoldengateDeploymentsRequest)(nil),                                  // 24: google.cloud.oracledatabase.v1.ListGoldengateDeploymentsRequest
-	(*ListGoldengateDeploymentsResponse)(nil),                                 // 25: google.cloud.oracledatabase.v1.ListGoldengateDeploymentsResponse
-	(*StopGoldengateDeploymentRequest)(nil),                                   // 26: google.cloud.oracledatabase.v1.StopGoldengateDeploymentRequest
-	(*StartGoldengateDeploymentRequest)(nil),                                  // 27: google.cloud.oracledatabase.v1.StartGoldengateDeploymentRequest
-	nil,                                                                       // 28: google.cloud.oracledatabase.v1.GoldengateDeployment.LabelsEntry
-	(*timestamppb.Timestamp)(nil),                                             // 29: google.protobuf.Timestamp
-	(dayofweek.DayOfWeek)(0),                                                  // 30: google.type.DayOfWeek
+	(*UpdateGoldengateDeploymentRequest)(nil),                                 // 22: google.cloud.oracledatabase.v1.UpdateGoldengateDeploymentRequest
+	(*DeleteGoldengateDeploymentRequest)(nil),                                 // 23: google.cloud.oracledatabase.v1.DeleteGoldengateDeploymentRequest
+	(*GetGoldengateDeploymentRequest)(nil),                                    // 24: google.cloud.oracledatabase.v1.GetGoldengateDeploymentRequest
+	(*ListGoldengateDeploymentsRequest)(nil),                                  // 25: google.cloud.oracledatabase.v1.ListGoldengateDeploymentsRequest
+	(*ListGoldengateDeploymentsResponse)(nil),                                 // 26: google.cloud.oracledatabase.v1.ListGoldengateDeploymentsResponse
+	(*StopGoldengateDeploymentRequest)(nil),                                   // 27: google.cloud.oracledatabase.v1.StopGoldengateDeploymentRequest
+	(*StartGoldengateDeploymentRequest)(nil),                                  // 28: google.cloud.oracledatabase.v1.StartGoldengateDeploymentRequest
+	nil,                                                                       // 29: google.cloud.oracledatabase.v1.GoldengateDeployment.LabelsEntry
+	(*timestamppb.Timestamp)(nil),                                             // 30: google.protobuf.Timestamp
+	(dayofweek.DayOfWeek)(0),                                                  // 31: google.type.DayOfWeek
+	(*fieldmaskpb.FieldMask)(nil),                                             // 32: google.protobuf.FieldMask
 }
 var file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_depIdxs = []int32{
 	11, // 0: google.cloud.oracledatabase.v1.GoldengateDeployment.properties:type_name -> google.cloud.oracledatabase.v1.GoldengateDeploymentProperties
-	28, // 1: google.cloud.oracledatabase.v1.GoldengateDeployment.labels:type_name -> google.cloud.oracledatabase.v1.GoldengateDeployment.LabelsEntry
-	29, // 2: google.cloud.oracledatabase.v1.GoldengateDeployment.create_time:type_name -> google.protobuf.Timestamp
+	29, // 1: google.cloud.oracledatabase.v1.GoldengateDeployment.labels:type_name -> google.cloud.oracledatabase.v1.GoldengateDeployment.LabelsEntry
+	30, // 2: google.cloud.oracledatabase.v1.GoldengateDeployment.create_time:type_name -> google.protobuf.Timestamp
 	0,  // 3: google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.lifecycle_state:type_name -> google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.GoldengateDeploymentLifecycleState
 	1,  // 4: google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.license_model:type_name -> google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.LicenseModel
 	12, // 5: google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.ogg_data:type_name -> google.cloud.oracledatabase.v1.GoldengateOggDeployment
@@ -2685,37 +2775,39 @@ var file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_depIdxs = []
 	14, // 7: google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.maintenance_config:type_name -> google.cloud.oracledatabase.v1.GoldengateMaintenanceConfig
 	2,  // 8: google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.lifecycle_sub_state:type_name -> google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.GoldengateDeploymentLifecycleSubState
 	3,  // 9: google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.category:type_name -> google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.GoldengateDeploymentCategory
-	29, // 10: google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.update_time:type_name -> google.protobuf.Timestamp
-	29, // 11: google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.upgrade_required_time:type_name -> google.protobuf.Timestamp
+	30, // 10: google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.update_time:type_name -> google.protobuf.Timestamp
+	30, // 11: google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.upgrade_required_time:type_name -> google.protobuf.Timestamp
 	15, // 12: google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.deployment_diagnostic_data:type_name -> google.cloud.oracledatabase.v1.DeploymentDiagnosticData
 	16, // 13: google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.backup_schedule:type_name -> google.cloud.oracledatabase.v1.GoldengateBackupSchedule
-	29, // 14: google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.next_maintenance_time:type_name -> google.protobuf.Timestamp
+	30, // 14: google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.next_maintenance_time:type_name -> google.protobuf.Timestamp
 	4,  // 15: google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.next_maintenance_action_type:type_name -> google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.NextMaintenanceActionType
-	29, // 16: google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.ogg_version_support_end_time:type_name -> google.protobuf.Timestamp
+	30, // 16: google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.ogg_version_support_end_time:type_name -> google.protobuf.Timestamp
 	17, // 17: google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.ingress_ips:type_name -> google.cloud.oracledatabase.v1.IngressIp
 	5,  // 18: google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.deployment_role:type_name -> google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.GoldengateDeploymentRoleType
-	29, // 19: google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.last_backup_schedule_time:type_name -> google.protobuf.Timestamp
-	29, // 20: google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.next_backup_schedule_time:type_name -> google.protobuf.Timestamp
-	29, // 21: google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.role_change_time:type_name -> google.protobuf.Timestamp
+	30, // 19: google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.last_backup_schedule_time:type_name -> google.protobuf.Timestamp
+	30, // 20: google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.next_backup_schedule_time:type_name -> google.protobuf.Timestamp
+	30, // 21: google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.role_change_time:type_name -> google.protobuf.Timestamp
 	18, // 22: google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.locks:type_name -> google.cloud.oracledatabase.v1.GoldengateDeploymentLock
 	19, // 23: google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.placements:type_name -> google.cloud.oracledatabase.v1.GoldengatePlacement
 	6,  // 24: google.cloud.oracledatabase.v1.GoldengateOggDeployment.credential_store:type_name -> google.cloud.oracledatabase.v1.GoldengateOggDeployment.CredentialStore
 	20, // 25: google.cloud.oracledatabase.v1.GoldengateOggDeployment.group_roles_mapping:type_name -> google.cloud.oracledatabase.v1.GoldengateGroupToRolesMapping
-	30, // 26: google.cloud.oracledatabase.v1.GoldengateMaintenanceWindow.day:type_name -> google.type.DayOfWeek
+	31, // 26: google.cloud.oracledatabase.v1.GoldengateMaintenanceWindow.day:type_name -> google.type.DayOfWeek
 	7,  // 27: google.cloud.oracledatabase.v1.DeploymentDiagnosticData.diagnostic_state:type_name -> google.cloud.oracledatabase.v1.DeploymentDiagnosticData.DiagnosticState
-	29, // 28: google.cloud.oracledatabase.v1.DeploymentDiagnosticData.diagnostic_start_time:type_name -> google.protobuf.Timestamp
-	29, // 29: google.cloud.oracledatabase.v1.DeploymentDiagnosticData.diagnostic_end_time:type_name -> google.protobuf.Timestamp
+	30, // 28: google.cloud.oracledatabase.v1.DeploymentDiagnosticData.diagnostic_start_time:type_name -> google.protobuf.Timestamp
+	30, // 29: google.cloud.oracledatabase.v1.DeploymentDiagnosticData.diagnostic_end_time:type_name -> google.protobuf.Timestamp
 	8,  // 30: google.cloud.oracledatabase.v1.GoldengateBackupSchedule.frequency_backup_scheduled:type_name -> google.cloud.oracledatabase.v1.GoldengateBackupSchedule.FrequencyBackupScheduled
-	29, // 31: google.cloud.oracledatabase.v1.GoldengateBackupSchedule.backup_scheduled_time:type_name -> google.protobuf.Timestamp
+	30, // 31: google.cloud.oracledatabase.v1.GoldengateBackupSchedule.backup_scheduled_time:type_name -> google.protobuf.Timestamp
 	9,  // 32: google.cloud.oracledatabase.v1.GoldengateDeploymentLock.type:type_name -> google.cloud.oracledatabase.v1.GoldengateDeploymentLock.LockType
-	29, // 33: google.cloud.oracledatabase.v1.GoldengateDeploymentLock.create_time:type_name -> google.protobuf.Timestamp
+	30, // 33: google.cloud.oracledatabase.v1.GoldengateDeploymentLock.create_time:type_name -> google.protobuf.Timestamp
 	10, // 34: google.cloud.oracledatabase.v1.CreateGoldengateDeploymentRequest.goldengate_deployment:type_name -> google.cloud.oracledatabase.v1.GoldengateDeployment
-	10, // 35: google.cloud.oracledatabase.v1.ListGoldengateDeploymentsResponse.goldengate_deployments:type_name -> google.cloud.oracledatabase.v1.GoldengateDeployment
-	36, // [36:36] is the sub-list for method output_type
-	36, // [36:36] is the sub-list for method input_type
-	36, // [36:36] is the sub-list for extension type_name
-	36, // [36:36] is the sub-list for extension extendee
-	0,  // [0:36] is the sub-list for field type_name
+	32, // 35: google.cloud.oracledatabase.v1.UpdateGoldengateDeploymentRequest.update_mask:type_name -> google.protobuf.FieldMask
+	10, // 36: google.cloud.oracledatabase.v1.UpdateGoldengateDeploymentRequest.goldengate_deployment:type_name -> google.cloud.oracledatabase.v1.GoldengateDeployment
+	10, // 37: google.cloud.oracledatabase.v1.ListGoldengateDeploymentsResponse.goldengate_deployments:type_name -> google.cloud.oracledatabase.v1.GoldengateDeployment
+	38, // [38:38] is the sub-list for method output_type
+	38, // [38:38] is the sub-list for method input_type
+	38, // [38:38] is the sub-list for extension type_name
+	38, // [38:38] is the sub-list for extension extendee
+	0,  // [0:38] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_init() }
@@ -2733,7 +2825,7 @@ func file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_rawDesc), len(file_google_cloud_oracledatabase_v1_goldengate_deployment_proto_rawDesc)),
 			NumEnums:      10,
-			NumMessages:   19,
+			NumMessages:   20,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

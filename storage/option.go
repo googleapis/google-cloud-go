@@ -22,17 +22,30 @@ import (
 	"cloud.google.com/go/storage/experimental"
 	storageinternal "cloud.google.com/go/storage/internal"
 	"go.opentelemetry.io/otel/sdk/metric"
+	"go.opentelemetry.io/otel/sdk/resource"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
 )
 
 const (
-	dynamicReadReqIncreaseRateEnv     = "DYNAMIC_READ_REQ_INCREASE_RATE"
-	dynamicReadReqInitialTimeoutEnv   = "DYNAMIC_READ_REQ_INITIAL_TIMEOUT"
-	defaultDynamicReadReqIncreaseRate = 15.0
-	defaultDynamicReqdReqMaxTimeout   = 1 * time.Hour
-	defaultDynamicReadReqMinTimeout   = 500 * time.Millisecond
-	defaultTargetPercentile           = 0.99
+	dynamicReadReqIncreaseRateEnv   = "DYNAMIC_READ_REQ_INCREASE_RATE"
+	dynamicReadReqInitialTimeoutEnv = "DYNAMIC_READ_REQ_INITIAL_TIMEOUT"
+	// storageDisableHTTPMidStreamReadStallVar is a temporary, undocumented
+	// internal rollback switch read once in NewClient and parsed with
+	// strconv.ParseBool (defaulting to false when empty or unparseable). When
+	// true, it disables mid-stream HTTP XML read stall detection along with
+	// shared readerRetryState and known-length EOF handling. It does not affect
+	// initial-response stall timeouts or gRPC reads, and is intended to be
+	// removed after rollout soak.
+	storageDisableHTTPMidStreamReadStallVar = "GOOGLE_CLOUD_GO_STORAGE_DISABLE_HTTP_MIDSTREAM_READ_STALL"
+	defaultDynamicReadReqIncreaseRate       = 15.0
+	defaultDynamicReqdReqMaxTimeout         = 1 * time.Hour
+	// defaultDynamicReadBodyMaxTimeout caps the body abort threshold and falls
+	// back to defaultDynamicReqdReqMaxTimeout when Min is at least
+	// defaultDynamicReadBodyMaxTimeout / defaultStallTimeoutMultiplier.
+	defaultDynamicReadBodyMaxTimeout = 20 * time.Minute
+	defaultDynamicReadReqMinTimeout  = 500 * time.Millisecond
+	defaultTargetPercentile          = 0.99
 )
 
 func init() {
@@ -41,10 +54,12 @@ func init() {
 	storageinternal.WithMetricInterval = withMetricInterval
 	storageinternal.WithMeterProvider = withMeterProvider
 	storageinternal.WithReadStallTimeout = withReadStallTimeout
-	storageinternal.WithGRPCBidiReads = withGRPCBidiReads
-	storageinternal.WithZonalBucketAPIs = withZonalBucketAPIs
 	storageinternal.WithDirectConnectivityEnforced = withDirectConnectivityEnforced
+	storageinternal.WithDirectPathXdsOverInterconnect = withDirectPathXdsOverInterconnect
 	storageinternal.WithOtelMetrics = withOtelMetrics
+	storageinternal.WithOtelDebugMetrics = withOtelDebugMetrics
+	storageinternal.WithBufferPool = withBufferPool
+	storageinternal.WithGRPCKeepalive = withGRPCKeepalive
 }
 
 // getDynamicReadReqIncreaseRateFromEnv returns the value set in the env variable.
@@ -77,20 +92,33 @@ func getDynamicReadReqInitialTimeoutSecFromEnv(defaultVal time.Duration) time.Du
 	return val
 }
 
+// isHTTPMidStreamReadStallDisabled reports whether mid-stream HTTP XML read
+// stall detection is disabled via storageDisableHTTPMidStreamReadStallVar.
+func isHTTPMidStreamReadStallDisabled() bool {
+	disabled, _ := strconv.ParseBool(os.Getenv(storageDisableHTTPMidStreamReadStallVar))
+	return disabled
+}
+
 // set through storageClientOptions.
 type storageConfig struct {
 	useJSONforReads        bool
 	readAPIWasSet          bool
 	disableClientMetrics   bool
 	enableOtelMetrics      bool
+	enableOtelDebugMetrics bool
 	metricExporter         *metric.Exporter
 	metricInterval         time.Duration
 	meterProvider          *metric.MeterProvider
 	manualReader           *metric.ManualReader
+	monitoringOpts         []option.ClientOption
+	gcmExportOK            bool
+	resourceOpts           []resource.Option // used by tests
 	readStallTimeoutConfig *experimental.ReadStallTimeoutConfig
 	grpcBidiReads          bool
 	grpcAppendableUploads  bool
 	grpcDirectPathEnforced bool
+	bufferPool             experimental.BufferPool
+	grpcKeepalive          *experimental.GRPCKeepaliveConfig
 }
 
 // newStorageConfig generates a new storageConfig with all the given
@@ -103,6 +131,10 @@ func newStorageConfig(opts ...option.ClientOption) storageConfig {
 		}
 	}
 	return conf
+}
+
+func (c *storageConfig) hasCustomMetricExporter() bool {
+	return c.metricExporter != nil && *c.metricExporter != nil
 }
 
 // A storageClientOption is an option for a Google Storage client.
@@ -121,6 +153,10 @@ type withDirectPathEnforced struct {
 
 func (w *withDirectPathEnforced) ApplyStorageOpt(c *storageConfig) {
 	c.grpcDirectPathEnforced = true
+}
+
+func withDirectPathXdsOverInterconnect() option.ClientOption {
+	return internaloption.EnableDirectPathXdsOverInterconnect()
 }
 
 // WithJSONReads is an option that may be passed to [NewClient].
@@ -243,20 +279,8 @@ func (w *withTestMetricReaderConfig) ApplyStorageOpt(c *storageConfig) {
 	c.manualReader = w.metricReader
 }
 
-// WithReadStallTimeout is an option that may be passed to [NewClient].
-// It enables the client to retry the stalled read request, happens as part of
-// storage.Reader creation. As the name suggest, timeout is adjusted dynamically
-// based on past observed read-req latencies.
-//
-// This is only supported for the read operation and that too for http(XML) client.
-// Grpc read-operation will be supported soon.
+// withReadStallTimeout implements [experimental.WithReadStallTimeout].
 func withReadStallTimeout(rstc *experimental.ReadStallTimeoutConfig) option.ClientOption {
-	// TODO (raj-prince): To keep separate dynamicDelay instance for different BucketHandle.
-	// Currently, dynamicTimeout is kept at the client and hence shared across all the
-	// BucketHandle, which is not the ideal state. As latency depends on location of VM
-	// and Bucket, and read latency of different buckets may lie in different range.
-	// Hence having a separate dynamicTimeout instance at BucketHandle level will
-	// be better
 	if rstc.Min == time.Duration(0) {
 		rstc.Min = defaultDynamicReadReqMinTimeout
 	}
@@ -277,7 +301,15 @@ func (wrstc *withReadStallTimeoutConfig) ApplyStorageOpt(config *storageConfig) 
 	config.readStallTimeoutConfig = wrstc.readStallTimeoutConfig
 }
 
-func withGRPCBidiReads() option.ClientOption {
+// WithGRPCBidiReads provides an [option.ClientOption] that may be passed to
+// [NewGRPCClient].
+//
+// It instructs the client to use the bi-directional gRPC API for all standard object
+// downloads. Additionally, this option is strictly required to use the
+// [MultiRangeDownloader] surface.
+//
+// Note: This option is exclusively supported for gRPC clients.
+func WithGRPCBidiReads() option.ClientOption {
 	return &withGRPCBidiReadsConfig{}
 }
 
@@ -289,18 +321,36 @@ func (w *withGRPCBidiReadsConfig) ApplyStorageOpt(config *storageConfig) {
 	config.grpcBidiReads = true
 }
 
-func withZonalBucketAPIs() option.ClientOption {
-	return &withZonalBucketAPIsConfig{}
+// WithAppendableUploads provides an [option.ClientOption] that may be passed to
+// [NewGRPCClient].
+//
+// It enables the client to use appendable object semantics for uploads by default.
+//
+// Note: This option is exclusively supported for gRPC clients.
+func WithAppendableUploads() option.ClientOption {
+	return &withGRPCAppendableUploadsConfig{}
 }
 
-type withZonalBucketAPIsConfig struct {
+type withGRPCAppendableUploadsConfig struct {
 	internaloption.EmbeddableAdapter
 }
 
-func (w *withZonalBucketAPIsConfig) ApplyStorageOpt(config *storageConfig) {
-	// Use both appendable upload semantics and bidi reads.
+func (w *withGRPCAppendableUploadsConfig) ApplyStorageOpt(config *storageConfig) {
 	config.grpcAppendableUploads = true
-	config.grpcBidiReads = true
+}
+
+// withGRPCKeepalive is the implementation of experimental.WithGRPCKeepalive.
+func withGRPCKeepalive(cfg experimental.GRPCKeepaliveConfig) option.ClientOption {
+	return &withGRPCKeepaliveConfig{cfg: cfg}
+}
+
+type withGRPCKeepaliveConfig struct {
+	internaloption.EmbeddableAdapter
+	cfg experimental.GRPCKeepaliveConfig
+}
+
+func (w *withGRPCKeepaliveConfig) ApplyStorageOpt(config *storageConfig) {
+	config.grpcKeepalive = &w.cfg
 }
 
 func withOtelMetrics() option.ClientOption {
@@ -313,4 +363,33 @@ type withOtelMetricsConfig struct {
 
 func (w *withOtelMetricsConfig) ApplyStorageOpt(c *storageConfig) {
 	c.enableOtelMetrics = true
+}
+
+func withOtelDebugMetrics() option.ClientOption {
+	return &withOtelDebugMetricsConfig{}
+}
+
+type withOtelDebugMetricsConfig struct {
+	internaloption.EmbeddableAdapter
+}
+
+func (w *withOtelDebugMetricsConfig) ApplyStorageOpt(c *storageConfig) {
+	c.enableOtelDebugMetrics = true
+}
+
+// withBufferPool sets the buffer pool used to allocate memory for parallel
+// uploads. It backs [cloud.google.com/go/storage/experimental.WithBufferPool].
+//
+// This option is not supported at the moment.
+func withBufferPool(pool experimental.BufferPool) option.ClientOption {
+	return &withBufferPoolConfig{pool: pool}
+}
+
+type withBufferPoolConfig struct {
+	internaloption.EmbeddableAdapter
+	pool experimental.BufferPool
+}
+
+func (w *withBufferPoolConfig) ApplyStorageOpt(c *storageConfig) {
+	c.bufferPool = w.pool
 }

@@ -368,6 +368,45 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.GetMigrationSubtask = append(client.CallOptions.GetMigrationSubtask, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListMigrationSubtasks = append(client.CallOptions.ListMigrationSubtasks, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "bigquerymigration",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/bigquery/migration/apiv2alpha",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "bigquerymigration.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateMigrationWorkflow = append(client.CallOptions.CreateMigrationWorkflow, gax.WithClientTracing(tracing))
+		client.CallOptions.GetMigrationWorkflow = append(client.CallOptions.GetMigrationWorkflow, gax.WithClientTracing(tracing))
+		client.CallOptions.ListMigrationWorkflows = append(client.CallOptions.ListMigrationWorkflows, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteMigrationWorkflow = append(client.CallOptions.DeleteMigrationWorkflow, gax.WithClientTracing(tracing))
+		client.CallOptions.StartMigrationWorkflow = append(client.CallOptions.StartMigrationWorkflow, gax.WithClientTracing(tracing))
+		client.CallOptions.GetMigrationSubtask = append(client.CallOptions.GetMigrationSubtask, gax.WithClientTracing(tracing))
+		client.CallOptions.ListMigrationSubtasks = append(client.CallOptions.ListMigrationSubtasks, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "bigquerymigration",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/bigquery/migration/apiv2alpha",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "bigquerymigration.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateMigrationWorkflow = append(client.CallOptions.CreateMigrationWorkflow, gax.WithClientLogging(logging))
+		client.CallOptions.GetMigrationWorkflow = append(client.CallOptions.GetMigrationWorkflow, gax.WithClientLogging(logging))
+		client.CallOptions.ListMigrationWorkflows = append(client.CallOptions.ListMigrationWorkflows, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteMigrationWorkflow = append(client.CallOptions.DeleteMigrationWorkflow, gax.WithClientLogging(logging))
+		client.CallOptions.StartMigrationWorkflow = append(client.CallOptions.StartMigrationWorkflow, gax.WithClientLogging(logging))
+		client.CallOptions.GetMigrationSubtask = append(client.CallOptions.GetMigrationSubtask, gax.WithClientLogging(logging))
+		client.CallOptions.ListMigrationSubtasks = append(client.CallOptions.ListMigrationSubtasks, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -436,11 +475,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -457,16 +496,56 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateMigrationWorkflow = append(callOpts.CreateMigrationWorkflow, gax.WithClientMetrics(metrics))
-		callOpts.GetMigrationWorkflow = append(callOpts.GetMigrationWorkflow, gax.WithClientMetrics(metrics))
-		callOpts.ListMigrationWorkflows = append(callOpts.ListMigrationWorkflows, gax.WithClientMetrics(metrics))
-		callOpts.DeleteMigrationWorkflow = append(callOpts.DeleteMigrationWorkflow, gax.WithClientMetrics(metrics))
-		callOpts.StartMigrationWorkflow = append(callOpts.StartMigrationWorkflow, gax.WithClientMetrics(metrics))
-		callOpts.GetMigrationSubtask = append(callOpts.GetMigrationSubtask, gax.WithClientMetrics(metrics))
-		callOpts.ListMigrationSubtasks = append(callOpts.ListMigrationSubtasks, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateMigrationWorkflow = append(client.CallOptions.CreateMigrationWorkflow, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetMigrationWorkflow = append(client.CallOptions.GetMigrationWorkflow, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListMigrationWorkflows = append(client.CallOptions.ListMigrationWorkflows, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteMigrationWorkflow = append(client.CallOptions.DeleteMigrationWorkflow, gax.WithClientMetrics(metrics))
+		client.CallOptions.StartMigrationWorkflow = append(client.CallOptions.StartMigrationWorkflow, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetMigrationSubtask = append(client.CallOptions.GetMigrationSubtask, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListMigrationSubtasks = append(client.CallOptions.ListMigrationSubtasks, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "bigquerymigration",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/bigquery/migration/apiv2alpha",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "bigquerymigration.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateMigrationWorkflow = append(client.CallOptions.CreateMigrationWorkflow, gax.WithClientTracing(tracing))
+		client.CallOptions.GetMigrationWorkflow = append(client.CallOptions.GetMigrationWorkflow, gax.WithClientTracing(tracing))
+		client.CallOptions.ListMigrationWorkflows = append(client.CallOptions.ListMigrationWorkflows, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteMigrationWorkflow = append(client.CallOptions.DeleteMigrationWorkflow, gax.WithClientTracing(tracing))
+		client.CallOptions.StartMigrationWorkflow = append(client.CallOptions.StartMigrationWorkflow, gax.WithClientTracing(tracing))
+		client.CallOptions.GetMigrationSubtask = append(client.CallOptions.GetMigrationSubtask, gax.WithClientTracing(tracing))
+		client.CallOptions.ListMigrationSubtasks = append(client.CallOptions.ListMigrationSubtasks, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "bigquerymigration",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/bigquery/migration/apiv2alpha",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "bigquerymigration.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateMigrationWorkflow = append(client.CallOptions.CreateMigrationWorkflow, gax.WithClientLogging(logging))
+		client.CallOptions.GetMigrationWorkflow = append(client.CallOptions.GetMigrationWorkflow, gax.WithClientLogging(logging))
+		client.CallOptions.ListMigrationWorkflows = append(client.CallOptions.ListMigrationWorkflows, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteMigrationWorkflow = append(client.CallOptions.DeleteMigrationWorkflow, gax.WithClientLogging(logging))
+		client.CallOptions.StartMigrationWorkflow = append(client.CallOptions.StartMigrationWorkflow, gax.WithClientLogging(logging))
+		client.CallOptions.GetMigrationSubtask = append(client.CallOptions.GetMigrationSubtask, gax.WithClientLogging(logging))
+		client.CallOptions.ListMigrationSubtasks = append(client.CallOptions.ListMigrationSubtasks, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -511,9 +590,6 @@ func (c *gRPCClient) CreateMigrationWorkflow(ctx context.Context, req *migration
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerymigration.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.migration.v2alpha.MigrationService/CreateMigrationWorkflow")
 	}
@@ -535,9 +611,6 @@ func (c *gRPCClient) GetMigrationWorkflow(ctx context.Context, req *migrationpb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerymigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.migration.v2alpha.MigrationService/GetMigrationWorkflow")
 	}
@@ -559,9 +632,6 @@ func (c *gRPCClient) ListMigrationWorkflows(ctx context.Context, req *migrationp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerymigration.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.migration.v2alpha.MigrationService/ListMigrationWorkflows")
 	}
@@ -611,9 +681,6 @@ func (c *gRPCClient) DeleteMigrationWorkflow(ctx context.Context, req *migration
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerymigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.migration.v2alpha.MigrationService/DeleteMigrationWorkflow")
 	}
@@ -631,9 +698,6 @@ func (c *gRPCClient) StartMigrationWorkflow(ctx context.Context, req *migrationp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerymigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.migration.v2alpha.MigrationService/StartMigrationWorkflow")
 	}
@@ -651,9 +715,6 @@ func (c *gRPCClient) GetMigrationSubtask(ctx context.Context, req *migrationpb.G
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerymigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.migration.v2alpha.MigrationService/GetMigrationSubtask")
 	}
@@ -675,9 +736,6 @@ func (c *gRPCClient) ListMigrationSubtasks(ctx context.Context, req *migrationpb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerymigration.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.migration.v2alpha.MigrationService/ListMigrationSubtasks")
 	}
@@ -735,6 +793,11 @@ func (c *restClient) CreateMigrationWorkflow(ctx context.Context, req *migration
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2alpha/%v/workflows", req.GetParent())
 
 	// Build HTTP headers from client and context metadata.
@@ -743,9 +806,6 @@ func (c *restClient) CreateMigrationWorkflow(ctx context.Context, req *migration
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerymigration.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.migration.v2alpha.MigrationService/CreateMigrationWorkflow")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2alpha/{parent=projects/*/locations/*}/workflows")
@@ -787,6 +847,11 @@ func (c *restClient) GetMigrationWorkflow(ctx context.Context, req *migrationpb.
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2alpha/%v", req.GetName())
 
 	params := url.Values{}
@@ -806,9 +871,6 @@ func (c *restClient) GetMigrationWorkflow(ctx context.Context, req *migrationpb.
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerymigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.migration.v2alpha.MigrationService/GetMigrationWorkflow")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2alpha/{name=projects/*/locations/*/workflows/*}")
@@ -846,6 +908,11 @@ func (c *restClient) GetMigrationWorkflow(ctx context.Context, req *migrationpb.
 
 // ListMigrationWorkflows lists previously created migration workflow.
 func (c *restClient) ListMigrationWorkflows(ctx context.Context, req *migrationpb.ListMigrationWorkflowsRequest, opts ...gax.CallOption) *MigrationWorkflowIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.migration.v2alpha.MigrationService/ListMigrationWorkflows")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2alpha/{parent=projects/*/locations/*}/workflows")
+	}
+	opts = append((*c.CallOptions).ListMigrationWorkflows[0:len((*c.CallOptions).ListMigrationWorkflows):len((*c.CallOptions).ListMigrationWorkflows)], opts...)
 	it := &MigrationWorkflowIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -861,6 +928,11 @@ func (c *restClient) ListMigrationWorkflows(ctx context.Context, req *migrationp
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v2alpha/%v/workflows", req.GetParent())
@@ -883,7 +955,10 @@ func (c *restClient) ListMigrationWorkflows(ctx context.Context, req *migrationp
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -893,6 +968,7 @@ func (c *restClient) ListMigrationWorkflows(ctx context.Context, req *migrationp
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListMigrationWorkflows")
@@ -934,6 +1010,11 @@ func (c *restClient) DeleteMigrationWorkflow(ctx context.Context, req *migration
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2alpha/%v", req.GetName())
 
 	// Build HTTP headers from client and context metadata.
@@ -942,13 +1023,11 @@ func (c *restClient) DeleteMigrationWorkflow(ctx context.Context, req *migration
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerymigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.migration.v2alpha.MigrationService/DeleteMigrationWorkflow")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2alpha/{name=projects/*/locations/*/workflows/*}")
 	}
+	opts = append((*c.CallOptions).DeleteMigrationWorkflow[0:len((*c.CallOptions).DeleteMigrationWorkflow):len((*c.CallOptions).DeleteMigrationWorkflow)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -980,6 +1059,11 @@ func (c *restClient) StartMigrationWorkflow(ctx context.Context, req *migrationp
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2alpha/%v:start", req.GetName())
 
 	// Build HTTP headers from client and context metadata.
@@ -988,13 +1072,11 @@ func (c *restClient) StartMigrationWorkflow(ctx context.Context, req *migrationp
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerymigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.migration.v2alpha.MigrationService/StartMigrationWorkflow")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2alpha/{name=projects/*/locations/*/workflows/*}:start")
 	}
+	opts = append((*c.CallOptions).StartMigrationWorkflow[0:len((*c.CallOptions).StartMigrationWorkflow):len((*c.CallOptions).StartMigrationWorkflow)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1017,6 +1099,11 @@ func (c *restClient) GetMigrationSubtask(ctx context.Context, req *migrationpb.G
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2alpha/%v", req.GetName())
 
 	params := url.Values{}
@@ -1036,9 +1123,6 @@ func (c *restClient) GetMigrationSubtask(ctx context.Context, req *migrationpb.G
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//bigquerymigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.migration.v2alpha.MigrationService/GetMigrationSubtask")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2alpha/{name=projects/*/locations/*/workflows/*/subtasks/*}")
@@ -1076,6 +1160,11 @@ func (c *restClient) GetMigrationSubtask(ctx context.Context, req *migrationpb.G
 
 // ListMigrationSubtasks lists previously created migration subtasks.
 func (c *restClient) ListMigrationSubtasks(ctx context.Context, req *migrationpb.ListMigrationSubtasksRequest, opts ...gax.CallOption) *MigrationSubtaskIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.migration.v2alpha.MigrationService/ListMigrationSubtasks")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2alpha/{parent=projects/*/locations/*/workflows/*}/subtasks")
+	}
+	opts = append((*c.CallOptions).ListMigrationSubtasks[0:len((*c.CallOptions).ListMigrationSubtasks):len((*c.CallOptions).ListMigrationSubtasks)], opts...)
 	it := &MigrationSubtaskIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1091,6 +1180,11 @@ func (c *restClient) ListMigrationSubtasks(ctx context.Context, req *migrationpb
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v2alpha/%v/subtasks", req.GetParent())
@@ -1116,7 +1210,10 @@ func (c *restClient) ListMigrationSubtasks(ctx context.Context, req *migrationpb
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1126,6 +1223,7 @@ func (c *restClient) ListMigrationSubtasks(ctx context.Context, req *migrationpb
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListMigrationSubtasks")

@@ -198,18 +198,18 @@ var File_google_cloud_aiplatform_v1beta1_context_proto protoreflect.FileDescript
 
 const file_google_cloud_aiplatform_v1beta1_context_proto_rawDesc = "" +
 	"\n" +
-	"-google/cloud/aiplatform/v1beta1/context.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe0\x05\n" +
-	"\aContext\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x05R\x04name\x12!\n" +
+	"-google/cloud/aiplatform/v1beta1/context.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe4\x05\n" +
+	"\aContext\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x05R\x04name\x12!\n" +
 	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\x12\x12\n" +
 	"\x04etag\x18\b \x01(\tR\x04etag\x12L\n" +
-	"\x06labels\x18\t \x03(\v24.google.cloud.aiplatform.v1beta1.Context.LabelsEntryR\x06labels\x12@\n" +
+	"\x06labels\x18\t \x03(\v24.google.cloud.aiplatform.v1beta1.Context.LabelsEntryR\x06labels\x12A\n" +
 	"\vcreate_time\x18\n" +
-	" \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\v \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12R\n" +
-	"\x0fparent_contexts\x18\f \x03(\tB)\xe0A\x03\xfaA#\n" +
+	" \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\v \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12S\n" +
+	"\x0fparent_contexts\x18\f \x03(\tB*\xe2A\x01\x03\xfaA#\n" +
 	"!aiplatform.googleapis.com/ContextR\x0eparentContexts\x12!\n" +
 	"\fschema_title\x18\r \x01(\tR\vschemaTitle\x12%\n" +
 	"\x0eschema_version\x18\x0e \x01(\tR\rschemaVersion\x123\n" +

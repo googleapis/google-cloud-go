@@ -451,9 +451,9 @@ type ModelMonitoringStatsDataPoint_TypedValue_DistributionDataValue struct {
 	Distribution *structpb.Value `protobuf:"bytes,1,opt,name=distribution,proto3" json:"distribution,omitempty"`
 	// Distribution distance deviation from the current dataset's statistics
 	// to baseline dataset's statistics.
-	//   - For categorical feature, the distribution distance is calculated
+	//   * For categorical feature, the distribution distance is calculated
 	//     by L-inifinity norm or Jensen–Shannon divergence.
-	//   - For numerical feature, the distribution distance is calculated by
+	//   * For numerical feature, the distribution distance is calculated by
 	//     Jensen–Shannon divergence.
 	DistributionDeviation float64 `protobuf:"fixed64,2,opt,name=distribution_deviation,json=distributionDeviation,proto3" json:"distribution_deviation,omitempty"`
 	unknownFields         protoimpl.UnknownFields

@@ -278,9 +278,9 @@ type UpdateMemoryRequest struct {
 	// Optional. Mask specifying which fields to update.
 	// Supported fields:
 	//
-	//   - `display_name`
-	//   - `description`
-	//   - `fact`
+	//    * `display_name`
+	//    * `description`
+	//    * `fact`
 	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -390,7 +390,7 @@ type ListMemoriesRequest struct {
 	// More detail in [AIP-160](https://google.aip.dev/160).
 	//
 	// Supported fields (equality match only):
-	//   - `scope` (as a JSON string)
+	//   * `scope` (as a JSON string)
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Optional. The standard list page size.
 	PageSize int32 `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
@@ -1517,61 +1517,61 @@ var File_google_cloud_aiplatform_v1beta1_memory_bank_service_proto protoreflect.
 
 const file_google_cloud_aiplatform_v1beta1_memory_bank_service_proto_rawDesc = "" +
 	"\n" +
-	"9google/cloud/aiplatform/v1beta1/memory_bank_service.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a-google/cloud/aiplatform/v1beta1/content.proto\x1a1google/cloud/aiplatform/v1beta1/memory_bank.proto\x1a/google/cloud/aiplatform/v1beta1/operation.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc8\x01\n" +
-	"\x13CreateMemoryRequest\x12I\n" +
-	"\x06parent\x18\x01 \x01(\tB1\xe0A\x02\xfaA+\n" +
-	")aiplatform.googleapis.com/ReasoningEngineR\x06parent\x12D\n" +
-	"\x06memory\x18\x02 \x01(\v2'.google.cloud.aiplatform.v1beta1.MemoryB\x03\xe0A\x02R\x06memory\x12 \n" +
-	"\tmemory_id\x18\x03 \x01(\tB\x03\xe0A\x01R\bmemoryId\"\x85\x01\n" +
+	"9google/cloud/aiplatform/v1beta1/memory_bank_service.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a-google/cloud/aiplatform/v1beta1/content.proto\x1a1google/cloud/aiplatform/v1beta1/memory_bank.proto\x1a/google/cloud/aiplatform/v1beta1/operation.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xcb\x01\n" +
+	"\x13CreateMemoryRequest\x12J\n" +
+	"\x06parent\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\n" +
+	")aiplatform.googleapis.com/ReasoningEngineR\x06parent\x12E\n" +
+	"\x06memory\x18\x02 \x01(\v2'.google.cloud.aiplatform.v1beta1.MemoryB\x04\xe2A\x01\x02R\x06memory\x12!\n" +
+	"\tmemory_id\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\bmemoryId\"\x85\x01\n" +
 	"\x1dCreateMemoryOperationMetadata\x12d\n" +
-	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"P\n" +
-	"\x10GetMemoryRequest\x12<\n" +
-	"\x04name\x18\x01 \x01(\tB(\xe0A\x02\xfaA\"\n" +
-	" aiplatform.googleapis.com/MemoryR\x04name\"\x9d\x01\n" +
-	"\x13UpdateMemoryRequest\x12D\n" +
-	"\x06memory\x18\x01 \x01(\v2'.google.cloud.aiplatform.v1beta1.MemoryB\x03\xe0A\x02R\x06memory\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x01R\n" +
+	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"Q\n" +
+	"\x10GetMemoryRequest\x12=\n" +
+	"\x04name\x18\x01 \x01(\tB)\xe2A\x01\x02\xfaA\"\n" +
+	" aiplatform.googleapis.com/MemoryR\x04name\"\x9f\x01\n" +
+	"\x13UpdateMemoryRequest\x12E\n" +
+	"\x06memory\x18\x01 \x01(\v2'.google.cloud.aiplatform.v1beta1.MemoryB\x04\xe2A\x01\x02R\x06memory\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\n" +
 	"updateMask\"\x85\x01\n" +
 	"\x1dUpdateMemoryOperationMetadata\x12d\n" +
-	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"\xc3\x01\n" +
-	"\x13ListMemoriesRequest\x12I\n" +
-	"\x06parent\x18\x01 \x01(\tB1\xe0A\x02\xfaA+\n" +
-	")aiplatform.googleapis.com/ReasoningEngineR\x06parent\x12\x1b\n" +
-	"\x06filter\x18\x02 \x01(\tB\x03\xe0A\x01R\x06filter\x12 \n" +
-	"\tpage_size\x18\x03 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"\xc7\x01\n" +
+	"\x13ListMemoriesRequest\x12J\n" +
+	"\x06parent\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\n" +
+	")aiplatform.googleapis.com/ReasoningEngineR\x06parent\x12\x1c\n" +
+	"\x06filter\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x06filter\x12!\n" +
+	"\tpage_size\x18\x03 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x04 \x01(\tB\x03\xe0A\x01R\tpageToken\"\x83\x01\n" +
+	"page_token\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\x83\x01\n" +
 	"\x14ListMemoriesResponse\x12C\n" +
 	"\bmemories\x18\x01 \x03(\v2'.google.cloud.aiplatform.v1beta1.MemoryR\bmemories\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"S\n" +
-	"\x13DeleteMemoryRequest\x12<\n" +
-	"\x04name\x18\x01 \x01(\tB(\xe0A\x02\xfaA\"\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"T\n" +
+	"\x13DeleteMemoryRequest\x12=\n" +
+	"\x04name\x18\x01 \x01(\tB)\xe2A\x01\x02\xfaA\"\n" +
 	" aiplatform.googleapis.com/MemoryR\x04name\"\x85\x01\n" +
 	"\x1dDeleteMemoryOperationMetadata\x12d\n" +
-	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"\xda\n" +
+	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"\xe4\n" +
 	"\n" +
 	"\x17GenerateMemoriesRequest\x12\x82\x01\n" +
 	"\x15vertex_session_source\x18\x02 \x01(\v2L.google.cloud.aiplatform.v1beta1.GenerateMemoriesRequest.VertexSessionSourceH\x00R\x13vertexSessionSource\x12\x85\x01\n" +
 	"\x16direct_contents_source\x18\x03 \x01(\v2M.google.cloud.aiplatform.v1beta1.GenerateMemoriesRequest.DirectContentsSourceH\x00R\x14directContentsSource\x12\x85\x01\n" +
-	"\x16direct_memories_source\x18\t \x01(\v2M.google.cloud.aiplatform.v1beta1.GenerateMemoriesRequest.DirectMemoriesSourceH\x00R\x14directMemoriesSource\x12I\n" +
-	"\x06parent\x18\x01 \x01(\tB1\xe0A\x02\xfaA+\n" +
-	")aiplatform.googleapis.com/ReasoningEngineR\x06parent\x128\n" +
-	"\x15disable_consolidation\x18\x04 \x01(\bB\x03\xe0A\x01R\x14disableConsolidation\x12^\n" +
-	"\x05scope\x18\b \x03(\v2C.google.cloud.aiplatform.v1beta1.GenerateMemoriesRequest.ScopeEntryB\x03\xe0A\x01R\x05scope\x1a\xd6\x01\n" +
-	"\x13VertexSessionSource\x12C\n" +
-	"\asession\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!aiplatform.googleapis.com/SessionR\asession\x12>\n" +
+	"\x16direct_memories_source\x18\t \x01(\v2M.google.cloud.aiplatform.v1beta1.GenerateMemoriesRequest.DirectMemoriesSourceH\x00R\x14directMemoriesSource\x12J\n" +
+	"\x06parent\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\n" +
+	")aiplatform.googleapis.com/ReasoningEngineR\x06parent\x129\n" +
+	"\x15disable_consolidation\x18\x04 \x01(\bB\x04\xe2A\x01\x01R\x14disableConsolidation\x12_\n" +
+	"\x05scope\x18\b \x03(\v2C.google.cloud.aiplatform.v1beta1.GenerateMemoriesRequest.ScopeEntryB\x04\xe2A\x01\x01R\x05scope\x1a\xd9\x01\n" +
+	"\x13VertexSessionSource\x12D\n" +
+	"\asession\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!aiplatform.googleapis.com/SessionR\asession\x12?\n" +
 	"\n" +
-	"start_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x01R\tstartTime\x12:\n" +
-	"\bend_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x01R\aendTime\x1a\xda\x01\n" +
-	"\x14DirectContentsSource\x12p\n" +
-	"\x06events\x18\x01 \x03(\v2S.google.cloud.aiplatform.v1beta1.GenerateMemoriesRequest.DirectContentsSource.EventB\x03\xe0A\x02R\x06events\x1aP\n" +
-	"\x05Event\x12G\n" +
-	"\acontent\x18\x01 \x01(\v2(.google.cloud.aiplatform.v1beta1.ContentB\x03\xe0A\x02R\acontent\x1a\xca\x01\n" +
-	"\x14DirectMemoriesSource\x12\x88\x01\n" +
-	"\x0fdirect_memories\x18\x01 \x03(\v2Z.google.cloud.aiplatform.v1beta1.GenerateMemoriesRequest.DirectMemoriesSource.DirectMemoryB\x03\xe0A\x02R\x0edirectMemories\x1a'\n" +
-	"\fDirectMemory\x12\x17\n" +
-	"\x04fact\x18\x01 \x01(\tB\x03\xe0A\x02R\x04fact\x1a8\n" +
+	"start_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x01R\tstartTime\x12;\n" +
+	"\bend_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x01R\aendTime\x1a\xdc\x01\n" +
+	"\x14DirectContentsSource\x12q\n" +
+	"\x06events\x18\x01 \x03(\v2S.google.cloud.aiplatform.v1beta1.GenerateMemoriesRequest.DirectContentsSource.EventB\x04\xe2A\x01\x02R\x06events\x1aQ\n" +
+	"\x05Event\x12H\n" +
+	"\acontent\x18\x01 \x01(\v2(.google.cloud.aiplatform.v1beta1.ContentB\x04\xe2A\x01\x02R\acontent\x1a\xcc\x01\n" +
+	"\x14DirectMemoriesSource\x12\x89\x01\n" +
+	"\x0fdirect_memories\x18\x01 \x03(\v2Z.google.cloud.aiplatform.v1beta1.GenerateMemoriesRequest.DirectMemoriesSource.DirectMemoryB\x04\xe2A\x01\x02R\x0edirectMemories\x1a(\n" +
+	"\fDirectMemory\x12\x18\n" +
+	"\x04fact\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x04fact\x1a8\n" +
 	"\n" +
 	"ScopeEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
@@ -1588,20 +1588,20 @@ const file_google_cloud_aiplatform_v1beta1_memory_bank_service_proto_rawDesc = "
 	"\aUPDATED\x10\x02\x12\v\n" +
 	"\aDELETED\x10\x03\"\x89\x01\n" +
 	"!GenerateMemoriesOperationMetadata\x12d\n" +
-	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"\xe6\x05\n" +
+	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"\xec\x05\n" +
 	"\x17RetrieveMemoriesRequest\x12\x8b\x01\n" +
 	"\x18similarity_search_params\x18\x06 \x01(\v2O.google.cloud.aiplatform.v1beta1.RetrieveMemoriesRequest.SimilaritySearchParamsH\x00R\x16similaritySearchParams\x12\x88\x01\n" +
-	"\x17simple_retrieval_params\x18\a \x01(\v2N.google.cloud.aiplatform.v1beta1.RetrieveMemoriesRequest.SimpleRetrievalParamsH\x00R\x15simpleRetrievalParams\x12I\n" +
-	"\x06parent\x18\x01 \x01(\tB1\xe0A\x02\xfaA+\n" +
-	")aiplatform.googleapis.com/ReasoningEngineR\x06parent\x12^\n" +
-	"\x05scope\x18\b \x03(\v2C.google.cloud.aiplatform.v1beta1.RetrieveMemoriesRequest.ScopeEntryB\x03\xe0A\x02R\x05scope\x1aZ\n" +
-	"\x16SimilaritySearchParams\x12&\n" +
-	"\fsearch_query\x18\x01 \x01(\tB\x03\xe0A\x02R\vsearchQuery\x12\x18\n" +
-	"\x05top_k\x18\x02 \x01(\x05B\x03\xe0A\x01R\x04topK\x1a]\n" +
-	"\x15SimpleRetrievalParams\x12 \n" +
-	"\tpage_size\x18\x01 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\x17simple_retrieval_params\x18\a \x01(\v2N.google.cloud.aiplatform.v1beta1.RetrieveMemoriesRequest.SimpleRetrievalParamsH\x00R\x15simpleRetrievalParams\x12J\n" +
+	"\x06parent\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\n" +
+	")aiplatform.googleapis.com/ReasoningEngineR\x06parent\x12_\n" +
+	"\x05scope\x18\b \x03(\v2C.google.cloud.aiplatform.v1beta1.RetrieveMemoriesRequest.ScopeEntryB\x04\xe2A\x01\x02R\x05scope\x1a\\\n" +
+	"\x16SimilaritySearchParams\x12'\n" +
+	"\fsearch_query\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\vsearchQuery\x12\x19\n" +
+	"\x05top_k\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\x04topK\x1a_\n" +
+	"\x15SimpleRetrievalParams\x12!\n" +
+	"\tpage_size\x18\x01 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x02 \x01(\tB\x03\xe0A\x01R\tpageToken\x1a8\n" +
+	"page_token\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x1a8\n" +
 	"\n" +
 	"ScopeEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +

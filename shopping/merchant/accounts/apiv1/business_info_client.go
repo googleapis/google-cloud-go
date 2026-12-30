@@ -243,6 +243,35 @@ func NewBusinessInfoClient(ctx context.Context, opts ...option.ClientOption) (*B
 		client.CallOptions.GetBusinessInfo = append(client.CallOptions.GetBusinessInfo, gax.WithClientMetrics(metrics))
 		client.CallOptions.UpdateBusinessInfo = append(client.CallOptions.UpdateBusinessInfo, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "merchantapi",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shopping/merchant/accounts/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "merchantapi.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetBusinessInfo = append(client.CallOptions.GetBusinessInfo, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateBusinessInfo = append(client.CallOptions.UpdateBusinessInfo, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "merchantapi",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shopping/merchant/accounts/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "merchantapi.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetBusinessInfo = append(client.CallOptions.GetBusinessInfo, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateBusinessInfo = append(client.CallOptions.UpdateBusinessInfo, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -311,11 +340,11 @@ func NewBusinessInfoRESTClient(ctx context.Context, opts ...option.ClientOption)
 		return nil, err
 	}
 
-	callOpts := defaultBusinessInfoRESTCallOptions()
+	client := BusinessInfoClient{CallOptions: defaultBusinessInfoRESTCallOptions()}
 	c := &businessInfoRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -332,11 +361,41 @@ func NewBusinessInfoRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.GetBusinessInfo = append(callOpts.GetBusinessInfo, gax.WithClientMetrics(metrics))
-		callOpts.UpdateBusinessInfo = append(callOpts.UpdateBusinessInfo, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetBusinessInfo = append(client.CallOptions.GetBusinessInfo, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateBusinessInfo = append(client.CallOptions.UpdateBusinessInfo, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "merchantapi",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shopping/merchant/accounts/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "merchantapi.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetBusinessInfo = append(client.CallOptions.GetBusinessInfo, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateBusinessInfo = append(client.CallOptions.UpdateBusinessInfo, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "merchantapi",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shopping/merchant/accounts/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "merchantapi.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetBusinessInfo = append(client.CallOptions.GetBusinessInfo, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateBusinessInfo = append(client.CallOptions.UpdateBusinessInfo, gax.WithClientLogging(logging))
 	}
 
-	return &BusinessInfoClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultBusinessInfoRESTClientOptions() []option.ClientOption {
@@ -381,9 +440,6 @@ func (c *businessInfoGRPCClient) GetBusinessInfo(ctx context.Context, req *accou
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//merchantapi.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.accounts.v1.BusinessInfoService/GetBusinessInfo")
 	}
@@ -427,6 +483,11 @@ func (c *businessInfoRESTClient) GetBusinessInfo(ctx context.Context, req *accou
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/accounts/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -440,9 +501,6 @@ func (c *businessInfoRESTClient) GetBusinessInfo(ctx context.Context, req *accou
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//merchantapi.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.accounts.v1.BusinessInfoService/GetBusinessInfo")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/accounts/v1/{name=accounts/*/businessInfo}")
@@ -490,6 +548,11 @@ func (c *businessInfoRESTClient) UpdateBusinessInfo(ctx context.Context, req *ac
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetBusinessInfo().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/accounts/v1/%v", req.GetBusinessInfo().GetName())

@@ -264,32 +264,32 @@ var File_google_cloud_aiplatform_v1beta1_hyperparameter_tuning_job_proto protore
 
 const file_google_cloud_aiplatform_v1beta1_hyperparameter_tuning_job_proto_rawDesc = "" +
 	"\n" +
-	"?google/cloud/aiplatform/v1beta1/hyperparameter_tuning_job.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a0google/cloud/aiplatform/v1beta1/custom_job.proto\x1a5google/cloud/aiplatform/v1beta1/encryption_spec.proto\x1a/google/cloud/aiplatform/v1beta1/job_state.proto\x1a+google/cloud/aiplatform/v1beta1/study.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\"\xb7\n" +
+	"?google/cloud/aiplatform/v1beta1/hyperparameter_tuning_job.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a0google/cloud/aiplatform/v1beta1/custom_job.proto\x1a5google/cloud/aiplatform/v1beta1/encryption_spec.proto\x1a/google/cloud/aiplatform/v1beta1/job_state.proto\x1a+google/cloud/aiplatform/v1beta1/study.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\"\xc6\n" +
 	"\n" +
-	"\x17HyperparameterTuningJob\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x03R\x04name\x12&\n" +
-	"\fdisplay_name\x18\x02 \x01(\tB\x03\xe0A\x02R\vdisplayName\x12N\n" +
+	"\x17HyperparameterTuningJob\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04name\x12'\n" +
+	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\vdisplayName\x12O\n" +
 	"\n" +
-	"study_spec\x18\x04 \x01(\v2*.google.cloud.aiplatform.v1beta1.StudySpecB\x03\xe0A\x02R\tstudySpec\x12+\n" +
-	"\x0fmax_trial_count\x18\x05 \x01(\x05B\x03\xe0A\x02R\rmaxTrialCount\x125\n" +
-	"\x14parallel_trial_count\x18\x06 \x01(\x05B\x03\xe0A\x02R\x12parallelTrialCount\x123\n" +
-	"\x16max_failed_trial_count\x18\a \x01(\x05R\x13maxFailedTrialCount\x12Y\n" +
-	"\x0etrial_job_spec\x18\b \x01(\v2..google.cloud.aiplatform.v1beta1.CustomJobSpecB\x03\xe0A\x02R\ftrialJobSpec\x12C\n" +
-	"\x06trials\x18\t \x03(\v2&.google.cloud.aiplatform.v1beta1.TrialB\x03\xe0A\x03R\x06trials\x12D\n" +
+	"study_spec\x18\x04 \x01(\v2*.google.cloud.aiplatform.v1beta1.StudySpecB\x04\xe2A\x01\x02R\tstudySpec\x12,\n" +
+	"\x0fmax_trial_count\x18\x05 \x01(\x05B\x04\xe2A\x01\x02R\rmaxTrialCount\x126\n" +
+	"\x14parallel_trial_count\x18\x06 \x01(\x05B\x04\xe2A\x01\x02R\x12parallelTrialCount\x123\n" +
+	"\x16max_failed_trial_count\x18\a \x01(\x05R\x13maxFailedTrialCount\x12Z\n" +
+	"\x0etrial_job_spec\x18\b \x01(\v2..google.cloud.aiplatform.v1beta1.CustomJobSpecB\x04\xe2A\x01\x02R\ftrialJobSpec\x12D\n" +
+	"\x06trials\x18\t \x03(\v2&.google.cloud.aiplatform.v1beta1.TrialB\x04\xe2A\x01\x03R\x06trials\x12E\n" +
 	"\x05state\x18\n" +
-	" \x01(\x0e2).google.cloud.aiplatform.v1beta1.JobStateB\x03\xe0A\x03R\x05state\x12@\n" +
-	"\vcreate_time\x18\v \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12>\n" +
+	" \x01(\x0e2).google.cloud.aiplatform.v1beta1.JobStateB\x04\xe2A\x01\x03R\x05state\x12A\n" +
+	"\vcreate_time\x18\v \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12?\n" +
 	"\n" +
-	"start_time\x18\f \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tstartTime\x12:\n" +
-	"\bend_time\x18\r \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\aendTime\x12@\n" +
-	"\vupdate_time\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12-\n" +
-	"\x05error\x18\x0f \x01(\v2\x12.google.rpc.StatusB\x03\xe0A\x03R\x05error\x12\\\n" +
+	"start_time\x18\f \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\tstartTime\x12;\n" +
+	"\bend_time\x18\r \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\aendTime\x12A\n" +
+	"\vupdate_time\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12.\n" +
+	"\x05error\x18\x0f \x01(\v2\x12.google.rpc.StatusB\x04\xe2A\x01\x03R\x05error\x12\\\n" +
 	"\x06labels\x18\x10 \x03(\v2D.google.cloud.aiplatform.v1beta1.HyperparameterTuningJob.LabelsEntryR\x06labels\x12X\n" +
-	"\x0fencryption_spec\x18\x11 \x01(\v2/.google.cloud.aiplatform.v1beta1.EncryptionSpecR\x0eencryptionSpec\x12(\n" +
-	"\rsatisfies_pzs\x18\x13 \x01(\bB\x03\xe0A\x03R\fsatisfiesPzs\x12(\n" +
-	"\rsatisfies_pzi\x18\x14 \x01(\bB\x03\xe0A\x03R\fsatisfiesPzi\x1a9\n" +
+	"\x0fencryption_spec\x18\x11 \x01(\v2/.google.cloud.aiplatform.v1beta1.EncryptionSpecR\x0eencryptionSpec\x12)\n" +
+	"\rsatisfies_pzs\x18\x13 \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzs\x12)\n" +
+	"\rsatisfies_pzi\x18\x14 \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzi\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\x95\x01\xeaA\x91\x01\n" +

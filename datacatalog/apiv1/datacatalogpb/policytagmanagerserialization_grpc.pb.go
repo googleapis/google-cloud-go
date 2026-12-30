@@ -51,11 +51,11 @@ type PolicyTagManagerSerializationClient interface {
 	//
 	// This operation automatically does the following:
 	//
-	//   - Deletes the existing policy tags that are missing from the
-	//     `SerializedPolicyTag`.
-	//   - Creates policy tags that don't have resource names. They are considered
-	//     new.
-	//   - Updates policy tags with valid resources names accordingly.
+	// - Deletes the existing policy tags that are missing from the
+	//   `SerializedPolicyTag`.
+	// - Creates policy tags that don't have resource names. They are considered
+	//   new.
+	// - Updates policy tags with valid resources names accordingly.
 	ReplaceTaxonomy(ctx context.Context, in *ReplaceTaxonomyRequest, opts ...grpc.CallOption) (*Taxonomy, error)
 	// Creates new taxonomies (including their policy tags) in a given project
 	// by importing from inlined or cross-regional sources.
@@ -122,11 +122,11 @@ type PolicyTagManagerSerializationServer interface {
 	//
 	// This operation automatically does the following:
 	//
-	//   - Deletes the existing policy tags that are missing from the
-	//     `SerializedPolicyTag`.
-	//   - Creates policy tags that don't have resource names. They are considered
-	//     new.
-	//   - Updates policy tags with valid resources names accordingly.
+	// - Deletes the existing policy tags that are missing from the
+	//   `SerializedPolicyTag`.
+	// - Creates policy tags that don't have resource names. They are considered
+	//   new.
+	// - Updates policy tags with valid resources names accordingly.
 	ReplaceTaxonomy(context.Context, *ReplaceTaxonomyRequest) (*Taxonomy, error)
 	// Creates new taxonomies (including their policy tags) in a given project
 	// by importing from inlined or cross-regional sources.

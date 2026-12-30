@@ -257,6 +257,41 @@ func NewAuthorizedCertificatesClient(ctx context.Context, opts ...option.ClientO
 		client.CallOptions.UpdateAuthorizedCertificate = append(client.CallOptions.UpdateAuthorizedCertificate, gax.WithClientMetrics(metrics))
 		client.CallOptions.DeleteAuthorizedCertificate = append(client.CallOptions.DeleteAuthorizedCertificate, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "appengine",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/appengine/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "appengine.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListAuthorizedCertificates = append(client.CallOptions.ListAuthorizedCertificates, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAuthorizedCertificate = append(client.CallOptions.GetAuthorizedCertificate, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAuthorizedCertificate = append(client.CallOptions.CreateAuthorizedCertificate, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAuthorizedCertificate = append(client.CallOptions.UpdateAuthorizedCertificate, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAuthorizedCertificate = append(client.CallOptions.DeleteAuthorizedCertificate, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "appengine",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/appengine/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "appengine.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListAuthorizedCertificates = append(client.CallOptions.ListAuthorizedCertificates, gax.WithClientLogging(logging))
+		client.CallOptions.GetAuthorizedCertificate = append(client.CallOptions.GetAuthorizedCertificate, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAuthorizedCertificate = append(client.CallOptions.CreateAuthorizedCertificate, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAuthorizedCertificate = append(client.CallOptions.UpdateAuthorizedCertificate, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAuthorizedCertificate = append(client.CallOptions.DeleteAuthorizedCertificate, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -326,11 +361,11 @@ func NewAuthorizedCertificatesRESTClient(ctx context.Context, opts ...option.Cli
 		return nil, err
 	}
 
-	callOpts := defaultAuthorizedCertificatesRESTCallOptions()
+	client := AuthorizedCertificatesClient{CallOptions: defaultAuthorizedCertificatesRESTCallOptions()}
 	c := &authorizedCertificatesRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -347,14 +382,50 @@ func NewAuthorizedCertificatesRESTClient(ctx context.Context, opts ...option.Cli
 			}),
 		)
 
-		callOpts.ListAuthorizedCertificates = append(callOpts.ListAuthorizedCertificates, gax.WithClientMetrics(metrics))
-		callOpts.GetAuthorizedCertificate = append(callOpts.GetAuthorizedCertificate, gax.WithClientMetrics(metrics))
-		callOpts.CreateAuthorizedCertificate = append(callOpts.CreateAuthorizedCertificate, gax.WithClientMetrics(metrics))
-		callOpts.UpdateAuthorizedCertificate = append(callOpts.UpdateAuthorizedCertificate, gax.WithClientMetrics(metrics))
-		callOpts.DeleteAuthorizedCertificate = append(callOpts.DeleteAuthorizedCertificate, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAuthorizedCertificates = append(client.CallOptions.ListAuthorizedCertificates, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAuthorizedCertificate = append(client.CallOptions.GetAuthorizedCertificate, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateAuthorizedCertificate = append(client.CallOptions.CreateAuthorizedCertificate, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateAuthorizedCertificate = append(client.CallOptions.UpdateAuthorizedCertificate, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteAuthorizedCertificate = append(client.CallOptions.DeleteAuthorizedCertificate, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "appengine",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/appengine/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "appengine.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListAuthorizedCertificates = append(client.CallOptions.ListAuthorizedCertificates, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAuthorizedCertificate = append(client.CallOptions.GetAuthorizedCertificate, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAuthorizedCertificate = append(client.CallOptions.CreateAuthorizedCertificate, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAuthorizedCertificate = append(client.CallOptions.UpdateAuthorizedCertificate, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAuthorizedCertificate = append(client.CallOptions.DeleteAuthorizedCertificate, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "appengine",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/appengine/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "appengine.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListAuthorizedCertificates = append(client.CallOptions.ListAuthorizedCertificates, gax.WithClientLogging(logging))
+		client.CallOptions.GetAuthorizedCertificate = append(client.CallOptions.GetAuthorizedCertificate, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAuthorizedCertificate = append(client.CallOptions.CreateAuthorizedCertificate, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAuthorizedCertificate = append(client.CallOptions.UpdateAuthorizedCertificate, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAuthorizedCertificate = append(client.CallOptions.DeleteAuthorizedCertificate, gax.WithClientLogging(logging))
 	}
 
-	return &AuthorizedCertificatesClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultAuthorizedCertificatesRESTClientOptions() []option.ClientOption {
@@ -525,6 +596,11 @@ func (c *authorizedCertificatesGRPCClient) DeleteAuthorizedCertificate(ctx conte
 
 // ListAuthorizedCertificates lists all SSL certificates the user is authorized to administer.
 func (c *authorizedCertificatesRESTClient) ListAuthorizedCertificates(ctx context.Context, req *appenginepb.ListAuthorizedCertificatesRequest, opts ...gax.CallOption) *AuthorizedCertificateIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.appengine.v1.AuthorizedCertificates/ListAuthorizedCertificates")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=apps/*}/authorizedCertificates")
+	}
+	opts = append((*c.CallOptions).ListAuthorizedCertificates[0:len((*c.CallOptions).ListAuthorizedCertificates):len((*c.CallOptions).ListAuthorizedCertificates)], opts...)
 	it := &AuthorizedCertificateIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -542,6 +618,11 @@ func (c *authorizedCertificatesRESTClient) ListAuthorizedCertificates(ctx contex
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/authorizedCertificates", req.GetParent())
 
 		params := url.Values{}
@@ -553,13 +634,16 @@ func (c *authorizedCertificatesRESTClient) ListAuthorizedCertificates(ctx contex
 			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
 		}
 		if req.GetView() != 0 {
-			params.Add("view", fmt.Sprintf("%v", req.GetView()))
+			params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 		}
 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -569,6 +653,7 @@ func (c *authorizedCertificatesRESTClient) ListAuthorizedCertificates(ctx contex
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAuthorizedCertificates")
@@ -610,12 +695,17 @@ func (c *authorizedCertificatesRESTClient) GetAuthorizedCertificate(ctx context.
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
 	params.Add("$alt", "json;enum-encoding=int")
 	if req.GetView() != 0 {
-		params.Add("view", fmt.Sprintf("%v", req.GetView()))
+		params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 	}
 
 	baseUrl.RawQuery = params.Encode()
@@ -672,6 +762,11 @@ func (c *authorizedCertificatesRESTClient) CreateAuthorizedCertificate(ctx conte
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/authorizedCertificates", req.GetParent())
@@ -739,6 +834,11 @@ func (c *authorizedCertificatesRESTClient) UpdateAuthorizedCertificate(ctx conte
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -800,6 +900,11 @@ func (c *authorizedCertificatesRESTClient) DeleteAuthorizedCertificate(ctx conte
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -817,6 +922,7 @@ func (c *authorizedCertificatesRESTClient) DeleteAuthorizedCertificate(ctx conte
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.appengine.v1.AuthorizedCertificates/DeleteAuthorizedCertificate")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=apps/*/authorizedCertificates/*}")
 	}
+	opts = append((*c.CallOptions).DeleteAuthorizedCertificate[0:len((*c.CallOptions).DeleteAuthorizedCertificate):len((*c.CallOptions).DeleteAuthorizedCertificate)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path

@@ -49,37 +49,33 @@ type PredictRequest struct {
 	// Additional domain-specific parameters, any string must be up to 25000
 	// characters long.
 	//
-	// # AutoML Vision Classification
+	// AutoML Vision Classification
 	//
 	// `score_threshold`
 	// : (float) A value from 0.0 to 1.0. When the model
+	//   makes predictions for an image, it will only produce results that have
+	//   at least this confidence score. The default is 0.5.
 	//
-	//	makes predictions for an image, it will only produce results that have
-	//	at least this confidence score. The default is 0.5.
-	//
-	// # AutoML Vision Object Detection
+	// AutoML Vision Object Detection
 	//
 	// `score_threshold`
 	// : (float) When Model detects objects on the image,
-	//
-	//	it will only produce bounding boxes which have at least this
-	//	confidence score. Value in 0 to 1 range, default is 0.5.
+	//   it will only produce bounding boxes which have at least this
+	//   confidence score. Value in 0 to 1 range, default is 0.5.
 	//
 	// `max_bounding_box_count`
 	// : (int64) The maximum number of bounding
+	//   boxes returned. The default is 100. The
+	//   number of returned bounding boxes might be limited by the server.
 	//
-	//	boxes returned. The default is 100. The
-	//	number of returned bounding boxes might be limited by the server.
-	//
-	// # AutoML Tables
+	// AutoML Tables
 	//
 	// `feature_importance`
 	// : (boolean) Whether
 	// [feature_importance][google.cloud.automl.v1.TablesModelColumnInfo.feature_importance]
-	//
-	//	is populated in the returned list of
-	//	[TablesAnnotation][google.cloud.automl.v1.TablesAnnotation]
-	//	objects. The default is false.
+	//   is populated in the returned list of
+	//   [TablesAnnotation][google.cloud.automl.v1.TablesAnnotation]
+	//   objects. The default is false.
 	Params        map[string]string `protobuf:"bytes,3,rep,name=params,proto3" json:"params,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -154,23 +150,22 @@ type PredictResponse struct {
 	PreprocessedInput *ExamplePayload `protobuf:"bytes,3,opt,name=preprocessed_input,json=preprocessedInput,proto3" json:"preprocessed_input,omitempty"`
 	// Additional domain-specific prediction response metadata.
 	//
-	// # AutoML Vision Object Detection
+	// AutoML Vision Object Detection
 	//
 	// `max_bounding_box_count`
 	// : (int64) The maximum number of bounding boxes to return per image.
 	//
-	// # AutoML Natural Language Sentiment Analysis
+	// AutoML Natural Language Sentiment Analysis
 	//
 	// `sentiment_score`
 	// : (float, deprecated) A value between -1 and 1,
-	//
-	//	-1 maps to least positive sentiment, while 1 maps to the most positive
-	//	one and the higher the score, the more positive the sentiment in the
-	//	document is. Yet these values are relative to the training data, so
-	//	e.g. if all data was positive then -1 is also positive (though
-	//	the least).
-	//	`sentiment_score` is not the same as "score" and "magnitude"
-	//	from Sentiment Analysis in the Natural Language API.
+	//   -1 maps to least positive sentiment, while 1 maps to the most positive
+	//   one and the higher the score, the more positive the sentiment in the
+	//   document is. Yet these values are relative to the training data, so
+	//   e.g. if all data was positive then -1 is also positive (though
+	//   the least).
+	//   `sentiment_score` is not the same as "score" and "magnitude"
+	//   from Sentiment Analysis in the Natural Language API.
 	Metadata      map[string]string `protobuf:"bytes,2,rep,name=metadata,proto3" json:"metadata,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -240,97 +235,87 @@ type BatchPredictRequest struct {
 	// Additional domain-specific parameters for the predictions, any string must
 	// be up to 25000 characters long.
 	//
-	// # AutoML Natural Language Classification
+	// AutoML Natural Language Classification
 	//
 	// `score_threshold`
 	// : (float) A value from 0.0 to 1.0. When the model
+	//   makes predictions for a text snippet, it will only produce results
+	//   that have at least this confidence score. The default is 0.5.
 	//
-	//	makes predictions for a text snippet, it will only produce results
-	//	that have at least this confidence score. The default is 0.5.
 	//
-	// # AutoML Vision Classification
+	// AutoML Vision Classification
 	//
 	// `score_threshold`
 	// : (float) A value from 0.0 to 1.0. When the model
+	//   makes predictions for an image, it will only produce results that
+	//   have at least this confidence score. The default is 0.5.
 	//
-	//	makes predictions for an image, it will only produce results that
-	//	have at least this confidence score. The default is 0.5.
-	//
-	// # AutoML Vision Object Detection
+	// AutoML Vision Object Detection
 	//
 	// `score_threshold`
 	// : (float) When Model detects objects on the image,
-	//
-	//	it will only produce bounding boxes which have at least this
-	//	confidence score. Value in 0 to 1 range, default is 0.5.
+	//   it will only produce bounding boxes which have at least this
+	//   confidence score. Value in 0 to 1 range, default is 0.5.
 	//
 	// `max_bounding_box_count`
 	// : (int64) The maximum number of bounding
-	//
-	//	boxes returned per image. The default is 100, the
-	//	number of bounding boxes returned might be limited by the server.
-	//
+	//   boxes returned per image. The default is 100, the
+	//   number of bounding boxes returned might be limited by the server.
 	// AutoML Video Intelligence Classification
 	//
 	// `score_threshold`
 	// : (float) A value from 0.0 to 1.0. When the model
-	//
-	//	makes predictions for a video, it will only produce results that
-	//	have at least this confidence score. The default is 0.5.
+	//   makes predictions for a video, it will only produce results that
+	//   have at least this confidence score. The default is 0.5.
 	//
 	// `segment_classification`
 	// : (boolean) Set to true to request
-	//
-	//	segment-level classification. AutoML Video Intelligence returns
-	//	labels and their confidence scores for the entire segment of the
-	//	video that user specified in the request configuration.
-	//	The default is true.
+	//   segment-level classification. AutoML Video Intelligence returns
+	//   labels and their confidence scores for the entire segment of the
+	//   video that user specified in the request configuration.
+	//   The default is true.
 	//
 	// `shot_classification`
 	// : (boolean) Set to true to request shot-level
+	//   classification. AutoML Video Intelligence determines the boundaries
+	//   for each camera shot in the entire segment of the video that user
+	//   specified in the request configuration. AutoML Video Intelligence
+	//   then returns labels and their confidence scores for each detected
+	//   shot, along with the start and end time of the shot.
+	//   The default is false.
 	//
-	//	classification. AutoML Video Intelligence determines the boundaries
-	//	for each camera shot in the entire segment of the video that user
-	//	specified in the request configuration. AutoML Video Intelligence
-	//	then returns labels and their confidence scores for each detected
-	//	shot, along with the start and end time of the shot.
-	//	The default is false.
-	//
-	//	WARNING: Model evaluation is not done for this classification type,
-	//	the quality of it depends on training data, but there are no metrics
-	//	provided to describe that quality.
+	//   WARNING: Model evaluation is not done for this classification type,
+	//   the quality of it depends on training data, but there are no metrics
+	//   provided to describe that quality.
 	//
 	// `1s_interval_classification`
 	// : (boolean) Set to true to request
+	//   classification for a video at one-second intervals. AutoML Video
+	//   Intelligence returns labels and their confidence scores for each
+	//   second of the entire segment of the video that user specified in the
+	//   request configuration. The default is false.
 	//
-	//	classification for a video at one-second intervals. AutoML Video
-	//	Intelligence returns labels and their confidence scores for each
-	//	second of the entire segment of the video that user specified in the
-	//	request configuration. The default is false.
+	//   WARNING: Model evaluation is not done for this classification
+	//   type, the quality of it depends on training data, but there are no
+	//   metrics provided to describe that quality.
 	//
-	//	WARNING: Model evaluation is not done for this classification
-	//	type, the quality of it depends on training data, but there are no
-	//	metrics provided to describe that quality.
-	//
-	// # AutoML Video Intelligence Object Tracking
+	// AutoML Video Intelligence Object Tracking
 	//
 	// `score_threshold`
 	// : (float) When Model detects objects on video frames,
-	//
-	//	it will only produce bounding boxes which have at least this
-	//	confidence score. Value in 0 to 1 range, default is 0.5.
+	//   it will only produce bounding boxes which have at least this
+	//   confidence score. Value in 0 to 1 range, default is 0.5.
 	//
 	// `max_bounding_box_count`
 	// : (int64) The maximum number of bounding
-	//
-	//	boxes returned per image. The default is 100, the
-	//	number of bounding boxes returned might be limited by the server.
+	//   boxes returned per image. The default is 100, the
+	//   number of bounding boxes returned might be limited by the server.
 	//
 	// `min_bounding_box_size`
 	// : (float) Only bounding boxes with shortest edge
+	//   at least that long as a relative value of video frame size are
+	//   returned. Value in 0 to 1 range. Default is 0.
 	//
-	//	at least that long as a relative value of video frame size are
-	//	returned. Value in 0 to 1 range. Default is 0.
 	Params        map[string]string `protobuf:"bytes,5,rep,name=params,proto3" json:"params,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -401,12 +386,12 @@ type BatchPredictResult struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Additional domain-specific prediction response metadata.
 	//
-	// # AutoML Vision Object Detection
+	// AutoML Vision Object Detection
 	//
 	// `max_bounding_box_count`
 	// : (int64) The maximum number of bounding boxes returned per image.
 	//
-	// # AutoML Video Intelligence Object Tracking
+	// AutoML Video Intelligence Object Tracking
 	//
 	// `max_bounding_box_count`
 	// : (int64) The maximum number of bounding boxes returned per frame.
@@ -456,11 +441,11 @@ var File_google_cloud_automl_v1_prediction_service_proto protoreflect.FileDescri
 
 const file_google_cloud_automl_v1_prediction_service_proto_rawDesc = "" +
 	"\n" +
-	"/google/cloud/automl/v1/prediction_service.proto\x12\x16google.cloud.automl.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a/google/cloud/automl/v1/annotation_payload.proto\x1a'google/cloud/automl/v1/data_items.proto\x1a\x1fgoogle/cloud/automl/v1/io.proto\x1a#google/longrunning/operations.proto\"\x97\x02\n" +
-	"\x0ePredictRequest\x127\n" +
-	"\x04name\x18\x01 \x01(\tB#\xe0A\x02\xfaA\x1d\n" +
-	"\x1bautoml.googleapis.com/ModelR\x04name\x12E\n" +
-	"\apayload\x18\x02 \x01(\v2&.google.cloud.automl.v1.ExamplePayloadB\x03\xe0A\x02R\apayload\x12J\n" +
+	"/google/cloud/automl/v1/prediction_service.proto\x12\x16google.cloud.automl.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a/google/cloud/automl/v1/annotation_payload.proto\x1a'google/cloud/automl/v1/data_items.proto\x1a\x1fgoogle/cloud/automl/v1/io.proto\x1a#google/longrunning/operations.proto\"\x99\x02\n" +
+	"\x0ePredictRequest\x128\n" +
+	"\x04name\x18\x01 \x01(\tB$\xe2A\x01\x02\xfaA\x1d\n" +
+	"\x1bautoml.googleapis.com/ModelR\x04name\x12F\n" +
+	"\apayload\x18\x02 \x01(\v2&.google.cloud.automl.v1.ExamplePayloadB\x04\xe2A\x01\x02R\apayload\x12J\n" +
 	"\x06params\x18\x03 \x03(\v22.google.cloud.automl.v1.PredictRequest.ParamsEntryR\x06params\x1a9\n" +
 	"\vParamsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
@@ -471,12 +456,12 @@ const file_google_cloud_automl_v1_prediction_service_proto_rawDesc = "" +
 	"\bmetadata\x18\x02 \x03(\v25.google.cloud.automl.v1.PredictResponse.MetadataEntryR\bmetadata\x1a;\n" +
 	"\rMetadataEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x8f\x03\n" +
-	"\x13BatchPredictRequest\x127\n" +
-	"\x04name\x18\x01 \x01(\tB#\xe0A\x02\xfaA\x1d\n" +
-	"\x1bautoml.googleapis.com/ModelR\x04name\x12W\n" +
-	"\finput_config\x18\x03 \x01(\v2/.google.cloud.automl.v1.BatchPredictInputConfigB\x03\xe0A\x02R\vinputConfig\x12Z\n" +
-	"\routput_config\x18\x04 \x01(\v20.google.cloud.automl.v1.BatchPredictOutputConfigB\x03\xe0A\x02R\foutputConfig\x12O\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x92\x03\n" +
+	"\x13BatchPredictRequest\x128\n" +
+	"\x04name\x18\x01 \x01(\tB$\xe2A\x01\x02\xfaA\x1d\n" +
+	"\x1bautoml.googleapis.com/ModelR\x04name\x12X\n" +
+	"\finput_config\x18\x03 \x01(\v2/.google.cloud.automl.v1.BatchPredictInputConfigB\x04\xe2A\x01\x02R\vinputConfig\x12[\n" +
+	"\routput_config\x18\x04 \x01(\v20.google.cloud.automl.v1.BatchPredictOutputConfigB\x04\xe2A\x01\x02R\foutputConfig\x12O\n" +
 	"\x06params\x18\x05 \x03(\v27.google.cloud.automl.v1.BatchPredictRequest.ParamsEntryR\x06params\x1a9\n" +
 	"\vParamsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +

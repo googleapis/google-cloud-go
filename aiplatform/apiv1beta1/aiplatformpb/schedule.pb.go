@@ -492,33 +492,33 @@ var File_google_cloud_aiplatform_v1beta1_schedule_proto protoreflect.FileDescrip
 
 const file_google_cloud_aiplatform_v1beta1_schedule_proto_rawDesc = "" +
 	"\n" +
-	".google/cloud/aiplatform/v1beta1/schedule.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a>google/cloud/aiplatform/v1beta1/model_monitoring_service.proto\x1a6google/cloud/aiplatform/v1beta1/notebook_service.proto\x1a6google/cloud/aiplatform/v1beta1/pipeline_service.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xa3\x0e\n" +
+	".google/cloud/aiplatform/v1beta1/schedule.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a>google/cloud/aiplatform/v1beta1/model_monitoring_service.proto\x1a6google/cloud/aiplatform/v1beta1/notebook_service.proto\x1a6google/cloud/aiplatform/v1beta1/pipeline_service.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xb4\x0e\n" +
 	"\bSchedule\x12\x14\n" +
 	"\x04cron\x18\n" +
 	" \x01(\tH\x00R\x04cron\x12z\n" +
 	"\x1bcreate_pipeline_job_request\x18\x0e \x01(\v29.google.cloud.aiplatform.v1beta1.CreatePipelineJobRequestH\x01R\x18createPipelineJobRequest\x12\x90\x01\n" +
 	"#create_model_monitoring_job_request\x18\x0f \x01(\v2@.google.cloud.aiplatform.v1beta1.CreateModelMonitoringJobRequestH\x01R\x1fcreateModelMonitoringJobRequest\x12\x96\x01\n" +
-	"%create_notebook_execution_job_request\x18\x14 \x01(\v2B.google.cloud.aiplatform.v1beta1.CreateNotebookExecutionJobRequestH\x01R!createNotebookExecutionJobRequest\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x05R\x04name\x12&\n" +
-	"\fdisplay_name\x18\x02 \x01(\tB\x03\xe0A\x02R\vdisplayName\x12>\n" +
+	"%create_notebook_execution_job_request\x18\x14 \x01(\v2B.google.cloud.aiplatform.v1beta1.CreateNotebookExecutionJobRequestH\x01R!createNotebookExecutionJobRequest\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x05R\x04name\x12'\n" +
+	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\vdisplayName\x12?\n" +
 	"\n" +
-	"start_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x01R\tstartTime\x12:\n" +
-	"\bend_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x01R\aendTime\x12'\n" +
-	"\rmax_run_count\x18\x10 \x01(\x03B\x03\xe0A\x01R\vmaxRunCount\x12/\n" +
-	"\x11started_run_count\x18\x11 \x01(\x03B\x03\xe0A\x03R\x0fstartedRunCount\x12J\n" +
-	"\x05state\x18\x05 \x01(\x0e2/.google.cloud.aiplatform.v1beta1.Schedule.StateB\x03\xe0A\x03R\x05state\x12@\n" +
-	"\vcreate_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\x13 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12C\n" +
-	"\rnext_run_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\vnextRunTime\x12G\n" +
-	"\x0flast_pause_time\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\rlastPauseTime\x12I\n" +
-	"\x10last_resume_time\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\x0elastResumeTime\x12<\n" +
-	"\x18max_concurrent_run_count\x18\v \x01(\x03B\x03\xe0A\x02R\x15maxConcurrentRunCount\x12I\n" +
-	"\x1fmax_concurrent_active_run_count\x18\x15 \x01(\x03B\x03\xe0A\x01R\x1bmaxConcurrentActiveRunCount\x12*\n" +
-	"\x0eallow_queueing\x18\f \x01(\bB\x03\xe0A\x01R\rallowQueueing\x12\x1e\n" +
-	"\bcatch_up\x18\r \x01(\bB\x03\xe0A\x03R\acatchUp\x12y\n" +
-	"\x1blast_scheduled_run_response\x18\x12 \x01(\v25.google.cloud.aiplatform.v1beta1.Schedule.RunResponseB\x03\xe0A\x03R\x18lastScheduledRunResponse\x1az\n" +
+	"start_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x01R\tstartTime\x12;\n" +
+	"\bend_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x01R\aendTime\x12(\n" +
+	"\rmax_run_count\x18\x10 \x01(\x03B\x04\xe2A\x01\x01R\vmaxRunCount\x120\n" +
+	"\x11started_run_count\x18\x11 \x01(\x03B\x04\xe2A\x01\x03R\x0fstartedRunCount\x12K\n" +
+	"\x05state\x18\x05 \x01(\x0e2/.google.cloud.aiplatform.v1beta1.Schedule.StateB\x04\xe2A\x01\x03R\x05state\x12A\n" +
+	"\vcreate_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\x13 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12D\n" +
+	"\rnext_run_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\vnextRunTime\x12H\n" +
+	"\x0flast_pause_time\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\rlastPauseTime\x12J\n" +
+	"\x10last_resume_time\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\x0elastResumeTime\x12=\n" +
+	"\x18max_concurrent_run_count\x18\v \x01(\x03B\x04\xe2A\x01\x02R\x15maxConcurrentRunCount\x12J\n" +
+	"\x1fmax_concurrent_active_run_count\x18\x15 \x01(\x03B\x04\xe2A\x01\x01R\x1bmaxConcurrentActiveRunCount\x12+\n" +
+	"\x0eallow_queueing\x18\f \x01(\bB\x04\xe2A\x01\x01R\rallowQueueing\x12\x1f\n" +
+	"\bcatch_up\x18\r \x01(\bB\x04\xe2A\x01\x03R\acatchUp\x12z\n" +
+	"\x1blast_scheduled_run_response\x18\x12 \x01(\v25.google.cloud.aiplatform.v1beta1.Schedule.RunResponseB\x04\xe2A\x01\x03R\x18lastScheduledRunResponse\x1az\n" +
 	"\vRunResponse\x12H\n" +
 	"\x12scheduled_run_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\x10scheduledRunTime\x12!\n" +
 	"\frun_response\x18\x02 \x01(\tR\vrunResponse\"E\n" +

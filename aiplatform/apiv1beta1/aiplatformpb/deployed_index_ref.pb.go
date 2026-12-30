@@ -105,12 +105,12 @@ var File_google_cloud_aiplatform_v1beta1_deployed_index_ref_proto protoreflect.F
 
 const file_google_cloud_aiplatform_v1beta1_deployed_index_ref_proto_rawDesc = "" +
 	"\n" +
-	"8google/cloud/aiplatform/v1beta1/deployed_index_ref.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\"\xc3\x01\n" +
-	"\x10DeployedIndexRef\x12V\n" +
-	"\x0eindex_endpoint\x18\x01 \x01(\tB/\xe0A\x05\xfaA)\n" +
-	"'aiplatform.googleapis.com/IndexEndpointR\rindexEndpoint\x12/\n" +
-	"\x11deployed_index_id\x18\x02 \x01(\tB\x03\xe0A\x05R\x0fdeployedIndexId\x12&\n" +
-	"\fdisplay_name\x18\x03 \x01(\tB\x03\xe0A\x03R\vdisplayNameB\xec\x01\n" +
+	"8google/cloud/aiplatform/v1beta1/deployed_index_ref.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\"\xc6\x01\n" +
+	"\x10DeployedIndexRef\x12W\n" +
+	"\x0eindex_endpoint\x18\x01 \x01(\tB0\xe2A\x01\x05\xfaA)\n" +
+	"'aiplatform.googleapis.com/IndexEndpointR\rindexEndpoint\x120\n" +
+	"\x11deployed_index_id\x18\x02 \x01(\tB\x04\xe2A\x01\x05R\x0fdeployedIndexId\x12'\n" +
+	"\fdisplay_name\x18\x03 \x01(\tB\x04\xe2A\x01\x03R\vdisplayNameB\xec\x01\n" +
 	"#com.google.cloud.aiplatform.v1beta1B\x15DeployedIndexRefProtoP\x01ZCcloud.google.com/go/aiplatform/apiv1beta1/aiplatformpb;aiplatformpb\xaa\x02\x1fGoogle.Cloud.AIPlatform.V1Beta1\xca\x02\x1fGoogle\\Cloud\\AIPlatform\\V1beta1\xea\x02\"Google::Cloud::AIPlatform::V1beta1b\x06proto3"
 
 var (

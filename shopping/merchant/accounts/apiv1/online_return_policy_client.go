@@ -312,6 +312,39 @@ func NewOnlineReturnPolicyClient(ctx context.Context, opts ...option.ClientOptio
 		client.CallOptions.CreateOnlineReturnPolicy = append(client.CallOptions.CreateOnlineReturnPolicy, gax.WithClientMetrics(metrics))
 		client.CallOptions.DeleteOnlineReturnPolicy = append(client.CallOptions.DeleteOnlineReturnPolicy, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "merchantapi",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shopping/merchant/accounts/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "merchantapi.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetOnlineReturnPolicy = append(client.CallOptions.GetOnlineReturnPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOnlineReturnPolicies = append(client.CallOptions.ListOnlineReturnPolicies, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateOnlineReturnPolicy = append(client.CallOptions.CreateOnlineReturnPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOnlineReturnPolicy = append(client.CallOptions.DeleteOnlineReturnPolicy, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "merchantapi",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shopping/merchant/accounts/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "merchantapi.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetOnlineReturnPolicy = append(client.CallOptions.GetOnlineReturnPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.ListOnlineReturnPolicies = append(client.CallOptions.ListOnlineReturnPolicies, gax.WithClientLogging(logging))
+		client.CallOptions.CreateOnlineReturnPolicy = append(client.CallOptions.CreateOnlineReturnPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOnlineReturnPolicy = append(client.CallOptions.DeleteOnlineReturnPolicy, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -383,11 +416,11 @@ func NewOnlineReturnPolicyRESTClient(ctx context.Context, opts ...option.ClientO
 		return nil, err
 	}
 
-	callOpts := defaultOnlineReturnPolicyRESTCallOptions()
+	client := OnlineReturnPolicyClient{CallOptions: defaultOnlineReturnPolicyRESTCallOptions()}
 	c := &onlineReturnPolicyRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -404,13 +437,47 @@ func NewOnlineReturnPolicyRESTClient(ctx context.Context, opts ...option.ClientO
 			}),
 		)
 
-		callOpts.GetOnlineReturnPolicy = append(callOpts.GetOnlineReturnPolicy, gax.WithClientMetrics(metrics))
-		callOpts.ListOnlineReturnPolicies = append(callOpts.ListOnlineReturnPolicies, gax.WithClientMetrics(metrics))
-		callOpts.CreateOnlineReturnPolicy = append(callOpts.CreateOnlineReturnPolicy, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOnlineReturnPolicy = append(callOpts.DeleteOnlineReturnPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOnlineReturnPolicy = append(client.CallOptions.GetOnlineReturnPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOnlineReturnPolicies = append(client.CallOptions.ListOnlineReturnPolicies, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateOnlineReturnPolicy = append(client.CallOptions.CreateOnlineReturnPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOnlineReturnPolicy = append(client.CallOptions.DeleteOnlineReturnPolicy, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "merchantapi",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shopping/merchant/accounts/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "merchantapi.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetOnlineReturnPolicy = append(client.CallOptions.GetOnlineReturnPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOnlineReturnPolicies = append(client.CallOptions.ListOnlineReturnPolicies, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateOnlineReturnPolicy = append(client.CallOptions.CreateOnlineReturnPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOnlineReturnPolicy = append(client.CallOptions.DeleteOnlineReturnPolicy, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "merchantapi",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shopping/merchant/accounts/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "merchantapi.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetOnlineReturnPolicy = append(client.CallOptions.GetOnlineReturnPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.ListOnlineReturnPolicies = append(client.CallOptions.ListOnlineReturnPolicies, gax.WithClientLogging(logging))
+		client.CallOptions.CreateOnlineReturnPolicy = append(client.CallOptions.CreateOnlineReturnPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOnlineReturnPolicy = append(client.CallOptions.DeleteOnlineReturnPolicy, gax.WithClientLogging(logging))
 	}
 
-	return &OnlineReturnPolicyClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultOnlineReturnPolicyRESTClientOptions() []option.ClientOption {
@@ -455,9 +522,6 @@ func (c *onlineReturnPolicyGRPCClient) GetOnlineReturnPolicy(ctx context.Context
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//merchantapi.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.accounts.v1.OnlineReturnPolicyService/GetOnlineReturnPolicy")
 	}
@@ -479,9 +543,6 @@ func (c *onlineReturnPolicyGRPCClient) ListOnlineReturnPolicies(ctx context.Cont
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//merchantapi.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.accounts.v1.OnlineReturnPolicyService/ListOnlineReturnPolicies")
 	}
@@ -531,9 +592,6 @@ func (c *onlineReturnPolicyGRPCClient) CreateOnlineReturnPolicy(ctx context.Cont
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//merchantapi.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.accounts.v1.OnlineReturnPolicyService/CreateOnlineReturnPolicy")
 	}
@@ -555,9 +613,6 @@ func (c *onlineReturnPolicyGRPCClient) DeleteOnlineReturnPolicy(ctx context.Cont
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//merchantapi.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.accounts.v1.OnlineReturnPolicyService/DeleteOnlineReturnPolicy")
 	}
@@ -576,6 +631,11 @@ func (c *onlineReturnPolicyRESTClient) GetOnlineReturnPolicy(ctx context.Context
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/accounts/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -589,9 +649,6 @@ func (c *onlineReturnPolicyRESTClient) GetOnlineReturnPolicy(ctx context.Context
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//merchantapi.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.accounts.v1.OnlineReturnPolicyService/GetOnlineReturnPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/accounts/v1/{name=accounts/*/onlineReturnPolicies/*}")
@@ -629,6 +686,11 @@ func (c *onlineReturnPolicyRESTClient) GetOnlineReturnPolicy(ctx context.Context
 
 // ListOnlineReturnPolicies lists all existing return policies for a given business.
 func (c *onlineReturnPolicyRESTClient) ListOnlineReturnPolicies(ctx context.Context, req *accountspb.ListOnlineReturnPoliciesRequest, opts ...gax.CallOption) *OnlineReturnPolicyIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.accounts.v1.OnlineReturnPolicyService/ListOnlineReturnPolicies")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/accounts/v1/{parent=accounts/*}/onlineReturnPolicies")
+	}
+	opts = append((*c.CallOptions).ListOnlineReturnPolicies[0:len((*c.CallOptions).ListOnlineReturnPolicies):len((*c.CallOptions).ListOnlineReturnPolicies)], opts...)
 	it := &OnlineReturnPolicyIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -646,6 +708,11 @@ func (c *onlineReturnPolicyRESTClient) ListOnlineReturnPolicies(ctx context.Cont
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/accounts/v1/%v/onlineReturnPolicies", req.GetParent())
 
 		params := url.Values{}
@@ -660,7 +727,10 @@ func (c *onlineReturnPolicyRESTClient) ListOnlineReturnPolicies(ctx context.Cont
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -670,6 +740,7 @@ func (c *onlineReturnPolicyRESTClient) ListOnlineReturnPolicies(ctx context.Cont
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOnlineReturnPolicies")
@@ -718,6 +789,11 @@ func (c *onlineReturnPolicyRESTClient) CreateOnlineReturnPolicy(ctx context.Cont
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/accounts/v1/%v/onlineReturnPolicies", req.GetParent())
 
 	params := url.Values{}
@@ -731,9 +807,6 @@ func (c *onlineReturnPolicyRESTClient) CreateOnlineReturnPolicy(ctx context.Cont
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//merchantapi.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.accounts.v1.OnlineReturnPolicyService/CreateOnlineReturnPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/accounts/v1/{parent=accounts/*}/onlineReturnPolicies")
@@ -775,6 +848,11 @@ func (c *onlineReturnPolicyRESTClient) DeleteOnlineReturnPolicy(ctx context.Cont
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/accounts/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -788,13 +866,11 @@ func (c *onlineReturnPolicyRESTClient) DeleteOnlineReturnPolicy(ctx context.Cont
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//merchantapi.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.accounts.v1.OnlineReturnPolicyService/DeleteOnlineReturnPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/accounts/v1/{name=accounts/*/onlineReturnPolicies/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOnlineReturnPolicy[0:len((*c.CallOptions).DeleteOnlineReturnPolicy):len((*c.CallOptions).DeleteOnlineReturnPolicy)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path

@@ -46,7 +46,10 @@ func NewConnectionRecycler(config btopt.ConnectionRecycleConfig, pool *BigtableC
 
 // Start begins the periodic monitoring.
 func (cr *ConnectionRecycler) Start(ctx context.Context) {
-	btopt.Debugf(cr.pool.logger, "bigtable_connpool: ConnectionRecyler starting...")
+	if !cr.config.Enabled {
+		return
+	}
+	btopt.Debugf(cr.pool.logger, "bigtable_connpool: ConnectionRecycler starting...")
 
 	// default to 1 minute
 	freq := cr.config.RunFrequency
@@ -77,6 +80,9 @@ func (cr *ConnectionRecycler) Start(ctx context.Context) {
 
 // Stop terminates the ConnectionRecycler.
 func (cr *ConnectionRecycler) Stop() {
+	if !cr.config.Enabled {
+		return
+	}
 	cr.stopOnce.Do(func() {
 		close(cr.done)
 	})

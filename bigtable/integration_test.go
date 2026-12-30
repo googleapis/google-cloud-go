@@ -354,7 +354,7 @@ func TestIntegration_Aggregates(t *testing.T) {
 	// Merge 5, which translates in the backend to adding 5 for sum column families.
 	mut2 := NewMutation()
 	mut2.MergeBytesToCell(family, column, 1000, binary.BigEndian.AppendUint64([]byte{}, 5))
-	if err := table.Apply(ctx, key, mut); err != nil {
+	if err := table.Apply(ctx, key, mut2); err != nil {
 		t.Fatalf("Mutating row %q: %v", key, err)
 	}
 	row, err = table.ReadRow(ctx, key)
@@ -2287,7 +2287,7 @@ func TestIntegration_BackupIAM(t *testing.T) {
 		t.Errorf("got roles %v, want none", got)
 	}
 	// Set backup policy.
-	member := "domain:google.com"
+	member := "serviceAccount:iam-testing-sa@dulcet-port-762.iam.gserviceaccount.com"
 	// Add a member, set the policy, then check that the member is present.
 	p.Add(member, iam.Viewer)
 	if err = iamHandle.SetPolicy(ctx, p); err != nil {
@@ -2357,7 +2357,7 @@ func TestIntegration_AuthorizedViewIAM(t *testing.T) {
 		t.Errorf("got roles %v, want none", got)
 	}
 	// Set authorized view policy.
-	member := "domain:google.com"
+	member := "serviceAccount:iam-testing-sa@dulcet-port-762.iam.gserviceaccount.com"
 	// Add a member, set the policy, then check that the member is present.
 	p.Add(member, iam.Viewer)
 	if err = iamHandle.SetPolicy(ctx, p); err != nil {

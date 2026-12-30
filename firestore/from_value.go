@@ -350,7 +350,7 @@ func setReflectFromProtoValue(vDest reflect.Value, vprotoSrc *pb.Value, c *Clien
 // populateRepeated sets the first n elements of vr, which must be a slice or
 // array, to the corresponding elements of vals.
 func populateRepeated(vr reflect.Value, vals []*pb.Value, n int, c *Client) error {
-	for i := 0; i < n; i++ {
+	for i := range n {
 		if err := setReflectFromProtoValue(vr.Index(i), vals[i], c); err != nil {
 			return err
 		}
@@ -437,11 +437,39 @@ func populateStruct(vs reflect.Value, pm map[string]*pb.Value, c *Client) error 
 		f := v.f
 		vproto := v.vproto
 
-		if err := setReflectFromProtoValue(vs.FieldByIndex(f.Index), vproto, c); err != nil {
+		fv, err := fieldByIndexInit(vs, f.Index)
+		if err != nil {
+			return fmt.Errorf("%s.%s: %w", vs.Type(), f.Name, err)
+		}
+		if err := setReflectFromProtoValue(fv, vproto, c); err != nil {
 			return fmt.Errorf("%s.%s: %w", vs.Type(), f.Name, err)
 		}
 	}
 	return nil
+}
+
+// fieldByIndexInit returns the nested struct field corresponding to index,
+// allocating any nil embedded struct pointers along the way.
+// It returns an error if a nil embedded pointer is unexported and cannot be set.
+func fieldByIndexInit(v reflect.Value, index []int) (reflect.Value, error) {
+	if len(index) == 1 {
+		return v.Field(index[0]), nil
+	}
+	for i, x := range index {
+		if i > 0 {
+			if v.Kind() == reflect.Ptr && v.Type().Elem().Kind() == reflect.Struct {
+				if v.IsNil() {
+					if !v.CanSet() {
+						return reflect.Value{}, fmt.Errorf("firestore: cannot set embedded pointer to unexported struct: %v", v.Type().Elem())
+					}
+					v.Set(reflect.New(v.Type().Elem()))
+				}
+				v = v.Elem()
+			}
+		}
+		v = v.Field(x)
+	}
+	return v, nil
 }
 
 func createFromProtoValue(vproto *pb.Value, c *Client) (interface{}, error) {

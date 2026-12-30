@@ -82,7 +82,7 @@ func TestSetAuth(t *testing.T) {
 				Type:  tt.baseToken.Type,
 			}
 			if tt.provider != nil {
-				token.Metadata = map[string]interface{}{regionalaccessboundary.ProviderKey: tt.provider}
+				token.Metadata = map[string]any{regionalaccessboundary.ProviderKey: tt.provider}
 			}
 			// Test HTTP
 			req := httptest.NewRequest("GET", "https://example.com/v1", nil)

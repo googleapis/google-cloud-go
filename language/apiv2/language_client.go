@@ -349,6 +349,41 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.ModerateText = append(client.CallOptions.ModerateText, gax.WithClientMetrics(metrics))
 		client.CallOptions.AnnotateText = append(client.CallOptions.AnnotateText, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "language",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/language/apiv2",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "language.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.AnalyzeSentiment = append(client.CallOptions.AnalyzeSentiment, gax.WithClientTracing(tracing))
+		client.CallOptions.AnalyzeEntities = append(client.CallOptions.AnalyzeEntities, gax.WithClientTracing(tracing))
+		client.CallOptions.ClassifyText = append(client.CallOptions.ClassifyText, gax.WithClientTracing(tracing))
+		client.CallOptions.ModerateText = append(client.CallOptions.ModerateText, gax.WithClientTracing(tracing))
+		client.CallOptions.AnnotateText = append(client.CallOptions.AnnotateText, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "language",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/language/apiv2",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "language.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.AnalyzeSentiment = append(client.CallOptions.AnalyzeSentiment, gax.WithClientLogging(logging))
+		client.CallOptions.AnalyzeEntities = append(client.CallOptions.AnalyzeEntities, gax.WithClientLogging(logging))
+		client.CallOptions.ClassifyText = append(client.CallOptions.ClassifyText, gax.WithClientLogging(logging))
+		client.CallOptions.ModerateText = append(client.CallOptions.ModerateText, gax.WithClientLogging(logging))
+		client.CallOptions.AnnotateText = append(client.CallOptions.AnnotateText, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -418,11 +453,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -439,14 +474,50 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.AnalyzeSentiment = append(callOpts.AnalyzeSentiment, gax.WithClientMetrics(metrics))
-		callOpts.AnalyzeEntities = append(callOpts.AnalyzeEntities, gax.WithClientMetrics(metrics))
-		callOpts.ClassifyText = append(callOpts.ClassifyText, gax.WithClientMetrics(metrics))
-		callOpts.ModerateText = append(callOpts.ModerateText, gax.WithClientMetrics(metrics))
-		callOpts.AnnotateText = append(callOpts.AnnotateText, gax.WithClientMetrics(metrics))
+		client.CallOptions.AnalyzeSentiment = append(client.CallOptions.AnalyzeSentiment, gax.WithClientMetrics(metrics))
+		client.CallOptions.AnalyzeEntities = append(client.CallOptions.AnalyzeEntities, gax.WithClientMetrics(metrics))
+		client.CallOptions.ClassifyText = append(client.CallOptions.ClassifyText, gax.WithClientMetrics(metrics))
+		client.CallOptions.ModerateText = append(client.CallOptions.ModerateText, gax.WithClientMetrics(metrics))
+		client.CallOptions.AnnotateText = append(client.CallOptions.AnnotateText, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "language",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/language/apiv2",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "language.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.AnalyzeSentiment = append(client.CallOptions.AnalyzeSentiment, gax.WithClientTracing(tracing))
+		client.CallOptions.AnalyzeEntities = append(client.CallOptions.AnalyzeEntities, gax.WithClientTracing(tracing))
+		client.CallOptions.ClassifyText = append(client.CallOptions.ClassifyText, gax.WithClientTracing(tracing))
+		client.CallOptions.ModerateText = append(client.CallOptions.ModerateText, gax.WithClientTracing(tracing))
+		client.CallOptions.AnnotateText = append(client.CallOptions.AnnotateText, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "language",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/language/apiv2",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "language.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.AnalyzeSentiment = append(client.CallOptions.AnalyzeSentiment, gax.WithClientLogging(logging))
+		client.CallOptions.AnalyzeEntities = append(client.CallOptions.AnalyzeEntities, gax.WithClientLogging(logging))
+		client.CallOptions.ClassifyText = append(client.CallOptions.ClassifyText, gax.WithClientLogging(logging))
+		client.CallOptions.ModerateText = append(client.CallOptions.ModerateText, gax.WithClientLogging(logging))
+		client.CallOptions.AnnotateText = append(client.CallOptions.AnnotateText, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {

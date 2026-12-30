@@ -139,6 +139,7 @@ func (b *BucketHandle) Object(name string) *ObjectHandle {
 			c:           b.c,
 			bucket:      b.name,
 			object:      name,
+			isObject:    true,
 			userProject: b.userProject,
 			retry:       retry,
 		},
@@ -182,8 +183,15 @@ func (b *BucketHandle) Update(ctx context.Context, uattrs BucketAttrsToUpdate) (
 // PrivateKey fields in some cases. Read more on the [automatic detection of credentials]
 // for this method.
 //
+// Warning: By default, SignedURL uses SigningSchemeV2. The legacy V2 signing
+// process isn't considered secure and lacks the security protections of V4
+// signing. For stronger security, use the [V4 signing process]
+// (SigningSchemeV4 in SignedURLOptions) instead and migrate any existing V2
+// signed URL workflows to V4.
+//
 // [Overview of access control]: https://cloud.google.com/storage/docs/accesscontrol#signed_urls_query_string_authentication
 // [automatic detection of credentials]: https://pkg.go.dev/cloud.google.com/go/storage#hdr-Credential_requirements_for_signing
+// [V4 signing process]: https://cloud.google.com/storage/docs/access-control/signed-urls
 func (b *BucketHandle) SignedURL(object string, opts *SignedURLOptions) (string, error) {
 	// Make a copy of opts so we don't modify the pointer parameter.
 	newopts := opts.clone()
@@ -330,18 +338,43 @@ func (b *BucketHandle) defaultSignBytesFunc(email string) func([]byte) ([]byte, 
 	return func(in []byte) ([]byte, error) {
 		ctx := context.Background()
 
-		opts := []option.ClientOption{option.WithHTTPClient(b.c.hc)}
-
-		if b.c.creds != nil {
-			universeDomain, err := b.c.creds.UniverseDomain(ctx)
+		universeDomain := b.c.universeDomain
+		if universeDomain == "" {
+			universeDomain = defaultUniverseDomainFromEnv()
+		}
+		if creds := b.c.signBytesCreds(); creds != nil && !b.c.customHTTPClient {
+			credUniverseDomain, err := creds.UniverseDomain(ctx)
 			if err != nil {
 				return nil, err
 			}
-			opts = append(opts, option.WithUniverseDomain(universeDomain))
+			if credUniverseDomain != "" && credUniverseDomain != universeDomain {
+				return nil, fmt.Errorf("storage: configured universe domain %q does not match credentials universe domain %q", universeDomain, credUniverseDomain)
+			}
 		}
 
-		// It's ok to recreate this service per call since we pass in the http client,
-		// circumventing the cost of recreating the auth/transport layer
+		var opts []option.ClientOption
+		if b.c.signBytesCache == nil && b.c.hc != nil {
+			opts = append(opts, option.WithHTTPClient(b.c.hc), option.WithUniverseDomain(universeDomain))
+		} else {
+			hc, ep, cleanup, err := b.c.signBytesHTTPClient(ctx, universeDomain)
+			if err != nil {
+				return nil, fmt.Errorf("unable to create iamcredentials client: %w", err)
+			}
+			if cleanup != nil {
+				defer cleanup()
+			}
+			opts = append(opts, option.WithHTTPClient(hc))
+			if ep != "" {
+				// Forward the pre-resolved endpoint so iamcredentials.NewService stays
+				// aligned with hc's resolved mTLS and universe-domain transport.
+				opts = append(opts, option.WithEndpoint(ep))
+			} else {
+				opts = append(opts, option.WithUniverseDomain(universeDomain))
+			}
+		}
+
+		// Reuse b.c.hc for HTTP clients and the lazily cached HTTP client for gRPC
+		// clients so SignBlob calls share the underlying connection pool.
 		svc, err := iamcredentials.NewService(ctx, opts...)
 		if err != nil {
 			return nil, fmt.Errorf("unable to create iamcredentials client: %w", err)
@@ -2435,6 +2468,7 @@ func ownerEntityFromProto(p *storagepb.Owner) string {
 // Note: The returned iterator is not safe for concurrent operations without explicit synchronization.
 func (b *BucketHandle) Objects(ctx context.Context, q *Query) *ObjectIterator {
 	o := makeStorageOpts(true, b.retry, b.userProject)
+	ctx = contextWithListObjectsCache(ctx, b.c.bucketMetadataCache)
 	return b.c.tc.ListObjects(ctx, b.name, q, o...)
 }
 

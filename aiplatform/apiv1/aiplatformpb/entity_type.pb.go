@@ -202,22 +202,22 @@ var File_google_cloud_aiplatform_v1_entity_type_proto protoreflect.FileDescripto
 
 const file_google_cloud_aiplatform_v1_entity_type_proto_rawDesc = "" +
 	"\n" +
-	",google/cloud/aiplatform/v1/entity_type.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a8google/cloud/aiplatform/v1/featurestore_monitoring.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x80\x06\n" +
+	",google/cloud/aiplatform/v1/entity_type.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a8google/cloud/aiplatform/v1/featurestore_monitoring.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x8a\x06\n" +
 	"\n" +
-	"EntityType\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x05R\x04name\x12%\n" +
-	"\vdescription\x18\x02 \x01(\tB\x03\xe0A\x01R\vdescription\x12@\n" +
-	"\vcreate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12O\n" +
-	"\x06labels\x18\x06 \x03(\v22.google.cloud.aiplatform.v1.EntityType.LabelsEntryB\x03\xe0A\x01R\x06labels\x12\x17\n" +
-	"\x04etag\x18\a \x01(\tB\x03\xe0A\x01R\x04etag\x12j\n" +
-	"\x11monitoring_config\x18\b \x01(\v28.google.cloud.aiplatform.v1.FeaturestoreMonitoringConfigB\x03\xe0A\x01R\x10monitoringConfig\x12<\n" +
+	"EntityType\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x05R\x04name\x12&\n" +
+	"\vdescription\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\vdescription\x12A\n" +
+	"\vcreate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12P\n" +
+	"\x06labels\x18\x06 \x03(\v22.google.cloud.aiplatform.v1.EntityType.LabelsEntryB\x04\xe2A\x01\x01R\x06labels\x12\x18\n" +
+	"\x04etag\x18\a \x01(\tB\x04\xe2A\x01\x01R\x04etag\x12k\n" +
+	"\x11monitoring_config\x18\b \x01(\v28.google.cloud.aiplatform.v1.FeaturestoreMonitoringConfigB\x04\xe2A\x01\x01R\x10monitoringConfig\x12=\n" +
 	"\x18offline_storage_ttl_days\x18\n" +
-	" \x01(\x05B\x03\xe0A\x01R\x15offlineStorageTtlDays\x12(\n" +
-	"\rsatisfies_pzs\x18\v \x01(\bB\x03\xe0A\x03R\fsatisfiesPzs\x12(\n" +
-	"\rsatisfies_pzi\x18\f \x01(\bB\x03\xe0A\x03R\fsatisfiesPzi\x1a9\n" +
+	" \x01(\x05B\x04\xe2A\x01\x01R\x15offlineStorageTtlDays\x12)\n" +
+	"\rsatisfies_pzs\x18\v \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzs\x12)\n" +
+	"\rsatisfies_pzi\x18\f \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzi\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\x8a\x01\xeaA\x86\x01\n" +

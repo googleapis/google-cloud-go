@@ -204,8 +204,7 @@ type ExportProductsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Resource name of a [Branch][google.cloud.retail.v2beta.Branch],
 	// and `default_branch` for branch_id component is supported. For example
-	//
-	//	`projects/1234/locations/global/catalogs/default_catalog/branches/default_branch`
+	//  `projects/1234/locations/global/catalogs/default_catalog/branches/default_branch`
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Required. The output location of the data.
 	OutputConfig *OutputConfig `protobuf:"bytes,2,opt,name=output_config,json=outputConfig,proto3" json:"output_config,omitempty"`
@@ -217,42 +216,42 @@ type ExportProductsRequest struct {
 	// For example, `lastModifiedTime > "2012-04-23T18:25:43.511Z"
 	// lastModifiedTime<"2012-04-23T18:25:43.511Z" productType=primary`
 	//
-	//	We expect only four types of fields:
+	//   We expect only four types of fields:
 	//
-	//	 * `lastModifiedTime`: This can be specified twice, once with a
-	//	   less than operator and once with a greater than operator. The
-	//	   `lastModifiedTime` restriction should result in one, contiguous,
-	//	   valid, last-modified, time range.
+	//    * `lastModifiedTime`: This can be specified twice, once with a
+	//      less than operator and once with a greater than operator. The
+	//      `lastModifiedTime` restriction should result in one, contiguous,
+	//      valid, last-modified, time range.
 	//
-	//	 * `productType`: Supported values are `primary` and `variant`. The
-	//	 Boolean operators `OR` and `NOT` are supported if the expression is
-	//	 enclosed in parentheses and must be separated from the
-	//	   `productType` values by a space.
+	//    * `productType`: Supported values are `primary` and `variant`. The
+	//    Boolean operators `OR` and `NOT` are supported if the expression is
+	//    enclosed in parentheses and must be separated from the
+	//      `productType` values by a space.
 	//
-	//	 * `availability`: Supported values are `IN_STOCK`, `OUT_OF_STOCK`,
-	//	 `PREORDER`, and `BACKORDER`. Boolean operators `OR` and `NOT` are
-	//	 supported if the expression is enclosed in parentheses and must be
-	//	 separated from the `availability` values by a space.
+	//    * `availability`: Supported values are `IN_STOCK`, `OUT_OF_STOCK`,
+	//    `PREORDER`, and `BACKORDER`. Boolean operators `OR` and `NOT` are
+	//    supported if the expression is enclosed in parentheses and must be
+	//    separated from the `availability` values by a space.
 	//
-	//	 * `Tag expressions`: Restricts output to products that match all of the
-	//	   specified tags. Boolean operators `OR` and `NOT` are supported if the
-	//	   expression is enclosed in parentheses and the operators are separated
-	//	   from the tag values by a space. Also supported is '`-"tagA"`', which
-	//	   is equivalent to '`NOT "tagA"`'. Tag values must be double-quoted,
-	//	   UTF-8 encoded strings and have a size limit of 1,000 characters.
+	//    * `Tag expressions`: Restricts output to products that match all of the
+	//      specified tags. Boolean operators `OR` and `NOT` are supported if the
+	//      expression is enclosed in parentheses and the operators are separated
+	//      from the tag values by a space. Also supported is '`-"tagA"`', which
+	//      is equivalent to '`NOT "tagA"`'. Tag values must be double-quoted,
+	//      UTF-8 encoded strings and have a size limit of 1,000 characters.
 	//
-	//	Some examples of valid filters expressions:
+	//   Some examples of valid filters expressions:
 	//
-	//	* Example 1: `lastModifiedTime > "2012-04-23T18:25:43.511Z"
-	//	          lastModifiedTime < "2012-04-23T18:30:43.511Z"`
-	//	* Example 2: `lastModifiedTime > "2012-04-23T18:25:43.511Z"
-	//	          productType = "variant"`
-	//	* Example 3: `tag=("Red" OR "Blue") tag="New-Arrival"
-	//	          tag=(NOT "promotional")
-	//	          productType = "primary" lastModifiedTime <
-	//	          "2018-04-23T18:30:43.511Z"`
-	//	* Example 4: `lastModifiedTime > "2012-04-23T18:25:43.511Z"`
-	//	* Example 5: `availability = (IN_STOCK OR BACKORDER)`
+	//   * Example 1: `lastModifiedTime > "2012-04-23T18:25:43.511Z"
+	//             lastModifiedTime < "2012-04-23T18:30:43.511Z"`
+	//   * Example 2: `lastModifiedTime > "2012-04-23T18:25:43.511Z"
+	//             productType = "variant"`
+	//   * Example 3: `tag=("Red" OR "Blue") tag="New-Arrival"
+	//             tag=(NOT "promotional")
+	//             productType = "primary" lastModifiedTime <
+	//             "2018-04-23T18:30:43.511Z"`
+	//   * Example 4: `lastModifiedTime > "2012-04-23T18:25:43.511Z"`
+	//   * Example 5: `availability = (IN_STOCK OR BACKORDER)`
 	Filter        string `protobuf:"bytes,3,opt,name=filter,proto3" json:"filter,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -325,34 +324,34 @@ type ExportUserEventsRequest struct {
 	// eventsMissingCatalogItems eventTime<"2012-04-23T18:25:43.511Z"
 	// eventType=search`
 	//
-	//	We expect only three types of fields:
+	//   We expect only three types of fields:
 	//
-	//	 * `eventTime`: This can be specified twice, once with a
-	//	   less than operator and once with a greater than operator. The
-	//	   `eventTime` restriction should result in one, contiguous, valid,
-	//	   `eventTime` range.
+	//    * `eventTime`: This can be specified twice, once with a
+	//      less than operator and once with a greater than operator. The
+	//      `eventTime` restriction should result in one, contiguous, valid,
+	//      `eventTime` range.
 	//
-	//	 * `eventType`: Boolean operators `OR` and `NOT` are supported if the
-	//	   expression is enclosed in parentheses and the operators are separated
-	//	   from the tag values by a space.
+	//    * `eventType`: Boolean operators `OR` and `NOT` are supported if the
+	//      expression is enclosed in parentheses and the operators are separated
+	//      from the tag values by a space.
 	//
-	//	 * `eventsMissingCatalogItems`: This restricts results
-	//	   to events for which catalog items were not found in the catalog. The
-	//	   default behavior is to return only those events for which catalog
-	//	   items were found.
+	//    * `eventsMissingCatalogItems`: This restricts results
+	//      to events for which catalog items were not found in the catalog. The
+	//      default behavior is to return only those events for which catalog
+	//      items were found.
 	//
-	//	Some examples of valid filters expressions:
+	//   Some examples of valid filters expressions:
 	//
-	//	* Example 1: `eventTime > "2012-04-23T18:25:43.511Z"
-	//	          eventTime < "2012-04-23T18:30:43.511Z"`
-	//	* Example 2: `eventTime > "2012-04-23T18:25:43.511Z"
-	//	          eventType = detail-page-view`
-	//	* Example 3: `eventsMissingCatalogItems
-	//	          eventType = (NOT search) eventTime <
-	//	          "2018-04-23T18:30:43.511Z"`
-	//	* Example 4: `eventTime > "2012-04-23T18:25:43.511Z"`
-	//	* Example 5: `eventType = (detail-page-view OR search)`
-	//	* Example 6: `eventsMissingCatalogItems`
+	//   * Example 1: `eventTime > "2012-04-23T18:25:43.511Z"
+	//             eventTime < "2012-04-23T18:30:43.511Z"`
+	//   * Example 2: `eventTime > "2012-04-23T18:25:43.511Z"
+	//             eventType = detail-page-view`
+	//   * Example 3: `eventsMissingCatalogItems
+	//             eventType = (NOT search) eventTime <
+	//             "2018-04-23T18:30:43.511Z"`
+	//   * Example 4: `eventTime > "2012-04-23T18:25:43.511Z"`
+	//   * Example 5: `eventType = (detail-page-view OR search)`
+	//   * Example 6: `eventsMissingCatalogItems`
 	Filter        string `protobuf:"bytes,3,opt,name=filter,proto3" json:"filter,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -422,18 +421,18 @@ type ExportAnalyticsMetricsRequest struct {
 	// the returned metrics. Use this expression to restrict results to a
 	// specific time range.
 	//
-	//	Currently we expect only one types of fields:
+	//   Currently we expect only one types of fields:
 	//
-	//	 * `timestamp`: This can be specified twice, once with a
-	//	   less than operator and once with a greater than operator. The
-	//	   `timestamp` restriction should result in one, contiguous, valid,
-	//	   `timestamp` range.
+	//    * `timestamp`: This can be specified twice, once with a
+	//      less than operator and once with a greater than operator. The
+	//      `timestamp` restriction should result in one, contiguous, valid,
+	//      `timestamp` range.
 	//
-	//	Some examples of valid filters expressions:
+	//   Some examples of valid filters expressions:
 	//
-	//	* Example 1: `timestamp > "2012-04-23T18:25:43.511Z"
-	//	          timestamp < "2012-04-23T18:30:43.511Z"`
-	//	* Example 2: `timestamp > "2012-04-23T18:25:43.511Z"`
+	//   * Example 1: `timestamp > "2012-04-23T18:25:43.511Z"
+	//             timestamp < "2012-04-23T18:30:43.511Z"`
+	//   * Example 2: `timestamp > "2012-04-23T18:25:43.511Z"`
 	Filter        string `protobuf:"bytes,3,opt,name=filter,proto3" json:"filter,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1025,36 +1024,36 @@ var File_google_cloud_retail_v2beta_export_config_proto protoreflect.FileDescrip
 
 const file_google_cloud_retail_v2beta_export_config_proto_rawDesc = "" +
 	"\n" +
-	".google/cloud/retail/v2beta/export_config.proto\x12\x1agoogle.cloud.retail.v2beta\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\"\xc4\x03\n" +
+	".google/cloud/retail/v2beta/export_config.proto\x12\x1agoogle.cloud.retail.v2beta\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\"\xc8\x03\n" +
 	"\fOutputConfig\x12b\n" +
 	"\x0fgcs_destination\x18\x01 \x01(\v27.google.cloud.retail.v2beta.OutputConfig.GcsDestinationH\x00R\x0egcsDestination\x12q\n" +
-	"\x14bigquery_destination\x18\x02 \x01(\v2<.google.cloud.retail.v2beta.OutputConfig.BigQueryDestinationH\x00R\x13bigqueryDestination\x1aA\n" +
-	"\x0eGcsDestination\x12/\n" +
-	"\x11output_uri_prefix\x18\x01 \x01(\tB\x03\xe0A\x02R\x0foutputUriPrefix\x1a\x8a\x01\n" +
-	"\x13BigQueryDestination\x12\"\n" +
+	"\x14bigquery_destination\x18\x02 \x01(\v2<.google.cloud.retail.v2beta.OutputConfig.BigQueryDestinationH\x00R\x13bigqueryDestination\x1aB\n" +
+	"\x0eGcsDestination\x120\n" +
+	"\x11output_uri_prefix\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x0foutputUriPrefix\x1a\x8d\x01\n" +
+	"\x13BigQueryDestination\x12#\n" +
 	"\n" +
-	"dataset_id\x18\x01 \x01(\tB\x03\xe0A\x02R\tdatasetId\x12+\n" +
-	"\x0ftable_id_prefix\x18\x02 \x01(\tB\x03\xe0A\x02R\rtableIdPrefix\x12\"\n" +
+	"dataset_id\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\tdatasetId\x12,\n" +
+	"\x0ftable_id_prefix\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\rtableIdPrefix\x12#\n" +
 	"\n" +
-	"table_type\x18\x03 \x01(\tB\x03\xe0A\x02R\ttableTypeB\r\n" +
+	"table_type\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\ttableTypeB\r\n" +
 	"\vdestination\"D\n" +
 	"\x12ExportErrorsConfig\x12\x1f\n" +
 	"\n" +
 	"gcs_prefix\x18\x01 \x01(\tH\x00R\tgcsPrefixB\r\n" +
-	"\vdestination\"\xc1\x01\n" +
-	"\x15ExportProductsRequest\x12<\n" +
-	"\x06parent\x18\x01 \x01(\tB$\xe0A\x02\xfaA\x1e\n" +
-	"\x1cretail.googleapis.com/BranchR\x06parent\x12R\n" +
-	"\routput_config\x18\x02 \x01(\v2(.google.cloud.retail.v2beta.OutputConfigB\x03\xe0A\x02R\foutputConfig\x12\x16\n" +
-	"\x06filter\x18\x03 \x01(\tR\x06filter\"\xc4\x01\n" +
-	"\x17ExportUserEventsRequest\x12=\n" +
-	"\x06parent\x18\x01 \x01(\tB%\xe0A\x02\xfaA\x1f\n" +
-	"\x1dretail.googleapis.com/CatalogR\x06parent\x12R\n" +
-	"\routput_config\x18\x02 \x01(\v2(.google.cloud.retail.v2beta.OutputConfigB\x03\xe0A\x02R\foutputConfig\x12\x16\n" +
-	"\x06filter\x18\x03 \x01(\tR\x06filter\"\xaa\x01\n" +
-	"\x1dExportAnalyticsMetricsRequest\x12\x1d\n" +
-	"\acatalog\x18\x01 \x01(\tB\x03\xe0A\x02R\acatalog\x12R\n" +
-	"\routput_config\x18\x02 \x01(\v2(.google.cloud.retail.v2beta.OutputConfigB\x03\xe0A\x02R\foutputConfig\x12\x16\n" +
+	"\vdestination\"\xc3\x01\n" +
+	"\x15ExportProductsRequest\x12=\n" +
+	"\x06parent\x18\x01 \x01(\tB%\xe2A\x01\x02\xfaA\x1e\n" +
+	"\x1cretail.googleapis.com/BranchR\x06parent\x12S\n" +
+	"\routput_config\x18\x02 \x01(\v2(.google.cloud.retail.v2beta.OutputConfigB\x04\xe2A\x01\x02R\foutputConfig\x12\x16\n" +
+	"\x06filter\x18\x03 \x01(\tR\x06filter\"\xc6\x01\n" +
+	"\x17ExportUserEventsRequest\x12>\n" +
+	"\x06parent\x18\x01 \x01(\tB&\xe2A\x01\x02\xfaA\x1f\n" +
+	"\x1dretail.googleapis.com/CatalogR\x06parent\x12S\n" +
+	"\routput_config\x18\x02 \x01(\v2(.google.cloud.retail.v2beta.OutputConfigB\x04\xe2A\x01\x02R\foutputConfig\x12\x16\n" +
+	"\x06filter\x18\x03 \x01(\tR\x06filter\"\xac\x01\n" +
+	"\x1dExportAnalyticsMetricsRequest\x12\x1e\n" +
+	"\acatalog\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\acatalog\x12S\n" +
+	"\routput_config\x18\x02 \x01(\v2(.google.cloud.retail.v2beta.OutputConfigB\x04\xe2A\x01\x02R\foutputConfig\x12\x16\n" +
 	"\x06filter\x18\x03 \x01(\tR\x06filter\"\x8a\x01\n" +
 	"\x0eExportMetadata\x12;\n" +
 	"\vcreate_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\n" +

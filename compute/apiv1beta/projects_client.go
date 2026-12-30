@@ -136,7 +136,7 @@ func defaultProjectsRESTCallOptions() *ProjectsCallOptions {
 	}
 }
 
-// internalProjectsClient is an interface that defines the methods available from Google Compute Engine API.
+// internalProjectsClient is an interface that defines the methods available from Compute Engine API.
 type internalProjectsClient interface {
 	Close() error
 	setGoogleClientInfo(...string)
@@ -158,7 +158,7 @@ type internalProjectsClient interface {
 	SetUsageExportBucket(context.Context, *computepb.SetUsageExportBucketProjectRequest, ...gax.CallOption) (*Operation, error)
 }
 
-// ProjectsClient is a client for interacting with Google Compute Engine API.
+// ProjectsClient is a client for interacting with Compute Engine API.
 // Methods, except Close, may be called concurrently. However, fields must not be modified concurrently with method calls.
 //
 // The Projects API.
@@ -351,11 +351,11 @@ func NewProjectsRESTClient(ctx context.Context, opts ...option.ClientOption) (*P
 		return nil, err
 	}
 
-	callOpts := defaultProjectsRESTCallOptions()
+	client := ProjectsClient{CallOptions: defaultProjectsRESTCallOptions()}
 	c := &projectsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -372,26 +372,82 @@ func NewProjectsRESTClient(ctx context.Context, opts ...option.ClientOption) (*P
 			}),
 		)
 
-		callOpts.DisableXpnHost = append(callOpts.DisableXpnHost, gax.WithClientMetrics(metrics))
-		callOpts.DisableXpnResource = append(callOpts.DisableXpnResource, gax.WithClientMetrics(metrics))
-		callOpts.EnableXpnHost = append(callOpts.EnableXpnHost, gax.WithClientMetrics(metrics))
-		callOpts.EnableXpnResource = append(callOpts.EnableXpnResource, gax.WithClientMetrics(metrics))
-		callOpts.Get = append(callOpts.Get, gax.WithClientMetrics(metrics))
-		callOpts.GetXpnHost = append(callOpts.GetXpnHost, gax.WithClientMetrics(metrics))
-		callOpts.GetXpnResources = append(callOpts.GetXpnResources, gax.WithClientMetrics(metrics))
-		callOpts.ListXpnHosts = append(callOpts.ListXpnHosts, gax.WithClientMetrics(metrics))
-		callOpts.MoveDisk = append(callOpts.MoveDisk, gax.WithClientMetrics(metrics))
-		callOpts.MoveInstance = append(callOpts.MoveInstance, gax.WithClientMetrics(metrics))
-		callOpts.SetCloudArmorTier = append(callOpts.SetCloudArmorTier, gax.WithClientMetrics(metrics))
-		callOpts.SetCommonInstanceMetadata = append(callOpts.SetCommonInstanceMetadata, gax.WithClientMetrics(metrics))
-		callOpts.SetDefaultNetworkTier = append(callOpts.SetDefaultNetworkTier, gax.WithClientMetrics(metrics))
-		callOpts.SetManagedProtectionTier = append(callOpts.SetManagedProtectionTier, gax.WithClientMetrics(metrics))
-		callOpts.SetUsageExportBucket = append(callOpts.SetUsageExportBucket, gax.WithClientMetrics(metrics))
+		client.CallOptions.DisableXpnHost = append(client.CallOptions.DisableXpnHost, gax.WithClientMetrics(metrics))
+		client.CallOptions.DisableXpnResource = append(client.CallOptions.DisableXpnResource, gax.WithClientMetrics(metrics))
+		client.CallOptions.EnableXpnHost = append(client.CallOptions.EnableXpnHost, gax.WithClientMetrics(metrics))
+		client.CallOptions.EnableXpnResource = append(client.CallOptions.EnableXpnResource, gax.WithClientMetrics(metrics))
+		client.CallOptions.Get = append(client.CallOptions.Get, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetXpnHost = append(client.CallOptions.GetXpnHost, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetXpnResources = append(client.CallOptions.GetXpnResources, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListXpnHosts = append(client.CallOptions.ListXpnHosts, gax.WithClientMetrics(metrics))
+		client.CallOptions.MoveDisk = append(client.CallOptions.MoveDisk, gax.WithClientMetrics(metrics))
+		client.CallOptions.MoveInstance = append(client.CallOptions.MoveInstance, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetCloudArmorTier = append(client.CallOptions.SetCloudArmorTier, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetCommonInstanceMetadata = append(client.CallOptions.SetCommonInstanceMetadata, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetDefaultNetworkTier = append(client.CallOptions.SetDefaultNetworkTier, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetManagedProtectionTier = append(client.CallOptions.SetManagedProtectionTier, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetUsageExportBucket = append(client.CallOptions.SetUsageExportBucket, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "compute",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/compute/apiv1beta",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "compute.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.DisableXpnHost = append(client.CallOptions.DisableXpnHost, gax.WithClientTracing(tracing))
+		client.CallOptions.DisableXpnResource = append(client.CallOptions.DisableXpnResource, gax.WithClientTracing(tracing))
+		client.CallOptions.EnableXpnHost = append(client.CallOptions.EnableXpnHost, gax.WithClientTracing(tracing))
+		client.CallOptions.EnableXpnResource = append(client.CallOptions.EnableXpnResource, gax.WithClientTracing(tracing))
+		client.CallOptions.Get = append(client.CallOptions.Get, gax.WithClientTracing(tracing))
+		client.CallOptions.GetXpnHost = append(client.CallOptions.GetXpnHost, gax.WithClientTracing(tracing))
+		client.CallOptions.GetXpnResources = append(client.CallOptions.GetXpnResources, gax.WithClientTracing(tracing))
+		client.CallOptions.ListXpnHosts = append(client.CallOptions.ListXpnHosts, gax.WithClientTracing(tracing))
+		client.CallOptions.MoveDisk = append(client.CallOptions.MoveDisk, gax.WithClientTracing(tracing))
+		client.CallOptions.MoveInstance = append(client.CallOptions.MoveInstance, gax.WithClientTracing(tracing))
+		client.CallOptions.SetCloudArmorTier = append(client.CallOptions.SetCloudArmorTier, gax.WithClientTracing(tracing))
+		client.CallOptions.SetCommonInstanceMetadata = append(client.CallOptions.SetCommonInstanceMetadata, gax.WithClientTracing(tracing))
+		client.CallOptions.SetDefaultNetworkTier = append(client.CallOptions.SetDefaultNetworkTier, gax.WithClientTracing(tracing))
+		client.CallOptions.SetManagedProtectionTier = append(client.CallOptions.SetManagedProtectionTier, gax.WithClientTracing(tracing))
+		client.CallOptions.SetUsageExportBucket = append(client.CallOptions.SetUsageExportBucket, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "compute",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/compute/apiv1beta",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "compute.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.DisableXpnHost = append(client.CallOptions.DisableXpnHost, gax.WithClientLogging(logging))
+		client.CallOptions.DisableXpnResource = append(client.CallOptions.DisableXpnResource, gax.WithClientLogging(logging))
+		client.CallOptions.EnableXpnHost = append(client.CallOptions.EnableXpnHost, gax.WithClientLogging(logging))
+		client.CallOptions.EnableXpnResource = append(client.CallOptions.EnableXpnResource, gax.WithClientLogging(logging))
+		client.CallOptions.Get = append(client.CallOptions.Get, gax.WithClientLogging(logging))
+		client.CallOptions.GetXpnHost = append(client.CallOptions.GetXpnHost, gax.WithClientLogging(logging))
+		client.CallOptions.GetXpnResources = append(client.CallOptions.GetXpnResources, gax.WithClientLogging(logging))
+		client.CallOptions.ListXpnHosts = append(client.CallOptions.ListXpnHosts, gax.WithClientLogging(logging))
+		client.CallOptions.MoveDisk = append(client.CallOptions.MoveDisk, gax.WithClientLogging(logging))
+		client.CallOptions.MoveInstance = append(client.CallOptions.MoveInstance, gax.WithClientLogging(logging))
+		client.CallOptions.SetCloudArmorTier = append(client.CallOptions.SetCloudArmorTier, gax.WithClientLogging(logging))
+		client.CallOptions.SetCommonInstanceMetadata = append(client.CallOptions.SetCommonInstanceMetadata, gax.WithClientLogging(logging))
+		client.CallOptions.SetDefaultNetworkTier = append(client.CallOptions.SetDefaultNetworkTier, gax.WithClientLogging(logging))
+		client.CallOptions.SetManagedProtectionTier = append(client.CallOptions.SetManagedProtectionTier, gax.WithClientLogging(logging))
+		client.CallOptions.SetUsageExportBucket = append(client.CallOptions.SetUsageExportBucket, gax.WithClientLogging(logging))
 	}
 
 	o := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opC, err := NewGlobalOperationsRESTClient(ctx, o...)
 	if err != nil {
@@ -399,7 +455,8 @@ func NewProjectsRESTClient(ctx context.Context, opts ...option.ClientOption) (*P
 	}
 	c.operationClient = opC
 
-	return &ProjectsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultProjectsRESTClientOptions() []option.ClientOption {
@@ -449,6 +506,11 @@ func (c *projectsRESTClient) DisableXpnHost(ctx context.Context, req *computepb.
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetProject(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/compute/beta/projects/%v/disableXpnHost", req.GetProject())
 
 	params := url.Values{}
@@ -464,9 +526,6 @@ func (c *projectsRESTClient) DisableXpnHost(ctx context.Context, req *computepb.
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//compute.googleapis.com//compute/beta/projects/%v", req.GetProject()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.compute.v1beta.Projects/DisableXpnHost")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/compute/beta/projects/{project}/disableXpnHost")
@@ -523,6 +582,11 @@ func (c *projectsRESTClient) DisableXpnResource(ctx context.Context, req *comput
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetProject(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/compute/beta/projects/%v/disableXpnResource", req.GetProject())
 
 	params := url.Values{}
@@ -538,9 +602,6 @@ func (c *projectsRESTClient) DisableXpnResource(ctx context.Context, req *comput
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//compute.googleapis.com//compute/beta/projects/%v", req.GetProject()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.compute.v1beta.Projects/DisableXpnResource")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/compute/beta/projects/{project}/disableXpnResource")
@@ -589,6 +650,11 @@ func (c *projectsRESTClient) EnableXpnHost(ctx context.Context, req *computepb.E
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetProject(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/compute/beta/projects/%v/enableXpnHost", req.GetProject())
 
 	params := url.Values{}
@@ -604,9 +670,6 @@ func (c *projectsRESTClient) EnableXpnHost(ctx context.Context, req *computepb.E
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//compute.googleapis.com//compute/beta/projects/%v", req.GetProject()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.compute.v1beta.Projects/EnableXpnHost")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/compute/beta/projects/{project}/enableXpnHost")
@@ -664,6 +727,11 @@ func (c *projectsRESTClient) EnableXpnResource(ctx context.Context, req *compute
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetProject(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/compute/beta/projects/%v/enableXpnResource", req.GetProject())
 
 	params := url.Values{}
@@ -679,9 +747,6 @@ func (c *projectsRESTClient) EnableXpnResource(ctx context.Context, req *compute
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//compute.googleapis.com//compute/beta/projects/%v", req.GetProject()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.compute.v1beta.Projects/EnableXpnResource")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/compute/beta/projects/{project}/enableXpnResource")
@@ -738,6 +803,11 @@ func (c *projectsRESTClient) Get(ctx context.Context, req *computepb.GetProjectR
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetProject(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/compute/beta/projects/%v", req.GetProject())
 
 	// Build HTTP headers from client and context metadata.
@@ -746,9 +816,6 @@ func (c *projectsRESTClient) Get(ctx context.Context, req *computepb.GetProjectR
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//compute.googleapis.com//compute/beta/projects/%v", req.GetProject()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.compute.v1beta.Projects/Get")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/compute/beta/projects/{project}")
@@ -791,6 +858,11 @@ func (c *projectsRESTClient) GetXpnHost(ctx context.Context, req *computepb.GetX
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetProject(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/compute/beta/projects/%v/getXpnHost", req.GetProject())
 
 	// Build HTTP headers from client and context metadata.
@@ -799,9 +871,6 @@ func (c *projectsRESTClient) GetXpnHost(ctx context.Context, req *computepb.GetX
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//compute.googleapis.com//compute/beta/projects/%v", req.GetProject()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.compute.v1beta.Projects/GetXpnHost")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/compute/beta/projects/{project}/getXpnHost")
@@ -840,6 +909,11 @@ func (c *projectsRESTClient) GetXpnHost(ctx context.Context, req *computepb.GetX
 // GetXpnResources gets service resources (a.k.a service project) associated with this host
 // project.
 func (c *projectsRESTClient) GetXpnResources(ctx context.Context, req *computepb.GetXpnResourcesProjectsRequest, opts ...gax.CallOption) *XpnResourceIdIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.compute.v1beta.Projects/GetXpnResources")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/compute/beta/projects/{project}/getXpnResources")
+	}
+	opts = append((*c.CallOptions).GetXpnResources[0:len((*c.CallOptions).GetXpnResources):len((*c.CallOptions).GetXpnResources)], opts...)
 	it := &XpnResourceIdIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -855,6 +929,11 @@ func (c *projectsRESTClient) GetXpnResources(ctx context.Context, req *computepb
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetProject(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/compute/beta/projects/%v/getXpnResources", req.GetProject())
@@ -879,7 +958,10 @@ func (c *projectsRESTClient) GetXpnResources(ctx context.Context, req *computepb
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "project", url.QueryEscape(req.GetProject()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -889,6 +971,7 @@ func (c *projectsRESTClient) GetXpnResources(ctx context.Context, req *computepb
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "GetXpnResources")
@@ -926,6 +1009,11 @@ func (c *projectsRESTClient) GetXpnResources(ctx context.Context, req *computepb
 
 // ListXpnHosts lists all shared VPC host projects visible to the user in an organization.
 func (c *projectsRESTClient) ListXpnHosts(ctx context.Context, req *computepb.ListXpnHostsProjectsRequest, opts ...gax.CallOption) *ProjectIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.compute.v1beta.Projects/ListXpnHosts")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/compute/beta/projects/{project}/listXpnHosts")
+	}
+	opts = append((*c.CallOptions).ListXpnHosts[0:len((*c.CallOptions).ListXpnHosts):len((*c.CallOptions).ListXpnHosts)], opts...)
 	it := &ProjectIterator{}
 	req = proto.CloneOf(req)
 	m := protojson.MarshalOptions{AllowPartial: true}
@@ -947,6 +1035,11 @@ func (c *projectsRESTClient) ListXpnHosts(ctx context.Context, req *computepb.Li
 
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetProject(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/compute/beta/projects/%v/listXpnHosts", req.GetProject())
@@ -971,7 +1064,10 @@ func (c *projectsRESTClient) ListXpnHosts(ctx context.Context, req *computepb.Li
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "project", url.QueryEscape(req.GetProject()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -981,6 +1077,7 @@ func (c *projectsRESTClient) ListXpnHosts(ctx context.Context, req *computepb.Li
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "ListXpnHosts")
@@ -1042,6 +1139,11 @@ func (c *projectsRESTClient) MoveDisk(ctx context.Context, req *computepb.MoveDi
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetProject(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/compute/beta/projects/%v/moveDisk", req.GetProject())
 
 	params := url.Values{}
@@ -1057,9 +1159,6 @@ func (c *projectsRESTClient) MoveDisk(ctx context.Context, req *computepb.MoveDi
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//compute.googleapis.com//compute/beta/projects/%v", req.GetProject()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.compute.v1beta.Projects/MoveDisk")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/compute/beta/projects/{project}/moveDisk")
@@ -1121,6 +1220,11 @@ func (c *projectsRESTClient) MoveInstance(ctx context.Context, req *computepb.Mo
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetProject(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/compute/beta/projects/%v/moveInstance", req.GetProject())
 
 	params := url.Values{}
@@ -1136,9 +1240,6 @@ func (c *projectsRESTClient) MoveInstance(ctx context.Context, req *computepb.Mo
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//compute.googleapis.com//compute/beta/projects/%v", req.GetProject()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.compute.v1beta.Projects/MoveInstance")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/compute/beta/projects/{project}/moveInstance")
@@ -1197,6 +1298,11 @@ func (c *projectsRESTClient) SetCloudArmorTier(ctx context.Context, req *compute
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetProject(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/compute/beta/projects/%v/setCloudArmorTier", req.GetProject())
 
 	params := url.Values{}
@@ -1212,9 +1318,6 @@ func (c *projectsRESTClient) SetCloudArmorTier(ctx context.Context, req *compute
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//compute.googleapis.com//compute/beta/projects/%v", req.GetProject()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.compute.v1beta.Projects/SetCloudArmorTier")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/compute/beta/projects/{project}/setCloudArmorTier")
@@ -1271,6 +1374,11 @@ func (c *projectsRESTClient) SetCommonInstanceMetadata(ctx context.Context, req 
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetProject(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/compute/beta/projects/%v/setCommonInstanceMetadata", req.GetProject())
 
 	params := url.Values{}
@@ -1286,9 +1394,6 @@ func (c *projectsRESTClient) SetCommonInstanceMetadata(ctx context.Context, req 
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//compute.googleapis.com//compute/beta/projects/%v", req.GetProject()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.compute.v1beta.Projects/SetCommonInstanceMetadata")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/compute/beta/projects/{project}/setCommonInstanceMetadata")
@@ -1346,6 +1451,11 @@ func (c *projectsRESTClient) SetDefaultNetworkTier(ctx context.Context, req *com
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetProject(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/compute/beta/projects/%v/setDefaultNetworkTier", req.GetProject())
 
 	params := url.Values{}
@@ -1361,9 +1471,6 @@ func (c *projectsRESTClient) SetDefaultNetworkTier(ctx context.Context, req *com
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//compute.googleapis.com//compute/beta/projects/%v", req.GetProject()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.compute.v1beta.Projects/SetDefaultNetworkTier")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/compute/beta/projects/{project}/setDefaultNetworkTier")
@@ -1422,6 +1529,11 @@ func (c *projectsRESTClient) SetManagedProtectionTier(ctx context.Context, req *
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetProject(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/compute/beta/projects/%v/setManagedProtectionTier", req.GetProject())
 
 	params := url.Values{}
@@ -1437,9 +1549,6 @@ func (c *projectsRESTClient) SetManagedProtectionTier(ctx context.Context, req *
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//compute.googleapis.com//compute/beta/projects/%v", req.GetProject()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.compute.v1beta.Projects/SetManagedProtectionTier")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/compute/beta/projects/{project}/setManagedProtectionTier")
@@ -1497,6 +1606,11 @@ func (c *projectsRESTClient) SetUsageExportBucket(ctx context.Context, req *comp
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetProject(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/compute/beta/projects/%v/setUsageExportBucket", req.GetProject())
 
 	params := url.Values{}
@@ -1512,9 +1626,6 @@ func (c *projectsRESTClient) SetUsageExportBucket(ctx context.Context, req *comp
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//compute.googleapis.com//compute/beta/projects/%v", req.GetProject()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.compute.v1beta.Projects/SetUsageExportBucket")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/compute/beta/projects/{project}/setUsageExportBucket")

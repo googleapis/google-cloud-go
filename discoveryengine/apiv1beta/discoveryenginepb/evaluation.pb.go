@@ -233,19 +233,19 @@ type QualityMetrics struct {
 	// relevant documents.
 	//
 	// Example (top-5):
-	//   - For a single
-	//     [SampleQuery][google.cloud.discoveryengine.v1beta.SampleQuery], If 3 out
-	//     of 5 relevant documents are retrieved in the top-5, recall@5 = 3/5 = 0.6
+	//  * For a single
+	//  [SampleQuery][google.cloud.discoveryengine.v1beta.SampleQuery], If 3 out
+	//  of 5 relevant documents are retrieved in the top-5, recall@5 = 3/5 = 0.6
 	DocRecall *QualityMetrics_TopkMetrics `protobuf:"bytes,1,opt,name=doc_recall,json=docRecall,proto3" json:"doc_recall,omitempty"`
 	// Precision per document, at various top-k cutoff levels.
 	//
 	// Precision is the fraction of retrieved documents that are relevant.
 	//
 	// Example (top-5):
-	//   - For a single
-	//     [SampleQuery][google.cloud.discoveryengine.v1beta.SampleQuery], If 4 out
-	//     of 5 retrieved documents in the top-5 are relevant, precision@5 = 4/5 =
-	//     0.8
+	//  * For a single
+	//  [SampleQuery][google.cloud.discoveryengine.v1beta.SampleQuery], If 4 out
+	//  of 5 retrieved documents in the top-5 are relevant, precision@5 = 4/5 =
+	//  0.8
 	DocPrecision *QualityMetrics_TopkMetrics `protobuf:"bytes,2,opt,name=doc_precision,json=docPrecision,proto3" json:"doc_precision,omitempty"`
 	// Normalized discounted cumulative gain (NDCG) per document, at various top-k
 	// cutoff levels.
@@ -254,19 +254,18 @@ type QualityMetrics struct {
 	// results.
 	//
 	// Example (top-3):
+	//  Suppose [SampleQuery][google.cloud.discoveryengine.v1beta.SampleQuery]
+	//  with three retrieved documents (D1, D2, D3) and binary relevance
+	//  judgements (1 for relevant, 0 for not relevant):
 	//
-	//	Suppose [SampleQuery][google.cloud.discoveryengine.v1beta.SampleQuery]
-	//	with three retrieved documents (D1, D2, D3) and binary relevance
-	//	judgements (1 for relevant, 0 for not relevant):
+	//   Retrieved:  [D3 (0), D1 (1), D2 (1)]
+	//   Ideal:      [D1 (1), D2 (1), D3 (0)]
 	//
-	//	 Retrieved:  [D3 (0), D1 (1), D2 (1)]
-	//	 Ideal:      [D1 (1), D2 (1), D3 (0)]
-	//
-	//	 Calculate NDCG@3 for each
-	//	 [SampleQuery][google.cloud.discoveryengine.v1beta.SampleQuery]:
-	//	  * DCG@3: 0/log2(1+1) + 1/log2(2+1) + 1/log2(3+1) = 1.13
-	//	  * Ideal DCG@3: 1/log2(1+1) + 1/log2(2+1) + 0/log2(3+1) = 1.63
-	//	  * NDCG@3: 1.13/1.63 = 0.693
+	//   Calculate NDCG@3 for each
+	//   [SampleQuery][google.cloud.discoveryengine.v1beta.SampleQuery]:
+	//    * DCG@3: 0/log2(1+1) + 1/log2(2+1) + 1/log2(3+1) = 1.13
+	//    * Ideal DCG@3: 1/log2(1+1) + 1/log2(2+1) + 0/log2(3+1) = 1.63
+	//    * NDCG@3: 1.13/1.63 = 0.693
 	DocNdcg *QualityMetrics_TopkMetrics `protobuf:"bytes,3,opt,name=doc_ndcg,json=docNdcg,proto3" json:"doc_ndcg,omitempty"`
 	// Recall per page, at various top-k cutoff levels.
 	//
@@ -274,9 +273,9 @@ type QualityMetrics struct {
 	// pages.
 	//
 	// Example (top-5):
-	//   - For a single
-	//     [SampleQuery][google.cloud.discoveryengine.v1beta.SampleQuery], if 3 out
-	//     of 5 relevant pages are retrieved in the top-5, recall@5 = 3/5 = 0.6
+	//  * For a single
+	//  [SampleQuery][google.cloud.discoveryengine.v1beta.SampleQuery], if 3 out
+	//  of 5 relevant pages are retrieved in the top-5, recall@5 = 3/5 = 0.6
 	PageRecall *QualityMetrics_TopkMetrics `protobuf:"bytes,4,opt,name=page_recall,json=pageRecall,proto3" json:"page_recall,omitempty"`
 	// Normalized discounted cumulative gain (NDCG) per page, at various top-k
 	// cutoff levels.
@@ -285,19 +284,18 @@ type QualityMetrics struct {
 	// results.
 	//
 	// Example (top-3):
+	//  Suppose [SampleQuery][google.cloud.discoveryengine.v1beta.SampleQuery]
+	//  with three retrieved pages (P1, P2, P3) and binary relevance judgements (1
+	//  for relevant, 0 for not relevant):
 	//
-	//	Suppose [SampleQuery][google.cloud.discoveryengine.v1beta.SampleQuery]
-	//	with three retrieved pages (P1, P2, P3) and binary relevance judgements (1
-	//	for relevant, 0 for not relevant):
+	//   Retrieved:  [P3 (0), P1 (1), P2 (1)]
+	//   Ideal:      [P1 (1), P2 (1), P3 (0)]
 	//
-	//	 Retrieved:  [P3 (0), P1 (1), P2 (1)]
-	//	 Ideal:      [P1 (1), P2 (1), P3 (0)]
-	//
-	//	 Calculate NDCG@3 for
-	//	 [SampleQuery][google.cloud.discoveryengine.v1beta.SampleQuery]:
-	//	  * DCG@3: 0/log2(1+1) + 1/log2(2+1) + 1/log2(3+1) = 1.13
-	//	  * Ideal DCG@3: 1/log2(1+1) + 1/log2(2+1) + 0/log2(3+1) = 1.63
-	//	  * NDCG@3: 1.13/1.63 = 0.693
+	//   Calculate NDCG@3 for
+	//   [SampleQuery][google.cloud.discoveryengine.v1beta.SampleQuery]:
+	//    * DCG@3: 0/log2(1+1) + 1/log2(2+1) + 1/log2(3+1) = 1.13
+	//    * Ideal DCG@3: 1/log2(1+1) + 1/log2(2+1) + 0/log2(3+1) = 1.63
+	//    * NDCG@3: 1.13/1.63 = 0.693
 	PageNdcg      *QualityMetrics_TopkMetrics `protobuf:"bytes,5,opt,name=page_ndcg,json=pageNdcg,proto3" json:"page_ndcg,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -584,23 +582,23 @@ var File_google_cloud_discoveryengine_v1beta_evaluation_proto protoreflect.FileD
 
 const file_google_cloud_discoveryengine_v1beta_evaluation_proto_rawDesc = "" +
 	"\n" +
-	"4google/cloud/discoveryengine/v1beta/evaluation.proto\x12#google.cloud.discoveryengine.v1beta\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a8google/cloud/discoveryengine/v1beta/search_service.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\"\xe7\b\n" +
+	"4google/cloud/discoveryengine/v1beta/evaluation.proto\x12#google.cloud.discoveryengine.v1beta\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a8google/cloud/discoveryengine/v1beta/search_service.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\"\xf2\b\n" +
 	"\n" +
-	"Evaluation\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12l\n" +
-	"\x0fevaluation_spec\x18\x02 \x01(\v2>.google.cloud.discoveryengine.v1beta.Evaluation.EvaluationSpecB\x03\xe0A\x02R\x0eevaluationSpec\x12a\n" +
-	"\x0fquality_metrics\x18\x03 \x01(\v23.google.cloud.discoveryengine.v1beta.QualityMetricsB\x03\xe0A\x03R\x0equalityMetrics\x12P\n" +
-	"\x05state\x18\x04 \x01(\x0e25.google.cloud.discoveryengine.v1beta.Evaluation.StateB\x03\xe0A\x03R\x05state\x12-\n" +
-	"\x05error\x18\x05 \x01(\v2\x12.google.rpc.StatusB\x03\xe0A\x03R\x05error\x12@\n" +
-	"\vcreate_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12:\n" +
-	"\bend_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\aendTime\x12<\n" +
-	"\rerror_samples\x18\b \x03(\v2\x12.google.rpc.StatusB\x03\xe0A\x03R\ferrorSamples\x1a\xea\x02\n" +
-	"\x0eEvaluationSpec\x12`\n" +
-	"\x0esearch_request\x18\x02 \x01(\v22.google.cloud.discoveryengine.v1beta.SearchRequestB\x03\xe0A\x02H\x00R\rsearchRequest\x12v\n" +
-	"\x0equery_set_spec\x18\x01 \x01(\v2K.google.cloud.discoveryengine.v1beta.Evaluation.EvaluationSpec.QuerySetSpecB\x03\xe0A\x01R\fquerySetSpec\x1ao\n" +
-	"\fQuerySetSpec\x12_\n" +
-	"\x10sample_query_set\x18\x01 \x01(\tB5\xe0A\x01\xfaA/\n" +
+	"Evaluation\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12m\n" +
+	"\x0fevaluation_spec\x18\x02 \x01(\v2>.google.cloud.discoveryengine.v1beta.Evaluation.EvaluationSpecB\x04\xe2A\x01\x02R\x0eevaluationSpec\x12b\n" +
+	"\x0fquality_metrics\x18\x03 \x01(\v23.google.cloud.discoveryengine.v1beta.QualityMetricsB\x04\xe2A\x01\x03R\x0equalityMetrics\x12Q\n" +
+	"\x05state\x18\x04 \x01(\x0e25.google.cloud.discoveryengine.v1beta.Evaluation.StateB\x04\xe2A\x01\x03R\x05state\x12.\n" +
+	"\x05error\x18\x05 \x01(\v2\x12.google.rpc.StatusB\x04\xe2A\x01\x03R\x05error\x12A\n" +
+	"\vcreate_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12;\n" +
+	"\bend_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\aendTime\x12=\n" +
+	"\rerror_samples\x18\b \x03(\v2\x12.google.rpc.StatusB\x04\xe2A\x01\x03R\ferrorSamples\x1a\xed\x02\n" +
+	"\x0eEvaluationSpec\x12a\n" +
+	"\x0esearch_request\x18\x02 \x01(\v22.google.cloud.discoveryengine.v1beta.SearchRequestB\x04\xe2A\x01\x02H\x00R\rsearchRequest\x12w\n" +
+	"\x0equery_set_spec\x18\x01 \x01(\v2K.google.cloud.discoveryengine.v1beta.Evaluation.EvaluationSpec.QuerySetSpecB\x04\xe2A\x01\x01R\fquerySetSpec\x1ap\n" +
+	"\fQuerySetSpec\x12`\n" +
+	"\x10sample_query_set\x18\x01 \x01(\tB6\xe2A\x01\x01\xfaA/\n" +
 	"-discoveryengine.googleapis.com/SampleQuerySetR\x0esampleQuerySetB\r\n" +
 	"\vsearch_spec\"S\n" +
 	"\x05State\x12\x15\n" +

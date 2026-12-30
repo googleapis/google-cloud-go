@@ -329,6 +329,39 @@ func NewIamCredentialsClient(ctx context.Context, opts ...option.ClientOption) (
 		client.CallOptions.SignBlob = append(client.CallOptions.SignBlob, gax.WithClientMetrics(metrics))
 		client.CallOptions.SignJwt = append(client.CallOptions.SignJwt, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "iamcredentials",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/iam/credentials/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "iamcredentials.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GenerateAccessToken = append(client.CallOptions.GenerateAccessToken, gax.WithClientTracing(tracing))
+		client.CallOptions.GenerateIdToken = append(client.CallOptions.GenerateIdToken, gax.WithClientTracing(tracing))
+		client.CallOptions.SignBlob = append(client.CallOptions.SignBlob, gax.WithClientTracing(tracing))
+		client.CallOptions.SignJwt = append(client.CallOptions.SignJwt, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "iamcredentials",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/iam/credentials/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "iamcredentials.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GenerateAccessToken = append(client.CallOptions.GenerateAccessToken, gax.WithClientLogging(logging))
+		client.CallOptions.GenerateIdToken = append(client.CallOptions.GenerateIdToken, gax.WithClientLogging(logging))
+		client.CallOptions.SignBlob = append(client.CallOptions.SignBlob, gax.WithClientLogging(logging))
+		client.CallOptions.SignJwt = append(client.CallOptions.SignJwt, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -405,11 +438,11 @@ func NewIamCredentialsRESTClient(ctx context.Context, opts ...option.ClientOptio
 		return nil, err
 	}
 
-	callOpts := defaultIamCredentialsRESTCallOptions()
+	client := IamCredentialsClient{CallOptions: defaultIamCredentialsRESTCallOptions()}
 	c := &iamCredentialsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -426,13 +459,47 @@ func NewIamCredentialsRESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.GenerateAccessToken = append(callOpts.GenerateAccessToken, gax.WithClientMetrics(metrics))
-		callOpts.GenerateIdToken = append(callOpts.GenerateIdToken, gax.WithClientMetrics(metrics))
-		callOpts.SignBlob = append(callOpts.SignBlob, gax.WithClientMetrics(metrics))
-		callOpts.SignJwt = append(callOpts.SignJwt, gax.WithClientMetrics(metrics))
+		client.CallOptions.GenerateAccessToken = append(client.CallOptions.GenerateAccessToken, gax.WithClientMetrics(metrics))
+		client.CallOptions.GenerateIdToken = append(client.CallOptions.GenerateIdToken, gax.WithClientMetrics(metrics))
+		client.CallOptions.SignBlob = append(client.CallOptions.SignBlob, gax.WithClientMetrics(metrics))
+		client.CallOptions.SignJwt = append(client.CallOptions.SignJwt, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "iamcredentials",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/iam/credentials/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "iamcredentials.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GenerateAccessToken = append(client.CallOptions.GenerateAccessToken, gax.WithClientTracing(tracing))
+		client.CallOptions.GenerateIdToken = append(client.CallOptions.GenerateIdToken, gax.WithClientTracing(tracing))
+		client.CallOptions.SignBlob = append(client.CallOptions.SignBlob, gax.WithClientTracing(tracing))
+		client.CallOptions.SignJwt = append(client.CallOptions.SignJwt, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "iamcredentials",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/iam/credentials/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "iamcredentials.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GenerateAccessToken = append(client.CallOptions.GenerateAccessToken, gax.WithClientLogging(logging))
+		client.CallOptions.GenerateIdToken = append(client.CallOptions.GenerateIdToken, gax.WithClientLogging(logging))
+		client.CallOptions.SignBlob = append(client.CallOptions.SignBlob, gax.WithClientLogging(logging))
+		client.CallOptions.SignJwt = append(client.CallOptions.SignJwt, gax.WithClientLogging(logging))
 	}
 
-	return &IamCredentialsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultIamCredentialsRESTClientOptions() []option.ClientOption {
@@ -477,9 +544,6 @@ func (c *iamCredentialsGRPCClient) GenerateAccessToken(ctx context.Context, req 
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iamcredentials.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.credentials.v1.IAMCredentials/GenerateAccessToken")
 	}
@@ -501,9 +565,6 @@ func (c *iamCredentialsGRPCClient) GenerateIdToken(ctx context.Context, req *cre
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iamcredentials.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.credentials.v1.IAMCredentials/GenerateIdToken")
 	}
@@ -525,9 +586,6 @@ func (c *iamCredentialsGRPCClient) SignBlob(ctx context.Context, req *credential
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iamcredentials.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.credentials.v1.IAMCredentials/SignBlob")
 	}
@@ -549,9 +607,6 @@ func (c *iamCredentialsGRPCClient) SignJwt(ctx context.Context, req *credentials
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iamcredentials.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.credentials.v1.IAMCredentials/SignJwt")
 	}
@@ -580,6 +635,11 @@ func (c *iamCredentialsRESTClient) GenerateAccessToken(ctx context.Context, req 
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:generateAccessToken", req.GetName())
 
 	params := url.Values{}
@@ -593,9 +653,6 @@ func (c *iamCredentialsRESTClient) GenerateAccessToken(ctx context.Context, req 
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iamcredentials.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.credentials.v1.IAMCredentials/GenerateAccessToken")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/serviceAccounts/*}:generateAccessToken")
@@ -643,6 +700,11 @@ func (c *iamCredentialsRESTClient) GenerateIdToken(ctx context.Context, req *cre
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:generateIdToken", req.GetName())
 
 	params := url.Values{}
@@ -656,9 +718,6 @@ func (c *iamCredentialsRESTClient) GenerateIdToken(ctx context.Context, req *cre
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iamcredentials.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.credentials.v1.IAMCredentials/GenerateIdToken")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/serviceAccounts/*}:generateIdToken")
@@ -706,6 +765,11 @@ func (c *iamCredentialsRESTClient) SignBlob(ctx context.Context, req *credential
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:signBlob", req.GetName())
 
 	params := url.Values{}
@@ -719,9 +783,6 @@ func (c *iamCredentialsRESTClient) SignBlob(ctx context.Context, req *credential
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iamcredentials.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.credentials.v1.IAMCredentials/SignBlob")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/serviceAccounts/*}:signBlob")
@@ -769,6 +830,11 @@ func (c *iamCredentialsRESTClient) SignJwt(ctx context.Context, req *credentials
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:signJwt", req.GetName())
 
 	params := url.Values{}
@@ -782,9 +848,6 @@ func (c *iamCredentialsRESTClient) SignJwt(ctx context.Context, req *credentials
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iamcredentials.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.credentials.v1.IAMCredentials/SignJwt")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/serviceAccounts/*}:signJwt")

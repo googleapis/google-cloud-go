@@ -449,6 +449,49 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.DeleteAccessApprovalSettings = append(client.CallOptions.DeleteAccessApprovalSettings, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetAccessApprovalServiceAccount = append(client.CallOptions.GetAccessApprovalServiceAccount, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "accessapproval",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/accessapproval/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "accessapproval.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListApprovalRequests = append(client.CallOptions.ListApprovalRequests, gax.WithClientTracing(tracing))
+		client.CallOptions.GetApprovalRequest = append(client.CallOptions.GetApprovalRequest, gax.WithClientTracing(tracing))
+		client.CallOptions.ApproveApprovalRequest = append(client.CallOptions.ApproveApprovalRequest, gax.WithClientTracing(tracing))
+		client.CallOptions.DismissApprovalRequest = append(client.CallOptions.DismissApprovalRequest, gax.WithClientTracing(tracing))
+		client.CallOptions.InvalidateApprovalRequest = append(client.CallOptions.InvalidateApprovalRequest, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAccessApprovalSettings = append(client.CallOptions.GetAccessApprovalSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAccessApprovalSettings = append(client.CallOptions.UpdateAccessApprovalSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAccessApprovalSettings = append(client.CallOptions.DeleteAccessApprovalSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAccessApprovalServiceAccount = append(client.CallOptions.GetAccessApprovalServiceAccount, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "accessapproval",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/accessapproval/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "accessapproval.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListApprovalRequests = append(client.CallOptions.ListApprovalRequests, gax.WithClientLogging(logging))
+		client.CallOptions.GetApprovalRequest = append(client.CallOptions.GetApprovalRequest, gax.WithClientLogging(logging))
+		client.CallOptions.ApproveApprovalRequest = append(client.CallOptions.ApproveApprovalRequest, gax.WithClientLogging(logging))
+		client.CallOptions.DismissApprovalRequest = append(client.CallOptions.DismissApprovalRequest, gax.WithClientLogging(logging))
+		client.CallOptions.InvalidateApprovalRequest = append(client.CallOptions.InvalidateApprovalRequest, gax.WithClientLogging(logging))
+		client.CallOptions.GetAccessApprovalSettings = append(client.CallOptions.GetAccessApprovalSettings, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAccessApprovalSettings = append(client.CallOptions.UpdateAccessApprovalSettings, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAccessApprovalSettings = append(client.CallOptions.DeleteAccessApprovalSettings, gax.WithClientLogging(logging))
+		client.CallOptions.GetAccessApprovalServiceAccount = append(client.CallOptions.GetAccessApprovalServiceAccount, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -550,11 +593,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -571,18 +614,62 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListApprovalRequests = append(callOpts.ListApprovalRequests, gax.WithClientMetrics(metrics))
-		callOpts.GetApprovalRequest = append(callOpts.GetApprovalRequest, gax.WithClientMetrics(metrics))
-		callOpts.ApproveApprovalRequest = append(callOpts.ApproveApprovalRequest, gax.WithClientMetrics(metrics))
-		callOpts.DismissApprovalRequest = append(callOpts.DismissApprovalRequest, gax.WithClientMetrics(metrics))
-		callOpts.InvalidateApprovalRequest = append(callOpts.InvalidateApprovalRequest, gax.WithClientMetrics(metrics))
-		callOpts.GetAccessApprovalSettings = append(callOpts.GetAccessApprovalSettings, gax.WithClientMetrics(metrics))
-		callOpts.UpdateAccessApprovalSettings = append(callOpts.UpdateAccessApprovalSettings, gax.WithClientMetrics(metrics))
-		callOpts.DeleteAccessApprovalSettings = append(callOpts.DeleteAccessApprovalSettings, gax.WithClientMetrics(metrics))
-		callOpts.GetAccessApprovalServiceAccount = append(callOpts.GetAccessApprovalServiceAccount, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListApprovalRequests = append(client.CallOptions.ListApprovalRequests, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetApprovalRequest = append(client.CallOptions.GetApprovalRequest, gax.WithClientMetrics(metrics))
+		client.CallOptions.ApproveApprovalRequest = append(client.CallOptions.ApproveApprovalRequest, gax.WithClientMetrics(metrics))
+		client.CallOptions.DismissApprovalRequest = append(client.CallOptions.DismissApprovalRequest, gax.WithClientMetrics(metrics))
+		client.CallOptions.InvalidateApprovalRequest = append(client.CallOptions.InvalidateApprovalRequest, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAccessApprovalSettings = append(client.CallOptions.GetAccessApprovalSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateAccessApprovalSettings = append(client.CallOptions.UpdateAccessApprovalSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteAccessApprovalSettings = append(client.CallOptions.DeleteAccessApprovalSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAccessApprovalServiceAccount = append(client.CallOptions.GetAccessApprovalServiceAccount, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "accessapproval",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/accessapproval/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "accessapproval.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListApprovalRequests = append(client.CallOptions.ListApprovalRequests, gax.WithClientTracing(tracing))
+		client.CallOptions.GetApprovalRequest = append(client.CallOptions.GetApprovalRequest, gax.WithClientTracing(tracing))
+		client.CallOptions.ApproveApprovalRequest = append(client.CallOptions.ApproveApprovalRequest, gax.WithClientTracing(tracing))
+		client.CallOptions.DismissApprovalRequest = append(client.CallOptions.DismissApprovalRequest, gax.WithClientTracing(tracing))
+		client.CallOptions.InvalidateApprovalRequest = append(client.CallOptions.InvalidateApprovalRequest, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAccessApprovalSettings = append(client.CallOptions.GetAccessApprovalSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAccessApprovalSettings = append(client.CallOptions.UpdateAccessApprovalSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAccessApprovalSettings = append(client.CallOptions.DeleteAccessApprovalSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAccessApprovalServiceAccount = append(client.CallOptions.GetAccessApprovalServiceAccount, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "accessapproval",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/accessapproval/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "accessapproval.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListApprovalRequests = append(client.CallOptions.ListApprovalRequests, gax.WithClientLogging(logging))
+		client.CallOptions.GetApprovalRequest = append(client.CallOptions.GetApprovalRequest, gax.WithClientLogging(logging))
+		client.CallOptions.ApproveApprovalRequest = append(client.CallOptions.ApproveApprovalRequest, gax.WithClientLogging(logging))
+		client.CallOptions.DismissApprovalRequest = append(client.CallOptions.DismissApprovalRequest, gax.WithClientLogging(logging))
+		client.CallOptions.InvalidateApprovalRequest = append(client.CallOptions.InvalidateApprovalRequest, gax.WithClientLogging(logging))
+		client.CallOptions.GetAccessApprovalSettings = append(client.CallOptions.GetAccessApprovalSettings, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAccessApprovalSettings = append(client.CallOptions.UpdateAccessApprovalSettings, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAccessApprovalSettings = append(client.CallOptions.DeleteAccessApprovalSettings, gax.WithClientLogging(logging))
+		client.CallOptions.GetAccessApprovalServiceAccount = append(client.CallOptions.GetAccessApprovalServiceAccount, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -627,9 +714,6 @@ func (c *gRPCClient) ListApprovalRequests(ctx context.Context, req *accessapprov
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accessapproval.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.accessapproval.v1.AccessApproval/ListApprovalRequests")
 	}
@@ -679,9 +763,6 @@ func (c *gRPCClient) GetApprovalRequest(ctx context.Context, req *accessapproval
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accessapproval.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.accessapproval.v1.AccessApproval/GetApprovalRequest")
 	}
@@ -703,9 +784,6 @@ func (c *gRPCClient) ApproveApprovalRequest(ctx context.Context, req *accessappr
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accessapproval.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.accessapproval.v1.AccessApproval/ApproveApprovalRequest")
 	}
@@ -727,9 +805,6 @@ func (c *gRPCClient) DismissApprovalRequest(ctx context.Context, req *accessappr
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accessapproval.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.accessapproval.v1.AccessApproval/DismissApprovalRequest")
 	}
@@ -751,9 +826,6 @@ func (c *gRPCClient) InvalidateApprovalRequest(ctx context.Context, req *accessa
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accessapproval.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.accessapproval.v1.AccessApproval/InvalidateApprovalRequest")
 	}
@@ -775,9 +847,6 @@ func (c *gRPCClient) GetAccessApprovalSettings(ctx context.Context, req *accessa
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accessapproval.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.accessapproval.v1.AccessApproval/GetAccessApprovalSettings")
 	}
@@ -820,9 +889,6 @@ func (c *gRPCClient) DeleteAccessApprovalSettings(ctx context.Context, req *acce
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accessapproval.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.accessapproval.v1.AccessApproval/DeleteAccessApprovalSettings")
 	}
@@ -860,6 +926,11 @@ func (c *gRPCClient) GetAccessApprovalServiceAccount(ctx context.Context, req *a
 // Approval requests can be filtered by state (pending, active, dismissed).
 // The order is reverse chronological.
 func (c *restClient) ListApprovalRequests(ctx context.Context, req *accessapprovalpb.ListApprovalRequestsMessage, opts ...gax.CallOption) *ApprovalRequestIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.accessapproval.v1.AccessApproval/ListApprovalRequests")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*}/approvalRequests")
+	}
+	opts = append((*c.CallOptions).ListApprovalRequests[0:len((*c.CallOptions).ListApprovalRequests):len((*c.CallOptions).ListApprovalRequests)], opts...)
 	it := &ApprovalRequestIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -875,6 +946,11 @@ func (c *restClient) ListApprovalRequests(ctx context.Context, req *accessapprov
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/approvalRequests", req.GetParent())
@@ -894,7 +970,10 @@ func (c *restClient) ListApprovalRequests(ctx context.Context, req *accessapprov
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -904,6 +983,7 @@ func (c *restClient) ListApprovalRequests(ctx context.Context, req *accessapprov
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListApprovalRequests")
@@ -945,6 +1025,11 @@ func (c *restClient) GetApprovalRequest(ctx context.Context, req *accessapproval
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -958,9 +1043,6 @@ func (c *restClient) GetApprovalRequest(ctx context.Context, req *accessapproval
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accessapproval.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.accessapproval.v1.AccessApproval/GetApprovalRequest")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/approvalRequests/*}")
@@ -1011,6 +1093,11 @@ func (c *restClient) ApproveApprovalRequest(ctx context.Context, req *accessappr
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:approve", req.GetName())
 
 	params := url.Values{}
@@ -1024,9 +1111,6 @@ func (c *restClient) ApproveApprovalRequest(ctx context.Context, req *accessappr
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accessapproval.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.accessapproval.v1.AccessApproval/ApproveApprovalRequest")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/approvalRequests/*}:approve")
@@ -1083,6 +1167,11 @@ func (c *restClient) DismissApprovalRequest(ctx context.Context, req *accessappr
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:dismiss", req.GetName())
 
 	params := url.Values{}
@@ -1096,9 +1185,6 @@ func (c *restClient) DismissApprovalRequest(ctx context.Context, req *accessappr
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accessapproval.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.accessapproval.v1.AccessApproval/DismissApprovalRequest")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/approvalRequests/*}:dismiss")
@@ -1153,6 +1239,11 @@ func (c *restClient) InvalidateApprovalRequest(ctx context.Context, req *accessa
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:invalidate", req.GetName())
 
 	params := url.Values{}
@@ -1166,9 +1257,6 @@ func (c *restClient) InvalidateApprovalRequest(ctx context.Context, req *accessa
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accessapproval.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.accessapproval.v1.AccessApproval/InvalidateApprovalRequest")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/approvalRequests/*}:invalidate")
@@ -1210,6 +1298,11 @@ func (c *restClient) GetAccessApprovalSettings(ctx context.Context, req *accessa
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -1223,9 +1316,6 @@ func (c *restClient) GetAccessApprovalSettings(ctx context.Context, req *accessa
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accessapproval.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.accessapproval.v1.AccessApproval/GetAccessApprovalSettings")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/accessApprovalSettings}")
@@ -1273,6 +1363,11 @@ func (c *restClient) UpdateAccessApprovalSettings(ctx context.Context, req *acce
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetSettings().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetSettings().GetName())
@@ -1341,6 +1436,11 @@ func (c *restClient) DeleteAccessApprovalSettings(ctx context.Context, req *acce
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -1354,13 +1454,11 @@ func (c *restClient) DeleteAccessApprovalSettings(ctx context.Context, req *acce
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accessapproval.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.accessapproval.v1.AccessApproval/DeleteAccessApprovalSettings")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/accessApprovalSettings}")
 	}
+	opts = append((*c.CallOptions).DeleteAccessApprovalSettings[0:len((*c.CallOptions).DeleteAccessApprovalSettings):len((*c.CallOptions).DeleteAccessApprovalSettings)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1382,6 +1480,11 @@ func (c *restClient) DeleteAccessApprovalSettings(ctx context.Context, req *acce
 func (c *restClient) GetAccessApprovalServiceAccount(ctx context.Context, req *accessapprovalpb.GetAccessApprovalServiceAccountMessage, opts ...gax.CallOption) (*accessapprovalpb.AccessApprovalServiceAccount, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())

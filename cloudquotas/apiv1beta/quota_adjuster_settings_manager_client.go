@@ -254,6 +254,35 @@ func NewQuotaAdjusterSettingsManagerClient(ctx context.Context, opts ...option.C
 		client.CallOptions.UpdateQuotaAdjusterSettings = append(client.CallOptions.UpdateQuotaAdjusterSettings, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetQuotaAdjusterSettings = append(client.CallOptions.GetQuotaAdjusterSettings, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "cloudquotas",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/cloudquotas/apiv1beta",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "cloudquotas.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.UpdateQuotaAdjusterSettings = append(client.CallOptions.UpdateQuotaAdjusterSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.GetQuotaAdjusterSettings = append(client.CallOptions.GetQuotaAdjusterSettings, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "cloudquotas",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/cloudquotas/apiv1beta",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "cloudquotas.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.UpdateQuotaAdjusterSettings = append(client.CallOptions.UpdateQuotaAdjusterSettings, gax.WithClientLogging(logging))
+		client.CallOptions.GetQuotaAdjusterSettings = append(client.CallOptions.GetQuotaAdjusterSettings, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -328,11 +357,11 @@ func NewQuotaAdjusterSettingsManagerRESTClient(ctx context.Context, opts ...opti
 		return nil, err
 	}
 
-	callOpts := defaultQuotaAdjusterSettingsManagerRESTCallOptions()
+	client := QuotaAdjusterSettingsManagerClient{CallOptions: defaultQuotaAdjusterSettingsManagerRESTCallOptions()}
 	c := &quotaAdjusterSettingsManagerRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -349,11 +378,41 @@ func NewQuotaAdjusterSettingsManagerRESTClient(ctx context.Context, opts ...opti
 			}),
 		)
 
-		callOpts.UpdateQuotaAdjusterSettings = append(callOpts.UpdateQuotaAdjusterSettings, gax.WithClientMetrics(metrics))
-		callOpts.GetQuotaAdjusterSettings = append(callOpts.GetQuotaAdjusterSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateQuotaAdjusterSettings = append(client.CallOptions.UpdateQuotaAdjusterSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetQuotaAdjusterSettings = append(client.CallOptions.GetQuotaAdjusterSettings, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "cloudquotas",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/cloudquotas/apiv1beta",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "cloudquotas.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.UpdateQuotaAdjusterSettings = append(client.CallOptions.UpdateQuotaAdjusterSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.GetQuotaAdjusterSettings = append(client.CallOptions.GetQuotaAdjusterSettings, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "cloudquotas",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/cloudquotas/apiv1beta",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "cloudquotas.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.UpdateQuotaAdjusterSettings = append(client.CallOptions.UpdateQuotaAdjusterSettings, gax.WithClientLogging(logging))
+		client.CallOptions.GetQuotaAdjusterSettings = append(client.CallOptions.GetQuotaAdjusterSettings, gax.WithClientLogging(logging))
 	}
 
-	return &QuotaAdjusterSettingsManagerClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultQuotaAdjusterSettingsManagerRESTClientOptions() []option.ClientOption {
@@ -419,9 +478,6 @@ func (c *quotaAdjusterSettingsManagerGRPCClient) GetQuotaAdjusterSettings(ctx co
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//cloudquotas.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.api.cloudquotas.v1beta.QuotaAdjusterSettingsManager/GetQuotaAdjusterSettings")
 	}
@@ -449,6 +505,11 @@ func (c *quotaAdjusterSettingsManagerRESTClient) UpdateQuotaAdjusterSettings(ctx
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetQuotaAdjusterSettings().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetQuotaAdjusterSettings().GetName())
@@ -515,6 +576,11 @@ func (c *quotaAdjusterSettingsManagerRESTClient) GetQuotaAdjusterSettings(ctx co
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -528,9 +594,6 @@ func (c *quotaAdjusterSettingsManagerRESTClient) GetQuotaAdjusterSettings(ctx co
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//cloudquotas.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.api.cloudquotas.v1beta.QuotaAdjusterSettingsManager/GetQuotaAdjusterSettings")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/quotaAdjusterSettings}")

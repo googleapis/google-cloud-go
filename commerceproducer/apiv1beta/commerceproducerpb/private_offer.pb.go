@@ -269,11 +269,11 @@ const (
 	// 05/06/24, then it will still end on 07/15/24. Assuming the current
 	// offer renews 3 times, then the terms on the current offer will be:
 	//
-	//  1. 05/06/24 - 07/15/24 (First term, ends on 07/15 to coterm with the
-	//     amended offer)
-	//  2. 07/15/24 - 01/15/25 (First renewal term)
-	//  3. 01/15/25 - 07/15/25 (Second renewal term)
-	//  4. 07/15/25 - 01/15/26 (Third renewal term)
+	// 1. 05/06/24 - 07/15/24 (First term, ends on 07/15 to coterm with the
+	//    amended offer)
+	// 2. 07/15/24 - 01/15/25 (First renewal term)
+	// 3. 01/15/25 - 07/15/25 (Second renewal term)
+	// 4. 07/15/25 - 01/15/26 (Third renewal term)
 	//
 	// As a contrast, if the current offer does not coterm with the amended
 	// offer (such as when `end_policy` is `AFTER_DURATION`), then the
@@ -286,16 +286,16 @@ const (
 	//
 	// If this is set, then the following conditions must be met:
 	//
-	//   - `single_product_offer.amended_private_offer` must be set, and the
-	//     amended private offer must not be ended.
-	//   - The proration policy must not change (e.g., you cannot switch
-	//     between `MONTHLY_PRORATED` and `MONTHLY_NOT_PRORATED`).
-	//   - The current offer must not have custom intervals (where
-	//     `custom_interval_price` is set).
-	//   - `term.duration_months` must match the amended private offer's
-	//     duration.
-	//   - The amended private offer must not have a standard interval
-	//     of `MONTHLY_POSTPAY`.
+	// * `single_product_offer.amended_private_offer` must be set, and the
+	//   amended private offer must not be ended.
+	// * The proration policy must not change (e.g., you cannot switch
+	//   between `MONTHLY_PRORATED` and `MONTHLY_NOT_PRORATED`).
+	// * The current offer must not have custom intervals (where
+	//   `custom_interval_price` is set).
+	// * `term.duration_months` must match the amended private offer's
+	//   duration.
+	// * The amended private offer must not have a standard interval
+	//   of `MONTHLY_POSTPAY`.
 	//
 	// This is currently not supported.
 	PrivateOffer_Term_MATCH_AMENDED_OFFER PrivateOffer_Term_EndPolicy = 3
@@ -498,31 +498,39 @@ const (
 	// The default / unset value. Do not use.
 	PrivateOfferDocument_DOCUMENT_TYPE_UNSPECIFIED PrivateOfferDocument_DocumentType = 0
 	// The document is a custom EULA used in place of the standard product EULA.
-	// A private offer may not have more than one custom EULA document.
+	// A private offer may not have more than one custom EULA document, and may
+	// not have both a custom EULA and a standard EULA.
 	//
 	// If this enum value is set, then mime_type and inline_content must
 	// be set.
 	PrivateOfferDocument_CUSTOM_END_USER_LICENSE_AGREEMENT PrivateOfferDocument_DocumentType = 1
-	// The document is the statement of work required by the [Cloud Marketplace
+	// The document is the statement of work described by the [Cloud Marketplace
 	// Product Specific
-	// Terms](https://cloud.google.com/terms/marketplace-product-terms) for all
-	// Professional Services product private offers.
-	// This document type is not permitted for private offers of any other
-	// product type.
+	// Terms](https://cloud.google.com/terms/marketplace-product-terms).
 	// A private offer may not have more than one statement of work document.
+	//
+	// Whether this document type is required, optional, or not permitted
+	// depends on the service; see `Service.document_requirement`.
 	//
 	// The mime_type and inline_content fields must be set.
 	PrivateOfferDocument_STATEMENT_OF_WORK PrivateOfferDocument_DocumentType = 2
 	// The document is the Marketplace standard EULA, with the following link:
 	// https://cloud.google.com/terms/marketplace/eula-standard-v1-12102020.
-	// Existing offers may have this document type, but this is not permitted
-	// for new offers.
+	//
+	// This edition has been superseded by
+	// STANDARD_END_USER_LICENSE_AGREEMENT_V2. Offers created before that
+	// edition was published may have this document type, but it is not
+	// permitted on any service for new offers.
 	PrivateOfferDocument_STANDARD_END_USER_LICENSE_AGREEMENT_V1 PrivateOfferDocument_DocumentType = 3
 	// The document is the Marketplace standard EULA, with the following link:
 	// https://cloud.google.com/terms/marketplace/eula-standard-v2-01272021
 	//
-	// New offers using Standard EULAs should set this enum value. This is not
-	// permitted for Professional Services products.
+	// New offers using Standard EULAs should set this enum value. A private
+	// offer may not have more than one standard EULA document, and may not
+	// have both a standard EULA and a custom EULA.
+	//
+	// Whether this document type is required, optional, or not permitted
+	// depends on the service; see `Service.document_requirement`.
 	//
 	// The mime_type and inline_content fields must not be set.
 	PrivateOfferDocument_STANDARD_END_USER_LICENSE_AGREEMENT_V2 PrivateOfferDocument_DocumentType = 4
@@ -650,20 +658,20 @@ type PrivateOffer struct {
 	//
 	// The deadline must also be:
 	//
-	//   - Before or equal to the scheduled start time of this offer (if
-	//     `term.scheduled_start_time` is set and the term's start policy is
-	//     `SCHEDULED_START_TIME`).
-	//   - Before or equal to the scheduled end time of this offer, if
-	//     `term.scheduled_end_time` is set and the term's end policy is
-	//     `SCHEDULED_END_TIME`.
-	//   - Before or equal to the upcoming installment start times on this offer.
-	//   - Before or equal to the amended offer's end time, if the offer amends
-	//     another private or standard offer.
-	//   - Before or equal to the start time of the next pending installment of the
-	//     amended offer, if amending a private offer with custom installments. For
-	//     example, if the amended offer has installments on 01/01, 02/01, 03/01,
-	//     04/01, and today is 02/15, then this offer's `accept_deadline_time`
-	//     must be at or before 03/01.
+	// * Before or equal to the scheduled start time of this offer (if
+	//   `term.scheduled_start_time` is set and the term's start policy is
+	//   `SCHEDULED_START_TIME`).
+	// * Before or equal to the scheduled end time of this offer, if
+	//   `term.scheduled_end_time` is set and the term's end policy is
+	//   `SCHEDULED_END_TIME`.
+	// * Before or equal to the upcoming installment start times on this offer.
+	// * Before or equal to the amended offer's end time, if the offer amends
+	//   another private or standard offer.
+	// * Before or equal to the start time of the next pending installment of the
+	//   amended offer, if amending a private offer with custom installments. For
+	//   example, if the amended offer has installments on 01/01, 02/01, 03/01,
+	//   04/01, and today is 02/15, then this offer's `accept_deadline_time`
+	//   must be at or before 03/01.
 	//
 	// In addition, if the offer amends another private offer, but there is
 	// already an accepted upcoming amendment against that private offer, then
@@ -885,8 +893,11 @@ func (*PrivateOffer_SingleProductOffer_) isPrivateOffer_Content() {}
 // is immutable. Existing documents cannot be updated or deleted, and new
 // documents cannot be added.
 //
-// A private offer must include a EULA, either by assigning a standard EULA
-// or attaching a custom EULA document, or a statement of work document.
+// A private offer may have at most one document of each type, and may not have
+// both a standard EULA and a custom EULA.
+//
+// Which document types are required, optional, or not permitted depends on the
+// service the offer is for, and is returned in `Service.document_requirement`.
 type PrivateOfferDocument struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Mechanism for storing the document content.
@@ -1200,11 +1211,11 @@ type PrivateOffer_Customer struct {
 	//
 	// To publish this private offer:
 	//
-	//   - The billing account must exist.
-	//   - The billing account must not be in a free trial.
-	//   - The billing account must comply with Marketplace Reselling Policies.
-	//   - Reseller parent billing accounts are prohibited. Reseller subaccounts
-	//     are prohibited unless the service is enabled for reselling.
+	// * The billing account must exist.
+	// * The billing account must not be in a free trial.
+	// * The billing account must comply with Marketplace Reselling Policies.
+	// * Reseller parent billing accounts are prohibited. Reseller subaccounts
+	//   are prohibited unless the service is enabled for reselling.
 	//
 	// Format: billingAccounts/012345-567890-ABCDEF
 	TargetBillingAccount string `protobuf:"bytes,5,opt,name=target_billing_account,json=targetBillingAccount,proto3" json:"target_billing_account,omitempty"`
@@ -1311,20 +1322,46 @@ type PrivateOffer_Term struct {
 	// If the offer amends another private or standard offer, then the
 	// scheduled start time must be:
 	//
-	//   - Before or equal to the amended offer's end time if the offer's
-	//     end policy is not MATCH_AMENDED_OFFER. Otherwise, it has to be
-	//     strictly before the amended offer's end time.
-	//   - Before or equal to the start time of the next pending installment of
-	//     the amended offer, if amending a private offer with custom
-	//     installments. For example, if the amended offer has installments on
-	//     01/01, 02/01, 03/01, 04/01, and today is 02/15, then the new offer's
-	//     `scheduled_start_time` must be at or before 03/01.
+	// * Before or equal to the amended offer's end time if the offer's
+	//   end policy is not MATCH_AMENDED_OFFER. Otherwise, it has to be
+	//   strictly before the amended offer's end time.
+	// * Before or equal to the start time of the next pending installment of
+	//   the amended offer, if amending a private offer with custom
+	//   installments. For example, if the amended offer has installments on
+	//   01/01, 02/01, 03/01, 04/01, and today is 02/15, then the new offer's
+	//   `scheduled_start_time` must be at or before 03/01.
 	ScheduledStartTime *datetime.DateTime `protobuf:"bytes,2,opt,name=scheduled_start_time,json=scheduledStartTime,proto3" json:"scheduled_start_time,omitempty"`
 	// Optional. Defines when an offer should end.
 	// Must be set when publishing the offer.
-	EndPolicy     PrivateOffer_Term_EndPolicy `protobuf:"varint,3,opt,name=end_policy,json=endPolicy,proto3,enum=google.cloud.commerceproducer.v1beta.PrivateOffer_Term_EndPolicy" json:"end_policy,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	EndPolicy PrivateOffer_Term_EndPolicy `protobuf:"varint,3,opt,name=end_policy,json=endPolicy,proto3,enum=google.cloud.commerceproducer.v1beta.PrivateOffer_Term_EndPolicy" json:"end_policy,omitempty"`
+	// Output only. The expected end time of the current offer term.
+	//
+	// At the end of each offer term, an offer associated with an active
+	// order will either renew or end. When an offer renews, a new term begins
+	// and this value changes to reflect the end time of the new term.
+	// When an offer ends this value is no longer set and instead `end_time` is
+	// set.
+	//
+	// When the term of an offer ends and the offer does not renew, the
+	// associated order also ends if the base standard offer has a
+	// subscription price model. Otherwise, the associated order does not end
+	// and remains active.
+	//
+	// Not included for PRIVATE_OFFER_VIEW_BASIC.
+	// Included for PRIVATE_OFFER_VIEW_FULL when the offer has not ended and
+	// either the offer has started or the value can be derived from other
+	// fields.
+	//
+	// For offers that have not started, this field is set when one of the
+	// following conditions is true.
+	//
+	// * The offer sets `term.scheduled_end_time`.
+	// * The offer sets `term.scheduled_start_time` and `term.duration_months`,
+	//   the offer's `term.end_policy` is not `MATCH_AMENDED_OFFER`, and the
+	//   offer does not have standard_interval set to `MONTHLY_POSTPAY`.
+	EffectiveTermEndTime *datetime.DateTime `protobuf:"bytes,8,opt,name=effective_term_end_time,json=effectiveTermEndTime,proto3" json:"effective_term_end_time,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *PrivateOffer_Term) Reset() {
@@ -1427,6 +1464,13 @@ func (x *PrivateOffer_Term) GetEndPolicy() PrivateOffer_Term_EndPolicy {
 		return x.EndPolicy
 	}
 	return PrivateOffer_Term_END_POLICY_UNSPECIFIED
+}
+
+func (x *PrivateOffer_Term) GetEffectiveTermEndTime() *datetime.DateTime {
+	if x != nil {
+		return x.EffectiveTermEndTime
+	}
+	return nil
 }
 
 type isPrivateOffer_Term_EndPolicyData interface {
@@ -1551,9 +1595,12 @@ type PrivateOffer_SingleProductOffer struct {
 	ContractValue *PrivateOffer_SingleProductOffer_ContractValue `protobuf:"bytes,11,opt,name=contract_value,json=contractValue,proto3" json:"contract_value,omitempty"`
 	// Output only. Revenue share information for this Private Offer.
 	// Not included for `PRIVATE_OFFER_VIEW_BASIC`.
-	RevenueShare  *PrivateOffer_SingleProductOffer_RevenueShare `protobuf:"bytes,12,opt,name=revenue_share,json=revenueShare,proto3" json:"revenue_share,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	RevenueShare *PrivateOffer_SingleProductOffer_RevenueShare `protobuf:"bytes,12,opt,name=revenue_share,json=revenueShare,proto3" json:"revenue_share,omitempty"`
+	// Optional. Additional contract value that the customer is legally
+	// obligated to spend on the product over the duration of the offer.
+	AdditionalContractValue *PrivateOffer_SingleProductOffer_AdditionalContractValue `protobuf:"bytes,13,opt,name=additional_contract_value,json=additionalContractValue,proto3" json:"additional_contract_value,omitempty"`
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
 }
 
 func (x *PrivateOffer_SingleProductOffer) Reset() {
@@ -1685,6 +1732,13 @@ func (x *PrivateOffer_SingleProductOffer) GetRevenueShare() *PrivateOffer_Single
 	return nil
 }
 
+func (x *PrivateOffer_SingleProductOffer) GetAdditionalContractValue() *PrivateOffer_SingleProductOffer_AdditionalContractValue {
+	if x != nil {
+		return x.AdditionalContractValue
+	}
+	return nil
+}
+
 type isPrivateOffer_SingleProductOffer_AmendedOffer interface {
 	isPrivateOffer_SingleProductOffer_AmendedOffer()
 }
@@ -1701,13 +1755,13 @@ type PrivateOffer_SingleProductOffer_AmendedPrivateOffer struct {
 	//
 	// Amendments generally fall into one of two scenarios:
 	//
-	//  1. **Active Order / Ended Offer**: The term of the amended offer has
-	//     ended but it is still associated with an active order. The new
-	//     offer must amend the ended private offer.
-	//  2. **Active Order / Active Offer**: The term of the amended offer is
-	//     still active and the associated order is active. Similar to above,
-	//     the new offer must amend the currently active offer (unless
-	//     "multiple active orders" are supported).
+	// 1. **Active Order / Ended Offer**: The term of the amended offer has
+	//    ended but it is still associated with an active order. The new
+	//    offer must amend the ended private offer.
+	// 2. **Active Order / Active Offer**: The term of the amended offer is
+	//    still active and the associated order is active. Similar to above,
+	//    the new offer must amend the currently active offer (unless
+	//    "multiple active orders" are supported).
 	//
 	// If this is set, then the `base_standard_offer` parent service must
 	// match the parent service of the `base_standard_offer` in the
@@ -1718,26 +1772,26 @@ type PrivateOffer_SingleProductOffer_AmendedPrivateOffer struct {
 	// following compatibility rules apply:
 	//
 	// * **Price Model Compatibility**:
-	//   - Flat Fee (with or without usage) offers can amend Flat Fee
-	//     offers.
-	//   - Usage-only or CUD offers can amend usage-only offers.
-	//   - Commitment-based offers must amend offers of the same price
-	//     model subtype (e.g., "additional usage at list price" vs "all
-	//     usage discounted").
-	//   - **Billing Frequency Compatibility**: Determined by
-	//     `standard_interval` or `custom_interval_price`.
-	//   - If the amended offer has a custom billing frequency, the new
-	//     offer must also have a custom frequency.
-	//   - If the amended offer has a standard frequency (Monthly,
-	//     Quarterly, or Yearly), the new offer must maintain the same
-	//     frequency or transition to a custom frequency.
-	//   - Switching between different standard frequencies (e.g., Monthly
-	//     to Quarterly) is not supported.
-	//   - For Monthly frequency, switching between `MONTHLY_PRORATED`
-	//     and `MONTHLY_NOT_PRORATED` is supported, unless the offer's
-	//     `term.end_policy` is `MATCH_AMENDED_OFFER`.
-	//   - For usage-only offers, there are no billing frequency
-	//     restrictions.
+	//     * Flat Fee (with or without usage) offers can amend Flat Fee
+	//       offers.
+	//     * Usage-only or CUD offers can amend usage-only offers.
+	//     * Commitment-based offers must amend offers of the same price
+	//       model subtype (e.g., "additional usage at list price" vs "all
+	//       usage discounted").
+	// * **Billing Frequency Compatibility**: Determined by
+	//   `standard_interval` or `custom_interval_price`.
+	//     * If the amended offer has a custom billing frequency, the new
+	//       offer must also have a custom frequency.
+	//     * If the amended offer has a standard frequency (Monthly,
+	//       Quarterly, or Yearly), the new offer must maintain the same
+	//       frequency or transition to a custom frequency.
+	//     * Switching between different standard frequencies (e.g., Monthly
+	//       to Quarterly) is not supported.
+	//     * For Monthly frequency, switching between `MONTHLY_PRORATED`
+	//       and `MONTHLY_NOT_PRORATED` is supported, unless the offer's
+	//       `term.end_policy` is `MATCH_AMENDED_OFFER`.
+	//     * For usage-only offers, there are no billing frequency
+	//       restrictions.
 	//
 	// Other criteria for offer amendment are detailed elsewhere.
 	AmendedPrivateOffer string `protobuf:"bytes,3,opt,name=amended_private_offer,json=amendedPrivateOffer,proto3,oneof"`
@@ -1755,10 +1809,10 @@ type PrivateOffer_SingleProductOffer_AmendedStandardOffer struct {
 	// The price model of this offer must be compatible with the price model
 	// of the `amended_standard_offer`:
 	//
-	//   - Flat Fee, or Flat Fee with usage offers can amend Flat Fee or Flat
-	//     Fee with usage standard offers.
-	//   - Usage-only offers, or CUD offers can amend usage-only standard
-	//     offers.
+	// * Flat Fee, or Flat Fee with usage offers can amend Flat Fee or Flat
+	//   Fee with usage standard offers.
+	// * Usage-only offers, or CUD offers can amend usage-only standard
+	//   offers.
 	//
 	// Other criteria for offer amendment are detailed elsewhere.
 	AmendedStandardOffer string `protobuf:"bytes,4,opt,name=amended_standard_offer,json=amendedStandardOffer,proto3,oneof"`
@@ -2313,6 +2367,98 @@ func (x *PrivateOffer_SingleProductOffer_RevenueShare) GetRenewalTermVendorNetRe
 	return nil
 }
 
+// Additional contract value that represents a spend obligation or target
+// contract value tracked out-of-band by the partner.
+type PrivateOffer_SingleProductOffer_AdditionalContractValue struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. The absolute, cumulative contract value of the customer's
+	// spend obligation that is added on top of the automatically billed fees
+	// from Google. This amount is not automatically billed or invoiced by
+	// Google; instead, it is tracked as a legal spend guarantee to be met via
+	// usage reporting and manually trued-up by partners.
+	//
+	// The overall total contract value of the offer is calculated as the
+	// sum of Google-billed fees (from installments), plus this additional
+	// contract value.
+	//
+	// For amendments, this field must be set to the new cumulative
+	// additional total.
+	//
+	// For example:
+	//
+	// * Initial Offer: 3 installments of $15 (total $45 billed by Google)
+	//   plus an `additional_contract_value` of $100 (billed by Partner, with
+	//   true-ups happening at the end of the offer's term).
+	//   The overall total contract value of the offer is $145 ($45 + $100).
+	// * Amended Offer: 6 installments of $15 (total $90 billed by Google)
+	//   plus an `additional_contract_value` of $70 (billed by Partner, with
+	//   true-ups happening at the end of the offer's term).
+	//   The overall total contract value of the amended offer is $160
+	//   ($90 + $70).
+	//
+	// Must be non-negative. The maximum allowed value is 1,000,000,000 USD.
+	ContractValue *money.Money `protobuf:"bytes,1,opt,name=contract_value,json=contractValue,proto3" json:"contract_value,omitempty"`
+	// Optional. The resource names of the SKUs whose tracked usage is
+	// eligible to contribute toward satisfying this additional contract value
+	// obligation.
+	//
+	// This list explicitly separates core spend obligations from exclusions
+	// like overage fees, which do not count toward meeting the customer's
+	// legal spend commitment.
+	//
+	// Must be non-empty for the offer to be published.
+	//
+	// Format:
+	// projects/{project}/locations/{location}/services/{service}/skus/{sku}
+	EligibleSkus  []string `protobuf:"bytes,2,rep,name=eligible_skus,json=eligibleSkus,proto3" json:"eligible_skus,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PrivateOffer_SingleProductOffer_AdditionalContractValue) Reset() {
+	*x = PrivateOffer_SingleProductOffer_AdditionalContractValue{}
+	mi := &file_google_cloud_commerceproducer_v1beta_private_offer_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PrivateOffer_SingleProductOffer_AdditionalContractValue) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PrivateOffer_SingleProductOffer_AdditionalContractValue) ProtoMessage() {}
+
+func (x *PrivateOffer_SingleProductOffer_AdditionalContractValue) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_commerceproducer_v1beta_private_offer_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PrivateOffer_SingleProductOffer_AdditionalContractValue.ProtoReflect.Descriptor instead.
+func (*PrivateOffer_SingleProductOffer_AdditionalContractValue) Descriptor() ([]byte, []int) {
+	return file_google_cloud_commerceproducer_v1beta_private_offer_proto_rawDescGZIP(), []int{0, 5, 7}
+}
+
+func (x *PrivateOffer_SingleProductOffer_AdditionalContractValue) GetContractValue() *money.Money {
+	if x != nil {
+		return x.ContractValue
+	}
+	return nil
+}
+
+func (x *PrivateOffer_SingleProductOffer_AdditionalContractValue) GetEligibleSkus() []string {
+	if x != nil {
+		return x.EligibleSkus
+	}
+	return nil
+}
+
 // The discount for a specific SKU.
 type PrivateOffer_SingleProductOffer_PriceModel_SkuDiscount struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -2335,7 +2481,7 @@ type PrivateOffer_SingleProductOffer_PriceModel_SkuDiscount struct {
 
 func (x *PrivateOffer_SingleProductOffer_PriceModel_SkuDiscount) Reset() {
 	*x = PrivateOffer_SingleProductOffer_PriceModel_SkuDiscount{}
-	mi := &file_google_cloud_commerceproducer_v1beta_private_offer_proto_msgTypes[15]
+	mi := &file_google_cloud_commerceproducer_v1beta_private_offer_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2347,7 +2493,7 @@ func (x *PrivateOffer_SingleProductOffer_PriceModel_SkuDiscount) String() string
 func (*PrivateOffer_SingleProductOffer_PriceModel_SkuDiscount) ProtoMessage() {}
 
 func (x *PrivateOffer_SingleProductOffer_PriceModel_SkuDiscount) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_commerceproducer_v1beta_private_offer_proto_msgTypes[15]
+	mi := &file_google_cloud_commerceproducer_v1beta_private_offer_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2488,7 +2634,7 @@ type PrivateOffer_SingleProductOffer_PriceModel_Usage struct {
 
 func (x *PrivateOffer_SingleProductOffer_PriceModel_Usage) Reset() {
 	*x = PrivateOffer_SingleProductOffer_PriceModel_Usage{}
-	mi := &file_google_cloud_commerceproducer_v1beta_private_offer_proto_msgTypes[16]
+	mi := &file_google_cloud_commerceproducer_v1beta_private_offer_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2500,7 +2646,7 @@ func (x *PrivateOffer_SingleProductOffer_PriceModel_Usage) String() string {
 func (*PrivateOffer_SingleProductOffer_PriceModel_Usage) ProtoMessage() {}
 
 func (x *PrivateOffer_SingleProductOffer_PriceModel_Usage) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_commerceproducer_v1beta_private_offer_proto_msgTypes[16]
+	mi := &file_google_cloud_commerceproducer_v1beta_private_offer_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2545,7 +2691,7 @@ type PrivateOffer_SingleProductOffer_PriceModel_FlatFee struct {
 
 func (x *PrivateOffer_SingleProductOffer_PriceModel_FlatFee) Reset() {
 	*x = PrivateOffer_SingleProductOffer_PriceModel_FlatFee{}
-	mi := &file_google_cloud_commerceproducer_v1beta_private_offer_proto_msgTypes[17]
+	mi := &file_google_cloud_commerceproducer_v1beta_private_offer_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2557,7 +2703,7 @@ func (x *PrivateOffer_SingleProductOffer_PriceModel_FlatFee) String() string {
 func (*PrivateOffer_SingleProductOffer_PriceModel_FlatFee) ProtoMessage() {}
 
 func (x *PrivateOffer_SingleProductOffer_PriceModel_FlatFee) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_commerceproducer_v1beta_private_offer_proto_msgTypes[17]
+	mi := &file_google_cloud_commerceproducer_v1beta_private_offer_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2637,7 +2783,7 @@ type PrivateOffer_SingleProductOffer_PriceModel_Commitment struct {
 
 func (x *PrivateOffer_SingleProductOffer_PriceModel_Commitment) Reset() {
 	*x = PrivateOffer_SingleProductOffer_PriceModel_Commitment{}
-	mi := &file_google_cloud_commerceproducer_v1beta_private_offer_proto_msgTypes[18]
+	mi := &file_google_cloud_commerceproducer_v1beta_private_offer_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2649,7 +2795,7 @@ func (x *PrivateOffer_SingleProductOffer_PriceModel_Commitment) String() string 
 func (*PrivateOffer_SingleProductOffer_PriceModel_Commitment) ProtoMessage() {}
 
 func (x *PrivateOffer_SingleProductOffer_PriceModel_Commitment) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_commerceproducer_v1beta_private_offer_proto_msgTypes[18]
+	mi := &file_google_cloud_commerceproducer_v1beta_private_offer_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2697,57 +2843,58 @@ var File_google_cloud_commerceproducer_v1beta_private_offer_proto protoreflect.F
 
 const file_google_cloud_commerceproducer_v1beta_private_offer_proto_rawDesc = "" +
 	"\n" +
-	"8google/cloud/commerceproducer/v1beta/private_offer.proto\x12$google.cloud.commerceproducer.v1beta\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1agoogle/type/datetime.proto\x1a\x19google/type/decimal.proto\x1a\x17google/type/money.proto\"\x847\n" +
-	"\fPrivateOffer\x12~\n" +
-	"\x14single_product_offer\x18\f \x01(\v2E.google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOfferB\x03\xe0A\x01H\x00R\x12singleProductOffer\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12S\n" +
-	"\x05state\x18\x03 \x01(\x0e28.google.cloud.commerceproducer.v1beta.PrivateOffer.StateB\x03\xe0A\x03R\x05state\x12\xa1\x01\n" +
-	"!publish_requirement_google_review\x18\x04 \x01(\v2Q.google.cloud.commerceproducer.v1beta.PrivateOffer.PublishRequirementGoogleReviewB\x03\xe0A\x03R\x1epublishRequirementGoogleReview\x12@\n" +
-	"\vcreate_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12B\n" +
-	"\fpublish_time\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\vpublishTime\x12@\n" +
-	"\vaccept_time\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"acceptTime\x12@\n" +
+	"8google/cloud/commerceproducer/v1beta/private_offer.proto\x12$google.cloud.commerceproducer.v1beta\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1agoogle/type/datetime.proto\x1a\x19google/type/decimal.proto\x1a\x17google/type/money.proto\"\xf2:\n" +
+	"\fPrivateOffer\x12\x7f\n" +
+	"\x14single_product_offer\x18\f \x01(\v2E.google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOfferB\x04\xe2A\x01\x01H\x00R\x12singleProductOffer\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12T\n" +
+	"\x05state\x18\x03 \x01(\x0e28.google.cloud.commerceproducer.v1beta.PrivateOffer.StateB\x04\xe2A\x01\x03R\x05state\x12\xa2\x01\n" +
+	"!publish_requirement_google_review\x18\x04 \x01(\v2Q.google.cloud.commerceproducer.v1beta.PrivateOffer.PublishRequirementGoogleReviewB\x04\xe2A\x01\x03R\x1epublishRequirementGoogleReview\x12A\n" +
+	"\vcreate_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12C\n" +
+	"\fpublish_time\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\vpublishTime\x12A\n" +
+	"\vaccept_time\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"acceptTime\x12A\n" +
 	"\vcancel_time\x18\n" +
-	" \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"cancelTime\x12:\n" +
-	"\bend_time\x18\x16 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\aendTime\x120\n" +
-	"\x11cancellation_note\x18\v \x01(\tB\x03\xe0A\x03R\x10cancellationNote\x12r\n" +
-	"\x10reseller_contact\x18\x14 \x01(\v2B.google.cloud.commerceproducer.v1beta.PrivateOffer.ResellerContactB\x03\xe0A\x03R\x0fresellerContact\x12(\n" +
-	"\rinternal_note\x18\x10 \x01(\tB\x03\xe0A\x01R\finternalNote\x12m\n" +
-	"\x0foffer_deal_type\x18\x15 \x01(\x0e2@.google.cloud.commerceproducer.v1beta.PrivateOffer.OfferDealTypeB\x03\xe0A\x01R\rofferDealType\x12\x19\n" +
-	"\x05title\x18\x02 \x01(\tB\x03\xe0A\x01R\x05title\x12(\n" +
-	"\rcustomer_note\x18\x11 \x01(\tB\x03\xe0A\x01R\fcustomerNote\x12o\n" +
-	"\x0fpartner_contact\x18\x0e \x01(\v2A.google.cloud.commerceproducer.v1beta.PrivateOffer.PartnerContactB\x03\xe0A\x01R\x0epartnerContact\x12\\\n" +
-	"\bcustomer\x18\r \x01(\v2;.google.cloud.commerceproducer.v1beta.PrivateOffer.CustomerB\x03\xe0A\x01R\bcustomer\x12L\n" +
-	"\x14accept_deadline_time\x18\x05 \x01(\v2\x15.google.type.DateTimeB\x03\xe0A\x01R\x12acceptDeadlineTime\x12P\n" +
-	"\x04term\x18\x0f \x01(\v27.google.cloud.commerceproducer.v1beta.PrivateOffer.TermB\x03\xe0A\x01R\x04term\x1aq\n" +
-	"\x1ePublishRequirementGoogleReview\x12O\n" +
-	"\x13review_approve_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\x11reviewApproveTime\x1aK\n" +
-	"\x0fResellerContact\x12\x1d\n" +
-	"\acontact\x18\x01 \x01(\tB\x03\xe0A\x03R\acontact\x12\x19\n" +
-	"\x05email\x18\x02 \x01(\tB\x03\xe0A\x03R\x05email\x1aJ\n" +
-	"\x0ePartnerContact\x12\x1d\n" +
-	"\acontact\x18\x01 \x01(\tB\x03\xe0A\x01R\acontact\x12\x19\n" +
-	"\x05email\x18\x02 \x01(\tB\x03\xe0A\x01R\x05email\x1a\xf7\x01\n" +
-	"\bCustomer\x12&\n" +
-	"\fentity_title\x18\x01 \x01(\tB\x03\xe0A\x01R\ventityTitle\x12\x1d\n" +
-	"\acontact\x18\x02 \x01(\tB\x03\xe0A\x01R\acontact\x12\x19\n" +
-	"\x05email\x18\x03 \x01(\tB\x03\xe0A\x01R\x05email\x12\x1f\n" +
-	"\aaddress\x18\x04 \x01(\tB\x05\xe0A\x03\x18\x01R\aaddress\x12h\n" +
-	"\x16target_billing_account\x18\x05 \x01(\tB2\xe0A\x01\xfaA,\n" +
-	"*cloudbilling.googleapis.com/BillingAccountR\x14targetBillingAccount\x1a\xef\x05\n" +
-	"\x04Term\x12.\n" +
-	"\x0fduration_months\x18\x04 \x01(\x05B\x03\xe0A\x01H\x00R\x0edurationMonths\x12J\n" +
-	"\x12scheduled_end_time\x18\x05 \x01(\v2\x15.google.type.DateTimeB\x03\xe0A\x01H\x00R\x10scheduledEndTime\x121\n" +
-	"\x11max_renewal_count\x18\x06 \x01(\x05B\x03\xe0A\x01H\x01R\x0fmaxRenewalCount\x124\n" +
-	"\x11unlimited_renewal\x18\a \x01(\bB\x05\xe0A\x03\x18\x01H\x01R\x10unlimitedRenewal\x12k\n" +
-	"\fstart_policy\x18\x01 \x01(\x0e2C.google.cloud.commerceproducer.v1beta.PrivateOffer.Term.StartPolicyB\x03\xe0A\x01R\vstartPolicy\x12L\n" +
-	"\x14scheduled_start_time\x18\x02 \x01(\v2\x15.google.type.DateTimeB\x03\xe0A\x01R\x12scheduledStartTime\x12e\n" +
+	" \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"cancelTime\x12;\n" +
+	"\bend_time\x18\x16 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\aendTime\x121\n" +
+	"\x11cancellation_note\x18\v \x01(\tB\x04\xe2A\x01\x03R\x10cancellationNote\x12s\n" +
+	"\x10reseller_contact\x18\x14 \x01(\v2B.google.cloud.commerceproducer.v1beta.PrivateOffer.ResellerContactB\x04\xe2A\x01\x03R\x0fresellerContact\x12)\n" +
+	"\rinternal_note\x18\x10 \x01(\tB\x04\xe2A\x01\x01R\finternalNote\x12n\n" +
+	"\x0foffer_deal_type\x18\x15 \x01(\x0e2@.google.cloud.commerceproducer.v1beta.PrivateOffer.OfferDealTypeB\x04\xe2A\x01\x01R\rofferDealType\x12\x1a\n" +
+	"\x05title\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x05title\x12)\n" +
+	"\rcustomer_note\x18\x11 \x01(\tB\x04\xe2A\x01\x01R\fcustomerNote\x12p\n" +
+	"\x0fpartner_contact\x18\x0e \x01(\v2A.google.cloud.commerceproducer.v1beta.PrivateOffer.PartnerContactB\x04\xe2A\x01\x01R\x0epartnerContact\x12]\n" +
+	"\bcustomer\x18\r \x01(\v2;.google.cloud.commerceproducer.v1beta.PrivateOffer.CustomerB\x04\xe2A\x01\x01R\bcustomer\x12M\n" +
+	"\x14accept_deadline_time\x18\x05 \x01(\v2\x15.google.type.DateTimeB\x04\xe2A\x01\x01R\x12acceptDeadlineTime\x12Q\n" +
+	"\x04term\x18\x0f \x01(\v27.google.cloud.commerceproducer.v1beta.PrivateOffer.TermB\x04\xe2A\x01\x01R\x04term\x1ar\n" +
+	"\x1ePublishRequirementGoogleReview\x12P\n" +
+	"\x13review_approve_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\x11reviewApproveTime\x1aM\n" +
+	"\x0fResellerContact\x12\x1e\n" +
+	"\acontact\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\acontact\x12\x1a\n" +
+	"\x05email\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\x05email\x1aL\n" +
+	"\x0ePartnerContact\x12\x1e\n" +
+	"\acontact\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\acontact\x12\x1a\n" +
+	"\x05email\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x05email\x1a\xfc\x01\n" +
+	"\bCustomer\x12'\n" +
+	"\fentity_title\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\ventityTitle\x12\x1e\n" +
+	"\acontact\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\acontact\x12\x1a\n" +
+	"\x05email\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\x05email\x12 \n" +
+	"\aaddress\x18\x04 \x01(\tB\x06\xe2A\x01\x03\x18\x01R\aaddress\x12i\n" +
+	"\x16target_billing_account\x18\x05 \x01(\tB3\xe2A\x01\x01\xfaA,\n" +
+	"*cloudbilling.googleapis.com/BillingAccountR\x14targetBillingAccount\x1a\xca\x06\n" +
+	"\x04Term\x12/\n" +
+	"\x0fduration_months\x18\x04 \x01(\x05B\x04\xe2A\x01\x01H\x00R\x0edurationMonths\x12K\n" +
+	"\x12scheduled_end_time\x18\x05 \x01(\v2\x15.google.type.DateTimeB\x04\xe2A\x01\x01H\x00R\x10scheduledEndTime\x122\n" +
+	"\x11max_renewal_count\x18\x06 \x01(\x05B\x04\xe2A\x01\x01H\x01R\x0fmaxRenewalCount\x125\n" +
+	"\x11unlimited_renewal\x18\a \x01(\bB\x06\xe2A\x01\x03\x18\x01H\x01R\x10unlimitedRenewal\x12l\n" +
+	"\fstart_policy\x18\x01 \x01(\x0e2C.google.cloud.commerceproducer.v1beta.PrivateOffer.Term.StartPolicyB\x04\xe2A\x01\x01R\vstartPolicy\x12M\n" +
+	"\x14scheduled_start_time\x18\x02 \x01(\v2\x15.google.type.DateTimeB\x04\xe2A\x01\x01R\x12scheduledStartTime\x12f\n" +
 	"\n" +
-	"end_policy\x18\x03 \x01(\x0e2A.google.cloud.commerceproducer.v1beta.PrivateOffer.Term.EndPolicyB\x03\xe0A\x01R\tendPolicy\"T\n" +
+	"end_policy\x18\x03 \x01(\x0e2A.google.cloud.commerceproducer.v1beta.PrivateOffer.Term.EndPolicyB\x04\xe2A\x01\x01R\tendPolicy\x12R\n" +
+	"\x17effective_term_end_time\x18\b \x01(\v2\x15.google.type.DateTimeB\x04\xe2A\x01\x03R\x14effectiveTermEndTime\"T\n" +
 	"\vStartPolicy\x12\x1c\n" +
 	"\x18START_POLICY_UNSPECIFIED\x10\x00\x12\r\n" +
 	"\tIMMEDIATE\x10\x01\x12\x18\n" +
@@ -2758,56 +2905,57 @@ const file_google_cloud_commerceproducer_v1beta_private_offer_proto_rawDesc = ""
 	"\x12SCHEDULED_END_TIME\x10\x02\x12\x17\n" +
 	"\x13MATCH_AMENDED_OFFER\x10\x03B\x11\n" +
 	"\x0fend_policy_dataB\t\n" +
-	"\arenewal\x1a\xda\x1d\n" +
-	"\x12SingleProductOffer\x12j\n" +
-	"\x15amended_private_offer\x18\x03 \x01(\tB4\xe0A\x01\xfaA.\n" +
-	",commerceproducer.googleapis.com/PrivateOfferH\x00R\x13amendedPrivateOffer\x12m\n" +
-	"\x16amended_standard_offer\x18\x04 \x01(\tB5\xe0A\x01\xfaA/\n" +
-	"-commerceproducer.googleapis.com/StandardOfferH\x00R\x14amendedStandardOffer\x12\x9a\x01\n" +
-	"\x17standard_interval_price\x18\x05 \x01(\v2[.google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.StandardIntervalPriceB\x03\xe0A\x01H\x01R\x15standardIntervalPrice\x12\x94\x01\n" +
-	"\x15custom_interval_price\x18\x06 \x01(\v2Y.google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.CustomIntervalPriceB\x03\xe0A\x01H\x01R\x13customIntervalPrice\x12e\n" +
-	"\x13base_standard_offer\x18\x01 \x01(\tB5\xe0A\x01\xfaA/\n" +
-	"-commerceproducer.googleapis.com/StandardOfferR\x11baseStandardOffer\x12(\n" +
-	"\rservice_level\x18\x02 \x01(\tB\x03\xe0A\x03R\fserviceLevel\x12G\n" +
+	"\arenewal\x1a\xcf \n" +
+	"\x12SingleProductOffer\x12k\n" +
+	"\x15amended_private_offer\x18\x03 \x01(\tB5\xe2A\x01\x01\xfaA.\n" +
+	",commerceproducer.googleapis.com/PrivateOfferH\x00R\x13amendedPrivateOffer\x12n\n" +
+	"\x16amended_standard_offer\x18\x04 \x01(\tB6\xe2A\x01\x01\xfaA/\n" +
+	"-commerceproducer.googleapis.com/StandardOfferH\x00R\x14amendedStandardOffer\x12\x9b\x01\n" +
+	"\x17standard_interval_price\x18\x05 \x01(\v2[.google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.StandardIntervalPriceB\x04\xe2A\x01\x01H\x01R\x15standardIntervalPrice\x12\x95\x01\n" +
+	"\x15custom_interval_price\x18\x06 \x01(\v2Y.google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.CustomIntervalPriceB\x04\xe2A\x01\x01H\x01R\x13customIntervalPrice\x12f\n" +
+	"\x13base_standard_offer\x18\x01 \x01(\tB6\xe2A\x01\x01\xfaA/\n" +
+	"-commerceproducer.googleapis.com/StandardOfferR\x11baseStandardOffer\x12)\n" +
+	"\rservice_level\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\fserviceLevel\x12H\n" +
 	"\x1ereseller_private_offer_plan_id\x18\n" +
-	" \x01(\tB\x03\xe0A\x03R\x1aresellerPrivateOfferPlanId\x12n\n" +
-	"\bfeatures\x18\b \x03(\v2M.google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.FeatureB\x03\xe0A\x01R\bfeatures\x12\x9c\x01\n" +
-	"\x1eeffective_installment_timeline\x18\a \x03(\v2Q.google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.InstallmentB\x03\xe0A\x03R\x1ceffectiveInstallmentTimeline\x12\x7f\n" +
-	"\x0econtract_value\x18\v \x01(\v2S.google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.ContractValueB\x03\xe0A\x03R\rcontractValue\x12|\n" +
-	"\rrevenue_share\x18\f \x01(\v2R.google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.RevenueShareB\x03\xe0A\x03R\frevenueShare\x1aL\n" +
-	"\aFeature\x12&\n" +
-	"\fdisplay_name\x18\x01 \x01(\tB\x03\xe0A\x01R\vdisplayName\x12\x19\n" +
-	"\x05value\x18\x02 \x01(\tB\x03\xe0A\x01R\x05value\x1a\xd7\t\n" +
+	" \x01(\tB\x04\xe2A\x01\x03R\x1aresellerPrivateOfferPlanId\x12o\n" +
+	"\bfeatures\x18\b \x03(\v2M.google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.FeatureB\x04\xe2A\x01\x01R\bfeatures\x12\x9d\x01\n" +
+	"\x1eeffective_installment_timeline\x18\a \x03(\v2Q.google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.InstallmentB\x04\xe2A\x01\x03R\x1ceffectiveInstallmentTimeline\x12\x80\x01\n" +
+	"\x0econtract_value\x18\v \x01(\v2S.google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.ContractValueB\x04\xe2A\x01\x03R\rcontractValue\x12}\n" +
+	"\rrevenue_share\x18\f \x01(\v2R.google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.RevenueShareB\x04\xe2A\x01\x03R\frevenueShare\x12\x9f\x01\n" +
+	"\x19additional_contract_value\x18\r \x01(\v2].google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.AdditionalContractValueB\x04\xe2A\x01\x01R\x17additionalContractValue\x1aN\n" +
+	"\aFeature\x12'\n" +
+	"\fdisplay_name\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\vdisplayName\x12\x1a\n" +
+	"\x05value\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x05value\x1a\xe4\t\n" +
 	"\n" +
-	"PriceModel\x12z\n" +
-	"\bflat_fee\x18\x02 \x01(\v2X.google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel.FlatFeeB\x03\xe0A\x01H\x00R\aflatFee\x12\x82\x01\n" +
+	"PriceModel\x12{\n" +
+	"\bflat_fee\x18\x02 \x01(\v2X.google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel.FlatFeeB\x04\xe2A\x01\x01H\x00R\aflatFee\x12\x83\x01\n" +
 	"\n" +
-	"commitment\x18\x03 \x01(\v2[.google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel.CommitmentB\x03\xe0A\x01H\x00R\n" +
-	"commitment\x12q\n" +
-	"\x05usage\x18\x01 \x01(\v2V.google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel.UsageB\x03\xe0A\x01R\x05usage\x1a\xdf\x01\n" +
-	"\vSkuDiscount\x12?\n" +
-	"\x03sku\x18\x01 \x01(\tB+\xe0A\x01\xfaA%\n" +
-	"#commerceproducer.googleapis.com/SkuH\x00R\x03sku\x121\n" +
-	"\x11cloud_billing_sku\x18\x03 \x01(\tB\x03\xe0A\x01H\x00R\x0fcloudBillingSku\x12F\n" +
-	"\x10discount_percent\x18\x02 \x01(\v2\x14.google.type.DecimalB\x03\xe0A\x01H\x01R\x0fdiscountPercentB\b\n" +
+	"commitment\x18\x03 \x01(\v2[.google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel.CommitmentB\x04\xe2A\x01\x01H\x00R\n" +
+	"commitment\x12r\n" +
+	"\x05usage\x18\x01 \x01(\v2V.google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel.UsageB\x04\xe2A\x01\x01R\x05usage\x1a\xe2\x01\n" +
+	"\vSkuDiscount\x12@\n" +
+	"\x03sku\x18\x01 \x01(\tB,\xe2A\x01\x01\xfaA%\n" +
+	"#commerceproducer.googleapis.com/SkuH\x00R\x03sku\x122\n" +
+	"\x11cloud_billing_sku\x18\x03 \x01(\tB\x04\xe2A\x01\x01H\x00R\x0fcloudBillingSku\x12G\n" +
+	"\x10discount_percent\x18\x02 \x01(\v2\x14.google.type.DecimalB\x04\xe2A\x01\x01H\x01R\x0fdiscountPercentB\b\n" +
 	"\x06targetB\n" +
 	"\n" +
-	"\bdiscount\x1a\xe5\x01\n" +
-	"\x05Usage\x12S\n" +
-	"\x18default_discount_percent\x18\x01 \x01(\v2\x14.google.type.DecimalB\x03\xe0A\x01R\x16defaultDiscountPercent\x12\x86\x01\n" +
-	"\rsku_discounts\x18\x02 \x03(\v2\\.google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel.SkuDiscountB\x03\xe0A\x01R\fskuDiscounts\x1aN\n" +
-	"\aFlatFee\x12C\n" +
-	"\x11flat_fee_override\x18\x01 \x01(\v2\x12.google.type.MoneyB\x03\xe0A\x01R\x0fflatFeeOverride\x1a\xaa\x02\n" +
+	"\bdiscount\x1a\xe7\x01\n" +
+	"\x05Usage\x12T\n" +
+	"\x18default_discount_percent\x18\x01 \x01(\v2\x14.google.type.DecimalB\x04\xe2A\x01\x01R\x16defaultDiscountPercent\x12\x87\x01\n" +
+	"\rsku_discounts\x18\x02 \x03(\v2\\.google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel.SkuDiscountB\x04\xe2A\x01\x01R\fskuDiscounts\x1aO\n" +
+	"\aFlatFee\x12D\n" +
+	"\x11flat_fee_override\x18\x01 \x01(\v2\x12.google.type.MoneyB\x04\xe2A\x01\x01R\x0fflatFeeOverride\x1a\xae\x02\n" +
 	"\n" +
-	"Commitment\x12D\n" +
-	"\x11commitment_amount\x18\x01 \x01(\v2\x12.google.type.MoneyB\x03\xe0A\x01R\x10commitmentAmount\x12D\n" +
-	"\x10discount_percent\x18\x02 \x01(\v2\x14.google.type.DecimalB\x03\xe0A\x01R\x0fdiscountPercent\x12D\n" +
-	"\x11additional_credit\x18\x03 \x01(\v2\x12.google.type.MoneyB\x03\xe0A\x01R\x10additionalCredit\x12J\n" +
-	"\x1fdiscard_previous_credit_balance\x18\x04 \x01(\bB\x03\xe0A\x01R\x1cdiscardPreviousCreditBalanceB\x0e\n" +
-	"\fsubscription\x1a\xe6\x03\n" +
-	"\x15StandardIntervalPrice\x12\x9e\x01\n" +
-	"\x11standard_interval\x18\x01 \x01(\x0e2l.google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.StandardIntervalPrice.StandardIntervalB\x03\xe0A\x01R\x10standardInterval\x12v\n" +
-	"\vprice_model\x18\x02 \x01(\v2P.google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModelB\x03\xe0A\x01R\n" +
+	"Commitment\x12E\n" +
+	"\x11commitment_amount\x18\x01 \x01(\v2\x12.google.type.MoneyB\x04\xe2A\x01\x01R\x10commitmentAmount\x12E\n" +
+	"\x10discount_percent\x18\x02 \x01(\v2\x14.google.type.DecimalB\x04\xe2A\x01\x01R\x0fdiscountPercent\x12E\n" +
+	"\x11additional_credit\x18\x03 \x01(\v2\x12.google.type.MoneyB\x04\xe2A\x01\x01R\x10additionalCredit\x12K\n" +
+	"\x1fdiscard_previous_credit_balance\x18\x04 \x01(\bB\x04\xe2A\x01\x01R\x1cdiscardPreviousCreditBalanceB\x0e\n" +
+	"\fsubscription\x1a\xe8\x03\n" +
+	"\x15StandardIntervalPrice\x12\x9f\x01\n" +
+	"\x11standard_interval\x18\x01 \x01(\x0e2l.google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.StandardIntervalPrice.StandardIntervalB\x04\xe2A\x01\x01R\x10standardInterval\x12w\n" +
+	"\vprice_model\x18\x02 \x01(\v2P.google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModelB\x04\xe2A\x01\x01R\n" +
 	"priceModel\"\xb3\x01\n" +
 	"\x10StandardInterval\x12!\n" +
 	"\x1dSTANDARD_INTERVAL_UNSPECIFIED\x10\x00\x12\x17\n" +
@@ -2815,19 +2963,23 @@ const file_google_cloud_commerceproducer_v1beta_private_offer_proto_rawDesc = ""
 	"\x10MONTHLY_PRORATED\x10\x02\x12\x18\n" +
 	"\x14MONTHLY_NOT_PRORATED\x10\x03\x12\x1a\n" +
 	"\x16QUARTERLY_NOT_PRORATED\x10\x04\x12\x17\n" +
-	"\x13YEARLY_NOT_PRORATED\x10\x05\x1a\xc0\x01\n" +
-	"\vInstallment\x129\n" +
+	"\x13YEARLY_NOT_PRORATED\x10\x05\x1a\xc2\x01\n" +
+	"\vInstallment\x12:\n" +
 	"\n" +
-	"start_time\x18\x01 \x01(\v2\x15.google.type.DateTimeB\x03\xe0A\x01R\tstartTime\x12v\n" +
-	"\vprice_model\x18\x02 \x01(\v2P.google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModelB\x03\xe0A\x01R\n" +
-	"priceModel\x1a\x91\x01\n" +
-	"\x13CustomIntervalPrice\x12z\n" +
-	"\finstallments\x18\x01 \x03(\v2Q.google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.InstallmentB\x03\xe0A\x01R\finstallments\x1aZ\n" +
-	"\rContractValue\x12I\n" +
-	"\x14total_contract_value\x18\x01 \x01(\v2\x12.google.type.MoneyB\x03\xe0A\x03R\x12totalContractValue\x1a\xee\x01\n" +
-	"\fRevenueShare\x12n\n" +
-	"'current_term_vendor_net_revenue_percent\x18\x01 \x01(\v2\x14.google.type.DecimalB\x03\xe0A\x03R\"currentTermVendorNetRevenuePercent\x12n\n" +
-	"'renewal_term_vendor_net_revenue_percent\x18\x02 \x01(\v2\x14.google.type.DecimalB\x03\xe0A\x03R\"renewalTermVendorNetRevenuePercentB\x0f\n" +
+	"start_time\x18\x01 \x01(\v2\x15.google.type.DateTimeB\x04\xe2A\x01\x01R\tstartTime\x12w\n" +
+	"\vprice_model\x18\x02 \x01(\v2P.google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModelB\x04\xe2A\x01\x01R\n" +
+	"priceModel\x1a\x92\x01\n" +
+	"\x13CustomIntervalPrice\x12{\n" +
+	"\finstallments\x18\x01 \x03(\v2Q.google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.InstallmentB\x04\xe2A\x01\x01R\finstallments\x1a[\n" +
+	"\rContractValue\x12J\n" +
+	"\x14total_contract_value\x18\x01 \x01(\v2\x12.google.type.MoneyB\x04\xe2A\x01\x03R\x12totalContractValue\x1a\xf0\x01\n" +
+	"\fRevenueShare\x12o\n" +
+	"'current_term_vendor_net_revenue_percent\x18\x01 \x01(\v2\x14.google.type.DecimalB\x04\xe2A\x01\x03R\"currentTermVendorNetRevenuePercent\x12o\n" +
+	"'renewal_term_vendor_net_revenue_percent\x18\x02 \x01(\v2\x14.google.type.DecimalB\x04\xe2A\x01\x03R\"renewalTermVendorNetRevenuePercent\x1a\xad\x01\n" +
+	"\x17AdditionalContractValue\x12?\n" +
+	"\x0econtract_value\x18\x01 \x01(\v2\x12.google.type.MoneyB\x04\xe2A\x01\x01R\rcontractValue\x12Q\n" +
+	"\religible_skus\x18\x02 \x03(\tB,\xe2A\x01\x01\xfaA%\n" +
+	"#commerceproducer.googleapis.com/SkuR\feligibleSkusB\x0f\n" +
 	"\ramended_offerB\a\n" +
 	"\x05price\"}\n" +
 	"\x05State\x12\x15\n" +
@@ -2847,16 +2999,16 @@ const file_google_cloud_commerceproducer_v1beta_private_offer_proto_rawDesc = ""
 	"\x0eNATIVE_RENEWAL\x10\x03\x12\a\n" +
 	"\x03NEW\x10\x04:\x96\x01\xeaA\x92\x01\n" +
 	",commerceproducer.googleapis.com/PrivateOffer\x12Eprojects/{project}/locations/{location}/privateOffers/{private_offer}*\rprivateOffers2\fprivateOfferB\t\n" +
-	"\acontent\"\x8d\x06\n" +
-	"\x14PrivateOfferDocument\x12,\n" +
-	"\x0einline_content\x18\x06 \x01(\fB\x03\xe0A\x01H\x00R\rinlineContent\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12@\n" +
-	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12q\n" +
-	"\rdocument_type\x18\x04 \x01(\x0e2G.google.cloud.commerceproducer.v1beta.PrivateOfferDocument.DocumentTypeB\x03\xe0A\x02R\fdocumentType\x12 \n" +
-	"\tmime_type\x18\x05 \x01(\tB\x03\xe0A\x01R\bmimeType\"\xc3\x01\n" +
+	"\acontent\"\x93\x06\n" +
+	"\x14PrivateOfferDocument\x12-\n" +
+	"\x0einline_content\x18\x06 \x01(\fB\x04\xe2A\x01\x01H\x00R\rinlineContent\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12A\n" +
+	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12r\n" +
+	"\rdocument_type\x18\x04 \x01(\x0e2G.google.cloud.commerceproducer.v1beta.PrivateOfferDocument.DocumentTypeB\x04\xe2A\x01\x02R\fdocumentType\x12!\n" +
+	"\tmime_type\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\bmimeType\"\xc3\x01\n" +
 	"\fDocumentType\x12\x1d\n" +
 	"\x19DOCUMENT_TYPE_UNSPECIFIED\x10\x00\x12%\n" +
 	"!CUSTOM_END_USER_LICENSE_AGREEMENT\x10\x01\x12\x15\n" +
@@ -2864,8 +3016,8 @@ const file_google_cloud_commerceproducer_v1beta_private_offer_proto_rawDesc = ""
 	"&STANDARD_END_USER_LICENSE_AGREEMENT_V1\x10\x03\x12*\n" +
 	"&STANDARD_END_USER_LICENSE_AGREEMENT_V2\x10\x04:\xc3\x01\xeaA\xbf\x01\n" +
 	"4commerceproducer.googleapis.com/PrivateOfferDocument\x12Zprojects/{project}/locations/{location}/privateOffers/{private_offer}/documents/{document}*\x15privateOfferDocuments2\x14privateOfferDocumentB\t\n" +
-	"\acontentB\xe6\x01\n" +
-	"(com.google.cloud.commerceproducer.v1betaB\x11PrivateOfferProtoP\x01ZTcloud.google.com/go/commerceproducer/apiv1beta/commerceproducerpb;commerceproducerpb\xaa\x02$Google.Cloud.CommerceProducer.V1Beta\xea\x02'Google::Cloud::CommerceProducer::V1betab\x06proto3"
+	"\acontentB\x8d\x02\n" +
+	"(com.google.cloud.commerceproducer.v1betaB\x11PrivateOfferProtoP\x01ZTcloud.google.com/go/commerceproducer/apiv1beta/commerceproducerpb;commerceproducerpb\xaa\x02$Google.Cloud.CommerceProducer.V1Beta\xca\x02$Google\\Cloud\\CommerceProducer\\V1beta\xea\x02'Google::Cloud::CommerceProducer::V1betab\x06proto3"
 
 var (
 	file_google_cloud_commerceproducer_v1beta_private_offer_proto_rawDescOnce sync.Once
@@ -2880,7 +3032,7 @@ func file_google_cloud_commerceproducer_v1beta_private_offer_proto_rawDescGZIP()
 }
 
 var file_google_cloud_commerceproducer_v1beta_private_offer_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
-var file_google_cloud_commerceproducer_v1beta_private_offer_proto_msgTypes = make([]protoimpl.MessageInfo, 19)
+var file_google_cloud_commerceproducer_v1beta_private_offer_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
 var file_google_cloud_commerceproducer_v1beta_private_offer_proto_goTypes = []any{
 	(PrivateOffer_State)(0),            // 0: google.cloud.commerceproducer.v1beta.PrivateOffer.State
 	(PrivateOffer_OfferDealType)(0),    // 1: google.cloud.commerceproducer.v1beta.PrivateOffer.OfferDealType
@@ -2903,68 +3055,72 @@ var file_google_cloud_commerceproducer_v1beta_private_offer_proto_goTypes = []an
 	(*PrivateOffer_SingleProductOffer_CustomIntervalPrice)(nil),                 // 18: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.CustomIntervalPrice
 	(*PrivateOffer_SingleProductOffer_ContractValue)(nil),                       // 19: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.ContractValue
 	(*PrivateOffer_SingleProductOffer_RevenueShare)(nil),                        // 20: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.RevenueShare
-	(*PrivateOffer_SingleProductOffer_PriceModel_SkuDiscount)(nil),              // 21: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel.SkuDiscount
-	(*PrivateOffer_SingleProductOffer_PriceModel_Usage)(nil),                    // 22: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel.Usage
-	(*PrivateOffer_SingleProductOffer_PriceModel_FlatFee)(nil),                  // 23: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel.FlatFee
-	(*PrivateOffer_SingleProductOffer_PriceModel_Commitment)(nil),               // 24: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel.Commitment
-	(*timestamppb.Timestamp)(nil),                                               // 25: google.protobuf.Timestamp
-	(*datetime.DateTime)(nil),                                                   // 26: google.type.DateTime
-	(*money.Money)(nil),                                                         // 27: google.type.Money
-	(*decimal.Decimal)(nil),                                                     // 28: google.type.Decimal
+	(*PrivateOffer_SingleProductOffer_AdditionalContractValue)(nil),             // 21: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.AdditionalContractValue
+	(*PrivateOffer_SingleProductOffer_PriceModel_SkuDiscount)(nil),              // 22: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel.SkuDiscount
+	(*PrivateOffer_SingleProductOffer_PriceModel_Usage)(nil),                    // 23: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel.Usage
+	(*PrivateOffer_SingleProductOffer_PriceModel_FlatFee)(nil),                  // 24: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel.FlatFee
+	(*PrivateOffer_SingleProductOffer_PriceModel_Commitment)(nil),               // 25: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel.Commitment
+	(*timestamppb.Timestamp)(nil),                                               // 26: google.protobuf.Timestamp
+	(*datetime.DateTime)(nil),                                                   // 27: google.type.DateTime
+	(*money.Money)(nil),                                                         // 28: google.type.Money
+	(*decimal.Decimal)(nil),                                                     // 29: google.type.Decimal
 }
 var file_google_cloud_commerceproducer_v1beta_private_offer_proto_depIdxs = []int32{
 	13, // 0: google.cloud.commerceproducer.v1beta.PrivateOffer.single_product_offer:type_name -> google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer
 	0,  // 1: google.cloud.commerceproducer.v1beta.PrivateOffer.state:type_name -> google.cloud.commerceproducer.v1beta.PrivateOffer.State
 	8,  // 2: google.cloud.commerceproducer.v1beta.PrivateOffer.publish_requirement_google_review:type_name -> google.cloud.commerceproducer.v1beta.PrivateOffer.PublishRequirementGoogleReview
-	25, // 3: google.cloud.commerceproducer.v1beta.PrivateOffer.create_time:type_name -> google.protobuf.Timestamp
-	25, // 4: google.cloud.commerceproducer.v1beta.PrivateOffer.update_time:type_name -> google.protobuf.Timestamp
-	25, // 5: google.cloud.commerceproducer.v1beta.PrivateOffer.publish_time:type_name -> google.protobuf.Timestamp
-	25, // 6: google.cloud.commerceproducer.v1beta.PrivateOffer.accept_time:type_name -> google.protobuf.Timestamp
-	25, // 7: google.cloud.commerceproducer.v1beta.PrivateOffer.cancel_time:type_name -> google.protobuf.Timestamp
-	25, // 8: google.cloud.commerceproducer.v1beta.PrivateOffer.end_time:type_name -> google.protobuf.Timestamp
+	26, // 3: google.cloud.commerceproducer.v1beta.PrivateOffer.create_time:type_name -> google.protobuf.Timestamp
+	26, // 4: google.cloud.commerceproducer.v1beta.PrivateOffer.update_time:type_name -> google.protobuf.Timestamp
+	26, // 5: google.cloud.commerceproducer.v1beta.PrivateOffer.publish_time:type_name -> google.protobuf.Timestamp
+	26, // 6: google.cloud.commerceproducer.v1beta.PrivateOffer.accept_time:type_name -> google.protobuf.Timestamp
+	26, // 7: google.cloud.commerceproducer.v1beta.PrivateOffer.cancel_time:type_name -> google.protobuf.Timestamp
+	26, // 8: google.cloud.commerceproducer.v1beta.PrivateOffer.end_time:type_name -> google.protobuf.Timestamp
 	9,  // 9: google.cloud.commerceproducer.v1beta.PrivateOffer.reseller_contact:type_name -> google.cloud.commerceproducer.v1beta.PrivateOffer.ResellerContact
 	1,  // 10: google.cloud.commerceproducer.v1beta.PrivateOffer.offer_deal_type:type_name -> google.cloud.commerceproducer.v1beta.PrivateOffer.OfferDealType
 	10, // 11: google.cloud.commerceproducer.v1beta.PrivateOffer.partner_contact:type_name -> google.cloud.commerceproducer.v1beta.PrivateOffer.PartnerContact
 	11, // 12: google.cloud.commerceproducer.v1beta.PrivateOffer.customer:type_name -> google.cloud.commerceproducer.v1beta.PrivateOffer.Customer
-	26, // 13: google.cloud.commerceproducer.v1beta.PrivateOffer.accept_deadline_time:type_name -> google.type.DateTime
+	27, // 13: google.cloud.commerceproducer.v1beta.PrivateOffer.accept_deadline_time:type_name -> google.type.DateTime
 	12, // 14: google.cloud.commerceproducer.v1beta.PrivateOffer.term:type_name -> google.cloud.commerceproducer.v1beta.PrivateOffer.Term
-	25, // 15: google.cloud.commerceproducer.v1beta.PrivateOfferDocument.create_time:type_name -> google.protobuf.Timestamp
-	25, // 16: google.cloud.commerceproducer.v1beta.PrivateOfferDocument.update_time:type_name -> google.protobuf.Timestamp
+	26, // 15: google.cloud.commerceproducer.v1beta.PrivateOfferDocument.create_time:type_name -> google.protobuf.Timestamp
+	26, // 16: google.cloud.commerceproducer.v1beta.PrivateOfferDocument.update_time:type_name -> google.protobuf.Timestamp
 	5,  // 17: google.cloud.commerceproducer.v1beta.PrivateOfferDocument.document_type:type_name -> google.cloud.commerceproducer.v1beta.PrivateOfferDocument.DocumentType
-	25, // 18: google.cloud.commerceproducer.v1beta.PrivateOffer.PublishRequirementGoogleReview.review_approve_time:type_name -> google.protobuf.Timestamp
-	26, // 19: google.cloud.commerceproducer.v1beta.PrivateOffer.Term.scheduled_end_time:type_name -> google.type.DateTime
+	26, // 18: google.cloud.commerceproducer.v1beta.PrivateOffer.PublishRequirementGoogleReview.review_approve_time:type_name -> google.protobuf.Timestamp
+	27, // 19: google.cloud.commerceproducer.v1beta.PrivateOffer.Term.scheduled_end_time:type_name -> google.type.DateTime
 	2,  // 20: google.cloud.commerceproducer.v1beta.PrivateOffer.Term.start_policy:type_name -> google.cloud.commerceproducer.v1beta.PrivateOffer.Term.StartPolicy
-	26, // 21: google.cloud.commerceproducer.v1beta.PrivateOffer.Term.scheduled_start_time:type_name -> google.type.DateTime
+	27, // 21: google.cloud.commerceproducer.v1beta.PrivateOffer.Term.scheduled_start_time:type_name -> google.type.DateTime
 	3,  // 22: google.cloud.commerceproducer.v1beta.PrivateOffer.Term.end_policy:type_name -> google.cloud.commerceproducer.v1beta.PrivateOffer.Term.EndPolicy
-	16, // 23: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.standard_interval_price:type_name -> google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.StandardIntervalPrice
-	18, // 24: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.custom_interval_price:type_name -> google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.CustomIntervalPrice
-	14, // 25: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.features:type_name -> google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.Feature
-	17, // 26: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.effective_installment_timeline:type_name -> google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.Installment
-	19, // 27: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.contract_value:type_name -> google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.ContractValue
-	20, // 28: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.revenue_share:type_name -> google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.RevenueShare
-	23, // 29: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel.flat_fee:type_name -> google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel.FlatFee
-	24, // 30: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel.commitment:type_name -> google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel.Commitment
-	22, // 31: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel.usage:type_name -> google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel.Usage
-	4,  // 32: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.StandardIntervalPrice.standard_interval:type_name -> google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.StandardIntervalPrice.StandardInterval
-	15, // 33: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.StandardIntervalPrice.price_model:type_name -> google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel
-	26, // 34: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.Installment.start_time:type_name -> google.type.DateTime
-	15, // 35: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.Installment.price_model:type_name -> google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel
-	17, // 36: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.CustomIntervalPrice.installments:type_name -> google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.Installment
-	27, // 37: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.ContractValue.total_contract_value:type_name -> google.type.Money
-	28, // 38: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.RevenueShare.current_term_vendor_net_revenue_percent:type_name -> google.type.Decimal
-	28, // 39: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.RevenueShare.renewal_term_vendor_net_revenue_percent:type_name -> google.type.Decimal
-	28, // 40: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel.SkuDiscount.discount_percent:type_name -> google.type.Decimal
-	28, // 41: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel.Usage.default_discount_percent:type_name -> google.type.Decimal
-	21, // 42: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel.Usage.sku_discounts:type_name -> google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel.SkuDiscount
-	27, // 43: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel.FlatFee.flat_fee_override:type_name -> google.type.Money
-	27, // 44: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel.Commitment.commitment_amount:type_name -> google.type.Money
-	28, // 45: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel.Commitment.discount_percent:type_name -> google.type.Decimal
-	27, // 46: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel.Commitment.additional_credit:type_name -> google.type.Money
-	47, // [47:47] is the sub-list for method output_type
-	47, // [47:47] is the sub-list for method input_type
-	47, // [47:47] is the sub-list for extension type_name
-	47, // [47:47] is the sub-list for extension extendee
-	0,  // [0:47] is the sub-list for field type_name
+	27, // 23: google.cloud.commerceproducer.v1beta.PrivateOffer.Term.effective_term_end_time:type_name -> google.type.DateTime
+	16, // 24: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.standard_interval_price:type_name -> google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.StandardIntervalPrice
+	18, // 25: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.custom_interval_price:type_name -> google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.CustomIntervalPrice
+	14, // 26: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.features:type_name -> google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.Feature
+	17, // 27: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.effective_installment_timeline:type_name -> google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.Installment
+	19, // 28: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.contract_value:type_name -> google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.ContractValue
+	20, // 29: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.revenue_share:type_name -> google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.RevenueShare
+	21, // 30: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.additional_contract_value:type_name -> google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.AdditionalContractValue
+	24, // 31: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel.flat_fee:type_name -> google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel.FlatFee
+	25, // 32: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel.commitment:type_name -> google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel.Commitment
+	23, // 33: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel.usage:type_name -> google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel.Usage
+	4,  // 34: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.StandardIntervalPrice.standard_interval:type_name -> google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.StandardIntervalPrice.StandardInterval
+	15, // 35: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.StandardIntervalPrice.price_model:type_name -> google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel
+	27, // 36: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.Installment.start_time:type_name -> google.type.DateTime
+	15, // 37: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.Installment.price_model:type_name -> google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel
+	17, // 38: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.CustomIntervalPrice.installments:type_name -> google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.Installment
+	28, // 39: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.ContractValue.total_contract_value:type_name -> google.type.Money
+	29, // 40: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.RevenueShare.current_term_vendor_net_revenue_percent:type_name -> google.type.Decimal
+	29, // 41: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.RevenueShare.renewal_term_vendor_net_revenue_percent:type_name -> google.type.Decimal
+	28, // 42: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.AdditionalContractValue.contract_value:type_name -> google.type.Money
+	29, // 43: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel.SkuDiscount.discount_percent:type_name -> google.type.Decimal
+	29, // 44: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel.Usage.default_discount_percent:type_name -> google.type.Decimal
+	22, // 45: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel.Usage.sku_discounts:type_name -> google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel.SkuDiscount
+	28, // 46: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel.FlatFee.flat_fee_override:type_name -> google.type.Money
+	28, // 47: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel.Commitment.commitment_amount:type_name -> google.type.Money
+	29, // 48: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel.Commitment.discount_percent:type_name -> google.type.Decimal
+	28, // 49: google.cloud.commerceproducer.v1beta.PrivateOffer.SingleProductOffer.PriceModel.Commitment.additional_credit:type_name -> google.type.Money
+	50, // [50:50] is the sub-list for method output_type
+	50, // [50:50] is the sub-list for method input_type
+	50, // [50:50] is the sub-list for extension type_name
+	50, // [50:50] is the sub-list for extension extendee
+	0,  // [0:50] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_commerceproducer_v1beta_private_offer_proto_init() }
@@ -2994,7 +3150,7 @@ func file_google_cloud_commerceproducer_v1beta_private_offer_proto_init() {
 		(*PrivateOffer_SingleProductOffer_PriceModel_FlatFee_)(nil),
 		(*PrivateOffer_SingleProductOffer_PriceModel_Commitment_)(nil),
 	}
-	file_google_cloud_commerceproducer_v1beta_private_offer_proto_msgTypes[15].OneofWrappers = []any{
+	file_google_cloud_commerceproducer_v1beta_private_offer_proto_msgTypes[16].OneofWrappers = []any{
 		(*PrivateOffer_SingleProductOffer_PriceModel_SkuDiscount_Sku)(nil),
 		(*PrivateOffer_SingleProductOffer_PriceModel_SkuDiscount_CloudBillingSku)(nil),
 		(*PrivateOffer_SingleProductOffer_PriceModel_SkuDiscount_DiscountPercent)(nil),
@@ -3005,7 +3161,7 @@ func file_google_cloud_commerceproducer_v1beta_private_offer_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_commerceproducer_v1beta_private_offer_proto_rawDesc), len(file_google_cloud_commerceproducer_v1beta_private_offer_proto_rawDesc)),
 			NumEnums:      6,
-			NumMessages:   19,
+			NumMessages:   20,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

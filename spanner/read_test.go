@@ -18,22 +18,37 @@ package spanner
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
+	"log"
+	"os"
+	"path/filepath"
+	"reflect"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	sppb "cloud.google.com/go/spanner/apiv1/spannerpb"
 	. "cloud.google.com/go/spanner/internal/testutil"
+	"github.com/google/go-cmp/cmp"
 	"github.com/googleapis/gax-go/v2"
+	"go.opentelemetry.io/otel/attribute"
+	otelmetric "go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/metric/noop"
+	"go.opentelemetry.io/otel/sdk/metric/metricdata"
 	"google.golang.org/api/iterator"
+	"google.golang.org/api/option"
 	"google.golang.org/genproto/googleapis/rpc/errdetails"
+	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/durationpb"
 	proto3 "google.golang.org/protobuf/types/known/structpb"
@@ -188,16 +203,36 @@ func genProtoListValue(v ...string) *proto3.Value_ListValue {
 }
 
 // Test Row generation logics of partialResultSetDecoder.
-func TestPartialResultSetDecoder(t *testing.T) {
-	restore := setMaxBytesBetweenResumeTokens()
-	defer restore()
-	var tests = []struct {
-		input    []*sppb.PartialResultSet
-		wantF    []*Row
-		wantTxID transactionID
-		wantTs   time.Time
-		wantD    bool
-	}{
+type partialResultSetDecoderTest struct {
+	input     []*sppb.PartialResultSet
+	wantF     []*Row
+	wantTxID  transactionID
+	wantTs    time.Time
+	wantD     bool
+	checkRows func(*testing.T, []*Row)
+}
+
+// partialResultSetDecoderTests returns test cases that assemble
+// PartialResultSets into rows.
+func partialResultSetDecoderTests() []partialResultSetDecoderTest {
+	chunkedBoundaryMeta := &sppb.ResultSetMetadata{
+		RowType: &sppb.StructType{
+			Fields: []*sppb.StructType_Field{
+				mkField("Key", listType(stringType())),
+				mkField("Items", listType(structType(mkField("f1", stringType())))),
+				mkField("Nested", listType(structType(
+					mkField("f1", listType(stringType())),
+					mkField("f2", stringType()),
+					mkField("f3", stringType()),
+				))),
+			},
+		},
+		Transaction: &sppb.Transaction{
+			Id:            transactionID{5, 6, 7, 8, 9},
+			ReadTimestamp: timestampProto(trxTs),
+		},
+	}
+	return []partialResultSetDecoderTest{
 		{
 			// Empty input.
 			wantD: true,
@@ -575,10 +610,94 @@ func TestPartialResultSetDecoder(t *testing.T) {
 			wantTxID: transactionID{1, 2, 3, 4, 5},
 			wantD:    true,
 		},
+		{
+			// Chunked ListValue where the boundary crosses non-mergeable kinds
+			// (StringValue followed by NullValue, and struct/array ListValue
+			// followed by NullValue) must concatenate elements rather than
+			// failing merge.
+			input: []*sppb.PartialResultSet{
+				{
+					Metadata: chunkedBoundaryMeta,
+					Values: []*proto3.Value{
+						listProto(stringProto("first")),
+					},
+					ChunkedValue: true,
+				},
+				{
+					Values: []*proto3.Value{
+						listProto(nullProto(), stringProto("third")),
+						listProto(listProto(stringProto("nested"))),
+					},
+					ChunkedValue: true,
+				},
+				{
+					Values: []*proto3.Value{
+						listProto(nullProto(), listProto(stringProto("tail"))),
+						listProto(listProto(listProto(stringProto("nested")))),
+					},
+					ChunkedValue: true,
+				},
+				{
+					Values: []*proto3.Value{
+						listProto(listProto(nullProto(), stringProto("tail"))),
+					},
+				},
+			},
+			wantF: []*Row{
+				{
+					fields: chunkedBoundaryMeta.RowType.Fields,
+					vals: []*proto3.Value{
+						listProto(stringProto("first"), nullProto(), stringProto("third")),
+						listProto(listProto(stringProto("nested")), nullProto(), listProto(stringProto("tail"))),
+						listProto(listProto(listProto(stringProto("nested")), nullProto(), stringProto("tail"))),
+					},
+				},
+			},
+			wantTxID: transactionID{5, 6, 7, 8, 9},
+			wantTs:   trxTs,
+			wantD:    true,
+			checkRows: func(t *testing.T, rows []*Row) {
+				if len(rows) != 1 {
+					t.Errorf("got %d rows, want 1", len(rows))
+					return
+				}
+				type itemStruct struct {
+					F1 string `spanner:"f1"`
+				}
+				type nestedStruct struct {
+					F1 []string   `spanner:"f1"`
+					F2 NullString `spanner:"f2"`
+					F3 string     `spanner:"f3"`
+				}
+				var gotKey []NullString
+				var gotItems []*itemStruct
+				var gotNested []*nestedStruct
+				if err := rows[0].Columns(&gotKey, &gotItems, &gotNested); err != nil {
+					t.Errorf("row.Columns() unexpected error: %v", err)
+					return
+				}
+				wantKey := []NullString{{StringVal: "first", Valid: true}, {}, {StringVal: "third", Valid: true}}
+				wantItems := []*itemStruct{{F1: "nested"}, nil, {F1: "tail"}}
+				wantNested := []*nestedStruct{{F1: []string{"nested"}, F2: NullString{}, F3: "tail"}}
+				if diff := cmp.Diff(wantKey, gotKey); diff != "" {
+					t.Errorf("Key mismatch (-want +got):\n%s", diff)
+				}
+				if diff := cmp.Diff(wantItems, gotItems); diff != "" {
+					t.Errorf("Items mismatch (-want +got):\n%s", diff)
+				}
+				if diff := cmp.Diff(wantNested, gotNested); diff != "" {
+					t.Errorf("Nested mismatch (-want +got):\n%s", diff)
+				}
+			},
+		},
 	}
+}
 
+func TestPartialResultSetDecoder(t *testing.T) {
+	restore := setMaxBytesBetweenResumeTokens()
+	defer restore()
 nextTest:
-	for i, test := range tests {
+	for i, test := range partialResultSetDecoderTests() {
 		var rows []*Row
 		p := &partialResultSetDecoder{}
 		for j, v := range test.input {
@@ -595,10 +714,553 @@ nextTest:
 		if !testEqual(rows, test.wantF) {
 			t.Errorf("test %d: rows=\n%v\n; want\n%v\n; p.row:\n%v\n", i, describeRows(rows), describeRows(test.wantF), p.row)
 		}
+		if test.checkRows != nil {
+			test.checkRows(t, rows)
+		}
 		if got := p.done(); got != test.wantD {
 			t.Errorf("test %d: partialResultSetDecoder.done() = %v", i, got)
 		}
 	}
+}
+
+// stream is the internal fault tolerant method for streaming data from Cloud
+// Spanner.
+func stream(
+	ctx context.Context,
+	logger *log.Logger,
+	meterTracerFactory *builtinMetricsTracerFactory,
+	rpc func(ct context.Context, resumeToken []byte, opts ...gax.CallOption) (streamingReceiver, error),
+	setTimestamp func(time.Time),
+	release func(error),
+	reqIDProvider requestIDHeaderProvider,
+) *RowIterator {
+	return streamWithTransactionCallbacks(
+		ctx,
+		logger,
+		meterTracerFactory,
+		nil,
+		rpc,
+		nil,
+		func(err error) error {
+			return err
+		},
+		nil,
+		setTimestamp,
+		release,
+		reqIDProvider,
+		true,
+		false,
+		false,
+	)
+}
+
+type testSliceReceiver struct {
+	prs []*sppb.PartialResultSet
+}
+
+func (r *testSliceReceiver) Recv() (*sppb.PartialResultSet, error) {
+	if len(r.prs) == 0 {
+		return nil, io.EOF
+	}
+	p := r.prs[0]
+	r.prs = r.prs[1:]
+	return p, nil
+}
+
+func (r *testSliceReceiver) Context() context.Context {
+	return context.Background()
+}
+
+func newSliceRowIterator(prs []*sppb.PartialResultSet) *RowIterator {
+	recv := &testSliceReceiver{prs: prs}
+	return stream(
+		context.Background(),
+		nil,
+		&builtinMetricsTracerFactory{},
+		func(context.Context, []byte, ...gax.CallOption) (streamingReceiver, error) {
+			return recv, nil
+		},
+		func(time.Time) {},
+		func(error) {},
+		&grpcSpannerClient{nthRequest: new(atomic.Uint32)},
+	)
+}
+
+func TestStreamingReadChunkedPartialResultSets(t *testing.T) {
+	data, err := os.ReadFile(filepath.Join("testdata", "streaming_read_acceptance_test.json"))
+	if err != nil {
+		t.Fatalf("failed to read test data: %v", err)
+	}
+	var suite struct {
+		Tests []struct {
+			Name   string   `json:"name"`
+			Chunks []string `json:"chunks"`
+			Result struct {
+				Value [][]any `json:"value"`
+			} `json:"result"`
+		} `json:"tests"`
+	}
+	if err := json.Unmarshal(data, &suite); err != nil {
+		t.Fatalf("failed to unmarshal test data: %v", err)
+	}
+	if len(suite.Tests) == 0 {
+		t.Fatal("no test cases found in testdata/streaming_read_acceptance_test.json")
+	}
+
+	for _, tc := range suite.Tests {
+		t.Run(tc.Name, func(t *testing.T) {
+			chunks := make([]*sppb.PartialResultSet, len(tc.Chunks))
+			for i, raw := range tc.Chunks {
+				var prs sppb.PartialResultSet
+				if err := protojson.Unmarshal([]byte(raw), &prs); err != nil {
+					t.Fatalf("chunk %d: protojson.Unmarshal failed: %v", i, err)
+				}
+				chunks[i] = &prs
+			}
+
+			var got [][]any
+			if err := newSliceRowIterator(chunks).Do(func(row *Row) error {
+				got = append(got, (&proto3.ListValue{Values: row.vals}).AsSlice())
+				return nil
+			}); err != nil {
+				t.Fatalf("iter.Do() unexpected error: %v", err)
+			}
+			if diff := cmp.Diff(tc.Result.Value, got); diff != "" {
+				t.Errorf("decoded rows mismatch (-want +got):\n%s", diff)
+			}
+		})
+	}
+}
+
+func TestStreamingReadChunkedArrayAndStructDecoding(t *testing.T) {
+	t.Run("distinct mergeable kinds across struct boundary", func(t *testing.T) {
+		meta := &sppb.ResultSetMetadata{
+			RowType: &sppb.StructType{
+				Fields: []*sppb.StructType_Field{
+					mkField("Mixed", listType(structType(
+						mkField("f1", stringType()),
+						mkField("f2", listType(stringType())),
+						mkField("f3", stringType()),
+					))),
+				},
+			},
+		}
+		iter := newSliceRowIterator([]*sppb.PartialResultSet{
+			{
+				Metadata:     meta,
+				Values:       []*proto3.Value{listProto(listProto(stringProto("a")))},
+				ChunkedValue: true,
+			},
+			{
+				Values:       []*proto3.Value{listProto(listProto(listProto(stringProto("b"))))},
+				ChunkedValue: true,
+			},
+			{
+				Values: []*proto3.Value{listProto(listProto(stringProto("c")))},
+			},
+		})
+		defer iter.Stop()
+
+		row, err := iter.Next()
+		if err != nil {
+			t.Fatalf("iter.Next() unexpected error: %v", err)
+		}
+		type mixedStruct struct {
+			F1 string   `spanner:"f1"`
+			F2 []string `spanner:"f2"`
+			F3 string   `spanner:"f3"`
+		}
+		var got []*mixedStruct
+		if err := row.Column(0, &got); err != nil {
+			t.Fatalf("row.Column() unexpected error: %v", err)
+		}
+		want := []*mixedStruct{{F1: "a", F2: []string{"b"}, F3: "c"}}
+		if diff := cmp.Diff(want, got); diff != "" {
+			t.Errorf("Mixed mismatch (-want +got):\n%s", diff)
+		}
+		if _, err := iter.Next(); err != iterator.Done {
+			t.Fatalf("expected iterator.Done, got %v", err)
+		}
+	})
+
+	t.Run("empty list chunk boundaries", func(t *testing.T) {
+		meta := &sppb.ResultSetMetadata{
+			RowType: &sppb.StructType{
+				Fields: []*sppb.StructType_Field{
+					mkField("LeftEmpty", listType(stringType())),
+					mkField("RightEmpty", listType(stringType())),
+				},
+			},
+		}
+		iter := newSliceRowIterator([]*sppb.PartialResultSet{
+			{
+				Metadata:     meta,
+				Values:       []*proto3.Value{listProto()},
+				ChunkedValue: true,
+			},
+			{
+				Values: []*proto3.Value{
+					listProto(stringProto("x")),
+					listProto(stringProto("y")),
+				},
+				ChunkedValue: true,
+			},
+			{
+				Values: []*proto3.Value{listProto()},
+			},
+		})
+		defer iter.Stop()
+
+		row, err := iter.Next()
+		if err != nil {
+			t.Fatalf("iter.Next() unexpected error: %v", err)
+		}
+		var gotLeft, gotRight []string
+		if err := row.Columns(&gotLeft, &gotRight); err != nil {
+			t.Fatalf("row.Columns() unexpected error: %v", err)
+		}
+		if diff := cmp.Diff([]string{"x"}, gotLeft); diff != "" {
+			t.Errorf("LeftEmpty mismatch (-want +got):\n%s", diff)
+		}
+		if diff := cmp.Diff([]string{"y"}, gotRight); diff != "" {
+			t.Errorf("RightEmpty mismatch (-want +got):\n%s", diff)
+		}
+		if _, err := iter.Next(); err != iterator.Done {
+			t.Fatalf("expected iterator.Done, got %v", err)
+		}
+	})
+
+	t.Run("multi-response chunked INT64 array with nulls", func(t *testing.T) {
+		meta := &sppb.ResultSetMetadata{
+			RowType: &sppb.StructType{
+				Fields: []*sppb.StructType_Field{
+					mkField("col", listType(intType())),
+				},
+			},
+		}
+		var got [][]NullInt64
+		if err := newSliceRowIterator([]*sppb.PartialResultSet{
+			{
+				Metadata: meta,
+				Values: []*proto3.Value{
+					listProto(intProto(10)),
+					listProto(intProto(1), intProto(2), nullProto()),
+				},
+				ChunkedValue: true,
+			},
+			{
+				Values: []*proto3.Value{
+					listProto(nullProto(), intProto(5)),
+				},
+				ChunkedValue: true,
+			},
+			{
+				Values: []*proto3.Value{
+					listProto(nullProto(), intProto(7), intProto(8)),
+					listProto(intProto(20)),
+				},
+			},
+		}).Do(func(row *Row) error {
+			var vals []NullInt64
+			if err := row.Column(0, &vals); err != nil {
+				return err
+			}
+			got = append(got, vals)
+			return nil
+		}); err != nil {
+			t.Fatalf("iter.Do() unexpected error: %v", err)
+		}
+		want := [][]NullInt64{
+			{{Int64: 10, Valid: true}},
+			{
+				{Int64: 1, Valid: true},
+				{Int64: 2, Valid: true},
+				{},
+				{},
+				{Int64: 5, Valid: true},
+				{},
+				{Int64: 7, Valid: true},
+				{Int64: 8, Valid: true},
+			},
+			{{Int64: 20, Valid: true}},
+		}
+		if diff := cmp.Diff(want, got); diff != "" {
+			t.Errorf("INT64 rows mismatch (-want +got):\n%s", diff)
+		}
+	})
+
+	t.Run("multi-response chunked STRUCT array with nulls", func(t *testing.T) {
+		meta := &sppb.ResultSetMetadata{
+			RowType: &sppb.StructType{
+				Fields: []*sppb.StructType_Field{
+					mkField("col", listType(structType(
+						mkField("a", stringType()),
+						mkField("b", intType()),
+					))),
+				},
+			},
+		}
+		type structElem struct {
+			A NullString `spanner:"a"`
+			B int64      `spanner:"b"`
+		}
+		var got [][]*structElem
+		if err := newSliceRowIterator([]*sppb.PartialResultSet{
+			{
+				Metadata: meta,
+				Values: []*proto3.Value{
+					listProto(listProto(stringProto("before"), intProto(10))),
+					listProto(
+						listProto(stringProto("a"), intProto(1)),
+						listProto(stringProto("b"), intProto(2)),
+						listProto(stringProto("c"), intProto(3)),
+					),
+				},
+				ChunkedValue: true,
+			},
+			{
+				Values: []*proto3.Value{
+					listProto(
+						nullProto(),
+						listProto(nullProto(), intProto(5)),
+					),
+				},
+				ChunkedValue: true,
+			},
+			{
+				Values: []*proto3.Value{
+					listProto(
+						nullProto(),
+						listProto(stringProto("g"), intProto(7)),
+						listProto(stringProto("h"), intProto(8)),
+					),
+					listProto(listProto(stringProto("after"), intProto(20))),
+				},
+			},
+		}).Do(func(row *Row) error {
+			var vals []*structElem
+			if err := row.Column(0, &vals); err != nil {
+				return err
+			}
+			got = append(got, vals)
+			return nil
+		}); err != nil {
+			t.Fatalf("iter.Do() unexpected error: %v", err)
+		}
+		want := [][]*structElem{
+			{{A: NullString{StringVal: "before", Valid: true}, B: 10}},
+			{
+				{A: NullString{StringVal: "a", Valid: true}, B: 1},
+				{A: NullString{StringVal: "b", Valid: true}, B: 2},
+				{A: NullString{StringVal: "c", Valid: true}, B: 3},
+				nil,
+				{A: NullString{}, B: 5},
+				nil,
+				{A: NullString{StringVal: "g", Valid: true}, B: 7},
+				{A: NullString{StringVal: "h", Valid: true}, B: 8},
+			},
+			{{A: NullString{StringVal: "after", Valid: true}, B: 20}},
+		}
+		if diff := cmp.Diff(want, got); diff != "" {
+			t.Errorf("STRUCT rows mismatch (-want +got):\n%s", diff)
+		}
+	})
+}
+
+func TestStreamingReadChunkedMergeErrors(t *testing.T) {
+	tests := []struct {
+		name    string
+		chunks  []*sppb.PartialResultSet
+		wantErr string
+	}{
+		{
+			name: "top-level string followed by null",
+			chunks: []*sppb.PartialResultSet{
+				{
+					Metadata: &sppb.ResultSetMetadata{
+						RowType: &sppb.StructType{Fields: []*sppb.StructType_Field{mkField("f1", stringType())}},
+					},
+					Values:       []*proto3.Value{stringProto("a")},
+					ChunkedValue: true,
+				},
+				{
+					Values: []*proto3.Value{nullProto()},
+				},
+			},
+			wantErr: "incompatible type in chunked PartialResultSet. expected (*structpb.Value_StringValue), got (*structpb.Value_NullValue)",
+		},
+		{
+			name: "top-level list followed by string",
+			chunks: []*sppb.PartialResultSet{
+				{
+					Metadata: &sppb.ResultSetMetadata{
+						RowType: &sppb.StructType{Fields: []*sppb.StructType_Field{mkField("f1", listType(stringType()))}},
+					},
+					Values:       []*proto3.Value{listProto(stringProto("a"))},
+					ChunkedValue: true,
+				},
+				{
+					Values: []*proto3.Value{stringProto("b")},
+				},
+			},
+			wantErr: "incompatible type in chunked PartialResultSet. expected (*structpb.Value_ListValue), got (*structpb.Value_StringValue)",
+		},
+		{
+			name: "unsupported scalar merge",
+			chunks: []*sppb.PartialResultSet{
+				{
+					Metadata: &sppb.ResultSetMetadata{
+						RowType: &sppb.StructType{Fields: []*sppb.StructType_Field{mkField("f1", floatType())}},
+					},
+					Values:       []*proto3.Value{floatProto(1)},
+					ChunkedValue: true,
+				},
+				{
+					Values: []*proto3.Value{floatProto(2)},
+				},
+			},
+			wantErr: "unsupported type merge (*structpb.Value_NumberValue)",
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			iter := newSliceRowIterator(tc.chunks)
+			defer iter.Stop()
+
+			_, err := iter.Next()
+			if g, w := ErrCode(err), codes.FailedPrecondition; g != w {
+				t.Fatalf("iter.Next() error code = %v (%v), want %v", g, err, w)
+			}
+			if !strings.Contains(err.Error(), tc.wantErr) {
+				t.Fatalf("iter.Next() error = %q, want substring %q", err.Error(), tc.wantErr)
+			}
+		})
+	}
+}
+
+func TestPartialResultSetDecoder_MissingRowType(t *testing.T) {
+	t.Run("metadata without RowType and empty values", func(t *testing.T) {
+		p := &partialResultSetDecoder{}
+		prs := &sppb.PartialResultSet{
+			Metadata: &sppb.ResultSetMetadata{
+				Transaction: &sppb.Transaction{
+					Id:            transactionID{1, 2, 3},
+					ReadTimestamp: timestampProto(trxTs),
+				},
+			},
+		}
+		rows, md, err := p.add(prs)
+		if err != nil {
+			t.Fatalf("p.add() unexpected error: %v", err)
+		}
+		if len(rows) != 0 {
+			t.Fatalf("p.add() returned %d rows, want 0", len(rows))
+		}
+		if md != prs.Metadata {
+			t.Fatalf("p.add() metadata = %v, want %v", md, prs.Metadata)
+		}
+		if !testEqual(p.ts, trxTs) {
+			t.Fatalf("p.ts = %v, want %v", p.ts, trxTs)
+		}
+		if !p.done() {
+			t.Fatalf("p.done() = false, want true")
+		}
+	})
+
+	for _, tc := range []struct {
+		name string
+		prs  *sppb.PartialResultSet
+	}{
+		{
+			name: "metadata with nil RowType and non-empty values",
+			prs: &sppb.PartialResultSet{
+				Metadata: &sppb.ResultSetMetadata{},
+				Values: []*proto3.Value{
+					{Kind: &proto3.Value_StringValue{StringValue: "foo"}},
+				},
+			},
+		},
+		{
+			name: "nil metadata and non-empty values",
+			prs: &sppb.PartialResultSet{
+				Values: []*proto3.Value{
+					{Kind: &proto3.Value_StringValue{StringValue: "foo"}},
+				},
+			},
+		},
+		{
+			name: "metadata with empty RowType.Fields and non-empty values",
+			prs: &sppb.PartialResultSet{
+				Metadata: &sppb.ResultSetMetadata{
+					RowType: &sppb.StructType{},
+				},
+				Values: []*proto3.Value{
+					{Kind: &proto3.Value_StringValue{StringValue: "foo"}},
+				},
+			},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			p := &partialResultSetDecoder{}
+			rows, md, err := p.add(tc.prs)
+			if g, w := ErrCode(err), codes.Internal; g != w {
+				t.Fatalf("p.add() error code = %v, want %v (err = %v)", g, w, err)
+			}
+			if len(rows) != 0 {
+				t.Fatalf("p.add() returned %d rows, want 0", len(rows))
+			}
+			if md != tc.prs.Metadata {
+				t.Fatalf("p.add() metadata = %v, want %v", md, tc.prs.Metadata)
+			}
+			if !p.done() {
+				t.Fatalf("p.done() = false, want true")
+			}
+		})
+	}
+
+	t.Run("RowIterator sticky error and metadata preservation on missing RowType", func(t *testing.T) {
+		wantMeta := &sppb.ResultSetMetadata{
+			Transaction: &sppb.Transaction{
+				Id:            transactionID{1, 2, 3},
+				ReadTimestamp: timestampProto(trxTs),
+			},
+		}
+		recv := &testSliceReceiver{
+			prs: []*sppb.PartialResultSet{
+				{Metadata: wantMeta},
+				{Values: []*proto3.Value{{Kind: &proto3.Value_StringValue{StringValue: "foo"}}}},
+			},
+		}
+		var gotTs time.Time
+		iter := stream(
+			context.Background(),
+			nil,
+			&builtinMetricsTracerFactory{},
+			func(context.Context, []byte, ...gax.CallOption) (streamingReceiver, error) {
+				return recv, nil
+			},
+			func(ts time.Time) { gotTs = ts },
+			func(error) {},
+			&grpcSpannerClient{nthRequest: new(atomic.Uint32)},
+		)
+		defer iter.Stop()
+
+		_, err1 := iter.Next()
+		if g, w := ErrCode(err1), codes.Internal; g != w {
+			t.Fatalf("first Next() error code = %v, want %v (err = %v)", g, w, err1)
+		}
+		if iter.Metadata != wantMeta {
+			t.Fatalf("iter.Metadata = %v, want %v", iter.Metadata, wantMeta)
+		}
+		if !testEqual(gotTs, trxTs) {
+			t.Fatalf("gotTs = %v, want %v", gotTs, trxTs)
+		}
+		_, err2 := iter.Next()
+		if err2 != err1 {
+			t.Fatalf("second Next() error = %v, want sticky %v", err2, err1)
+		}
+	})
 }
 
 const (
@@ -813,7 +1475,6 @@ func TestRsdNonblockingStates(t *testing.T) {
 			ctx := metadata.NewOutgoingContext(context.Background(), md)
 			ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 			defer cancel()
-			mt := c.metricsTracerFactory.createBuiltinMetricsTracer(ctx)
 			r := newResumableStreamDecoder(
 				ctx,
 				cancel,
@@ -822,6 +1483,8 @@ func TestRsdNonblockingStates(t *testing.T) {
 				mc.(*grpcSpannerClient),
 				false,
 				false,
+				nil,
+				nil,
 			)
 			st := []resumableStreamDecoderState{}
 			var lastErr error
@@ -880,7 +1543,7 @@ func TestRsdNonblockingStates(t *testing.T) {
 						if item == nil {
 							break
 						}
-						q = append(q, item)
+						q = append(q, item.(*sppb.PartialResultSet))
 					}
 					if !testEqual(q, test.queue) {
 						t.Fatalf("PartialResultSets still queued: \n%v\n, want \n%v\n", q, test.queue)
@@ -895,13 +1558,9 @@ func TestRsdNonblockingStates(t *testing.T) {
 					}
 					return
 				}
-				mt.currOp.incrementAttemptCount()
-				mt.currOp.currAttempt = &attemptTracer{
-					startTime: time.Now(),
-				}
 				// Receive next decoded item.
-				if r.next(&mt) {
-					rs = append(rs, r.get())
+				if r.next() {
+					rs = append(rs, r.get().(*sppb.PartialResultSet))
 				}
 			}
 		})
@@ -1120,7 +1779,6 @@ func TestRsdBlockingStates(t *testing.T) {
 			ctx := metadata.NewOutgoingContext(context.Background(), md)
 			ctx, cancel := context.WithCancel(ctx)
 			defer cancel()
-			mt := c.metricsTracerFactory.createBuiltinMetricsTracer(ctx)
 			r := newResumableStreamDecoder(
 				ctx,
 				cancel,
@@ -1129,6 +1787,8 @@ func TestRsdBlockingStates(t *testing.T) {
 				mc.(*grpcSpannerClient),
 				false,
 				false,
+				nil,
+				nil,
 			)
 			// Override backoff to make the test run faster.
 			r.backoff = gax.Backoff{
@@ -1156,7 +1816,9 @@ func TestRsdBlockingStates(t *testing.T) {
 					st = append(st, rs)
 					if len(st) == hl {
 						lastErr = r.lastErr()
-						q = r.q.dump()
+						for _, item := range r.q.dump() {
+							q = append(q, item.(*sppb.PartialResultSet))
+						}
 						close(stateDone)
 					}
 				}
@@ -1170,18 +1832,14 @@ func TestRsdBlockingStates(t *testing.T) {
 			var rs []*sppb.PartialResultSet
 			rowsFetched := make(chan int)
 			go func() {
-				mt.currOp.incrementAttemptCount()
-				mt.currOp.currAttempt = &attemptTracer{
-					startTime: time.Now(),
-				}
 				for {
-					if !r.next(&mt) {
+					if !r.next() {
 						// Note that r.Next also exits on context cancel/timeout.
 						close(rowsFetched)
 						return
 					}
 					mutex.Lock()
-					rs = append(rs, r.get())
+					rs = append(rs, r.get().(*sppb.PartialResultSet))
 					mutex.Unlock()
 				}
 			}()
@@ -1297,7 +1955,6 @@ func TestQueueBytes(t *testing.T) {
 	ctx := metadata.NewOutgoingContext(context.Background(), md)
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
-	mt := c.metricsTracerFactory.createBuiltinMetricsTracer(ctx)
 	decoder := newResumableStreamDecoder(
 		ctx,
 		cancel,
@@ -1314,6 +1971,8 @@ func TestQueueBytes(t *testing.T) {
 		mc.(*grpcSpannerClient),
 		false,
 		false,
+		nil,
+		nil,
 	)
 
 	sizeOfPRS := proto.Size(&sppb.PartialResultSet{
@@ -1325,24 +1984,24 @@ func TestQueueBytes(t *testing.T) {
 		ResumeToken: rt1,
 	})
 
-	decoder.next(&mt)
-	decoder.next(&mt)
-	decoder.next(&mt)
+	decoder.next()
+	decoder.next()
+	decoder.next()
 	if got, want := decoder.bytesBetweenResumeTokens, int32(2*sizeOfPRS); got != want {
 		t.Errorf("r.bytesBetweenResumeTokens = %v, want %v", got, want)
 	}
 
-	decoder.next(&mt)
+	decoder.next()
 	if decoder.bytesBetweenResumeTokens != 0 {
 		t.Errorf("r.bytesBetweenResumeTokens = %v, want 0", decoder.bytesBetweenResumeTokens)
 	}
 
-	decoder.next(&mt)
+	decoder.next()
 	if got, want := decoder.bytesBetweenResumeTokens, int32(sizeOfPRS); got != want {
 		t.Errorf("r.bytesBetweenResumeTokens = %v, want %v", got, want)
 	}
 
-	decoder.next(&mt)
+	decoder.next()
 	if decoder.bytesBetweenResumeTokens != 0 {
 		t.Errorf("r.bytesBetweenResumeTokens = %v, want 0", decoder.bytesBetweenResumeTokens)
 	}
@@ -1428,7 +2087,7 @@ func TestResumeToken(t *testing.T) {
 		if err != nil {
 			t.Fatalf("failed to get next value: %v", err)
 		}
-		rows = append(rows, row)
+		rows = append(rows, detachRow(row))
 	}
 
 	want := []*Row{
@@ -1465,7 +2124,7 @@ func TestResumeToken(t *testing.T) {
 		if err != nil {
 			t.Fatalf("failed to get next value: %v", err)
 		}
-		rows = append(rows, row)
+		rows = append(rows, detachRow(row))
 	}
 
 	// Since resumableStreamDecoder is already at queueingUnretryable state,
@@ -1492,7 +2151,7 @@ func TestResumeToken(t *testing.T) {
 		if err != nil {
 			t.Fatalf("failed to get next value: %v", err)
 		}
-		rows = append(rows, row)
+		rows = append(rows, detachRow(row))
 	}
 
 	// Verify if a normal server side EOF flushes all queued rows.
@@ -2013,12 +2672,8 @@ func TestIteratorStopEarly(t *testing.T) {
 }
 
 func TestIteratorWithError(t *testing.T) {
-	metricsTracerFactory, err := newBuiltinMetricsTracerFactory(context.Background(), "projects/my-project/instances/my-instance/databases/my-database", "identity", false, false, noop.NewMeterProvider())
-	if err != nil {
-		t.Fatalf("failed to create metrics tracer factory: %v", err)
-	}
 	injected := errors.New("Failed iterator")
-	iter := RowIterator{meterTracerFactory: metricsTracerFactory, err: injected}
+	iter := RowIterator{err: injected}
 	defer iter.Stop()
 	if _, err := iter.Next(); err != injected {
 		t.Fatalf("Expected error: %v, got %v", injected, err)
@@ -2035,4 +2690,810 @@ func createSession(client spannerClient) (*sppb.Session, error) {
 	md := metadata.Pairs(resourcePrefixHeader, "projects/p/instances/i/databases/d")
 	ctx = metadata.NewOutgoingContext(ctx, md)
 	return client.CreateSession(ctx, request)
+}
+
+// partialResultSetsReceiver is a streamingReceiver that returns the given
+// PartialResultSets in order, followed by io.EOF.
+type partialResultSetsReceiver struct {
+	prs []*sppb.PartialResultSet
+}
+
+func (r *partialResultSetsReceiver) Recv() (*sppb.PartialResultSet, error) {
+	if len(r.prs) == 0 {
+		return nil, io.EOF
+	}
+	prs := r.prs[0]
+	r.prs = r.prs[1:]
+	return prs, nil
+}
+
+func (r *partialResultSetsReceiver) Context() context.Context {
+	return context.Background()
+}
+
+func TestRowIteratorNextBufferedRowsDoesNotAllocate(t *testing.T) {
+	const rows = 200
+	values := make([]*structpb.Value, rows)
+	for i := range values {
+		values[i] = structpb.NewStringValue(fmt.Sprint(i))
+	}
+	prs := &sppb.PartialResultSet{
+		Metadata: &sppb.ResultSetMetadata{RowType: &sppb.StructType{Fields: []*sppb.StructType_Field{
+			{Name: "Value", Type: &sppb.Type{Code: sppb.TypeCode_INT64}},
+		}}},
+		Values:      values,
+		ResumeToken: EncodeResumeToken(rows),
+	}
+	_, clientMetricsProvider := newTestMeterProvider()
+
+	for _, test := range []struct {
+		name                  string
+		clientMetricsProvider otelmetric.MeterProvider
+		wantEnabled           bool
+	}{
+		{name: "metrics disabled"},
+		{name: "metrics enabled", clientMetricsProvider: clientMetricsProvider, wantEnabled: true},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			factory, err := newBuiltinMetricsTracerFactory(context.Background(), "projects/p/instances/i/databases/d", "identity", false, false, noop.NewMeterProvider(), test.clientMetricsProvider)
+			if err != nil {
+				t.Fatalf("failed to create metrics tracer factory: %v", err)
+			}
+			if factory.enabled != test.wantEnabled {
+				t.Fatalf("metrics tracer factory enabled = %v, want %v", factory.enabled, test.wantEnabled)
+			}
+			receiver := &partialResultSetsReceiver{prs: []*sppb.PartialResultSet{prs}}
+			iter := stream(context.Background(), nil, factory,
+				func(context.Context, []byte, ...gax.CallOption) (streamingReceiver, error) {
+					return receiver, nil
+				},
+				nil,
+				func(error) {}, &grpcSpannerClient{nthRequest: new(atomic.Uint32)})
+			defer iter.Stop()
+
+			// The first call receives the PartialResultSet and buffers its rows.
+			if _, err := iter.Next(); err != nil {
+				t.Fatalf("Next() failed: %v", err)
+			}
+			allocs := testing.AllocsPerRun(rows/2, func() {
+				if _, err := iter.Next(); err != nil {
+					t.Fatalf("Next() failed: %v", err)
+				}
+			})
+			if allocs != 0 {
+				t.Errorf("Next() on a buffered row allocated %v times, want 0", allocs)
+			}
+		})
+	}
+}
+
+// streamingQueryMetrics returns the built-in metrics recorded for
+// ExecuteStreamingSql, and any recorded without a method, keyed by metric
+// name, method and status. Counters are summed and histograms report their
+// number of recordings.
+func streamingQueryMetrics(t *testing.T, rm metricdata.ResourceMetrics) map[string]int64 {
+	t.Helper()
+	return builtInMetricsForMethod(t, rm, "Spanner.ExecuteStreamingSql")
+}
+
+// builtInMetricsForMethod returns the built-in metrics recorded for method,
+// and any recorded without a method, keyed by metric name, method and status.
+// Counters are summed and histograms report their number of recordings.
+func builtInMetricsForMethod(t *testing.T, rm metricdata.ResourceMetrics, wantMethod string) map[string]int64 {
+	t.Helper()
+	got := make(map[string]int64)
+	for _, sm := range rm.ScopeMetrics {
+		for _, m := range sm.Metrics {
+			name := strings.TrimPrefix(m.Name, clientMetricsPrefix)
+			add := func(attrs attribute.Set, value int64) {
+				method, ok := attrs.Value(metricLabelKeyMethod)
+				if !ok || (method.AsString() != wantMethod && method.AsString() != "") {
+					return
+				}
+				rpcStatus, _ := attrs.Value(metricLabelKeyStatus)
+				got[fmt.Sprintf("%s method=%q status=%s", name, method.AsString(), rpcStatus.AsString())] += value
+			}
+			switch data := m.Data.(type) {
+			case metricdata.Sum[int64]:
+				for _, point := range data.DataPoints {
+					add(point.Attributes, point.Value)
+				}
+			case metricdata.Histogram[float64]:
+				for _, point := range data.DataPoints {
+					add(point.Attributes, int64(point.Count))
+				}
+			}
+		}
+	}
+	return got
+}
+
+// TestRowIteratorRecordsBuiltInMetrics verifies the built-in metrics that
+// RowIterator records for a streaming query. The result stream is one
+// operation that ends when Next returns iterator.Done or an error, or when the
+// iterator is stopped, and every stream that is opened for it is an attempt.
+func TestRowIteratorRecordsBuiltInMetrics(t *testing.T) {
+	const singleRowSQL = "SELECT Value FROM SingleRow"
+	singleRowResult := &StatementResult{
+		Type: StatementResultResultSet,
+		ResultSet: &sppb.ResultSet{
+			Metadata: &sppb.ResultSetMetadata{RowType: &sppb.StructType{Fields: []*sppb.StructType_Field{
+				{Name: "Value", Type: &sppb.Type{Code: sppb.TypeCode_INT64}},
+			}}},
+			Rows: []*structpb.ListValue{{Values: []*structpb.Value{structpb.NewStringValue("1")}}},
+		},
+		SetLastFlag: true,
+	}
+	const emptySQL = "SELECT Value FROM Empty"
+	emptyResult := &StatementResult{
+		Type: StatementResultResultSet,
+		ResultSet: &sppb.ResultSet{
+			Metadata: singleRowResult.ResultSet.Metadata,
+		},
+	}
+	readAll := func(iter *RowIterator) (rows int, err error) {
+		for {
+			if _, err = iter.Next(); err != nil {
+				return rows, err
+			}
+			rows++
+		}
+	}
+	readWithDo := func(iter *RowIterator) (rows int, err error) {
+		err = iter.Do(func(*Row) error {
+			rows++
+			return nil
+		})
+		return rows, err
+	}
+	stopBeforeNext := func(iter *RowIterator) (int, error) {
+		iter.Stop()
+		return 0, nil
+	}
+	errDoCallback := errors.New("callback failed")
+	doCallbackError := func(iter *RowIterator) (rows int, err error) {
+		err = iter.Do(func(*Row) error {
+			rows++
+			return errDoCallback
+		})
+		return rows, err
+	}
+	stopAfterFirstRow := func(iter *RowIterator) (int, error) {
+		defer iter.Stop()
+		_, err := iter.Next()
+		return 1, err
+	}
+	op := func(code string, attempts int64) map[string]int64 {
+		return map[string]int64{
+			`attempt_count method="Spanner.ExecuteStreamingSql" status=` + code:       attempts,
+			`operation_count method="Spanner.ExecuteStreamingSql" status=` + code:     1,
+			`operation_latencies method="Spanner.ExecuteStreamingSql" status=` + code: 1,
+		}
+	}
+	attempts := func(want map[string]int64, codes ...string) map[string]int64 {
+		for _, code := range codes {
+			want[`attempt_latencies method="Spanner.ExecuteStreamingSql" status=`+code]++
+			want[`gfe_connectivity_error_count method="Spanner.ExecuteStreamingSql" status=`+code]++
+		}
+		return want
+	}
+
+	for _, test := range []struct {
+		name                string
+		sql                 string
+		canceled            bool
+		failFirstStreamOpen bool
+		executionTime       *SimulatedExecutionTime
+		streamErr           *PartialResultSetExecutionTime
+		iterate             func(*RowIterator) (int, error)
+		wantRows            int
+		wantCode            codes.Code
+		want                map[string]int64
+	}{
+		{
+			name:     "no rows",
+			sql:      emptySQL,
+			iterate:  readAll,
+			wantRows: 0,
+			want:     attempts(op("OK", 1), "OK"),
+		},
+		{
+			name:     "multiple rows",
+			iterate:  readAll,
+			wantRows: 3,
+			want:     attempts(op("OK", 1), "OK"),
+		},
+		{
+			name:     "multiple rows with Do",
+			iterate:  readWithDo,
+			wantRows: 3,
+			want:     attempts(op("OK", 1), "OK"),
+		},
+		{
+			name:     "error returned by Do callback",
+			iterate:  doCallbackError,
+			wantRows: 1,
+			wantCode: codes.Unknown,
+			want:     attempts(op("OK", 1), "OK"),
+		},
+		{
+			name:    "stopped before first Next",
+			iterate: stopBeforeNext,
+			want:    map[string]int64{},
+		},
+		{
+			name:                "retryable error opening first stream",
+			failFirstStreamOpen: true,
+			iterate:             readAll,
+			wantRows:            3,
+			want:                attempts(op("OK", 2), "Unavailable", "OK"),
+		},
+		{
+			name:     "context canceled before first stream",
+			canceled: true,
+			iterate:  readAll,
+			wantCode: codes.Canceled,
+			want:     attempts(op("Canceled", 1), "Canceled"),
+		},
+		{
+			name:          "retryable error before first row",
+			executionTime: &SimulatedExecutionTime{Errors: []error{status.Error(codes.Unavailable, "unavailable")}},
+			iterate:       readAll,
+			wantRows:      3,
+			want:          attempts(op("OK", 2), "Unavailable", "OK"),
+		},
+		{
+			name: "stream resumed after retryable error",
+			streamErr: &PartialResultSetExecutionTime{
+				ResumeToken: EncodeResumeToken(2),
+				Err:         status.Error(codes.Unavailable, "unavailable"),
+			},
+			iterate:  readAll,
+			wantRows: 3,
+			want:     attempts(op("OK", 2), "Unavailable", "OK"),
+		},
+		{
+			name:     "stopped before end of stream",
+			iterate:  stopAfterFirstRow,
+			wantRows: 1,
+			want:     attempts(op("OK", 1), "OK"),
+		},
+		{
+			name:     "stopped after end of stream",
+			sql:      singleRowSQL,
+			iterate:  stopAfterFirstRow,
+			wantRows: 1,
+			want:     attempts(op("OK", 1), "OK"),
+		},
+		{
+			name:          "non-retryable error before first row",
+			executionTime: &SimulatedExecutionTime{Errors: []error{status.Error(codes.InvalidArgument, "invalid")}},
+			iterate:       readAll,
+			wantCode:      codes.InvalidArgument,
+			want:          attempts(op("InvalidArgument", 1), "InvalidArgument"),
+		},
+		{
+			name: "non-retryable error after first row",
+			streamErr: &PartialResultSetExecutionTime{
+				ResumeToken: EncodeResumeToken(2),
+				Err:         status.Error(codes.InvalidArgument, "invalid"),
+			},
+			iterate:  readAll,
+			wantRows: 1,
+			wantCode: codes.InvalidArgument,
+			want:     attempts(op("InvalidArgument", 1), "InvalidArgument"),
+		},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			reader, provider := newTestMeterProvider()
+			var opts []option.ClientOption
+			if test.failFirstStreamOpen {
+				var opened bool
+				opts = append(opts, option.WithGRPCDialOption(grpc.WithChainStreamInterceptor(
+					func(ctx context.Context, desc *grpc.StreamDesc, cc *grpc.ClientConn, method string, streamer grpc.Streamer, opts ...grpc.CallOption) (grpc.ClientStream, error) {
+						if strings.HasSuffix(method, "/ExecuteStreamingSql") && !opened {
+							opened = true
+							return nil, status.Error(codes.Unavailable, "unavailable")
+						}
+						return streamer(ctx, desc, cc, method, opts...)
+					})))
+			}
+			server, client, teardown := setupMockedTestServerWithConfigAndClientOptions(t, ClientConfig{DisableNativeMetrics: true, ClientMetricsProvider: provider}, opts)
+			defer teardown()
+			if err := server.TestSpanner.PutStatementResult(singleRowSQL, singleRowResult); err != nil {
+				t.Fatal(err)
+			}
+			if err := server.TestSpanner.PutStatementResult(emptySQL, emptyResult); err != nil {
+				t.Fatal(err)
+			}
+			sql := test.sql
+			if sql == "" {
+				sql = SelectSingerIDAlbumIDAlbumTitleFromAlbums
+			}
+			if test.executionTime != nil {
+				server.TestSpanner.PutExecutionTime(MethodExecuteStreamingSql, *test.executionTime)
+			}
+			if test.streamErr != nil {
+				server.TestSpanner.AddPartialResultSetError(sql, *test.streamErr)
+			}
+
+			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			iter := client.Single().Query(ctx, NewStatement(sql))
+			defer iter.Stop()
+			if test.canceled {
+				cancel()
+			}
+			gotRows, err := test.iterate(iter)
+			var gotCode codes.Code
+			if err != nil && err != iterator.Done {
+				gotCode = ErrCode(err)
+			}
+			if g, w := gotCode, test.wantCode; g != w {
+				t.Fatalf("error code mismatch\n Got: %v\nWant: %v", g, w)
+			}
+			if gotRows != test.wantRows {
+				t.Fatalf("row count mismatch\n Got: %v\nWant: %v", gotRows, test.wantRows)
+			}
+			got := streamingQueryMetrics(t, collectTestMetrics(t, reader))
+			if diff := cmp.Diff(test.want, got); diff != "" {
+				t.Errorf("recorded metrics mismatch (-want +got):\n%s", diff)
+			}
+
+			// The operation ends only once.
+			iter.Next()
+			iter.Stop()
+			if diff := cmp.Diff(got, streamingQueryMetrics(t, collectTestMetrics(t, reader))); diff != "" {
+				t.Errorf("Next() and Stop() after the end recorded metrics (-before +after):\n%s", diff)
+			}
+		})
+	}
+}
+
+func TestRowIteratorOperationLatencyIncludesApplicationTime(t *testing.T) {
+	const pause = 20 * time.Millisecond
+	reader, provider := newTestMeterProvider()
+	_, client, teardown := setupMockedTestServerWithConfig(t, ClientConfig{DisableNativeMetrics: true, ClientMetricsProvider: provider})
+	defer teardown()
+
+	iter := client.Single().Query(context.Background(), NewStatement(SelectSingerIDAlbumIDAlbumTitleFromAlbums))
+	defer iter.Stop()
+	var rows int
+	for {
+		_, err := iter.Next()
+		if err == iterator.Done {
+			break
+		}
+		if err != nil {
+			t.Fatalf("Next() failed: %v", err)
+		}
+		rows++
+		time.Sleep(pause)
+	}
+
+	m := requireTestMetric(t, collectTestMetrics(t, reader), clientMetricsPrefix+metricNameOperationLatencies)
+	var got float64
+	for _, point := range m.Data.(metricdata.Histogram[float64]).DataPoints {
+		if method, _ := point.Attributes.Value(metricLabelKeyMethod); method.AsString() == "Spanner.ExecuteStreamingSql" {
+			got += point.Sum
+		}
+	}
+	if want := float64(time.Duration(rows) * pause / time.Millisecond); got < want {
+		t.Errorf("operation latency = %vms, want at least %vms", got, want)
+	}
+}
+
+func TestRowIteratorNextErrorWithoutTracerDoesNotAllocate(t *testing.T) {
+	_, provider := newTestMeterProvider()
+	factory, err := newBuiltinMetricsTracerFactory(context.Background(), "projects/p/instances/i/databases/d", "identity", false, false, noop.NewMeterProvider(), provider)
+	if err != nil {
+		t.Fatalf("failed to create metrics tracer factory: %v", err)
+	}
+	for _, test := range []struct {
+		name string
+		mt   *builtinMetricsTracer
+	}{
+		{name: "metrics disabled"},
+		{name: "operation already ended", mt: factory.newBuiltinMetricsTracer(context.Background())},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			iter := &RowIterator{
+				err:     spannerErrorf(codes.InvalidArgument, "invalid"),
+				streamd: &resumableStreamDecoder{streamOperationMetrics: streamOperationMetrics{mt: test.mt}},
+			}
+			// The first call ends the operation, if there is one.
+			iter.Next()
+			allocs := testing.AllocsPerRun(100, func() {
+				iter.Next()
+			})
+			if allocs != 0 {
+				t.Errorf("Next() returning an error allocated %v times, want 0", allocs)
+			}
+		})
+	}
+}
+
+func TestRowIteratorDoesNotRecordAttemptsRejectedBeforeRPC(t *testing.T) {
+	for _, test := range []struct {
+		name         string
+		rowsBefore   int
+		wantRequests int
+		want         map[string]int64
+	}{
+		{
+			name: "rejected before first stream",
+			want: map[string]int64{},
+		},
+		{
+			name:         "resume rejected after stream error",
+			rowsBefore:   1,
+			wantRequests: 1,
+			// attempt_count has the status of the last attempt, which is the
+			// rejected resume.
+			want: map[string]int64{
+				`attempt_count method="Spanner.ExecuteStreamingSql" status=FailedPrecondition`:         1,
+				`attempt_latencies method="Spanner.ExecuteStreamingSql" status=Unavailable`:            1,
+				`gfe_connectivity_error_count method="Spanner.ExecuteStreamingSql" status=Unavailable`: 1,
+				`operation_count method="Spanner.ExecuteStreamingSql" status=FailedPrecondition`:       1,
+				`operation_latencies method="Spanner.ExecuteStreamingSql" status=FailedPrecondition`:   1,
+			},
+		},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			reader, provider := newTestMeterProvider()
+			server, client, teardown := setupMockedTestServerWithConfig(t, ClientConfig{DisableNativeMetrics: true, ClientMetricsProvider: provider})
+			defer teardown()
+			ctx := context.Background()
+			tx, err := NewReadWriteStmtBasedTransaction(ctx, client)
+			if err != nil {
+				t.Fatal(err)
+			}
+			sql := SelectSingerIDAlbumIDAlbumTitleFromAlbums
+			server.TestSpanner.AddPartialResultSetError(sql, PartialResultSetExecutionTime{
+				ResumeToken: EncodeResumeToken(2),
+				Err:         status.Error(codes.Unavailable, "unavailable"),
+			})
+			iter := tx.Query(ctx, NewStatement(sql))
+			defer iter.Stop()
+			for i := 0; i < test.rowsBefore; i++ {
+				if _, err := iter.Next(); err != nil {
+					t.Fatalf("Next() failed: %v", err)
+				}
+			}
+			// Rolling back the transaction makes the query reject opening or
+			// resuming its stream before sending an RPC.
+			tx.Rollback(ctx)
+			for err == nil {
+				_, err = iter.Next()
+			}
+			if g, w := ErrCode(err), codes.FailedPrecondition; g != w {
+				t.Fatalf("error code mismatch\n Got: %v\nWant: %v", g, w)
+			}
+			requests := requestsOfType(drainRequestsFromServer(server.TestSpanner), reflect.TypeOf(&sppb.ExecuteSqlRequest{}))
+			if g, w := len(requests), test.wantRequests; g != w {
+				t.Fatalf("ExecuteStreamingSql request count mismatch\n Got: %v\nWant: %v", g, w)
+			}
+			if diff := cmp.Diff(test.want, streamingQueryMetrics(t, collectTestMetrics(t, reader))); diff != "" {
+				t.Errorf("recorded metrics mismatch (-want +got):\n%s", diff)
+			}
+		})
+	}
+}
+
+// statusCountingError counts how often its status is read.
+type statusCountingError struct {
+	code  codes.Code
+	calls *int
+}
+
+func (e statusCountingError) Error() string { return e.code.String() }
+
+func (e statusCountingError) GRPCStatus() *status.Status {
+	*e.calls++
+	return status.New(e.code, e.code.String())
+}
+
+func TestResumableStreamDecoderDisabledMetricsDoNotReadErrorStatus(t *testing.T) {
+	_, provider := newTestMeterProvider()
+	enabled, err := newBuiltinMetricsTracerFactory(context.Background(), "projects/p/instances/i/databases/d", "identity", false, false, noop.NewMeterProvider(), provider)
+	if err != nil {
+		t.Fatalf("failed to create metrics tracer factory: %v", err)
+	}
+	for _, test := range []struct {
+		name    string
+		openErr bool
+	}{
+		{name: "stream open error", openErr: true},
+		{name: "receive error"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			// statusReads returns how often the error status is read while
+			// the decoder fails with a non-retryable error.
+			statusReads := func(factory *builtinMetricsTracerFactory) int {
+				var calls int
+				streamErr := statusCountingError{code: codes.InvalidArgument, calls: &calls}
+				d := newResumableStreamDecoder(context.Background(), nil, nil,
+					func(context.Context, []byte, ...gax.CallOption) (streamingReceiver, error) {
+						if test.openErr {
+							return nil, streamErr
+						}
+						return &errorReceiver{err: streamErr}, nil
+					},
+					&grpcSpannerClient{nthRequest: new(atomic.Uint32)}, true, false, factory, nil)
+				if d.next() {
+					t.Fatal("next() succeeded, want error")
+				}
+				return calls
+			}
+			// Enabled metrics read the status once to record the attempt.
+			if g, w := statusReads(nil), statusReads(enabled)-1; g != w {
+				t.Errorf("status reads with metrics disabled = %v, want %v", g, w)
+			}
+		})
+	}
+}
+
+// errorReceiver is a streamingReceiver that fails with err.
+type errorReceiver struct {
+	err error
+}
+
+func (r *errorReceiver) Recv() (*sppb.PartialResultSet, error) { return nil, r.err }
+
+func (r *errorReceiver) Context() context.Context { return context.Background() }
+
+// drainTestStream is a streamingReceiver for testing background drainStream
+// behavior after receiving a PartialResultSet with Last=true.
+type drainTestStream struct {
+	ctx         context.Context
+	prs         []*sppb.PartialResultSet
+	afterLast   func(ctx context.Context) (*sppb.PartialResultSet, error)
+	drainExited chan struct{}
+	drainErr    error
+	recvCount   atomic.Int32
+}
+
+func (s *drainTestStream) Context() context.Context { return s.ctx }
+
+func (s *drainTestStream) Recv() (*sppb.PartialResultSet, error) {
+	n := int(s.recvCount.Add(1))
+	if n <= len(s.prs) {
+		return s.prs[n-1], nil
+	}
+	if n == len(s.prs)+1 {
+		prs, err := s.afterLast(s.ctx)
+		// Record drainErr strictly before closing drainExited so test reads
+		// observe it via channel-close happens-before synchronization.
+		s.drainErr = err
+		close(s.drainExited)
+		return prs, err
+	}
+	<-s.ctx.Done()
+	return nil, s.ctx.Err()
+}
+
+func newDrainTestIterator(parentCtx context.Context, s *drainTestStream) *RowIterator {
+	return stream(
+		parentCtx,
+		nil,
+		nil,
+		func(ctx context.Context, _ []byte, _ ...gax.CallOption) (streamingReceiver, error) {
+			s.ctx = ctx
+			return s, nil
+		},
+		nil,
+		func(error) {},
+		&grpcSpannerClient{nthRequest: new(atomic.Uint32)},
+	)
+}
+
+func singleRowLastPRS() *sppb.PartialResultSet {
+	return &sppb.PartialResultSet{
+		Metadata:    kvMeta,
+		Values:      []*structpb.Value{structpb.NewStringValue(keyStr(0)), structpb.NewStringValue(valStr(0))},
+		ResumeToken: EncodeResumeToken(1),
+		Last:        true,
+	}
+}
+
+func TestRowIteratorDrainTimeoutCancelsStalledStream(t *testing.T) {
+	t.Parallel()
+
+	synctest.Test(t, func(t *testing.T) {
+		parentCtx, parentCancel := context.WithCancel(context.Background())
+		defer parentCancel()
+
+		s := &drainTestStream{
+			prs: []*sppb.PartialResultSet{singleRowLastPRS()},
+			afterLast: func(ctx context.Context) (*sppb.PartialResultSet, error) {
+				<-ctx.Done()
+				return nil, ctx.Err()
+			},
+			drainExited: make(chan struct{}),
+		}
+		iter := newDrainTestIterator(parentCtx, s)
+
+		if _, err := iter.Next(); err != nil {
+			t.Fatalf("first Next() failed: %v", err)
+		}
+		if _, err := iter.Next(); err != iterator.Done {
+			t.Fatalf("second Next() = %v, want iterator.Done", err)
+		}
+		iter.Stop()
+
+		// Just before drainStreamTimeout, the drain must still be waiting for trailers.
+		time.Sleep(drainStreamTimeout - time.Millisecond) // SLEEP-WAIVER: synctest.Test fake clock
+		synctest.Wait()
+		select {
+		case <-s.drainExited:
+			t.Fatal("background drainStream exited before drainStreamTimeout")
+		default:
+		}
+		if err := s.ctx.Err(); err != nil {
+			t.Fatalf("stream context canceled before drainStreamTimeout: %v", err)
+		}
+
+		// Once drainStreamTimeout elapses, the timer cancels the stream context.
+		time.Sleep(time.Millisecond) // SLEEP-WAIVER: synctest.Test fake clock
+		synctest.Wait()
+		select {
+		case <-s.drainExited:
+		default:
+			t.Fatal("background drainStream did not exit after drainStreamTimeout")
+		}
+		if cause := context.Cause(s.ctx); !errors.Is(cause, errStreamStoppedByReader) {
+			t.Errorf("stream context cause = %v, want %v", cause, errStreamStoppedByReader)
+		}
+		if !errors.Is(s.drainErr, context.Canceled) {
+			t.Errorf("drain Recv() error = %v, want %v", s.drainErr, context.Canceled)
+		}
+		if err := parentCtx.Err(); err != nil {
+			t.Errorf("parent context error = %v, want nil", err)
+		}
+	})
+}
+
+func TestRowIteratorDrain(t *testing.T) {
+	t.Parallel()
+
+	twoRowLast := func() *sppb.PartialResultSet {
+		return &sppb.PartialResultSet{
+			Metadata: kvMeta,
+			Values: []*structpb.Value{
+				structpb.NewStringValue(keyStr(0)), structpb.NewStringValue(valStr(0)),
+				structpb.NewStringValue(keyStr(1)), structpb.NewStringValue(valStr(1)),
+			},
+			ResumeToken: EncodeResumeToken(2),
+			Last:        true,
+		}
+	}
+	blockUntilCanceled := func(ctx context.Context) (*sppb.PartialResultSet, error) {
+		<-ctx.Done()
+		return nil, ctx.Err()
+	}
+
+	tests := []struct {
+		name              string
+		prs               func() *sppb.PartialResultSet
+		afterLast         func(ctx context.Context) (*sppb.PartialResultSet, error)
+		stopAfterFirstRow bool
+		advance           func(t *testing.T, s *drainTestStream, parentCancel context.CancelFunc)
+		wantDrainErr      error
+		wantRecvCount     int32
+		wantCause         error
+	}{
+		{
+			name: "receives EOF before timeout",
+			afterLast: func(context.Context) (*sppb.PartialResultSet, error) {
+				return nil, io.EOF
+			},
+			wantDrainErr: io.EOF,
+			wantCause:    errStreamStoppedByReader,
+		},
+		{
+			name:      "unblocks on parent cancel",
+			afterLast: blockUntilCanceled,
+			advance: func(t *testing.T, s *drainTestStream, parentCancel context.CancelFunc) {
+				synctest.Wait()
+				select {
+				case <-s.drainExited:
+					t.Fatal("background drainStream exited before parent cancel")
+				default:
+				}
+				parentCancel()
+				synctest.Wait()
+			},
+			wantDrainErr: context.Canceled,
+		},
+		{
+			name:              "unblocks on early Stop",
+			prs:               twoRowLast,
+			afterLast:         blockUntilCanceled,
+			stopAfterFirstRow: true,
+			wantDrainErr:      context.Canceled,
+			wantCause:         errStreamStoppedByReader,
+		},
+		{
+			name: "stops after extra message",
+			afterLast: func(context.Context) (*sppb.PartialResultSet, error) {
+				return &sppb.PartialResultSet{}, nil
+			},
+			wantRecvCount: 2,
+			wantCause:     errStreamStoppedByReader,
+		},
+		{
+			name: "receives delayed EOF before timeout",
+			afterLast: func(ctx context.Context) (*sppb.PartialResultSet, error) {
+				select {
+				case <-ctx.Done():
+					return nil, ctx.Err()
+				case <-time.After(drainStreamTimeout - time.Millisecond):
+					return nil, io.EOF
+				}
+			},
+			advance: func(_ *testing.T, _ *drainTestStream, _ context.CancelFunc) {
+				time.Sleep(drainStreamTimeout - time.Millisecond) // SLEEP-WAIVER: synctest.Test fake clock
+				synctest.Wait()
+			},
+			wantDrainErr: io.EOF,
+			wantCause:    errStreamStoppedByReader,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			synctest.Test(t, func(t *testing.T) {
+				parentCtx, parentCancel := context.WithCancel(context.Background())
+				defer parentCancel()
+
+				prs := singleRowLastPRS()
+				if tc.prs != nil {
+					prs = tc.prs()
+				}
+				s := &drainTestStream{
+					prs:         []*sppb.PartialResultSet{prs},
+					afterLast:   tc.afterLast,
+					drainExited: make(chan struct{}),
+				}
+				iter := newDrainTestIterator(parentCtx, s)
+
+				if _, err := iter.Next(); err != nil {
+					t.Fatalf("first Next() failed: %v", err)
+				}
+				if !tc.stopAfterFirstRow {
+					if _, err := iter.Next(); err != iterator.Done {
+						t.Fatalf("second Next() = %v, want iterator.Done", err)
+					}
+				}
+				iter.Stop()
+
+				if tc.advance != nil {
+					tc.advance(t, s, parentCancel)
+				} else {
+					synctest.Wait()
+				}
+
+				select {
+				case <-s.drainExited:
+				default:
+					t.Fatal("background drainStream did not exit")
+				}
+				if !errors.Is(s.drainErr, tc.wantDrainErr) {
+					t.Errorf("drain Recv() error = %v, want %v", s.drainErr, tc.wantDrainErr)
+				}
+				if tc.wantRecvCount > 0 {
+					if got := s.recvCount.Load(); got != tc.wantRecvCount {
+						t.Errorf("Recv() count = %d, want %d", got, tc.wantRecvCount)
+					}
+				}
+				if tc.wantCause != nil {
+					if cause := context.Cause(s.ctx); !errors.Is(cause, tc.wantCause) {
+						t.Errorf("stream context cause = %v, want %v", cause, tc.wantCause)
+					}
+				}
+			})
+		})
+	}
 }

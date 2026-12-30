@@ -294,6 +294,37 @@ func NewRegionalInventoryClient(ctx context.Context, opts ...option.ClientOption
 		client.CallOptions.InsertRegionalInventory = append(client.CallOptions.InsertRegionalInventory, gax.WithClientMetrics(metrics))
 		client.CallOptions.DeleteRegionalInventory = append(client.CallOptions.DeleteRegionalInventory, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "merchantapi",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shopping/merchant/inventories/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "merchantapi.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListRegionalInventories = append(client.CallOptions.ListRegionalInventories, gax.WithClientTracing(tracing))
+		client.CallOptions.InsertRegionalInventory = append(client.CallOptions.InsertRegionalInventory, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteRegionalInventory = append(client.CallOptions.DeleteRegionalInventory, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "merchantapi",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shopping/merchant/inventories/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "merchantapi.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListRegionalInventories = append(client.CallOptions.ListRegionalInventories, gax.WithClientLogging(logging))
+		client.CallOptions.InsertRegionalInventory = append(client.CallOptions.InsertRegionalInventory, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteRegionalInventory = append(client.CallOptions.DeleteRegionalInventory, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -363,11 +394,11 @@ func NewRegionalInventoryRESTClient(ctx context.Context, opts ...option.ClientOp
 		return nil, err
 	}
 
-	callOpts := defaultRegionalInventoryRESTCallOptions()
+	client := RegionalInventoryClient{CallOptions: defaultRegionalInventoryRESTCallOptions()}
 	c := &regionalInventoryRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -384,12 +415,44 @@ func NewRegionalInventoryRESTClient(ctx context.Context, opts ...option.ClientOp
 			}),
 		)
 
-		callOpts.ListRegionalInventories = append(callOpts.ListRegionalInventories, gax.WithClientMetrics(metrics))
-		callOpts.InsertRegionalInventory = append(callOpts.InsertRegionalInventory, gax.WithClientMetrics(metrics))
-		callOpts.DeleteRegionalInventory = append(callOpts.DeleteRegionalInventory, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListRegionalInventories = append(client.CallOptions.ListRegionalInventories, gax.WithClientMetrics(metrics))
+		client.CallOptions.InsertRegionalInventory = append(client.CallOptions.InsertRegionalInventory, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteRegionalInventory = append(client.CallOptions.DeleteRegionalInventory, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "merchantapi",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shopping/merchant/inventories/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "merchantapi.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListRegionalInventories = append(client.CallOptions.ListRegionalInventories, gax.WithClientTracing(tracing))
+		client.CallOptions.InsertRegionalInventory = append(client.CallOptions.InsertRegionalInventory, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteRegionalInventory = append(client.CallOptions.DeleteRegionalInventory, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "merchantapi",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shopping/merchant/inventories/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "merchantapi.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListRegionalInventories = append(client.CallOptions.ListRegionalInventories, gax.WithClientLogging(logging))
+		client.CallOptions.InsertRegionalInventory = append(client.CallOptions.InsertRegionalInventory, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteRegionalInventory = append(client.CallOptions.DeleteRegionalInventory, gax.WithClientLogging(logging))
 	}
 
-	return &RegionalInventoryClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRegionalInventoryRESTClientOptions() []option.ClientOption {
@@ -434,9 +497,6 @@ func (c *regionalInventoryGRPCClient) ListRegionalInventories(ctx context.Contex
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//merchantapi.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.inventories.v1.RegionalInventoryService/ListRegionalInventories")
 	}
@@ -486,9 +546,6 @@ func (c *regionalInventoryGRPCClient) InsertRegionalInventory(ctx context.Contex
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//merchantapi.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.inventories.v1.RegionalInventoryService/InsertRegionalInventory")
 	}
@@ -510,9 +567,6 @@ func (c *regionalInventoryGRPCClient) DeleteRegionalInventory(ctx context.Contex
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//merchantapi.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.inventories.v1.RegionalInventoryService/DeleteRegionalInventory")
 	}
@@ -532,6 +586,11 @@ func (c *regionalInventoryGRPCClient) DeleteRegionalInventory(ctx context.Contex
 //
 // RegionalInventory resources are listed per product for a given account.
 func (c *regionalInventoryRESTClient) ListRegionalInventories(ctx context.Context, req *inventoriespb.ListRegionalInventoriesRequest, opts ...gax.CallOption) *RegionalInventoryIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.inventories.v1.RegionalInventoryService/ListRegionalInventories")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/inventories/v1/{parent=accounts/*/products/*}/regionalInventories")
+	}
+	opts = append((*c.CallOptions).ListRegionalInventories[0:len((*c.CallOptions).ListRegionalInventories):len((*c.CallOptions).ListRegionalInventories)], opts...)
 	it := &RegionalInventoryIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -549,6 +608,11 @@ func (c *regionalInventoryRESTClient) ListRegionalInventories(ctx context.Contex
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/inventories/v1/%v/regionalInventories", req.GetParent())
 
 		params := url.Values{}
@@ -563,7 +627,10 @@ func (c *regionalInventoryRESTClient) ListRegionalInventories(ctx context.Contex
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -573,6 +640,7 @@ func (c *regionalInventoryRESTClient) ListRegionalInventories(ctx context.Contex
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListRegionalInventories")
@@ -629,6 +697,11 @@ func (c *regionalInventoryRESTClient) InsertRegionalInventory(ctx context.Contex
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/inventories/v1/%v/regionalInventories:insert", req.GetParent())
 
 	params := url.Values{}
@@ -642,9 +715,6 @@ func (c *regionalInventoryRESTClient) InsertRegionalInventory(ctx context.Contex
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//merchantapi.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.inventories.v1.RegionalInventoryService/InsertRegionalInventory")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/inventories/v1/{parent=accounts/*/products/*}/regionalInventories:insert")
@@ -690,6 +760,11 @@ func (c *regionalInventoryRESTClient) DeleteRegionalInventory(ctx context.Contex
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/inventories/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -703,13 +778,11 @@ func (c *regionalInventoryRESTClient) DeleteRegionalInventory(ctx context.Contex
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//merchantapi.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.inventories.v1.RegionalInventoryService/DeleteRegionalInventory")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/inventories/v1/{name=accounts/*/products/*/regionalInventories/*}")
 	}
+	opts = append((*c.CallOptions).DeleteRegionalInventory[0:len((*c.CallOptions).DeleteRegionalInventory):len((*c.CallOptions).DeleteRegionalInventory)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path

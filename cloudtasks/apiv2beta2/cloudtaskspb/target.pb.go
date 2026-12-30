@@ -508,23 +508,23 @@ type AppEngineHttpRequest struct {
 	//
 	// Cloud Tasks sets some headers to default values:
 	//
-	//   - `User-Agent`: By default, this header is
-	//     `"AppEngine-Google; (+http://code.google.com/appengine)"`.
-	//     This header can be modified, but Cloud Tasks will append
-	//     `"AppEngine-Google; (+http://code.google.com/appengine)"` to the
-	//     modified `User-Agent`.
+	// * `User-Agent`: By default, this header is
+	//   `"AppEngine-Google; (+http://code.google.com/appengine)"`.
+	//   This header can be modified, but Cloud Tasks will append
+	//   `"AppEngine-Google; (+http://code.google.com/appengine)"` to the
+	//   modified `User-Agent`.
 	//
 	// If the task has a
 	// [payload][google.cloud.tasks.v2beta2.AppEngineHttpRequest.payload], Cloud
 	// Tasks sets the following headers:
 	//
-	//   - `Content-Type`: By default, the `Content-Type` header is set to
-	//     `"application/octet-stream"`. The default can be overridden by explicitly
-	//     setting `Content-Type` to a particular media type when the
-	//     [task is created][google.cloud.tasks.v2beta2.CloudTasks.CreateTask].
-	//     For example, `Content-Type` can be set to `"application/json"`.
-	//   - `Content-Length`: This is computed by Cloud Tasks. This value is
-	//     output only.   It cannot be changed.
+	// * `Content-Type`: By default, the `Content-Type` header is set to
+	//   `"application/octet-stream"`. The default can be overridden by explicitly
+	//   setting `Content-Type` to a particular media type when the
+	//   [task is created][google.cloud.tasks.v2beta2.CloudTasks.CreateTask].
+	//   For example, `Content-Type` can be set to `"application/json"`.
+	// * `Content-Length`: This is computed by Cloud Tasks. This value is
+	//   output only.   It cannot be changed.
 	//
 	// The headers below cannot be set or overridden:
 	//
@@ -697,19 +697,20 @@ type AppEngineRouting struct {
 	//
 	// The host is constructed as:
 	//
-	//   - `host = [application_domain_name]`</br>
-	//     `| [service] + '.' + [application_domain_name]`</br>
-	//     `| [version] + '.' + [application_domain_name]`</br>
-	//     `| [version_dot_service]+ '.' + [application_domain_name]`</br>
-	//     `| [instance] + '.' + [application_domain_name]`</br>
-	//     `| [instance_dot_service] + '.' + [application_domain_name]`</br>
-	//     `| [instance_dot_version] + '.' + [application_domain_name]`</br>
-	//     `| [instance_dot_version_dot_service] + '.' + [application_domain_name]`
 	//
-	//   - `application_domain_name` = The domain name of the app, for
-	//     example <app-id>.appspot.com, which is associated with the
-	//     queue's project ID. Some tasks which were created using the App Engine
-	//     SDK use a custom domain name.
+	// * `host = [application_domain_name]`</br>
+	//   `| [service] + '.' + [application_domain_name]`</br>
+	//   `| [version] + '.' + [application_domain_name]`</br>
+	//   `| [version_dot_service]+ '.' + [application_domain_name]`</br>
+	//   `| [instance] + '.' + [application_domain_name]`</br>
+	//   `| [instance_dot_service] + '.' + [application_domain_name]`</br>
+	//   `| [instance_dot_version] + '.' + [application_domain_name]`</br>
+	//   `| [instance_dot_version_dot_service] + '.' + [application_domain_name]`
+	//
+	// * `application_domain_name` = The domain name of the app, for
+	//   example <app-id>.appspot.com, which is associated with the
+	//   queue's project ID. Some tasks which were created using the App Engine
+	//   SDK use a custom domain name.
 	//
 	// * `service =`
 	// [service][google.cloud.tasks.v2beta2.AppEngineRouting.service]
@@ -717,25 +718,25 @@ type AppEngineRouting struct {
 	// * `version =`
 	// [version][google.cloud.tasks.v2beta2.AppEngineRouting.version]
 	//
-	//   - `version_dot_service =`
-	//     [version][google.cloud.tasks.v2beta2.AppEngineRouting.version] `+ '.' +`
-	//     [service][google.cloud.tasks.v2beta2.AppEngineRouting.service]
+	// * `version_dot_service =`
+	//   [version][google.cloud.tasks.v2beta2.AppEngineRouting.version] `+ '.' +`
+	//   [service][google.cloud.tasks.v2beta2.AppEngineRouting.service]
 	//
 	// * `instance =`
 	// [instance][google.cloud.tasks.v2beta2.AppEngineRouting.instance]
 	//
-	//   - `instance_dot_service =`
-	//     [instance][google.cloud.tasks.v2beta2.AppEngineRouting.instance] `+ '.'
-	//     +` [service][google.cloud.tasks.v2beta2.AppEngineRouting.service]
+	// * `instance_dot_service =`
+	//   [instance][google.cloud.tasks.v2beta2.AppEngineRouting.instance] `+ '.'
+	//   +` [service][google.cloud.tasks.v2beta2.AppEngineRouting.service]
 	//
-	//   - `instance_dot_version =`
-	//     [instance][google.cloud.tasks.v2beta2.AppEngineRouting.instance] `+ '.'
-	//     +` [version][google.cloud.tasks.v2beta2.AppEngineRouting.version]
+	// * `instance_dot_version =`
+	//   [instance][google.cloud.tasks.v2beta2.AppEngineRouting.instance] `+ '.'
+	//   +` [version][google.cloud.tasks.v2beta2.AppEngineRouting.version]
 	//
-	//   - `instance_dot_version_dot_service =`
-	//     [instance][google.cloud.tasks.v2beta2.AppEngineRouting.instance] `+ '.'
-	//     +` [version][google.cloud.tasks.v2beta2.AppEngineRouting.version] `+ '.'
-	//     +` [service][google.cloud.tasks.v2beta2.AppEngineRouting.service]
+	// * `instance_dot_version_dot_service =`
+	//   [instance][google.cloud.tasks.v2beta2.AppEngineRouting.instance] `+ '.'
+	//   +` [version][google.cloud.tasks.v2beta2.AppEngineRouting.version] `+ '.'
+	//   +` [service][google.cloud.tasks.v2beta2.AppEngineRouting.service]
 	//
 	// If [service][google.cloud.tasks.v2beta2.AppEngineRouting.service] is empty,
 	// then the task will be sent to the service which is the default service when
@@ -851,19 +852,18 @@ type HttpRequest struct {
 	// * Any header that is prefixed with "X-CloudTasks-" will be treated
 	// as service header. Service headers define properties of the task and are
 	// predefined in CloudTask.
-	//   - Host: This will be computed by Cloud Tasks and derived from
-	//     [HttpRequest.url][google.cloud.tasks.v2beta2.HttpRequest.url].
-	//   - Content-Length: This will be computed by Cloud Tasks.
-	//   - User-Agent: This will be set to `"Google-Cloud-Tasks"`.
-	//   - `X-Google-*`: Google use only.
-	//   - `X-AppEngine-*`: Google use only.
+	// * Host: This will be computed by Cloud Tasks and derived from
+	//   [HttpRequest.url][google.cloud.tasks.v2beta2.HttpRequest.url].
+	// * Content-Length: This will be computed by Cloud Tasks.
+	// * User-Agent: This will be set to `"Google-Cloud-Tasks"`.
+	// * `X-Google-*`: Google use only.
+	// * `X-AppEngine-*`: Google use only.
 	//
 	// `Content-Type` won't be set by Cloud Tasks. You can explicitly set
 	// `Content-Type` to a media type when the
-	//
-	//	[task is created][google.cloud.tasks.v2beta3.CloudTasks.CreateTask].
-	//	For example, `Content-Type` can be set to `"application/octet-stream"` or
-	//	`"application/json"`.
+	//  [task is created][google.cloud.tasks.v2beta3.CloudTasks.CreateTask].
+	//  For example, `Content-Type` can be set to `"application/octet-stream"` or
+	//  `"application/json"`.
 	//
 	// Headers which can have multiple values (according to RFC2616) can be
 	// specified using comma-separated values.
@@ -1250,19 +1250,18 @@ type HttpTarget struct {
 	// * Any header that is prefixed with "X-CloudTasks-" will be treated
 	// as service header. Service headers define properties of the task and are
 	// predefined in CloudTask.
-	//   - Host: This will be computed by Cloud Tasks and derived from
-	//     [HttpRequest.url][google.cloud.tasks.v2beta2.HttpRequest.url].
-	//   - Content-Length: This will be computed by Cloud Tasks.
-	//   - User-Agent: This will be set to `"Google-CloudTasks"`.
-	//   - `X-Google-*`: Google use only.
-	//   - `X-AppEngine-*`: Google use only.
+	// * Host: This will be computed by Cloud Tasks and derived from
+	//   [HttpRequest.url][google.cloud.tasks.v2beta2.HttpRequest.url].
+	// * Content-Length: This will be computed by Cloud Tasks.
+	// * User-Agent: This will be set to `"Google-CloudTasks"`.
+	// * `X-Google-*`: Google use only.
+	// * `X-AppEngine-*`: Google use only.
 	//
 	// `Content-Type` won't be set by Cloud Tasks. You can explicitly set
 	// `Content-Type` to a media type when the
-	//
-	//	[task is created][google.cloud.tasks.v2beta3.CloudTasks.CreateTask].
-	//	For example, `Content-Type` can be set to `"application/octet-stream"` or
-	//	`"application/json"`.
+	//  [task is created][google.cloud.tasks.v2beta3.CloudTasks.CreateTask].
+	//  For example, `Content-Type` can be set to `"application/octet-stream"` or
+	//  `"application/json"`.
 	//
 	// Headers which can have multiple values (according to RFC2616) can be
 	// specified using comma-separated values.
@@ -1648,9 +1647,9 @@ const file_google_cloud_tasks_v2beta2_target_proto_rawDesc = "" +
 	"\aservice\x18\x01 \x01(\tR\aservice\x12\x18\n" +
 	"\aversion\x18\x02 \x01(\tR\aversion\x12\x1a\n" +
 	"\binstance\x18\x03 \x01(\tR\binstance\x12\x12\n" +
-	"\x04host\x18\x04 \x01(\tR\x04host\"\xb8\x03\n" +
-	"\vHttpRequest\x12\x15\n" +
-	"\x03url\x18\x01 \x01(\tB\x03\xe0A\x02R\x03url\x12G\n" +
+	"\x04host\x18\x04 \x01(\tR\x04host\"\xb9\x03\n" +
+	"\vHttpRequest\x12\x16\n" +
+	"\x03url\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x03url\x12G\n" +
 	"\vhttp_method\x18\x02 \x01(\x0e2&.google.cloud.tasks.v2beta2.HttpMethodR\n" +
 	"httpMethod\x12N\n" +
 	"\aheaders\x18\x03 \x03(\v24.google.cloud.tasks.v2beta2.HttpRequest.HeadersEntryR\aheaders\x12\x12\n" +

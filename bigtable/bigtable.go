@@ -18,7 +18,6 @@ package bigtable // import "cloud.google.com/go/bigtable"
 
 import (
 	"context"
-	"encoding/base64"
 	"errors"
 	"fmt"
 	"hash/crc32"
@@ -29,6 +28,7 @@ import (
 
 	btpb "cloud.google.com/go/bigtable/apiv2/bigtablepb"
 	metrics "cloud.google.com/go/bigtable/internal/metrics"
+	"cloud.google.com/go/bigtable/internal/session"
 	"cloud.google.com/go/internal/trace"
 	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/apierror"
@@ -43,7 +43,6 @@ const (
 	// UNIVERSE_DOMAIN placeholder is replaced by the UniverseDomain from DialSettings while creating GRPC connection/dial pool.
 	prodAddr                    = "bigtable.UNIVERSE_DOMAIN:443"
 	mtlsProdAddr                = "bigtable.mtls.googleapis.com:443"
-	featureFlagsHeaderKey       = "bigtable-features"
 	methodNameReadRows          = "ReadRows"
 	defaultBigtableConnPoolSize = 10
 
@@ -51,7 +50,10 @@ const (
 	cookiePrefix = "x-goog-cbt-cookie-"
 )
 
-var errNegativeRowLimit = errors.New("bigtable: row limit cannot be negative")
+var (
+	errNegativeRowLimit      = errors.New("bigtable: row limit cannot be negative")
+	errMaterializedViewWrite = fmt.Errorf("bigtable: materialized view: %w", session.ErrWriteNotSupported)
+)
 
 var crc32cTable = crc32.MakeTable(crc32.Castagnoli)
 
@@ -76,13 +78,11 @@ var (
 		Max:        2 * time.Second,
 		Multiplier: 1.2,
 	}
-	clientOnlyRetryOption             = newRetryOption(clientOnlyRetry, true)
-	clientOnlyExecuteQueryRetryOption = newRetryOption(clientOnlyExecuteQueryRetry, true)
-	defaultRetryOption                = newRetryOption(clientOnlyRetry, false)
-	defaultExecuteQueryRetryOption    = newRetryOption(clientOnlyExecuteQueryRetry, false)
+	defaultRetryOption             = newRetryOption(clientOnlyRetry)
+	defaultExecuteQueryRetryOption = newRetryOption(clientOnlyExecuteQueryRetry)
 )
 
-func newRetryOption(retryFn func(*gax.Backoff, error) (time.Duration, bool), disableRetryInfo bool) gax.CallOption {
+func newRetryOption(retryFn func(*gax.Backoff, error) (time.Duration, bool)) gax.CallOption {
 	return gax.WithRetry(func() gax.Retryer {
 		// Create a new Backoff instance for each retryer to ensure independent state.
 		newBackoffInstance := gax.Backoff{
@@ -91,9 +91,8 @@ func newRetryOption(retryFn func(*gax.Backoff, error) (time.Duration, bool), dis
 			Multiplier: defaultBackoff.Multiplier,
 		}
 		return &bigtableRetryer{
-			baseRetryFn:      retryFn,
-			backoff:          newBackoffInstance,
-			disableRetryInfo: disableRetryInfo,
+			baseRetryFn: retryFn,
+			backoff:     newBackoffInstance,
 		}
 	})
 }
@@ -114,37 +113,34 @@ func clientOnlyRetry(backoff *gax.Backoff, err error) (time.Duration, bool) {
 	return 0, false
 }
 
-// bigtableRetryer implements the gax.Retryer interface. It manages retry decisions,
-// incorporating server-sent RetryInfo if enabled, and client-side exponential backoff.
-// It specifically handles reseting the client-side backoff to its initial state if
-// RetryInfo was previously used for an operation and then stops being provided.
+// bigtableRetryer implements the gax.Retryer interface. It always
+// consumes server-sent RetryInfo when present and falls back to a
+// per-instance exponential backoff otherwise. If a prior attempt used
+// a RetryInfo-driven delay and the current error carries none, the
+// backoff is reset so we don't reuse a stale multiplier.
 type bigtableRetryer struct {
 	baseRetryFn               func(*gax.Backoff, error) (time.Duration, bool)
 	backoff                   gax.Backoff
-	disableRetryInfo          bool // If true, this retryer will process server-sent RetryInfo.
 	wasLastDelayFromRetryInfo bool // true if the previous retry delay for this operation was from RetryInfo.
-
 }
 
 // Retry determines if an operation should be retried and for how long to wait.
 func (r *bigtableRetryer) Retry(err error) (time.Duration, bool) {
-	if !r.disableRetryInfo {
-		apiErr, ok := apierror.FromError(err)
-		if ok && apiErr != nil && apiErr.Details().RetryInfo != nil {
-			// RetryInfo is present in the current error. Use its delay.
-			r.wasLastDelayFromRetryInfo = true
-			return apiErr.Details().RetryInfo.GetRetryDelay().AsDuration(), true
-		}
-
-		if r.wasLastDelayFromRetryInfo {
-			r.backoff = gax.Backoff{
-				Initial:    r.backoff.Initial,
-				Max:        r.backoff.Max,
-				Multiplier: r.backoff.Multiplier,
-			}
-		}
-		r.wasLastDelayFromRetryInfo = false
+	apiErr, ok := apierror.FromError(err)
+	if ok && apiErr != nil && apiErr.Details().RetryInfo != nil {
+		// RetryInfo is present in the current error. Use its delay.
+		r.wasLastDelayFromRetryInfo = true
+		return apiErr.Details().RetryInfo.GetRetryDelay().AsDuration(), true
 	}
+
+	if r.wasLastDelayFromRetryInfo {
+		r.backoff = gax.Backoff{
+			Initial:    r.backoff.Initial,
+			Max:        r.backoff.Max,
+			Multiplier: r.backoff.Multiplier,
+		}
+	}
+	r.wasLastDelayFromRetryInfo = false
 
 	return r.baseRetryFn(&r.backoff, err)
 }
@@ -173,34 +169,6 @@ func mergeOutgoingMetadata(ctx context.Context, mds ...metadata.MD) context.Cont
 	return metadata.NewOutgoingContext(ctx, metadata.Join(allMDs...))
 }
 
-// createFeatureFlagsMD creates the metadata for the `bigtable-features` header.
-// This header is sent on each request and includes all features supported and
-// enabled on the client.
-func createFeatureFlagsMD(clientSideMetricsEnabled, disableRetryInfo, enableDirectAccess bool) metadata.MD {
-	ff := btpb.FeatureFlags{
-		RoutingCookie:            true,
-		ReverseScans:             true,
-		LastScannedRowResponses:  true,
-		ClientSideMetricsEnabled: clientSideMetricsEnabled,
-		RetryInfo:                !disableRetryInfo,
-		TrafficDirectorEnabled:   enableDirectAccess,
-		DirectAccessRequested:    enableDirectAccess,
-		// PeerInfo tells the server it may send the bigtable-peer-info
-		// sideband metadata that populates attempt_latencies2's
-		// transport_type/region/zone/subzone labels. Extracted from
-		// header/trailer MD by the tracer's extractPeerInfo.
-		PeerInfo: true,
-	}
-
-	val := ""
-	b, err := proto.Marshal(&ff)
-	if err == nil {
-		val = base64.URLEncoding.EncodeToString(b)
-	}
-
-	return metadata.Pairs(featureFlagsHeaderKey, val)
-}
-
 // TODO(dsymonds): Read method that returns a sequence of ReadItems.
 
 // ReadRows reads rows from a table. f is called for each row.
@@ -210,7 +178,22 @@ func createFeatureFlagsMD(clientSideMetricsEnabled, disableRetryInfo, enableDire
 //
 // By default, the yielded rows will contain all values in all cells.
 // Use RowFilter to limit the cells returned.
-func (t *Table) ReadRows(ctx context.Context, arg RowSet, f func(Row) bool, opts ...ReadOption) (err error) {
+//
+// When t.divertible is set (populated by Open on Clients with a
+// Diverter), the call routes through the shim, which decides whether
+// this request can go over the session data path. Otherwise it runs
+// the classic body directly.
+func (t *Table) ReadRows(ctx context.Context, arg RowSet, f func(Row) bool, opts ...ReadOption) error {
+	if t.divertible != nil {
+		return t.divertible.ReadRows(ctx, arg, f, opts...)
+	}
+	return t.readRowsClassic(ctx, arg, f, opts...)
+}
+
+// readRowsClassic is the classic streaming reader — called directly
+// by tableImpl.ReadRows (which bypasses the divertible gate) and by
+// the gate in Table.ReadRows when no divertible shim is wired.
+func (t *Table) readRowsClassic(ctx context.Context, arg RowSet, f func(Row) bool, opts ...ReadOption) (err error) {
 	ctx = mergeOutgoingMetadata(ctx, t.md)
 	ctx = trace.StartSpan(ctx, "cloud.google.com/go/bigtable.ReadRows")
 	defer func() { trace.EndSpan(ctx, err) }()
@@ -288,6 +271,7 @@ func (t *Table) readRows(ctx context.Context, arg RowSet, f func(Row) bool, opts
 		} else {
 			cr = newChunkReader()
 		}
+		cr.lastKey = prevRowKey
 
 		// Ignore error since header is only being used to record builtin metrics
 		// Failure to record metrics should not fail the operation
@@ -357,8 +341,12 @@ func (t *Table) readRows(ctx context.Context, arg RowSet, f func(Row) bool, opts
 				}
 			}
 
-			if res.LastScannedRowKey != nil {
-				prevRowKey = string(res.LastScannedRowKey)
+			if len(res.LastScannedRowKey) > 0 {
+				if err := cr.ProcessLastScannedRowKey(res.LastScannedRowKey); err != nil {
+					// No need to prepare for a retry, this is an unretryable error.
+					return err
+				}
+				prevRowKey = cr.lastKey
 			}
 
 			// Handle any incoming RequestStats. This should happen at most once.
@@ -380,11 +368,30 @@ func (t *Table) readRows(ctx context.Context, arg RowSet, f func(Row) bool, opts
 
 // ReadRow is a convenience implementation of a single-row reader.
 // A missing row will return nil for both Row and error.
+//
+// When t.divertible is set (populated by Open on Clients with a
+// Diverter), the call routes through the shim so it can be diverted
+// to the session data path. Otherwise it runs the classic
+// ReadRows-with-LimitRows(1) flow.
 func (t *Table) ReadRow(ctx context.Context, row string, opts ...ReadOption) (Row, error) {
+	if t.divertible != nil {
+		return t.divertible.ReadRow(ctx, row, opts...)
+	}
+	return t.readRowClassic(ctx, row, opts...)
+}
+
+// readRowClassic is the classic single-row reader — called directly by
+// tableImpl.ReadRow (which bypasses the divertible gate) and by the
+// gate in Table.ReadRow when no divertible shim is wired.
+func (t *Table) readRowClassic(ctx context.Context, row string, opts ...ReadOption) (Row, error) {
 	var r Row
 
 	opts = append([]ReadOption{LimitRows(1)}, opts...)
-	err := t.ReadRows(ctx, SingleRow(row), func(rr Row) bool {
+	// readRowsClassic, not ReadRows: SingleRow(row) is exactly the shape
+	// TableShim.ReadRows diverts, so the gated entry point would bounce
+	// this classic read back into the shim and on into TableShim.ReadRow,
+	// which re-enters here. Classic has to stay classic all the way down.
+	err := t.readRowsClassic(ctx, SingleRow(row), func(rr Row) bool {
 		r = rr
 		return true
 	}, opts...)
@@ -447,6 +454,16 @@ func (r RowList) retainRowsAfter(lastRowKey string) RowSet {
 }
 
 func (r RowList) retainRowsBefore(lastRowKey string) RowSet {
+	// Mirror the sentinel guard in RowRange.retainRowsBefore and
+	// RowRangeList.retainRowsBefore: an empty lastRowKey means no row has
+	// been received yet (e.g. a reversed scan whose first attempt errored
+	// before any chunk arrived). Without this guard the loop below filters
+	// every key out -- no key is lexicographically less than "" -- and the
+	// retry closure's `!arg.valid()` short-circuit then returns success
+	// with zero rows, silently losing the entire result set.
+	if lastRowKey == "" {
+		return r
+	}
 	var retryKeys RowList
 	for _, key := range r {
 		if key < lastRowKey {
@@ -790,16 +807,19 @@ type FullReadStats struct {
 // REQUEST_STATS_FULL. That is the only stats view currently supported.
 func makeFullReadStats(reqStats *btpb.RequestStats) FullReadStats {
 	statsView := reqStats.GetFullReadStatsView()
-	readStats := statsView.ReadIterationStats
-	latencyStats := statsView.RequestLatencyStats
+	readStats := statsView.GetReadIterationStats()
+	latencyStats := statsView.GetRequestLatencyStats()
 	return FullReadStats{
 		ReadIterationStats: ReadIterationStats{
-			CellsReturnedCount: readStats.CellsReturnedCount,
-			CellsSeenCount:     readStats.CellsSeenCount,
-			RowsReturnedCount:  readStats.RowsReturnedCount,
-			RowsSeenCount:      readStats.RowsSeenCount},
+			CellsReturnedCount: readStats.GetCellsReturnedCount(),
+			CellsSeenCount:     readStats.GetCellsSeenCount(),
+			RowsReturnedCount:  readStats.GetRowsReturnedCount(),
+			RowsSeenCount:      readStats.GetRowsSeenCount(),
+		},
 		RequestLatencyStats: RequestLatencyStats{
-			FrontendServerLatency: latencyStats.FrontendServerLatency.AsDuration()}}
+			FrontendServerLatency: latencyStats.GetFrontendServerLatency().AsDuration(),
+		},
+	}
 }
 
 // FullReadStatsFunc describes a callback that receives a FullReadStats for evaluation.
@@ -876,13 +896,17 @@ func (rs reverseScan) set(settings *readSettings) {
 }
 
 // mutationsAreRetryable returns true if all mutations are idempotent
-// and therefore retryable. A mutation is idempotent iff all cell timestamps
-// have an explicit timestamp set and do not rely on the timestamp being set on the server.
+// and therefore safe to retry. A mutation set is idempotent iff:
+//   - every SetCell carries an explicit timestamp (not ServerTime), and
+//   - no AddToCell or MergeToCell operations are present (replaying
+//     aggregate mutations changes the result).
 func mutationsAreRetryable(muts []*btpb.Mutation) bool {
 	serverTime := int64(ServerTime)
 	for _, mut := range muts {
-		setCell := mut.GetSetCell()
-		if setCell != nil && setCell.TimestampMicros == serverTime {
+		if setCell := mut.GetSetCell(); setCell != nil && setCell.TimestampMicros == serverTime {
+			return false
+		}
+		if mut.GetAddToCell() != nil || mut.GetMergeToCell() != nil {
 			return false
 		}
 	}
@@ -894,7 +918,25 @@ var maxMutations = 100000
 
 // Apply mutates a row atomically. A mutation must contain at least one
 // operation and at most 100000 operations.
-func (t *Table) Apply(ctx context.Context, row string, m *Mutation, opts ...ApplyOption) (err error) {
+//
+// When t.divertible is set (populated by Open on Clients with a
+// Diverter), the call routes through the shim so it can be diverted
+// to the session data path. Otherwise it runs the classic MutateRow
+// (or CheckAndMutateRow for conditional mutations) flow inline.
+func (t *Table) Apply(ctx context.Context, row string, m *Mutation, opts ...ApplyOption) error {
+	if t.divertible != nil {
+		return t.divertible.Apply(ctx, row, m, opts...)
+	}
+	return t.applyClassic(ctx, row, m, opts...)
+}
+
+// applyClassic is the classic Apply body — called directly by
+// tableImpl.Apply (which bypasses the divertible gate) and by the
+// gate in Table.Apply when no divertible shim is wired.
+func (t *Table) applyClassic(ctx context.Context, row string, m *Mutation, opts ...ApplyOption) (err error) {
+	if t.materializedView != "" {
+		return errMaterializedViewWrite
+	}
 	ctx = mergeOutgoingMetadata(ctx, t.md)
 	ctx = trace.StartSpan(ctx, "cloud.google.com/go/bigtable/Apply")
 	defer func() { trace.EndSpan(ctx, err) }()
@@ -955,13 +997,13 @@ func (t *Table) apply(ctx context.Context, row string, m *Mutation, opts ...Appl
 		req.AuthorizedViewName = t.c.fullAuthorizedViewName(t.table, t.authorizedView)
 	}
 	if m.mtrue != nil {
-		if m.mtrue.cond != nil {
+		if m.mtrue.isConditional {
 			return errors.New("bigtable: conditional mutations cannot be nested")
 		}
 		req.TrueMutations = m.mtrue.ops
 	}
 	if m.mfalse != nil {
-		if m.mfalse.cond != nil {
+		if m.mfalse.isConditional {
 			return errors.New("bigtable: conditional mutations cannot be nested")
 		}
 		req.FalseMutations = m.mfalse.ops
@@ -1009,6 +1051,20 @@ type Mutation struct {
 // NewMutation returns a new mutation.
 func NewMutation() *Mutation {
 	return new(Mutation)
+}
+
+// InternalNewMutationFromProto constructs a Mutation from a slice of proto Mutation ops.
+// Intended for use by the accelerator's classic fallback, which already holds
+// []*btpb.Mutation from the incoming MutateRowRequest and wraps them directly
+// rather than re-encoding through the Go Mutation API.
+//
+// This function must live in the bigtable package because Mutation.ops is an
+// unexported field; it cannot be moved to an internal package without a
+// circular dependency.
+func InternalNewMutationFromProto(ops []*btpb.Mutation) *Mutation {
+	m := NewMutation()
+	m.ops = ops
+	return m
 }
 
 // NewCondMutation returns a conditional mutation.
@@ -1087,7 +1143,7 @@ func (m *Mutation) addToCell(family, column string, ts Timestamp, value *btpb.Va
 
 // MergeBytesToCell merges a bytes accumulator value to a cell in an aggregate column family.
 func (m *Mutation) MergeBytesToCell(family, column string, ts Timestamp, value []byte) {
-	m.mergeToCell(family, column, ts, &btpb.Value{Kind: &btpb.Value_RawValue{RawValue: value}})
+	m.mergeToCell(family, column, ts, &btpb.Value{Kind: &btpb.Value_BytesValue{BytesValue: value}})
 }
 
 func (m *Mutation) mergeToCell(family, column string, ts Timestamp, value *btpb.Value) {
@@ -1133,11 +1189,12 @@ func (ts Timestamp) TruncateToMilliseconds() Timestamp {
 func gaxInvokeWithRecorder(ctx context.Context, method string,
 	f func(ctx context.Context, headerMD, trailerMD *metadata.MD, _ gax.CallSettings) error, opts ...gax.CallOption) error {
 	mt := metrics.FromContext(ctx)
-	attemptHeaderMD := metadata.New(nil)
-	attempTrailerMD := metadata.New(nil)
 	mt.SetMethod(method)
 
 	callWrapper := func(ctx context.Context, callSettings gax.CallSettings) error {
+		attemptHeaderMD := metadata.New(nil)
+		attemptTrailerMD := metadata.New(nil)
+
 		// Inject cookie and attempt information from prior attempts.
 		md := metadata.New(nil)
 		for k, v := range mt.Cookies() {
@@ -1151,10 +1208,10 @@ func gaxInvokeWithRecorder(ctx context.Context, method string,
 		// Per-attempt metric setup (RecordAttemptStart, blockingLatencyTracker)
 		// is owned by StatsHandler.TagRPC. f's headerMD / trailerMD are still
 		// needed for routing-cookie extraction below.
-		err := f(newCtx, &attemptHeaderMD, &attempTrailerMD, callSettings)
+		err := f(newCtx, &attemptHeaderMD, &attemptTrailerMD, callSettings)
 
 		mt.ExtractCookiesFromMD(attemptHeaderMD, cookiePrefix)
-		mt.ExtractCookiesFromMD(attempTrailerMD, cookiePrefix)
+		mt.ExtractCookiesFromMD(attemptTrailerMD, cookiePrefix)
 		return err
 	}
 

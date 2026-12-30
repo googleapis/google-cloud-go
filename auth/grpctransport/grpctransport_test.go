@@ -16,9 +16,12 @@ package grpctransport
 
 import (
 	"context"
+	"crypto/tls"
 	"errors"
 	"log"
 	"net"
+	"os"
+	"strings"
 	"testing"
 
 	"cloud.google.com/go/auth"
@@ -31,46 +34,6 @@ import (
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/metadata"
 )
-
-func TestCheckDirectPathEndPoint(t *testing.T) {
-	for _, testcase := range []struct {
-		name     string
-		endpoint string
-		want     bool
-	}{
-		{
-			name:     "empty endpoint are disallowed",
-			endpoint: "",
-			want:     false,
-		},
-		{
-			name:     "dns schemes are allowed",
-			endpoint: "dns:///foo",
-			want:     true,
-		},
-		{
-			name:     "host without no prefix are allowed",
-			endpoint: "foo",
-			want:     true,
-		},
-		{
-			name:     "host with port are allowed",
-			endpoint: "foo:1234",
-			want:     true,
-		},
-		{
-			name:     "non-dns schemes are disallowed",
-			endpoint: "https://foo",
-			want:     false,
-		},
-	} {
-		t.Run(testcase.name, func(t *testing.T) {
-			if got := checkDirectPathEndPoint(testcase.endpoint); got != testcase.want {
-				t.Fatalf("got %v, want %v", got, testcase.want)
-			}
-		})
-	}
-}
 
 func TestDial_FailsValidation(t *testing.T) {
 	tests := []struct {
@@ -370,7 +333,7 @@ func TestGrpcCredentialsProvider_GetRequestMetadata_Context(t *testing.T) {
 			TokenProvider: &staticTP{
 				tok: &auth.Token{
 					Value: "token",
-					Metadata: map[string]interface{}{
+					Metadata: map[string]any{
 						"regionalaccessboundary.ProviderKey": rabProvider,
 					},
 				},
@@ -535,4 +498,151 @@ type fakeEchoService struct {
 
 func (s *fakeEchoService) Echo(c context.Context, r *echo.EchoRequest) (*echo.EchoReply, error) {
 	return s.Fn(c, r)
+}
+
+func TestGrpcCredentialsProvider_GetRequestMetadata_ValidatesUniverseDomainBeforeToken(t *testing.T) {
+	tests := []struct {
+		name                 string
+		clientUniverseDomain string
+		envUniverseDomain    string
+		credUniverseDomain   string
+		tokenMetadata        map[string]any
+		wantErr              bool
+		wantTokenCalls       int
+	}{
+		{
+			name:                 "mismatch via client option fails before Token",
+			clientUniverseDomain: "example.com",
+			credUniverseDomain:   "",
+			wantErr:              true,
+			wantTokenCalls:       0,
+		},
+		{
+			name:               "mismatch via env var fails before Token",
+			envUniverseDomain:  "example.com",
+			credUniverseDomain: "",
+			wantErr:            true,
+			wantTokenCalls:     0,
+		},
+		{
+			name:                 "compute-metadata mismatch fails before Token",
+			clientUniverseDomain: "example.com",
+			credUniverseDomain:   internal.DefaultUniverseDomain,
+			tokenMetadata:        map[string]any{"auth.google.tokenSource": "compute-metadata"},
+			wantErr:              true,
+			wantTokenCalls:       0,
+		},
+		{
+			name:                 "compute-metadata matching universe calls Token",
+			clientUniverseDomain: "example.com",
+			credUniverseDomain:   "example.com",
+			tokenMetadata:        map[string]any{"auth.google.tokenSource": "compute-metadata"},
+			wantErr:              false,
+			wantTokenCalls:       1,
+		},
+		{
+			name:                 "matching non-default universe calls Token",
+			clientUniverseDomain: "example.com",
+			credUniverseDomain:   "example.com",
+			wantErr:              false,
+			wantTokenCalls:       1,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Setenv(internal.UniverseDomainEnvVar, tt.envUniverseDomain)
+			tp := &countingTP{base: &staticTP{tok: &auth.Token{
+				Value:    "fake-token",
+				Metadata: tt.tokenMetadata,
+			}}}
+			var udp auth.CredentialsPropertyProvider
+			if tt.credUniverseDomain != "" {
+				udp = internal.StaticCredentialsProperty(tt.credUniverseDomain)
+			}
+			cp := &grpcCredentialsProvider{
+				creds: auth.NewCredentials(&auth.CredentialsOptions{
+					TokenProvider:          tp,
+					UniverseDomainProvider: udp,
+				}),
+				clientUniverseDomain: tt.clientUniverseDomain,
+			}
+			_, err := cp.GetRequestMetadata(context.Background(), "")
+			if (err != nil) != tt.wantErr {
+				t.Fatalf("GetRequestMetadata() error = %v, wantErr %v", err, tt.wantErr)
+			}
+			if tt.wantErr && !strings.Contains(err.Error(), "does not match the universe domain") {
+				t.Errorf("GetRequestMetadata() error = %q, want universe domain mismatch error", err.Error())
+			}
+			if tp.calls != tt.wantTokenCalls {
+				t.Errorf("Token() called %d times, want %d", tp.calls, tt.wantTokenCalls)
+			}
+		})
+	}
+}
+
+func TestDial_UniverseDomainEnvVar(t *testing.T) {
+	fakeCertProvider := func(*tls.CertificateRequestInfo) (*tls.Certificate, error) {
+		return nil, nil
+	}
+
+	t.Run("non-GDU env var resolves endpoint template and disables default client cert", func(t *testing.T) {
+		t.Setenv(internal.UniverseDomainEnvVar, "example.com")
+		t.Setenv("GOOGLE_API_USE_CLIENT_CERTIFICATE", "")
+		os.Unsetenv("GOOGLE_API_USE_CLIENT_CERTIFICATE")
+		t.Setenv("GOOGLE_API_USE_MTLS_ENDPOINT", "")
+		t.Setenv("EXPERIMENTAL_GOOGLE_API_USE_S2A", "false")
+
+		origDialContext := grpcDialContext
+		var gotTarget string
+		grpcDialContext = func(_ context.Context, target string, _ ...grpc.DialOption) (*grpc.ClientConn, error) {
+			gotTarget = target
+			return nil, nil
+		}
+		t.Cleanup(func() { grpcDialContext = origDialContext })
+
+		opts := &Options{
+			DisableTelemetry:   true,
+			ClientCertProvider: fakeCertProvider,
+			Credentials: auth.NewCredentials(&auth.CredentialsOptions{
+				TokenProvider:          &staticTP{tok: &auth.Token{Value: "fakeToken"}},
+				UniverseDomainProvider: internal.StaticCredentialsProperty("example.com"),
+			}),
+			InternalOptions: &InternalOptions{
+				DefaultEndpointTemplate: "storage.UNIVERSE_DOMAIN:443",
+			},
+		}
+		if _, err := dial(context.Background(), true, opts); err != nil {
+			t.Fatalf("dial() = %v, want nil", err)
+		}
+		if want := "storage.example.com:443"; gotTarget != want {
+			t.Errorf("dial() target = %q, want %q", gotTarget, want)
+		}
+		if opts.ClientCertProvider != nil {
+			t.Errorf("opts.ClientCertProvider = non-nil, want nil for non-GDU env var")
+		}
+	})
+
+	t.Run("non-GDU env var rejects forced mTLS on hardcoded GDU endpoint", func(t *testing.T) {
+		t.Setenv(internal.UniverseDomainEnvVar, "example.com")
+		t.Setenv("GOOGLE_API_USE_CLIENT_CERTIFICATE", "false")
+		t.Setenv("GOOGLE_API_USE_MTLS_ENDPOINT", "always")
+
+		_, err := dial(context.Background(), true, &Options{
+			DisableTelemetry: true,
+			Credentials: auth.NewCredentials(&auth.CredentialsOptions{
+				TokenProvider:          &staticTP{tok: &auth.Token{Value: "fakeToken"}},
+				UniverseDomainProvider: internal.StaticCredentialsProperty("example.com"),
+			}),
+			InternalOptions: &InternalOptions{
+				DefaultEndpointTemplate: "storage.UNIVERSE_DOMAIN:443",
+				DefaultMTLSEndpoint:     "storage.mtls.googleapis.com:443",
+			},
+		})
+		if err == nil {
+			t.Fatal("dial() = _, nil, want mTLS non-GDU error")
+		}
+		if !strings.Contains(err.Error(), "mTLS is not supported in any universe other than googleapis.com") {
+			t.Errorf("dial() err = %q, want mTLS non-GDU error", err.Error())
+		}
+	})
 }

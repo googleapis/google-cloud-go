@@ -15,12 +15,15 @@
 package transport
 
 import (
+	"crypto/tls"
 	"net/http"
+	"net/http/httptest"
 	"reflect"
 	"testing"
 
 	"cloud.google.com/go/auth"
 	"cloud.google.com/go/auth/credentials"
+	"cloud.google.com/go/auth/internal"
 )
 
 // TestCloneDetectOptions_FieldTest is meant to fail every time a new field is
@@ -39,17 +42,18 @@ func TestCloneDetectOptions_FieldTest(t *testing.T) {
 
 func TestCloneDetectOptions(t *testing.T) {
 	oldDo := &credentials.DetectOptions{
-		TokenBindingType:  credentials.MTLSHardBinding,
-		Audience:          "aud",
-		Subject:           "sub",
-		EarlyTokenRefresh: 42,
-		TokenURL:          "TokenURL",
-		STSAudience:       "STSAudience",
-		CredentialsFile:   "CredentialsFile",
-		UseSelfSignedJWT:  true,
-		CredentialsJSON:   []byte{1, 2, 3, 4, 5},
-		Scopes:            []string{"a", "b"},
-		Client:            &http.Client{},
+		TokenBindingType:    credentials.MTLSHardBinding,
+		Audience:            "aud",
+		Subject:             "sub",
+		EarlyTokenRefresh:   42,
+		DisableAsyncRefresh: true,
+		TokenURL:            "TokenURL",
+		STSAudience:         "STSAudience",
+		CredentialsFile:     "CredentialsFile",
+		UseSelfSignedJWT:    true,
+		CredentialsJSON:     []byte{1, 2, 3, 4, 5},
+		Scopes:              []string{"a", "b"},
+		Client:              &http.Client{},
 		AuthHandlerOptions: &auth.AuthorizationHandlerOptions{
 			Handler: func(authCodeURL string) (code string, state string, err error) {
 				return "", "", nil
@@ -75,6 +79,9 @@ func TestCloneDetectOptions(t *testing.T) {
 		t.Fatalf("got %v, want %v", got, want)
 	}
 	if got, want := newDo.EarlyTokenRefresh, oldDo.EarlyTokenRefresh; got != want {
+		t.Fatalf("got %v, want %v", got, want)
+	}
+	if got, want := newDo.DisableAsyncRefresh, oldDo.DisableAsyncRefresh; got != want {
 		t.Fatalf("got %v, want %v", got, want)
 	}
 	if got, want := newDo.TokenURL, oldDo.TokenURL; got != want {
@@ -129,5 +136,69 @@ func TestStaticTelemetryAttributes_KnownKeys(t *testing.T) {
 	}
 	if !reflect.DeepEqual(knownKeys, want) {
 		t.Errorf("got %v, want %v", knownKeys, want)
+	}
+}
+
+func TestDefaultHTTPClientWithTLS_DisablesRedirects(t *testing.T) {
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/redirected" {
+			t.Error("client unexpectedly followed redirect")
+			w.WriteHeader(http.StatusOK)
+			return
+		}
+		http.Redirect(w, r, "/redirected", http.StatusFound)
+	}))
+	defer ts.Close()
+
+	client := DefaultHTTPClientWithTLS(&tls.Config{})
+	resp, err := client.Get(ts.URL)
+	if err != nil {
+		t.Fatalf("client.Get() = %v, want nil", err)
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusFound {
+		t.Errorf("got status %d, want %d", resp.StatusCode, http.StatusFound)
+	}
+	if got, want := resp.Header.Get("Location"), "/redirected"; got != want {
+		t.Errorf("got Location %q, want %q", got, want)
+	}
+}
+
+func TestResolveUniverseDomain(t *testing.T) {
+	tests := []struct {
+		name     string
+		override string
+		envVar   string
+		want     string
+	}{
+		{
+			name: "default when unset",
+			want: internal.DefaultUniverseDomain,
+		},
+		{
+			name:     "explicit override",
+			override: "example.com",
+			want:     "example.com",
+		},
+		{
+			name:   "env var fallback",
+			envVar: "env.example.com",
+			want:   "env.example.com",
+		},
+		{
+			name:     "explicit override takes precedence over env var",
+			override: "example.com",
+			envVar:   "env.example.com",
+			want:     "example.com",
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Setenv(internal.UniverseDomainEnvVar, tc.envVar)
+			if got := ResolveUniverseDomain(tc.override); got != tc.want {
+				t.Errorf("ResolveUniverseDomain(%q) = %q, want %q", tc.override, got, tc.want)
+			}
+		})
 	}
 }

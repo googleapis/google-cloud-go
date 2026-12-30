@@ -1,4 +1,4 @@
-// Copyright 2025 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -190,12 +190,12 @@ type ListRuntimeProjectAttachmentsRequest struct {
 	// The following fields in the `RuntimeProjectAttachment` are eligible for
 	// filtering:
 	//
-	//   - `name` - The name of the RuntimeProjectAttachment.
-	//   - `create_time` - The time at which the RuntimeProjectAttachment was
-	//     created. The value should be in the
-	//     (RFC3339)[https://tools.ietf.org/html/rfc3339] format.
-	//   - `runtime_project` - The Google cloud project associated with the
-	//     RuntimeProjectAttachment.
+	//   * `name` - The name of the RuntimeProjectAttachment.
+	//   * `create_time` - The time at which the RuntimeProjectAttachment was
+	//   created. The value should be in the
+	//   (RFC3339)[https://tools.ietf.org/html/rfc3339] format.
+	//   * `runtime_project` - The Google cloud project associated with the
+	//   RuntimeProjectAttachment.
 	Filter string `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Optional. Hint for how to order the results.
 	OrderBy       string `protobuf:"bytes,5,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
@@ -549,46 +549,45 @@ var File_google_cloud_apihub_v1_runtime_project_attachment_service_proto protore
 
 const file_google_cloud_apihub_v1_runtime_project_attachment_service_proto_rawDesc = "" +
 	"\n" +
-	"?google/cloud/apihub/v1/runtime_project_attachment_service.proto\x12\x16google.cloud.apihub.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xb4\x02\n" +
-	"%CreateRuntimeProjectAttachmentRequest\x12N\n" +
-	"\x06parent\x18\x01 \x01(\tB6\xe0A\x02\xfaA0\x12.apihub.googleapis.com/RuntimeProjectAttachmentR\x06parent\x12F\n" +
-	"\x1druntime_project_attachment_id\x18\x02 \x01(\tB\x03\xe0A\x02R\x1aruntimeProjectAttachmentId\x12s\n" +
-	"\x1aruntime_project_attachment\x18\x03 \x01(\v20.google.cloud.apihub.v1.RuntimeProjectAttachmentB\x03\xe0A\x02R\x18runtimeProjectAttachment\"p\n" +
-	"\"GetRuntimeProjectAttachmentRequest\x12J\n" +
-	"\x04name\x18\x01 \x01(\tB6\xe0A\x02\xfaA0\n" +
-	".apihub.googleapis.com/RuntimeProjectAttachmentR\x04name\"\xf9\x01\n" +
-	"$ListRuntimeProjectAttachmentsRequest\x12N\n" +
-	"\x06parent\x18\x01 \x01(\tB6\xe0A\x02\xfaA0\x12.apihub.googleapis.com/RuntimeProjectAttachmentR\x06parent\x12 \n" +
-	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"?google/cloud/apihub/v1/runtime_project_attachment_service.proto\x12\x16google.cloud.apihub.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xb7\x02\n" +
+	"%CreateRuntimeProjectAttachmentRequest\x12O\n" +
+	"\x06parent\x18\x01 \x01(\tB7\xe2A\x01\x02\xfaA0\x12.apihub.googleapis.com/RuntimeProjectAttachmentR\x06parent\x12G\n" +
+	"\x1druntime_project_attachment_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x1aruntimeProjectAttachmentId\x12t\n" +
+	"\x1aruntime_project_attachment\x18\x03 \x01(\v20.google.cloud.apihub.v1.RuntimeProjectAttachmentB\x04\xe2A\x01\x02R\x18runtimeProjectAttachment\"q\n" +
+	"\"GetRuntimeProjectAttachmentRequest\x12K\n" +
+	"\x04name\x18\x01 \x01(\tB7\xe2A\x01\x02\xfaA0\n" +
+	".apihub.googleapis.com/RuntimeProjectAttachmentR\x04name\"\xfe\x01\n" +
+	"$ListRuntimeProjectAttachmentsRequest\x12O\n" +
+	"\x06parent\x18\x01 \x01(\tB7\xe2A\x01\x02\xfaA0\x12.apihub.googleapis.com/RuntimeProjectAttachmentR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\x12\x1b\n" +
-	"\x06filter\x18\x04 \x01(\tB\x03\xe0A\x01R\x06filter\x12\x1e\n" +
-	"\border_by\x18\x05 \x01(\tB\x03\xe0A\x01R\aorderBy\"\xc1\x01\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12\x1c\n" +
+	"\x06filter\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\x06filter\x12\x1f\n" +
+	"\border_by\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\aorderBy\"\xc1\x01\n" +
 	"%ListRuntimeProjectAttachmentsResponse\x12p\n" +
 	"\x1bruntime_project_attachments\x18\x01 \x03(\v20.google.cloud.apihub.v1.RuntimeProjectAttachmentR\x19runtimeProjectAttachments\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"s\n" +
-	"%DeleteRuntimeProjectAttachmentRequest\x12J\n" +
-	"\x04name\x18\x01 \x01(\tB6\xe0A\x02\xfaA0\n" +
-	".apihub.googleapis.com/RuntimeProjectAttachmentR\x04name\"f\n" +
-	"%LookupRuntimeProjectAttachmentRequest\x12=\n" +
-	"\x04name\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"t\n" +
+	"%DeleteRuntimeProjectAttachmentRequest\x12K\n" +
+	"\x04name\x18\x01 \x01(\tB7\xe2A\x01\x02\xfaA0\n" +
+	".apihub.googleapis.com/RuntimeProjectAttachmentR\x04name\"g\n" +
+	"%LookupRuntimeProjectAttachmentRequest\x12>\n" +
+	"\x04name\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
 	"!locations.googleapis.com/LocationR\x04name\"\x98\x01\n" +
 	"&LookupRuntimeProjectAttachmentResponse\x12n\n" +
-	"\x1aruntime_project_attachment\x18\x01 \x01(\v20.google.cloud.apihub.v1.RuntimeProjectAttachmentR\x18runtimeProjectAttachment\"\xa2\x03\n" +
-	"\x18RuntimeProjectAttachment\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12_\n" +
-	"\x0fruntime_project\x18\x02 \x01(\tB6\xe0A\x02\xe0A\x05\xfaA-\n" +
-	"+cloudresourcemanager.googleapis.com/ProjectR\x0eruntimeProject\x12@\n" +
-	"\vcreate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
+	"\x1aruntime_project_attachment\x18\x01 \x01(\v20.google.cloud.apihub.v1.RuntimeProjectAttachmentR\x18runtimeProjectAttachment\"\xa3\x03\n" +
+	"\x18RuntimeProjectAttachment\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12^\n" +
+	"\x0fruntime_project\x18\x02 \x01(\tB5\xe2A\x02\x02\x05\xfaA-\n" +
+	"+cloudresourcemanager.googleapis.com/ProjectR\x0eruntimeProject\x12A\n" +
+	"\vcreate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
 	"createTime:\xc9\x01\xeaA\xc5\x01\n" +
-	".apihub.googleapis.com/RuntimeProjectAttachment\x12^projects/{project}/locations/{location}/runtimeProjectAttachments/{runtime_project_attachment}*\x19runtimeProjectAttachments2\x18runtimeProjectAttachment2\xac\n" +
-	"\n" +
+	".apihub.googleapis.com/RuntimeProjectAttachment\x12^projects/{project}/locations/{location}/runtimeProjectAttachments/{runtime_project_attachment}*\x19runtimeProjectAttachments2\x18runtimeProjectAttachment2\x8f\v\n" +
 	"\x1fRuntimeProjectAttachmentService\x12\xb7\x02\n" +
 	"\x1eCreateRuntimeProjectAttachment\x12=.google.cloud.apihub.v1.CreateRuntimeProjectAttachmentRequest\x1a0.google.cloud.apihub.v1.RuntimeProjectAttachment\"\xa3\x01\xdaA?parent,runtime_project_attachment,runtime_project_attachment_id\x82\xd3\xe4\x93\x02[:\x1aruntime_project_attachment\"=/v1/{parent=projects/*/locations/*}/runtimeProjectAttachments\x12\xd9\x01\n" +
 	"\x1bGetRuntimeProjectAttachment\x12:.google.cloud.apihub.v1.GetRuntimeProjectAttachmentRequest\x1a0.google.cloud.apihub.v1.RuntimeProjectAttachment\"L\xdaA\x04name\x82\xd3\xe4\x93\x02?\x12=/v1/{name=projects/*/locations/*/runtimeProjectAttachments/*}\x12\xec\x01\n" +
 	"\x1dListRuntimeProjectAttachments\x12<.google.cloud.apihub.v1.ListRuntimeProjectAttachmentsRequest\x1a=.google.cloud.apihub.v1.ListRuntimeProjectAttachmentsResponse\"N\xdaA\x06parent\x82\xd3\xe4\x93\x02?\x12=/v1/{parent=projects/*/locations/*}/runtimeProjectAttachments\x12\xc5\x01\n" +
 	"\x1eDeleteRuntimeProjectAttachment\x12=.google.cloud.apihub.v1.DeleteRuntimeProjectAttachmentRequest\x1a\x16.google.protobuf.Empty\"L\xdaA\x04name\x82\xd3\xe4\x93\x02?*=/v1/{name=projects/*/locations/*/runtimeProjectAttachments/*}\x12\xf0\x01\n" +
-	"\x1eLookupRuntimeProjectAttachment\x12=.google.cloud.apihub.v1.LookupRuntimeProjectAttachmentRequest\x1a>.google.cloud.apihub.v1.LookupRuntimeProjectAttachmentResponse\"O\xdaA\x04name\x82\xd3\xe4\x93\x02B\x12@/v1/{name=projects/*/locations/*}:lookupRuntimeProjectAttachment\x1aI\xcaA\x15apihub.googleapis.com\xd2A.https://www.googleapis.com/auth/cloud-platformB\xc6\x01\n" +
+	"\x1eLookupRuntimeProjectAttachment\x12=.google.cloud.apihub.v1.LookupRuntimeProjectAttachmentRequest\x1a>.google.cloud.apihub.v1.LookupRuntimeProjectAttachmentResponse\"O\xdaA\x04name\x82\xd3\xe4\x93\x02B\x12@/v1/{name=projects/*/locations/*}:lookupRuntimeProjectAttachment\x1a\xab\x01\xcaA\x15apihub.googleapis.com\xd2A\x8f\x01https://www.googleapis.com/auth/apihub.readonly,https://www.googleapis.com/auth/apihub.readwrite,https://www.googleapis.com/auth/cloud-platformB\xc6\x01\n" +
 	"\x1acom.google.cloud.apihub.v1B$RuntimeProjectAttachmentServiceProtoP\x01Z2cloud.google.com/go/apihub/apiv1/apihubpb;apihubpb\xaa\x02\x16Google.Cloud.ApiHub.V1\xca\x02\x16Google\\Cloud\\ApiHub\\V1\xea\x02\x19Google::Cloud::ApiHub::V1b\x06proto3"
 
 var (

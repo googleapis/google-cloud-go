@@ -18,6 +18,8 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path"
 	"reflect"
@@ -185,12 +187,69 @@ func TestClient_Success(t *testing.T) {
 	}
 
 	if client == nil {
-		t.Error("client returned was nil")
+		t.Fatal("client returned was nil")
+	}
+
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/redirected" {
+			t.Error("client unexpectedly followed redirect")
+			w.WriteHeader(http.StatusOK)
+			return
+		}
+		http.Redirect(w, r, "/redirected", http.StatusFound)
+	}))
+	defer ts.Close()
+
+	resp, err := client.Get(ts.URL)
+	if err != nil {
+		t.Fatalf("client.Get() = %v, want nil", err)
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusFound {
+		t.Errorf("got status %d, want %d", resp.StatusCode, http.StatusFound)
+	}
+	if got, want := resp.Header.Get("Location"), "/redirected"; got != want {
+		t.Errorf("got Location %q, want %q", got, want)
 	}
 }
 
 func TestGetClient_error(t *testing.T) {
 	if _, err := createX509Client(path.Join(testDataDir, "bad_file.json")); err == nil {
 		t.Errorf("got nil, want an error")
+	}
+}
+
+func TestRetrieveSubjectToken_X509_UseEcp(t *testing.T) {
+	pemBytes, err := os.ReadFile("../../../internal/transport/cert/testdata/rsa2048bit.pem")
+	if err != nil {
+		t.Fatalf("Failed to read rsa2048bit.pem: %v", err)
+	}
+	expectedCert, err := parseCertificate(pemBytes)
+	if err != nil {
+		t.Fatalf("Failed to parse expected cert: %v", err)
+	}
+	expectedEncoded := base64.StdEncoding.EncodeToString(expectedCert.Raw)
+
+	provider := &x509Provider{
+		ConfigFilePath: path.Join(testDataDir, "certificate_config_workload_use_ecp.json"),
+	}
+
+	got, err := provider.subjectToken(context.Background())
+	if err != nil {
+		t.Fatalf("subjectToken failed: %v", err)
+	}
+
+	var gotTrustChain []string
+	if err := json.Unmarshal([]byte(got), &gotTrustChain); err != nil {
+		t.Fatalf("failed to unmarshal got: %v", err)
+	}
+
+	if len(gotTrustChain) == 0 {
+		t.Fatal("got empty trust chain, expected at least the leaf certificate")
+	}
+
+	if gotTrustChain[0] != expectedEncoded {
+		t.Errorf("got leaf certificate %s, want %s", gotTrustChain[0], expectedEncoded)
 	}
 }

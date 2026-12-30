@@ -256,10 +256,6 @@ func (c *Client) BatchOptimizeToursOperation(name string) *BatchOptimizeToursOpe
 // The response field type is
 // OptimizeToursResponse,
 // if successful.
-//
-// Experimental: See
-// https://developers.google.com/maps/tt/route-optimization/experimental/otlr/make-request (at https://developers.google.com/maps/tt/route-optimization/experimental/otlr/make-request)
-// for more details.
 func (c *Client) OptimizeToursLongRunning(ctx context.Context, req *routeoptimizationpb.OptimizeToursRequest, opts ...gax.CallOption) (*OptimizeToursLongRunningOperation, error) {
 	return c.internalClient.OptimizeToursLongRunning(ctx, req, opts...)
 }
@@ -289,14 +285,10 @@ func (c *Client) OptimizeToursLongRunningOperation(name string) *OptimizeToursLo
 // <parent>/operations/<operation_id> and can be used to track
 // progress of the computation. The
 // metadata field type is
-// OptimizeToursLongRunningMetadata.
+// OptimizeToursUriMetadata.
 // The response field type is
 // OptimizeToursUriResponse,
 // if successful.
-//
-// Experimental: See
-// https://developers.google.com/maps/tt/route-optimization/experimental/otlr/make-request (at https://developers.google.com/maps/tt/route-optimization/experimental/otlr/make-request)
-// for more details.
 func (c *Client) OptimizeToursUri(ctx context.Context, req *routeoptimizationpb.OptimizeToursUriRequest, opts ...gax.CallOption) (*OptimizeToursUriOperation, error) {
 	return c.internalClient.OptimizeToursUri(ctx, req, opts...)
 }
@@ -420,10 +412,49 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.OptimizeToursUri = append(client.CallOptions.OptimizeToursUri, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "routeoptimization",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/maps/routeoptimization/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "routeoptimization.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.OptimizeTours = append(client.CallOptions.OptimizeTours, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchOptimizeTours = append(client.CallOptions.BatchOptimizeTours, gax.WithClientTracing(tracing))
+		client.CallOptions.OptimizeToursLongRunning = append(client.CallOptions.OptimizeToursLongRunning, gax.WithClientTracing(tracing))
+		client.CallOptions.OptimizeToursUri = append(client.CallOptions.OptimizeToursUri, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "routeoptimization",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/maps/routeoptimization/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "routeoptimization.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.OptimizeTours = append(client.CallOptions.OptimizeTours, gax.WithClientLogging(logging))
+		client.CallOptions.BatchOptimizeTours = append(client.CallOptions.BatchOptimizeTours, gax.WithClientLogging(logging))
+		client.CallOptions.OptimizeToursLongRunning = append(client.CallOptions.OptimizeToursLongRunning, gax.WithClientLogging(logging))
+		client.CallOptions.OptimizeToursUri = append(client.CallOptions.OptimizeToursUri, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -530,11 +561,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -551,16 +582,52 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.OptimizeTours = append(callOpts.OptimizeTours, gax.WithClientMetrics(metrics))
-		callOpts.BatchOptimizeTours = append(callOpts.BatchOptimizeTours, gax.WithClientMetrics(metrics))
-		callOpts.OptimizeToursLongRunning = append(callOpts.OptimizeToursLongRunning, gax.WithClientMetrics(metrics))
-		callOpts.OptimizeToursUri = append(callOpts.OptimizeToursUri, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.OptimizeTours = append(client.CallOptions.OptimizeTours, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchOptimizeTours = append(client.CallOptions.BatchOptimizeTours, gax.WithClientMetrics(metrics))
+		client.CallOptions.OptimizeToursLongRunning = append(client.CallOptions.OptimizeToursLongRunning, gax.WithClientMetrics(metrics))
+		client.CallOptions.OptimizeToursUri = append(client.CallOptions.OptimizeToursUri, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "routeoptimization",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/maps/routeoptimization/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "routeoptimization.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.OptimizeTours = append(client.CallOptions.OptimizeTours, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchOptimizeTours = append(client.CallOptions.BatchOptimizeTours, gax.WithClientTracing(tracing))
+		client.CallOptions.OptimizeToursLongRunning = append(client.CallOptions.OptimizeToursLongRunning, gax.WithClientTracing(tracing))
+		client.CallOptions.OptimizeToursUri = append(client.CallOptions.OptimizeToursUri, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "routeoptimization",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/maps/routeoptimization/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "routeoptimization.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.OptimizeTours = append(client.CallOptions.OptimizeTours, gax.WithClientLogging(logging))
+		client.CallOptions.BatchOptimizeTours = append(client.CallOptions.BatchOptimizeTours, gax.WithClientLogging(logging))
+		client.CallOptions.OptimizeToursLongRunning = append(client.CallOptions.OptimizeToursLongRunning, gax.WithClientLogging(logging))
+		client.CallOptions.OptimizeToursUri = append(client.CallOptions.OptimizeToursUri, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -568,7 +635,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	}
 	c.LROClient = &opClient
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -756,6 +824,11 @@ func (c *restClient) OptimizeTours(ctx context.Context, req *routeoptimizationpb
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:optimizeTours", req.GetParent())
 
 	params := url.Values{}
@@ -837,6 +910,11 @@ func (c *restClient) BatchOptimizeTours(ctx context.Context, req *routeoptimizat
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:batchOptimizeTours", req.GetParent())
 
 	params := url.Values{}
@@ -854,6 +932,7 @@ func (c *restClient) BatchOptimizeTours(ctx context.Context, req *routeoptimizat
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.maps.routeoptimization.v1.RouteOptimization/BatchOptimizeTours")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}:batchOptimizeTours")
 	}
+	opts = append((*c.CallOptions).BatchOptimizeTours[0:len((*c.CallOptions).BatchOptimizeTours):len((*c.CallOptions).BatchOptimizeTours)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -908,10 +987,6 @@ func (c *restClient) BatchOptimizeTours(ctx context.Context, req *routeoptimizat
 // The response field type is
 // OptimizeToursResponse,
 // if successful.
-//
-// Experimental: See
-// https://developers.google.com/maps/tt/route-optimization/experimental/otlr/make-request (at https://developers.google.com/maps/tt/route-optimization/experimental/otlr/make-request)
-// for more details.
 func (c *restClient) OptimizeToursLongRunning(ctx context.Context, req *routeoptimizationpb.OptimizeToursRequest, opts ...gax.CallOption) (*OptimizeToursLongRunningOperation, error) {
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
 	jsonReq, err := m.Marshal(req)
@@ -921,6 +996,11 @@ func (c *restClient) OptimizeToursLongRunning(ctx context.Context, req *routeopt
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:optimizeToursLongRunning", req.GetParent())
@@ -940,6 +1020,7 @@ func (c *restClient) OptimizeToursLongRunning(ctx context.Context, req *routeopt
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.maps.routeoptimization.v1.RouteOptimization/OptimizeToursLongRunning")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}:optimizeToursLongRunning")
 	}
+	opts = append((*c.CallOptions).OptimizeToursLongRunning[0:len((*c.CallOptions).OptimizeToursLongRunning):len((*c.CallOptions).OptimizeToursLongRunning)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -997,14 +1078,10 @@ func (c *restClient) OptimizeToursLongRunning(ctx context.Context, req *routeopt
 // <parent>/operations/<operation_id> and can be used to track
 // progress of the computation. The
 // metadata field type is
-// OptimizeToursLongRunningMetadata.
+// OptimizeToursUriMetadata.
 // The response field type is
 // OptimizeToursUriResponse,
 // if successful.
-//
-// Experimental: See
-// https://developers.google.com/maps/tt/route-optimization/experimental/otlr/make-request (at https://developers.google.com/maps/tt/route-optimization/experimental/otlr/make-request)
-// for more details.
 func (c *restClient) OptimizeToursUri(ctx context.Context, req *routeoptimizationpb.OptimizeToursUriRequest, opts ...gax.CallOption) (*OptimizeToursUriOperation, error) {
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
 	jsonReq, err := m.Marshal(req)
@@ -1014,6 +1091,11 @@ func (c *restClient) OptimizeToursUri(ctx context.Context, req *routeoptimizatio
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:OptimizeToursUri", req.GetParent())
@@ -1033,6 +1115,7 @@ func (c *restClient) OptimizeToursUri(ctx context.Context, req *routeoptimizatio
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.maps.routeoptimization.v1.RouteOptimization/OptimizeToursUri")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}:OptimizeToursUri")
 	}
+	opts = append((*c.CallOptions).OptimizeToursUri[0:len((*c.CallOptions).OptimizeToursUri):len((*c.CallOptions).OptimizeToursUri)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1075,6 +1158,11 @@ func (c *restClient) OptimizeToursUri(ctx context.Context, req *routeoptimizatio
 func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())

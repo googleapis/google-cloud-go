@@ -308,7 +308,7 @@ func testConfigGRPC(ctx context.Context, t *testing.T, opts ...option.ClientOpti
 // initTransportClients initializes Storage clients for each supported transport.
 func initTransportClients(ctx context.Context, t *testing.T, opts ...option.ClientOption) map[string]*Client {
 	withJSON := append(slices.Clone(opts), WithJSONReads())
-	withZonal := append(slices.Clone(opts), experimental.WithZonalBucketAPIs())
+	withZonal := append(slices.Clone(opts), WithGRPCBidiReads(), WithAppendableUploads())
 	return map[string]*Client{
 		"http": testConfig(ctx, t, opts...),
 		"grpc": testConfigGRPC(ctx, t, opts...),
@@ -1279,7 +1279,7 @@ func TestIntegration_OtelMetricsEnablement(t *testing.T) {
 			res, err := resource.New(ctx,
 				resource.WithAttributes(
 					attribute.String("gcp.client.service", "storage"),
-					attribute.String("gcp.client.repo", "googleapis/google-cloud-go"),
+					attribute.String("gcp.client.artifact", "cloud.google.com/go/storage"),
 				),
 			)
 			if err != nil {
@@ -1295,6 +1295,7 @@ func TestIntegration_OtelMetricsEnablement(t *testing.T) {
 			var client *Client
 			opts := []option.ClientOption{
 				experimental.WithOtelMetrics(),
+				experimental.WithOtelDebugMetrics(),
 				experimental.WithMeterProvider(provider),
 			}
 
@@ -1332,8 +1333,8 @@ func TestIntegration_OtelMetricsEnablement(t *testing.T) {
 			if resAttrs["gcp.client.service"] != "storage" {
 				t.Errorf("expected gcp.client.service = storage, got %q", resAttrs["gcp.client.service"])
 			}
-			if resAttrs["gcp.client.repo"] != "googleapis/google-cloud-go" {
-				t.Errorf("expected gcp.client.repo = googleapis/google-cloud-go, got %q", resAttrs["gcp.client.repo"])
+			if resAttrs["gcp.client.artifact"] != "cloud.google.com/go/storage" {
+				t.Errorf("expected gcp.client.artifact = cloud.google.com/go/storage, got %q", resAttrs["gcp.client.artifact"])
 			}
 
 			// Group metrics by name.
@@ -1345,54 +1346,90 @@ func TestIntegration_OtelMetricsEnablement(t *testing.T) {
 			}
 
 			// Check transport-level duration metric.
-			expectedMetricName := "rpc.client.call.duration"
+			expectedTransportMetric := "rpc.client.call.duration"
 			if transportType == "http" {
-				expectedMetricName = "http.client.request.duration"
+				expectedTransportMetric = "http.client.request.duration"
 			}
-			if m, ok := metricsMap[expectedMetricName]; !ok {
-				t.Errorf("expected transport metric %q not found", expectedMetricName)
-			} else {
-				hist, ok := m.Data.(metricdata.Histogram[float64])
-				if !ok {
-					t.Fatalf("expected Histogram data, got %T", m.Data)
-				}
-				if len(hist.DataPoints) == 0 {
-					t.Errorf("expected at least 1 datapoint for %q, got 0", expectedMetricName)
-				} else {
-					dp := hist.DataPoints[0]
-					attrs := make(map[string]string)
-					for _, kv := range dp.Attributes.ToSlice() {
-						attrs[string(kv.Key)] = kv.Value.Emit()
-					}
-					if attrs["server.address"] == "" {
-						t.Errorf("expected non-empty server.address")
-					}
+
+			expectedHistograms := []string{
+				expectedTransportMetric,
+				"gcp.client.request.duration",
+			}
+			expectedSums := []string{
+				"gcp.storage.client.operations",
+				"gcp.storage.client.request.active",
+			}
+			expectedNetworkMetrics := []string{
+				"gcp.storage.client.network.tcp.connect.duration",
+				"gcp.storage.client.network.tls.handshake.duration",
+			}
+			if transportType == "http" {
+				expectedNetworkMetrics = append(expectedNetworkMetrics, "gcp.storage.client.network.dns.lookup.duration")
+			}
+
+			// server.duration might not be strictly populated locally, but check it if present.
+			if m, ok := metricsMap["gcp.storage.client.server.duration"]; ok {
+				if hist, ok := m.Data.(metricdata.Histogram[float64]); !ok {
+					t.Errorf("expected Histogram data for server.duration, got %T", m.Data)
+				} else if len(hist.DataPoints) == 0 {
+					t.Errorf("expected at least 1 datapoint for gcp.storage.client.server.duration")
 				}
 			}
 
-			// Check SDK-level duration metric.
-			if m, ok := metricsMap["gcp.client.request.duration"]; !ok {
-				t.Errorf("expected metric gcp.client.request.duration not found")
-			} else {
+			for _, name := range expectedHistograms {
+				m, ok := metricsMap[name]
+				if !ok {
+					t.Errorf("expected metric %q not found", name)
+					continue
+				}
 				hist, ok := m.Data.(metricdata.Histogram[float64])
 				if !ok {
-					t.Fatalf("expected Histogram data, got %T", m.Data)
+					t.Errorf("expected Histogram data for %q, got %T", name, m.Data)
+					continue
 				}
 				if len(hist.DataPoints) == 0 {
-					t.Errorf("expected at least 1 datapoint for gcp.client.request.duration, got 0")
+					t.Errorf("expected at least 1 datapoint for %q", name)
 				}
 			}
 
-			// Check client operations metric.
-			if m, ok := metricsMap["gcp.storage.client.operations"]; !ok {
-				t.Errorf("expected metric gcp.storage.client.operations not found")
-			} else {
-				sum, ok := m.Data.(metricdata.Sum[int64])
+			for _, name := range expectedSums {
+				m, ok := metricsMap[name]
 				if !ok {
-					t.Fatalf("expected Sum data, got %T", m.Data)
+					t.Errorf("expected metric %q not found", name)
+					continue
 				}
-				if len(sum.DataPoints) == 0 {
-					t.Errorf("expected at least 1 datapoint for gcp.storage.client.operations, got 0")
+				_, ok = m.Data.(metricdata.Sum[int64])
+				if !ok {
+					t.Errorf("expected Sum data for %q, got %T", name, m.Data)
+				}
+			}
+
+			for _, name := range expectedNetworkMetrics {
+				m, ok := metricsMap[name]
+				if !ok {
+					t.Errorf("expected metric %q not found", name)
+					continue
+				}
+				hist, ok := m.Data.(metricdata.Histogram[float64])
+				if !ok {
+					t.Errorf("expected Histogram data for %q, got %T", name, m.Data)
+					continue
+				}
+				if len(hist.DataPoints) == 0 {
+					t.Errorf("expected at least 1 datapoint for %q", name)
+					continue
+				}
+
+				dp := hist.DataPoints[0]
+				attrs := make(map[string]string)
+				for _, kv := range dp.Attributes.ToSlice() {
+					attrs[string(kv.Key)] = kv.Value.Emit()
+				}
+				if attrs["server.address"] == "" {
+					t.Errorf("expected non-empty server.address for %q", name)
+				}
+				if attrs["rpc.system.name"] != transportType {
+					t.Errorf("expected rpc.system.name = %q for %q, got %q", transportType, name, attrs["rpc.system.name"])
 				}
 			}
 		})
@@ -2396,6 +2433,7 @@ func TestIntegration_MultiChunkWrite(t *testing.T) {
 		w.CRC32C = crc32c
 		// Use a 1 MB chunk size.
 		w.ChunkSize = 1 << 20
+		w.ChunkTransferTimeout = 30 * time.Second
 		w.ProgressFunc = func(p int64) {
 			t.Logf("%s: committed %d\n", t.Name(), p)
 		}
@@ -2734,6 +2772,43 @@ func TestIntegration_ConditionalDownload(t *testing.T) {
 		}
 		if _, err := o.If(Conditions{GenerationMatch: gen}).NewReader(ctx); err != nil {
 			t.Fatalf("Download failed: %v", err)
+		}
+	})
+}
+
+func TestIntegration_ObjectAttrsProjection(t *testing.T) {
+	ctx := skipExtraReadAPIs(t.Context(), "no downloads in test")
+	multiTransportTest(ctx, t, func(t *testing.T, ctx context.Context, bucket, _ string, client *Client) {
+		h := testHelper{t}
+		bkt := client.Bucket(bucket)
+		uniform := h.mustBucketAttrs(bkt).UniformBucketLevelAccess.Enabled
+		obj := bkt.Object("attrs-projection")
+		w := obj.NewWriter(ctx)
+		h.mustWrite(w, []byte("data"))
+		defer h.mustDeleteObject(obj)
+		for _, tc := range []struct {
+			name    string
+			obj     *ObjectHandle
+			wantACL bool
+		}{
+			{name: "default", obj: obj, wantACL: true},
+			{name: "full", obj: obj.Projection(ProjectionFull), wantACL: true},
+			{name: "no_acl", obj: obj.Projection(ProjectionNoACL), wantACL: false},
+		} {
+			attrs, err := tc.obj.Attrs(ctx)
+			if err != nil {
+				t.Errorf("%s: Attrs() failed: %v", tc.name, err)
+				continue
+			}
+			if attrs.Name != obj.ObjectName() || attrs.Generation != w.Attrs().Generation {
+				t.Errorf("%s: Attrs() returned (%q, %d), want (%q, %d)", tc.name, attrs.Name, attrs.Generation, obj.ObjectName(), w.Attrs().Generation)
+			}
+			if uniform && tc.wantACL {
+				continue
+			}
+			if (len(attrs.ACL) > 0) != tc.wantACL || (attrs.Owner != "") != tc.wantACL {
+				t.Errorf("%s: Attrs() returned %d ACL rules and owner %q, want both present: %t", tc.name, len(attrs.ACL), attrs.Owner, tc.wantACL)
+			}
 		}
 	})
 }
@@ -6765,6 +6840,8 @@ func TestIntegration_ObjectMove(t *testing.T) {
 func TestIntegration_KMS(t *testing.T) {
 	multiTransportTest(skipZonalBucket(context.Background(), "ZB does not support KMS"), t, func(t *testing.T, ctx context.Context, bucket, prefix string, client *Client) {
 		h := testHelper{t}
+		// Retry transient 503/Internal errors on non-idempotent copy and compose.
+		client.SetRetry(WithPolicy(RetryAlways))
 
 		keyRingName := os.Getenv("GCLOUD_TESTS_GOLANG_KEYRING")
 		if keyRingName == "" {
@@ -6795,25 +6872,44 @@ func TestIntegration_KMS(t *testing.T) {
 
 		// Write an object with a key, then read it to verify its contents and the presence of the key name.
 		bkt := client.Bucket(bucket)
-		obj := bkt.Object("kms")
+		obj := bkt.Object("kms-" + uidSpaceObjects.New())
+		defer h.mustDeleteObject(obj)
 		write(obj, true)
 		checkRead(obj)
-		h.mustDeleteObject(obj)
 
 		// Encrypt an object with a CSEK, then copy it using a CMEK.
-		src := bkt.Object("csek").Key(testEncryptionKey)
+		src := bkt.Object("csek-" + uidSpaceObjects.New()).Key(testEncryptionKey)
+		defer h.mustDeleteObject(src)
 		if err := writeObject(ctx, src, "text/plain", contents); err != nil {
 			t.Fatal(err)
 		}
-		dest := bkt.Object("cmek")
+		dest := bkt.Object("cmek-" + uidSpaceObjects.New())
+		defer h.mustDeleteObject(dest)
 		c := dest.CopierFrom(src)
 		c.DestinationKMSKeyName = keyName1
 		if _, err := c.Run(ctx); err != nil {
 			t.Fatal(err)
 		}
 		checkRead(dest)
-		src.Delete(ctx)
-		dest.Delete(ctx)
+
+		// Compose two objects into a destination encrypted with a CMEK.
+		compSrc1 := bkt.Object("kms-compose-src1-" + uidSpaceObjects.New())
+		defer h.mustDeleteObject(compSrc1)
+		compSrc2 := bkt.Object("kms-compose-src2-" + uidSpaceObjects.New())
+		defer h.mustDeleteObject(compSrc2)
+		compDst := bkt.Object("kms-compose-dst-" + uidSpaceObjects.New())
+		defer h.mustDeleteObject(compDst)
+		write(compSrc1, true)
+		write(compSrc2, true)
+		comp := compDst.ComposerFrom(compSrc1, compSrc2)
+		comp.KMSKeyName = keyName1
+		compAttrs, err := comp.Run(ctx)
+		if err != nil {
+			t.Fatalf("Composer.Run: %v", err)
+		}
+		if !strings.HasPrefix(compAttrs.KMSKeyName, keyName1) {
+			t.Errorf("compAttrs.KMSKeyName = %q, want prefix %q", compAttrs.KMSKeyName, keyName1)
+		}
 
 		// Create a bucket with a default key, then write and read an object.
 		bkt = client.Bucket(prefix + uidSpace.New())
@@ -6828,9 +6924,9 @@ func TestIntegration_KMS(t *testing.T) {
 			t.Fatalf("got %q, want %q", got, want)
 		}
 		obj = bkt.Object("kms")
+		defer h.mustDeleteObject(obj)
 		write(obj, false)
 		checkRead(obj)
-		h.mustDeleteObject(obj)
 
 		// Update the bucket's default key to a different name.
 		// (This key doesn't have to exist.)
@@ -7186,6 +7282,11 @@ func TestIntegration_Reader(t *testing.T) {
 			{"entire object", 0, objlen, objlen},
 			{"first half of object", 0, objlen / 2, objlen / 2},
 			{"second half of object", objlen / 2, objlen, objlen / 2},
+			// Ranges at a non-zero offset whose length ends before the object
+			// does.
+			{"middle of object - offset smaller than length", objlen / 4, objlen / 2, objlen / 2},
+			{"middle of object - offset larger than length", objlen / 2, objlen / 4, objlen / 4},
+			{"length past end of object", objlen / 2, 3 * objlen / 4, objlen - objlen/2},
 			{"no bytes - start at beginning", 0, 0, 0},
 			{"no bytes - start halfway through", objlen / 2, 0, 0},
 			{"start halfway through - use negative to get rest of obj", objlen / 2, -1, objlen / 2},
@@ -7311,6 +7412,7 @@ func TestIntegration_ReaderAttrs(t *testing.T) {
 			Generation:      attrs.Generation,
 			Metageneration:  attrs.Metageneration,
 			CRC32C:          crc32c(c),
+			StorageClass:    attrs.StorageClass,
 		}
 		if diff := cmp.Diff(got, want); diff != "" {
 			t.Fatalf("diff got vs want: %v", diff)
@@ -9323,26 +9425,26 @@ func TestIntegration_ParallelUpload(t *testing.T) {
 			{
 				name:     "small object",
 				content:  bytes.Repeat([]byte("a"), 1<<20), // 1 MiB
-				config:   ParallelUploadConfig{PartSize: 5 << 20, MaxConcurrency: 2},
+				config:   ParallelUploadConfig{PartSize: 8 << 20, MaxConcurrency: 2},
 				expected: 1 << 20,
 			},
 			{
 				name:     "exact part size",
-				content:  bytes.Repeat([]byte("b"), 5<<20), // 5 MiB
-				config:   ParallelUploadConfig{PartSize: 5 << 20, MaxConcurrency: 2},
-				expected: 5 << 20,
+				content:  bytes.Repeat([]byte("b"), 8<<20), // 8 MiB
+				config:   ParallelUploadConfig{PartSize: 8 << 20, MaxConcurrency: 2},
+				expected: 8 << 20,
 			},
 			{
 				name:     "large object",
-				content:  bytes.Repeat([]byte("c"), 12<<20), // 12 MiB
-				config:   ParallelUploadConfig{PartSize: 5 << 20, MaxConcurrency: 4},
-				expected: 12 << 20,
+				content:  bytes.Repeat([]byte("c"), 18<<20), // 18 MiB
+				config:   ParallelUploadConfig{PartSize: 8 << 20, MaxConcurrency: 4},
+				expected: 18 << 20,
 			},
 			{
 				name:     "recursive composition logic",
-				content:  bytes.Repeat([]byte("d"), 165<<20), // 165 MiB = 33 parts of 5 MiB each (tests recursive compose)
-				config:   ParallelUploadConfig{PartSize: 5 << 20, MaxConcurrency: 16},
-				expected: 165 << 20,
+				content:  bytes.Repeat([]byte("d"), 264<<20), // 264 MiB = 33 parts of 8 MiB each (tests recursive compose)
+				config:   ParallelUploadConfig{PartSize: 8 << 20, MaxConcurrency: 16},
+				expected: 264 << 20,
 			},
 		}
 
@@ -9407,7 +9509,7 @@ func TestIntegration_ParallelUpload(t *testing.T) {
 							return err
 						}
 						// Only count temporary chunks belonging to this specific test object to avoid test flakes.
-						if strings.Contains(attrsObj.Name, objName) {
+						if strings.Contains(attrsObj.Name, objectNameDigest(objName)) {
 							count++
 						}
 					}
@@ -9434,8 +9536,8 @@ func TestIntegration_ParallelUploadConcurrency(t *testing.T) {
 	multiTransportTest(ctx, t, func(t *testing.T, ctx context.Context, bucket string, _ string, client *Client) {
 		h := testHelper{t}
 
-		content := bytes.Repeat([]byte("z"), 15<<20) // 15 MiB
-		config := ParallelUploadConfig{PartSize: 5 << 20, MaxConcurrency: 4}
+		content := bytes.Repeat([]byte("z"), 24<<20) // 24 MiB
+		config := ParallelUploadConfig{PartSize: 8 << 20, MaxConcurrency: 4}
 
 		var wg sync.WaitGroup
 		numUploads := 5
@@ -9484,12 +9586,86 @@ func TestIntegration_ParallelUploadConcurrency(t *testing.T) {
 	})
 }
 
+// TestIntegration_ParallelUpload_Encryption verifies that parallel uploads with a
+// customer-supplied encryption key or a Cloud KMS key succeed and that the
+// final object is encrypted with the configured key.
+func TestIntegration_ParallelUpload_Encryption(t *testing.T) {
+	ctx := skipZonalBucket(skipExtraReadAPIs(skipHTTP("PCU only supported for gRPC"), "no read API variants needed"), "ZB does not support CSEK or KMS")
+	multiTransportTest(ctx, t, func(t *testing.T, ctx context.Context, bucket string, _ string, client *Client) {
+		h := testHelper{t}
+
+		keyRingName := os.Getenv("GCLOUD_TESTS_GOLANG_KEYRING")
+		if keyRingName == "" {
+			t.Fatal("GCLOUD_TESTS_GOLANG_KEYRING must be set. See CONTRIBUTING.md for details")
+		}
+		kmsKeyName := keyRingName + "/cryptoKeys/key1"
+		csek := []byte("my-secret-AES-256-encryption-key")
+		csekHash := sha256.Sum256(csek)
+		csekHashB64 := base64.StdEncoding.EncodeToString(csekHash[:])
+
+		const partSize = 8 << 20
+		testCases := []struct {
+			name       string
+			size       int
+			csek       []byte
+			kmsKeyName string
+		}{
+			{name: "csek_single_level", size: 18 << 20, csek: csek},
+			{name: "kms_single_level", size: 18 << 20, kmsKeyName: kmsKeyName},
+			// 33 parts exceed the compose limit and exercise intermediate composites.
+			{name: "csek_multi_level", size: 33 * partSize, csek: csek},
+			{name: "kms_multi_level", size: 33 * partSize, kmsKeyName: kmsKeyName},
+		}
+
+		for _, tc := range testCases {
+			t.Run(tc.name, func(t *testing.T) {
+				content := bytes.Repeat([]byte("e"), tc.size)
+				obj := client.Bucket(bucket).Object("pcu-enc-" + uidSpaceObjects.New())
+				if len(tc.csek) > 0 {
+					obj = obj.Key(tc.csek)
+				}
+				t.Cleanup(func() {
+					h.mustDeleteObject(obj)
+				})
+
+				w := obj.If(Conditions{DoesNotExist: true}).NewWriter(ctx)
+				w.EnableParallelUpload = true
+				w.ParallelUploadConfig = ParallelUploadConfig{PartSize: partSize, MaxConcurrency: 16}
+				w.KMSKeyName = tc.kmsKeyName
+				if _, err := w.Write(content); err != nil {
+					t.Fatalf("Writer.Write: %v", err)
+				}
+				if err := w.Close(); err != nil {
+					t.Fatalf("Writer.Close: %v", err)
+				}
+
+				attrs := h.mustObjectAttrs(obj)
+				if attrs.Size != int64(tc.size) {
+					t.Errorf("attrs.Size = %d, want %d", attrs.Size, tc.size)
+				}
+				if len(tc.csek) > 0 && attrs.CustomerKeySHA256 != csekHashB64 {
+					t.Errorf("attrs.CustomerKeySHA256 = %q, want %q", attrs.CustomerKeySHA256, csekHashB64)
+				}
+				if tc.kmsKeyName != "" && !strings.HasPrefix(attrs.KMSKeyName, tc.kmsKeyName) {
+					t.Errorf("attrs.KMSKeyName = %q, want prefix %q", attrs.KMSKeyName, tc.kmsKeyName)
+				}
+				if tc.kmsKeyName == "" && attrs.KMSKeyName != "" {
+					t.Errorf("attrs.KMSKeyName = %q, want empty", attrs.KMSKeyName)
+				}
+				if got := h.mustRead(obj); !bytes.Equal(got, content) {
+					t.Errorf("read %d bytes that differ from the %d bytes written", len(got), len(content))
+				}
+			})
+		}
+	})
+}
+
 func TestIntegration_ParallelUpload_ChecksumValidation(t *testing.T) {
 	ctx := skipExtraReadAPIs(skipHTTP("PCU only supported for gRPC"), "no reads in test")
 	multiTransportTest(ctx, t, func(t *testing.T, ctx context.Context, bucket string, _ string, client *Client) {
 		h := testHelper{t}
 
-		content := bytes.Repeat([]byte("z"), 12<<20) // 12 MiB
+		content := bytes.Repeat([]byte("z"), 18<<20) // 18 MiB
 		correctCRC := crc32.Checksum(content, crc32cTable)
 
 		testCases := []struct {
@@ -9519,7 +9695,7 @@ func TestIntegration_ParallelUpload_ChecksumValidation(t *testing.T) {
 
 				w := obj.NewWriter(ctx)
 				w.EnableParallelUpload = true
-				w.ParallelUploadConfig = ParallelUploadConfig{PartSize: 5 << 20, MaxConcurrency: 2}
+				w.ParallelUploadConfig = ParallelUploadConfig{PartSize: 8 << 20, MaxConcurrency: 2}
 				w.SendCRC32C = true
 				w.CRC32C = tc.crc32c
 
@@ -9705,7 +9881,7 @@ func TestIntegration_ClientTracing(t *testing.T) {
 			}
 
 			// First call should have placeholder.
-			verifySpanAttributes(t, attrsSpan, "projects/_/buckets/"+bucketName, "global")
+			verifySpanAttributes(t, attrsSpan, storageResourceNamePrefix+"projects/_/buckets/"+bucketName, "global")
 
 			// Wait for background fetch to complete and populate cache.
 			select {
@@ -9739,7 +9915,185 @@ func TestIntegration_ClientTracing(t *testing.T) {
 			}
 
 			// Second call should have resolved attributes.
-			verifySpanAttributes(t, attrsSpan, fmt.Sprintf("projects/%d/buckets/%s", bAttrs.ProjectNumber, bucketName), "us-east1")
+			verifySpanAttributes(t, attrsSpan, fmt.Sprintf(storageResourceNamePrefix+"projects/%d/buckets/%s", bAttrs.ProjectNumber, bucketName), "us-east1")
 		})
 	}
+}
+
+const (
+	enterpriseTestEnvVar              = "GCLOUD_TESTS_GOLANG_ENABLE_ENTERPRISE"
+	standardEnterpriseClass           = "STANDARD_ENTERPRISE"
+	lrStandardEnterpriseClass         = "LR_STANDARD_ENTERPRISE"
+	standardFlexbackupEnterpriseClass = "STANDARD_FLEXBACKUP_ENTERPRISE"
+	enterpriseRegionalLocation        = "us-central1"
+	enterpriseMultiRegionLocation     = "us"
+	enterpriseTestPayload             = "enterprise storage class end-to-end verification payload"
+)
+
+// TestIntegration_EnterpriseStorageClass_BucketAndObject verifies Enterprise
+// storage classes across HTTP and gRPC transports: bucket creation, inherited
+// and explicit object storage classes, a rewrite, a bucket default update, and
+// lifecycle rules.
+func TestIntegration_EnterpriseStorageClass_BucketAndObject(t *testing.T) {
+	skipUnlessEnterpriseEnabled(t)
+	tests := []struct {
+		name         string
+		location     string
+		storageClass string
+	}{
+		{
+			name:         "standard_enterprise",
+			location:     enterpriseRegionalLocation,
+			storageClass: standardEnterpriseClass,
+		},
+		{
+			name:         "lr_standard_enterprise",
+			location:     enterpriseRegionalLocation,
+			storageClass: lrStandardEnterpriseClass,
+		},
+		{
+			name:         "standard_flexbackup_enterprise",
+			location:     enterpriseMultiRegionLocation,
+			storageClass: standardFlexbackupEnterpriseClass,
+		},
+	}
+
+	wantLifecycle := Lifecycle{
+		Rules: []LifecycleRule{
+			{
+				Action: LifecycleAction{
+					Type:         SetStorageClassAction,
+					StorageClass: standardEnterpriseClass,
+				},
+				Condition: LifecycleCondition{
+					AgeInDays:             10,
+					MatchesStorageClasses: []string{"STANDARD"},
+				},
+			},
+			{
+				Action: LifecycleAction{
+					Type:         SetStorageClassAction,
+					StorageClass: lrStandardEnterpriseClass,
+				},
+				Condition: LifecycleCondition{
+					AgeInDays:             20,
+					MatchesStorageClasses: []string{"STANDARD", standardEnterpriseClass},
+				},
+			},
+			{
+				Action: LifecycleAction{Type: DeleteAction},
+				Condition: LifecycleCondition{
+					AgeInDays:             30,
+					MatchesStorageClasses: []string{standardEnterpriseClass, lrStandardEnterpriseClass},
+				},
+			},
+		},
+	}
+
+	ctx := skipExtraReadAPIs(skipZonalBucket(t.Context(), "enterprise storage classes are not zonal"), "does not test extra read APIs")
+	multiTransportTest(ctx, t, func(t *testing.T, _ context.Context, _ string, prefix string, client *Client) {
+		for _, tc := range tests {
+			t.Run(tc.name, func(t *testing.T) {
+				subCtx, cancel := context.WithTimeout(t.Context(), 5*time.Minute)
+				defer cancel()
+				h := testHelper{t}
+
+				bktName := prefix + uidSpace.New()
+				bkt := client.Bucket(bktName)
+				createAttrs := &BucketAttrs{
+					Location:     tc.location,
+					StorageClass: tc.storageClass,
+				}
+				if tc.storageClass == standardEnterpriseClass {
+					createAttrs.Lifecycle = wantLifecycle
+				}
+				h.mustCreate(bkt, testutil.ProjID(), createAttrs)
+				t.Cleanup(func() {
+					cleanupCtx, cancel := context.WithTimeout(context.Background(), time.Minute)
+					defer cancel()
+					if err := killBucket(cleanupCtx, client, bktName); err != nil {
+						t.Logf("cleanup bucket %q: %v", bktName, err)
+					}
+				})
+
+				bktAttrs := h.mustBucketAttrs(bkt)
+				if bktAttrs.StorageClass != tc.storageClass {
+					t.Errorf("Bucket(%q).Attrs().StorageClass = %q, want %q", bktName, bktAttrs.StorageClass, tc.storageClass)
+				}
+				if !strings.EqualFold(bktAttrs.Location, tc.location) {
+					t.Errorf("Bucket(%q).Attrs().Location = %q, want %q (case-insensitive)", bktName, bktAttrs.Location, tc.location)
+				}
+				if tc.storageClass == standardEnterpriseClass {
+					if diff := cmp.Diff(wantLifecycle, bktAttrs.Lifecycle); diff != "" {
+						t.Errorf("Bucket(%q).Attrs().Lifecycle diff (-want +got):\n%s", bktName, diff)
+					}
+				}
+
+				obj := bkt.Object("inherited-" + uidSpaceObjects.New())
+				writtenAttrs := writeEnterpriseObject(subCtx, t, obj, "", tc.storageClass)
+				if got := h.mustObjectAttrs(obj.Generation(writtenAttrs.Generation)).StorageClass; got != tc.storageClass {
+					t.Errorf("Object(%q).Attrs().StorageClass = %q, want %q", obj.ObjectName(), got, tc.storageClass)
+				}
+				if gotBytes := h.mustRead(obj.Generation(writtenAttrs.Generation)); !bytes.Equal(gotBytes, []byte(enterpriseTestPayload)) {
+					t.Errorf("readObject(%q) = %q, want %q", obj.ObjectName(), string(gotBytes), enterpriseTestPayload)
+				}
+
+				if tc.storageClass == standardEnterpriseClass {
+					// Verify explicit per-object override, one rewrite, and one bucket update on the same bucket.
+					explicitObj := bkt.Object("explicit-lr-" + uidSpaceObjects.New())
+					writeEnterpriseObject(subCtx, t, explicitObj, lrStandardEnterpriseClass, lrStandardEnterpriseClass)
+
+					copier := obj.If(Conditions{GenerationMatch: writtenAttrs.Generation}).CopierFrom(obj)
+					copier.StorageClass = lrStandardEnterpriseClass
+					rewritten, err := copier.Run(subCtx)
+					if err != nil {
+						t.Fatalf("Copier.Run(%q -> %q) error = %v", obj.ObjectName(), lrStandardEnterpriseClass, err)
+					}
+					if rewritten.StorageClass != lrStandardEnterpriseClass {
+						t.Errorf("Copier.Run(%q -> %q).StorageClass = %q, want %q", obj.ObjectName(), lrStandardEnterpriseClass, rewritten.StorageClass, lrStandardEnterpriseClass)
+					}
+
+					updated := h.mustUpdateBucket(bkt, BucketAttrsToUpdate{StorageClass: lrStandardEnterpriseClass}, bktAttrs.MetaGeneration)
+					if updated.StorageClass != lrStandardEnterpriseClass {
+						t.Errorf("Bucket(%q).Update(%q).StorageClass = %q, want %q", bktName, lrStandardEnterpriseClass, updated.StorageClass, lrStandardEnterpriseClass)
+					}
+				}
+			})
+		}
+	})
+}
+
+func skipUnlessEnterpriseEnabled(t *testing.T) {
+	t.Helper()
+	if testing.Short() {
+		t.Skip("Integration tests skipped in short mode")
+	}
+	raw := strings.TrimSpace(os.Getenv(enterpriseTestEnvVar))
+	if raw == "" {
+		t.Skipf("Skipping Enterprise storage class integration tests; set %s=true on an allowlisted project to enable.", enterpriseTestEnvVar)
+	}
+	enabled, err := strconv.ParseBool(raw)
+	if err != nil {
+		t.Fatalf("invalid %s value %q: %v", enterpriseTestEnvVar, raw, err)
+	}
+	if !enabled {
+		t.Skipf("Skipping Enterprise storage class integration tests (%s=%q).", enterpriseTestEnvVar, raw)
+	}
+}
+
+func writeEnterpriseObject(ctx context.Context, t *testing.T, obj *ObjectHandle, explicitClass, wantClass string) *ObjectAttrs {
+	t.Helper()
+	w := obj.If(Conditions{DoesNotExist: true}).NewWriter(ctx)
+	w.ContentType = "text/plain"
+	if explicitClass != "" {
+		w.StorageClass = explicitClass
+	}
+	if err := writeContents(w, []byte(enterpriseTestPayload)); err != nil {
+		t.Fatalf("Writer.Close(%q) error = %v", obj.ObjectName(), err)
+	}
+	attrs := w.Attrs()
+	if attrs.StorageClass != wantClass {
+		t.Errorf("Writer.Attrs(%q).StorageClass = %q, want %q", obj.ObjectName(), attrs.StorageClass, wantClass)
+	}
+	return attrs
 }

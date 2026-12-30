@@ -1,4 +1,4 @@
-// Copyright 2025 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -47,8 +47,7 @@ type CreatePrincipalAccessBoundaryPolicyRequest struct {
 	// will be created. Only organizations are supported.
 	//
 	// Format:
-	//
-	//	`organizations/{organization_id}/locations/{location}`
+	//   `organizations/{organization_id}/locations/{location}`
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Required. The ID to use for the principal access boundary policy, which
 	// will become the final component of the principal access boundary policy's
@@ -131,8 +130,7 @@ type GetPrincipalAccessBoundaryPolicyRequest struct {
 	// Required. The name of the principal access boundary policy to retrieve.
 	//
 	// Format:
-	//
-	//	`organizations/{organization_id}/locations/{location}/principalAccessBoundaryPolicies/{principal_access_boundary_policy_id}`
+	//   `organizations/{organization_id}/locations/{location}/principalAccessBoundaryPolicies/{principal_access_boundary_policy_id}`
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -249,8 +247,7 @@ type DeletePrincipalAccessBoundaryPolicyRequest struct {
 	// Required. The name of the principal access boundary policy to delete.
 	//
 	// Format:
-	//
-	//	`organizations/{organization_id}/locations/{location}/principalAccessBoundaryPolicies/{principal_access_boundary_policy_id}`
+	//   `organizations/{organization_id}/locations/{location}/principalAccessBoundaryPolicies/{principal_access_boundary_policy_id}`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Optional. The etag of the principal access boundary policy.
 	// If this is provided, it must match the server's etag.
@@ -330,8 +327,7 @@ type ListPrincipalAccessBoundaryPoliciesRequest struct {
 	// access boundary policies.
 	//
 	// Format:
-	//
-	//	`organizations/{organization_id}/locations/{location}`
+	//   `organizations/{organization_id}/locations/{location}`
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Optional. The maximum number of principal access boundary policies to
 	// return. The service may return fewer than this value.
@@ -464,8 +460,7 @@ type SearchPrincipalAccessBoundaryPolicyBindingsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The name of the principal access boundary policy.
 	// Format:
-	//
-	//	`organizations/{organization_id}/locations/{location}/principalAccessBoundaryPolicies/{principal_access_boundary_policy_id}`
+	//  `organizations/{organization_id}/locations/{location}/principalAccessBoundaryPolicies/{principal_access_boundary_policy_id}`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Optional. The maximum number of policy bindings to return. The service may
 	// return fewer than this value.
@@ -596,43 +591,43 @@ var File_google_iam_v3_principal_access_boundary_policies_service_proto protoref
 
 const file_google_iam_v3_principal_access_boundary_policies_service_proto_rawDesc = "" +
 	"\n" +
-	">google/iam/v3/principal_access_boundary_policies_service.proto\x12\rgoogle.iam.v3\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a&google/iam/v3/operation_metadata.proto\x1a,google/iam/v3/policy_binding_resources.proto\x1a>google/iam/v3/principal_access_boundary_policy_resources.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\xf7\x02\n" +
-	"*CreatePrincipalAccessBoundaryPolicyRequest\x12P\n" +
-	"\x06parent\x18\x01 \x01(\tB8\xe0A\x02\xfaA2\x120iam.googleapis.com/PrincipalAccessBoundaryPolicyR\x06parent\x12Q\n" +
-	"#principal_access_boundary_policy_id\x18\x02 \x01(\tB\x03\xe0A\x02R\x1fprincipalAccessBoundaryPolicyId\x12z\n" +
-	" principal_access_boundary_policy\x18\x03 \x01(\v2,.google.iam.v3.PrincipalAccessBoundaryPolicyB\x03\xe0A\x02R\x1dprincipalAccessBoundaryPolicy\x12(\n" +
-	"\rvalidate_only\x18\x04 \x01(\bB\x03\xe0A\x01R\fvalidateOnly\"w\n" +
-	"'GetPrincipalAccessBoundaryPolicyRequest\x12L\n" +
-	"\x04name\x18\x01 \x01(\tB8\xe0A\x02\xfaA2\n" +
-	"0iam.googleapis.com/PrincipalAccessBoundaryPolicyR\x04name\"\x94\x02\n" +
-	"*UpdatePrincipalAccessBoundaryPolicyRequest\x12z\n" +
-	" principal_access_boundary_policy\x18\x01 \x01(\v2,.google.iam.v3.PrincipalAccessBoundaryPolicyB\x03\xe0A\x02R\x1dprincipalAccessBoundaryPolicy\x12(\n" +
-	"\rvalidate_only\x18\x02 \x01(\bB\x03\xe0A\x01R\fvalidateOnly\x12@\n" +
-	"\vupdate_mask\x18\x03 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x01R\n" +
-	"updateMask\"\xd8\x01\n" +
-	"*DeletePrincipalAccessBoundaryPolicyRequest\x12L\n" +
-	"\x04name\x18\x01 \x01(\tB8\xe0A\x02\xfaA2\n" +
-	"0iam.googleapis.com/PrincipalAccessBoundaryPolicyR\x04name\x12\x17\n" +
-	"\x04etag\x18\x02 \x01(\tB\x03\xe0A\x01R\x04etag\x12(\n" +
-	"\rvalidate_only\x18\x03 \x01(\bB\x03\xe0A\x01R\fvalidateOnly\x12\x19\n" +
-	"\x05force\x18\x04 \x01(\bB\x03\xe0A\x01R\x05force\"\xc4\x01\n" +
-	"*ListPrincipalAccessBoundaryPoliciesRequest\x12P\n" +
-	"\x06parent\x18\x01 \x01(\tB8\xe0A\x02\xfaA2\x120iam.googleapis.com/PrincipalAccessBoundaryPolicyR\x06parent\x12 \n" +
-	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	">google/iam/v3/principal_access_boundary_policies_service.proto\x12\rgoogle.iam.v3\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a&google/iam/v3/operation_metadata.proto\x1a,google/iam/v3/policy_binding_resources.proto\x1a>google/iam/v3/principal_access_boundary_policy_resources.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\xfb\x02\n" +
+	"*CreatePrincipalAccessBoundaryPolicyRequest\x12Q\n" +
+	"\x06parent\x18\x01 \x01(\tB9\xe2A\x01\x02\xfaA2\x120iam.googleapis.com/PrincipalAccessBoundaryPolicyR\x06parent\x12R\n" +
+	"#principal_access_boundary_policy_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x1fprincipalAccessBoundaryPolicyId\x12{\n" +
+	" principal_access_boundary_policy\x18\x03 \x01(\v2,.google.iam.v3.PrincipalAccessBoundaryPolicyB\x04\xe2A\x01\x02R\x1dprincipalAccessBoundaryPolicy\x12)\n" +
+	"\rvalidate_only\x18\x04 \x01(\bB\x04\xe2A\x01\x01R\fvalidateOnly\"x\n" +
+	"'GetPrincipalAccessBoundaryPolicyRequest\x12M\n" +
+	"\x04name\x18\x01 \x01(\tB9\xe2A\x01\x02\xfaA2\n" +
+	"0iam.googleapis.com/PrincipalAccessBoundaryPolicyR\x04name\"\x97\x02\n" +
+	"*UpdatePrincipalAccessBoundaryPolicyRequest\x12{\n" +
+	" principal_access_boundary_policy\x18\x01 \x01(\v2,.google.iam.v3.PrincipalAccessBoundaryPolicyB\x04\xe2A\x01\x02R\x1dprincipalAccessBoundaryPolicy\x12)\n" +
+	"\rvalidate_only\x18\x02 \x01(\bB\x04\xe2A\x01\x01R\fvalidateOnly\x12A\n" +
+	"\vupdate_mask\x18\x03 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\n" +
+	"updateMask\"\xdc\x01\n" +
+	"*DeletePrincipalAccessBoundaryPolicyRequest\x12M\n" +
+	"\x04name\x18\x01 \x01(\tB9\xe2A\x01\x02\xfaA2\n" +
+	"0iam.googleapis.com/PrincipalAccessBoundaryPolicyR\x04name\x12\x18\n" +
+	"\x04etag\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x04etag\x12)\n" +
+	"\rvalidate_only\x18\x03 \x01(\bB\x04\xe2A\x01\x01R\fvalidateOnly\x12\x1a\n" +
+	"\x05force\x18\x04 \x01(\bB\x04\xe2A\x01\x01R\x05force\"\xc7\x01\n" +
+	"*ListPrincipalAccessBoundaryPoliciesRequest\x12Q\n" +
+	"\x06parent\x18\x01 \x01(\tB9\xe2A\x01\x02\xfaA2\x120iam.googleapis.com/PrincipalAccessBoundaryPolicyR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\"\xd5\x01\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\xd6\x01\n" +
 	"+ListPrincipalAccessBoundaryPoliciesResponse\x12y\n" +
-	"\"principal_access_boundary_policies\x18\x01 \x03(\v2,.google.iam.v3.PrincipalAccessBoundaryPolicyR\x1fprincipalAccessBoundaryPolicies\x12+\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tB\x03\xe0A\x01R\rnextPageToken\"\xc8\x01\n" +
-	"2SearchPrincipalAccessBoundaryPolicyBindingsRequest\x12L\n" +
-	"\x04name\x18\x01 \x01(\tB8\xe0A\x02\xfaA2\n" +
-	"0iam.googleapis.com/PrincipalAccessBoundaryPolicyR\x04name\x12 \n" +
-	"\tpage_size\x18\x03 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\"principal_access_boundary_policies\x18\x01 \x03(\v2,.google.iam.v3.PrincipalAccessBoundaryPolicyR\x1fprincipalAccessBoundaryPolicies\x12,\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\rnextPageToken\"\xcb\x01\n" +
+	"2SearchPrincipalAccessBoundaryPolicyBindingsRequest\x12M\n" +
+	"\x04name\x18\x01 \x01(\tB9\xe2A\x01\x02\xfaA2\n" +
+	"0iam.googleapis.com/PrincipalAccessBoundaryPolicyR\x04name\x12!\n" +
+	"\tpage_size\x18\x03 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x04 \x01(\tB\x03\xe0A\x01R\tpageToken\"\xa9\x01\n" +
+	"page_token\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\xaa\x01\n" +
 	"3SearchPrincipalAccessBoundaryPolicyBindingsResponse\x12E\n" +
-	"\x0fpolicy_bindings\x18\x01 \x03(\v2\x1c.google.iam.v3.PolicyBindingR\x0epolicyBindings\x12+\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tB\x03\xe0A\x01R\rnextPageToken2\xec\x0e\n" +
+	"\x0fpolicy_bindings\x18\x01 \x03(\v2\x1c.google.iam.v3.PolicyBindingR\x0epolicyBindings\x12,\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\rnextPageToken2\xec\x0e\n" +
 	"\x1fPrincipalAccessBoundaryPolicies\x12\xf7\x02\n" +
 	"#CreatePrincipalAccessBoundaryPolicy\x129.google.iam.v3.CreatePrincipalAccessBoundaryPolicyRequest\x1a\x1d.google.longrunning.Operation\"\xf5\x01\xcaA2\n" +
 	"\x1dPrincipalAccessBoundaryPolicy\x12\x11OperationMetadata\xdaAKparent,principal_access_boundary_policy,principal_access_boundary_policy_id\x82\xd3\xe4\x93\x02l: principal_access_boundary_policy\"H/v3/{parent=organizations/*/locations/*}/principalAccessBoundaryPolicies\x12\xe1\x01\n" +

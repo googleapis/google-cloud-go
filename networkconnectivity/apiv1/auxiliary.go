@@ -18,12 +18,14 @@ package networkconnectivity
 
 import (
 	"context"
+	"iter"
 	"time"
 
 	"cloud.google.com/go/longrunning"
 	longrunningpb "cloud.google.com/go/longrunning/autogen/longrunningpb"
 	networkconnectivitypb "cloud.google.com/go/networkconnectivity/apiv1/networkconnectivitypb"
 	gax "github.com/googleapis/gax-go/v2"
+	gaxiter "github.com/googleapis/gax-go/v2/iterator"
 	"google.golang.org/api/iterator"
 	locationpb "google.golang.org/genproto/googleapis/cloud/location"
 )
@@ -208,6 +210,67 @@ func (op *CreateDestinationOperation) Done() bool {
 // Name returns the name of the long-running operation.
 // The name is assigned by the server and is unique within the service from which the operation is created.
 func (op *CreateDestinationOperation) Name() string {
+	return op.lro.Name()
+}
+
+// CreateGatewayAdvertisedRouteOperation manages a long-running operation from CreateGatewayAdvertisedRoute.
+type CreateGatewayAdvertisedRouteOperation struct {
+	lro *longrunning.Operation
+}
+
+// Wait blocks until the long-running operation is completed, returning the response and any errors encountered.
+//
+// See documentation of Poll for error-handling information.
+func (op *CreateGatewayAdvertisedRouteOperation) Wait(ctx context.Context, opts ...gax.CallOption) (*networkconnectivitypb.GatewayAdvertisedRoute, error) {
+	var resp networkconnectivitypb.GatewayAdvertisedRoute
+	if err := op.lro.WaitWithInterval(ctx, &resp, time.Minute, opts...); err != nil {
+		return nil, err
+	}
+	return &resp, nil
+}
+
+// Poll fetches the latest state of the long-running operation.
+//
+// Poll also fetches the latest metadata, which can be retrieved by Metadata.
+//
+// If Poll fails, the error is returned and op is unmodified. If Poll succeeds and
+// the operation has completed with failure, the error is returned and op.Done will return true.
+// If Poll succeeds and the operation has completed successfully,
+// op.Done will return true, and the response of the operation is returned.
+// If Poll succeeds and the operation has not completed, the returned response and error are both nil.
+func (op *CreateGatewayAdvertisedRouteOperation) Poll(ctx context.Context, opts ...gax.CallOption) (*networkconnectivitypb.GatewayAdvertisedRoute, error) {
+	var resp networkconnectivitypb.GatewayAdvertisedRoute
+	if err := op.lro.Poll(ctx, &resp, opts...); err != nil {
+		return nil, err
+	}
+	if !op.Done() {
+		return nil, nil
+	}
+	return &resp, nil
+}
+
+// Metadata returns metadata associated with the long-running operation.
+// Metadata itself does not contact the server, but Poll does.
+// To get the latest metadata, call this method after a successful call to Poll.
+// If the metadata is not available, the returned metadata and error are both nil.
+func (op *CreateGatewayAdvertisedRouteOperation) Metadata() (*networkconnectivitypb.OperationMetadata, error) {
+	var meta networkconnectivitypb.OperationMetadata
+	if err := op.lro.Metadata(&meta); err == longrunning.ErrNoMetadata {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	return &meta, nil
+}
+
+// Done reports whether the long-running operation has completed.
+func (op *CreateGatewayAdvertisedRouteOperation) Done() bool {
+	return op.lro.Done()
+}
+
+// Name returns the name of the long-running operation.
+// The name is assigned by the server and is unique within the service from which the operation is created.
+func (op *CreateGatewayAdvertisedRouteOperation) Name() string {
 	return op.lro.Name()
 }
 
@@ -746,6 +809,56 @@ func (op *DeleteDestinationOperation) Done() bool {
 // Name returns the name of the long-running operation.
 // The name is assigned by the server and is unique within the service from which the operation is created.
 func (op *DeleteDestinationOperation) Name() string {
+	return op.lro.Name()
+}
+
+// DeleteGatewayAdvertisedRouteOperation manages a long-running operation from DeleteGatewayAdvertisedRoute.
+type DeleteGatewayAdvertisedRouteOperation struct {
+	lro *longrunning.Operation
+}
+
+// Wait blocks until the long-running operation is completed, returning the response and any errors encountered.
+//
+// See documentation of Poll for error-handling information.
+func (op *DeleteGatewayAdvertisedRouteOperation) Wait(ctx context.Context, opts ...gax.CallOption) error {
+	return op.lro.WaitWithInterval(ctx, nil, time.Minute, opts...)
+}
+
+// Poll fetches the latest state of the long-running operation.
+//
+// Poll also fetches the latest metadata, which can be retrieved by Metadata.
+//
+// If Poll fails, the error is returned and op is unmodified. If Poll succeeds and
+// the operation has completed with failure, the error is returned and op.Done will return true.
+// If Poll succeeds and the operation has completed successfully,
+// op.Done will return true, and the response of the operation is returned.
+// If Poll succeeds and the operation has not completed, the returned response and error are both nil.
+func (op *DeleteGatewayAdvertisedRouteOperation) Poll(ctx context.Context, opts ...gax.CallOption) error {
+	return op.lro.Poll(ctx, nil, opts...)
+}
+
+// Metadata returns metadata associated with the long-running operation.
+// Metadata itself does not contact the server, but Poll does.
+// To get the latest metadata, call this method after a successful call to Poll.
+// If the metadata is not available, the returned metadata and error are both nil.
+func (op *DeleteGatewayAdvertisedRouteOperation) Metadata() (*networkconnectivitypb.OperationMetadata, error) {
+	var meta networkconnectivitypb.OperationMetadata
+	if err := op.lro.Metadata(&meta); err == longrunning.ErrNoMetadata {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	return &meta, nil
+}
+
+// Done reports whether the long-running operation has completed.
+func (op *DeleteGatewayAdvertisedRouteOperation) Done() bool {
+	return op.lro.Done()
+}
+
+// Name returns the name of the long-running operation.
+// The name is assigned by the server and is unique within the service from which the operation is created.
+func (op *DeleteGatewayAdvertisedRouteOperation) Name() string {
 	return op.lro.Name()
 }
 
@@ -1382,6 +1495,67 @@ func (op *UpdateDestinationOperation) Name() string {
 	return op.lro.Name()
 }
 
+// UpdateGatewayAdvertisedRouteOperation manages a long-running operation from UpdateGatewayAdvertisedRoute.
+type UpdateGatewayAdvertisedRouteOperation struct {
+	lro *longrunning.Operation
+}
+
+// Wait blocks until the long-running operation is completed, returning the response and any errors encountered.
+//
+// See documentation of Poll for error-handling information.
+func (op *UpdateGatewayAdvertisedRouteOperation) Wait(ctx context.Context, opts ...gax.CallOption) (*networkconnectivitypb.GatewayAdvertisedRoute, error) {
+	var resp networkconnectivitypb.GatewayAdvertisedRoute
+	if err := op.lro.WaitWithInterval(ctx, &resp, time.Minute, opts...); err != nil {
+		return nil, err
+	}
+	return &resp, nil
+}
+
+// Poll fetches the latest state of the long-running operation.
+//
+// Poll also fetches the latest metadata, which can be retrieved by Metadata.
+//
+// If Poll fails, the error is returned and op is unmodified. If Poll succeeds and
+// the operation has completed with failure, the error is returned and op.Done will return true.
+// If Poll succeeds and the operation has completed successfully,
+// op.Done will return true, and the response of the operation is returned.
+// If Poll succeeds and the operation has not completed, the returned response and error are both nil.
+func (op *UpdateGatewayAdvertisedRouteOperation) Poll(ctx context.Context, opts ...gax.CallOption) (*networkconnectivitypb.GatewayAdvertisedRoute, error) {
+	var resp networkconnectivitypb.GatewayAdvertisedRoute
+	if err := op.lro.Poll(ctx, &resp, opts...); err != nil {
+		return nil, err
+	}
+	if !op.Done() {
+		return nil, nil
+	}
+	return &resp, nil
+}
+
+// Metadata returns metadata associated with the long-running operation.
+// Metadata itself does not contact the server, but Poll does.
+// To get the latest metadata, call this method after a successful call to Poll.
+// If the metadata is not available, the returned metadata and error are both nil.
+func (op *UpdateGatewayAdvertisedRouteOperation) Metadata() (*networkconnectivitypb.OperationMetadata, error) {
+	var meta networkconnectivitypb.OperationMetadata
+	if err := op.lro.Metadata(&meta); err == longrunning.ErrNoMetadata {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	return &meta, nil
+}
+
+// Done reports whether the long-running operation has completed.
+func (op *UpdateGatewayAdvertisedRouteOperation) Done() bool {
+	return op.lro.Done()
+}
+
+// Name returns the name of the long-running operation.
+// The name is assigned by the server and is unique within the service from which the operation is created.
+func (op *UpdateGatewayAdvertisedRouteOperation) Name() string {
+	return op.lro.Name()
+}
+
 // UpdateGroupOperation manages a long-running operation from UpdateGroup.
 type UpdateGroupOperation struct {
 	lro *longrunning.Operation
@@ -1870,6 +2044,12 @@ func (op *UpdateSpokeOperation) Name() string {
 	return op.lro.Name()
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *DestinationIterator) All() iter.Seq2[*networkconnectivitypb.Destination, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // DestinationIterator manages a stream of *networkconnectivitypb.Destination.
 type DestinationIterator struct {
 	items    []*networkconnectivitypb.Destination
@@ -1915,6 +2095,65 @@ func (it *DestinationIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *GatewayAdvertisedRouteIterator) All() iter.Seq2[*networkconnectivitypb.GatewayAdvertisedRoute, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
+// GatewayAdvertisedRouteIterator manages a stream of *networkconnectivitypb.GatewayAdvertisedRoute.
+type GatewayAdvertisedRouteIterator struct {
+	items    []*networkconnectivitypb.GatewayAdvertisedRoute
+	pageInfo *iterator.PageInfo
+	nextFunc func() error
+
+	// Response is the raw response for the current page.
+	// It must be cast to the RPC response type.
+	// Calling Next() or InternalFetch() updates this value.
+	Response interface{}
+
+	// InternalFetch is for use by the Google Cloud Libraries only.
+	// It is not part of the stable interface of this package.
+	//
+	// InternalFetch returns results from a single call to the underlying RPC.
+	// The number of results is no greater than pageSize.
+	// If there are no more results, nextPageToken is empty and err is nil.
+	InternalFetch func(pageSize int, pageToken string) (results []*networkconnectivitypb.GatewayAdvertisedRoute, nextPageToken string, err error)
+}
+
+// PageInfo supports pagination. See the [google.golang.org/api/iterator] package for details.
+func (it *GatewayAdvertisedRouteIterator) PageInfo() *iterator.PageInfo {
+	return it.pageInfo
+}
+
+// Next returns the next result. Its second return value is iterator.Done if there are no more
+// results. Once Next returns Done, all subsequent calls will return Done.
+func (it *GatewayAdvertisedRouteIterator) Next() (*networkconnectivitypb.GatewayAdvertisedRoute, error) {
+	var item *networkconnectivitypb.GatewayAdvertisedRoute
+	if err := it.nextFunc(); err != nil {
+		return item, err
+	}
+	item = it.items[0]
+	it.items = it.items[1:]
+	return item, nil
+}
+
+func (it *GatewayAdvertisedRouteIterator) bufLen() int {
+	return len(it.items)
+}
+
+func (it *GatewayAdvertisedRouteIterator) takeBuf() interface{} {
+	b := it.items
+	it.items = nil
+	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *GroupIterator) All() iter.Seq2[*networkconnectivitypb.Group, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // GroupIterator manages a stream of *networkconnectivitypb.Group.
@@ -1964,6 +2203,12 @@ func (it *GroupIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *HubIterator) All() iter.Seq2[*networkconnectivitypb.Hub, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // HubIterator manages a stream of *networkconnectivitypb.Hub.
 type HubIterator struct {
 	items    []*networkconnectivitypb.Hub
@@ -2009,6 +2254,12 @@ func (it *HubIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *HubStatusEntryIterator) All() iter.Seq2[*networkconnectivitypb.HubStatusEntry, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // HubStatusEntryIterator manages a stream of *networkconnectivitypb.HubStatusEntry.
@@ -2058,6 +2309,12 @@ func (it *HubStatusEntryIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *InternalRangeIterator) All() iter.Seq2[*networkconnectivitypb.InternalRange, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // InternalRangeIterator manages a stream of *networkconnectivitypb.InternalRange.
 type InternalRangeIterator struct {
 	items    []*networkconnectivitypb.InternalRange
@@ -2103,6 +2360,12 @@ func (it *InternalRangeIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *LocationIterator) All() iter.Seq2[*locationpb.Location, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // LocationIterator manages a stream of *locationpb.Location.
@@ -2152,6 +2415,12 @@ func (it *LocationIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *MulticloudDataTransferConfigIterator) All() iter.Seq2[*networkconnectivitypb.MulticloudDataTransferConfig, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // MulticloudDataTransferConfigIterator manages a stream of *networkconnectivitypb.MulticloudDataTransferConfig.
 type MulticloudDataTransferConfigIterator struct {
 	items    []*networkconnectivitypb.MulticloudDataTransferConfig
@@ -2197,6 +2466,12 @@ func (it *MulticloudDataTransferConfigIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *MulticloudDataTransferSupportedServiceIterator) All() iter.Seq2[*networkconnectivitypb.MulticloudDataTransferSupportedService, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // MulticloudDataTransferSupportedServiceIterator manages a stream of *networkconnectivitypb.MulticloudDataTransferSupportedService.
@@ -2246,6 +2521,12 @@ func (it *MulticloudDataTransferSupportedServiceIterator) takeBuf() interface{} 
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *OperationIterator) All() iter.Seq2[*longrunningpb.Operation, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // OperationIterator manages a stream of *longrunningpb.Operation.
 type OperationIterator struct {
 	items    []*longrunningpb.Operation
@@ -2291,6 +2572,12 @@ func (it *OperationIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *PolicyBasedRouteIterator) All() iter.Seq2[*networkconnectivitypb.PolicyBasedRoute, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // PolicyBasedRouteIterator manages a stream of *networkconnectivitypb.PolicyBasedRoute.
@@ -2340,6 +2627,12 @@ func (it *PolicyBasedRouteIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *RouteIterator) All() iter.Seq2[*networkconnectivitypb.Route, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // RouteIterator manages a stream of *networkconnectivitypb.Route.
 type RouteIterator struct {
 	items    []*networkconnectivitypb.Route
@@ -2385,6 +2678,12 @@ func (it *RouteIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *RouteTableIterator) All() iter.Seq2[*networkconnectivitypb.RouteTable, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // RouteTableIterator manages a stream of *networkconnectivitypb.RouteTable.
@@ -2434,6 +2733,12 @@ func (it *RouteTableIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *ServiceClassIterator) All() iter.Seq2[*networkconnectivitypb.ServiceClass, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // ServiceClassIterator manages a stream of *networkconnectivitypb.ServiceClass.
 type ServiceClassIterator struct {
 	items    []*networkconnectivitypb.ServiceClass
@@ -2479,6 +2784,12 @@ func (it *ServiceClassIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *ServiceConnectionMapIterator) All() iter.Seq2[*networkconnectivitypb.ServiceConnectionMap, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // ServiceConnectionMapIterator manages a stream of *networkconnectivitypb.ServiceConnectionMap.
@@ -2528,6 +2839,12 @@ func (it *ServiceConnectionMapIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *ServiceConnectionPolicyIterator) All() iter.Seq2[*networkconnectivitypb.ServiceConnectionPolicy, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // ServiceConnectionPolicyIterator manages a stream of *networkconnectivitypb.ServiceConnectionPolicy.
 type ServiceConnectionPolicyIterator struct {
 	items    []*networkconnectivitypb.ServiceConnectionPolicy
@@ -2575,6 +2892,12 @@ func (it *ServiceConnectionPolicyIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *ServiceConnectionTokenIterator) All() iter.Seq2[*networkconnectivitypb.ServiceConnectionToken, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // ServiceConnectionTokenIterator manages a stream of *networkconnectivitypb.ServiceConnectionToken.
 type ServiceConnectionTokenIterator struct {
 	items    []*networkconnectivitypb.ServiceConnectionToken
@@ -2620,6 +2943,12 @@ func (it *ServiceConnectionTokenIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *SpokeIterator) All() iter.Seq2[*networkconnectivitypb.Spoke, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // SpokeIterator manages a stream of *networkconnectivitypb.Spoke.

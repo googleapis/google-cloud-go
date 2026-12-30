@@ -118,10 +118,9 @@ type Schema struct {
 	Type Type `protobuf:"varint,1,opt,name=type,proto3,enum=google.cloud.aiplatform.v1beta1.Type" json:"type,omitempty"`
 	// Optional. The format of the data.
 	// Supported formats:
-	//
-	//	for NUMBER type: "float", "double"
-	//	for INTEGER type: "int32", "int64"
-	//	for STRING type: "email", "byte", etc
+	//  for NUMBER type: "float", "double"
+	//  for INTEGER type: "int32", "int64"
+	//  for STRING type: "email", "byte", etc
 	Format string `protobuf:"bytes,7,opt,name=format,proto3" json:"format,omitempty"`
 	// Optional. The title of the Schema.
 	Title string `protobuf:"bytes,24,opt,name=title,proto3" json:"title,omitempty"`
@@ -185,17 +184,14 @@ type Schema struct {
 	//
 	// type: object
 	// properties:
-	//
-	//	pet:
-	//	  ref: #/defs/Pet
-	//
+	//   pet:
+	//     ref: #/defs/Pet
 	// defs:
-	//
-	//	Pet:
-	//	  type: object
-	//	  properties:
-	//	    name:
-	//	      type: string
+	//   Pet:
+	//     type: object
+	//     properties:
+	//       name:
+	//         type: string
 	//
 	// The value of the "pet" property is a reference to the schema node
 	// named "Pet".
@@ -418,38 +414,38 @@ var File_google_cloud_aiplatform_v1beta1_openapi_proto protoreflect.FileDescript
 
 const file_google_cloud_aiplatform_v1beta1_openapi_proto_rawDesc = "" +
 	"\n" +
-	"-google/cloud/aiplatform/v1beta1/openapi.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1cgoogle/protobuf/struct.proto\"\xc9\n" +
+	"-google/cloud/aiplatform/v1beta1/openapi.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1cgoogle/protobuf/struct.proto\"\xe2\n" +
 	"\n" +
-	"\x06Schema\x12>\n" +
-	"\x04type\x18\x01 \x01(\x0e2%.google.cloud.aiplatform.v1beta1.TypeB\x03\xe0A\x01R\x04type\x12\x1b\n" +
-	"\x06format\x18\a \x01(\tB\x03\xe0A\x01R\x06format\x12\x19\n" +
-	"\x05title\x18\x18 \x01(\tB\x03\xe0A\x01R\x05title\x12%\n" +
-	"\vdescription\x18\b \x01(\tB\x03\xe0A\x01R\vdescription\x12\x1f\n" +
-	"\bnullable\x18\x06 \x01(\bB\x03\xe0A\x01R\bnullable\x125\n" +
-	"\adefault\x18\x17 \x01(\v2\x16.google.protobuf.ValueB\x03\xe0A\x01R\adefault\x12B\n" +
-	"\x05items\x18\x02 \x01(\v2'.google.cloud.aiplatform.v1beta1.SchemaB\x03\xe0A\x01R\x05items\x12 \n" +
-	"\tmin_items\x18\x15 \x01(\x03B\x03\xe0A\x01R\bminItems\x12 \n" +
-	"\tmax_items\x18\x16 \x01(\x03B\x03\xe0A\x01R\bmaxItems\x12\x17\n" +
-	"\x04enum\x18\t \x03(\tB\x03\xe0A\x01R\x04enum\x12\\\n" +
+	"\x06Schema\x12?\n" +
+	"\x04type\x18\x01 \x01(\x0e2%.google.cloud.aiplatform.v1beta1.TypeB\x04\xe2A\x01\x01R\x04type\x12\x1c\n" +
+	"\x06format\x18\a \x01(\tB\x04\xe2A\x01\x01R\x06format\x12\x1a\n" +
+	"\x05title\x18\x18 \x01(\tB\x04\xe2A\x01\x01R\x05title\x12&\n" +
+	"\vdescription\x18\b \x01(\tB\x04\xe2A\x01\x01R\vdescription\x12 \n" +
+	"\bnullable\x18\x06 \x01(\bB\x04\xe2A\x01\x01R\bnullable\x126\n" +
+	"\adefault\x18\x17 \x01(\v2\x16.google.protobuf.ValueB\x04\xe2A\x01\x01R\adefault\x12C\n" +
+	"\x05items\x18\x02 \x01(\v2'.google.cloud.aiplatform.v1beta1.SchemaB\x04\xe2A\x01\x01R\x05items\x12!\n" +
+	"\tmin_items\x18\x15 \x01(\x03B\x04\xe2A\x01\x01R\bminItems\x12!\n" +
+	"\tmax_items\x18\x16 \x01(\x03B\x04\xe2A\x01\x01R\bmaxItems\x12\x18\n" +
+	"\x04enum\x18\t \x03(\tB\x04\xe2A\x01\x01R\x04enum\x12]\n" +
 	"\n" +
-	"properties\x18\x03 \x03(\v27.google.cloud.aiplatform.v1beta1.Schema.PropertiesEntryB\x03\xe0A\x01R\n" +
-	"properties\x120\n" +
-	"\x11property_ordering\x18\x19 \x03(\tB\x03\xe0A\x01R\x10propertyOrdering\x12\x1f\n" +
-	"\brequired\x18\x05 \x03(\tB\x03\xe0A\x01R\brequired\x12*\n" +
-	"\x0emin_properties\x18\x0e \x01(\x03B\x03\xe0A\x01R\rminProperties\x12*\n" +
-	"\x0emax_properties\x18\x0f \x01(\x03B\x03\xe0A\x01R\rmaxProperties\x12\x1d\n" +
-	"\aminimum\x18\x10 \x01(\x01B\x03\xe0A\x01R\aminimum\x12\x1d\n" +
-	"\amaximum\x18\x11 \x01(\x01B\x03\xe0A\x01R\amaximum\x12\"\n" +
+	"properties\x18\x03 \x03(\v27.google.cloud.aiplatform.v1beta1.Schema.PropertiesEntryB\x04\xe2A\x01\x01R\n" +
+	"properties\x121\n" +
+	"\x11property_ordering\x18\x19 \x03(\tB\x04\xe2A\x01\x01R\x10propertyOrdering\x12 \n" +
+	"\brequired\x18\x05 \x03(\tB\x04\xe2A\x01\x01R\brequired\x12+\n" +
+	"\x0emin_properties\x18\x0e \x01(\x03B\x04\xe2A\x01\x01R\rminProperties\x12+\n" +
+	"\x0emax_properties\x18\x0f \x01(\x03B\x04\xe2A\x01\x01R\rmaxProperties\x12\x1e\n" +
+	"\aminimum\x18\x10 \x01(\x01B\x04\xe2A\x01\x01R\aminimum\x12\x1e\n" +
+	"\amaximum\x18\x11 \x01(\x01B\x04\xe2A\x01\x01R\amaximum\x12#\n" +
 	"\n" +
-	"min_length\x18\x12 \x01(\x03B\x03\xe0A\x01R\tminLength\x12\"\n" +
+	"min_length\x18\x12 \x01(\x03B\x04\xe2A\x01\x01R\tminLength\x12#\n" +
 	"\n" +
-	"max_length\x18\x13 \x01(\x03B\x03\xe0A\x01R\tmaxLength\x12\x1d\n" +
-	"\apattern\x18\x14 \x01(\tB\x03\xe0A\x01R\apattern\x125\n" +
-	"\aexample\x18\x04 \x01(\v2\x16.google.protobuf.ValueB\x03\xe0A\x01R\aexample\x12C\n" +
-	"\x06any_of\x18\v \x03(\v2'.google.cloud.aiplatform.v1beta1.SchemaB\x03\xe0A\x01R\x05anyOf\x12P\n" +
-	"\x15additional_properties\x18\x1a \x01(\v2\x16.google.protobuf.ValueB\x03\xe0A\x01R\x14additionalProperties\x12\x15\n" +
-	"\x03ref\x18\x1b \x01(\tB\x03\xe0A\x01R\x03ref\x12J\n" +
-	"\x04defs\x18\x1c \x03(\v21.google.cloud.aiplatform.v1beta1.Schema.DefsEntryB\x03\xe0A\x01R\x04defs\x1af\n" +
+	"max_length\x18\x13 \x01(\x03B\x04\xe2A\x01\x01R\tmaxLength\x12\x1e\n" +
+	"\apattern\x18\x14 \x01(\tB\x04\xe2A\x01\x01R\apattern\x126\n" +
+	"\aexample\x18\x04 \x01(\v2\x16.google.protobuf.ValueB\x04\xe2A\x01\x01R\aexample\x12D\n" +
+	"\x06any_of\x18\v \x03(\v2'.google.cloud.aiplatform.v1beta1.SchemaB\x04\xe2A\x01\x01R\x05anyOf\x12Q\n" +
+	"\x15additional_properties\x18\x1a \x01(\v2\x16.google.protobuf.ValueB\x04\xe2A\x01\x01R\x14additionalProperties\x12\x16\n" +
+	"\x03ref\x18\x1b \x01(\tB\x04\xe2A\x01\x01R\x03ref\x12K\n" +
+	"\x04defs\x18\x1c \x03(\v21.google.cloud.aiplatform.v1beta1.Schema.DefsEntryB\x04\xe2A\x01\x01R\x04defs\x1af\n" +
 	"\x0fPropertiesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12=\n" +
 	"\x05value\x18\x02 \x01(\v2'.google.cloud.aiplatform.v1beta1.SchemaR\x05value:\x028\x01\x1a`\n" +

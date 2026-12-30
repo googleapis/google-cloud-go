@@ -18,12 +18,14 @@ package dataproc
 
 import (
 	"context"
+	"iter"
 	"time"
 
 	dataprocpb "cloud.google.com/go/dataproc/v2/apiv1/dataprocpb"
 	"cloud.google.com/go/longrunning"
 	longrunningpb "cloud.google.com/go/longrunning/autogen/longrunningpb"
 	gax "github.com/googleapis/gax-go/v2"
+	gaxiter "github.com/googleapis/gax-go/v2/iterator"
 	"google.golang.org/api/iterator"
 )
 
@@ -954,6 +956,12 @@ func (op *UpdateClusterOperation) Name() string {
 	return op.lro.Name()
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *AutoscalingPolicyIterator) All() iter.Seq2[*dataprocpb.AutoscalingPolicy, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // AutoscalingPolicyIterator manages a stream of *dataprocpb.AutoscalingPolicy.
 type AutoscalingPolicyIterator struct {
 	items    []*dataprocpb.AutoscalingPolicy
@@ -999,6 +1007,12 @@ func (it *AutoscalingPolicyIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *BatchIterator) All() iter.Seq2[*dataprocpb.Batch, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // BatchIterator manages a stream of *dataprocpb.Batch.
@@ -1048,6 +1062,12 @@ func (it *BatchIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *ClusterIterator) All() iter.Seq2[*dataprocpb.Cluster, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // ClusterIterator manages a stream of *dataprocpb.Cluster.
 type ClusterIterator struct {
 	items    []*dataprocpb.Cluster
@@ -1093,6 +1113,171 @@ func (it *ClusterIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *ExecutorStageSummaryIterator) All() iter.Seq2[*dataprocpb.ExecutorStageSummary, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
+// ExecutorStageSummaryIterator manages a stream of *dataprocpb.ExecutorStageSummary.
+type ExecutorStageSummaryIterator struct {
+	items    []*dataprocpb.ExecutorStageSummary
+	pageInfo *iterator.PageInfo
+	nextFunc func() error
+
+	// Response is the raw response for the current page.
+	// It must be cast to the RPC response type.
+	// Calling Next() or InternalFetch() updates this value.
+	Response interface{}
+
+	// InternalFetch is for use by the Google Cloud Libraries only.
+	// It is not part of the stable interface of this package.
+	//
+	// InternalFetch returns results from a single call to the underlying RPC.
+	// The number of results is no greater than pageSize.
+	// If there are no more results, nextPageToken is empty and err is nil.
+	InternalFetch func(pageSize int, pageToken string) (results []*dataprocpb.ExecutorStageSummary, nextPageToken string, err error)
+}
+
+// PageInfo supports pagination. See the [google.golang.org/api/iterator] package for details.
+func (it *ExecutorStageSummaryIterator) PageInfo() *iterator.PageInfo {
+	return it.pageInfo
+}
+
+// Next returns the next result. Its second return value is iterator.Done if there are no more
+// results. Once Next returns Done, all subsequent calls will return Done.
+func (it *ExecutorStageSummaryIterator) Next() (*dataprocpb.ExecutorStageSummary, error) {
+	var item *dataprocpb.ExecutorStageSummary
+	if err := it.nextFunc(); err != nil {
+		return item, err
+	}
+	item = it.items[0]
+	it.items = it.items[1:]
+	return item, nil
+}
+
+func (it *ExecutorStageSummaryIterator) bufLen() int {
+	return len(it.items)
+}
+
+func (it *ExecutorStageSummaryIterator) takeBuf() interface{} {
+	b := it.items
+	it.items = nil
+	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *ExecutorSummaryIterator) All() iter.Seq2[*dataprocpb.ExecutorSummary, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
+// ExecutorSummaryIterator manages a stream of *dataprocpb.ExecutorSummary.
+type ExecutorSummaryIterator struct {
+	items    []*dataprocpb.ExecutorSummary
+	pageInfo *iterator.PageInfo
+	nextFunc func() error
+
+	// Response is the raw response for the current page.
+	// It must be cast to the RPC response type.
+	// Calling Next() or InternalFetch() updates this value.
+	Response interface{}
+
+	// InternalFetch is for use by the Google Cloud Libraries only.
+	// It is not part of the stable interface of this package.
+	//
+	// InternalFetch returns results from a single call to the underlying RPC.
+	// The number of results is no greater than pageSize.
+	// If there are no more results, nextPageToken is empty and err is nil.
+	InternalFetch func(pageSize int, pageToken string) (results []*dataprocpb.ExecutorSummary, nextPageToken string, err error)
+}
+
+// PageInfo supports pagination. See the [google.golang.org/api/iterator] package for details.
+func (it *ExecutorSummaryIterator) PageInfo() *iterator.PageInfo {
+	return it.pageInfo
+}
+
+// Next returns the next result. Its second return value is iterator.Done if there are no more
+// results. Once Next returns Done, all subsequent calls will return Done.
+func (it *ExecutorSummaryIterator) Next() (*dataprocpb.ExecutorSummary, error) {
+	var item *dataprocpb.ExecutorSummary
+	if err := it.nextFunc(); err != nil {
+		return item, err
+	}
+	item = it.items[0]
+	it.items = it.items[1:]
+	return item, nil
+}
+
+func (it *ExecutorSummaryIterator) bufLen() int {
+	return len(it.items)
+}
+
+func (it *ExecutorSummaryIterator) takeBuf() interface{} {
+	b := it.items
+	it.items = nil
+	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *JobDataIterator) All() iter.Seq2[*dataprocpb.JobData, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
+// JobDataIterator manages a stream of *dataprocpb.JobData.
+type JobDataIterator struct {
+	items    []*dataprocpb.JobData
+	pageInfo *iterator.PageInfo
+	nextFunc func() error
+
+	// Response is the raw response for the current page.
+	// It must be cast to the RPC response type.
+	// Calling Next() or InternalFetch() updates this value.
+	Response interface{}
+
+	// InternalFetch is for use by the Google Cloud Libraries only.
+	// It is not part of the stable interface of this package.
+	//
+	// InternalFetch returns results from a single call to the underlying RPC.
+	// The number of results is no greater than pageSize.
+	// If there are no more results, nextPageToken is empty and err is nil.
+	InternalFetch func(pageSize int, pageToken string) (results []*dataprocpb.JobData, nextPageToken string, err error)
+}
+
+// PageInfo supports pagination. See the [google.golang.org/api/iterator] package for details.
+func (it *JobDataIterator) PageInfo() *iterator.PageInfo {
+	return it.pageInfo
+}
+
+// Next returns the next result. Its second return value is iterator.Done if there are no more
+// results. Once Next returns Done, all subsequent calls will return Done.
+func (it *JobDataIterator) Next() (*dataprocpb.JobData, error) {
+	var item *dataprocpb.JobData
+	if err := it.nextFunc(); err != nil {
+		return item, err
+	}
+	item = it.items[0]
+	it.items = it.items[1:]
+	return item, nil
+}
+
+func (it *JobDataIterator) bufLen() int {
+	return len(it.items)
+}
+
+func (it *JobDataIterator) takeBuf() interface{} {
+	b := it.items
+	it.items = nil
+	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *JobIterator) All() iter.Seq2[*dataprocpb.Job, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // JobIterator manages a stream of *dataprocpb.Job.
@@ -1142,6 +1327,65 @@ func (it *JobIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *NativeSqlExecutionUiDataIterator) All() iter.Seq2[*dataprocpb.NativeSqlExecutionUiData, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
+// NativeSqlExecutionUiDataIterator manages a stream of *dataprocpb.NativeSqlExecutionUiData.
+type NativeSqlExecutionUiDataIterator struct {
+	items    []*dataprocpb.NativeSqlExecutionUiData
+	pageInfo *iterator.PageInfo
+	nextFunc func() error
+
+	// Response is the raw response for the current page.
+	// It must be cast to the RPC response type.
+	// Calling Next() or InternalFetch() updates this value.
+	Response interface{}
+
+	// InternalFetch is for use by the Google Cloud Libraries only.
+	// It is not part of the stable interface of this package.
+	//
+	// InternalFetch returns results from a single call to the underlying RPC.
+	// The number of results is no greater than pageSize.
+	// If there are no more results, nextPageToken is empty and err is nil.
+	InternalFetch func(pageSize int, pageToken string) (results []*dataprocpb.NativeSqlExecutionUiData, nextPageToken string, err error)
+}
+
+// PageInfo supports pagination. See the [google.golang.org/api/iterator] package for details.
+func (it *NativeSqlExecutionUiDataIterator) PageInfo() *iterator.PageInfo {
+	return it.pageInfo
+}
+
+// Next returns the next result. Its second return value is iterator.Done if there are no more
+// results. Once Next returns Done, all subsequent calls will return Done.
+func (it *NativeSqlExecutionUiDataIterator) Next() (*dataprocpb.NativeSqlExecutionUiData, error) {
+	var item *dataprocpb.NativeSqlExecutionUiData
+	if err := it.nextFunc(); err != nil {
+		return item, err
+	}
+	item = it.items[0]
+	it.items = it.items[1:]
+	return item, nil
+}
+
+func (it *NativeSqlExecutionUiDataIterator) bufLen() int {
+	return len(it.items)
+}
+
+func (it *NativeSqlExecutionUiDataIterator) takeBuf() interface{} {
+	b := it.items
+	it.items = nil
+	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *OperationIterator) All() iter.Seq2[*longrunningpb.Operation, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // OperationIterator manages a stream of *longrunningpb.Operation.
 type OperationIterator struct {
 	items    []*longrunningpb.Operation
@@ -1187,6 +1431,12 @@ func (it *OperationIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *SessionIterator) All() iter.Seq2[*dataprocpb.Session, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // SessionIterator manages a stream of *dataprocpb.Session.
@@ -1236,6 +1486,12 @@ func (it *SessionIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *SessionTemplateIterator) All() iter.Seq2[*dataprocpb.SessionTemplate, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // SessionTemplateIterator manages a stream of *dataprocpb.SessionTemplate.
 type SessionTemplateIterator struct {
 	items    []*dataprocpb.SessionTemplate
@@ -1281,6 +1537,224 @@ func (it *SessionTemplateIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *SparkApplicationIterator) All() iter.Seq2[*dataprocpb.SparkApplication, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
+// SparkApplicationIterator manages a stream of *dataprocpb.SparkApplication.
+type SparkApplicationIterator struct {
+	items    []*dataprocpb.SparkApplication
+	pageInfo *iterator.PageInfo
+	nextFunc func() error
+
+	// Response is the raw response for the current page.
+	// It must be cast to the RPC response type.
+	// Calling Next() or InternalFetch() updates this value.
+	Response interface{}
+
+	// InternalFetch is for use by the Google Cloud Libraries only.
+	// It is not part of the stable interface of this package.
+	//
+	// InternalFetch returns results from a single call to the underlying RPC.
+	// The number of results is no greater than pageSize.
+	// If there are no more results, nextPageToken is empty and err is nil.
+	InternalFetch func(pageSize int, pageToken string) (results []*dataprocpb.SparkApplication, nextPageToken string, err error)
+}
+
+// PageInfo supports pagination. See the [google.golang.org/api/iterator] package for details.
+func (it *SparkApplicationIterator) PageInfo() *iterator.PageInfo {
+	return it.pageInfo
+}
+
+// Next returns the next result. Its second return value is iterator.Done if there are no more
+// results. Once Next returns Done, all subsequent calls will return Done.
+func (it *SparkApplicationIterator) Next() (*dataprocpb.SparkApplication, error) {
+	var item *dataprocpb.SparkApplication
+	if err := it.nextFunc(); err != nil {
+		return item, err
+	}
+	item = it.items[0]
+	it.items = it.items[1:]
+	return item, nil
+}
+
+func (it *SparkApplicationIterator) bufLen() int {
+	return len(it.items)
+}
+
+func (it *SparkApplicationIterator) takeBuf() interface{} {
+	b := it.items
+	it.items = nil
+	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *SqlExecutionUiDataIterator) All() iter.Seq2[*dataprocpb.SqlExecutionUiData, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
+// SqlExecutionUiDataIterator manages a stream of *dataprocpb.SqlExecutionUiData.
+type SqlExecutionUiDataIterator struct {
+	items    []*dataprocpb.SqlExecutionUiData
+	pageInfo *iterator.PageInfo
+	nextFunc func() error
+
+	// Response is the raw response for the current page.
+	// It must be cast to the RPC response type.
+	// Calling Next() or InternalFetch() updates this value.
+	Response interface{}
+
+	// InternalFetch is for use by the Google Cloud Libraries only.
+	// It is not part of the stable interface of this package.
+	//
+	// InternalFetch returns results from a single call to the underlying RPC.
+	// The number of results is no greater than pageSize.
+	// If there are no more results, nextPageToken is empty and err is nil.
+	InternalFetch func(pageSize int, pageToken string) (results []*dataprocpb.SqlExecutionUiData, nextPageToken string, err error)
+}
+
+// PageInfo supports pagination. See the [google.golang.org/api/iterator] package for details.
+func (it *SqlExecutionUiDataIterator) PageInfo() *iterator.PageInfo {
+	return it.pageInfo
+}
+
+// Next returns the next result. Its second return value is iterator.Done if there are no more
+// results. Once Next returns Done, all subsequent calls will return Done.
+func (it *SqlExecutionUiDataIterator) Next() (*dataprocpb.SqlExecutionUiData, error) {
+	var item *dataprocpb.SqlExecutionUiData
+	if err := it.nextFunc(); err != nil {
+		return item, err
+	}
+	item = it.items[0]
+	it.items = it.items[1:]
+	return item, nil
+}
+
+func (it *SqlExecutionUiDataIterator) bufLen() int {
+	return len(it.items)
+}
+
+func (it *SqlExecutionUiDataIterator) takeBuf() interface{} {
+	b := it.items
+	it.items = nil
+	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *StageDataIterator) All() iter.Seq2[*dataprocpb.StageData, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
+// StageDataIterator manages a stream of *dataprocpb.StageData.
+type StageDataIterator struct {
+	items    []*dataprocpb.StageData
+	pageInfo *iterator.PageInfo
+	nextFunc func() error
+
+	// Response is the raw response for the current page.
+	// It must be cast to the RPC response type.
+	// Calling Next() or InternalFetch() updates this value.
+	Response interface{}
+
+	// InternalFetch is for use by the Google Cloud Libraries only.
+	// It is not part of the stable interface of this package.
+	//
+	// InternalFetch returns results from a single call to the underlying RPC.
+	// The number of results is no greater than pageSize.
+	// If there are no more results, nextPageToken is empty and err is nil.
+	InternalFetch func(pageSize int, pageToken string) (results []*dataprocpb.StageData, nextPageToken string, err error)
+}
+
+// PageInfo supports pagination. See the [google.golang.org/api/iterator] package for details.
+func (it *StageDataIterator) PageInfo() *iterator.PageInfo {
+	return it.pageInfo
+}
+
+// Next returns the next result. Its second return value is iterator.Done if there are no more
+// results. Once Next returns Done, all subsequent calls will return Done.
+func (it *StageDataIterator) Next() (*dataprocpb.StageData, error) {
+	var item *dataprocpb.StageData
+	if err := it.nextFunc(); err != nil {
+		return item, err
+	}
+	item = it.items[0]
+	it.items = it.items[1:]
+	return item, nil
+}
+
+func (it *StageDataIterator) bufLen() int {
+	return len(it.items)
+}
+
+func (it *StageDataIterator) takeBuf() interface{} {
+	b := it.items
+	it.items = nil
+	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *TaskDataIterator) All() iter.Seq2[*dataprocpb.TaskData, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
+// TaskDataIterator manages a stream of *dataprocpb.TaskData.
+type TaskDataIterator struct {
+	items    []*dataprocpb.TaskData
+	pageInfo *iterator.PageInfo
+	nextFunc func() error
+
+	// Response is the raw response for the current page.
+	// It must be cast to the RPC response type.
+	// Calling Next() or InternalFetch() updates this value.
+	Response interface{}
+
+	// InternalFetch is for use by the Google Cloud Libraries only.
+	// It is not part of the stable interface of this package.
+	//
+	// InternalFetch returns results from a single call to the underlying RPC.
+	// The number of results is no greater than pageSize.
+	// If there are no more results, nextPageToken is empty and err is nil.
+	InternalFetch func(pageSize int, pageToken string) (results []*dataprocpb.TaskData, nextPageToken string, err error)
+}
+
+// PageInfo supports pagination. See the [google.golang.org/api/iterator] package for details.
+func (it *TaskDataIterator) PageInfo() *iterator.PageInfo {
+	return it.pageInfo
+}
+
+// Next returns the next result. Its second return value is iterator.Done if there are no more
+// results. Once Next returns Done, all subsequent calls will return Done.
+func (it *TaskDataIterator) Next() (*dataprocpb.TaskData, error) {
+	var item *dataprocpb.TaskData
+	if err := it.nextFunc(); err != nil {
+		return item, err
+	}
+	item = it.items[0]
+	it.items = it.items[1:]
+	return item, nil
+}
+
+func (it *TaskDataIterator) bufLen() int {
+	return len(it.items)
+}
+
+func (it *TaskDataIterator) takeBuf() interface{} {
+	b := it.items
+	it.items = nil
+	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *WorkflowTemplateIterator) All() iter.Seq2[*dataprocpb.WorkflowTemplate, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // WorkflowTemplateIterator manages a stream of *dataprocpb.WorkflowTemplate.

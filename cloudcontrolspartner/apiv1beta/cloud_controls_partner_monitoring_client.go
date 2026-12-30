@@ -249,6 +249,35 @@ func NewCloudControlsPartnerMonitoringClient(ctx context.Context, opts ...option
 		client.CallOptions.ListViolations = append(client.CallOptions.ListViolations, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetViolation = append(client.CallOptions.GetViolation, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "cloudcontrolspartner",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/cloudcontrolspartner/apiv1beta",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "cloudcontrolspartner.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListViolations = append(client.CallOptions.ListViolations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetViolation = append(client.CallOptions.GetViolation, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "cloudcontrolspartner",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/cloudcontrolspartner/apiv1beta",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "cloudcontrolspartner.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListViolations = append(client.CallOptions.ListViolations, gax.WithClientLogging(logging))
+		client.CallOptions.GetViolation = append(client.CallOptions.GetViolation, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -317,11 +346,11 @@ func NewCloudControlsPartnerMonitoringRESTClient(ctx context.Context, opts ...op
 		return nil, err
 	}
 
-	callOpts := defaultCloudControlsPartnerMonitoringRESTCallOptions()
+	client := CloudControlsPartnerMonitoringClient{CallOptions: defaultCloudControlsPartnerMonitoringRESTCallOptions()}
 	c := &cloudControlsPartnerMonitoringRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -338,11 +367,41 @@ func NewCloudControlsPartnerMonitoringRESTClient(ctx context.Context, opts ...op
 			}),
 		)
 
-		callOpts.ListViolations = append(callOpts.ListViolations, gax.WithClientMetrics(metrics))
-		callOpts.GetViolation = append(callOpts.GetViolation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListViolations = append(client.CallOptions.ListViolations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetViolation = append(client.CallOptions.GetViolation, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "cloudcontrolspartner",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/cloudcontrolspartner/apiv1beta",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "cloudcontrolspartner.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListViolations = append(client.CallOptions.ListViolations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetViolation = append(client.CallOptions.GetViolation, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "cloudcontrolspartner",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/cloudcontrolspartner/apiv1beta",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "cloudcontrolspartner.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListViolations = append(client.CallOptions.ListViolations, gax.WithClientLogging(logging))
+		client.CallOptions.GetViolation = append(client.CallOptions.GetViolation, gax.WithClientLogging(logging))
 	}
 
-	return &CloudControlsPartnerMonitoringClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultCloudControlsPartnerMonitoringRESTClientOptions() []option.ClientOption {
@@ -387,9 +446,6 @@ func (c *cloudControlsPartnerMonitoringGRPCClient) ListViolations(ctx context.Co
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//cloudcontrolspartner.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.cloudcontrolspartner.v1beta.CloudControlsPartnerMonitoring/ListViolations")
 	}
@@ -439,9 +495,6 @@ func (c *cloudControlsPartnerMonitoringGRPCClient) GetViolation(ctx context.Cont
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//cloudcontrolspartner.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.cloudcontrolspartner.v1beta.CloudControlsPartnerMonitoring/GetViolation")
 	}
@@ -466,6 +519,11 @@ func (c *cloudControlsPartnerMonitoringGRPCClient) GetViolation(ctx context.Cont
 // Format:
 // organizations/{organization}/locations/{location}/customers/{customer}/workloads/{workload}
 func (c *cloudControlsPartnerMonitoringRESTClient) ListViolations(ctx context.Context, req *cloudcontrolspartnerpb.ListViolationsRequest, opts ...gax.CallOption) *ViolationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.cloudcontrolspartner.v1beta.CloudControlsPartnerMonitoring/ListViolations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=organizations/*/locations/*/customers/*/workloads/*}/violations")
+	}
+	opts = append((*c.CallOptions).ListViolations[0:len((*c.CallOptions).ListViolations):len((*c.CallOptions).ListViolations)], opts...)
 	it := &ViolationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -481,6 +539,11 @@ func (c *cloudControlsPartnerMonitoringRESTClient) ListViolations(ctx context.Co
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta/%v/violations", req.GetParent())
@@ -517,7 +580,10 @@ func (c *cloudControlsPartnerMonitoringRESTClient) ListViolations(ctx context.Co
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -527,6 +593,7 @@ func (c *cloudControlsPartnerMonitoringRESTClient) ListViolations(ctx context.Co
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListViolations")
@@ -568,6 +635,11 @@ func (c *cloudControlsPartnerMonitoringRESTClient) GetViolation(ctx context.Cont
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -581,9 +653,6 @@ func (c *cloudControlsPartnerMonitoringRESTClient) GetViolation(ctx context.Cont
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//cloudcontrolspartner.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.cloudcontrolspartner.v1beta.CloudControlsPartnerMonitoring/GetViolation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=organizations/*/locations/*/customers/*/workloads/*/violations/*}")

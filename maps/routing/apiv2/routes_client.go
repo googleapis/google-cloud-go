@@ -272,6 +272,35 @@ func NewRoutesClient(ctx context.Context, opts ...option.ClientOption) (*RoutesC
 		client.CallOptions.ComputeRoutes = append(client.CallOptions.ComputeRoutes, gax.WithClientMetrics(metrics))
 		client.CallOptions.ComputeRouteMatrix = append(client.CallOptions.ComputeRouteMatrix, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "routes",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/maps/routing/apiv2",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "routes.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ComputeRoutes = append(client.CallOptions.ComputeRoutes, gax.WithClientTracing(tracing))
+		client.CallOptions.ComputeRouteMatrix = append(client.CallOptions.ComputeRouteMatrix, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "routes",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/maps/routing/apiv2",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "routes.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ComputeRoutes = append(client.CallOptions.ComputeRoutes, gax.WithClientLogging(logging))
+		client.CallOptions.ComputeRouteMatrix = append(client.CallOptions.ComputeRouteMatrix, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -340,11 +369,11 @@ func NewRoutesRESTClient(ctx context.Context, opts ...option.ClientOption) (*Rou
 		return nil, err
 	}
 
-	callOpts := defaultRoutesRESTCallOptions()
+	client := RoutesClient{CallOptions: defaultRoutesRESTCallOptions()}
 	c := &routesRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -361,11 +390,41 @@ func NewRoutesRESTClient(ctx context.Context, opts ...option.ClientOption) (*Rou
 			}),
 		)
 
-		callOpts.ComputeRoutes = append(callOpts.ComputeRoutes, gax.WithClientMetrics(metrics))
-		callOpts.ComputeRouteMatrix = append(callOpts.ComputeRouteMatrix, gax.WithClientMetrics(metrics))
+		client.CallOptions.ComputeRoutes = append(client.CallOptions.ComputeRoutes, gax.WithClientMetrics(metrics))
+		client.CallOptions.ComputeRouteMatrix = append(client.CallOptions.ComputeRouteMatrix, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "routes",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/maps/routing/apiv2",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "routes.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ComputeRoutes = append(client.CallOptions.ComputeRoutes, gax.WithClientTracing(tracing))
+		client.CallOptions.ComputeRouteMatrix = append(client.CallOptions.ComputeRouteMatrix, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "routes",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/maps/routing/apiv2",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "routes.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ComputeRoutes = append(client.CallOptions.ComputeRoutes, gax.WithClientLogging(logging))
+		client.CallOptions.ComputeRouteMatrix = append(client.CallOptions.ComputeRouteMatrix, gax.WithClientLogging(logging))
 	}
 
-	return &RoutesClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRoutesRESTClientOptions() []option.ClientOption {
@@ -598,6 +657,7 @@ func (c *routesRESTClient) ComputeRouteMatrix(ctx context.Context, req *routingp
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.maps.routing.v2.Routes/ComputeRouteMatrix")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/distanceMatrix/v2:computeRouteMatrix")
 	}
+	opts = append((*c.CallOptions).ComputeRouteMatrix[0:len((*c.CallOptions).ComputeRouteMatrix):len((*c.CallOptions).ComputeRouteMatrix)], opts...)
 	var streamClient *computeRouteMatrixRESTStreamClient
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {

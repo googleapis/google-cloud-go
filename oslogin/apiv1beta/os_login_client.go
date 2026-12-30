@@ -409,6 +409,47 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.UpdateSshPublicKey = append(client.CallOptions.UpdateSshPublicKey, gax.WithClientMetrics(metrics))
 		client.CallOptions.SignSshPublicKey = append(client.CallOptions.SignSshPublicKey, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "oslogin",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/oslogin/apiv1beta",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "oslogin.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateSshPublicKey = append(client.CallOptions.CreateSshPublicKey, gax.WithClientTracing(tracing))
+		client.CallOptions.DeletePosixAccount = append(client.CallOptions.DeletePosixAccount, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSshPublicKey = append(client.CallOptions.DeleteSshPublicKey, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLoginProfile = append(client.CallOptions.GetLoginProfile, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSshPublicKey = append(client.CallOptions.GetSshPublicKey, gax.WithClientTracing(tracing))
+		client.CallOptions.ImportSshPublicKey = append(client.CallOptions.ImportSshPublicKey, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSshPublicKey = append(client.CallOptions.UpdateSshPublicKey, gax.WithClientTracing(tracing))
+		client.CallOptions.SignSshPublicKey = append(client.CallOptions.SignSshPublicKey, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "oslogin",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/oslogin/apiv1beta",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "oslogin.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateSshPublicKey = append(client.CallOptions.CreateSshPublicKey, gax.WithClientLogging(logging))
+		client.CallOptions.DeletePosixAccount = append(client.CallOptions.DeletePosixAccount, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSshPublicKey = append(client.CallOptions.DeleteSshPublicKey, gax.WithClientLogging(logging))
+		client.CallOptions.GetLoginProfile = append(client.CallOptions.GetLoginProfile, gax.WithClientLogging(logging))
+		client.CallOptions.GetSshPublicKey = append(client.CallOptions.GetSshPublicKey, gax.WithClientLogging(logging))
+		client.CallOptions.ImportSshPublicKey = append(client.CallOptions.ImportSshPublicKey, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSshPublicKey = append(client.CallOptions.UpdateSshPublicKey, gax.WithClientLogging(logging))
+		client.CallOptions.SignSshPublicKey = append(client.CallOptions.SignSshPublicKey, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -480,11 +521,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -501,17 +542,59 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateSshPublicKey = append(callOpts.CreateSshPublicKey, gax.WithClientMetrics(metrics))
-		callOpts.DeletePosixAccount = append(callOpts.DeletePosixAccount, gax.WithClientMetrics(metrics))
-		callOpts.DeleteSshPublicKey = append(callOpts.DeleteSshPublicKey, gax.WithClientMetrics(metrics))
-		callOpts.GetLoginProfile = append(callOpts.GetLoginProfile, gax.WithClientMetrics(metrics))
-		callOpts.GetSshPublicKey = append(callOpts.GetSshPublicKey, gax.WithClientMetrics(metrics))
-		callOpts.ImportSshPublicKey = append(callOpts.ImportSshPublicKey, gax.WithClientMetrics(metrics))
-		callOpts.UpdateSshPublicKey = append(callOpts.UpdateSshPublicKey, gax.WithClientMetrics(metrics))
-		callOpts.SignSshPublicKey = append(callOpts.SignSshPublicKey, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateSshPublicKey = append(client.CallOptions.CreateSshPublicKey, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeletePosixAccount = append(client.CallOptions.DeletePosixAccount, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteSshPublicKey = append(client.CallOptions.DeleteSshPublicKey, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLoginProfile = append(client.CallOptions.GetLoginProfile, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSshPublicKey = append(client.CallOptions.GetSshPublicKey, gax.WithClientMetrics(metrics))
+		client.CallOptions.ImportSshPublicKey = append(client.CallOptions.ImportSshPublicKey, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSshPublicKey = append(client.CallOptions.UpdateSshPublicKey, gax.WithClientMetrics(metrics))
+		client.CallOptions.SignSshPublicKey = append(client.CallOptions.SignSshPublicKey, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "oslogin",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/oslogin/apiv1beta",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "oslogin.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateSshPublicKey = append(client.CallOptions.CreateSshPublicKey, gax.WithClientTracing(tracing))
+		client.CallOptions.DeletePosixAccount = append(client.CallOptions.DeletePosixAccount, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSshPublicKey = append(client.CallOptions.DeleteSshPublicKey, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLoginProfile = append(client.CallOptions.GetLoginProfile, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSshPublicKey = append(client.CallOptions.GetSshPublicKey, gax.WithClientTracing(tracing))
+		client.CallOptions.ImportSshPublicKey = append(client.CallOptions.ImportSshPublicKey, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSshPublicKey = append(client.CallOptions.UpdateSshPublicKey, gax.WithClientTracing(tracing))
+		client.CallOptions.SignSshPublicKey = append(client.CallOptions.SignSshPublicKey, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "oslogin",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/oslogin/apiv1beta",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "oslogin.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateSshPublicKey = append(client.CallOptions.CreateSshPublicKey, gax.WithClientLogging(logging))
+		client.CallOptions.DeletePosixAccount = append(client.CallOptions.DeletePosixAccount, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSshPublicKey = append(client.CallOptions.DeleteSshPublicKey, gax.WithClientLogging(logging))
+		client.CallOptions.GetLoginProfile = append(client.CallOptions.GetLoginProfile, gax.WithClientLogging(logging))
+		client.CallOptions.GetSshPublicKey = append(client.CallOptions.GetSshPublicKey, gax.WithClientLogging(logging))
+		client.CallOptions.ImportSshPublicKey = append(client.CallOptions.ImportSshPublicKey, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSshPublicKey = append(client.CallOptions.UpdateSshPublicKey, gax.WithClientLogging(logging))
+		client.CallOptions.SignSshPublicKey = append(client.CallOptions.SignSshPublicKey, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -556,9 +639,6 @@ func (c *gRPCClient) CreateSshPublicKey(ctx context.Context, req *osloginpb.Crea
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//oslogin.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oslogin.v1beta.OsLoginService/CreateSshPublicKey")
 	}
@@ -580,9 +660,6 @@ func (c *gRPCClient) DeletePosixAccount(ctx context.Context, req *osloginpb.Dele
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//oslogin.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oslogin.v1beta.OsLoginService/DeletePosixAccount")
 	}
@@ -600,9 +677,6 @@ func (c *gRPCClient) DeleteSshPublicKey(ctx context.Context, req *osloginpb.Dele
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//oslogin.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oslogin.v1beta.OsLoginService/DeleteSshPublicKey")
 	}
@@ -620,9 +694,6 @@ func (c *gRPCClient) GetLoginProfile(ctx context.Context, req *osloginpb.GetLogi
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//oslogin.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oslogin.v1beta.OsLoginService/GetLoginProfile")
 	}
@@ -644,9 +715,6 @@ func (c *gRPCClient) GetSshPublicKey(ctx context.Context, req *osloginpb.GetSshP
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//oslogin.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oslogin.v1beta.OsLoginService/GetSshPublicKey")
 	}
@@ -668,9 +736,6 @@ func (c *gRPCClient) ImportSshPublicKey(ctx context.Context, req *osloginpb.Impo
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//oslogin.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oslogin.v1beta.OsLoginService/ImportSshPublicKey")
 	}
@@ -692,9 +757,6 @@ func (c *gRPCClient) UpdateSshPublicKey(ctx context.Context, req *osloginpb.Upda
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//oslogin.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oslogin.v1beta.OsLoginService/UpdateSshPublicKey")
 	}
@@ -745,6 +807,11 @@ func (c *restClient) CreateSshPublicKey(ctx context.Context, req *osloginpb.Crea
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v/sshPublicKeys", req.GetParent())
 
 	params := url.Values{}
@@ -758,9 +825,6 @@ func (c *restClient) CreateSshPublicKey(ctx context.Context, req *osloginpb.Crea
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//oslogin.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oslogin.v1beta.OsLoginService/CreateSshPublicKey")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=users/*}/sshPublicKeys")
@@ -802,6 +866,11 @@ func (c *restClient) DeletePosixAccount(ctx context.Context, req *osloginpb.Dele
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -815,13 +884,11 @@ func (c *restClient) DeletePosixAccount(ctx context.Context, req *osloginpb.Dele
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//oslogin.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oslogin.v1beta.OsLoginService/DeletePosixAccount")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=users/*/projects/*}")
 	}
+	opts = append((*c.CallOptions).DeletePosixAccount[0:len((*c.CallOptions).DeletePosixAccount):len((*c.CallOptions).DeletePosixAccount)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -844,6 +911,11 @@ func (c *restClient) DeleteSshPublicKey(ctx context.Context, req *osloginpb.Dele
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -857,13 +929,11 @@ func (c *restClient) DeleteSshPublicKey(ctx context.Context, req *osloginpb.Dele
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//oslogin.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oslogin.v1beta.OsLoginService/DeleteSshPublicKey")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=users/*/sshPublicKeys/*}")
 	}
+	opts = append((*c.CallOptions).DeleteSshPublicKey[0:len((*c.CallOptions).DeleteSshPublicKey):len((*c.CallOptions).DeleteSshPublicKey)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -887,6 +957,11 @@ func (c *restClient) GetLoginProfile(ctx context.Context, req *osloginpb.GetLogi
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v/loginProfile", req.GetName())
 
 	params := url.Values{}
@@ -898,7 +973,7 @@ func (c *restClient) GetLoginProfile(ctx context.Context, req *osloginpb.GetLogi
 		params.Add("systemId", fmt.Sprintf("%v", req.GetSystemId()))
 	}
 	if req.GetView() != 0 {
-		params.Add("view", fmt.Sprintf("%v", req.GetView()))
+		params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 	}
 
 	baseUrl.RawQuery = params.Encode()
@@ -909,9 +984,6 @@ func (c *restClient) GetLoginProfile(ctx context.Context, req *osloginpb.GetLogi
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//oslogin.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oslogin.v1beta.OsLoginService/GetLoginProfile")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=users/*}/loginProfile")
@@ -953,6 +1025,11 @@ func (c *restClient) GetSshPublicKey(ctx context.Context, req *osloginpb.GetSshP
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -966,9 +1043,6 @@ func (c *restClient) GetSshPublicKey(ctx context.Context, req *osloginpb.GetSshP
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//oslogin.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oslogin.v1beta.OsLoginService/GetSshPublicKey")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=users/*/sshPublicKeys/*}")
@@ -1019,6 +1093,11 @@ func (c *restClient) ImportSshPublicKey(ctx context.Context, req *osloginpb.Impo
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v:importSshPublicKey", req.GetParent())
 
 	params := url.Values{}
@@ -1032,7 +1111,7 @@ func (c *restClient) ImportSshPublicKey(ctx context.Context, req *osloginpb.Impo
 		}
 	}
 	if req.GetView() != 0 {
-		params.Add("view", fmt.Sprintf("%v", req.GetView()))
+		params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 	}
 
 	baseUrl.RawQuery = params.Encode()
@@ -1043,9 +1122,6 @@ func (c *restClient) ImportSshPublicKey(ctx context.Context, req *osloginpb.Impo
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//oslogin.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oslogin.v1beta.OsLoginService/ImportSshPublicKey")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=users/*}:importSshPublicKey")
@@ -1095,6 +1171,11 @@ func (c *restClient) UpdateSshPublicKey(ctx context.Context, req *osloginpb.Upda
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -1115,9 +1196,6 @@ func (c *restClient) UpdateSshPublicKey(ctx context.Context, req *osloginpb.Upda
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//oslogin.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oslogin.v1beta.OsLoginService/UpdateSshPublicKey")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=users/*/sshPublicKeys/*}")
@@ -1163,6 +1241,11 @@ func (c *restClient) SignSshPublicKey(ctx context.Context, req *osloginpb.SignSs
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v:signSshPublicKey", req.GetParent())

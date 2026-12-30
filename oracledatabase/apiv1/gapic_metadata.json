@@ -35,6 +35,11 @@
                 "CreateCloudVmCluster"
               ]
             },
+            "CreateDatabaseConnection": {
+              "methods": [
+                "CreateDatabaseConnection"
+              ]
+            },
             "CreateDbSystem": {
               "methods": [
                 "CreateDbSystem"
@@ -65,6 +70,11 @@
                 "CreateGoldengateDeployment"
               ]
             },
+            "CreateOdbDnsZone": {
+              "methods": [
+                "CreateOdbDnsZone"
+              ]
+            },
             "CreateOdbNetwork": {
               "methods": [
                 "CreateOdbNetwork"
@@ -88,6 +98,11 @@
             "DeleteCloudVmCluster": {
               "methods": [
                 "DeleteCloudVmCluster"
+              ]
+            },
+            "DeleteDatabaseConnection": {
+              "methods": [
+                "DeleteDatabaseConnection"
               ]
             },
             "DeleteDbSystem": {
@@ -120,6 +135,11 @@
                 "DeleteGoldengateDeployment"
               ]
             },
+            "DeleteOdbDnsZone": {
+              "methods": [
+                "DeleteOdbDnsZone"
+              ]
+            },
             "DeleteOdbNetwork": {
               "methods": [
                 "DeleteOdbNetwork"
@@ -133,6 +153,31 @@
             "DeleteOperation": {
               "methods": [
                 "DeleteOperation"
+              ]
+            },
+            "DisableCloudVmClusterIdentityConnector": {
+              "methods": [
+                "DisableCloudVmClusterIdentityConnector"
+              ]
+            },
+            "DisableExadbVmClusterIdentityConnector": {
+              "methods": [
+                "DisableExadbVmClusterIdentityConnector"
+              ]
+            },
+            "EnableCloudVmClusterIdentityConnector": {
+              "methods": [
+                "EnableCloudVmClusterIdentityConnector"
+              ]
+            },
+            "EnableExadbVmClusterIdentityConnector": {
+              "methods": [
+                "EnableExadbVmClusterIdentityConnector"
+              ]
+            },
+            "ExecuteSql": {
+              "methods": [
+                "ExecuteSql"
               ]
             },
             "FailoverAutonomousDatabase": {
@@ -150,6 +195,11 @@
                 "GetAutonomousDatabase"
               ]
             },
+            "GetAutonomousDatabaseRefreshableClones": {
+              "methods": [
+                "GetAutonomousDatabaseRefreshableClones"
+              ]
+            },
             "GetCloudExadataInfrastructure": {
               "methods": [
                 "GetCloudExadataInfrastructure"
@@ -163,6 +213,11 @@
             "GetDatabase": {
               "methods": [
                 "GetDatabase"
+              ]
+            },
+            "GetDatabaseConnection": {
+              "methods": [
+                "GetDatabaseConnection"
               ]
             },
             "GetDbSystem": {
@@ -198,6 +253,11 @@
             "GetLocation": {
               "methods": [
                 "GetLocation"
+              ]
+            },
+            "GetOdbDnsZone": {
+              "methods": [
+                "GetOdbDnsZone"
               ]
             },
             "GetOdbNetwork": {
@@ -255,6 +315,11 @@
                 "ListDatabaseCharacterSets"
               ]
             },
+            "ListDatabaseConnections": {
+              "methods": [
+                "ListDatabaseConnections"
+              ]
+            },
             "ListDatabases": {
               "methods": [
                 "ListDatabases"
@@ -268,6 +333,11 @@
             "ListDbServers": {
               "methods": [
                 "ListDbServers"
+              ]
+            },
+            "ListDbSystemComputePerformances": {
+              "methods": [
+                "ListDbSystemComputePerformances"
               ]
             },
             "ListDbSystemInitialStorageSizes": {
@@ -303,6 +373,11 @@
             "ListExascaleDbStorageVaults": {
               "methods": [
                 "ListExascaleDbStorageVaults"
+              ]
+            },
+            "ListFlexComponents": {
+              "methods": [
+                "ListFlexComponents"
               ]
             },
             "ListGiVersions": {
@@ -355,6 +430,11 @@
                 "ListMinorVersions"
               ]
             },
+            "ListOdbDnsZones": {
+              "methods": [
+                "ListOdbDnsZones"
+              ]
+            },
             "ListOdbNetworks": {
               "methods": [
                 "ListOdbNetworks"
@@ -373,6 +453,11 @@
             "ListPluggableDatabases": {
               "methods": [
                 "ListPluggableDatabases"
+              ]
+            },
+            "RefreshAutonomousDatabase": {
+              "methods": [
+                "RefreshAutonomousDatabase"
               ]
             },
             "RemoveVirtualMachineExadbVmCluster": {
@@ -415,6 +500,11 @@
                 "SwitchoverAutonomousDatabase"
               ]
             },
+            "TestDatabaseConnection": {
+              "methods": [
+                "TestDatabaseConnection"
+              ]
+            },
             "TestGoldengateConnectionAssignment": {
               "methods": [
                 "TestGoldengateConnectionAssignment"
@@ -425,9 +515,64 @@
                 "UpdateAutonomousDatabase"
               ]
             },
+            "UpdateCloudExadataInfrastructure": {
+              "methods": [
+                "UpdateCloudExadataInfrastructure"
+              ]
+            },
+            "UpdateCloudVmCluster": {
+              "methods": [
+                "UpdateCloudVmCluster"
+              ]
+            },
+            "UpdateDatabaseConnection": {
+              "methods": [
+                "UpdateDatabaseConnection"
+              ]
+            },
+            "UpdateDbSystem": {
+              "methods": [
+                "UpdateDbSystem"
+              ]
+            },
             "UpdateExadbVmCluster": {
               "methods": [
                 "UpdateExadbVmCluster"
+              ]
+            },
+            "UpdateExascaleDbStorageVault": {
+              "methods": [
+                "UpdateExascaleDbStorageVault"
+              ]
+            },
+            "UpdateGoldengateConnection": {
+              "methods": [
+                "UpdateGoldengateConnection"
+              ]
+            },
+            "UpdateGoldengateConnectionAssignment": {
+              "methods": [
+                "UpdateGoldengateConnectionAssignment"
+              ]
+            },
+            "UpdateGoldengateDeployment": {
+              "methods": [
+                "UpdateGoldengateDeployment"
+              ]
+            },
+            "UpdateOdbDnsZone": {
+              "methods": [
+                "UpdateOdbDnsZone"
+              ]
+            },
+            "UpdateOdbNetwork": {
+              "methods": [
+                "UpdateOdbNetwork"
+              ]
+            },
+            "UpdateOdbSubnet": {
+              "methods": [
+                "UpdateOdbSubnet"
               ]
             }
           }
@@ -460,6 +605,11 @@
                 "CreateCloudVmCluster"
               ]
             },
+            "CreateDatabaseConnection": {
+              "methods": [
+                "CreateDatabaseConnection"
+              ]
+            },
             "CreateDbSystem": {
               "methods": [
                 "CreateDbSystem"
@@ -490,6 +640,11 @@
                 "CreateGoldengateDeployment"
               ]
             },
+            "CreateOdbDnsZone": {
+              "methods": [
+                "CreateOdbDnsZone"
+              ]
+            },
             "CreateOdbNetwork": {
               "methods": [
                 "CreateOdbNetwork"
@@ -513,6 +668,11 @@
             "DeleteCloudVmCluster": {
               "methods": [
                 "DeleteCloudVmCluster"
+              ]
+            },
+            "DeleteDatabaseConnection": {
+              "methods": [
+                "DeleteDatabaseConnection"
               ]
             },
             "DeleteDbSystem": {
@@ -545,6 +705,11 @@
                 "DeleteGoldengateDeployment"
               ]
             },
+            "DeleteOdbDnsZone": {
+              "methods": [
+                "DeleteOdbDnsZone"
+              ]
+            },
             "DeleteOdbNetwork": {
               "methods": [
                 "DeleteOdbNetwork"
@@ -558,6 +723,31 @@
             "DeleteOperation": {
               "methods": [
                 "DeleteOperation"
+              ]
+            },
+            "DisableCloudVmClusterIdentityConnector": {
+              "methods": [
+                "DisableCloudVmClusterIdentityConnector"
+              ]
+            },
+            "DisableExadbVmClusterIdentityConnector": {
+              "methods": [
+                "DisableExadbVmClusterIdentityConnector"
+              ]
+            },
+            "EnableCloudVmClusterIdentityConnector": {
+              "methods": [
+                "EnableCloudVmClusterIdentityConnector"
+              ]
+            },
+            "EnableExadbVmClusterIdentityConnector": {
+              "methods": [
+                "EnableExadbVmClusterIdentityConnector"
+              ]
+            },
+            "ExecuteSql": {
+              "methods": [
+                "ExecuteSql"
               ]
             },
             "FailoverAutonomousDatabase": {
@@ -575,6 +765,11 @@
                 "GetAutonomousDatabase"
               ]
             },
+            "GetAutonomousDatabaseRefreshableClones": {
+              "methods": [
+                "GetAutonomousDatabaseRefreshableClones"
+              ]
+            },
             "GetCloudExadataInfrastructure": {
               "methods": [
                 "GetCloudExadataInfrastructure"
@@ -588,6 +783,11 @@
             "GetDatabase": {
               "methods": [
                 "GetDatabase"
+              ]
+            },
+            "GetDatabaseConnection": {
+              "methods": [
+                "GetDatabaseConnection"
               ]
             },
             "GetDbSystem": {
@@ -623,6 +823,11 @@
             "GetLocation": {
               "methods": [
                 "GetLocation"
+              ]
+            },
+            "GetOdbDnsZone": {
+              "methods": [
+                "GetOdbDnsZone"
               ]
             },
             "GetOdbNetwork": {
@@ -680,6 +885,11 @@
                 "ListDatabaseCharacterSets"
               ]
             },
+            "ListDatabaseConnections": {
+              "methods": [
+                "ListDatabaseConnections"
+              ]
+            },
             "ListDatabases": {
               "methods": [
                 "ListDatabases"
@@ -693,6 +903,11 @@
             "ListDbServers": {
               "methods": [
                 "ListDbServers"
+              ]
+            },
+            "ListDbSystemComputePerformances": {
+              "methods": [
+                "ListDbSystemComputePerformances"
               ]
             },
             "ListDbSystemInitialStorageSizes": {
@@ -728,6 +943,11 @@
             "ListExascaleDbStorageVaults": {
               "methods": [
                 "ListExascaleDbStorageVaults"
+              ]
+            },
+            "ListFlexComponents": {
+              "methods": [
+                "ListFlexComponents"
               ]
             },
             "ListGiVersions": {
@@ -780,6 +1000,11 @@
                 "ListMinorVersions"
               ]
             },
+            "ListOdbDnsZones": {
+              "methods": [
+                "ListOdbDnsZones"
+              ]
+            },
             "ListOdbNetworks": {
               "methods": [
                 "ListOdbNetworks"
@@ -798,6 +1023,11 @@
             "ListPluggableDatabases": {
               "methods": [
                 "ListPluggableDatabases"
+              ]
+            },
+            "RefreshAutonomousDatabase": {
+              "methods": [
+                "RefreshAutonomousDatabase"
               ]
             },
             "RemoveVirtualMachineExadbVmCluster": {
@@ -840,6 +1070,11 @@
                 "SwitchoverAutonomousDatabase"
               ]
             },
+            "TestDatabaseConnection": {
+              "methods": [
+                "TestDatabaseConnection"
+              ]
+            },
             "TestGoldengateConnectionAssignment": {
               "methods": [
                 "TestGoldengateConnectionAssignment"
@@ -850,9 +1085,64 @@
                 "UpdateAutonomousDatabase"
               ]
             },
+            "UpdateCloudExadataInfrastructure": {
+              "methods": [
+                "UpdateCloudExadataInfrastructure"
+              ]
+            },
+            "UpdateCloudVmCluster": {
+              "methods": [
+                "UpdateCloudVmCluster"
+              ]
+            },
+            "UpdateDatabaseConnection": {
+              "methods": [
+                "UpdateDatabaseConnection"
+              ]
+            },
+            "UpdateDbSystem": {
+              "methods": [
+                "UpdateDbSystem"
+              ]
+            },
             "UpdateExadbVmCluster": {
               "methods": [
                 "UpdateExadbVmCluster"
+              ]
+            },
+            "UpdateExascaleDbStorageVault": {
+              "methods": [
+                "UpdateExascaleDbStorageVault"
+              ]
+            },
+            "UpdateGoldengateConnection": {
+              "methods": [
+                "UpdateGoldengateConnection"
+              ]
+            },
+            "UpdateGoldengateConnectionAssignment": {
+              "methods": [
+                "UpdateGoldengateConnectionAssignment"
+              ]
+            },
+            "UpdateGoldengateDeployment": {
+              "methods": [
+                "UpdateGoldengateDeployment"
+              ]
+            },
+            "UpdateOdbDnsZone": {
+              "methods": [
+                "UpdateOdbDnsZone"
+              ]
+            },
+            "UpdateOdbNetwork": {
+              "methods": [
+                "UpdateOdbNetwork"
+              ]
+            },
+            "UpdateOdbSubnet": {
+              "methods": [
+                "UpdateOdbSubnet"
               ]
             }
           }

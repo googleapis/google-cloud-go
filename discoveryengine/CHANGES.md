@@ -2,6 +2,70 @@
 
 
 
+## [1.40.0](https://github.com/googleapis/google-cloud-go/compare/discoveryengine/v1.39.0...discoveryengine/v1.40.0) (2026-12-16)
+
+
+### Features
+
+* **all:** Bump gapic-generator-go to v0.67.1 ([#21174](https://github.com/googleapis/google-cloud-go/issues/21174)) ([1d5c1dd](https://github.com/googleapis/google-cloud-go/commit/1d5c1ddf7ddb3443c14500a552f1cd6c83256a97))
+
+## [1.39.0](https://github.com/googleapis/google-cloud-go/compare/discoveryengine/v1.38.0...discoveryengine/v1.39.0) (2026-12-03)
+
+
+### Features
+
+* Update API sources and regenerate ([#21069](https://github.com/googleapis/google-cloud-go/issues/21069)) ([fa8f493](https://github.com/googleapis/google-cloud-go/commit/fa8f4939cab028493cc37c49b24c49044a6439eb))
+
+## [1.38.0](https://github.com/googleapis/google-cloud-go/compare/discoveryengine/v1.37.0...discoveryengine/v1.38.0) (2026-11-09)
+
+
+### Features
+
+* Update API sources and regenerate ([#20873](https://github.com/googleapis/google-cloud-go/issues/20873)) ([3ded070](https://github.com/googleapis/google-cloud-go/commit/3ded070fa438a4c80823888872f0bef348412825))
+
+## [1.37.0](https://github.com/googleapis/google-cloud-go/compare/discoveryengine/v1.36.1...discoveryengine/v1.37.0) (2026-11-05)
+
+
+### Features
+
+* Update API sources and regenerate ([#20848](https://github.com/googleapis/google-cloud-go/issues/20848)) ([7437b30](https://github.com/googleapis/google-cloud-go/commit/7437b30bc59a2f6a30b5f101c91b496512fb84a4))
+
+## [1.36.1](https://github.com/googleapis/google-cloud-go/compare/discoveryengine/v1.36.0...discoveryengine/v1.36.1) (2026-10-28)
+
+
+### Bug Fixes
+
+* Adds additional validation for REST RPC requests ([#20753](https://github.com/googleapis/google-cloud-go/issues/20753)) ([7827181](https://github.com/googleapis/google-cloud-go/commit/7827181e7cb653fb69645c538b162b2c7490b0bb))
+
+## [1.36.0](https://github.com/googleapis/google-cloud-go/compare/discoveryengine/v1.35.0...discoveryengine/v1.36.0) (2026-10-22)
+
+
+### Features
+
+* Update API sources and regenerate ([#20728](https://github.com/googleapis/google-cloud-go/issues/20728)) ([ab1da9d](https://github.com/googleapis/google-cloud-go/commit/ab1da9d200416594ae18fa7a2944961f1c92c928))
+
+## [1.35.0](https://github.com/googleapis/google-cloud-go/compare/discoveryengine/v1.34.0...discoveryengine/v1.35.0) (2026-09-23)
+
+
+### Features
+
+* **all:** Update supported go versions ([#20520](https://github.com/googleapis/google-cloud-go/issues/20520)) ([90413d3](https://github.com/googleapis/google-cloud-go/commit/90413d3e9d381ef4b92e3c496d98b023c5b2d8cc))
+
+## [1.34.0](https://github.com/googleapis/google-cloud-go/compare/discoveryengine/v1.33.0...discoveryengine/v1.34.0) (2026-09-17)
+
+
+### Features
+
+* Update API sources and regenerate ([#20526](https://github.com/googleapis/google-cloud-go/issues/20526)) ([e6f37a3](https://github.com/googleapis/google-cloud-go/commit/e6f37a362b6e37b0bc74e77b8d7f151dc7443fb8))
+* Update API sources and regenerate. ([e6f37a3](https://github.com/googleapis/google-cloud-go/commit/e6f37a362b6e37b0bc74e77b8d7f151dc7443fb8))
+
+## [1.33.0](https://github.com/googleapis/google-cloud-go/compare/discoveryengine/v1.32.0...discoveryengine/v1.33.0) (2026-08-26)
+
+
+### Features
+
+* Update API sources and regenerate ([#20427](https://github.com/googleapis/google-cloud-go/issues/20427)) ([eb07af9](https://github.com/googleapis/google-cloud-go/commit/eb07af97288cb3446ef50ff1806c7bc12d5c6350))
+
 ## [1.32.0](https://github.com/googleapis/google-cloud-go/compare/discoveryengine/v1.31.0...discoveryengine/v1.32.0) (2026-07-20)
 
 

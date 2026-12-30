@@ -217,6 +217,33 @@ func NewPolicyTroubleshooterClient(ctx context.Context, opts ...option.ClientOpt
 
 		client.CallOptions.TroubleshootIamPolicy = append(client.CallOptions.TroubleshootIamPolicy, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "policytroubleshooter",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/policytroubleshooter/iam/apiv3",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "policytroubleshooter.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.TroubleshootIamPolicy = append(client.CallOptions.TroubleshootIamPolicy, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "policytroubleshooter",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/policytroubleshooter/iam/apiv3",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "policytroubleshooter.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.TroubleshootIamPolicy = append(client.CallOptions.TroubleshootIamPolicy, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -287,11 +314,11 @@ func NewPolicyTroubleshooterRESTClient(ctx context.Context, opts ...option.Clien
 		return nil, err
 	}
 
-	callOpts := defaultPolicyTroubleshooterRESTCallOptions()
+	client := PolicyTroubleshooterClient{CallOptions: defaultPolicyTroubleshooterRESTCallOptions()}
 	c := &policyTroubleshooterRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -308,10 +335,38 @@ func NewPolicyTroubleshooterRESTClient(ctx context.Context, opts ...option.Clien
 			}),
 		)
 
-		callOpts.TroubleshootIamPolicy = append(callOpts.TroubleshootIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TroubleshootIamPolicy = append(client.CallOptions.TroubleshootIamPolicy, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "policytroubleshooter",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/policytroubleshooter/iam/apiv3",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "policytroubleshooter.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.TroubleshootIamPolicy = append(client.CallOptions.TroubleshootIamPolicy, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "policytroubleshooter",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/policytroubleshooter/iam/apiv3",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "policytroubleshooter.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.TroubleshootIamPolicy = append(client.CallOptions.TroubleshootIamPolicy, gax.WithClientLogging(logging))
 	}
 
-	return &PolicyTroubleshooterClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultPolicyTroubleshooterRESTClientOptions() []option.ClientOption {

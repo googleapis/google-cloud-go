@@ -218,17 +218,17 @@ var File_google_cloud_aiplatform_v1beta1_env_var_proto protoreflect.FileDescript
 
 const file_google_cloud_aiplatform_v1beta1_env_var_proto_rawDesc = "" +
 	"\n" +
-	"-google/cloud/aiplatform/v1beta1/env_var.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\"<\n" +
-	"\x06EnvVar\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x02R\x04name\x12\x19\n" +
-	"\x05value\x18\x02 \x01(\tB\x03\xe0A\x02R\x05value\"B\n" +
-	"\tSecretRef\x12\x1b\n" +
-	"\x06secret\x18\x01 \x01(\tB\x03\xe0A\x02R\x06secret\x12\x18\n" +
-	"\aversion\x18\x02 \x01(\tR\aversion\"w\n" +
-	"\fSecretEnvVar\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x02R\x04name\x12N\n" +
+	"-google/cloud/aiplatform/v1beta1/env_var.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\">\n" +
+	"\x06EnvVar\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x04name\x12\x1a\n" +
+	"\x05value\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x05value\"C\n" +
+	"\tSecretRef\x12\x1c\n" +
+	"\x06secret\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x06secret\x12\x18\n" +
+	"\aversion\x18\x02 \x01(\tR\aversion\"y\n" +
+	"\fSecretEnvVar\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x04name\x12O\n" +
 	"\n" +
-	"secret_ref\x18\x02 \x01(\v2*.google.cloud.aiplatform.v1beta1.SecretRefB\x03\xe0A\x02R\tsecretRefB\xe2\x01\n" +
+	"secret_ref\x18\x02 \x01(\v2*.google.cloud.aiplatform.v1beta1.SecretRefB\x04\xe2A\x01\x02R\tsecretRefB\xe2\x01\n" +
 	"#com.google.cloud.aiplatform.v1beta1B\vEnvVarProtoP\x01ZCcloud.google.com/go/aiplatform/apiv1beta1/aiplatformpb;aiplatformpb\xaa\x02\x1fGoogle.Cloud.AIPlatform.V1Beta1\xca\x02\x1fGoogle\\Cloud\\AIPlatform\\V1beta1\xea\x02\"Google::Cloud::AIPlatform::V1beta1b\x06proto3"
 
 var (

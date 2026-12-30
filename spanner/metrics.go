@@ -18,10 +18,10 @@ package spanner
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"hash/fnv"
 	"log"
+	"net"
 	"os"
 	"strconv"
 	"strings"
@@ -35,15 +35,16 @@ import (
 	sdkmetric "go.opentelemetry.io/otel/sdk/metric"
 	semconv "go.opentelemetry.io/otel/semconv/v1.24.0"
 	"google.golang.org/api/option"
+	"google.golang.org/api/option/internaloption"
+	gtransport "google.golang.org/api/transport/grpc"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/credentials/alts"
 	"google.golang.org/grpc/experimental/stats"
-	"google.golang.org/grpc/peer"
 	"google.golang.org/grpc/stats/opentelemetry"
 	"google.golang.org/grpc/status"
 
 	"cloud.google.com/go/spanner/internal"
+	"cloud.google.com/go/spanner/internal/transport"
 )
 
 const (
@@ -52,6 +53,7 @@ const (
 	grpcGcpMetricMeterName  = "grpc-gcp-go"
 
 	nativeMetricsPrefix = "spanner.googleapis.com/internal/client/"
+	clientMetricsPrefix = "spanner/client/"
 
 	// Monitored resource labels
 	monitoredResLabelKeyProject        = "project_id"
@@ -219,17 +221,19 @@ var (
 		return defaultClientLocation
 	}
 
-	// GCM exporter should use the same options as Spanner client
-	// createExporterOptions takes Spanner client options and returns exporter options
-	// Overwritten in tests
+	// GCM exporter should use the same options as Spanner client, resetting any
+	// Spanner-specific Endpoint, GRPCConn, and ConnPool options so the monitoring
+	// client resolves its default endpoint template (monitoring.UNIVERSE_DOMAIN:443)
+	// or SPANNER_MONITORING_HOST instead of reusing or closing the Spanner
+	// connection/pool. Overwritten in tests.
 	createExporterOptions = func(spannerOpts ...option.ClientOption) []option.ClientOption {
-		defaultMonitoringEndpoint := "monitoring.googleapis.com:443"
-		if os.Getenv("SPANNER_MONITORING_HOST") != "" {
-			defaultMonitoringEndpoint = os.Getenv("SPANNER_MONITORING_HOST")
-		}
-		// overwrite any Endpoint option
-		spannerOpts = append(spannerOpts, option.WithEndpoint(defaultMonitoringEndpoint))
-		return spannerOpts
+		exporterOpts := make([]option.ClientOption, 0, len(spannerOpts)+3)
+		exporterOpts = append(exporterOpts, spannerOpts...)
+		return append(exporterOpts,
+			option.WithEndpoint(monitoringHostEnv()),
+			option.WithGRPCConn(nil),
+			gtransport.WithConnPool(nil),
+		)
 	}
 
 	grpcMetricsToEnable = []string{
@@ -252,9 +256,146 @@ var (
 	}
 )
 
+// monitoringHostEnv returns the trimmed SPANNER_MONITORING_HOST value so
+// whitespace-only settings are treated as unset across both the endpoint gate
+// and exporter option construction.
+func monitoringHostEnv() string {
+	return strings.TrimSpace(os.Getenv("SPANNER_MONITORING_HOST"))
+}
+
+// isDefaultSpannerEndpoint reports whether endpoint is unset or targets the
+// resolved universe's default Spanner endpoint (spanner.<universe>[:443]).
+// Bare host[:443], https://host[:443][/], and empty-authority dns:///host[:443]
+// forms are accepted; regional endpoints, non-443 ports, other schemes, and
+// malformed inputs fail closed.
+func isDefaultSpannerEndpoint(endpoint, universeDomain string) bool {
+	if endpoint == "" {
+		return true
+	}
+	if universeDomain == "" || strings.TrimSpace(universeDomain) != universeDomain {
+		return false
+	}
+
+	target := endpoint
+	if scheme, rest, hasScheme := strings.Cut(endpoint, "://"); hasScheme {
+		switch strings.ToLower(scheme) {
+		case "https":
+			target = strings.TrimSuffix(rest, "/")
+		case "dns":
+			// Only empty-authority gRPC DNS targets ("dns:///host[:443]") match the default resolver.
+			after, ok := strings.CutPrefix(rest, "/")
+			if !ok {
+				return false
+			}
+			target = after
+		default:
+			return false
+		}
+	}
+	if strings.HasPrefix(target, "[") {
+		return false
+	}
+
+	host := target
+	if strings.Contains(target, ":") {
+		h, port, err := net.SplitHostPort(target)
+		if err != nil || port != "443" {
+			return false
+		}
+		host = h
+	}
+	return strings.EqualFold(host, "spanner."+universeDomain)
+}
+
+// shouldEnableDefaultMonitoringExporter reports whether the default Cloud
+// Monitoring exporter should be constructed for opts. Export stays enabled
+// when SPANNER_MONITORING_HOST is set or when no custom gRPC connection or
+// connection pool is supplied and the configured endpoint matches
+// spanner.<universe>[:443].
+func shouldEnableDefaultMonitoringExporter(opts ...option.ClientOption) bool {
+	if monitoringHostEnv() != "" {
+		return true
+	}
+
+	filtered := make([]option.ClientOption, 0, len(opts)+1)
+	for _, opt := range opts {
+		if opt != nil {
+			filtered = append(filtered, opt)
+		}
+	}
+	if transport.HasCustomConnection(filtered) {
+		return false
+	}
+	res, err := internaloption.NewUnsafeResolver(filtered...)
+	if err != nil {
+		return false
+	}
+	universeDomain := res.ResolvedUniverseDomain()
+
+	// Caller-only options carry no DefaultEndpointTemplate or DefaultMTLSEndpoint,
+	// so ResolvedGRPCEndpoint returns settings.Endpoint verbatim (or ""). Appending
+	// GDU avoids legacy mTLS universe validation errors on non-GDU clients when no
+	// WithEndpoint override was passed.
+	epRes, err := internaloption.NewUnsafeResolver(append(filtered, option.WithUniverseDomain("googleapis.com"))...)
+	if err != nil {
+		return false
+	}
+	endpoint, err := epRes.ResolvedGRPCEndpoint()
+	if err != nil {
+		return false
+	}
+	return isDefaultSpannerEndpoint(endpoint, universeDomain)
+}
+
 type metricInfo struct {
 	additionalAttrs    []string
 	recordedPerAttempt bool
+}
+
+// ClientMetricsMeterProviderOptions returns OpenTelemetry SDK meter-provider
+// options for Spanner client metrics. The views rename gRPC instruments into
+// the spanner/client/ namespace and apply the same attribute filtering and
+// aggregation used by the native Cloud Monitoring export.
+//
+// Pass these options to [go.opentelemetry.io/otel/sdk/metric.NewMeterProvider]
+// before the resulting provider is assigned to
+// [ClientConfig.ClientMetricsProvider]. Use a meter provider dedicated to
+// Spanner client metrics because the views match gRPC instrument names shared
+// by other gRPC clients.
+func ClientMetricsMeterProviderOptions() []sdkmetric.Option {
+	var views []sdkmetric.View
+	for _, name := range grpcMetricsToEnable {
+		views = append(views, sdkmetric.NewView(
+			sdkmetric.Instrument{Name: name},
+			sdkmetric.Stream{
+				Name:        clientMetricsPrefix + strings.ReplaceAll(name, ".", "/"),
+				Aggregation: sdkmetric.AggregationSum{},
+				AttributeFilter: func(kv attribute.KeyValue) bool {
+					if kv.Key == "grpc.method" || kv.Key == "grpc.target" {
+						return true
+					}
+					return allowedMetricLabels[string(kv.Key)]
+				},
+			},
+		))
+	}
+	return []sdkmetric.Option{sdkmetric.WithView(views...)}
+}
+
+type builtinMetricInstruments struct {
+	operationLatencies metric.Float64Histogram
+	attemptLatencies   metric.Float64Histogram
+	gfeLatencies       metric.Float64Histogram
+	afeLatencies       metric.Float64Histogram
+	gfeErrorCount      metric.Int64Counter
+	afeErrorCount      metric.Int64Counter
+	operationCount     metric.Int64Counter
+	attemptCount       metric.Int64Counter
+}
+
+type builtinMetricsSink struct {
+	builtinMetricInstruments
+	includeClientAttributes bool
 }
 
 // builtinMetricsTracerFactory is responsible for creating and managing metrics tracers.
@@ -271,20 +412,23 @@ type builtinMetricsTracerFactory struct {
 	// clientAttributes are attributes specific to a client instance that do not change across different function calls on the client.
 	clientAttributes []attribute.KeyValue
 
-	// Metrics instruments
-	operationLatencies metric.Float64Histogram // Histogram for operation latencies.
-	attemptLatencies   metric.Float64Histogram // Histogram for attempt latencies.
-	gfeLatencies       metric.Float64Histogram // Latency between Google's network receiving an RPC and reading back the first byte of the response
-	afeLatencies       metric.Float64Histogram // Latency between Spanner API Frontend receiving an RPC and starting to write back the response.
-	gfeErrorCount      metric.Int64Counter     // Counter for the number of requests that failed to reach the Google network.
-	afeErrorCount      metric.Int64Counter     // Counter for the number of requests that failed to reach the Spanner API Frontend.
-	operationCount     metric.Int64Counter     // Counter for the number of operations.
-	attemptCount       metric.Int64Counter     // Counter for the number of attempts.
+	sinks []builtinMetricsSink
 
 	meterProvider metric.MeterProvider
 }
 
-func newBuiltinMetricsTracerFactory(ctx context.Context, dbpath, compression string, isAFEBuiltInMetricEnabled, isEnableGRPCBuiltInMetrics bool, metricsProvider metric.MeterProvider, opts ...option.ClientOption) (*builtinMetricsTracerFactory, error) {
+// isNoopMeterProvider reports whether mp is OpenTelemetry's no-op meter
+// provider (either value or pointer form).
+func isNoopMeterProvider(mp metric.MeterProvider) bool {
+	switch mp.(type) {
+	case noop.MeterProvider, *noop.MeterProvider:
+		return true
+	default:
+		return false
+	}
+}
+
+func newBuiltinMetricsTracerFactory(ctx context.Context, dbpath, compression string, isAFEBuiltInMetricEnabled, isEnableGRPCBuiltInMetrics bool, metricsProvider, clientMetricsProvider metric.MeterProvider, opts ...option.ClientOption) (tracerFactory *builtinMetricsTracerFactory, err error) {
 	clientUID, err := generateClientUID()
 	if err != nil {
 		log.Printf("built-in metrics: generateClientUID failed: %v. Using empty string in the %v metric atteribute", err, metricLabelKeyClientUID)
@@ -294,7 +438,22 @@ func newBuiltinMetricsTracerFactory(ctx context.Context, dbpath, compression str
 		return nil, err
 	}
 
-	tracerFactory := &builtinMetricsTracerFactory{
+	emulatorEnabled := isSpannerEmulatorEnabled()
+	useDefaultMonitoringExporter := !emulatorEnabled && metricsProvider == nil && shouldEnableDefaultMonitoringExporter(opts...)
+	// metricsProvider == nil selects the default Cloud Monitoring exporter when eligible;
+	// a non-noop provider injects a custom native sink, and a noop provider disables it.
+	useNativeMetricsProvider := !emulatorEnabled && metricsProvider != nil && !isNoopMeterProvider(metricsProvider)
+	useClientMetricsProvider := !emulatorEnabled && clientMetricsProvider != nil && !isNoopMeterProvider(clientMetricsProvider)
+
+	// Avoid probing the GCP metadata server when no built-in metrics sink will
+	// export the location attribute; otherwise resolve it once before building
+	// the immutable clientAttributes slice shared with exporters.
+	clientLocation := defaultClientLocation
+	if useDefaultMonitoringExporter || useNativeMetricsProvider || useClientMetricsProvider {
+		clientLocation = detectClientLocation(ctx)
+	}
+
+	tracerFactory = &builtinMetricsTracerFactory{
 		enabled: false,
 		clientAttributes: []attribute.KeyValue{
 			attribute.String(monitoredResLabelKeyProject, project),
@@ -305,59 +464,88 @@ func newBuiltinMetricsTracerFactory(ctx context.Context, dbpath, compression str
 			attribute.String(monitoredResLabelKeyClientHash, generateClientHash(clientUID)),
 			// Skipping instance config until we have a way to get it
 			attribute.String(monitoredResLabelKeyInstanceConfig, "unknown"),
-			attribute.String(monitoredResLabelKeyLocation, detectClientLocation(ctx)),
+			attribute.String(monitoredResLabelKeyLocation, clientLocation),
 		},
 		shutdown: func(ctx context.Context) {},
 	}
+	// Release the native meter provider and exporter created below if a later
+	// step fails. Only resources owned by this factory are stopped; a
+	// caller-owned ClientMetricsProvider is never shut down here.
+	defer func() {
+		if err != nil {
+			tracerFactory.shutdown(ctx)
+			tracerFactory.shutdown = func(context.Context) {}
+		}
+	}()
 	tracerFactory.isAFEBuiltInMetricEnabled = isAFEBuiltInMetricEnabled
 	tracerFactory.isDirectPathEnabled = false
 	tracerFactory.enabled = false
-	var meterProvider *sdkmetric.MeterProvider
-	if metricsProvider == nil {
+	if emulatorEnabled {
+		return tracerFactory, nil
+	}
+
+	var grpcMeterProviders []metric.MeterProvider
+	if useDefaultMonitoringExporter {
 		// Create default meter provider
 		mpOptions, exporter, err := builtInMeterProviderOptions(project, compression, tracerFactory.clientAttributes, opts...)
 		if err != nil {
 			return tracerFactory, err
 		}
-		meterProvider = sdkmetric.NewMeterProvider(mpOptions...)
+		meterProvider := sdkmetric.NewMeterProvider(mpOptions...)
 		tracerFactory.meterProvider = meterProvider
-
-		if isEnableGRPCBuiltInMetrics {
-			mo := opentelemetry.MetricsOptions{
-				MeterProvider:  meterProvider,
-				Metrics:        stats.NewMetrics(grpcMetricsToEnable...),
-				OptionalLabels: grpcOptionalLabels,
-			}
-
-			// Configure gRPC dial options to enable gRPC metrics collection and static method call option.
-			// The static method call option ensures consistent method names in metrics by preventing gRPC from
-			// automatically adding service prefixes to method names. This helps maintain consistent metric
-			// naming across different gRPC calls.
-			tracerFactory.clientOpts = []option.ClientOption{
-				option.WithGRPCDialOption(
-					opentelemetry.DialOption(opentelemetry.Options{MetricsOptions: mo})),
-				option.WithGRPCDialOption(
-					grpc.WithDefaultCallOptions(grpc.StaticMethodCallOption{})),
-			}
-		}
-		tracerFactory.enabled = true
 		tracerFactory.shutdown = func(ctx context.Context) {
 			exporter.stop()
 			meterProvider.Shutdown(ctx)
 		}
-	} else {
-		switch metricsProvider.(type) {
-		case noop.MeterProvider:
-			return tracerFactory, nil
-		default:
-			return tracerFactory, errors.New("unknown MetricsProvider type")
+		if err = tracerFactory.addMetricsSink(meterProvider, nativeMetricsPrefix, false); err != nil {
+			return tracerFactory, err
 		}
+		grpcMeterProviders = append(grpcMeterProviders, meterProvider)
+	} else if useNativeMetricsProvider {
+		tracerFactory.meterProvider = metricsProvider
+		if err = tracerFactory.addMetricsSink(metricsProvider, nativeMetricsPrefix, false); err != nil {
+			return tracerFactory, err
+		}
+		grpcMeterProviders = append(grpcMeterProviders, metricsProvider)
 	}
 
-	// Create meter and instruments
-	meter := meterProvider.Meter(builtInMetricsMeterName, metric.WithInstrumentationVersion(internal.Version))
-	err = tracerFactory.createInstruments(meter)
-	return tracerFactory, err
+	if useClientMetricsProvider {
+		if err = tracerFactory.addMetricsSink(clientMetricsProvider, clientMetricsPrefix, true); err != nil {
+			return tracerFactory, err
+		}
+		grpcMeterProviders = append(grpcMeterProviders, clientMetricsProvider)
+	}
+
+	if isEnableGRPCBuiltInMetrics && len(grpcMeterProviders) > 0 {
+		for _, provider := range grpcMeterProviders {
+			mo := opentelemetry.MetricsOptions{
+				MeterProvider:  provider,
+				Metrics:        stats.NewMetrics(grpcMetricsToEnable...),
+				OptionalLabels: grpcOptionalLabels,
+			}
+			tracerFactory.clientOpts = append(tracerFactory.clientOpts, option.WithGRPCDialOption(
+				opentelemetry.DialOption(opentelemetry.Options{MetricsOptions: mo})))
+		}
+		// Static method names keep gRPC metric attributes consistent across calls.
+		tracerFactory.clientOpts = append(tracerFactory.clientOpts, option.WithGRPCDialOption(
+			grpc.WithDefaultCallOptions(grpc.StaticMethodCallOption{})))
+	}
+
+	tracerFactory.enabled = len(tracerFactory.sinks) > 0
+	return tracerFactory, nil
+}
+
+func (tf *builtinMetricsTracerFactory) addMetricsSink(provider metric.MeterProvider, prefix string, includeClientAttributes bool) error {
+	meter := provider.Meter(builtInMetricsMeterName, metric.WithInstrumentationVersion(internal.Version))
+	instruments, err := createBuiltinMetricInstruments(meter, prefix)
+	if err != nil {
+		return err
+	}
+	tf.sinks = append(tf.sinks, builtinMetricsSink{
+		builtinMetricInstruments: instruments,
+		includeClientAttributes:  includeClientAttributes,
+	})
+	return nil
 }
 
 func builtInMeterProviderOptions(project, compression string, clientAttributes []attribute.KeyValue, opts ...option.ClientOption) ([]sdkmetric.Option, *monitoringExporter, error) {
@@ -421,86 +609,87 @@ func builtInMeterProviderOptions(project, compression string, clientAttributes [
 	), sdkmetric.WithView(views...)}, defaultExporter, nil
 }
 
-func (tf *builtinMetricsTracerFactory) createInstruments(meter metric.Meter) error {
+func createBuiltinMetricInstruments(meter metric.Meter, prefix string) (builtinMetricInstruments, error) {
+	var instruments builtinMetricInstruments
 	var err error
 
 	// Create operation_latencies
-	tf.operationLatencies, err = meter.Float64Histogram(
-		nativeMetricsPrefix+metricNameOperationLatencies,
+	instruments.operationLatencies, err = meter.Float64Histogram(
+		prefix+metricNameOperationLatencies,
 		metric.WithDescription("Total time until final operation success or failure, including retries and backoff."),
 		metric.WithUnit(metricUnitMS),
 		metric.WithExplicitBucketBoundaries(bucketBounds...),
 	)
 	if err != nil {
-		return err
+		return instruments, err
 	}
 
 	// Create attempt_latencies
-	tf.attemptLatencies, err = meter.Float64Histogram(
-		nativeMetricsPrefix+metricNameAttemptLatencies,
+	instruments.attemptLatencies, err = meter.Float64Histogram(
+		prefix+metricNameAttemptLatencies,
 		metric.WithDescription("Client observed latency per RPC attempt."),
 		metric.WithUnit(metricUnitMS),
 		metric.WithExplicitBucketBoundaries(bucketBounds...),
 	)
 	if err != nil {
-		return err
+		return instruments, err
 	}
 
-	tf.gfeLatencies, err = meter.Float64Histogram(
-		nativeMetricsPrefix+metricNameGFELatencies,
+	instruments.gfeLatencies, err = meter.Float64Histogram(
+		prefix+metricNameGFELatencies,
 		metric.WithDescription("Latency between Google's network receiving an RPC and reading back the first byte of the response."),
 		metric.WithUnit(metricUnitMS),
 		metric.WithExplicitBucketBoundaries(bucketBounds...),
 	)
 	if err != nil {
-		return err
+		return instruments, err
 	}
 
-	tf.afeLatencies, err = meter.Float64Histogram(
-		nativeMetricsPrefix+metricNameAFELatencies,
+	instruments.afeLatencies, err = meter.Float64Histogram(
+		prefix+metricNameAFELatencies,
 		metric.WithDescription("Latency between Spanner API Frontend receiving an RPC and starting to write back the response."),
 		metric.WithUnit(metricUnitMS),
 		metric.WithExplicitBucketBoundaries(bucketBounds...),
 	)
 	if err != nil {
-		return err
+		return instruments, err
 	}
 
 	// Create operation_count
-	tf.operationCount, err = meter.Int64Counter(
-		nativeMetricsPrefix+metricNameOperationCount,
+	instruments.operationCount, err = meter.Int64Counter(
+		prefix+metricNameOperationCount,
 		metric.WithDescription("The count of database operations."),
 		metric.WithUnit(metricUnitCount),
 	)
 	if err != nil {
-		return err
+		return instruments, err
 	}
 
 	// Create attempt_count
-	tf.attemptCount, err = meter.Int64Counter(
-		nativeMetricsPrefix+metricNameAttemptCount,
+	instruments.attemptCount, err = meter.Int64Counter(
+		prefix+metricNameAttemptCount,
 		metric.WithDescription("The number of attempts made for the operation, including the initial attempt."),
 		metric.WithUnit(metricUnitCount),
 	)
 	if err != nil {
-		return err
+		return instruments, err
 	}
 
-	tf.gfeErrorCount, err = meter.Int64Counter(
-		nativeMetricsPrefix+metricNameGFEConnectivityErrorCount,
+	instruments.gfeErrorCount, err = meter.Int64Counter(
+		prefix+metricNameGFEConnectivityErrorCount,
 		metric.WithDescription("Number of requests that failed to reach the Google network."),
 		metric.WithUnit(metricUnitCount),
 	)
 	if err != nil {
-		return err
+		return instruments, err
 	}
 
-	tf.afeErrorCount, err = meter.Int64Counter(
-		nativeMetricsPrefix+metricNameAFEConnectivityErrorCount,
+	instruments.afeErrorCount, err = meter.Int64Counter(
+		prefix+metricNameAFEConnectivityErrorCount,
 		metric.WithDescription("Number of requests that failed to reach the Spanner API Frontend."),
 		metric.WithUnit(metricUnitCount),
 	)
-	return err
+	return instruments, err
 }
 
 // builtinMetricsTracer is created one per operation.
@@ -513,15 +702,7 @@ type builtinMetricsTracer struct {
 	// clientAttributes are attributes specific to a client instance that do not change across different operations on the client.
 	clientAttributes []attribute.KeyValue
 
-	// Metrics instruments
-	instrumentOperationLatencies metric.Float64Histogram // Histogram for operation latencies.
-	instrumentAttemptLatencies   metric.Float64Histogram // Histogram for attempt latencies.
-	instrumentGFELatencies       metric.Float64Histogram // Histogram for GFE latencies.
-	instrumentAFELatencies       metric.Float64Histogram // Histogram for AFE latencies.
-	instrumentGFEErrorCount      metric.Int64Counter     // Counter for GFE connectivity errors.
-	instrumentAFEErrorCount      metric.Int64Counter     // Counter for AFE connectivity errors.
-	instrumentOperationCount     metric.Int64Counter     // Counter for the number of operations.
-	instrumentAttemptCount       metric.Int64Counter     // Counter for the number of attempts.
+	sinks []builtinMetricsSink
 
 	method string // The method being traced.
 
@@ -548,8 +729,12 @@ type attemptTracer struct {
 	startTime time.Time // The start time of the attempt.
 	status    string    // The gRPC status code of the attempt.
 
-	directPathUsed      bool // Indicates if DirectPath was used for the attempt.
-	serverTimingMetrics map[string]time.Duration
+	directPathUsed bool // Indicates if DirectPath was used for the attempt.
+	serverTiming   transport.ServerTiming
+
+	// rpcStarted indicates if the streaming RPC of the attempt reached the
+	// metrics stream interceptor.
+	rpcStarted bool
 }
 
 // setStartTime sets the start time for the operation.
@@ -579,16 +764,11 @@ func (o *opTracer) incrementAttemptCount() {
 
 // setDirectPathUsed sets whether DirectPath was used for the attempt.
 func (a *attemptTracer) setDirectPathUsed(ctx context.Context) {
-	peerInfo, ok := peer.FromContext(ctx)
-	if ok {
-		if _, isALTS := peerInfo.AuthInfo.(alts.AuthInfo); isALTS {
-			a.directPathUsed = true
-		}
-	}
+	a.directPathUsed = transport.IsDirectPathUsed(ctx)
 }
 
-func (a *attemptTracer) setServerTimingMetrics(metrics map[string]time.Duration) {
-	a.serverTimingMetrics = metrics
+func (a *attemptTracer) setServerTiming(st transport.ServerTiming) {
+	a.serverTiming = st
 }
 
 // setDirectPathEnabled sets whether DirectPath is enabled for the operation.
@@ -610,21 +790,22 @@ func (tf *builtinMetricsTracerFactory) createBuiltinMetricsTracer(ctx context.Co
 		clientAttributes:          tf.clientAttributes,
 		isAFEBuiltInMetricEnabled: tf.isAFEBuiltInMetricEnabled,
 
-		instrumentOperationLatencies: tf.operationLatencies,
-		instrumentAttemptLatencies:   tf.attemptLatencies,
-		instrumentOperationCount:     tf.operationCount,
-		instrumentAttemptCount:       tf.attemptCount,
-		instrumentGFELatencies:       tf.gfeLatencies,
-		instrumentAFELatencies:       tf.afeLatencies,
-		instrumentGFEErrorCount:      tf.gfeErrorCount,
-		instrumentAFEErrorCount:      tf.afeErrorCount,
+		sinks: tf.sinks,
 	}
 }
 
-// toOtelMetricAttrs:
-// - converts metric attributes values captured throughout the operation / attempt
-// to OpenTelemetry attributes format,
-// - combines these with common client attributes and returns
+// newBuiltinMetricsTracer returns nil when built-in metrics are disabled, so
+// that no operation state, tracer allocation, or clock read happens per call.
+func (tf *builtinMetricsTracerFactory) newBuiltinMetricsTracer(ctx context.Context) *builtinMetricsTracer {
+	if tf == nil || !tf.enabled {
+		return nil
+	}
+	tracer := tf.createBuiltinMetricsTracer(ctx)
+	return &tracer
+}
+
+// toOtelMetricAttrs converts per-operation and per-attempt metric attributes
+// to OpenTelemetry attribute values.
 func (mt *builtinMetricsTracer) toOtelMetricAttrs(metricName string) ([]attribute.KeyValue, error) {
 	if mt.currOp == nil || mt.currOp.currAttempt == nil {
 		return nil, fmt.Errorf("unable to create attributes list for unknown metric: %v", metricName)
@@ -648,13 +829,27 @@ func (mt *builtinMetricsTracer) toOtelMetricAttrs(metricName string) ([]attribut
 	}, nil
 }
 
+func (mt *builtinMetricsTracer) attributesForSink(metricName string, sink builtinMetricsSink) ([]attribute.KeyValue, error) {
+	attrs, err := mt.toOtelMetricAttrs(metricName)
+	if err != nil {
+		return nil, err
+	}
+	if sink.includeClientAttributes {
+		attrs = append(attrs, mt.clientAttributes...)
+	}
+	return attrs, nil
+}
+
 func (t *builtinMetricsTracer) recordGFELatency(latency time.Duration) {
-	if t.builtInEnabled {
-		attrs, err := t.toOtelMetricAttrs(metricNameGFELatencies)
+	if !t.builtInEnabled {
+		return
+	}
+	for _, sink := range t.sinks {
+		attrs, err := t.attributesForSink(metricNameGFELatencies, sink)
 		if err != nil {
-			return
+			continue
 		}
-		t.instrumentGFELatencies.Record(t.ctx, float64(latency.Milliseconds()), metric.WithAttributes(attrs...))
+		sink.gfeLatencies.Record(t.ctx, float64(latency.Milliseconds()), metric.WithAttributes(attrs...))
 	}
 }
 
@@ -662,30 +857,36 @@ func (t *builtinMetricsTracer) recordAFELatency(latency time.Duration) {
 	if !t.isAFEBuiltInMetricEnabled {
 		return
 	}
-	attrs, err := t.toOtelMetricAttrs(metricNameAFELatencies)
-	if err != nil {
-		return
+	for _, sink := range t.sinks {
+		attrs, err := t.attributesForSink(metricNameAFELatencies, sink)
+		if err != nil {
+			continue
+		}
+		sink.afeLatencies.Record(t.ctx, float64(latency.Milliseconds()), metric.WithAttributes(attrs...))
 	}
-	t.instrumentAFELatencies.Record(t.ctx, float64(latency.Milliseconds()), metric.WithAttributes(attrs...))
 }
 
 func (t *builtinMetricsTracer) recordGFEError() {
-	attrs, err := t.toOtelMetricAttrs(metricNameGFEConnectivityErrorCount)
-	if err != nil {
-		return
+	for _, sink := range t.sinks {
+		attrs, err := t.attributesForSink(metricNameGFEConnectivityErrorCount, sink)
+		if err != nil {
+			continue
+		}
+		sink.gfeErrorCount.Add(t.ctx, 1, metric.WithAttributes(attrs...))
 	}
-	t.instrumentGFEErrorCount.Add(t.ctx, 1, metric.WithAttributes(attrs...))
 }
 
 func (t *builtinMetricsTracer) recordAFEError() {
 	if !t.isAFEBuiltInMetricEnabled {
 		return
 	}
-	attrs, err := t.toOtelMetricAttrs(metricNameAFEConnectivityErrorCount)
-	if err != nil {
-		return
+	for _, sink := range t.sinks {
+		attrs, err := t.attributesForSink(metricNameAFEConnectivityErrorCount, sink)
+		if err != nil {
+			continue
+		}
+		sink.afeErrorCount.Add(t.ctx, 1, metric.WithAttributes(attrs...))
 	}
-	t.instrumentAFEErrorCount.Add(t.ctx, 1, metric.WithAttributes(attrs...))
 }
 
 // Convert error to grpc status error
@@ -710,19 +911,19 @@ func convertToGrpcStatusErr(err error) (codes.Code, error) {
 // Ignore errors seen while creating metric attributes since metric can still
 // be recorded with rest of the attributes
 func recordAttemptCompletion(mt *builtinMetricsTracer) {
-	if !mt.builtInEnabled {
+	if mt == nil || !mt.builtInEnabled {
 		return
 	}
 	// capture AFE metrics only if direct-path is enabled and used in current attempt
 	if mt.currOp.currAttempt.directPathUsed {
-		if dur, ok := mt.currOp.currAttempt.serverTimingMetrics[afeTimingHeader]; ok {
-			mt.recordAFELatency(dur)
+		if mt.currOp.currAttempt.serverTiming.HasAFELatency {
+			mt.recordAFELatency(mt.currOp.currAttempt.serverTiming.AFELatency())
 		} else {
 			mt.recordAFEError()
 		}
 	} else {
-		if dur, ok := mt.currOp.currAttempt.serverTimingMetrics[gfeTimingHeader]; ok {
-			mt.recordGFELatency(dur)
+		if mt.currOp.currAttempt.serverTiming.HasGFELatency {
+			mt.recordGFELatency(mt.currOp.currAttempt.serverTiming.GFELatency())
 		} else {
 			mt.recordGFEError()
 		}
@@ -732,44 +933,106 @@ func recordAttemptCompletion(mt *builtinMetricsTracer) {
 	elapsedTime := convertToMs(time.Since(mt.currOp.currAttempt.startTime))
 
 	// Record attempt_latencies
-	attemptLatAttrs, err := mt.toOtelMetricAttrs(metricNameAttemptLatencies)
-	if err != nil {
+	for _, sink := range mt.sinks {
+		attemptLatAttrs, err := mt.attributesForSink(metricNameAttemptLatencies, sink)
+		if err != nil {
+			continue
+		}
+		sink.attemptLatencies.Record(mt.ctx, elapsedTime, metric.WithAttributes(attemptLatAttrs...))
+	}
+}
+
+// streamOperationMetrics records the built-in metrics operation of a
+// resumable stream, such as the result stream of a query or the response
+// stream of a BatchWrite. The operation starts when the first stream is opened
+// and ends when finishOperation is called. Every stream that is opened or
+// resumed for it is an attempt of that operation.
+type streamOperationMetrics struct {
+	// meterTracerFactory creates mt when the first stream is opened. It is
+	// cleared then, so that each stream operation is recorded at most once.
+	meterTracerFactory *builtinMetricsTracerFactory
+	// mt records the built-in metrics operation of the stream. It is nil when
+	// built-in metrics are disabled and after the operation ended.
+	mt *builtinMetricsTracer
+}
+
+// startAttempt starts a built-in metrics attempt for a new stream. The first
+// attempt also starts the operation.
+func (m *streamOperationMetrics) startAttempt(ctx context.Context) {
+	if m.meterTracerFactory != nil {
+		m.mt = m.meterTracerFactory.newBuiltinMetricsTracer(ctx)
+		m.meterTracerFactory = nil
+	}
+	if m.mt == nil {
 		return
 	}
-	mt.instrumentAttemptLatencies.Record(mt.ctx, elapsedTime, metric.WithAttributes(attemptLatAttrs...))
+	m.mt.currOp.incrementAttemptCount()
+	m.mt.currOp.currAttempt = &attemptTracer{
+		startTime: time.Now(),
+	}
+}
+
+// endAttempt records the end of the current attempt with the given status. An
+// attempt that already has a status has been recorded before.
+func (m *streamOperationMetrics) endAttempt(code codes.Code) {
+	if m.mt == nil || m.mt.currOp.currAttempt == nil || m.mt.currOp.currAttempt.status != "" {
+		return
+	}
+	m.mt.currOp.currAttempt.setStatus(code.String())
+	if !m.mt.currOp.currAttempt.rpcStarted {
+		// The attempt failed before its RPC was started, so it is not
+		// recorded or counted.
+		m.mt.currOp.attemptCount--
+		return
+	}
+	recordAttemptCompletion(m.mt)
+}
+
+// finishOperation records the end of the operation with the given status,
+// ending the current attempt with the same status if it is still in progress.
+// Later calls do nothing.
+func (m *streamOperationMetrics) finishOperation(code codes.Code) {
+	mt := m.mt
+	if mt == nil {
+		return
+	}
+	m.endAttempt(code)
+	m.mt = nil
+	// The method is empty if no RPC was ever sent.
+	if mt.method == "" {
+		return
+	}
+	mt.currOp.setStatus(code.String())
+	recordOperationCompletion(mt)
 }
 
 // recordOperationCompletion records as many operation specific metrics as it can
 // Ignores error seen while creating metric attributes since metric can still
 // be recorded with rest of the attributes
 func recordOperationCompletion(mt *builtinMetricsTracer) {
-	if !mt.builtInEnabled {
+	if mt == nil || !mt.builtInEnabled {
 		return
 	}
 
 	// Calculate elapsed time
 	elapsedTimeMs := convertToMs(time.Since(mt.currOp.startTime))
 
-	// Record operation_count
-	opCntAttrs, err := mt.toOtelMetricAttrs(metricNameOperationCount)
-	if err != nil {
-		return
-	}
-	mt.instrumentOperationCount.Add(mt.ctx, 1, metric.WithAttributes(opCntAttrs...))
+	for _, sink := range mt.sinks {
+		opCntAttrs, err := mt.attributesForSink(metricNameOperationCount, sink)
+		if err == nil {
+			sink.operationCount.Add(mt.ctx, 1, metric.WithAttributes(opCntAttrs...))
+		}
 
-	// Record operation_latencies
-	opLatAttrs, err := mt.toOtelMetricAttrs(metricNameOperationLatencies)
-	if err != nil {
-		return
-	}
-	mt.instrumentOperationLatencies.Record(mt.ctx, elapsedTimeMs, metric.WithAttributes(opLatAttrs...))
+		opLatAttrs, err := mt.attributesForSink(metricNameOperationLatencies, sink)
+		if err == nil {
+			sink.operationLatencies.Record(mt.ctx, elapsedTimeMs, metric.WithAttributes(opLatAttrs...))
+		}
 
-	// Record attempt_count
-	attemptCntAttrs, err := mt.toOtelMetricAttrs(metricNameAttemptCount)
-	if err != nil {
-		return
+		attemptCntAttrs, err := mt.attributesForSink(metricNameAttemptCount, sink)
+		if err == nil {
+			sink.attemptCount.Add(mt.ctx, mt.currOp.attemptCount, metric.WithAttributes(attemptCntAttrs...))
+		}
 	}
-	mt.instrumentAttemptCount.Add(mt.ctx, mt.currOp.attemptCount, metric.WithAttributes(attemptCntAttrs...))
 }
 
 func convertToMs(d time.Duration) float64 {

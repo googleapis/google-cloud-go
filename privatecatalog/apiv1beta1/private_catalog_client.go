@@ -252,6 +252,37 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.SearchProducts = append(client.CallOptions.SearchProducts, gax.WithClientMetrics(metrics))
 		client.CallOptions.SearchVersions = append(client.CallOptions.SearchVersions, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "cloudprivatecatalog",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/privatecatalog/apiv1beta1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "cloudprivatecatalog.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.SearchCatalogs = append(client.CallOptions.SearchCatalogs, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchProducts = append(client.CallOptions.SearchProducts, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchVersions = append(client.CallOptions.SearchVersions, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "cloudprivatecatalog",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/privatecatalog/apiv1beta1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "cloudprivatecatalog.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.SearchCatalogs = append(client.CallOptions.SearchCatalogs, gax.WithClientLogging(logging))
+		client.CallOptions.SearchProducts = append(client.CallOptions.SearchProducts, gax.WithClientLogging(logging))
+		client.CallOptions.SearchVersions = append(client.CallOptions.SearchVersions, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -340,11 +371,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -361,12 +392,44 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.SearchCatalogs = append(callOpts.SearchCatalogs, gax.WithClientMetrics(metrics))
-		callOpts.SearchProducts = append(callOpts.SearchProducts, gax.WithClientMetrics(metrics))
-		callOpts.SearchVersions = append(callOpts.SearchVersions, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchCatalogs = append(client.CallOptions.SearchCatalogs, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchProducts = append(client.CallOptions.SearchProducts, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchVersions = append(client.CallOptions.SearchVersions, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "cloudprivatecatalog",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/privatecatalog/apiv1beta1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "cloudprivatecatalog.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.SearchCatalogs = append(client.CallOptions.SearchCatalogs, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchProducts = append(client.CallOptions.SearchProducts, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchVersions = append(client.CallOptions.SearchVersions, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "cloudprivatecatalog",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/privatecatalog/apiv1beta1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "cloudprivatecatalog.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.SearchCatalogs = append(client.CallOptions.SearchCatalogs, gax.WithClientLogging(logging))
+		client.CallOptions.SearchProducts = append(client.CallOptions.SearchProducts, gax.WithClientLogging(logging))
+		client.CallOptions.SearchVersions = append(client.CallOptions.SearchVersions, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -556,6 +619,11 @@ func (c *gRPCClient) SearchVersions(ctx context.Context, req *privatecatalogpb.S
 // SearchCatalogs search Catalog resources that consumers have access to, within the
 // scope of the consumer cloud resource hierarchy context.
 func (c *restClient) SearchCatalogs(ctx context.Context, req *privatecatalogpb.SearchCatalogsRequest, opts ...gax.CallOption) *CatalogIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.privatecatalog.v1beta1.PrivateCatalog/SearchCatalogs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{resource=projects/*}/catalogs:search")
+	}
+	opts = append((*c.CallOptions).SearchCatalogs[0:len((*c.CallOptions).SearchCatalogs):len((*c.CallOptions).SearchCatalogs)], opts...)
 	it := &CatalogIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -571,6 +639,11 @@ func (c *restClient) SearchCatalogs(ctx context.Context, req *privatecatalogpb.S
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetResource(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta1/%v/catalogs:search", req.GetResource())
@@ -590,7 +663,10 @@ func (c *restClient) SearchCatalogs(ctx context.Context, req *privatecatalogpb.S
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "resource", url.QueryEscape(req.GetResource()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -600,6 +676,7 @@ func (c *restClient) SearchCatalogs(ctx context.Context, req *privatecatalogpb.S
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SearchCatalogs")
@@ -638,6 +715,11 @@ func (c *restClient) SearchCatalogs(ctx context.Context, req *privatecatalogpb.S
 // SearchProducts search Product resources that consumers have access to, within the
 // scope of the consumer cloud resource hierarchy context.
 func (c *restClient) SearchProducts(ctx context.Context, req *privatecatalogpb.SearchProductsRequest, opts ...gax.CallOption) *ProductIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.privatecatalog.v1beta1.PrivateCatalog/SearchProducts")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{resource=projects/*}/products:search")
+	}
+	opts = append((*c.CallOptions).SearchProducts[0:len((*c.CallOptions).SearchProducts):len((*c.CallOptions).SearchProducts)], opts...)
 	it := &ProductIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -653,6 +735,11 @@ func (c *restClient) SearchProducts(ctx context.Context, req *privatecatalogpb.S
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetResource(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta1/%v/products:search", req.GetResource())
@@ -672,7 +759,10 @@ func (c *restClient) SearchProducts(ctx context.Context, req *privatecatalogpb.S
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "resource", url.QueryEscape(req.GetResource()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -682,6 +772,7 @@ func (c *restClient) SearchProducts(ctx context.Context, req *privatecatalogpb.S
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SearchProducts")
@@ -720,6 +811,11 @@ func (c *restClient) SearchProducts(ctx context.Context, req *privatecatalogpb.S
 // SearchVersions search Version resources that consumers have access to, within the
 // scope of the consumer cloud resource hierarchy context.
 func (c *restClient) SearchVersions(ctx context.Context, req *privatecatalogpb.SearchVersionsRequest, opts ...gax.CallOption) *VersionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.privatecatalog.v1beta1.PrivateCatalog/SearchVersions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{resource=projects/*}/versions:search")
+	}
+	opts = append((*c.CallOptions).SearchVersions[0:len((*c.CallOptions).SearchVersions):len((*c.CallOptions).SearchVersions)], opts...)
 	it := &VersionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -737,6 +833,11 @@ func (c *restClient) SearchVersions(ctx context.Context, req *privatecatalogpb.S
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetResource(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1beta1/%v/versions:search", req.GetResource())
 
 		params := url.Values{}
@@ -752,7 +853,10 @@ func (c *restClient) SearchVersions(ctx context.Context, req *privatecatalogpb.S
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "resource", url.QueryEscape(req.GetResource()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -762,6 +866,7 @@ func (c *restClient) SearchVersions(ctx context.Context, req *privatecatalogpb.S
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SearchVersions")

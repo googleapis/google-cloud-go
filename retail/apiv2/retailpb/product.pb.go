@@ -265,6 +265,7 @@ type Product struct {
 	// belonging to several parallel categories. Strongly recommended using the
 	// full path for better search / recommendation quality.
 	//
+	//
 	// To represent full path of category, use '>' sign to separate different
 	// hierarchies. If '>' is part of the category name, replace it with
 	// other character(s).
@@ -274,10 +275,10 @@ type Product struct {
 	// ["Sports & Fitness" -> "Athletic Clothing" -> "Shoes"], it could be
 	// represented as:
 	//
-	//	"categories": [
-	//	  "Shoes & Accessories > Shoes",
-	//	  "Sports & Fitness > Athletic Clothing > Shoes"
-	//	]
+	//      "categories": [
+	//        "Shoes & Accessories > Shoes",
+	//        "Sports & Fitness > Athletic Clothing > Shoes"
+	//      ]
 	//
 	// Must be set for [Type.PRIMARY][google.cloud.retail.v2.Product.Type.PRIMARY]
 	// [Product][google.cloud.retail.v2.Product] otherwise an INVALID_ARGUMENT
@@ -355,16 +356,16 @@ type Product struct {
 	// This field needs to pass all below criteria, otherwise an INVALID_ARGUMENT
 	// error is returned:
 	//
-	//   - Max entries count: 200.
-	//   - The key must be a UTF-8 encoded string with a length limit of 128
-	//     characters.
-	//   - For indexable attribute, the key must match the pattern:
-	//     `[a-zA-Z0-9][a-zA-Z0-9_]*`. For example, `key0LikeThis` or
-	//     `KEY_1_LIKE_THIS`.
-	//   - For text attributes, at most 400 values are allowed. Empty values are not
-	//     allowed. Each value must be a non-empty UTF-8 encoded string with a
-	//     length limit of 256 characters.
-	//   - For number attributes, at most 400 values are allowed.
+	// * Max entries count: 200.
+	// * The key must be a UTF-8 encoded string with a length limit of 128
+	//   characters.
+	// * For indexable attribute, the key must match the pattern:
+	//   `[a-zA-Z0-9][a-zA-Z0-9_]*`. For example, `key0LikeThis` or
+	//   `KEY_1_LIKE_THIS`.
+	// * For text attributes, at most 400 values are allowed. Empty values are not
+	//   allowed. Each value must be a non-empty UTF-8 encoded string with a
+	//   length limit of 256 characters.
+	// * For number attributes, at most 400 values are allowed.
 	Attributes map[string]*CustomAttribute `protobuf:"bytes,12,rep,name=attributes,proto3" json:"attributes,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Custom tags associated with the product.
 	//
@@ -888,17 +889,15 @@ type Product_ExpireTime struct {
 	//
 	// * If the [Product][google.cloud.retail.v2.Product] is already expired
 	// when it is uploaded, this product
-	//
-	//	is not indexed for search.
+	//   is not indexed for search.
 	//
 	// * If the [Product][google.cloud.retail.v2.Product] is not expired when it
 	// is uploaded, only the
-	//
-	//	[Type.PRIMARY][google.cloud.retail.v2.Product.Type.PRIMARY]'s and
-	//	[Type.COLLECTION][google.cloud.retail.v2.Product.Type.COLLECTION]'s
-	//	expireTime is respected, and
-	//	[Type.VARIANT][google.cloud.retail.v2.Product.Type.VARIANT]'s
-	//	expireTime is not used.
+	//   [Type.PRIMARY][google.cloud.retail.v2.Product.Type.PRIMARY]'s and
+	//   [Type.COLLECTION][google.cloud.retail.v2.Product.Type.COLLECTION]'s
+	//   expireTime is respected, and
+	//   [Type.VARIANT][google.cloud.retail.v2.Product.Type.VARIANT]'s
+	//   expireTime is not used.
 	//
 	// In general, we suggest the users to delete the stale
 	// products explicitly, instead of using this field to determine staleness.
@@ -947,21 +946,21 @@ var File_google_cloud_retail_v2_product_proto protoreflect.FileDescriptor
 
 const file_google_cloud_retail_v2_product_proto_rawDesc = "" +
 	"\n" +
-	"$google/cloud/retail/v2/product.proto\x12\x16google.cloud.retail.v2\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a#google/cloud/retail/v2/common.proto\x1a&google/cloud/retail/v2/promotion.proto\x1a\x1egoogle/protobuf/duration.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1egoogle/protobuf/wrappers.proto\"\xe3\x10\n" +
+	"$google/cloud/retail/v2/product.proto\x12\x16google.cloud.retail.v2\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a#google/cloud/retail/v2/common.proto\x1a&google/cloud/retail/v2/promotion.proto\x1a\x1egoogle/protobuf/duration.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1egoogle/protobuf/wrappers.proto\"\xea\x10\n" +
 	"\aProduct\x12=\n" +
 	"\vexpire_time\x18\x10 \x01(\v2\x1a.google.protobuf.TimestampH\x00R\n" +
-	"expireTime\x122\n" +
-	"\x03ttl\x18\x11 \x01(\v2\x19.google.protobuf.DurationB\x03\xe0A\x04H\x00R\x03ttl\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x05R\x04name\x12\x13\n" +
-	"\x02id\x18\x02 \x01(\tB\x03\xe0A\x05R\x02id\x12=\n" +
-	"\x04type\x18\x03 \x01(\x0e2$.google.cloud.retail.v2.Product.TypeB\x03\xe0A\x05R\x04type\x12,\n" +
+	"expireTime\x123\n" +
+	"\x03ttl\x18\x11 \x01(\v2\x19.google.protobuf.DurationB\x04\xe2A\x01\x04H\x00R\x03ttl\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x05R\x04name\x12\x14\n" +
+	"\x02id\x18\x02 \x01(\tB\x04\xe2A\x01\x05R\x02id\x12>\n" +
+	"\x04type\x18\x03 \x01(\x0e2$.google.cloud.retail.v2.Product.TypeB\x04\xe2A\x01\x05R\x04type\x12,\n" +
 	"\x12primary_product_id\x18\x04 \x01(\tR\x10primaryProductId\x122\n" +
 	"\x15collection_member_ids\x18\x05 \x03(\tR\x13collectionMemberIds\x12\x12\n" +
 	"\x04gtin\x18\x06 \x01(\tR\x04gtin\x12\x1e\n" +
 	"\n" +
 	"categories\x18\a \x03(\tR\n" +
-	"categories\x12\x19\n" +
-	"\x05title\x18\b \x01(\tB\x03\xe0A\x02R\x05title\x12\x16\n" +
+	"categories\x12\x1a\n" +
+	"\x05title\x18\b \x01(\tB\x04\xe2A\x01\x02R\x05title\x12\x16\n" +
 	"\x06brands\x18\t \x03(\tR\x06brands\x12 \n" +
 	"\vdescription\x18\n" +
 	" \x01(\tR\vdescription\x12#\n" +
@@ -992,9 +991,9 @@ const file_google_cloud_retail_v2_product_proto_rawDesc = "" +
 	"promotions\x18\" \x03(\v2!.google.cloud.retail.v2.PromotionR\n" +
 	"promotions\x12=\n" +
 	"\fpublish_time\x18! \x01(\v2\x1a.google.protobuf.TimestampR\vpublishTime\x12M\n" +
-	"\x12retrievable_fields\x18\x1e \x01(\v2\x1a.google.protobuf.FieldMaskB\x02\x18\x01R\x11retrievableFields\x12@\n" +
-	"\bvariants\x18\x1f \x03(\v2\x1f.google.cloud.retail.v2.ProductB\x03\xe0A\x03R\bvariants\x12X\n" +
-	"\x11local_inventories\x18# \x03(\v2&.google.cloud.retail.v2.LocalInventoryB\x03\xe0A\x03R\x10localInventories\x1af\n" +
+	"\x12retrievable_fields\x18\x1e \x01(\v2\x1a.google.protobuf.FieldMaskB\x02\x18\x01R\x11retrievableFields\x12A\n" +
+	"\bvariants\x18\x1f \x03(\v2\x1f.google.cloud.retail.v2.ProductB\x04\xe2A\x01\x03R\bvariants\x12Y\n" +
+	"\x11local_inventories\x18# \x03(\v2&.google.cloud.retail.v2.LocalInventoryB\x04\xe2A\x01\x03R\x10localInventories\x1af\n" +
 	"\x0fAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12=\n" +
 	"\x05value\x18\x02 \x01(\v2'.google.cloud.retail.v2.CustomAttributeR\x05value:\x028\x01\"F\n" +

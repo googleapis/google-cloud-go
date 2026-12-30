@@ -47,24 +47,24 @@ type ListChangelogsRequest struct {
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// The filter string. Supports filter by user_email, resource, type and
 	// create_time. Some examples:
-	//  1. By user email:
-	//     user_email = "someone@google.com"
-	//  2. By resource name:
-	//     resource = "projects/123/locations/global/agents/456/flows/789"
-	//  3. By resource display name:
-	//     display_name = "my agent"
-	//  4. By action:
-	//     action = "Create"
-	//  5. By type:
-	//     type = "flows"
-	//  6. By create time. Currently predicates on `create_time` and
-	//     `create_time_epoch_seconds` are supported:
-	//     create_time_epoch_seconds > 1551790877 AND create_time <=
-	//     2017-01-15T01:30:15.01Z
-	//  7. Combination of above filters:
-	//     resource = "projects/123/locations/global/agents/456/flows/789"
-	//     AND user_email = "someone@google.com"
-	//     AND create_time <= 2017-01-15T01:30:15.01Z
+	//   1. By user email:
+	//        user_email = "someone@google.com"
+	//   2. By resource name:
+	//        resource = "projects/123/locations/global/agents/456/flows/789"
+	//   3. By resource display name:
+	//        display_name = "my agent"
+	//   4. By action:
+	//        action = "Create"
+	//   5. By type:
+	//        type = "flows"
+	//   6. By create time. Currently predicates on `create_time` and
+	//      `create_time_epoch_seconds` are supported:
+	//        create_time_epoch_seconds > 1551790877 AND create_time <=
+	//        2017-01-15T01:30:15.01Z
+	//   7. Combination of above filters:
+	//        resource = "projects/123/locations/global/agents/456/flows/789"
+	//          AND user_email = "someone@google.com"
+	//          AND create_time <= 2017-01-15T01:30:15.01Z
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// The maximum number of items to return in a single page. By default 100 and
 	// at most 1000.
@@ -356,9 +356,9 @@ var File_google_cloud_dialogflow_cx_v3_changelog_proto protoreflect.FileDescript
 
 const file_google_cloud_dialogflow_cx_v3_changelog_proto_rawDesc = "" +
 	"\n" +
-	"-google/cloud/dialogflow/cx/v3/changelog.proto\x12\x1dgoogle.cloud.dialogflow.cx.v3\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xb0\x01\n" +
-	"\x15ListChangelogsRequest\x12C\n" +
-	"\x06parent\x18\x01 \x01(\tB+\xe0A\x02\xfaA%\x12#dialogflow.googleapis.com/ChangelogR\x06parent\x12\x16\n" +
+	"-google/cloud/dialogflow/cx/v3/changelog.proto\x12\x1dgoogle.cloud.dialogflow.cx.v3\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xb1\x01\n" +
+	"\x15ListChangelogsRequest\x12D\n" +
+	"\x06parent\x18\x01 \x01(\tB,\xe2A\x01\x02\xfaA%\x12#dialogflow.googleapis.com/ChangelogR\x06parent\x12\x16\n" +
 	"\x06filter\x18\x02 \x01(\tR\x06filter\x12\x1b\n" +
 	"\tpage_size\x18\x03 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
@@ -367,9 +367,9 @@ const file_google_cloud_dialogflow_cx_v3_changelog_proto_rawDesc = "" +
 	"\n" +
 	"changelogs\x18\x01 \x03(\v2(.google.cloud.dialogflow.cx.v3.ChangelogR\n" +
 	"changelogs\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"V\n" +
-	"\x13GetChangelogRequest\x12?\n" +
-	"\x04name\x18\x01 \x01(\tB+\xe0A\x02\xfaA%\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"W\n" +
+	"\x13GetChangelogRequest\x12@\n" +
+	"\x04name\x18\x01 \x01(\tB,\xe2A\x01\x02\xfaA%\n" +
 	"#dialogflow.googleapis.com/ChangelogR\x04name\"\x84\x03\n" +
 	"\tChangelog\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1d\n" +

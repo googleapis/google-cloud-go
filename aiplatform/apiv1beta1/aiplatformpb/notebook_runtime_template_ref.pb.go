@@ -87,9 +87,9 @@ var File_google_cloud_aiplatform_v1beta1_notebook_runtime_template_ref_proto pro
 
 const file_google_cloud_aiplatform_v1beta1_notebook_runtime_template_ref_proto_rawDesc = "" +
 	"\n" +
-	"Cgoogle/cloud/aiplatform/v1beta1/notebook_runtime_template_ref.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\"\x93\x01\n" +
-	"\x1aNotebookRuntimeTemplateRef\x12u\n" +
-	"\x19notebook_runtime_template\x18\x01 \x01(\tB9\xe0A\x05\xfaA3\n" +
+	"Cgoogle/cloud/aiplatform/v1beta1/notebook_runtime_template_ref.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\"\x94\x01\n" +
+	"\x1aNotebookRuntimeTemplateRef\x12v\n" +
+	"\x19notebook_runtime_template\x18\x01 \x01(\tB:\xe2A\x01\x05\xfaA3\n" +
 	"1aiplatform.googleapis.com/NotebookRuntimeTemplateR\x17notebookRuntimeTemplateB\xf6\x01\n" +
 	"#com.google.cloud.aiplatform.v1beta1B\x1fNotebookRuntimeTemplateRefProtoP\x01ZCcloud.google.com/go/aiplatform/apiv1beta1/aiplatformpb;aiplatformpb\xaa\x02\x1fGoogle.Cloud.AIPlatform.V1Beta1\xca\x02\x1fGoogle\\Cloud\\AIPlatform\\V1beta1\xea\x02\"Google::Cloud::AIPlatform::V1beta1b\x06proto3"
 

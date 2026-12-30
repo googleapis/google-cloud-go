@@ -23,6 +23,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"os"
 
 	"cloud.google.com/go/agentplatform/internal"
 	"google.golang.org/genai"
@@ -30,9 +31,13 @@ import (
 
 type clientAgentEngines struct {
 	AgentEngines
-	Memories  *clientMemories
 	Sessions  *clientSessions
-	Sandboxes *Sandboxes
+	Sandboxes *clientSandboxes
+}
+
+type clientMemoryBanks struct {
+	MemoryBanks
+	Memories *clientMemories
 }
 
 type clientMemories struct {
@@ -45,9 +50,16 @@ type clientSessions struct {
 	Events *SessionEvents
 }
 
+type clientSandboxes struct {
+	Sandboxes
+	Templates *SandboxTemplates
+	Snapshots *SandboxSnapshots
+}
+
 // A Client is a Google Vertex AI client.
 type Client struct {
 	AgentEngines *clientAgentEngines
+	MemoryBanks  *clientMemoryBanks
 }
 
 // NewClient creates a new Google Vertex AI client and configures the the GenAI components.
@@ -72,18 +84,40 @@ func NewClient(ctx context.Context, cc *genai.ClientConfig) (*Client, error) {
 	if ac.ClientConfig().Backend != genai.BackendVertexAI {
 		return nil, fmt.Errorf("only Vertex AI backend is supported")
 	}
+	if universeDomain := os.Getenv("GOOGLE_CLOUD_UNIVERSE_DOMAIN"); universeDomain != "" && universeDomain != "googleapis.com" {
+		if config.HTTPOptions.BaseURL == vertexBaseURL(config.Location, config.APIKey, "googleapis.com") {
+			config.HTTPOptions.BaseURL = vertexBaseURL(config.Location, config.APIKey, universeDomain)
+		}
+	}
 	return &Client{
 		AgentEngines: &clientAgentEngines{
 			AgentEngines: AgentEngines{apiClient: ac},
-			Memories: &clientMemories{
-				Memories:  Memories{apiClient: ac},
-				Revisions: &MemoryRevisions{apiClient: ac},
-			},
 			Sessions: &clientSessions{
 				Sessions: Sessions{apiClient: ac},
 				Events:   &SessionEvents{apiClient: ac},
 			},
-			Sandboxes: &Sandboxes{apiClient: ac},
+			Sandboxes: &clientSandboxes{
+				Sandboxes: Sandboxes{apiClient: ac},
+				Templates: &SandboxTemplates{apiClient: ac},
+				Snapshots: &SandboxSnapshots{apiClient: ac},
+			},
+		},
+		MemoryBanks: &clientMemoryBanks{
+			MemoryBanks: MemoryBanks{apiClient: ac},
+			Memories: &clientMemories{
+				Memories:  Memories{apiClient: ac},
+				Revisions: &MemoryRevisions{apiClient: ac},
+			},
 		},
 	}, nil
+}
+
+func vertexBaseURL(location, apiKey, universeDomain string) string {
+	if location == "global" || apiKey != "" {
+		return fmt.Sprintf("https://aiplatform.%s/", universeDomain)
+	}
+	if location == "us" || location == "eu" {
+		return fmt.Sprintf("https://aiplatform.%s.rep.%s/", location, universeDomain)
+	}
+	return fmt.Sprintf("https://%s-aiplatform.%s/", location, universeDomain)
 }

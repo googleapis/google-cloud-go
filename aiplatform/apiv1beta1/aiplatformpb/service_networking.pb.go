@@ -480,35 +480,35 @@ var File_google_cloud_aiplatform_v1beta1_service_networking_proto protoreflect.F
 
 const file_google_cloud_aiplatform_v1beta1_service_networking_proto_rawDesc = "" +
 	"\n" +
-	"8google/cloud/aiplatform/v1beta1/service_networking.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\"\xa4\x02\n" +
-	"\x13PSCAutomationConfig\x12\"\n" +
+	"8google/cloud/aiplatform/v1beta1/service_networking.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\"\xaa\x02\n" +
+	"\x13PSCAutomationConfig\x12#\n" +
 	"\n" +
-	"project_id\x18\x01 \x01(\tB\x03\xe0A\x02R\tprojectId\x12\x1d\n" +
-	"\anetwork\x18\x02 \x01(\tB\x03\xe0A\x02R\anetwork\x12\"\n" +
+	"project_id\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\tprojectId\x12\x1e\n" +
+	"\anetwork\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\anetwork\x12#\n" +
 	"\n" +
-	"ip_address\x18\x03 \x01(\tB\x03\xe0A\x03R\tipAddress\x12,\n" +
-	"\x0fforwarding_rule\x18\x04 \x01(\tB\x03\xe0A\x03R\x0eforwardingRule\x12N\n" +
-	"\x05state\x18\x05 \x01(\x0e23.google.cloud.aiplatform.v1beta1.PSCAutomationStateB\x03\xe0A\x03R\x05state\x12(\n" +
-	"\rerror_message\x18\x06 \x01(\tB\x03\xe0A\x03R\ferrorMessage\"\x90\x03\n" +
-	"\x1bPrivateServiceConnectConfig\x12H\n" +
-	"\x1eenable_private_service_connect\x18\x01 \x01(\bB\x03\xe0A\x02R\x1benablePrivateServiceConnect\x12+\n" +
-	"\x11project_allowlist\x18\x02 \x03(\tR\x10projectAllowlist\x12o\n" +
-	"\x16psc_automation_configs\x18\x03 \x03(\v24.google.cloud.aiplatform.v1beta1.PSCAutomationConfigB\x03\xe0A\x01R\x14pscAutomationConfigs\x12U\n" +
-	"%enable_secure_private_service_connect\x18\x04 \x01(\bB\x03\xe0A\x01R!enableSecurePrivateServiceConnect\x122\n" +
-	"\x12service_attachment\x18\x05 \x01(\tB\x03\xe0A\x03R\x11serviceAttachment\"u\n" +
+	"ip_address\x18\x03 \x01(\tB\x04\xe2A\x01\x03R\tipAddress\x12-\n" +
+	"\x0fforwarding_rule\x18\x04 \x01(\tB\x04\xe2A\x01\x03R\x0eforwardingRule\x12O\n" +
+	"\x05state\x18\x05 \x01(\x0e23.google.cloud.aiplatform.v1beta1.PSCAutomationStateB\x04\xe2A\x01\x03R\x05state\x12)\n" +
+	"\rerror_message\x18\x06 \x01(\tB\x04\xe2A\x01\x03R\ferrorMessage\"\x94\x03\n" +
+	"\x1bPrivateServiceConnectConfig\x12I\n" +
+	"\x1eenable_private_service_connect\x18\x01 \x01(\bB\x04\xe2A\x01\x02R\x1benablePrivateServiceConnect\x12+\n" +
+	"\x11project_allowlist\x18\x02 \x03(\tR\x10projectAllowlist\x12p\n" +
+	"\x16psc_automation_configs\x18\x03 \x03(\v24.google.cloud.aiplatform.v1beta1.PSCAutomationConfigB\x04\xe2A\x01\x01R\x14pscAutomationConfigs\x12V\n" +
+	"%enable_secure_private_service_connect\x18\x04 \x01(\bB\x04\xe2A\x01\x01R!enableSecurePrivateServiceConnect\x123\n" +
+	"\x12service_attachment\x18\x05 \x01(\tB\x04\xe2A\x01\x03R\x11serviceAttachment\"u\n" +
 	"\x15PscAutomatedEndpoints\x12\x1d\n" +
 	"\n" +
 	"project_id\x18\x01 \x01(\tR\tprojectId\x12\x18\n" +
 	"\anetwork\x18\x02 \x01(\tR\anetwork\x12#\n" +
-	"\rmatch_address\x18\x03 \x01(\tR\fmatchAddress\"\xdd\x01\n" +
-	"\x12PscInterfaceConfig\x12_\n" +
-	"\x12network_attachment\x18\x01 \x01(\tB0\xe0A\x01\xfaA*\n" +
-	"(compute.googleapis.com/NetworkAttachmentR\x11networkAttachment\x12f\n" +
-	"\x13dns_peering_configs\x18\x02 \x03(\v21.google.cloud.aiplatform.v1beta1.DnsPeeringConfigB\x03\xe0A\x01R\x11dnsPeeringConfigs\"\x87\x01\n" +
-	"\x10DnsPeeringConfig\x12\x1b\n" +
-	"\x06domain\x18\x01 \x01(\tB\x03\xe0A\x02R\x06domain\x12*\n" +
-	"\x0etarget_project\x18\x02 \x01(\tB\x03\xe0A\x02R\rtargetProject\x12*\n" +
-	"\x0etarget_network\x18\x03 \x01(\tB\x03\xe0A\x02R\rtargetNetwork*\x80\x01\n" +
+	"\rmatch_address\x18\x03 \x01(\tR\fmatchAddress\"\xdf\x01\n" +
+	"\x12PscInterfaceConfig\x12`\n" +
+	"\x12network_attachment\x18\x01 \x01(\tB1\xe2A\x01\x01\xfaA*\n" +
+	"(compute.googleapis.com/NetworkAttachmentR\x11networkAttachment\x12g\n" +
+	"\x13dns_peering_configs\x18\x02 \x03(\v21.google.cloud.aiplatform.v1beta1.DnsPeeringConfigB\x04\xe2A\x01\x01R\x11dnsPeeringConfigs\"\x8a\x01\n" +
+	"\x10DnsPeeringConfig\x12\x1c\n" +
+	"\x06domain\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x06domain\x12+\n" +
+	"\x0etarget_project\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\rtargetProject\x12+\n" +
+	"\x0etarget_network\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\rtargetNetwork*\x80\x01\n" +
 	"\x12PSCAutomationState\x12$\n" +
 	" PSC_AUTOMATION_STATE_UNSPECIFIED\x10\x00\x12#\n" +
 	"\x1fPSC_AUTOMATION_STATE_SUCCESSFUL\x10\x01\x12\x1f\n" +

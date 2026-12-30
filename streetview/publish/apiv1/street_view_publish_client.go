@@ -714,10 +714,67 @@ func NewStreetViewPublishClient(ctx context.Context, opts ...option.ClientOption
 		client.CallOptions.ListPhotoSequences = append(client.CallOptions.ListPhotoSequences, gax.WithClientMetrics(metrics))
 		client.CallOptions.DeletePhotoSequence = append(client.CallOptions.DeletePhotoSequence, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "streetviewpublish",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/streetview/publish/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "streetviewpublish.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.StartUpload = append(client.CallOptions.StartUpload, gax.WithClientTracing(tracing))
+		client.CallOptions.CreatePhoto = append(client.CallOptions.CreatePhoto, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPhoto = append(client.CallOptions.GetPhoto, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchGetPhotos = append(client.CallOptions.BatchGetPhotos, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPhotos = append(client.CallOptions.ListPhotos, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdatePhoto = append(client.CallOptions.UpdatePhoto, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchUpdatePhotos = append(client.CallOptions.BatchUpdatePhotos, gax.WithClientTracing(tracing))
+		client.CallOptions.DeletePhoto = append(client.CallOptions.DeletePhoto, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchDeletePhotos = append(client.CallOptions.BatchDeletePhotos, gax.WithClientTracing(tracing))
+		client.CallOptions.StartPhotoSequenceUpload = append(client.CallOptions.StartPhotoSequenceUpload, gax.WithClientTracing(tracing))
+		client.CallOptions.CreatePhotoSequence = append(client.CallOptions.CreatePhotoSequence, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPhotoSequence = append(client.CallOptions.GetPhotoSequence, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPhotoSequences = append(client.CallOptions.ListPhotoSequences, gax.WithClientTracing(tracing))
+		client.CallOptions.DeletePhotoSequence = append(client.CallOptions.DeletePhotoSequence, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "streetviewpublish",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/streetview/publish/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "streetviewpublish.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.StartUpload = append(client.CallOptions.StartUpload, gax.WithClientLogging(logging))
+		client.CallOptions.CreatePhoto = append(client.CallOptions.CreatePhoto, gax.WithClientLogging(logging))
+		client.CallOptions.GetPhoto = append(client.CallOptions.GetPhoto, gax.WithClientLogging(logging))
+		client.CallOptions.BatchGetPhotos = append(client.CallOptions.BatchGetPhotos, gax.WithClientLogging(logging))
+		client.CallOptions.ListPhotos = append(client.CallOptions.ListPhotos, gax.WithClientLogging(logging))
+		client.CallOptions.UpdatePhoto = append(client.CallOptions.UpdatePhoto, gax.WithClientLogging(logging))
+		client.CallOptions.BatchUpdatePhotos = append(client.CallOptions.BatchUpdatePhotos, gax.WithClientLogging(logging))
+		client.CallOptions.DeletePhoto = append(client.CallOptions.DeletePhoto, gax.WithClientLogging(logging))
+		client.CallOptions.BatchDeletePhotos = append(client.CallOptions.BatchDeletePhotos, gax.WithClientLogging(logging))
+		client.CallOptions.StartPhotoSequenceUpload = append(client.CallOptions.StartPhotoSequenceUpload, gax.WithClientLogging(logging))
+		client.CallOptions.CreatePhotoSequence = append(client.CallOptions.CreatePhotoSequence, gax.WithClientLogging(logging))
+		client.CallOptions.GetPhotoSequence = append(client.CallOptions.GetPhotoSequence, gax.WithClientLogging(logging))
+		client.CallOptions.ListPhotoSequences = append(client.CallOptions.ListPhotoSequences, gax.WithClientLogging(logging))
+		client.CallOptions.DeletePhotoSequence = append(client.CallOptions.DeletePhotoSequence, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -798,11 +855,11 @@ func NewStreetViewPublishRESTClient(ctx context.Context, opts ...option.ClientOp
 		return nil, err
 	}
 
-	callOpts := defaultStreetViewPublishRESTCallOptions()
+	client := StreetViewPublishClient{CallOptions: defaultStreetViewPublishRESTCallOptions()}
 	c := &streetViewPublishRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -819,25 +876,79 @@ func NewStreetViewPublishRESTClient(ctx context.Context, opts ...option.ClientOp
 			}),
 		)
 
-		callOpts.StartUpload = append(callOpts.StartUpload, gax.WithClientMetrics(metrics))
-		callOpts.CreatePhoto = append(callOpts.CreatePhoto, gax.WithClientMetrics(metrics))
-		callOpts.GetPhoto = append(callOpts.GetPhoto, gax.WithClientMetrics(metrics))
-		callOpts.BatchGetPhotos = append(callOpts.BatchGetPhotos, gax.WithClientMetrics(metrics))
-		callOpts.ListPhotos = append(callOpts.ListPhotos, gax.WithClientMetrics(metrics))
-		callOpts.UpdatePhoto = append(callOpts.UpdatePhoto, gax.WithClientMetrics(metrics))
-		callOpts.BatchUpdatePhotos = append(callOpts.BatchUpdatePhotos, gax.WithClientMetrics(metrics))
-		callOpts.DeletePhoto = append(callOpts.DeletePhoto, gax.WithClientMetrics(metrics))
-		callOpts.BatchDeletePhotos = append(callOpts.BatchDeletePhotos, gax.WithClientMetrics(metrics))
-		callOpts.StartPhotoSequenceUpload = append(callOpts.StartPhotoSequenceUpload, gax.WithClientMetrics(metrics))
-		callOpts.CreatePhotoSequence = append(callOpts.CreatePhotoSequence, gax.WithClientMetrics(metrics))
-		callOpts.GetPhotoSequence = append(callOpts.GetPhotoSequence, gax.WithClientMetrics(metrics))
-		callOpts.ListPhotoSequences = append(callOpts.ListPhotoSequences, gax.WithClientMetrics(metrics))
-		callOpts.DeletePhotoSequence = append(callOpts.DeletePhotoSequence, gax.WithClientMetrics(metrics))
+		client.CallOptions.StartUpload = append(client.CallOptions.StartUpload, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreatePhoto = append(client.CallOptions.CreatePhoto, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetPhoto = append(client.CallOptions.GetPhoto, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchGetPhotos = append(client.CallOptions.BatchGetPhotos, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListPhotos = append(client.CallOptions.ListPhotos, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdatePhoto = append(client.CallOptions.UpdatePhoto, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchUpdatePhotos = append(client.CallOptions.BatchUpdatePhotos, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeletePhoto = append(client.CallOptions.DeletePhoto, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchDeletePhotos = append(client.CallOptions.BatchDeletePhotos, gax.WithClientMetrics(metrics))
+		client.CallOptions.StartPhotoSequenceUpload = append(client.CallOptions.StartPhotoSequenceUpload, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreatePhotoSequence = append(client.CallOptions.CreatePhotoSequence, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetPhotoSequence = append(client.CallOptions.GetPhotoSequence, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListPhotoSequences = append(client.CallOptions.ListPhotoSequences, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeletePhotoSequence = append(client.CallOptions.DeletePhotoSequence, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "streetviewpublish",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/streetview/publish/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "streetviewpublish.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.StartUpload = append(client.CallOptions.StartUpload, gax.WithClientTracing(tracing))
+		client.CallOptions.CreatePhoto = append(client.CallOptions.CreatePhoto, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPhoto = append(client.CallOptions.GetPhoto, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchGetPhotos = append(client.CallOptions.BatchGetPhotos, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPhotos = append(client.CallOptions.ListPhotos, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdatePhoto = append(client.CallOptions.UpdatePhoto, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchUpdatePhotos = append(client.CallOptions.BatchUpdatePhotos, gax.WithClientTracing(tracing))
+		client.CallOptions.DeletePhoto = append(client.CallOptions.DeletePhoto, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchDeletePhotos = append(client.CallOptions.BatchDeletePhotos, gax.WithClientTracing(tracing))
+		client.CallOptions.StartPhotoSequenceUpload = append(client.CallOptions.StartPhotoSequenceUpload, gax.WithClientTracing(tracing))
+		client.CallOptions.CreatePhotoSequence = append(client.CallOptions.CreatePhotoSequence, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPhotoSequence = append(client.CallOptions.GetPhotoSequence, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPhotoSequences = append(client.CallOptions.ListPhotoSequences, gax.WithClientTracing(tracing))
+		client.CallOptions.DeletePhotoSequence = append(client.CallOptions.DeletePhotoSequence, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "streetviewpublish",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/streetview/publish/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "streetviewpublish.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.StartUpload = append(client.CallOptions.StartUpload, gax.WithClientLogging(logging))
+		client.CallOptions.CreatePhoto = append(client.CallOptions.CreatePhoto, gax.WithClientLogging(logging))
+		client.CallOptions.GetPhoto = append(client.CallOptions.GetPhoto, gax.WithClientLogging(logging))
+		client.CallOptions.BatchGetPhotos = append(client.CallOptions.BatchGetPhotos, gax.WithClientLogging(logging))
+		client.CallOptions.ListPhotos = append(client.CallOptions.ListPhotos, gax.WithClientLogging(logging))
+		client.CallOptions.UpdatePhoto = append(client.CallOptions.UpdatePhoto, gax.WithClientLogging(logging))
+		client.CallOptions.BatchUpdatePhotos = append(client.CallOptions.BatchUpdatePhotos, gax.WithClientLogging(logging))
+		client.CallOptions.DeletePhoto = append(client.CallOptions.DeletePhoto, gax.WithClientLogging(logging))
+		client.CallOptions.BatchDeletePhotos = append(client.CallOptions.BatchDeletePhotos, gax.WithClientLogging(logging))
+		client.CallOptions.StartPhotoSequenceUpload = append(client.CallOptions.StartPhotoSequenceUpload, gax.WithClientLogging(logging))
+		client.CallOptions.CreatePhotoSequence = append(client.CallOptions.CreatePhotoSequence, gax.WithClientLogging(logging))
+		client.CallOptions.GetPhotoSequence = append(client.CallOptions.GetPhotoSequence, gax.WithClientLogging(logging))
+		client.CallOptions.ListPhotoSequences = append(client.CallOptions.ListPhotoSequences, gax.WithClientLogging(logging))
+		client.CallOptions.DeletePhotoSequence = append(client.CallOptions.DeletePhotoSequence, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -845,7 +956,8 @@ func NewStreetViewPublishRESTClient(ctx context.Context, opts ...option.ClientOp
 	}
 	c.LROClient = &opClient
 
-	return &StreetViewPublishClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultStreetViewPublishRESTClientOptions() []option.ClientOption {
@@ -1388,6 +1500,11 @@ func (c *streetViewPublishRESTClient) GetPhoto(ctx context.Context, req *publish
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetPhotoId(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/photo/%v", req.GetPhotoId())
 
 	params := url.Values{}
@@ -1395,7 +1512,7 @@ func (c *streetViewPublishRESTClient) GetPhoto(ctx context.Context, req *publish
 	if req.GetLanguageCode() != "" {
 		params.Add("languageCode", fmt.Sprintf("%v", req.GetLanguageCode()))
 	}
-	params.Add("view", fmt.Sprintf("%v", req.GetView()))
+	params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 
 	baseUrl.RawQuery = params.Encode()
 
@@ -1473,7 +1590,7 @@ func (c *streetViewPublishRESTClient) BatchGetPhotos(ctx context.Context, req *p
 			params.Add("photoIds", fmt.Sprintf("%v", item))
 		}
 	}
-	params.Add("view", fmt.Sprintf("%v", req.GetView()))
+	params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 
 	baseUrl.RawQuery = params.Encode()
 
@@ -1521,6 +1638,11 @@ func (c *streetViewPublishRESTClient) BatchGetPhotos(ctx context.Context, req *p
 // Note: Recently created photos that are still
 // being indexed are not returned in the response.
 func (c *streetViewPublishRESTClient) ListPhotos(ctx context.Context, req *publishpb.ListPhotosRequest, opts ...gax.CallOption) *PhotoIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.streetview.publish.v1.StreetViewPublishService/ListPhotos")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/photos")
+	}
+	opts = append((*c.CallOptions).ListPhotos[0:len((*c.CallOptions).ListPhotos):len((*c.CallOptions).ListPhotos)], opts...)
 	it := &PhotoIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1554,7 +1676,7 @@ func (c *streetViewPublishRESTClient) ListPhotos(ctx context.Context, req *publi
 		if req.GetPageToken() != "" {
 			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
 		}
-		params.Add("view", fmt.Sprintf("%v", req.GetView()))
+		params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 
 		baseUrl.RawQuery = params.Encode()
 
@@ -1569,6 +1691,7 @@ func (c *streetViewPublishRESTClient) ListPhotos(ctx context.Context, req *publi
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListPhotos")
@@ -1637,6 +1760,11 @@ func (c *streetViewPublishRESTClient) UpdatePhoto(ctx context.Context, req *publ
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetPhoto().GetPhotoId().GetId(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/photo/%v", req.GetPhoto().GetPhotoId().GetId())
@@ -1797,6 +1925,11 @@ func (c *streetViewPublishRESTClient) DeletePhoto(ctx context.Context, req *publ
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetPhotoId(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/photo/%v", req.GetPhotoId())
 
 	params := url.Values{}
@@ -1814,6 +1947,7 @@ func (c *streetViewPublishRESTClient) DeletePhoto(ctx context.Context, req *publ
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.streetview.publish.v1.StreetViewPublishService/DeletePhoto")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/photo/{photo_id}")
 	}
+	opts = append((*c.CallOptions).DeletePhoto[0:len((*c.CallOptions).DeletePhoto):len((*c.CallOptions).DeletePhoto)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2003,7 +2137,7 @@ func (c *streetViewPublishRESTClient) CreatePhotoSequence(ctx context.Context, r
 
 	params := url.Values{}
 	params.Add("$alt", "json;enum-encoding=int")
-	params.Add("inputType", fmt.Sprintf("%v", req.GetInputType()))
+	params.Add("inputType", fmt.Sprintf("%v", int32(req.GetInputType())))
 
 	baseUrl.RawQuery = params.Encode()
 
@@ -2014,6 +2148,7 @@ func (c *streetViewPublishRESTClient) CreatePhotoSequence(ctx context.Context, r
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.streetview.publish.v1.StreetViewPublishService/CreatePhotoSequence")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/photoSequence")
 	}
+	opts = append((*c.CallOptions).CreatePhotoSequence[0:len((*c.CallOptions).CreatePhotoSequence):len((*c.CallOptions).CreatePhotoSequence)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2082,6 +2217,11 @@ func (c *streetViewPublishRESTClient) GetPhotoSequence(ctx context.Context, req 
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetSequenceId(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/photoSequence/%v", req.GetSequenceId())
 
 	params := url.Values{}
@@ -2090,7 +2230,7 @@ func (c *streetViewPublishRESTClient) GetPhotoSequence(ctx context.Context, req 
 		params.Add("filter", fmt.Sprintf("%v", req.GetFilter()))
 	}
 	if req.GetView() != 0 {
-		params.Add("view", fmt.Sprintf("%v", req.GetView()))
+		params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 	}
 
 	baseUrl.RawQuery = params.Encode()
@@ -2105,6 +2245,7 @@ func (c *streetViewPublishRESTClient) GetPhotoSequence(ctx context.Context, req 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.streetview.publish.v1.StreetViewPublishService/GetPhotoSequence")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/photoSequence/{sequence_id}")
 	}
+	opts = append((*c.CallOptions).GetPhotoSequence[0:len((*c.CallOptions).GetPhotoSequence):len((*c.CallOptions).GetPhotoSequence)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2146,6 +2287,11 @@ func (c *streetViewPublishRESTClient) GetPhotoSequence(ctx context.Context, req 
 // ListPhotoSequences lists all the PhotoSequences
 // that belong to the user, in descending CreatePhotoSequence timestamp order.
 func (c *streetViewPublishRESTClient) ListPhotoSequences(ctx context.Context, req *publishpb.ListPhotoSequencesRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.streetview.publish.v1.StreetViewPublishService/ListPhotoSequences")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/photoSequences")
+	}
+	opts = append((*c.CallOptions).ListPhotoSequences[0:len((*c.CallOptions).ListPhotoSequences):len((*c.CallOptions).ListPhotoSequences)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2190,6 +2336,7 @@ func (c *streetViewPublishRESTClient) ListPhotoSequences(ctx context.Context, re
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListPhotoSequences")
@@ -2243,6 +2390,11 @@ func (c *streetViewPublishRESTClient) DeletePhotoSequence(ctx context.Context, r
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetSequenceId(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/photoSequence/%v", req.GetSequenceId())
 
 	params := url.Values{}
@@ -2260,6 +2412,7 @@ func (c *streetViewPublishRESTClient) DeletePhotoSequence(ctx context.Context, r
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.streetview.publish.v1.StreetViewPublishService/DeletePhotoSequence")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/photoSequence/{sequence_id}")
 	}
+	opts = append((*c.CallOptions).DeletePhotoSequence[0:len((*c.CallOptions).DeletePhotoSequence):len((*c.CallOptions).DeletePhotoSequence)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path

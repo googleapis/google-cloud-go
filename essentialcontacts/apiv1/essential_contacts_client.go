@@ -319,6 +319,45 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.ComputeContacts = append(client.CallOptions.ComputeContacts, gax.WithClientMetrics(metrics))
 		client.CallOptions.SendTestMessage = append(client.CallOptions.SendTestMessage, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "essentialcontacts",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/essentialcontacts/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "essentialcontacts.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateContact = append(client.CallOptions.CreateContact, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateContact = append(client.CallOptions.UpdateContact, gax.WithClientTracing(tracing))
+		client.CallOptions.ListContacts = append(client.CallOptions.ListContacts, gax.WithClientTracing(tracing))
+		client.CallOptions.GetContact = append(client.CallOptions.GetContact, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteContact = append(client.CallOptions.DeleteContact, gax.WithClientTracing(tracing))
+		client.CallOptions.ComputeContacts = append(client.CallOptions.ComputeContacts, gax.WithClientTracing(tracing))
+		client.CallOptions.SendTestMessage = append(client.CallOptions.SendTestMessage, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "essentialcontacts",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/essentialcontacts/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "essentialcontacts.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateContact = append(client.CallOptions.CreateContact, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateContact = append(client.CallOptions.UpdateContact, gax.WithClientLogging(logging))
+		client.CallOptions.ListContacts = append(client.CallOptions.ListContacts, gax.WithClientLogging(logging))
+		client.CallOptions.GetContact = append(client.CallOptions.GetContact, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteContact = append(client.CallOptions.DeleteContact, gax.WithClientLogging(logging))
+		client.CallOptions.ComputeContacts = append(client.CallOptions.ComputeContacts, gax.WithClientLogging(logging))
+		client.CallOptions.SendTestMessage = append(client.CallOptions.SendTestMessage, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -387,11 +426,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -408,16 +447,56 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateContact = append(callOpts.CreateContact, gax.WithClientMetrics(metrics))
-		callOpts.UpdateContact = append(callOpts.UpdateContact, gax.WithClientMetrics(metrics))
-		callOpts.ListContacts = append(callOpts.ListContacts, gax.WithClientMetrics(metrics))
-		callOpts.GetContact = append(callOpts.GetContact, gax.WithClientMetrics(metrics))
-		callOpts.DeleteContact = append(callOpts.DeleteContact, gax.WithClientMetrics(metrics))
-		callOpts.ComputeContacts = append(callOpts.ComputeContacts, gax.WithClientMetrics(metrics))
-		callOpts.SendTestMessage = append(callOpts.SendTestMessage, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateContact = append(client.CallOptions.CreateContact, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateContact = append(client.CallOptions.UpdateContact, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListContacts = append(client.CallOptions.ListContacts, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetContact = append(client.CallOptions.GetContact, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteContact = append(client.CallOptions.DeleteContact, gax.WithClientMetrics(metrics))
+		client.CallOptions.ComputeContacts = append(client.CallOptions.ComputeContacts, gax.WithClientMetrics(metrics))
+		client.CallOptions.SendTestMessage = append(client.CallOptions.SendTestMessage, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "essentialcontacts",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/essentialcontacts/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "essentialcontacts.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateContact = append(client.CallOptions.CreateContact, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateContact = append(client.CallOptions.UpdateContact, gax.WithClientTracing(tracing))
+		client.CallOptions.ListContacts = append(client.CallOptions.ListContacts, gax.WithClientTracing(tracing))
+		client.CallOptions.GetContact = append(client.CallOptions.GetContact, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteContact = append(client.CallOptions.DeleteContact, gax.WithClientTracing(tracing))
+		client.CallOptions.ComputeContacts = append(client.CallOptions.ComputeContacts, gax.WithClientTracing(tracing))
+		client.CallOptions.SendTestMessage = append(client.CallOptions.SendTestMessage, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "essentialcontacts",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/essentialcontacts/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "essentialcontacts.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateContact = append(client.CallOptions.CreateContact, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateContact = append(client.CallOptions.UpdateContact, gax.WithClientLogging(logging))
+		client.CallOptions.ListContacts = append(client.CallOptions.ListContacts, gax.WithClientLogging(logging))
+		client.CallOptions.GetContact = append(client.CallOptions.GetContact, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteContact = append(client.CallOptions.DeleteContact, gax.WithClientLogging(logging))
+		client.CallOptions.ComputeContacts = append(client.CallOptions.ComputeContacts, gax.WithClientLogging(logging))
+		client.CallOptions.SendTestMessage = append(client.CallOptions.SendTestMessage, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -462,9 +541,6 @@ func (c *gRPCClient) CreateContact(ctx context.Context, req *essentialcontactspb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//essentialcontacts.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.essentialcontacts.v1.EssentialContactsService/CreateContact")
 	}
@@ -507,9 +583,6 @@ func (c *gRPCClient) ListContacts(ctx context.Context, req *essentialcontactspb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//essentialcontacts.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.essentialcontacts.v1.EssentialContactsService/ListContacts")
 	}
@@ -559,9 +632,6 @@ func (c *gRPCClient) GetContact(ctx context.Context, req *essentialcontactspb.Ge
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//essentialcontacts.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.essentialcontacts.v1.EssentialContactsService/GetContact")
 	}
@@ -583,9 +653,6 @@ func (c *gRPCClient) DeleteContact(ctx context.Context, req *essentialcontactspb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//essentialcontacts.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.essentialcontacts.v1.EssentialContactsService/DeleteContact")
 	}
@@ -603,9 +670,6 @@ func (c *gRPCClient) ComputeContacts(ctx context.Context, req *essentialcontacts
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//essentialcontacts.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.essentialcontacts.v1.EssentialContactsService/ComputeContacts")
 	}
@@ -655,9 +719,6 @@ func (c *gRPCClient) SendTestMessage(ctx context.Context, req *essentialcontacts
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//essentialcontacts.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.essentialcontacts.v1.EssentialContactsService/SendTestMessage")
 	}
@@ -683,6 +744,11 @@ func (c *restClient) CreateContact(ctx context.Context, req *essentialcontactspb
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/contacts", req.GetParent())
 
 	params := url.Values{}
@@ -696,9 +762,6 @@ func (c *restClient) CreateContact(ctx context.Context, req *essentialcontactspb
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//essentialcontacts.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.essentialcontacts.v1.EssentialContactsService/CreateContact")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*}/contacts")
@@ -746,6 +809,11 @@ func (c *restClient) UpdateContact(ctx context.Context, req *essentialcontactspb
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetContact().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetContact().GetName())
@@ -805,6 +873,11 @@ func (c *restClient) UpdateContact(ctx context.Context, req *essentialcontactspb
 
 // ListContacts lists the contacts that have been set on a resource.
 func (c *restClient) ListContacts(ctx context.Context, req *essentialcontactspb.ListContactsRequest, opts ...gax.CallOption) *ContactIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.essentialcontacts.v1.EssentialContactsService/ListContacts")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*}/contacts")
+	}
+	opts = append((*c.CallOptions).ListContacts[0:len((*c.CallOptions).ListContacts):len((*c.CallOptions).ListContacts)], opts...)
 	it := &ContactIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -822,6 +895,11 @@ func (c *restClient) ListContacts(ctx context.Context, req *essentialcontactspb.
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/contacts", req.GetParent())
 
 		params := url.Values{}
@@ -836,7 +914,10 @@ func (c *restClient) ListContacts(ctx context.Context, req *essentialcontactspb.
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -846,6 +927,7 @@ func (c *restClient) ListContacts(ctx context.Context, req *essentialcontactspb.
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListContacts")
@@ -887,6 +969,11 @@ func (c *restClient) GetContact(ctx context.Context, req *essentialcontactspb.Ge
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -900,9 +987,6 @@ func (c *restClient) GetContact(ctx context.Context, req *essentialcontactspb.Ge
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//essentialcontacts.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.essentialcontacts.v1.EssentialContactsService/GetContact")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/contacts/*}")
@@ -944,6 +1028,11 @@ func (c *restClient) DeleteContact(ctx context.Context, req *essentialcontactspb
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -957,13 +1046,11 @@ func (c *restClient) DeleteContact(ctx context.Context, req *essentialcontactspb
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//essentialcontacts.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.essentialcontacts.v1.EssentialContactsService/DeleteContact")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/contacts/*}")
 	}
+	opts = append((*c.CallOptions).DeleteContact[0:len((*c.CallOptions).DeleteContact):len((*c.CallOptions).DeleteContact)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -984,6 +1071,11 @@ func (c *restClient) DeleteContact(ctx context.Context, req *essentialcontactspb
 // specified notification categories, including contacts inherited from
 // any parent resources.
 func (c *restClient) ComputeContacts(ctx context.Context, req *essentialcontactspb.ComputeContactsRequest, opts ...gax.CallOption) *ContactIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.essentialcontacts.v1.EssentialContactsService/ComputeContacts")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*}/contacts:compute")
+	}
+	opts = append((*c.CallOptions).ComputeContacts[0:len((*c.CallOptions).ComputeContacts):len((*c.CallOptions).ComputeContacts)], opts...)
 	it := &ContactIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1001,13 +1093,18 @@ func (c *restClient) ComputeContacts(ctx context.Context, req *essentialcontacts
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/contacts:compute", req.GetParent())
 
 		params := url.Values{}
 		params.Add("$alt", "json;enum-encoding=int")
 		if items := req.GetNotificationCategories(); len(items) > 0 {
 			for _, item := range items {
-				params.Add("notificationCategories", fmt.Sprintf("%v", item))
+				params.Add("notificationCategories", fmt.Sprintf("%v", int32(item)))
 			}
 		}
 		if req.GetPageSize() != 0 {
@@ -1020,7 +1117,10 @@ func (c *restClient) ComputeContacts(ctx context.Context, req *essentialcontacts
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1030,6 +1130,7 @@ func (c *restClient) ComputeContacts(ctx context.Context, req *essentialcontacts
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ComputeContacts")
@@ -1078,6 +1179,11 @@ func (c *restClient) SendTestMessage(ctx context.Context, req *essentialcontacts
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/contacts:sendTestMessage", req.GetResource())
 
 	params := url.Values{}
@@ -1091,13 +1197,11 @@ func (c *restClient) SendTestMessage(ctx context.Context, req *essentialcontacts
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//essentialcontacts.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.essentialcontacts.v1.EssentialContactsService/SendTestMessage")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{resource=projects/*}/contacts:sendTestMessage")
 	}
+	opts = append((*c.CallOptions).SendTestMessage[0:len((*c.CallOptions).SendTestMessage):len((*c.CallOptions).SendTestMessage)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path

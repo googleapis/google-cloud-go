@@ -1214,90 +1214,90 @@ var File_google_cloud_aiplatform_v1_publisher_model_proto protoreflect.FileDescr
 
 const file_google_cloud_aiplatform_v1_publisher_model_proto_rawDesc = "" +
 	"\n" +
-	"0google/cloud/aiplatform/v1/publisher_model.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a2google/cloud/aiplatform/v1/machine_resources.proto\x1a&google/cloud/aiplatform/v1/model.proto\"\x90*\n" +
-	"\x0ePublisherModel\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x03R\x04name\x12%\n" +
+	"0google/cloud/aiplatform/v1/publisher_model.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a2google/cloud/aiplatform/v1/machine_resources.proto\x1a&google/cloud/aiplatform/v1/model.proto\"\xb8*\n" +
+	"\x0ePublisherModel\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04name\x12$\n" +
 	"\n" +
-	"version_id\x18\x02 \x01(\tB\x06\xe0A\x05\xe0A\x03R\tversionId\x12t\n" +
-	"\x14open_source_category\x18\a \x01(\x0e2=.google.cloud.aiplatform.v1.PublisherModel.OpenSourceCategoryB\x03\xe0A\x02R\x12openSourceCategory\x12i\n" +
-	"\x11supported_actions\x18\x13 \x01(\v27.google.cloud.aiplatform.v1.PublisherModel.CallToActionB\x03\xe0A\x01R\x10supportedActions\x12#\n" +
+	"version_id\x18\x02 \x01(\tB\x05\xe2A\x02\x05\x03R\tversionId\x12u\n" +
+	"\x14open_source_category\x18\a \x01(\x0e2=.google.cloud.aiplatform.v1.PublisherModel.OpenSourceCategoryB\x04\xe2A\x01\x02R\x12openSourceCategory\x12j\n" +
+	"\x11supported_actions\x18\x13 \x01(\v27.google.cloud.aiplatform.v1.PublisherModel.CallToActionB\x04\xe2A\x01\x01R\x10supportedActions\x12$\n" +
 	"\n" +
-	"frameworks\x18\x17 \x03(\tB\x03\xe0A\x01R\n" +
-	"frameworks\x12^\n" +
-	"\flaunch_stage\x18\x1d \x01(\x0e26.google.cloud.aiplatform.v1.PublisherModel.LaunchStageB\x03\xe0A\x01R\vlaunchStage\x12a\n" +
-	"\rversion_state\x18% \x01(\x0e27.google.cloud.aiplatform.v1.PublisherModel.VersionStateB\x03\xe0A\x01R\fversionState\x12@\n" +
-	"\x18publisher_model_template\x18\x1e \x01(\tB\x06\xe0A\x05\xe0A\x03R\x16publisherModelTemplate\x12[\n" +
-	"\x10predict_schemata\x18\x1f \x01(\v2+.google.cloud.aiplatform.v1.PredictSchemataB\x03\xe0A\x01R\x0fpredictSchemata\x1a\xa4\x01\n" +
+	"frameworks\x18\x17 \x03(\tB\x04\xe2A\x01\x01R\n" +
+	"frameworks\x12_\n" +
+	"\flaunch_stage\x18\x1d \x01(\x0e26.google.cloud.aiplatform.v1.PublisherModel.LaunchStageB\x04\xe2A\x01\x01R\vlaunchStage\x12b\n" +
+	"\rversion_state\x18% \x01(\x0e27.google.cloud.aiplatform.v1.PublisherModel.VersionStateB\x04\xe2A\x01\x01R\fversionState\x12?\n" +
+	"\x18publisher_model_template\x18\x1e \x01(\tB\x05\xe2A\x02\x05\x03R\x16publisherModelTemplate\x12\\\n" +
+	"\x10predict_schemata\x18\x1f \x01(\v2+.google.cloud.aiplatform.v1.PredictSchemataB\x04\xe2A\x01\x01R\x0fpredictSchemata\x1a\xa4\x01\n" +
 	"\x11ResourceReference\x12\x12\n" +
 	"\x03uri\x18\x01 \x01(\tH\x00R\x03uri\x12%\n" +
 	"\rresource_name\x18\x02 \x01(\tH\x00R\fresourceName\x12\x1f\n" +
 	"\buse_case\x18\x03 \x01(\tB\x02\x18\x01H\x00R\auseCase\x12&\n" +
 	"\vdescription\x18\x04 \x01(\tB\x02\x18\x01H\x00R\vdescriptionB\v\n" +
-	"\treference\x1aI\n" +
-	"\rDocumentation\x12\x19\n" +
-	"\x05title\x18\x01 \x01(\tB\x03\xe0A\x02R\x05title\x12\x1d\n" +
-	"\acontent\x18\x02 \x01(\tB\x03\xe0A\x02R\acontent\x1a\xda\x1e\n" +
-	"\fCallToAction\x12l\n" +
-	"\rview_rest_api\x18\x01 \x01(\v2C.google.cloud.aiplatform.v1.PublisherModel.CallToAction.ViewRestApiB\x03\xe0A\x01R\vviewRestApi\x12|\n" +
-	"\ropen_notebook\x18\x02 \x01(\v2R.google.cloud.aiplatform.v1.PublisherModel.CallToAction.RegionalResourceReferencesB\x03\xe0A\x01R\fopenNotebook\x12v\n" +
-	"\x0eopen_notebooks\x18\f \x01(\v2E.google.cloud.aiplatform.v1.PublisherModel.CallToAction.OpenNotebooksB\x03\xe0A\x01H\x00R\ropenNotebooks\x88\x01\x01\x12\x86\x01\n" +
-	"\x12create_application\x18\x03 \x01(\v2R.google.cloud.aiplatform.v1.PublisherModel.CallToAction.RegionalResourceReferencesB\x03\xe0A\x01R\x11createApplication\x12\x92\x01\n" +
-	"\x19open_fine_tuning_pipeline\x18\x04 \x01(\v2R.google.cloud.aiplatform.v1.PublisherModel.CallToAction.RegionalResourceReferencesB\x03\xe0A\x01R\x16openFineTuningPipeline\x12\x96\x01\n" +
-	"\x1aopen_fine_tuning_pipelines\x18\r \x01(\v2O.google.cloud.aiplatform.v1.PublisherModel.CallToAction.OpenFineTuningPipelinesB\x03\xe0A\x01H\x01R\x17openFineTuningPipelines\x88\x01\x01\x12\x96\x01\n" +
-	"\x1bopen_prompt_tuning_pipeline\x18\x05 \x01(\v2R.google.cloud.aiplatform.v1.PublisherModel.CallToAction.RegionalResourceReferencesB\x03\xe0A\x01R\x18openPromptTuningPipeline\x12v\n" +
+	"\treference\x1aK\n" +
+	"\rDocumentation\x12\x1a\n" +
+	"\x05title\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x05title\x12\x1e\n" +
+	"\acontent\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\acontent\x1a\xfb\x1e\n" +
+	"\fCallToAction\x12m\n" +
+	"\rview_rest_api\x18\x01 \x01(\v2C.google.cloud.aiplatform.v1.PublisherModel.CallToAction.ViewRestApiB\x04\xe2A\x01\x01R\vviewRestApi\x12}\n" +
+	"\ropen_notebook\x18\x02 \x01(\v2R.google.cloud.aiplatform.v1.PublisherModel.CallToAction.RegionalResourceReferencesB\x04\xe2A\x01\x01R\fopenNotebook\x12w\n" +
+	"\x0eopen_notebooks\x18\f \x01(\v2E.google.cloud.aiplatform.v1.PublisherModel.CallToAction.OpenNotebooksB\x04\xe2A\x01\x01H\x00R\ropenNotebooks\x88\x01\x01\x12\x87\x01\n" +
+	"\x12create_application\x18\x03 \x01(\v2R.google.cloud.aiplatform.v1.PublisherModel.CallToAction.RegionalResourceReferencesB\x04\xe2A\x01\x01R\x11createApplication\x12\x93\x01\n" +
+	"\x19open_fine_tuning_pipeline\x18\x04 \x01(\v2R.google.cloud.aiplatform.v1.PublisherModel.CallToAction.RegionalResourceReferencesB\x04\xe2A\x01\x01R\x16openFineTuningPipeline\x12\x97\x01\n" +
+	"\x1aopen_fine_tuning_pipelines\x18\r \x01(\v2O.google.cloud.aiplatform.v1.PublisherModel.CallToAction.OpenFineTuningPipelinesB\x04\xe2A\x01\x01H\x01R\x17openFineTuningPipelines\x88\x01\x01\x12\x97\x01\n" +
+	"\x1bopen_prompt_tuning_pipeline\x18\x05 \x01(\v2R.google.cloud.aiplatform.v1.PublisherModel.CallToAction.RegionalResourceReferencesB\x04\xe2A\x01\x01R\x18openPromptTuningPipeline\x12w\n" +
 	"\n" +
-	"open_genie\x18\x06 \x01(\v2R.google.cloud.aiplatform.v1.PublisherModel.CallToAction.RegionalResourceReferencesB\x03\xe0A\x01R\topenGenie\x12[\n" +
-	"\x06deploy\x18\a \x01(\v2>.google.cloud.aiplatform.v1.PublisherModel.CallToAction.DeployB\x03\xe0A\x01R\x06deploy\x12e\n" +
+	"open_genie\x18\x06 \x01(\v2R.google.cloud.aiplatform.v1.PublisherModel.CallToAction.RegionalResourceReferencesB\x04\xe2A\x01\x01R\topenGenie\x12\\\n" +
+	"\x06deploy\x18\a \x01(\v2>.google.cloud.aiplatform.v1.PublisherModel.CallToAction.DeployB\x04\xe2A\x01\x01R\x06deploy\x12f\n" +
 	"\n" +
-	"deploy_gke\x18\x0e \x01(\v2A.google.cloud.aiplatform.v1.PublisherModel.CallToAction.DeployGkeB\x03\xe0A\x01R\tdeployGke\x12\x92\x01\n" +
-	"\x19open_generation_ai_studio\x18\b \x01(\v2R.google.cloud.aiplatform.v1.PublisherModel.CallToAction.RegionalResourceReferencesB\x03\xe0A\x01R\x16openGenerationAiStudio\x12~\n" +
-	"\x0erequest_access\x18\t \x01(\v2R.google.cloud.aiplatform.v1.PublisherModel.CallToAction.RegionalResourceReferencesB\x03\xe0A\x01R\rrequestAccess\x12\x91\x01\n" +
-	"\x18open_evaluation_pipeline\x18\v \x01(\v2R.google.cloud.aiplatform.v1.PublisherModel.CallToAction.RegionalResourceReferencesB\x03\xe0A\x01R\x16openEvaluationPipeline\x1a\xa4\x04\n" +
-	"\x1aRegionalResourceReferences\x12\x87\x01\n" +
+	"deploy_gke\x18\x0e \x01(\v2A.google.cloud.aiplatform.v1.PublisherModel.CallToAction.DeployGkeB\x04\xe2A\x01\x01R\tdeployGke\x12\x93\x01\n" +
+	"\x19open_generation_ai_studio\x18\b \x01(\v2R.google.cloud.aiplatform.v1.PublisherModel.CallToAction.RegionalResourceReferencesB\x04\xe2A\x01\x01R\x16openGenerationAiStudio\x12\x7f\n" +
+	"\x0erequest_access\x18\t \x01(\v2R.google.cloud.aiplatform.v1.PublisherModel.CallToAction.RegionalResourceReferencesB\x04\xe2A\x01\x01R\rrequestAccess\x12\x92\x01\n" +
+	"\x18open_evaluation_pipeline\x18\v \x01(\v2R.google.cloud.aiplatform.v1.PublisherModel.CallToAction.RegionalResourceReferencesB\x04\xe2A\x01\x01R\x16openEvaluationPipeline\x1a\xa9\x04\n" +
+	"\x1aRegionalResourceReferences\x12\x88\x01\n" +
 	"\n" +
-	"references\x18\x01 \x03(\v2b.google.cloud.aiplatform.v1.PublisherModel.CallToAction.RegionalResourceReferences.ReferencesEntryB\x03\xe0A\x02R\n" +
-	"references\x12\x19\n" +
-	"\x05title\x18\x02 \x01(\tB\x03\xe0A\x02R\x05title\x12/\n" +
-	"\x0eresource_title\x18\x03 \x01(\tB\x03\xe0A\x01H\x00R\rresourceTitle\x88\x01\x01\x124\n" +
-	"\x11resource_use_case\x18\x04 \x01(\tB\x03\xe0A\x01H\x01R\x0fresourceUseCase\x88\x01\x01\x12;\n" +
-	"\x14resource_description\x18\x05 \x01(\tB\x03\xe0A\x01H\x02R\x13resourceDescription\x88\x01\x01\x1a{\n" +
+	"references\x18\x01 \x03(\v2b.google.cloud.aiplatform.v1.PublisherModel.CallToAction.RegionalResourceReferences.ReferencesEntryB\x04\xe2A\x01\x02R\n" +
+	"references\x12\x1a\n" +
+	"\x05title\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x05title\x120\n" +
+	"\x0eresource_title\x18\x03 \x01(\tB\x04\xe2A\x01\x01H\x00R\rresourceTitle\x88\x01\x01\x125\n" +
+	"\x11resource_use_case\x18\x04 \x01(\tB\x04\xe2A\x01\x01H\x01R\x0fresourceUseCase\x88\x01\x01\x12<\n" +
+	"\x14resource_description\x18\x05 \x01(\tB\x04\xe2A\x01\x01H\x02R\x13resourceDescription\x88\x01\x01\x1a{\n" +
 	"\x0fReferencesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12R\n" +
 	"\x05value\x18\x02 \x01(\v2<.google.cloud.aiplatform.v1.PublisherModel.ResourceReferenceR\x05value:\x028\x01B\x11\n" +
 	"\x0f_resource_titleB\x14\n" +
 	"\x12_resource_use_caseB\x17\n" +
-	"\x15_resource_description\x1a\x8f\x01\n" +
-	"\vViewRestApi\x12e\n" +
-	"\x0edocumentations\x18\x01 \x03(\v28.google.cloud.aiplatform.v1.PublisherModel.DocumentationB\x03\xe0A\x02R\x0edocumentations\x12\x19\n" +
-	"\x05title\x18\x02 \x01(\tB\x03\xe0A\x02R\x05title\x1a\x86\x01\n" +
-	"\rOpenNotebooks\x12u\n" +
-	"\tnotebooks\x18\x01 \x03(\v2R.google.cloud.aiplatform.v1.PublisherModel.CallToAction.RegionalResourceReferencesB\x03\xe0A\x02R\tnotebooks\x1a\xa7\x01\n" +
-	"\x17OpenFineTuningPipelines\x12\x8b\x01\n" +
-	"\x15fine_tuning_pipelines\x18\x01 \x03(\v2R.google.cloud.aiplatform.v1.PublisherModel.CallToAction.RegionalResourceReferencesB\x03\xe0A\x02R\x13fineTuningPipelines\x1a\xd6\b\n" +
+	"\x15_resource_description\x1a\x91\x01\n" +
+	"\vViewRestApi\x12f\n" +
+	"\x0edocumentations\x18\x01 \x03(\v28.google.cloud.aiplatform.v1.PublisherModel.DocumentationB\x04\xe2A\x01\x02R\x0edocumentations\x12\x1a\n" +
+	"\x05title\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x05title\x1a\x87\x01\n" +
+	"\rOpenNotebooks\x12v\n" +
+	"\tnotebooks\x18\x01 \x03(\v2R.google.cloud.aiplatform.v1.PublisherModel.CallToAction.RegionalResourceReferencesB\x04\xe2A\x01\x02R\tnotebooks\x1a\xa8\x01\n" +
+	"\x17OpenFineTuningPipelines\x12\x8c\x01\n" +
+	"\x15fine_tuning_pipelines\x18\x01 \x03(\v2R.google.cloud.aiplatform.v1.PublisherModel.CallToAction.RegionalResourceReferencesB\x04\xe2A\x01\x02R\x13fineTuningPipelines\x1a\xe0\b\n" +
 	"\x06Deploy\x12a\n" +
 	"\x13dedicated_resources\x18\x05 \x01(\v2..google.cloud.aiplatform.v1.DedicatedResourcesH\x00R\x12dedicatedResources\x12a\n" +
 	"\x13automatic_resources\x18\x06 \x01(\v2..google.cloud.aiplatform.v1.AutomaticResourcesH\x00R\x12automaticResources\x12+\n" +
-	"\x10shared_resources\x18\a \x01(\tH\x00R\x0fsharedResources\x121\n" +
-	"\x12model_display_name\x18\x01 \x01(\tB\x03\xe0A\x01R\x10modelDisplayName\x12h\n" +
-	"\x15large_model_reference\x18\x02 \x01(\v2/.google.cloud.aiplatform.v1.LargeModelReferenceB\x03\xe0A\x01R\x13largeModelReference\x12Z\n" +
-	"\x0econtainer_spec\x18\x03 \x01(\v2..google.cloud.aiplatform.v1.ModelContainerSpecB\x03\xe0A\x01R\rcontainerSpec\x12&\n" +
-	"\fartifact_uri\x18\x04 \x01(\tB\x03\xe0A\x01R\vartifactUri\x122\n" +
+	"\x10shared_resources\x18\a \x01(\tH\x00R\x0fsharedResources\x122\n" +
+	"\x12model_display_name\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\x10modelDisplayName\x12i\n" +
+	"\x15large_model_reference\x18\x02 \x01(\v2/.google.cloud.aiplatform.v1.LargeModelReferenceB\x04\xe2A\x01\x01R\x13largeModelReference\x12[\n" +
+	"\x0econtainer_spec\x18\x03 \x01(\v2..google.cloud.aiplatform.v1.ModelContainerSpecB\x04\xe2A\x01\x01R\rcontainerSpec\x12'\n" +
+	"\fartifact_uri\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\vartifactUri\x123\n" +
 	"\x10deploy_task_name\x18\n" +
-	" \x01(\tB\x03\xe0A\x01H\x01R\x0edeployTaskName\x88\x01\x01\x12\x80\x01\n" +
-	"\x0fdeploy_metadata\x18\v \x01(\v2M.google.cloud.aiplatform.v1.PublisherModel.CallToAction.Deploy.DeployMetadataB\x03\xe0A\x01H\x02R\x0edeployMetadata\x88\x01\x01\x12\x19\n" +
-	"\x05title\x18\b \x01(\tB\x03\xe0A\x02R\x05title\x123\n" +
-	"\x13public_artifact_uri\x18\t \x01(\tB\x03\xe0A\x01R\x11publicArtifactUri\x1a\xef\x01\n" +
-	"\x0eDeployMetadata\x12v\n" +
-	"\x06labels\x18\x01 \x03(\v2Y.google.cloud.aiplatform.v1.PublisherModel.CallToAction.Deploy.DeployMetadata.LabelsEntryB\x03\xe0A\x01R\x06labels\x12*\n" +
-	"\x0esample_request\x18\x02 \x01(\tB\x03\xe0A\x01R\rsampleRequest\x1a9\n" +
+	" \x01(\tB\x04\xe2A\x01\x01H\x01R\x0edeployTaskName\x88\x01\x01\x12\x81\x01\n" +
+	"\x0fdeploy_metadata\x18\v \x01(\v2M.google.cloud.aiplatform.v1.PublisherModel.CallToAction.Deploy.DeployMetadataB\x04\xe2A\x01\x01H\x02R\x0edeployMetadata\x88\x01\x01\x12\x1a\n" +
+	"\x05title\x18\b \x01(\tB\x04\xe2A\x01\x02R\x05title\x124\n" +
+	"\x13public_artifact_uri\x18\t \x01(\tB\x04\xe2A\x01\x01R\x11publicArtifactUri\x1a\xf1\x01\n" +
+	"\x0eDeployMetadata\x12w\n" +
+	"\x06labels\x18\x01 \x03(\v2Y.google.cloud.aiplatform.v1.PublisherModel.CallToAction.Deploy.DeployMetadata.LabelsEntryB\x04\xe2A\x01\x01R\x06labels\x12+\n" +
+	"\x0esample_request\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\rsampleRequest\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x16\n" +
 	"\x14prediction_resourcesB\x13\n" +
 	"\x11_deploy_task_nameB\x12\n" +
-	"\x10_deploy_metadata\x1a:\n" +
-	"\tDeployGke\x12-\n" +
-	"\x10gke_yaml_configs\x18\x01 \x03(\tB\x03\xe0A\x01R\x0egkeYamlConfigsB\x11\n" +
+	"\x10_deploy_metadata\x1a;\n" +
+	"\tDeployGke\x12.\n" +
+	"\x10gke_yaml_configs\x18\x01 \x03(\tB\x04\xe2A\x01\x01R\x0egkeYamlConfigsB\x11\n" +
 	"\x0f_open_notebooksB\x1d\n" +
 	"\x1b_open_fine_tuning_pipelines\"\xdb\x01\n" +
 	"\x12OpenSourceCategory\x12$\n" +

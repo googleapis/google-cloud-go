@@ -377,25 +377,25 @@ var File_google_cloud_aiplatform_v1_gen_ai_cache_service_proto protoreflect.File
 
 const file_google_cloud_aiplatform_v1_gen_ai_cache_service_proto_rawDesc = "" +
 	"\n" +
-	"5google/cloud/aiplatform/v1/gen_ai_cache_service.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a/google/cloud/aiplatform/v1/cached_content.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\xbc\x01\n" +
-	"\x1aCreateCachedContentRequest\x12G\n" +
-	"\x06parent\x18\x01 \x01(\tB/\xe0A\x02\xfaA)\x12'aiplatform.googleapis.com/CachedContentR\x06parent\x12U\n" +
-	"\x0ecached_content\x18\x02 \x01(\v2).google.cloud.aiplatform.v1.CachedContentB\x03\xe0A\x02R\rcachedContent\"^\n" +
-	"\x17GetCachedContentRequest\x12C\n" +
-	"\x04name\x18\x01 \x01(\tB/\xe0A\x02\xfaA)\n" +
-	"'aiplatform.googleapis.com/CachedContentR\x04name\"\xb5\x01\n" +
-	"\x1aUpdateCachedContentRequest\x12U\n" +
-	"\x0ecached_content\x18\x01 \x01(\v2).google.cloud.aiplatform.v1.CachedContentB\x03\xe0A\x02R\rcachedContent\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\"a\n" +
-	"\x1aDeleteCachedContentRequest\x12C\n" +
-	"\x04name\x18\x01 \x01(\tB/\xe0A\x02\xfaA)\n" +
-	"'aiplatform.googleapis.com/CachedContentR\x04name\"\xaa\x01\n" +
-	"\x19ListCachedContentsRequest\x12G\n" +
-	"\x06parent\x18\x01 \x01(\tB/\xe0A\x02\xfaA)\x12'aiplatform.googleapis.com/CachedContentR\x06parent\x12 \n" +
-	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"5google/cloud/aiplatform/v1/gen_ai_cache_service.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a/google/cloud/aiplatform/v1/cached_content.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\xbe\x01\n" +
+	"\x1aCreateCachedContentRequest\x12H\n" +
+	"\x06parent\x18\x01 \x01(\tB0\xe2A\x01\x02\xfaA)\x12'aiplatform.googleapis.com/CachedContentR\x06parent\x12V\n" +
+	"\x0ecached_content\x18\x02 \x01(\v2).google.cloud.aiplatform.v1.CachedContentB\x04\xe2A\x01\x02R\rcachedContent\"_\n" +
+	"\x17GetCachedContentRequest\x12D\n" +
+	"\x04name\x18\x01 \x01(\tB0\xe2A\x01\x02\xfaA)\n" +
+	"'aiplatform.googleapis.com/CachedContentR\x04name\"\xb7\x01\n" +
+	"\x1aUpdateCachedContentRequest\x12V\n" +
+	"\x0ecached_content\x18\x01 \x01(\v2).google.cloud.aiplatform.v1.CachedContentB\x04\xe2A\x01\x02R\rcachedContent\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\"b\n" +
+	"\x1aDeleteCachedContentRequest\x12D\n" +
+	"\x04name\x18\x01 \x01(\tB0\xe2A\x01\x02\xfaA)\n" +
+	"'aiplatform.googleapis.com/CachedContentR\x04name\"\xad\x01\n" +
+	"\x19ListCachedContentsRequest\x12H\n" +
+	"\x06parent\x18\x01 \x01(\tB0\xe2A\x01\x02\xfaA)\x12'aiplatform.googleapis.com/CachedContentR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\"\x98\x01\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\x98\x01\n" +
 	"\x1aListCachedContentsResponse\x12R\n" +
 	"\x0fcached_contents\x18\x01 \x03(\v2).google.cloud.aiplatform.v1.CachedContentR\x0ecachedContents\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken2\xe2\b\n" +

@@ -768,6 +768,73 @@ func NewAuthProviderClient(ctx context.Context, opts ...option.ClientOption) (*A
 		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
 		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "agentidentity",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/agentidentity/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "agentidentity.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListAuthProviders = append(client.CallOptions.ListAuthProviders, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAuthProvider = append(client.CallOptions.GetAuthProvider, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAuthProvider = append(client.CallOptions.CreateAuthProvider, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAuthProvider = append(client.CallOptions.UpdateAuthProvider, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAuthProvider = append(client.CallOptions.DeleteAuthProvider, gax.WithClientTracing(tracing))
+		client.CallOptions.UndeleteAuthProvider = append(client.CallOptions.UndeleteAuthProvider, gax.WithClientTracing(tracing))
+		client.CallOptions.QueryAuthProviders = append(client.CallOptions.QueryAuthProviders, gax.WithClientTracing(tracing))
+		client.CallOptions.QueryWorkloads = append(client.CallOptions.QueryWorkloads, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAuthorizations = append(client.CallOptions.ListAuthorizations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAuthorization = append(client.CallOptions.GetAuthorization, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAuthorization = append(client.CallOptions.DeleteAuthorization, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAccessSummaries = append(client.CallOptions.ListAccessSummaries, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAccessSummary = append(client.CallOptions.GetAccessSummary, gax.WithClientTracing(tracing))
+		client.CallOptions.RevokeAuthorization = append(client.CallOptions.RevokeAuthorization, gax.WithClientTracing(tracing))
+		client.CallOptions.EnableAuthProvider = append(client.CallOptions.EnableAuthProvider, gax.WithClientTracing(tracing))
+		client.CallOptions.DisableAuthProvider = append(client.CallOptions.DisableAuthProvider, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "agentidentity",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/agentidentity/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "agentidentity.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListAuthProviders = append(client.CallOptions.ListAuthProviders, gax.WithClientLogging(logging))
+		client.CallOptions.GetAuthProvider = append(client.CallOptions.GetAuthProvider, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAuthProvider = append(client.CallOptions.CreateAuthProvider, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAuthProvider = append(client.CallOptions.UpdateAuthProvider, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAuthProvider = append(client.CallOptions.DeleteAuthProvider, gax.WithClientLogging(logging))
+		client.CallOptions.UndeleteAuthProvider = append(client.CallOptions.UndeleteAuthProvider, gax.WithClientLogging(logging))
+		client.CallOptions.QueryAuthProviders = append(client.CallOptions.QueryAuthProviders, gax.WithClientLogging(logging))
+		client.CallOptions.QueryWorkloads = append(client.CallOptions.QueryWorkloads, gax.WithClientLogging(logging))
+		client.CallOptions.ListAuthorizations = append(client.CallOptions.ListAuthorizations, gax.WithClientLogging(logging))
+		client.CallOptions.GetAuthorization = append(client.CallOptions.GetAuthorization, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAuthorization = append(client.CallOptions.DeleteAuthorization, gax.WithClientLogging(logging))
+		client.CallOptions.ListAccessSummaries = append(client.CallOptions.ListAccessSummaries, gax.WithClientLogging(logging))
+		client.CallOptions.GetAccessSummary = append(client.CallOptions.GetAccessSummary, gax.WithClientLogging(logging))
+		client.CallOptions.RevokeAuthorization = append(client.CallOptions.RevokeAuthorization, gax.WithClientLogging(logging))
+		client.CallOptions.EnableAuthProvider = append(client.CallOptions.EnableAuthProvider, gax.WithClientLogging(logging))
+		client.CallOptions.DisableAuthProvider = append(client.CallOptions.DisableAuthProvider, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -836,11 +903,11 @@ func NewAuthProviderRESTClient(ctx context.Context, opts ...option.ClientOption)
 		return nil, err
 	}
 
-	callOpts := defaultAuthProviderRESTCallOptions()
+	client := AuthProviderClient{CallOptions: defaultAuthProviderRESTCallOptions()}
 	c := &authProviderRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -857,30 +924,98 @@ func NewAuthProviderRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.ListAuthProviders = append(callOpts.ListAuthProviders, gax.WithClientMetrics(metrics))
-		callOpts.GetAuthProvider = append(callOpts.GetAuthProvider, gax.WithClientMetrics(metrics))
-		callOpts.CreateAuthProvider = append(callOpts.CreateAuthProvider, gax.WithClientMetrics(metrics))
-		callOpts.UpdateAuthProvider = append(callOpts.UpdateAuthProvider, gax.WithClientMetrics(metrics))
-		callOpts.DeleteAuthProvider = append(callOpts.DeleteAuthProvider, gax.WithClientMetrics(metrics))
-		callOpts.UndeleteAuthProvider = append(callOpts.UndeleteAuthProvider, gax.WithClientMetrics(metrics))
-		callOpts.QueryAuthProviders = append(callOpts.QueryAuthProviders, gax.WithClientMetrics(metrics))
-		callOpts.QueryWorkloads = append(callOpts.QueryWorkloads, gax.WithClientMetrics(metrics))
-		callOpts.ListAuthorizations = append(callOpts.ListAuthorizations, gax.WithClientMetrics(metrics))
-		callOpts.GetAuthorization = append(callOpts.GetAuthorization, gax.WithClientMetrics(metrics))
-		callOpts.DeleteAuthorization = append(callOpts.DeleteAuthorization, gax.WithClientMetrics(metrics))
-		callOpts.ListAccessSummaries = append(callOpts.ListAccessSummaries, gax.WithClientMetrics(metrics))
-		callOpts.GetAccessSummary = append(callOpts.GetAccessSummary, gax.WithClientMetrics(metrics))
-		callOpts.RevokeAuthorization = append(callOpts.RevokeAuthorization, gax.WithClientMetrics(metrics))
-		callOpts.EnableAuthProvider = append(callOpts.EnableAuthProvider, gax.WithClientMetrics(metrics))
-		callOpts.DisableAuthProvider = append(callOpts.DisableAuthProvider, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAuthProviders = append(client.CallOptions.ListAuthProviders, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAuthProvider = append(client.CallOptions.GetAuthProvider, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateAuthProvider = append(client.CallOptions.CreateAuthProvider, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateAuthProvider = append(client.CallOptions.UpdateAuthProvider, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteAuthProvider = append(client.CallOptions.DeleteAuthProvider, gax.WithClientMetrics(metrics))
+		client.CallOptions.UndeleteAuthProvider = append(client.CallOptions.UndeleteAuthProvider, gax.WithClientMetrics(metrics))
+		client.CallOptions.QueryAuthProviders = append(client.CallOptions.QueryAuthProviders, gax.WithClientMetrics(metrics))
+		client.CallOptions.QueryWorkloads = append(client.CallOptions.QueryWorkloads, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAuthorizations = append(client.CallOptions.ListAuthorizations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAuthorization = append(client.CallOptions.GetAuthorization, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteAuthorization = append(client.CallOptions.DeleteAuthorization, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAccessSummaries = append(client.CallOptions.ListAccessSummaries, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAccessSummary = append(client.CallOptions.GetAccessSummary, gax.WithClientMetrics(metrics))
+		client.CallOptions.RevokeAuthorization = append(client.CallOptions.RevokeAuthorization, gax.WithClientMetrics(metrics))
+		client.CallOptions.EnableAuthProvider = append(client.CallOptions.EnableAuthProvider, gax.WithClientMetrics(metrics))
+		client.CallOptions.DisableAuthProvider = append(client.CallOptions.DisableAuthProvider, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "agentidentity",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/agentidentity/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "agentidentity.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListAuthProviders = append(client.CallOptions.ListAuthProviders, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAuthProvider = append(client.CallOptions.GetAuthProvider, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAuthProvider = append(client.CallOptions.CreateAuthProvider, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAuthProvider = append(client.CallOptions.UpdateAuthProvider, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAuthProvider = append(client.CallOptions.DeleteAuthProvider, gax.WithClientTracing(tracing))
+		client.CallOptions.UndeleteAuthProvider = append(client.CallOptions.UndeleteAuthProvider, gax.WithClientTracing(tracing))
+		client.CallOptions.QueryAuthProviders = append(client.CallOptions.QueryAuthProviders, gax.WithClientTracing(tracing))
+		client.CallOptions.QueryWorkloads = append(client.CallOptions.QueryWorkloads, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAuthorizations = append(client.CallOptions.ListAuthorizations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAuthorization = append(client.CallOptions.GetAuthorization, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAuthorization = append(client.CallOptions.DeleteAuthorization, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAccessSummaries = append(client.CallOptions.ListAccessSummaries, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAccessSummary = append(client.CallOptions.GetAccessSummary, gax.WithClientTracing(tracing))
+		client.CallOptions.RevokeAuthorization = append(client.CallOptions.RevokeAuthorization, gax.WithClientTracing(tracing))
+		client.CallOptions.EnableAuthProvider = append(client.CallOptions.EnableAuthProvider, gax.WithClientTracing(tracing))
+		client.CallOptions.DisableAuthProvider = append(client.CallOptions.DisableAuthProvider, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "agentidentity",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/agentidentity/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "agentidentity.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListAuthProviders = append(client.CallOptions.ListAuthProviders, gax.WithClientLogging(logging))
+		client.CallOptions.GetAuthProvider = append(client.CallOptions.GetAuthProvider, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAuthProvider = append(client.CallOptions.CreateAuthProvider, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAuthProvider = append(client.CallOptions.UpdateAuthProvider, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAuthProvider = append(client.CallOptions.DeleteAuthProvider, gax.WithClientLogging(logging))
+		client.CallOptions.UndeleteAuthProvider = append(client.CallOptions.UndeleteAuthProvider, gax.WithClientLogging(logging))
+		client.CallOptions.QueryAuthProviders = append(client.CallOptions.QueryAuthProviders, gax.WithClientLogging(logging))
+		client.CallOptions.QueryWorkloads = append(client.CallOptions.QueryWorkloads, gax.WithClientLogging(logging))
+		client.CallOptions.ListAuthorizations = append(client.CallOptions.ListAuthorizations, gax.WithClientLogging(logging))
+		client.CallOptions.GetAuthorization = append(client.CallOptions.GetAuthorization, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAuthorization = append(client.CallOptions.DeleteAuthorization, gax.WithClientLogging(logging))
+		client.CallOptions.ListAccessSummaries = append(client.CallOptions.ListAccessSummaries, gax.WithClientLogging(logging))
+		client.CallOptions.GetAccessSummary = append(client.CallOptions.GetAccessSummary, gax.WithClientLogging(logging))
+		client.CallOptions.RevokeAuthorization = append(client.CallOptions.RevokeAuthorization, gax.WithClientLogging(logging))
+		client.CallOptions.EnableAuthProvider = append(client.CallOptions.EnableAuthProvider, gax.WithClientLogging(logging))
+		client.CallOptions.DisableAuthProvider = append(client.CallOptions.DisableAuthProvider, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
 	}
 
-	return &AuthProviderClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultAuthProviderRESTClientOptions() []option.ClientOption {
@@ -925,9 +1060,6 @@ func (c *authProviderGRPCClient) ListAuthProviders(ctx context.Context, req *age
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//agentidentity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentidentity.v1.AuthProviderService/ListAuthProviders")
 	}
@@ -977,9 +1109,6 @@ func (c *authProviderGRPCClient) GetAuthProvider(ctx context.Context, req *agent
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//agentidentity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentidentity.v1.AuthProviderService/GetAuthProvider")
 	}
@@ -1001,9 +1130,6 @@ func (c *authProviderGRPCClient) CreateAuthProvider(ctx context.Context, req *ag
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//agentidentity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentidentity.v1.AuthProviderService/CreateAuthProvider")
 	}
@@ -1046,9 +1172,6 @@ func (c *authProviderGRPCClient) DeleteAuthProvider(ctx context.Context, req *ag
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//agentidentity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentidentity.v1.AuthProviderService/DeleteAuthProvider")
 	}
@@ -1066,9 +1189,6 @@ func (c *authProviderGRPCClient) UndeleteAuthProvider(ctx context.Context, req *
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//agentidentity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentidentity.v1.AuthProviderService/UndeleteAuthProvider")
 	}
@@ -1090,9 +1210,6 @@ func (c *authProviderGRPCClient) QueryAuthProviders(ctx context.Context, req *ag
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//agentidentity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentidentity.v1.AuthProviderService/QueryAuthProviders")
 	}
@@ -1142,9 +1259,6 @@ func (c *authProviderGRPCClient) QueryWorkloads(ctx context.Context, req *agenti
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//agentidentity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentidentity.v1.AuthProviderService/QueryWorkloads")
 	}
@@ -1194,9 +1308,6 @@ func (c *authProviderGRPCClient) ListAuthorizations(ctx context.Context, req *ag
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//agentidentity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentidentity.v1.AuthProviderService/ListAuthorizations")
 	}
@@ -1246,9 +1357,6 @@ func (c *authProviderGRPCClient) GetAuthorization(ctx context.Context, req *agen
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//agentidentity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentidentity.v1.AuthProviderService/GetAuthorization")
 	}
@@ -1270,9 +1378,6 @@ func (c *authProviderGRPCClient) DeleteAuthorization(ctx context.Context, req *a
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//agentidentity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentidentity.v1.AuthProviderService/DeleteAuthorization")
 	}
@@ -1290,9 +1395,6 @@ func (c *authProviderGRPCClient) ListAccessSummaries(ctx context.Context, req *a
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//agentidentity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentidentity.v1.AuthProviderService/ListAccessSummaries")
 	}
@@ -1342,9 +1444,6 @@ func (c *authProviderGRPCClient) GetAccessSummary(ctx context.Context, req *agen
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//agentidentity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentidentity.v1.AuthProviderService/GetAccessSummary")
 	}
@@ -1366,9 +1465,6 @@ func (c *authProviderGRPCClient) RevokeAuthorization(ctx context.Context, req *a
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//agentidentity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentidentity.v1.AuthProviderService/RevokeAuthorization")
 	}
@@ -1390,9 +1486,6 @@ func (c *authProviderGRPCClient) EnableAuthProvider(ctx context.Context, req *ag
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//agentidentity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentidentity.v1.AuthProviderService/EnableAuthProvider")
 	}
@@ -1414,9 +1507,6 @@ func (c *authProviderGRPCClient) DisableAuthProvider(ctx context.Context, req *a
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//agentidentity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentidentity.v1.AuthProviderService/DisableAuthProvider")
 	}
@@ -1508,9 +1598,6 @@ func (c *authProviderGRPCClient) GetIamPolicy(ctx context.Context, req *iampb.Ge
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/GetIamPolicy")
 	}
@@ -1532,9 +1619,6 @@ func (c *authProviderGRPCClient) SetIamPolicy(ctx context.Context, req *iampb.Se
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/SetIamPolicy")
 	}
@@ -1556,9 +1640,6 @@ func (c *authProviderGRPCClient) TestIamPermissions(ctx context.Context, req *ia
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/TestIamPermissions")
 	}
@@ -1577,6 +1658,11 @@ func (c *authProviderGRPCClient) TestIamPermissions(ctx context.Context, req *ia
 
 // ListAuthProviders lists AuthProviders in a given project and location.
 func (c *authProviderRESTClient) ListAuthProviders(ctx context.Context, req *agentidentitypb.ListAuthProvidersRequest, opts ...gax.CallOption) *AuthProviderIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentidentity.v1.AuthProviderService/ListAuthProviders")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/authProviders")
+	}
+	opts = append((*c.CallOptions).ListAuthProviders[0:len((*c.CallOptions).ListAuthProviders):len((*c.CallOptions).ListAuthProviders)], opts...)
 	it := &AuthProviderIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1592,6 +1678,11 @@ func (c *authProviderRESTClient) ListAuthProviders(ctx context.Context, req *age
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/authProviders", req.GetParent())
@@ -1617,7 +1708,10 @@ func (c *authProviderRESTClient) ListAuthProviders(ctx context.Context, req *age
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1627,6 +1721,7 @@ func (c *authProviderRESTClient) ListAuthProviders(ctx context.Context, req *age
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAuthProviders")
@@ -1668,6 +1763,11 @@ func (c *authProviderRESTClient) GetAuthProvider(ctx context.Context, req *agent
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -1681,9 +1781,6 @@ func (c *authProviderRESTClient) GetAuthProvider(ctx context.Context, req *agent
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//agentidentity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentidentity.v1.AuthProviderService/GetAuthProvider")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/authProviders/*}")
@@ -1732,6 +1829,11 @@ func (c *authProviderRESTClient) CreateAuthProvider(ctx context.Context, req *ag
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/authProviders", req.GetParent())
 
 	params := url.Values{}
@@ -1749,9 +1851,6 @@ func (c *authProviderRESTClient) CreateAuthProvider(ctx context.Context, req *ag
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//agentidentity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentidentity.v1.AuthProviderService/CreateAuthProvider")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/authProviders")
@@ -1798,6 +1897,11 @@ func (c *authProviderRESTClient) UpdateAuthProvider(ctx context.Context, req *ag
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetAuthProvider().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetAuthProvider().GetName())
@@ -1864,6 +1968,11 @@ func (c *authProviderRESTClient) DeleteAuthProvider(ctx context.Context, req *ag
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -1880,13 +1989,11 @@ func (c *authProviderRESTClient) DeleteAuthProvider(ctx context.Context, req *ag
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//agentidentity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentidentity.v1.AuthProviderService/DeleteAuthProvider")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/authProviders/*}")
 	}
+	opts = append((*c.CallOptions).DeleteAuthProvider[0:len((*c.CallOptions).DeleteAuthProvider):len((*c.CallOptions).DeleteAuthProvider)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1915,6 +2022,11 @@ func (c *authProviderRESTClient) UndeleteAuthProvider(ctx context.Context, req *
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:undelete", req.GetName())
 
 	params := url.Values{}
@@ -1928,9 +2040,6 @@ func (c *authProviderRESTClient) UndeleteAuthProvider(ctx context.Context, req *
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//agentidentity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentidentity.v1.AuthProviderService/UndeleteAuthProvider")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/authProviders/*}:undelete")
@@ -1968,6 +2077,11 @@ func (c *authProviderRESTClient) UndeleteAuthProvider(ctx context.Context, req *
 
 // QueryAuthProviders queries what all auth_providers are used by a given workload_id.
 func (c *authProviderRESTClient) QueryAuthProviders(ctx context.Context, req *agentidentitypb.QueryAuthProvidersRequest, opts ...gax.CallOption) *StringIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentidentity.v1.AuthProviderService/QueryAuthProviders")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/authProviders:query")
+	}
+	opts = append((*c.CallOptions).QueryAuthProviders[0:len((*c.CallOptions).QueryAuthProviders):len((*c.CallOptions).QueryAuthProviders)], opts...)
 	it := &StringIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1985,6 +2099,11 @@ func (c *authProviderRESTClient) QueryAuthProviders(ctx context.Context, req *ag
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/authProviders:query", req.GetParent())
 
 		params := url.Values{}
@@ -2000,7 +2119,10 @@ func (c *authProviderRESTClient) QueryAuthProviders(ctx context.Context, req *ag
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2010,6 +2132,7 @@ func (c *authProviderRESTClient) QueryAuthProviders(ctx context.Context, req *ag
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "QueryAuthProviders")
@@ -2047,6 +2170,11 @@ func (c *authProviderRESTClient) QueryAuthProviders(ctx context.Context, req *ag
 
 // QueryWorkloads queries what all workloads are using a given auth_provider.
 func (c *authProviderRESTClient) QueryWorkloads(ctx context.Context, req *agentidentitypb.QueryWorkloadsRequest, opts ...gax.CallOption) *StringIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentidentity.v1.AuthProviderService/QueryWorkloads")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/authProviders/*}:queryWorkloads")
+	}
+	opts = append((*c.CallOptions).QueryWorkloads[0:len((*c.CallOptions).QueryWorkloads):len((*c.CallOptions).QueryWorkloads)], opts...)
 	it := &StringIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2064,6 +2192,11 @@ func (c *authProviderRESTClient) QueryWorkloads(ctx context.Context, req *agenti
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v:queryWorkloads", req.GetName())
 
 		params := url.Values{}
@@ -2078,7 +2211,10 @@ func (c *authProviderRESTClient) QueryWorkloads(ctx context.Context, req *agenti
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2088,6 +2224,7 @@ func (c *authProviderRESTClient) QueryWorkloads(ctx context.Context, req *agenti
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "QueryWorkloads")
@@ -2125,6 +2262,11 @@ func (c *authProviderRESTClient) QueryWorkloads(ctx context.Context, req *agenti
 
 // ListAuthorizations lists Authorizations in a given project and location.
 func (c *authProviderRESTClient) ListAuthorizations(ctx context.Context, req *agentidentitypb.ListAuthorizationsRequest, opts ...gax.CallOption) *AuthorizationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentidentity.v1.AuthProviderService/ListAuthorizations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/authProviders/*}/authorizations")
+	}
+	opts = append((*c.CallOptions).ListAuthorizations[0:len((*c.CallOptions).ListAuthorizations):len((*c.CallOptions).ListAuthorizations)], opts...)
 	it := &AuthorizationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2140,6 +2282,11 @@ func (c *authProviderRESTClient) ListAuthorizations(ctx context.Context, req *ag
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/authorizations", req.GetParent())
@@ -2162,7 +2309,10 @@ func (c *authProviderRESTClient) ListAuthorizations(ctx context.Context, req *ag
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2172,6 +2322,7 @@ func (c *authProviderRESTClient) ListAuthorizations(ctx context.Context, req *ag
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAuthorizations")
@@ -2213,6 +2364,11 @@ func (c *authProviderRESTClient) GetAuthorization(ctx context.Context, req *agen
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2226,9 +2382,6 @@ func (c *authProviderRESTClient) GetAuthorization(ctx context.Context, req *agen
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//agentidentity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentidentity.v1.AuthProviderService/GetAuthorization")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/authProviders/*/authorizations/*}")
@@ -2270,6 +2423,11 @@ func (c *authProviderRESTClient) DeleteAuthorization(ctx context.Context, req *a
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2286,13 +2444,11 @@ func (c *authProviderRESTClient) DeleteAuthorization(ctx context.Context, req *a
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//agentidentity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentidentity.v1.AuthProviderService/DeleteAuthorization")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/authProviders/*/authorizations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteAuthorization[0:len((*c.CallOptions).DeleteAuthorization):len((*c.CallOptions).DeleteAuthorization)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2315,6 +2471,11 @@ func (c *authProviderRESTClient) DeleteAuthorization(ctx context.Context, req *a
 //	workload_id: Filter by the SPIFFE ID of the agent.
 //	Example: workload_id="spiffe://example.com/ns/default/sa/my-agent"
 func (c *authProviderRESTClient) ListAccessSummaries(ctx context.Context, req *agentidentitypb.ListAccessSummariesRequest, opts ...gax.CallOption) *AccessSummaryIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentidentity.v1.AuthProviderService/ListAccessSummaries")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/accessSummaries")
+	}
+	opts = append((*c.CallOptions).ListAccessSummaries[0:len((*c.CallOptions).ListAccessSummaries):len((*c.CallOptions).ListAccessSummaries)], opts...)
 	it := &AccessSummaryIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2330,6 +2491,11 @@ func (c *authProviderRESTClient) ListAccessSummaries(ctx context.Context, req *a
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/accessSummaries", req.GetParent())
@@ -2352,7 +2518,10 @@ func (c *authProviderRESTClient) ListAccessSummaries(ctx context.Context, req *a
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2362,6 +2531,7 @@ func (c *authProviderRESTClient) ListAccessSummaries(ctx context.Context, req *a
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAccessSummaries")
@@ -2403,6 +2573,11 @@ func (c *authProviderRESTClient) GetAccessSummary(ctx context.Context, req *agen
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2416,9 +2591,6 @@ func (c *authProviderRESTClient) GetAccessSummary(ctx context.Context, req *agen
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//agentidentity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentidentity.v1.AuthProviderService/GetAccessSummary")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/accessSummaries/*}")
@@ -2468,6 +2640,11 @@ func (c *authProviderRESTClient) RevokeAuthorization(ctx context.Context, req *a
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:revokeAuthorization", req.GetName())
 
 	params := url.Values{}
@@ -2481,9 +2658,6 @@ func (c *authProviderRESTClient) RevokeAuthorization(ctx context.Context, req *a
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//agentidentity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentidentity.v1.AuthProviderService/RevokeAuthorization")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/authProviders/*}:revokeAuthorization")
@@ -2531,6 +2705,11 @@ func (c *authProviderRESTClient) EnableAuthProvider(ctx context.Context, req *ag
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:enable", req.GetName())
 
 	params := url.Values{}
@@ -2544,9 +2723,6 @@ func (c *authProviderRESTClient) EnableAuthProvider(ctx context.Context, req *ag
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//agentidentity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentidentity.v1.AuthProviderService/EnableAuthProvider")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/authProviders/*}:enable")
@@ -2594,6 +2770,11 @@ func (c *authProviderRESTClient) DisableAuthProvider(ctx context.Context, req *a
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:disable", req.GetName())
 
 	params := url.Values{}
@@ -2607,9 +2788,6 @@ func (c *authProviderRESTClient) DisableAuthProvider(ctx context.Context, req *a
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//agentidentity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentidentity.v1.AuthProviderService/DisableAuthProvider")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/authProviders/*}:disable")
@@ -2649,6 +2827,11 @@ func (c *authProviderRESTClient) DisableAuthProvider(ctx context.Context, req *a
 func (c *authProviderRESTClient) GetLocation(ctx context.Context, req *locationpb.GetLocationRequest, opts ...gax.CallOption) (*locationpb.Location, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -2716,6 +2899,11 @@ func (c *authProviderRESTClient) GetLocation(ctx context.Context, req *locationp
 // incorporated into the request path based on the specific service
 // implementation and version.
 func (c *authProviderRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2731,6 +2919,11 @@ func (c *authProviderRESTClient) ListLocations(ctx context.Context, req *locatio
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/locations", req.GetName())
@@ -2750,7 +2943,10 @@ func (c *authProviderRESTClient) ListLocations(ctx context.Context, req *locatio
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2760,6 +2956,7 @@ func (c *authProviderRESTClient) ListLocations(ctx context.Context, req *locatio
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -2802,6 +2999,11 @@ func (c *authProviderRESTClient) GetIamPolicy(ctx context.Context, req *iampb.Ge
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:getIamPolicy", req.GetResource())
 
 	params := url.Values{}
@@ -2818,9 +3020,6 @@ func (c *authProviderRESTClient) GetIamPolicy(ctx context.Context, req *iampb.Ge
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/GetIamPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{resource=projects/*/locations/*/authProviders/*}:getIamPolicy")
@@ -2872,6 +3071,11 @@ func (c *authProviderRESTClient) SetIamPolicy(ctx context.Context, req *iampb.Se
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:setIamPolicy", req.GetResource())
 
 	params := url.Values{}
@@ -2885,9 +3089,6 @@ func (c *authProviderRESTClient) SetIamPolicy(ctx context.Context, req *iampb.Se
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/SetIamPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{resource=projects/*/locations/*/authProviders/*}:setIamPolicy")
@@ -2941,6 +3142,11 @@ func (c *authProviderRESTClient) TestIamPermissions(ctx context.Context, req *ia
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:testIamPermissions", req.GetResource())
 
 	params := url.Values{}
@@ -2954,9 +3160,6 @@ func (c *authProviderRESTClient) TestIamPermissions(ctx context.Context, req *ia
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/TestIamPermissions")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{resource=projects/*/locations/*/authProviders/*}:testIamPermissions")

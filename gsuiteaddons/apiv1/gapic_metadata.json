@@ -25,6 +25,11 @@
                 "GetAuthorization"
               ]
             },
+            "GetChatAppConfig": {
+              "methods": [
+                "GetChatAppConfig"
+              ]
+            },
             "GetDeployment": {
               "methods": [
                 "GetDeployment"
@@ -53,6 +58,11 @@
             "UninstallDeployment": {
               "methods": [
                 "UninstallDeployment"
+              ]
+            },
+            "UpdateChatAppConfig": {
+              "methods": [
+                "UpdateChatAppConfig"
               ]
             }
           }
@@ -75,6 +85,11 @@
                 "GetAuthorization"
               ]
             },
+            "GetChatAppConfig": {
+              "methods": [
+                "GetChatAppConfig"
+              ]
+            },
             "GetDeployment": {
               "methods": [
                 "GetDeployment"
@@ -103,6 +118,11 @@
             "UninstallDeployment": {
               "methods": [
                 "UninstallDeployment"
+              ]
+            },
+            "UpdateChatAppConfig": {
+              "methods": [
+                "UpdateChatAppConfig"
               ]
             }
           }

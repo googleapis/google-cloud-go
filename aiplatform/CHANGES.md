@@ -1,6 +1,27 @@
 # Changes
 
 
+## [1.128.0](https://github.com/googleapis/google-cloud-go/compare/aiplatform/v1.127.1...aiplatform/v1.128.0) (2026-12-16)
+
+
+### Features
+
+* **all:** Bump gapic-generator-go to v0.67.1 ([#21174](https://github.com/googleapis/google-cloud-go/issues/21174)) ([1d5c1dd](https://github.com/googleapis/google-cloud-go/commit/1d5c1ddf7ddb3443c14500a552f1cd6c83256a97))
+
+## [1.127.1](https://github.com/googleapis/google-cloud-go/compare/aiplatform/v1.127.0...aiplatform/v1.127.1) (2026-10-28)
+
+
+### Bug Fixes
+
+* Adds additional validation for REST RPC requests ([#20753](https://github.com/googleapis/google-cloud-go/issues/20753)) ([7827181](https://github.com/googleapis/google-cloud-go/commit/7827181e7cb653fb69645c538b162b2c7490b0bb))
+
+## [1.127.0](https://github.com/googleapis/google-cloud-go/compare/aiplatform/v1.126.0...aiplatform/v1.127.0) (2026-09-23)
+
+
+### Features
+
+* **all:** Update supported go versions ([#20520](https://github.com/googleapis/google-cloud-go/issues/20520)) ([90413d3](https://github.com/googleapis/google-cloud-go/commit/90413d3e9d381ef4b92e3c496d98b023c5b2d8cc))
+
 ## [1.126.0](https://github.com/googleapis/google-cloud-go/compare/aiplatform/v1.125.0...aiplatform/v1.126.0) (2026-07-13)
 
 

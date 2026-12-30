@@ -90,7 +90,7 @@ func TestNewCredentials_user(t *testing.T) {
 						if err := json.Unmarshal(b, &r); err != nil {
 							t.Error(err)
 						}
-						jwtPayload := map[string]interface{}{}
+						jwtPayload := map[string]any{}
 						if err := json.Unmarshal([]byte(r.Payload), &jwtPayload); err != nil {
 							t.Error(err)
 						}
