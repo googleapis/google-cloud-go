@@ -267,7 +267,9 @@ func (sl *sessionList) CheckoutWithPicker(picker AfePicker) (*SessionHandle, Pic
 //
 // NO-OP when the handle has already left the pool's expected set — i.e.
 // OnSessionClosing fired concurrently while the RPC was in flight
-// (GOAWAY, graceful Close, or ForceClose). Enforces invariant I5: only
+// (GOAWAY, graceful Close, or ForceClose) — or when the underlying
+// session has already transitioned to Closing/WaitServerClose/Closed
+// ahead of OnSessionClosing acquiring sl.mu. Enforces invariant I5: only
 // Ready/InFlight handles may appear in afe.sessions. Skipping this
 // guard re-picks a drained session, and every next attempt hits
 // "session is not active" — the WaitServerClose retry storm.
@@ -278,6 +280,9 @@ func (sl *sessionList) ReleaseToPool(sh *SessionHandle) {
 	sl.mu.Lock()
 	defer sl.mu.Unlock()
 	if !sh.inExpectedCount { // I5 enforcement — see doc.
+		return
+	}
+	if sh.session != nil && sh.session.State() >= StateClosing {
 		return
 	}
 	afe := sl.handleToAfe[sh]

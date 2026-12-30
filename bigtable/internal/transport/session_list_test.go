@@ -571,6 +571,28 @@ func TestSessionList_ReleaseToPool_AfterClosing_NoOp(t *testing.T) {
 	checkInvariants(t, sl)
 }
 
+func TestSessionList_ReleaseToPool_SkipsClosingSessionBeforeHook(t *testing.T) {
+	sl := newSessionList()
+	h := makeHandleWithAfe(t, 1)
+	h.session.state.Store(int32(StateReady))
+	sl.OnSessionStarted(h)
+
+	sl.Checkout(AfeID(1))
+	// Simulate the window where Session transitioned out of StateReady
+	// before notifyClosing -> OnSessionClosing has acquired sl.mu.
+	h.session.state.Store(int32(StateClosing))
+
+	sl.ReleaseToPool(h)
+
+	if got := sl.ReadyAfes(); len(got) != 0 {
+		t.Errorf("ReadyAfes() = %+v, want empty (closing session must not re-enqueue)", got)
+	}
+	if got := sl.Checkout(AfeID(1)); got != nil {
+		t.Errorf("Checkout after ReleaseToPool on Closing session = %v, want nil", got)
+	}
+	checkInvariants(t, sl)
+}
+
 // TestSessionList_RecordVRpcOutcome_AfterClose pins the "post-close call
 // is a silent no-op" behavior of RecordVRpcOutcome: after full teardown
 // (OnSessionClosing → OnSessionClosed) the handle is out of
