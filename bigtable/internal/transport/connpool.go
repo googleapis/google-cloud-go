@@ -475,6 +475,17 @@ type BigtableChannelPool struct {
 	// future session-pool factory may skip it.
 	channelPrimer ChannelPrimer
 
+	// isDirectAccess records whether the startup DirectAccessChecker selected
+	// the DirectAccess dialer for this pool. Immutable after NewBigtableChannelPool
+	// returns.
+	isDirectAccess bool
+
+	// suppressStartupMetrics skips client-level startup_time emission and
+	// Pacemaker registration. Used by secondary fallback pools so a single
+	// session client does not duplicate startup or pacemaker metrics already
+	// emitted by its primary pool.
+	suppressStartupMetrics bool
+
 	// background monitors
 	monitors []Monitor
 }
@@ -482,6 +493,20 @@ type BigtableChannelPool struct {
 // WithMetricsReporterConfig attaches the relevant config for exporting the metrics
 func WithMetricsReporterConfig(config btopt.MetricsReporterConfig) BigtableChannelPoolOption {
 	return func(p *BigtableChannelPool) { p.metricsConfig = config }
+}
+
+// WithSuppressStartupMetrics suppresses startup_time metric emission and
+// Pacemaker creation for this pool. Intended for secondary fallback session
+// channel pools whose owning client already emits those client-scoped metrics
+// on its primary pool.
+func WithSuppressStartupMetrics() BigtableChannelPoolOption {
+	return func(p *BigtableChannelPool) { p.suppressStartupMetrics = true }
+}
+
+// IsDirectAccess reports whether this pool was initialized on the DirectAccess
+// (DirectPath) transport path.
+func (p *BigtableChannelPool) IsDirectAccess() bool {
+	return p.isDirectAccess
 }
 
 // getConns safely loads the current slice of connections.
@@ -533,6 +558,7 @@ func NewBigtableChannelPool(ctx context.Context, connPoolSize int, strategy btop
 	var firstConn *BigtableConn
 
 	directAccessConn, isDirectAccess := pool.directAccessChecker.CheckCompatibility(pool.poolCtx)
+	pool.isDirectAccess = isDirectAccess
 	if isDirectAccess {
 		btopt.Debugf(pool.logger, "bigtable_connpool: Direct Access is available. Using Direct Access now.")
 		factoryDial = pool.directAccessChecker.Dialer()
@@ -593,18 +619,22 @@ func NewBigtableChannelPool(ctx context.Context, connPoolSize int, strategy btop
 		btopt.Debugf(pool.logger, "bigtable_connpool: failed to create metrics reporter: %v\n", err)
 	}
 
-	// Initialize and register the Pacemaker
-	pacemaker := NewPacemaker(pool.meterProvider, pool.logger)
-	pool.monitors = append(pool.monitors, pacemaker)
+	if !pool.suppressStartupMetrics {
+		// Initialize and register the Pacemaker
+		pacemaker := NewPacemaker(pool.meterProvider, pool.logger)
+		pool.monitors = append(pool.monitors, pacemaker)
+	}
 
 	pool.startMonitors()
 
-	// Record the client startup time with the resolved transport type.
-	transportType := "cloudpath"
-	if isDirectAccess {
-		transportType = "directpath"
+	if !pool.suppressStartupMetrics {
+		// Record the client startup time with the resolved transport type.
+		transportType := "cloudpath"
+		if isDirectAccess {
+			transportType = "directpath"
+		}
+		pool.recordClientStartUp(clientCreationTimestamp, transportType)
 	}
-	pool.recordClientStartUp(clientCreationTimestamp, transportType)
 
 	return pool, nil
 }
