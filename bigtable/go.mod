@@ -15,7 +15,7 @@ require (
 	github.com/google/uuid v1.6.0
 	github.com/googleapis/cloud-bigtable-clients-test v0.0.6
 	github.com/googleapis/gax-go/v2 v2.27.1
-	go.opentelemetry.io/contrib/detectors/gcp v1.47.0
+	go.opentelemetry.io/contrib/detectors/gcp v1.48.0
 	go.opentelemetry.io/otel v1.48.0
 	go.opentelemetry.io/otel/metric v1.48.0
 	go.opentelemetry.io/otel/sdk v1.48.0
