@@ -230,6 +230,283 @@ func TestAddWindowFieldsStage(t *testing.T) {
 	}
 }
 
+func TestAddWindowFieldsFrames(t *testing.T) {
+	client := &Client{projectID: "p", databaseID: "(default)"}
+
+	tests := []struct {
+		name        string
+		opts        []AddWindowFieldsOption
+		wantSpec    map[string]*pb.Value
+		wantOptions map[string]*pb.Value
+	}{
+		{
+			name: "document_frame_symbolic_bounds",
+			opts: []AddWindowFieldsOption{
+				WithAddWindowFieldsFrame(DocumentWindowFrame{
+					Preceding: WindowBoundUnbounded,
+					Following: WindowBoundCurrent,
+				}),
+			},
+			wantSpec: map[string]*pb.Value{
+				"documents": {ValueType: &pb.Value_MapValue{MapValue: &pb.MapValue{Fields: map[string]*pb.Value{
+					"preceding": {ValueType: &pb.Value_StringValue{StringValue: "unbounded"}},
+					"following": {ValueType: &pb.Value_StringValue{StringValue: "current"}},
+				}}}},
+			},
+		},
+		{
+			name: "document_frame_int_and_negative_offsets",
+			opts: []AddWindowFieldsOption{
+				WithAddWindowFieldsFrame(DocumentWindowFrame{
+					Preceding: 2,
+					Following: -1,
+				}),
+			},
+			wantSpec: map[string]*pb.Value{
+				"documents": {ValueType: &pb.Value_MapValue{MapValue: &pb.MapValue{Fields: map[string]*pb.Value{
+					"preceding": {ValueType: &pb.Value_IntegerValue{IntegerValue: 2}},
+					"following": {ValueType: &pb.Value_IntegerValue{IntegerValue: -1}},
+				}}}},
+			},
+		},
+		{
+			name: "document_frame_pointer",
+			opts: []AddWindowFieldsOption{
+				WithAddWindowFieldsFrame(&DocumentWindowFrame{
+					Preceding: int32(1),
+					Following: uint16(3),
+				}),
+			},
+			wantSpec: map[string]*pb.Value{
+				"documents": {ValueType: &pb.Value_MapValue{MapValue: &pb.MapValue{Fields: map[string]*pb.Value{
+					"preceding": {ValueType: &pb.Value_IntegerValue{IntegerValue: 1}},
+					"following": {ValueType: &pb.Value_IntegerValue{IntegerValue: 3}},
+				}}}},
+			},
+		},
+		{
+			name: "document_frame_expression_bounds",
+			opts: []AddWindowFieldsOption{
+				WithAddWindowFieldsFrame(DocumentWindowFrame{
+					Preceding: ConstantOf(2),
+					Following: FieldOf("ahead"),
+				}),
+			},
+			wantSpec: map[string]*pb.Value{
+				"documents": {ValueType: &pb.Value_MapValue{MapValue: &pb.MapValue{Fields: map[string]*pb.Value{
+					"preceding": {ValueType: &pb.Value_IntegerValue{IntegerValue: 2}},
+					"following": {ValueType: &pb.Value_FieldReferenceValue{FieldReferenceValue: "ahead"}},
+				}}}},
+			},
+		},
+		{
+			name: "range_frame_float_bounds_omits_empty_unit",
+			opts: []AddWindowFieldsOption{
+				WithAddWindowFieldsFrame(RangeWindowFrame{
+					Preceding: float32(1.5),
+					Following: float64(2.5),
+				}),
+			},
+			wantSpec: map[string]*pb.Value{
+				"range": {ValueType: &pb.Value_MapValue{MapValue: &pb.MapValue{Fields: map[string]*pb.Value{
+					"preceding": {ValueType: &pb.Value_DoubleValue{DoubleValue: 1.5}},
+					"following": {ValueType: &pb.Value_DoubleValue{DoubleValue: 2.5}},
+				}}}},
+			},
+		},
+		{
+			name: "range_frame_negative_and_symbolic",
+			opts: []AddWindowFieldsOption{
+				WithAddWindowFieldsFrame(RangeWindowFrame{
+					Preceding: -1,
+					Following: WindowBoundUnbounded,
+				}),
+			},
+			wantSpec: map[string]*pb.Value{
+				"range": {ValueType: &pb.Value_MapValue{MapValue: &pb.MapValue{Fields: map[string]*pb.Value{
+					"preceding": {ValueType: &pb.Value_IntegerValue{IntegerValue: -1}},
+					"following": {ValueType: &pb.Value_StringValue{StringValue: "unbounded"}},
+				}}}},
+			},
+		},
+		{
+			name: "range_frame_with_unit",
+			opts: []AddWindowFieldsOption{
+				WithAddWindowFieldsFrame(RangeWindowFrame{
+					Preceding: int64(12),
+					Following: WindowBoundCurrent,
+					Unit:      "hour",
+				}),
+			},
+			wantSpec: map[string]*pb.Value{
+				"range": {ValueType: &pb.Value_MapValue{MapValue: &pb.MapValue{Fields: map[string]*pb.Value{
+					"preceding": {ValueType: &pb.Value_IntegerValue{IntegerValue: 12}},
+					"following": {ValueType: &pb.Value_StringValue{StringValue: "current"}},
+					"unit":      {ValueType: &pb.Value_StringValue{StringValue: "hour"}},
+				}}}},
+			},
+		},
+		{
+			name: "range_frame_pointer_and_expression",
+			opts: []AddWindowFieldsOption{
+				WithAddWindowFieldsFrame(&RangeWindowFrame{
+					Preceding: FieldOf("back"),
+					Following: ConstantOf(5),
+					Unit:      "day",
+				}),
+			},
+			wantSpec: map[string]*pb.Value{
+				"range": {ValueType: &pb.Value_MapValue{MapValue: &pb.MapValue{Fields: map[string]*pb.Value{
+					"preceding": {ValueType: &pb.Value_FieldReferenceValue{FieldReferenceValue: "back"}},
+					"following": {ValueType: &pb.Value_IntegerValue{IntegerValue: 5}},
+					"unit":      {ValueType: &pb.Value_StringValue{StringValue: "day"}},
+				}}}},
+			},
+		},
+		{
+			name: "range_frame_forwards_custom_bound_and_unit",
+			opts: []AddWindowFieldsOption{
+				WithAddWindowFieldsFrame(RangeWindowFrame{
+					Preceding: WindowBound("future"),
+					Following: WindowBoundCurrent,
+					Unit:      "isoweek",
+				}),
+			},
+			wantSpec: map[string]*pb.Value{
+				"range": {ValueType: &pb.Value_MapValue{MapValue: &pb.MapValue{Fields: map[string]*pb.Value{
+					"preceding": {ValueType: &pb.Value_StringValue{StringValue: "future"}},
+					"following": {ValueType: &pb.Value_StringValue{StringValue: "current"}},
+					"unit":      {ValueType: &pb.Value_StringValue{StringValue: "isoweek"}},
+				}}}},
+			},
+		},
+		{
+			name: "partition_sort_and_frame_combined",
+			opts: []AddWindowFieldsOption{
+				WithAddWindowFieldsPartition("genre"),
+				WithAddWindowFieldsSort(FieldOf("published").Ascending()),
+				WithAddWindowFieldsFrame(RangeWindowFrame{
+					Preceding: 7,
+					Following: WindowBoundCurrent,
+					Unit:      "day",
+				}),
+			},
+			wantSpec: map[string]*pb.Value{
+				"partition": {ValueType: &pb.Value_ArrayValue{ArrayValue: &pb.ArrayValue{Values: []*pb.Value{
+					{ValueType: &pb.Value_FieldReferenceValue{FieldReferenceValue: "genre"}},
+				}}}},
+				"sort": {ValueType: &pb.Value_ArrayValue{ArrayValue: &pb.ArrayValue{Values: []*pb.Value{
+					{ValueType: &pb.Value_MapValue{MapValue: &pb.MapValue{Fields: map[string]*pb.Value{
+						"direction":  {ValueType: &pb.Value_StringValue{StringValue: "ascending"}},
+						"expression": {ValueType: &pb.Value_FieldReferenceValue{FieldReferenceValue: "published"}},
+					}}}},
+				}}}},
+				"range": {ValueType: &pb.Value_MapValue{MapValue: &pb.MapValue{Fields: map[string]*pb.Value{
+					"preceding": {ValueType: &pb.Value_IntegerValue{IntegerValue: 7}},
+					"following": {ValueType: &pb.Value_StringValue{StringValue: "current"}},
+					"unit":      {ValueType: &pb.Value_StringValue{StringValue: "day"}},
+				}}}},
+			},
+		},
+		{
+			name: "last_frame_option_wins",
+			opts: []AddWindowFieldsOption{
+				WithAddWindowFieldsFrame(DocumentWindowFrame{Preceding: 1, Following: 1}),
+				WithAddWindowFieldsFrame(RangeWindowFrame{Preceding: 5, Following: 0}),
+			},
+			wantSpec: map[string]*pb.Value{
+				"range": {ValueType: &pb.Value_MapValue{MapValue: &pb.MapValue{Fields: map[string]*pb.Value{
+					"preceding": {ValueType: &pb.Value_IntegerValue{IntegerValue: 5}},
+					"following": {ValueType: &pb.Value_IntegerValue{IntegerValue: 0}},
+				}}}},
+			},
+		},
+		{
+			name: "raw_options_frame_does_not_collide",
+			opts: []AddWindowFieldsOption{
+				WithAddWindowFieldsFrame(DocumentWindowFrame{Preceding: 1, Following: 0}),
+				RawOptions{"frame": "raw_frame", "documents": "raw_docs"},
+				&RawOptions{"range": "raw_range"},
+			},
+			wantSpec: map[string]*pb.Value{
+				"documents": {ValueType: &pb.Value_MapValue{MapValue: &pb.MapValue{Fields: map[string]*pb.Value{
+					"preceding": {ValueType: &pb.Value_IntegerValue{IntegerValue: 1}},
+					"following": {ValueType: &pb.Value_IntegerValue{IntegerValue: 0}},
+				}}}},
+			},
+			wantOptions: map[string]*pb.Value{
+				"frame":     {ValueType: &pb.Value_StringValue{StringValue: "raw_frame"}},
+				"documents": {ValueType: &pb.Value_StringValue{StringValue: "raw_docs"}},
+				"range":     {ValueType: &pb.Value_StringValue{StringValue: "raw_range"}},
+			},
+		},
+		{
+			name: "raw_options_frame_without_stage_frame",
+			opts: []AddWindowFieldsOption{
+				RawOptions{"frame": "raw_frame"},
+			},
+			wantOptions: map[string]*pb.Value{
+				"frame": {ValueType: &pb.Value_StringValue{StringValue: "raw_frame"}},
+			},
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			p := client.Pipeline().Collection("books").
+				AddWindowFields(WindowFields(CountAll().As("total")), tc.opts...)
+			gotPb, err := p.toProto()
+			if err != nil {
+				t.Fatalf("toProto() unexpected error: %v", err)
+			}
+			want := &pb.Pipeline_Stage{
+				Name: "add_window_fields",
+				Args: []*pb.Value{
+					{ValueType: &pb.Value_MapValue{MapValue: &pb.MapValue{Fields: tc.wantSpec}}},
+					{ValueType: &pb.Value_MapValue{MapValue: &pb.MapValue{Fields: map[string]*pb.Value{
+						"total": {ValueType: &pb.Value_FunctionValue{FunctionValue: &pb.Function{Name: "count"}}},
+					}}}},
+				},
+				Options: tc.wantOptions,
+			}
+			if diff := cmp.Diff(want, gotPb.Stages[1], protocmp.Transform()); diff != "" {
+				t.Errorf("toProto() stage mismatch (-want +got):\n%s", diff)
+			}
+		})
+	}
+}
+
+func TestAddWindowFieldsFrameIntegerTypes(t *testing.T) {
+	client := &Client{projectID: "p", databaseID: "(default)"}
+	intVals := []any{int(3), int8(3), int16(3), int32(3), int64(3), uint8(3), uint16(3), uint32(3)}
+	wantBound := &pb.Value{ValueType: &pb.Value_IntegerValue{IntegerValue: 3}}
+
+	for _, v := range intVals {
+		frames := []struct {
+			key   string
+			frame WindowFrame
+		}{
+			{"documents", DocumentWindowFrame{Preceding: v, Following: v}},
+			{"range", RangeWindowFrame{Preceding: v, Following: v}},
+		}
+		for _, fc := range frames {
+			gotPb, err := client.Pipeline().Collection("books").
+				AddWindowFields(WindowFields(CountAll().As("c")), WithAddWindowFieldsFrame(fc.frame)).
+				toProto()
+			if err != nil {
+				t.Errorf("%s with %T: toProto() unexpected error: %v", fc.key, v, err)
+				continue
+			}
+			fields := gotPb.Stages[1].GetArgs()[0].GetMapValue().GetFields()[fc.key].GetMapValue().GetFields()
+			for _, boundName := range []string{"preceding", "following"} {
+				if diff := cmp.Diff(wantBound, fields[boundName], protocmp.Transform()); diff != "" {
+					t.Errorf("%s %s with %T mismatch (-want +got):\n%s", fc.key, boundName, v, diff)
+				}
+			}
+		}
+	}
+}
+
 func TestAddWindowFieldsClonesInputSlice(t *testing.T) {
 	client := &Client{projectID: "p", databaseID: "(default)"}
 	fields := WindowFields(CountAll().As("first"))
@@ -244,6 +521,49 @@ func TestAddWindowFieldsClonesInputSlice(t *testing.T) {
 	gotFields := gotPb.Stages[1].GetArgs()[1].GetMapValue().GetFields()
 	if _, ok := gotFields["first"]; !ok {
 		t.Errorf("toProto() fields = %v, want key %q preserved after caller slice mutation", gotFields, "first")
+	}
+}
+
+func TestAddWindowFieldsSnapshotsFramePointer(t *testing.T) {
+	client := &Client{projectID: "p", databaseID: "(default)"}
+
+	docFrame := &DocumentWindowFrame{Preceding: 1, Following: 2}
+	docOpt := WithAddWindowFieldsFrame(docFrame)
+	docFrame.Preceding = 99
+	docFrame.Following = 99
+	docPb, err := client.Pipeline().Collection("books").
+		AddWindowFields(WindowFields(CountAll().As("c")), docOpt).
+		toProto()
+	if err != nil {
+		t.Fatalf("document frame toProto() unexpected error: %v", err)
+	}
+	wantDoc := &pb.Value{ValueType: &pb.Value_MapValue{MapValue: &pb.MapValue{Fields: map[string]*pb.Value{
+		"preceding": {ValueType: &pb.Value_IntegerValue{IntegerValue: 1}},
+		"following": {ValueType: &pb.Value_IntegerValue{IntegerValue: 2}},
+	}}}}
+	gotDoc := docPb.Stages[1].GetArgs()[0].GetMapValue().GetFields()["documents"]
+	if diff := cmp.Diff(wantDoc, gotDoc, protocmp.Transform()); diff != "" {
+		t.Errorf("document frame mismatch after caller mutation (-want +got):\n%s", diff)
+	}
+
+	rangeFrame := &RangeWindowFrame{Preceding: 3, Following: 4, Unit: "hour"}
+	rangePipeline := client.Pipeline().Collection("books").
+		AddWindowFields(WindowFields(CountAll().As("c")), WithAddWindowFieldsFrame(rangeFrame))
+	rangeFrame.Preceding = 99
+	rangeFrame.Following = 99
+	rangeFrame.Unit = "year"
+	rangePb, err := rangePipeline.toProto()
+	if err != nil {
+		t.Fatalf("range frame toProto() unexpected error: %v", err)
+	}
+	wantRange := &pb.Value{ValueType: &pb.Value_MapValue{MapValue: &pb.MapValue{Fields: map[string]*pb.Value{
+		"preceding": {ValueType: &pb.Value_IntegerValue{IntegerValue: 3}},
+		"following": {ValueType: &pb.Value_IntegerValue{IntegerValue: 4}},
+		"unit":      {ValueType: &pb.Value_StringValue{StringValue: "hour"}},
+	}}}}
+	gotRange := rangePb.Stages[1].GetArgs()[0].GetMapValue().GetFields()["range"]
+	if diff := cmp.Diff(wantRange, gotRange, protocmp.Transform()); diff != "" {
+		t.Errorf("range frame mismatch after caller mutation (-want +got):\n%s", diff)
 	}
 }
 
@@ -306,6 +626,8 @@ func TestAddWindowFieldsErrors(t *testing.T) {
 	var nilAliasedAgg *AliasedAggregate
 	var nilAliasedWin *AliasedWindowFunction
 	var nilFieldExpr *field
+	var nilDocFrame *DocumentWindowFrame
+	var nilRangeFrame *RangeWindowFrame
 
 	tests := []struct {
 		name     string
@@ -401,6 +723,105 @@ func TestAddWindowFieldsErrors(t *testing.T) {
 			name:     "invalid_sort_expression",
 			pipeline: client.Pipeline().Collection("books").AddWindowFields(WindowFields(CountAll().As("c")), WithAddWindowFieldsSort(FieldOf("a..b").Ascending())),
 			wantErr:  "empty component",
+		},
+		{
+			name:     "nil_frame",
+			pipeline: client.Pipeline().Collection("books").AddWindowFields(WindowFields(CountAll().As("c")), WithAddWindowFieldsFrame(nil)),
+			wantErr:  "window frame cannot be nil",
+		},
+		{
+			name: "nil_frame_overrides_prior_frame",
+			pipeline: client.Pipeline().Collection("books").AddWindowFields(
+				WindowFields(CountAll().As("c")),
+				WithAddWindowFieldsFrame(DocumentWindowFrame{Preceding: 1, Following: 1}),
+				WithAddWindowFieldsFrame(nil),
+			),
+			wantErr: "window frame cannot be nil",
+		},
+		{
+			name:     "typed_nil_document_frame",
+			pipeline: client.Pipeline().Collection("books").AddWindowFields(WindowFields(CountAll().As("c")), WithAddWindowFieldsFrame(nilDocFrame)),
+			wantErr:  "window frame cannot be nil",
+		},
+		{
+			name:     "typed_nil_range_frame",
+			pipeline: client.Pipeline().Collection("books").AddWindowFields(WindowFields(CountAll().As("c")), WithAddWindowFieldsFrame(nilRangeFrame)),
+			wantErr:  "window frame cannot be nil",
+		},
+		{
+			name:     "document_frame_missing_preceding",
+			pipeline: client.Pipeline().Collection("books").AddWindowFields(WindowFields(CountAll().As("c")), WithAddWindowFieldsFrame(DocumentWindowFrame{Following: WindowBoundCurrent})),
+			wantErr:  "DocumentWindowFrame Preceding bound is required",
+		},
+		{
+			name:     "document_frame_missing_following",
+			pipeline: client.Pipeline().Collection("books").AddWindowFields(WindowFields(CountAll().As("c")), WithAddWindowFieldsFrame(DocumentWindowFrame{Preceding: WindowBoundCurrent})),
+			wantErr:  "DocumentWindowFrame Following bound is required",
+		},
+		{
+			name:     "range_frame_missing_preceding",
+			pipeline: client.Pipeline().Collection("books").AddWindowFields(WindowFields(CountAll().As("c")), WithAddWindowFieldsFrame(RangeWindowFrame{Following: WindowBoundCurrent})),
+			wantErr:  "RangeWindowFrame Preceding bound is required",
+		},
+		{
+			name:     "range_frame_missing_following",
+			pipeline: client.Pipeline().Collection("books").AddWindowFields(WindowFields(CountAll().As("c")), WithAddWindowFieldsFrame(RangeWindowFrame{Preceding: WindowBoundCurrent})),
+			wantErr:  "RangeWindowFrame Following bound is required",
+		},
+		{
+			name:     "document_frame_raw_string_bound",
+			pipeline: client.Pipeline().Collection("books").AddWindowFields(WindowFields(CountAll().As("c")), WithAddWindowFieldsFrame(DocumentWindowFrame{Preceding: "current", Following: WindowBoundCurrent})),
+			wantErr:  "got string",
+		},
+		{
+			name:     "range_frame_raw_string_bound",
+			pipeline: client.Pipeline().Collection("books").AddWindowFields(WindowFields(CountAll().As("c")), WithAddWindowFieldsFrame(RangeWindowFrame{Preceding: WindowBoundUnbounded, Following: "current"})),
+			wantErr:  "got string",
+		},
+		{
+			name:     "document_frame_float64_bound",
+			pipeline: client.Pipeline().Collection("books").AddWindowFields(WindowFields(CountAll().As("c")), WithAddWindowFieldsFrame(DocumentWindowFrame{Preceding: 1.5, Following: 0})),
+			wantErr:  "got float64",
+		},
+		{
+			name:     "document_frame_float32_bound",
+			pipeline: client.Pipeline().Collection("books").AddWindowFields(WindowFields(CountAll().As("c")), WithAddWindowFieldsFrame(DocumentWindowFrame{Preceding: 0, Following: float32(1.5)})),
+			wantErr:  "got float32",
+		},
+		{
+			name:     "document_frame_uint_bound",
+			pipeline: client.Pipeline().Collection("books").AddWindowFields(WindowFields(CountAll().As("c")), WithAddWindowFieldsFrame(DocumentWindowFrame{Preceding: uint(1), Following: 0})),
+			wantErr:  "got uint",
+		},
+		{
+			name:     "range_frame_uint64_bound",
+			pipeline: client.Pipeline().Collection("books").AddWindowFields(WindowFields(CountAll().As("c")), WithAddWindowFieldsFrame(RangeWindowFrame{Preceding: uint64(1), Following: 0})),
+			wantErr:  "got uint64",
+		},
+		{
+			name:     "range_frame_bool_bound",
+			pipeline: client.Pipeline().Collection("books").AddWindowFields(WindowFields(CountAll().As("c")), WithAddWindowFieldsFrame(RangeWindowFrame{Preceding: true, Following: 0})),
+			wantErr:  "got bool",
+		},
+		{
+			name:     "document_frame_typed_nil_expression_bound",
+			pipeline: client.Pipeline().Collection("books").AddWindowFields(WindowFields(CountAll().As("c")), WithAddWindowFieldsFrame(DocumentWindowFrame{Preceding: nilFieldExpr, Following: 0})),
+			wantErr:  "DocumentWindowFrame Preceding bound expression cannot be nil",
+		},
+		{
+			name:     "range_frame_typed_nil_expression_bound",
+			pipeline: client.Pipeline().Collection("books").AddWindowFields(WindowFields(CountAll().As("c")), WithAddWindowFieldsFrame(RangeWindowFrame{Preceding: 0, Following: nilFieldExpr})),
+			wantErr:  "RangeWindowFrame Following bound expression cannot be nil",
+		},
+		{
+			name:     "document_frame_invalid_expression_bound",
+			pipeline: client.Pipeline().Collection("books").AddWindowFields(WindowFields(CountAll().As("c")), WithAddWindowFieldsFrame(DocumentWindowFrame{Preceding: FieldOf("a..b"), Following: 0})),
+			wantErr:  "error converting DocumentWindowFrame Preceding bound to proto",
+		},
+		{
+			name:     "range_frame_invalid_expression_bound",
+			pipeline: client.Pipeline().Collection("books").AddWindowFields(WindowFields(CountAll().As("c")), WithAddWindowFieldsFrame(RangeWindowFrame{Preceding: 0, Following: FieldOf("a..b")})),
+			wantErr:  "error converting RangeWindowFrame Following bound to proto",
 		},
 		{
 			name:     "invalid_raw_option_value",

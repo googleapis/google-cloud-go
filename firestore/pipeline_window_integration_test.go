@@ -17,6 +17,7 @@ package firestore
 import (
 	"context"
 	"testing"
+	"time"
 
 	"github.com/google/go-cmp/cmp"
 	"google.golang.org/grpc/codes"
@@ -33,12 +34,13 @@ func testIntegrationPipelineWindow(t *testing.T) {
 		deleteCollection(context.Background(), coll)
 	})
 
+	baseTime := time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
 	docs := []map[string]any{
-		{"item": "apple", "category": "fruit", "price": 10, "meta": map[string]any{"region": "west"}},
-		{"item": "banana", "category": "fruit", "price": 10, "meta": map[string]any{"region": "east"}},
-		{"item": "cherry", "category": "fruit", "price": 25, "meta": map[string]any{"region": "west"}},
-		{"item": "carrot", "category": "veg", "price": 5, "meta": map[string]any{"region": "east"}},
-		{"item": "kale", "category": "veg", "price": 15, "meta": map[string]any{"region": "west"}},
+		{"item": "apple", "category": "fruit", "price": 10, "sold_at": baseTime.Add(1 * time.Hour), "meta": map[string]any{"region": "west"}},
+		{"item": "banana", "category": "fruit", "price": 10, "sold_at": baseTime.Add(2 * time.Hour), "meta": map[string]any{"region": "east"}},
+		{"item": "cherry", "category": "fruit", "price": 25, "sold_at": baseTime.Add(26 * time.Hour), "meta": map[string]any{"region": "west"}},
+		{"item": "carrot", "category": "veg", "price": 5, "sold_at": baseTime, "meta": map[string]any{"region": "east"}},
+		{"item": "kale", "category": "veg", "price": 15, "sold_at": baseTime.Add(5 * time.Hour), "meta": map[string]any{"region": "west"}},
 	}
 	for _, d := range docs {
 		id := d["item"].(string)
@@ -61,11 +63,11 @@ func testIntegrationPipelineWindow(t *testing.T) {
 				)).
 				Sort(Orders(FieldOf("item").Ascending())),
 			want: []map[string]any{
-				{"item": "apple", "category": "fruit", "price": int64(10), "meta": map[string]any{"region": "west"}, "total_count": int64(5), "total_price": int64(65)},
-				{"item": "banana", "category": "fruit", "price": int64(10), "meta": map[string]any{"region": "east"}, "total_count": int64(5), "total_price": int64(65)},
-				{"item": "carrot", "category": "veg", "price": int64(5), "meta": map[string]any{"region": "east"}, "total_count": int64(5), "total_price": int64(65)},
-				{"item": "cherry", "category": "fruit", "price": int64(25), "meta": map[string]any{"region": "west"}, "total_count": int64(5), "total_price": int64(65)},
-				{"item": "kale", "category": "veg", "price": int64(15), "meta": map[string]any{"region": "west"}, "total_count": int64(5), "total_price": int64(65)},
+				{"item": "apple", "category": "fruit", "price": int64(10), "sold_at": baseTime.Add(1 * time.Hour), "meta": map[string]any{"region": "west"}, "total_count": int64(5), "total_price": int64(65)},
+				{"item": "banana", "category": "fruit", "price": int64(10), "sold_at": baseTime.Add(2 * time.Hour), "meta": map[string]any{"region": "east"}, "total_count": int64(5), "total_price": int64(65)},
+				{"item": "carrot", "category": "veg", "price": int64(5), "sold_at": baseTime, "meta": map[string]any{"region": "east"}, "total_count": int64(5), "total_price": int64(65)},
+				{"item": "cherry", "category": "fruit", "price": int64(25), "sold_at": baseTime.Add(26 * time.Hour), "meta": map[string]any{"region": "west"}, "total_count": int64(5), "total_price": int64(65)},
+				{"item": "kale", "category": "veg", "price": int64(15), "sold_at": baseTime.Add(5 * time.Hour), "meta": map[string]any{"region": "west"}, "total_count": int64(5), "total_price": int64(65)},
 			},
 		},
 		{
@@ -159,6 +161,216 @@ func testIntegrationPipelineWindow(t *testing.T) {
 				{"item": "kale", "price_rank": int64(2)},
 			},
 		},
+		{
+			name: "document_frame_numeric_offsets",
+			pipeline: client.Pipeline().Collection(coll.ID).
+				AddWindowFields(
+					WindowFields(Sum("price").As("win_sum")),
+					WithAddWindowFieldsSort(FieldOf("item").Ascending()),
+					WithAddWindowFieldsFrame(DocumentWindowFrame{Preceding: 1, Following: 1}),
+				).
+				Sort(Orders(FieldOf("item").Ascending())).
+				Select(Fields("item", "win_sum")),
+			want: []map[string]any{
+				{"item": "apple", "win_sum": int64(20)},
+				{"item": "banana", "win_sum": int64(25)},
+				{"item": "carrot", "win_sum": int64(40)},
+				{"item": "cherry", "win_sum": int64(45)},
+				{"item": "kale", "win_sum": int64(40)},
+			},
+		},
+		{
+			name: "document_frame_negative_offset",
+			pipeline: client.Pipeline().Collection(coll.ID).
+				AddWindowFields(
+					WindowFields(
+						CountAll().As("prev_count"),
+						Sum("price").As("prev_sum"),
+					),
+					WithAddWindowFieldsSort(FieldOf("item").Ascending()),
+					WithAddWindowFieldsFrame(DocumentWindowFrame{Preceding: 2, Following: -1}),
+				).
+				Sort(Orders(FieldOf("item").Ascending())).
+				Select(Fields("item", "prev_count", "prev_sum")),
+			want: []map[string]any{
+				{"item": "apple", "prev_count": int64(0), "prev_sum": nil},
+				{"item": "banana", "prev_count": int64(1), "prev_sum": int64(10)},
+				{"item": "carrot", "prev_count": int64(2), "prev_sum": int64(20)},
+				{"item": "cherry", "prev_count": int64(2), "prev_sum": int64(15)},
+				{"item": "kale", "prev_count": int64(2), "prev_sum": int64(30)},
+			},
+		},
+		{
+			name: "document_frame_current_excludes_ties",
+			pipeline: client.Pipeline().Collection(coll.ID).
+				AddWindowFields(
+					WindowFields(
+						CountAll().As("win_count"),
+						Sum("price").As("win_sum"),
+					),
+					WithAddWindowFieldsPartition("category"),
+					WithAddWindowFieldsSort(FieldOf("price").Ascending()),
+					WithAddWindowFieldsFrame(DocumentWindowFrame{
+						Preceding: WindowBoundCurrent,
+						Following: WindowBoundCurrent,
+					}),
+				).
+				Sort(Orders(FieldOf("item").Ascending())).
+				Select(Fields("item", "win_count", "win_sum")),
+			want: []map[string]any{
+				{"item": "apple", "win_count": int64(1), "win_sum": int64(10)},
+				{"item": "banana", "win_count": int64(1), "win_sum": int64(10)},
+				{"item": "carrot", "win_count": int64(1), "win_sum": int64(5)},
+				{"item": "cherry", "win_count": int64(1), "win_sum": int64(25)},
+				{"item": "kale", "win_count": int64(1), "win_sum": int64(15)},
+			},
+		},
+		{
+			name: "document_frame_unsorted",
+			pipeline: client.Pipeline().Collection(coll.ID).
+				AddWindowFields(
+					WindowFields(CountAll().As("pos")),
+					WithAddWindowFieldsFrame(DocumentWindowFrame{
+						Preceding: WindowBoundUnbounded,
+						Following: WindowBoundCurrent,
+					}),
+				).
+				Select(Fields("pos")).
+				Sort(Orders(FieldOf("pos").Ascending())),
+			want: []map[string]any{
+				{"pos": int64(1)},
+				{"pos": int64(2)},
+				{"pos": int64(3)},
+				{"pos": int64(4)},
+				{"pos": int64(5)},
+			},
+		},
+		{
+			name: "range_frame_numeric_offsets",
+			pipeline: client.Pipeline().Collection(coll.ID).
+				AddWindowFields(
+					WindowFields(Sum("price").As("win_sum")),
+					WithAddWindowFieldsSort(FieldOf("price").Divide(2.0).Ascending()),
+					WithAddWindowFieldsFrame(RangeWindowFrame{Preceding: 5, Following: 2.5}),
+				).
+				Sort(Orders(FieldOf("item").Ascending())).
+				Select(Fields("item", "win_sum")),
+			want: []map[string]any{
+				{"item": "apple", "win_sum": int64(40)},
+				{"item": "banana", "win_sum": int64(40)},
+				{"item": "carrot", "win_sum": int64(25)},
+				{"item": "cherry", "win_sum": int64(40)},
+				{"item": "kale", "win_sum": int64(40)},
+			},
+		},
+		{
+			name: "range_frame_current_includes_ties",
+			pipeline: client.Pipeline().Collection(coll.ID).
+				AddWindowFields(
+					WindowFields(
+						CountAll().As("win_count"),
+						Sum("price").As("win_sum"),
+					),
+					WithAddWindowFieldsPartition("category"),
+					WithAddWindowFieldsSort(FieldOf("price").Ascending()),
+					WithAddWindowFieldsFrame(RangeWindowFrame{
+						Preceding: WindowBoundCurrent,
+						Following: WindowBoundCurrent,
+					}),
+				).
+				Sort(Orders(FieldOf("item").Ascending())).
+				Select(Fields("item", "win_count", "win_sum")),
+			want: []map[string]any{
+				{"item": "apple", "win_count": int64(2), "win_sum": int64(20)},
+				{"item": "banana", "win_count": int64(2), "win_sum": int64(20)},
+				{"item": "carrot", "win_count": int64(1), "win_sum": int64(5)},
+				{"item": "cherry", "win_count": int64(1), "win_sum": int64(25)},
+				{"item": "kale", "win_count": int64(1), "win_sum": int64(15)},
+			},
+		},
+		{
+			name: "range_frame_symbolic_multiple_non_numeric_sorts",
+			pipeline: client.Pipeline().Collection(coll.ID).
+				AddWindowFields(
+					WindowFields(CountAll().As("running_count")),
+					WithAddWindowFieldsSort(FieldOf("category").Ascending(), FieldOf("item").Ascending()),
+					WithAddWindowFieldsFrame(RangeWindowFrame{
+						Preceding: WindowBoundUnbounded,
+						Following: WindowBoundCurrent,
+					}),
+				).
+				Sort(Orders(FieldOf("item").Ascending())).
+				Select(Fields("item", "running_count")),
+			want: []map[string]any{
+				{"item": "apple", "running_count": int64(1)},
+				{"item": "banana", "running_count": int64(2)},
+				{"item": "carrot", "running_count": int64(4)},
+				{"item": "cherry", "running_count": int64(3)},
+				{"item": "kale", "running_count": int64(5)},
+			},
+		},
+		{
+			name: "range_frame_descending_reverses_offsets",
+			pipeline: client.Pipeline().Collection(coll.ID).
+				AddWindowFields(
+					WindowFields(Sum("price").As("win_sum")),
+					WithAddWindowFieldsSort(FieldOf("price").Descending()),
+					WithAddWindowFieldsFrame(RangeWindowFrame{Preceding: 10, Following: 5}),
+				).
+				Sort(Orders(FieldOf("item").Ascending())).
+				Select(Fields("item", "win_sum")),
+			want: []map[string]any{
+				{"item": "apple", "win_sum": int64(40)},
+				{"item": "banana", "win_sum": int64(40)},
+				{"item": "carrot", "win_sum": int64(40)},
+				{"item": "cherry", "win_sum": int64(25)},
+				{"item": "kale", "win_sum": int64(60)},
+			},
+		},
+		{
+			name: "range_frame_time_unit_hour",
+			pipeline: client.Pipeline().Collection(coll.ID).
+				AddWindowFields(
+					WindowFields(Sum("price").As("win_sum")),
+					WithAddWindowFieldsSort(FieldOf("sold_at").Ascending()),
+					WithAddWindowFieldsFrame(RangeWindowFrame{
+						Preceding: 2,
+						Following: WindowBoundCurrent,
+						Unit:      "hour",
+					}),
+				).
+				Sort(Orders(FieldOf("item").Ascending())).
+				Select(Fields("item", "win_sum")),
+			want: []map[string]any{
+				{"item": "apple", "win_sum": int64(15)},
+				{"item": "banana", "win_sum": int64(25)},
+				{"item": "carrot", "win_sum": int64(5)},
+				{"item": "cherry", "win_sum": int64(25)},
+				{"item": "kale", "win_sum": int64(15)},
+			},
+		},
+		{
+			name: "range_frame_time_unit_day",
+			pipeline: client.Pipeline().Collection(coll.ID).
+				AddWindowFields(
+					WindowFields(Sum("price").As("win_sum")),
+					WithAddWindowFieldsSort(FieldOf("sold_at").Ascending()),
+					WithAddWindowFieldsFrame(RangeWindowFrame{
+						Preceding: 1,
+						Following: 0,
+						Unit:      "day",
+					}),
+				).
+				Sort(Orders(FieldOf("item").Ascending())).
+				Select(Fields("item", "win_sum")),
+			want: []map[string]any{
+				{"item": "apple", "win_sum": int64(15)},
+				{"item": "banana", "win_sum": int64(25)},
+				{"item": "carrot", "win_sum": int64(5)},
+				{"item": "cherry", "win_sum": int64(50)},
+				{"item": "kale", "win_sum": int64(40)},
+			},
+		},
 	}
 
 	for _, tc := range tests {
@@ -185,6 +397,83 @@ func testIntegrationPipelineWindow(t *testing.T) {
 			name: "rank_without_sort",
 			pipeline: client.Pipeline().Collection(coll.ID).
 				AddWindowFields(WindowFields(Rank().As("r"))),
+		},
+		{
+			name: "range_frame_without_sort",
+			pipeline: client.Pipeline().Collection(coll.ID).
+				AddWindowFields(
+					WindowFields(CountAll().As("c")),
+					WithAddWindowFieldsFrame(RangeWindowFrame{
+						Preceding: WindowBoundUnbounded,
+						Following: WindowBoundCurrent,
+					}),
+				),
+		},
+		{
+			name: "range_frame_offset_with_multiple_sorts",
+			pipeline: client.Pipeline().Collection(coll.ID).
+				AddWindowFields(
+					WindowFields(CountAll().As("c")),
+					WithAddWindowFieldsSort(FieldOf("price").Ascending(), FieldOf("item").Ascending()),
+					WithAddWindowFieldsFrame(RangeWindowFrame{Preceding: 5, Following: 0}),
+				),
+		},
+		{
+			name: "range_frame_invalid_unit_isoweek",
+			pipeline: client.Pipeline().Collection(coll.ID).
+				AddWindowFields(
+					WindowFields(CountAll().As("c")),
+					WithAddWindowFieldsSort(FieldOf("sold_at").Ascending()),
+					WithAddWindowFieldsFrame(RangeWindowFrame{Preceding: 1, Following: 0, Unit: "isoweek"}),
+				),
+		},
+		{
+			name: "range_frame_invalid_unit_days",
+			pipeline: client.Pipeline().Collection(coll.ID).
+				AddWindowFields(
+					WindowFields(CountAll().As("c")),
+					WithAddWindowFieldsSort(FieldOf("sold_at").Ascending()),
+					WithAddWindowFieldsFrame(RangeWindowFrame{Preceding: 1, Following: 0, Unit: "days"}),
+				),
+		},
+		{
+			name: "range_frame_float_offset_with_unit",
+			pipeline: client.Pipeline().Collection(coll.ID).
+				AddWindowFields(
+					WindowFields(CountAll().As("c")),
+					WithAddWindowFieldsSort(FieldOf("sold_at").Ascending()),
+					WithAddWindowFieldsFrame(RangeWindowFrame{Preceding: 1.5, Following: 0, Unit: "hour"}),
+				),
+		},
+		{
+			name: "range_frame_unit_with_non_timestamp_sort",
+			pipeline: client.Pipeline().Collection(coll.ID).
+				AddWindowFields(
+					WindowFields(CountAll().As("c")),
+					WithAddWindowFieldsSort(FieldOf("price").Ascending()),
+					WithAddWindowFieldsFrame(RangeWindowFrame{Preceding: 1, Following: 0, Unit: "hour"}),
+				),
+		},
+		{
+			name: "rank_with_stage_frame",
+			pipeline: client.Pipeline().Collection(coll.ID).
+				AddWindowFields(
+					WindowFields(Rank().As("r")),
+					WithAddWindowFieldsSort(FieldOf("price").Ascending()),
+					WithAddWindowFieldsFrame(DocumentWindowFrame{
+						Preceding: WindowBoundUnbounded,
+						Following: WindowBoundCurrent,
+					}),
+				),
+		},
+		{
+			name: "frame_inverted_bounds",
+			pipeline: client.Pipeline().Collection(coll.ID).
+				AddWindowFields(
+					WindowFields(CountAll().As("c")),
+					WithAddWindowFieldsSort(FieldOf("item").Ascending()),
+					WithAddWindowFieldsFrame(DocumentWindowFrame{Preceding: -2, Following: 1}),
+				),
 		},
 	}
 

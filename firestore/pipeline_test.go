@@ -977,6 +977,7 @@ func TestPipelineOptions_UniqueKeys(t *testing.T) {
 		options := []AddWindowFieldsOption{
 			WithAddWindowFieldsPartition("genre"),
 			WithAddWindowFieldsSort(FieldOf("price").Ascending()),
+			WithAddWindowFieldsFrame(DocumentWindowFrame{Preceding: 1, Following: 1}),
 		}
 
 		keys := make(map[string]bool)
