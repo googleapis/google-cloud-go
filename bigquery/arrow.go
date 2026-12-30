@@ -21,6 +21,7 @@ import (
 	"fmt"
 	"io"
 	"math/big"
+	"time"
 
 	"cloud.google.com/go/civil"
 	"github.com/apache/arrow-go/v18/arrow"
@@ -221,6 +222,12 @@ func convertArrowValue(col arrow.Array, i int, ft arrow.DataType, fs *FieldSchem
 		return convertBasicType(v, fs.Type)
 	case *arrow.Date32Type:
 		v := col.(*array.Date32).Value(i)
+		if fs.Type == DateFieldType {
+			// Years outside this range are left to the string parser, which rejects them.
+			if d := civil.DateOf(v.ToTime()); d.Year >= 0 && d.Year <= 9999 {
+				return d, nil
+			}
+		}
 		return convertBasicType(v.FormattedString(), fs.Type)
 	case *arrow.Date64Type:
 		v := col.(*array.Date64).Value(i)
@@ -238,6 +245,10 @@ func convertArrowValue(col arrow.Array, i int, ft arrow.DataType, fs *FieldSchem
 		return convertBasicType(v.FormattedString(arrow.Microsecond), fs.Type)
 	case *arrow.Time64Type:
 		v := col.(*array.Time64).Value(i)
+		if fs.Type == TimeFieldType {
+			// Truncate to the precision that the string conversion kept.
+			return civil.TimeOf(v.ToTime(arrow.Microsecond).Truncate(time.Microsecond)), nil
+		}
 		return convertBasicType(v.FormattedString(arrow.Microsecond), fs.Type)
 	case *arrow.Decimal128Type:
 		dft := ft.(*arrow.Decimal128Type)
