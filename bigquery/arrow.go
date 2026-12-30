@@ -190,6 +190,9 @@ func convertArrowValue(col arrow.Array, i int, ft arrow.DataType, fs *FieldSchem
 	switch ft.(type) {
 	case *arrow.BooleanType:
 		v := col.(*array.Boolean).Value(i)
+		if fs.Type == BooleanFieldType {
+			return v, nil
+		}
 		return convertBasicType(fmt.Sprintf("%v", v), fs.Type)
 	case *arrow.Int8Type:
 		v := col.(*array.Int8).Value(i)
@@ -202,6 +205,9 @@ func convertArrowValue(col arrow.Array, i int, ft arrow.DataType, fs *FieldSchem
 		return convertBasicType(fmt.Sprintf("%v", v), fs.Type)
 	case *arrow.Int64Type:
 		v := col.(*array.Int64).Value(i)
+		if fs.Type == IntegerFieldType {
+			return v, nil
+		}
 		return convertBasicType(fmt.Sprintf("%v", v), fs.Type)
 	case *arrow.Float16Type:
 		v := col.(*array.Float16).Value(i)
@@ -211,6 +217,9 @@ func convertArrowValue(col arrow.Array, i int, ft arrow.DataType, fs *FieldSchem
 		return convertBasicType(fmt.Sprintf("%v", v), fs.Type)
 	case *arrow.Float64Type:
 		v := col.(*array.Float64).Value(i)
+		if fs.Type == FloatFieldType {
+			return v, nil
+		}
 		return convertBasicType(fmt.Sprintf("%v", v), fs.Type)
 	case *arrow.BinaryType:
 		v := col.(*array.Binary).Value(i)
