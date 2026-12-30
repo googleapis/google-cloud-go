@@ -1240,10 +1240,13 @@ const (
 // extracts information from an API error for exactly once delivery's ack/modack err responses.
 func extractMetadata(err error) (*status.Status, map[string]string) {
 	apiErr, ok := apierror.FromError(err)
-	if ok {
+	if !ok {
+		return status.FromContextError(err), nil
+	}
+	if apiErr.Domain() == "pubsub.googleapis.com" && apiErr.Reason() == "EXACTLY_ONCE_ACKID_FAILURE" {
 		return apiErr.GRPCStatus(), apiErr.Metadata()
 	}
-	return nil, nil
+	return apiErr.GRPCStatus(), nil
 }
 
 // processResults processes AckResults by referring to errorStatus and errorsByAckID.
@@ -1255,6 +1258,14 @@ func extractMetadata(err error) (*status.Status, map[string]string) {
 func processResults(errorStatus *status.Status, ackResMap map[string]*AckResult, errorsByAckID map[string]string) (map[string]*AckResult, map[string]*AckResult) {
 	completedResults := make(map[string]*AckResult)
 	retryResults := make(map[string]*AckResult)
+	// A partial failure lists only failed IDs. Ignore the batch status for
+	// unlisted IDs only when the metadata identifies a failure in this batch.
+	for id := range errorsByAckID {
+		if _, ok := ackResMap[id]; ok {
+			errorStatus = nil
+			break
+		}
+	}
 	for ackID, ar := range ackResMap {
 		// Handle special errors returned for ack/modack RPCs via the ErrorInfo
 		// sidecar metadata when exactly-once delivery is enabled.

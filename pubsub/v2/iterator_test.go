@@ -20,6 +20,8 @@ import (
 	"errors"
 	"fmt"
 	"reflect"
+	"slices"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -30,6 +32,7 @@ import (
 	pb "cloud.google.com/go/pubsub/v2/apiv1/pubsubpb"
 	"cloud.google.com/go/pubsub/v2/pstest"
 	"google.golang.org/api/option"
+	"google.golang.org/genproto/googleapis/rpc/errdetails"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials/insecure"
@@ -744,45 +747,68 @@ func TestExactlyOnceProcessRequests(t *testing.T) {
 		}
 	})
 
-	t.Run("MixedSuccessFailureAcks", func(t *testing.T) {
-		r1 := ipubsub.NewAckResult()
-		r2 := ipubsub.NewAckResult()
-		r3 := ipubsub.NewAckResult()
-		ackReqMap := map[string]*AckResult{
-			"ackID1": r1,
-			"ackID2": r2,
-			"ackID3": r3,
-		}
-		errorsMap := map[string]string{
-			"ackID1": permanentInvalidAckErrString,
-			"ackID2": transientErrStringPrefix + "_FAILURE",
-		}
-		completed, retry := processResults(nil, ackReqMap, errorsMap)
-		compareCompletedRetryLengths(t, completed, retry, 2, 1)
-		// message with ackID "ackID1" fails
-		s, err := r1.Get(ctx)
-		if err == nil {
-			t.Error("r1: AckResult err: got nil, want err")
-		}
-		if s != AcknowledgeStatusInvalidAckID {
-			t.Errorf("r1: got %v, want AcknowledgeInvalidAckID", s)
-		}
+	for _, code := range []codes.Code{codes.Unavailable, codes.InvalidArgument} {
+		t.Run("MixedSuccessFailureAcks/"+code.String(), func(t *testing.T) {
+			st, err := status.New(code, "partial failure").WithDetails(&errdetails.ErrorInfo{
+				Domain: "pubsub.googleapis.com",
+				Reason: "EXACTLY_ONCE_ACKID_FAILURE",
+				Metadata: map[string]string{
+					"ackID1": permanentInvalidAckErrString,
+					"ackID2": "TRANSIENT_FAILURE",
+				},
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			r1, r2, r3 := ipubsub.NewAckResult(), ipubsub.NewAckResult(), ipubsub.NewAckResult()
+			st, md := extractMetadata(st.Err())
+			completed, retry := processResults(st, map[string]*AckResult{"ackID1": r1, "ackID2": r2, "ackID3": r3}, md)
+			compareCompletedRetryLengths(t, completed, retry, 2, 1)
+			if completed["ackID1"] != r1 || retry["ackID2"] != r2 || completed["ackID3"] != r3 {
+				t.Fatal("only ackID2 should be retried")
+			}
+			if s, err := r1.Get(ctx); s != AcknowledgeStatusInvalidAckID || err == nil {
+				t.Errorf("ackID1: got (%v, %v), want invalid ack ID", s, err)
+			}
+			select {
+			case <-r2.Ready():
+				t.Error("ackID2 completed before retry")
+			default:
+			}
+			if s, err := r3.Get(ctx); s != AcknowledgeStatusSuccess || err != nil {
+				t.Errorf("ackID3: got (%v, %v), want success", s, err)
+			}
+		})
+	}
 
-		// message with ackID "ackID2" is to be retried
-		ctx2, cancel := context.WithTimeout(ctx, 2*time.Second)
-		defer cancel()
-		_, err = r2.Get(ctx2)
-		if !errors.Is(err, context.DeadlineExceeded) {
-			t.Errorf("r2: AckResult.Get should timeout, got: %v", err)
-		}
+	for _, tc := range []struct{ name, domain, reason, key string }{
+		{"WrongReason", "pubsub.googleapis.com", "SERVICE_DISABLED", "ackID"},
+		{"WrongDomain", "other.googleapis.com", "EXACTLY_ONCE_ACKID_FAILURE", "ackID"},
+		{"OtherBatch", "pubsub.googleapis.com", "EXACTLY_ONCE_ACKID_FAILURE", "otherID"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			st, err := status.New(codes.PermissionDenied, "denied").WithDetails(&errdetails.ErrorInfo{
+				Domain:   tc.domain,
+				Reason:   tc.reason,
+				Metadata: map[string]string{tc.key: permanentInvalidAckErrString},
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			st, md := extractMetadata(st.Err())
+			r := ipubsub.NewAckResult()
+			completed, retry := processResults(st, map[string]*AckResult{"ackID": r}, md)
+			compareCompletedRetryLengths(t, completed, retry, 1, 0)
+			if s, err := r.Get(ctx); s != AcknowledgeStatusPermissionDenied || status.Code(err) != codes.PermissionDenied {
+				t.Errorf("got (%v, %v), want permission denied", s, err)
+			}
+		})
+	}
 
-		// message with ackID "ackID3" succeeds
-		s, err = r3.Get(ctx)
-		if err != nil {
-			t.Errorf("r3: AckResult err: got %v, want nil\n", err)
-		}
-		if s != AcknowledgeStatusSuccess {
-			t.Errorf("r3: got %v, want AcknowledgeStatusSuccess", s)
+	t.Run("ContextDeadline", func(t *testing.T) {
+		st, md := extractMetadata(context.DeadlineExceeded)
+		if st.Code() != codes.DeadlineExceeded || md != nil {
+			t.Errorf("got (%v, %v), want deadline exceeded without metadata", st, md)
 		}
 	})
 
@@ -854,5 +880,98 @@ func TestStreamingPullKeepAlive_ReopenStream(t *testing.T) {
 	streamsOpened := iter.ps.openCount.Load()
 	if !(streamsOpened >= 2) {
 		t.Fatalf("expected at least 2 streams opened, got %v", streamsOpened)
+	}
+}
+
+// TestIteratorPartialAckResults exercises the iterator's retries without the
+// client's whole-RPC retry policy. Each partial reply omits successful IDs.
+func TestIteratorPartialAckResults(t *testing.T) {
+	partial := func(metadata map[string]string) error {
+		st, err := status.New(codes.Unavailable, "partial").WithDetails(&errdetails.ErrorInfo{
+			Domain:   "pubsub.googleapis.com",
+			Reason:   "EXACTLY_ONCE_ACKID_FAILURE",
+			Metadata: metadata,
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return st.Err()
+	}
+	first := partial(map[string]string{"B": permanentInvalidAckErrString, "C": "TRANSIENT_FAILURE", "D": "TRANSIENT_FAILURE"})
+	for _, tc := range []struct {
+		name       string
+		second     error
+		wantCalls  []string
+		wantReady  []string
+		wantStatus AcknowledgeStatus
+	}{
+		{"invalid", partial(map[string]string{"D": permanentInvalidAckErrString}), []string{"ABCD", "CD"}, []string{"", "AB"}, AcknowledgeStatusInvalidAckID},
+		{"transient", partial(map[string]string{"D": "TRANSIENT_FAILURE"}), []string{"ABCD", "CD", "D"}, []string{"", "AB", "ABC"}, AcknowledgeStatusSuccess},
+		// B is already complete. Its stale detail cannot make C and D succeed.
+		{"stale", partial(map[string]string{"B": permanentInvalidAckErrString}), []string{"ABCD", "CD", "CD"}, []string{"", "AB", "AB"}, AcknowledgeStatusSuccess},
+	} {
+		for _, method := range []string{"Acknowledge", "ModifyAckDeadline"} {
+			t.Run(method+"/"+tc.name, func(t *testing.T) {
+				results := make(map[string]*AckResult)
+				for _, id := range []string{"A", "B", "C", "D"} {
+					results[id] = ipubsub.NewAckResult()
+				}
+				var calls, ready []string
+				intercept := func(ctx context.Context, method string, req, reply any, cc *grpc.ClientConn, invoke grpc.UnaryInvoker, opts ...grpc.CallOption) error {
+					r, ok := req.(interface{ GetAckIds() []string })
+					if !ok {
+						return invoke(ctx, method, req, reply, cc, opts...)
+					}
+					ids := slices.Clone(r.GetAckIds())
+					slices.Sort(ids)
+					calls = append(calls, strings.Join(ids, ""))
+					var done string
+					for _, id := range []string{"A", "B", "C", "D"} {
+						select {
+						case <-results[id].Ready():
+							done += id
+						default:
+						}
+					}
+					ready = append(ready, done)
+					switch len(calls) {
+					case 1:
+						return first
+					case 2:
+						return tc.second
+					}
+					return nil
+				}
+				client, srv := newFakeWithTracing(t, option.WithGRPCDialOption(grpc.WithUnaryInterceptor(intercept)))
+				defer srv.Close()
+				defer client.Close()
+				subc := client.SubscriptionAdminClient
+				// Deliver each injected failure to the iterator exactly once.
+				subc.CallOptions.Acknowledge = nil
+				subc.CallOptions.ModifyAckDeadline = nil
+				ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+				defer cancel()
+				it := &messageIterator{ctx: ctx, subc: subc, subName: fullyQualifiedSubName, enableExactlyOnceDelivery: true}
+				if method == "Acknowledge" {
+					it.sendAck(results)
+				} else {
+					it.sendModAck(ctx, results, time.Minute, false, true)
+				}
+				wantResults := map[string]AcknowledgeStatus{
+					"A": AcknowledgeStatusSuccess,
+					"B": AcknowledgeStatusInvalidAckID,
+					"C": AcknowledgeStatusSuccess,
+					"D": tc.wantStatus,
+				}
+				for id, want := range wantResults {
+					if got, err := results[id].Get(ctx); got != want || (err == nil) != (want == AcknowledgeStatusSuccess) {
+						t.Fatalf("%s: got (%v, %v), want %v", id, got, err, want)
+					}
+				}
+				if !slices.Equal(calls, tc.wantCalls) || !slices.Equal(ready, tc.wantReady) {
+					t.Errorf("calls %q, ready %q, want calls %q, ready %q", calls, ready, tc.wantCalls, tc.wantReady)
+				}
+			})
+		}
 	}
 }
