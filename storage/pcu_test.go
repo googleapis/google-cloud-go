@@ -19,11 +19,14 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"hash/crc32"
 	"io"
 	"log"
 	"os"
 	"regexp"
 	"runtime"
+	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -31,7 +34,13 @@ import (
 
 	"cloud.google.com/go/storage/internal/apiv2/storagepb"
 	"github.com/google/go-cmp/cmp"
+	"github.com/google/go-cmp/cmp/cmpopts"
+	gax "github.com/googleapis/gax-go/v2"
+	"go.opentelemetry.io/otel/sdk/metric/metricdata"
+	"google.golang.org/api/option"
+	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/testing/protocmp"
 	"google.golang.org/protobuf/types/known/emptypb"
@@ -63,7 +72,7 @@ func TestNewPartName(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			partName := newPartName(prefix, tc.finalName, partNumber)
-			wantPattern := fmt.Sprintf(`^gcs-go-sdk-pu-tmp/[0-9a-f]{8}-[0-9a-f]{%d}-part-%d$`, 2*partNameDigestBytes, partNumber)
+			wantPattern := fmt.Sprintf(`^gcs-go-sdk-pu-tmp/[0-9a-f]{%d}-[0-9a-f]{%d}-part-%d$`, 2*partNameRandBytes, 2*partNameDigestBytes, partNumber)
 			if !regexp.MustCompile(wantPattern).MatchString(partName) {
 				t.Errorf("newPartName() = %q, want match %q", partName, wantPattern)
 			}
@@ -582,6 +591,7 @@ func TestPCUState_Write(t *testing.T) {
 				bufferCh: make(chan []byte, 5),
 				uploadCh: make(chan uploadTask, 5),
 				config:   &ParallelUploadConfig{PartSize: PartSize},
+				settings: &pcuSettings{bufferPoolSize: 5},
 			}
 
 			// Pre-fill buffer pool.
@@ -1005,13 +1015,17 @@ func TestPCUState_ComposePartsIntegrity(t *testing.T) {
 
 func TestPCUState_DoCleanup(t *testing.T) {
 	testCases := []struct {
-		name              string
-		firstErr          error
-		partsToCreate     int
-		interimsToCreate  int
-		failDeletesFor    map[string]bool
-		notExistFor       map[string]bool
-		expectDeleteCalls int
+		name                  string
+		firstErr              error
+		finalComposeSucceeded bool
+		partsToCreate         int
+		interimsToCreate      int
+		failedPartsToCreate   int
+		failDeletesFor        map[string]bool
+		notExistFor           map[string]bool
+		expectDeleteCalls     int
+		// expectDeleted, if non-empty, asserts the exact sorted set of deleted object names.
+		expectDeleted []string
 		// expectLogged is the set of objects expected to be reported as failed deletes.
 		expectLogged []string
 	}{
@@ -1049,6 +1063,32 @@ func TestPCUState_DoCleanup(t *testing.T) {
 			expectDeleteCalls: 4,
 			expectLogged:      []string{"part-2"},
 		},
+		{
+			// On final compose success, only failed part attempts are cleaned up;
+			// winning parts and intermediates were deleted by DeleteSourceObjects.
+			name:                  "final_compose_succeeded_cleans_only_failed_parts",
+			finalComposeSucceeded: true,
+			partsToCreate:         3,
+			interimsToCreate:      1,
+			failedPartsToCreate:   2,
+			notExistFor: map[string]bool{
+				"failed-0": true,
+			},
+			expectDeleteCalls: 2,
+			expectDeleted:     []string{"failed-0", "failed-1"},
+		},
+		{
+			// On upload failure, winning parts, intermediates, and failed part
+			// attempts must all be cleaned up.
+			name:                  "final_compose_failed_cleans_parts_interims_and_failed_parts",
+			firstErr:              errors.New("upload failed"),
+			finalComposeSucceeded: false,
+			partsToCreate:         2,
+			interimsToCreate:      1,
+			failedPartsToCreate:   2,
+			expectDeleteCalls:     5,
+			expectDeleted:         []string{"failed-0", "failed-1", "interim-0", "part-0", "part-1"},
+		},
 	}
 
 	for _, tc := range testCases {
@@ -1056,20 +1096,23 @@ func TestPCUState_DoCleanup(t *testing.T) {
 			pCtx, cancel := context.WithCancel(context.Background())
 			var mu sync.Mutex
 			deleteCalls := 0
+			var deleted []string
 
 			// Prepare the pcuState for the test.
 			state := &pcuState{
-				ctx:             pCtx,
-				cancel:          cancel,
-				config:          &ParallelUploadConfig{MaxConcurrency: 4},
-				firstErr:        tc.firstErr,
-				partMap:         make(map[int]*ObjectHandle),
-				intermediateMap: make(map[string]*ObjectHandle),
+				ctx:                   pCtx,
+				cancel:                cancel,
+				config:                &ParallelUploadConfig{MaxConcurrency: 4},
+				firstErr:              tc.firstErr,
+				finalComposeSucceeded: tc.finalComposeSucceeded,
+				partMap:               make(map[int]*ObjectHandle),
+				intermediateMap:       make(map[string]*ObjectHandle),
 			}
 
 			state.deleteFn = func(ctx context.Context, h *ObjectHandle) error {
 				mu.Lock()
 				deleteCalls++
+				deleted = append(deleted, h.object)
 				mu.Unlock()
 
 				// Simulate failure based on the object's dummy name.
@@ -1091,6 +1134,9 @@ func TestPCUState_DoCleanup(t *testing.T) {
 				name := fmt.Sprintf("interim-%d", i)
 				state.intermediateMap[name] = &ObjectHandle{object: name}
 			}
+			for i := 0; i < tc.failedPartsToCreate; i++ {
+				state.failedParts = append(state.failedParts, &ObjectHandle{object: fmt.Sprintf("failed-%d", i)})
+			}
 
 			// Capture cleanup logs.
 			var logBuf bytes.Buffer
@@ -1103,6 +1149,12 @@ func TestPCUState_DoCleanup(t *testing.T) {
 			// Assertions.
 			if deleteCalls != tc.expectDeleteCalls {
 				t.Errorf("Expected %d delete calls, but got %d", tc.expectDeleteCalls, deleteCalls)
+			}
+			if len(tc.expectDeleted) > 0 {
+				slices.Sort(deleted)
+				if diff := cmp.Diff(tc.expectDeleted, deleted); diff != "" {
+					t.Errorf("doCleanup() deleted objects mismatch (-want +got):\n%s", diff)
+				}
 			}
 			logs := logBuf.String()
 			if got := strings.Count(logs, "failed to delete temporary part"); got != len(tc.expectLogged) {
@@ -1127,6 +1179,7 @@ func TestPCUState_Close(t *testing.T) {
 		// finalComposeSucceeded simulates the final compose succeeding before
 		// composeParts returns (e.g. a CRC32C mismatch detected afterwards).
 		finalComposeSucceeded bool
+		hasFailedParts        bool
 		expectCompose         bool
 		expectError           bool
 		expectCleanup         bool
@@ -1135,6 +1188,13 @@ func TestPCUState_Close(t *testing.T) {
 			name:                  "Successful Upload",
 			finalComposeSucceeded: true,
 			expectCompose:         true,
+		},
+		{
+			name:                  "successful_upload_with_failed_part_attempts",
+			finalComposeSucceeded: true,
+			hasFailedParts:        true,
+			expectCompose:         true,
+			expectCleanup:         true,
 		},
 		{
 			name:          "Worker Error - Aborts Compose",
@@ -1216,6 +1276,9 @@ func TestPCUState_Close(t *testing.T) {
 			if tc.workerErr != nil {
 				state.firstErr = tc.workerErr
 			}
+			if tc.hasFailedParts {
+				state.failedParts = []*ObjectHandle{{object: "failed-attempt"}}
+			}
 
 			err := state.close()
 
@@ -1245,13 +1308,35 @@ func TestPCUState_Close(t *testing.T) {
 }
 
 type pcuRecordedPartWrite struct {
-	name          string
-	kmsKey        string
-	csekKeyBytes  []byte
-	acl           []*storagepb.ObjectAccessControl
-	predefinedACL string
-	assignedGen   int64
+	name              string
+	kmsKey            string
+	csekKeyBytes      []byte
+	acl               []*storagepb.ObjectAccessControl
+	predefinedACL     string
+	assignedGen       int64
+	ifGenMatch        *int64
+	payloadSize       int64
+	payloadCRC        uint32
+	idempotencyTokens []string
+	apiClientHeaders  []string
+	failed            bool
+	// Wire shape of the stream, checked by the direct BidiWriteObject tests.
+	maxChunk      int
+	offsetsOK     bool
+	appendable    bool
+	chunkCRCs     int
+	chunkCRCsOK   bool
+	objectCRC     *uint32
+	requestParams []string
+	userProject   []string
 }
+
+// Sentinel partWriteErrs values: errFakeNoResource ends the stream cleanly
+// without a resource, and errFakeWrongSize returns a resource with a wrong size.
+var (
+	errFakeNoResource = errors.New("fake: no resource")
+	errFakeWrongSize  = errors.New("fake: wrong size")
+)
 
 type pcuFakeGRPCServer struct {
 	storagepb.UnimplementedStorageServer
@@ -1261,16 +1346,76 @@ type pcuFakeGRPCServer struct {
 	partWrites            []pcuRecordedPartWrite
 	composeReqs           []*storagepb.ComposeObjectRequest
 	deleteReqs            []*storagepb.DeleteObjectRequest
+	deleteUserProjects    []string
 	wantDeletes           int
 	deletesDone           chan struct{}
 	failFirstIntermediate bool
 	failFinalCompose      bool
+	// partWriteErrs specifies per-stream errors to inject on BidiWriteObject
+	// in arrival order (nil entries succeed). Once exhausted, partWriteAlwaysErr
+	// applies if non-nil.
+	partWriteErrs        []error
+	partWriteAlwaysErr   error
+	failPartBeforeFinish bool
+}
+
+func (s *pcuFakeGRPCServer) nextPartWriteErrLocked() error {
+	if len(s.partWriteErrs) > 0 {
+		err := s.partWriteErrs[0]
+		s.partWriteErrs = s.partWriteErrs[1:]
+		return err
+	}
+	return s.partWriteAlwaysErr
 }
 
 func (s *pcuFakeGRPCServer) BidiWriteObject(stream storagepb.Storage_BidiWriteObjectServer) error {
 	var spec *storagepb.WriteObjectSpec
 	var csek *storagepb.CommonObjectRequestParams
 	var totalSize int64
+	var crc uint32
+	var maxChunk, chunkCRCs int
+	offsetsOK, chunkCRCsOK := true, true
+	var objectCRC *uint32
+
+	md, _ := metadata.FromIncomingContext(stream.Context())
+	idempotencyTokens := append([]string(nil), md.Get(idempotencyHeaderKey)...)
+	apiClientHeaders := append([]string(nil), md.Get(xGoogHeaderKey)...)
+	requestParams := append([]string(nil), md.Get("x-goog-request-params")...)
+	userProject := append([]string(nil), md.Get("x-goog-user-project")...)
+
+	s.mu.Lock()
+	injectErr := s.nextPartWriteErrLocked()
+	failEarly := s.failPartBeforeFinish
+	s.mu.Unlock()
+
+	recordPartWriteLocked := func(gen int64, failed bool) {
+		var ifGenMatch *int64
+		if spec != nil {
+			ifGenMatch = spec.IfGenerationMatch
+		}
+		s.partWrites = append(s.partWrites, pcuRecordedPartWrite{
+			name:              spec.GetResource().GetName(),
+			kmsKey:            spec.GetResource().GetKmsKey(),
+			csekKeyBytes:      append([]byte(nil), csek.GetEncryptionKeyBytes()...),
+			acl:               spec.GetResource().GetAcl(),
+			predefinedACL:     spec.GetPredefinedAcl(),
+			assignedGen:       gen,
+			ifGenMatch:        ifGenMatch,
+			payloadSize:       totalSize,
+			payloadCRC:        crc,
+			idempotencyTokens: idempotencyTokens,
+			apiClientHeaders:  apiClientHeaders,
+			failed:            failed,
+			maxChunk:          maxChunk,
+			offsetsOK:         offsetsOK,
+			appendable:        spec.GetAppendable(),
+			chunkCRCs:         chunkCRCs,
+			chunkCRCsOK:       chunkCRCsOK,
+			objectCRC:         objectCRC,
+			requestParams:     requestParams,
+			userProject:       userProject,
+		})
+	}
 
 	for {
 		req, err := stream.Recv()
@@ -1284,24 +1429,51 @@ func (s *pcuFakeGRPCServer) BidiWriteObject(stream storagepb.Storage_BidiWriteOb
 			spec = ws
 			csek = req.GetCommonObjectRequestParams()
 		}
-		totalSize += int64(len(req.GetChecksummedData().GetContent()))
+		if data := req.GetChecksummedData().GetContent(); len(data) > 0 {
+			if req.GetWriteOffset() != totalSize {
+				offsetsOK = false
+			}
+			maxChunk = max(maxChunk, len(data))
+			if c := req.GetChecksummedData().Crc32C; c != nil {
+				chunkCRCs++
+				chunkCRCsOK = chunkCRCsOK && *c == crc32.Checksum(data, crc32cTable)
+			}
+			totalSize += int64(len(data))
+			crc = crc32.Update(crc, crc32cTable, data)
+		}
+		if oc := req.GetObjectChecksums(); oc != nil && oc.Crc32C != nil {
+			objectCRC = oc.Crc32C
+		}
+
+		if injectErr != nil && failEarly {
+			s.mu.Lock()
+			recordPartWriteLocked(0, true)
+			s.mu.Unlock()
+			return injectErr
+		}
 
 		if req.GetFinishWrite() {
 			if spec == nil {
 				return status.Error(codes.InvalidArgument, "missing WriteObjectSpec")
 			}
 			s.mu.Lock()
+			if errors.Is(injectErr, errFakeNoResource) {
+				recordPartWriteLocked(0, true)
+				s.mu.Unlock()
+				return nil
+			}
+			size := totalSize
+			failed := false
+			if errors.Is(injectErr, errFakeWrongSize) {
+				size, failed = totalSize+1, true
+			} else if injectErr != nil {
+				recordPartWriteLocked(0, true)
+				s.mu.Unlock()
+				return injectErr
+			}
 			s.nextGen++
 			gen := s.nextGen
-			rec := pcuRecordedPartWrite{
-				name:          spec.GetResource().GetName(),
-				kmsKey:        spec.GetResource().GetKmsKey(),
-				csekKeyBytes:  append([]byte(nil), csek.GetEncryptionKeyBytes()...),
-				acl:           spec.GetResource().GetAcl(),
-				predefinedACL: spec.GetPredefinedAcl(),
-				assignedGen:   gen,
-			}
-			s.partWrites = append(s.partWrites, rec)
+			recordPartWriteLocked(gen, failed)
 			s.mu.Unlock()
 
 			return stream.Send(&storagepb.BidiWriteObjectResponse{
@@ -1309,7 +1481,7 @@ func (s *pcuFakeGRPCServer) BidiWriteObject(stream storagepb.Storage_BidiWriteOb
 					Resource: &storagepb.Object{
 						Bucket:     spec.GetResource().GetBucket(),
 						Name:       spec.GetResource().GetName(),
-						Size:       totalSize,
+						Size:       size,
 						Generation: gen,
 						KmsKey:     spec.GetResource().GetKmsKey(),
 					},
@@ -1346,6 +1518,8 @@ func (s *pcuFakeGRPCServer) DeleteObject(ctx context.Context, req *storagepb.Del
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.deleteReqs = append(s.deleteReqs, req)
+	md, _ := metadata.FromIncomingContext(ctx)
+	s.deleteUserProjects = append(s.deleteUserProjects, strings.Join(md.Get("x-goog-user-project"), ","))
 	if s.deletesDone != nil && len(s.deleteReqs) == s.wantDeletes {
 		close(s.deletesDone)
 	}
@@ -1615,4 +1789,786 @@ func TestPCU_PartAndIntermediateACLPropagation(t *testing.T) {
 			}
 		}
 	})
+}
+
+func TestPCU_PartUploadRetry(t *testing.T) {
+	tests := []struct {
+		name                 string
+		payload              []byte
+		maxConcurrency       int
+		partWriteErrs        []error
+		failPartBeforeFinish bool
+		disableAutoChecksum  bool
+		wantPartWrites       int
+		wantWinningParts     int
+	}{
+		{
+			name:             "transient_internal_on_tail_part",
+			payload:          append(bytes.Repeat([]byte("a"), minPartSize), bytes.Repeat([]byte("b"), 2<<20)...),
+			partWriteErrs:    []error{nil, status.Error(codes.Internal, "simulated transient internal error")},
+			wantPartWrites:   3, // part 1 ok, part 2 attempt 1 failed, part 2 attempt 2 ok
+			wantWinningParts: 2,
+		},
+		{
+			name:                 "transient_internal_mid_write_full_part",
+			payload:              bytes.Repeat([]byte("c"), minPartSize),
+			partWriteErrs:        []error{status.Error(codes.Internal, "simulated mid-write internal error")},
+			failPartBeforeFinish: true,
+			wantPartWrites:       2, // part 1 attempt 1 failed mid-write, attempt 2 ok
+			wantWinningParts:     1,
+		},
+		{
+			name:             "concurrent_workers_retry",
+			payload:          append(bytes.Repeat([]byte("d"), 2*minPartSize), bytes.Repeat([]byte("e"), 1<<20)...),
+			maxConcurrency:   2,
+			partWriteErrs:    []error{status.Error(codes.Internal, "transient 1"), status.Error(codes.Internal, "transient 2")},
+			wantPartWrites:   5, // first two streams fail, then all 3 parts succeed
+			wantWinningParts: 3,
+		},
+		{
+			name:             "no_resource_retried",
+			payload:          bytes.Repeat([]byte("f"), minPartSize),
+			partWriteErrs:    []error{errFakeNoResource},
+			wantPartWrites:   2, // stream ends without a resource, retry succeeds
+			wantWinningParts: 1,
+		},
+		{
+			name:                "disable_auto_checksum",
+			payload:             bytes.Repeat([]byte("g"), minPartSize),
+			partWriteErrs:       []error{status.Error(codes.Internal, "transient")},
+			disableAutoChecksum: true,
+			wantPartWrites:      2,
+			wantWinningParts:    1,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			srv := &pcuFakeGRPCServer{
+				nextGen:              3000,
+				partWriteErrs:        append([]error(nil), tc.partWriteErrs...),
+				failPartBeforeFinish: tc.failPartBeforeFinish,
+			}
+			cm, mr := newTestMetrics(t, false)
+			_, streamInt := metricsInterceptors(cm)
+			client := newBufconnGRPCClient(t, srv, option.WithGRPCDialOption(grpc.WithChainStreamInterceptor(streamInt)))
+			client.tc = &metricsStorageClient{storageClient: client.tc, metrics: cm}
+
+			// Default RetryIdempotent with no precondition on the final object:
+			// temporary part uploads must still retry transient errors.
+			obj := client.Bucket("my-bucket").UserProject("my-project").Object("retry-dest")
+			w := newTestPCUWriter(t.Context(), obj)
+			w.DisableAutoChecksum = tc.disableAutoChecksum
+			if tc.maxConcurrency > 0 {
+				w.ParallelUploadConfig.MaxConcurrency = tc.maxConcurrency
+			}
+
+			if _, err := w.Write(tc.payload); err != nil {
+				t.Fatalf("Writer.Write() failed: %v", err)
+			}
+
+			waitCleanup := wrapPCUCleanup(t, w)
+
+			if err := w.Close(); err != nil {
+				t.Fatalf("Writer.Close() failed: %v", err)
+			}
+
+			waitCleanup()
+
+			if defaultRetry.maxRetryDuration != 0 || defaultRetry.backoff != nil {
+				t.Errorf("defaultRetry mutated: maxRetryDuration=%v, backoff=%v", defaultRetry.maxRetryDuration, defaultRetry.backoff)
+			}
+
+			// Each part records exactly one successful WriteObject operation and one
+			// request body size, no matter how many attempts it took. Per-attempt
+			// metrics come from the stream interceptor.
+			wantFailed := tc.wantPartWrites - tc.wantWinningParts
+			rpcErrs := 0
+			for _, e := range tc.partWriteErrs {
+				if e != nil && !errors.Is(e, errFakeNoResource) {
+					rpcErrs++
+				}
+			}
+			got := collectMetrics(t, mr)
+			if diff := cmp.Diff(map[string]int64{"OK": int64(tc.wantWinningParts)}, writeObjectCounts(t, got, "gcp.storage.client.operations")); diff != "" {
+				t.Errorf("WriteObject operations by error.type mismatch (-want +got):\n%s", diff)
+			}
+			sumCounts := func(m map[string]int64) (n int64) {
+				for _, v := range m {
+					n += v
+				}
+				return n
+			}
+			if n := sumCounts(writeObjectCounts(t, got, "gcp.storage.client.attempts")); n != int64(tc.wantPartWrites) {
+				t.Errorf("WriteObject attempts = %d, want %d", n, tc.wantPartWrites)
+			}
+			if n := sumCounts(writeObjectCounts(t, got, "gcp.storage.client.errors")); n != int64(rpcErrs) {
+				t.Errorf("WriteObject errors = %d, want %d", n, rpcErrs)
+			}
+			retries := writeObjectCounts(t, got, "gcp.storage.client.retries")
+			if n := sumCounts(retries); n != int64(wantFailed) || retries["UNKNOWN"] != 0 {
+				t.Errorf("WriteObject retries by error.type = %v, want %d total and none UNKNOWN", retries, wantFailed)
+			}
+			durations, ok := got["gcp.client.request.duration"].Data.(metricdata.Histogram[float64])
+			if !ok {
+				t.Fatalf("gcp.client.request.duration data = %T, want Histogram[float64]", got["gcp.client.request.duration"].Data)
+			}
+			for _, dp := range durations.DataPoints {
+				if op, _ := dp.Attributes.Value(storageOperationAttr); op.AsString() == "WriteObject" {
+					if m, _ := dp.Attributes.Value("rpc.method"); m.AsString() != "google.storage.v2.Storage/BidiWriteObject" {
+						t.Errorf("WriteObject request.duration rpc.method = %q, want BidiWriteObject", m.AsString())
+					}
+				}
+			}
+			sizes, ok := got["gcp.storage.client.request.body.size"].Data.(metricdata.Histogram[int64])
+			if !ok {
+				t.Fatalf("request.body.size data = %T, want Histogram[int64]", got["gcp.storage.client.request.body.size"].Data)
+			}
+			var sizeCount uint64
+			var sizeSum int64
+			for _, dp := range sizes.DataPoints {
+				if op, _ := dp.Attributes.Value(storageOperationAttr); op.AsString() == "WriteObject" {
+					sizeCount += dp.Count
+					sizeSum += dp.Sum
+				}
+			}
+			if sizeCount != uint64(tc.wantWinningParts) || sizeSum != int64(len(tc.payload)) {
+				t.Errorf("WriteObject request.body.size count/sum = %d/%d, want %d/%d", sizeCount, sizeSum, tc.wantWinningParts, len(tc.payload))
+			}
+
+			srv.mu.Lock()
+			defer srv.mu.Unlock()
+
+			if len(srv.partWrites) != tc.wantPartWrites {
+				t.Fatalf("partWrites count = %d, want %d", len(srv.partWrites), tc.wantPartWrites)
+			}
+
+			seenNames := make(map[string]bool, len(srv.partWrites))
+			// attemptsByToken collects gccl-attempt-count values per invocation ID.
+			attemptsByToken := make(map[string][]int)
+			var failedNames []string
+			winning := make(map[string]pcuRecordedPartWrite)
+			for i, pw := range srv.partWrites {
+				if seenNames[pw.name] {
+					t.Errorf("partWrites[%d].name = %q was reused across attempts, want fresh name per attempt", i, pw.name)
+				}
+				seenNames[pw.name] = true
+
+				if pw.ifGenMatch == nil {
+					t.Errorf("partWrites[%d].ifGenMatch = nil, want 0 (DoesNotExist)", i)
+				} else if *pw.ifGenMatch != 0 {
+					t.Errorf("partWrites[%d].ifGenMatch = %d, want 0 (DoesNotExist)", i, *pw.ifGenMatch)
+				}
+				// Exactly one invocation header per attempt, matching the idempotency
+				// token (gapic may repeat the identical token value).
+				if len(pw.apiClientHeaders) != 1 || len(pw.idempotencyTokens) == 0 {
+					t.Fatalf("partWrites[%d] headers %s=%v %s=%v, want one invocation header and a token", i, xGoogHeaderKey, pw.apiClientHeaders, idempotencyHeaderKey, pw.idempotencyTokens)
+				}
+				for _, tok := range pw.idempotencyTokens[1:] {
+					if tok != pw.idempotencyTokens[0] {
+						t.Errorf("partWrites[%d] stacked distinct %s values %v, want one token", i, idempotencyHeaderKey, pw.idempotencyTokens)
+					}
+				}
+				m := invocationHeaderRE.FindAllStringSubmatch(pw.apiClientHeaders[0], -1)
+				if len(m) != 1 || m[0][1] != pw.idempotencyTokens[0] {
+					t.Fatalf("partWrites[%d] %s = %q, want one invocation ID matching token %q", i, xGoogHeaderKey, pw.apiClientHeaders[0], pw.idempotencyTokens[0])
+				}
+				attempt, _ := strconv.Atoi(m[0][2])
+				attemptsByToken[m[0][1]] = append(attemptsByToken[m[0][1]], attempt)
+
+				// Wire shape of the direct BidiWriteObject stream.
+				if pw.maxChunk > maxPerMessageWriteSize || !pw.offsetsOK || pw.appendable {
+					t.Errorf("partWrites[%d] maxChunk=%d offsetsOK=%v appendable=%v, want <= %d, contiguous, false", i, pw.maxChunk, pw.offsetsOK, pw.appendable, maxPerMessageWriteSize)
+				}
+				if !strings.Contains(strings.Join(pw.requestParams, "&"), "bucket=projects/_/buckets/my-bucket") {
+					t.Errorf("partWrites[%d] x-goog-request-params = %v, want bucket routing", i, pw.requestParams)
+				}
+				if !slices.Equal(pw.userProject, []string{"my-project"}) {
+					t.Errorf("partWrites[%d] x-goog-user-project = %v, want [my-project]", i, pw.userProject)
+				}
+				if tc.disableAutoChecksum {
+					if pw.chunkCRCs != 0 || pw.objectCRC != nil {
+						t.Errorf("partWrites[%d] sent %d chunk CRCs and object CRC %v with DisableAutoChecksum, want none", i, pw.chunkCRCs, pw.objectCRC)
+					}
+				} else if !pw.chunkCRCsOK || pw.chunkCRCs == 0 {
+					t.Errorf("partWrites[%d] chunk CRCs = %d (valid=%v), want all chunks checksummed", i, pw.chunkCRCs, pw.chunkCRCsOK)
+				} else if !pw.failed && (pw.objectCRC == nil || *pw.objectCRC != pw.payloadCRC) {
+					t.Errorf("partWrites[%d] object CRC = %v, want %#x", i, pw.objectCRC, pw.payloadCRC)
+				}
+
+				if pw.failed {
+					failedNames = append(failedNames, pw.name)
+				} else {
+					winning[pw.name] = pw
+				}
+			}
+
+			// Retries of a part share one invocation ID and count attempts 1..n.
+			if len(attemptsByToken) != tc.wantWinningParts {
+				t.Errorf("distinct invocation IDs = %d, want one per part (%d)", len(attemptsByToken), tc.wantWinningParts)
+			}
+			for tok, got := range attemptsByToken {
+				slices.Sort(got)
+				for j, a := range got {
+					if a != j+1 {
+						t.Errorf("invocation %q attempt counts = %v, want 1..%d", tok, got, len(got))
+						break
+					}
+				}
+			}
+
+			if len(failedNames) != wantFailed {
+				t.Fatalf("failed part writes = %d, want %d", len(failedNames), wantFailed)
+			}
+			if len(winning) != tc.wantWinningParts {
+				t.Fatalf("winning part writes = %d, want %d", len(winning), tc.wantWinningParts)
+			}
+
+			if len(srv.composeReqs) != 1 {
+				t.Fatalf("composeReqs count = %d, want 1", len(srv.composeReqs))
+			}
+			srcs := srv.composeReqs[0].GetSourceObjects()
+			if len(srcs) != len(winning) {
+				t.Fatalf("ComposeObject source count = %d, want %d", len(srcs), len(winning))
+			}
+			// Compose sources are in part order; verify each winning part resent its
+			// full payload intact and is pinned to its generation.
+			offset := 0
+			for i, src := range srcs {
+				pw, ok := winning[src.GetName()]
+				if !ok {
+					t.Fatalf("ComposeObject source[%d] = %q, not a winning part write", i, src.GetName())
+				}
+				if src.GetGeneration() != pw.assignedGen {
+					t.Errorf("ComposeObject source[%d] generation = %d, want %d", i, src.GetGeneration(), pw.assignedGen)
+				}
+				end := min(offset+minPartSize, len(tc.payload))
+				wantSlice := tc.payload[offset:end]
+				wantCRC := crc32.Checksum(wantSlice, crc32cTable)
+				if pw.payloadSize != int64(len(wantSlice)) || pw.payloadCRC != wantCRC {
+					t.Errorf("part[%d] (%q) size/crc = (%d, %#x), want (%d, %#x)", i, pw.name, pw.payloadSize, pw.payloadCRC, len(wantSlice), wantCRC)
+				}
+				offset = end
+			}
+
+			var gotDeleted []string
+			for _, d := range srv.deleteReqs {
+				gotDeleted = append(gotDeleted, d.GetObject())
+			}
+			if diff := cmp.Diff(failedNames, gotDeleted, cmpopts.SortSlices(func(a, b string) bool { return a < b })); diff != "" {
+				t.Errorf("cleanup deletes mismatch, want only failed part attempts (-want +got):\n%s", diff)
+			}
+			for i, up := range srv.deleteUserProjects {
+				if up != "my-project" {
+					t.Errorf("deleteReqs[%d] x-goog-user-project = %q, want my-project", i, up)
+				}
+			}
+		})
+	}
+}
+
+var invocationHeaderRE = regexp.MustCompile(`gccl-invocation-id/(\S+) gccl-attempt-count/(\d+)`)
+
+// writeObjectCounts sums the int64 counter name for the WriteObject
+// operation, keyed by error.type.
+func writeObjectCounts(t *testing.T, got map[string]metricdata.Metrics, name string) map[string]int64 {
+	t.Helper()
+	counts := map[string]int64{}
+	if got[name].Data == nil {
+		return counts // Counters with no recordings are not exported.
+	}
+	sum, ok := got[name].Data.(metricdata.Sum[int64])
+	if !ok {
+		t.Fatalf("%s data = %T, want Sum[int64]", name, got[name].Data)
+	}
+	for _, dp := range sum.DataPoints {
+		if op, _ := dp.Attributes.Value(storageOperationAttr); op.AsString() == "WriteObject" {
+			errType, _ := dp.Attributes.Value("error.type")
+			counts[errType.AsString()] += dp.Value
+		}
+	}
+	return counts
+}
+
+func newTestPCUWriter(ctx context.Context, obj *ObjectHandle) *Writer {
+	w := obj.NewWriter(ctx)
+	w.EnableParallelUpload = true
+	w.ParallelUploadConfig = ParallelUploadConfig{PartSize: minPartSize, MaxConcurrency: 1}
+	return w
+}
+
+func wrapPCUCleanup(t *testing.T, w *Writer) func() {
+	t.Helper()
+	cleanupDone := make(chan struct{})
+	origCleanup := w.pcu.doCleanupFn
+	w.pcu.doCleanupFn = func(s *pcuState) {
+		defer close(cleanupDone)
+		origCleanup(s)
+	}
+	return func() {
+		t.Helper()
+		select {
+		case <-cleanupDone:
+		case <-time.After(10 * time.Second):
+			t.Fatal("timed out waiting for background cleanup")
+		}
+	}
+}
+
+var cmpRetryConfigOpts = cmp.Options{
+	cmp.AllowUnexported(retryConfig{}, gax.Backoff{}),
+	cmpopts.IgnoreFields(retryConfig{}, "shouldRetry"),
+}
+
+func TestPCUState_PartRetryConfig(t *testing.T) {
+	userBackoff := &gax.Backoff{Initial: 2 * time.Second, Max: 10 * time.Second, Multiplier: 3}
+	tests := []struct {
+		name               string
+		retry              *retryConfig
+		chunkRetryDeadline time.Duration
+		wantMaxRetry       time.Duration
+		wantBackoff        gax.Backoff
+	}{
+		{
+			name:         "defaults",
+			wantMaxRetry: defaultWriteChunkRetryDeadline,
+			wantBackoff:  gax.Backoff{Initial: defaultWriteRetryInitialBackoff},
+		},
+		{
+			name:               "negative_chunk_retry_deadline_disables_deadline",
+			chunkRetryDeadline: -1,
+			wantMaxRetry:       0,
+			wantBackoff:        gax.Backoff{Initial: defaultWriteRetryInitialBackoff},
+		},
+		{
+			name:               "chunk_retry_deadline_overrides_max_retry_duration",
+			retry:              &retryConfig{maxRetryDuration: time.Nanosecond, backoff: userBackoff},
+			chunkRetryDeadline: 5 * time.Second,
+			wantMaxRetry:       5 * time.Second,
+			wantBackoff:        *userBackoff,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			s := &pcuState{w: &Writer{
+				o:                  &ObjectHandle{retry: tc.retry},
+				ChunkRetryDeadline: tc.chunkRetryDeadline,
+			}}
+			got := s.partRetryConfig()
+			if got.maxRetryDuration != tc.wantMaxRetry {
+				t.Errorf("maxRetryDuration = %v, want %v", got.maxRetryDuration, tc.wantMaxRetry)
+			}
+			if diff := cmp.Diff(tc.wantBackoff, *got.backoff, cmpopts.IgnoreUnexported(gax.Backoff{})); diff != "" {
+				t.Errorf("backoff mismatch (-want +got):\n%s", diff)
+			}
+			if tc.retry != nil && (got == tc.retry || got.backoff == tc.retry.backoff) {
+				t.Errorf("partRetryConfig() aliased the handle's retry config")
+			}
+		})
+	}
+	if defaultRetry.maxRetryDuration != 0 || defaultRetry.backoff != nil {
+		t.Errorf("defaultRetry mutated: maxRetryDuration=%v, backoff=%v", defaultRetry.maxRetryDuration, defaultRetry.backoff)
+	}
+}
+
+func TestPCU_PartUploadRetryPolicy(t *testing.T) {
+	fastBackoff := gax.Backoff{Initial: time.Millisecond, Max: 5 * time.Millisecond}
+
+	tests := []struct {
+		name               string
+		clientRetryOpts    []RetryOption
+		objRetryOpts       []RetryOption
+		chunkRetryDeadline time.Duration
+		partWriteErrs      []error
+		partWriteAlwaysErr error
+		wantErrCode        codes.Code
+		wantErr            error
+		wantAttempts       int
+		wantDeletes        int
+	}{
+		{
+			name:          "retry_never_on_object",
+			objRetryOpts:  []RetryOption{WithPolicy(RetryNever)},
+			partWriteErrs: []error{status.Error(codes.Internal, "transient")},
+			wantErrCode:   codes.Internal,
+			wantAttempts:  1,
+			wantDeletes:   1,
+		},
+		{
+			name:            "retry_never_on_client",
+			clientRetryOpts: []RetryOption{WithPolicy(RetryNever)},
+			partWriteErrs:   []error{status.Error(codes.Internal, "transient")},
+			wantErrCode:     codes.Internal,
+			wantAttempts:    1,
+			wantDeletes:     1,
+		},
+		{
+			name:               "max_attempts_honored_without_mutating_handle_retry",
+			objRetryOpts:       []RetryOption{WithMaxAttempts(2), WithBackoff(fastBackoff)},
+			partWriteAlwaysErr: status.Error(codes.Internal, "persistent"),
+			wantErrCode:        codes.Internal,
+			wantAttempts:       2,
+			wantDeletes:        2,
+		},
+		{
+			name: "custom_error_func_receives_unwrapped_error_and_retry_context",
+			objRetryOpts: []RetryOption{
+				WithErrorFuncWithContext(func(err error, rc *RetryContext) bool {
+					_, isDirectStatus := err.(interface{ GRPCStatus() *status.Status })
+					return isDirectStatus &&
+						status.Code(err) == codes.Aborted &&
+						rc != nil &&
+						rc.Operation == "WriteObject" &&
+						rc.Bucket == "my-bucket" &&
+						rc.Object == "policy-dest" &&
+						rc.Attempt == 1 &&
+						rc.InvocationID != ""
+				}),
+				WithBackoff(fastBackoff),
+			},
+			partWriteErrs: []error{status.Error(codes.Aborted, "custom retryable")},
+			wantAttempts:  2,
+			wantDeletes:   1,
+		},
+		{
+			name:          "max_retry_duration_ignored_in_favor_of_chunk_retry_deadline",
+			objRetryOpts:  []RetryOption{WithMaxRetryDuration(time.Nanosecond), WithBackoff(fastBackoff)},
+			partWriteErrs: []error{status.Error(codes.Internal, "transient")},
+			wantAttempts:  2,
+			wantDeletes:   1,
+		},
+		{
+			name:               "negative_chunk_retry_deadline_disables_deadline",
+			objRetryOpts:       []RetryOption{WithMaxRetryDuration(time.Nanosecond), WithBackoff(fastBackoff)},
+			chunkRetryDeadline: -1,
+			partWriteErrs:      []error{status.Error(codes.Internal, "transient")},
+			wantAttempts:       2,
+			wantDeletes:        1,
+		},
+		{
+			name:          "failed_precondition_not_retried_and_not_deleted",
+			objRetryOpts:  []RetryOption{WithBackoff(fastBackoff)},
+			partWriteErrs: []error{status.Error(codes.FailedPrecondition, "precondition failed")},
+			wantErrCode:   codes.FailedPrecondition,
+			wantAttempts:  1,
+			wantDeletes:   0,
+		},
+		{
+			name:          "permission_denied_not_retried_and_not_deleted",
+			objRetryOpts:  []RetryOption{WithBackoff(fastBackoff)},
+			partWriteErrs: []error{status.Error(codes.PermissionDenied, "access denied")},
+			wantErrCode:   codes.PermissionDenied,
+			wantAttempts:  1,
+			wantDeletes:   0,
+		},
+		{
+			// A server-sent CANCELLED with a live upload context must fail the
+			// upload instead of being dropped as context.Canceled.
+			name:          "server_canceled_with_active_context",
+			objRetryOpts:  []RetryOption{WithBackoff(fastBackoff)},
+			partWriteErrs: []error{status.Error(codes.Canceled, "server cancelled")},
+			wantErrCode:   codes.Canceled,
+			wantAttempts:  1,
+			wantDeletes:   1,
+		},
+		{
+			name:          "size_mismatch_not_retried",
+			objRetryOpts:  []RetryOption{WithBackoff(fastBackoff)},
+			partWriteErrs: []error{errFakeWrongSize},
+			wantErr:       errFinalizedSizeMismatch,
+			wantAttempts:  1,
+			wantDeletes:   1,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			srv := &pcuFakeGRPCServer{
+				nextGen:            4000,
+				partWriteErrs:      append([]error(nil), tc.partWriteErrs...),
+				partWriteAlwaysErr: tc.partWriteAlwaysErr,
+			}
+			client := newBufconnGRPCClient(t, srv)
+			if len(tc.clientRetryOpts) > 0 {
+				client.SetRetry(tc.clientRetryOpts...)
+			}
+
+			obj := client.Bucket("my-bucket").Object("policy-dest")
+			if len(tc.objRetryOpts) > 0 {
+				obj = obj.Retryer(tc.objRetryOpts...)
+			}
+
+			wantObjRetry := obj.retry.clone()
+			wantClientRetry := client.retry.clone()
+
+			w := newTestPCUWriter(t.Context(), obj)
+			w.ChunkRetryDeadline = tc.chunkRetryDeadline
+
+			if _, err := w.Write(bytes.Repeat([]byte("z"), 1024)); err != nil {
+				t.Fatalf("Writer.Write() failed: %v", err)
+			}
+
+			// Every test case either fails or retries a failed part attempt, so
+			// close() always invokes doCleanupFn; wait on it deterministically
+			// before inspecting deleteReqs or tearing down the client.
+			waitCleanup := wrapPCUCleanup(t, w)
+
+			err := w.Close()
+
+			switch {
+			case tc.wantErr != nil:
+				if !errors.Is(err, tc.wantErr) {
+					t.Fatalf("Writer.Close() = %v, want errors.Is(%v)", err, tc.wantErr)
+				}
+			case tc.wantErrCode == codes.OK:
+				if err != nil {
+					t.Fatalf("Writer.Close() = %v, want nil", err)
+				}
+			default:
+				if gotCode := status.Code(err); gotCode != tc.wantErrCode {
+					t.Fatalf("status.Code(Writer.Close()) = %v (err=%v), want %v", gotCode, err, tc.wantErrCode)
+				}
+			}
+
+			waitCleanup()
+
+			srv.mu.Lock()
+			gotAttempts := len(srv.partWrites)
+			gotDeletes := len(srv.deleteReqs)
+			gotComposes := len(srv.composeReqs)
+			srv.mu.Unlock()
+
+			if err != nil && gotComposes != 0 {
+				t.Errorf("composeReqs = %d after failed upload, want 0", gotComposes)
+			}
+
+			if gotAttempts != tc.wantAttempts {
+				t.Errorf("part upload attempts = %d, want %d", gotAttempts, tc.wantAttempts)
+			}
+			if gotDeletes != tc.wantDeletes {
+				t.Errorf("cleanup deletes = %d, want %d", gotDeletes, tc.wantDeletes)
+			}
+			if diff := cmp.Diff(wantObjRetry, obj.retry, cmpRetryConfigOpts); diff != "" {
+				t.Errorf("obj.retry mutated (-want +got):\n%s", diff)
+			}
+			if diff := cmp.Diff(wantClientRetry, client.retry, cmpRetryConfigOpts); diff != "" {
+				t.Errorf("client.retry mutated (-want +got):\n%s", diff)
+			}
+		})
+	}
+}
+
+func TestPCU_PartUploadChunkRetryDeadline(t *testing.T) {
+	srv := &pcuFakeGRPCServer{
+		nextGen:            4100,
+		partWriteAlwaysErr: status.Error(codes.Internal, "persistent"),
+	}
+	client := newBufconnGRPCClient(t, srv)
+	obj := client.Bucket("my-bucket").Object("deadline-dest").Retryer(
+		WithBackoff(gax.Backoff{Initial: time.Millisecond, Max: 5 * time.Millisecond}),
+	)
+	wantObjRetry := obj.retry.clone()
+
+	w := newTestPCUWriter(t.Context(), obj)
+	w.ChunkRetryDeadline = 200 * time.Millisecond
+
+	if _, err := w.Write(bytes.Repeat([]byte("z"), 1024)); err != nil {
+		t.Fatalf("Writer.Write() failed: %v", err)
+	}
+
+	waitCleanup := wrapPCUCleanup(t, w)
+
+	err := w.Close()
+	if gotCode := status.Code(err); gotCode != codes.Internal {
+		t.Fatalf("status.Code(Writer.Close()) = %v (err=%v), want %v", gotCode, err, codes.Internal)
+	}
+	if err == nil || !strings.Contains(err.Error(), "retry deadline") {
+		t.Errorf("Writer.Close() error = %v, want substring %q", err, "retry deadline")
+	}
+
+	waitCleanup()
+
+	srv.mu.Lock()
+	gotAttempts := len(srv.partWrites)
+	gotDeletes := len(srv.deleteReqs)
+	srv.mu.Unlock()
+
+	if gotAttempts < 2 {
+		t.Errorf("part upload attempts = %d, want >= 2", gotAttempts)
+	}
+	if gotDeletes != gotAttempts {
+		t.Errorf("cleanup deletes = %d, want %d", gotDeletes, gotAttempts)
+	}
+	if diff := cmp.Diff(wantObjRetry, obj.retry, cmpRetryConfigOpts); diff != "" {
+		t.Errorf("obj.retry mutated (-want +got):\n%s", diff)
+	}
+}
+
+func TestPCU_PartUploadRetryContextCanceledDuringBackoff(t *testing.T) {
+	srv := &pcuFakeGRPCServer{
+		nextGen:            4200,
+		partWriteErrs:      []error{nil},
+		partWriteAlwaysErr: status.Error(codes.Internal, "transient"),
+	}
+	client := newBufconnGRPCClient(t, srv)
+
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+
+	var cancelOnce sync.Once
+	obj := client.Bucket("my-bucket").Object("cancel-backoff-dest").Retryer(
+		WithBackoff(gax.Backoff{Initial: 24 * time.Hour, Max: 24 * time.Hour}),
+		WithErrorFunc(func(err error) bool {
+			// Cancel once run() is sleeping in retry backoff.
+			cancelOnce.Do(func() { time.AfterFunc(20*time.Millisecond, cancel) })
+			return ShouldRetry(err)
+		}),
+	)
+
+	w := newTestPCUWriter(ctx, obj)
+	w.ChunkRetryDeadline = -1
+
+	// Two parts: part 1 succeeds, so close() can't pass via the empty-partMap
+	// fallback; part 2 fails and sleeps in backoff until ctx is canceled.
+	if _, err := w.Write(make([]byte, minPartSize+1024)); err != nil {
+		t.Fatalf("Writer.Write() failed: %v", err)
+	}
+
+	waitCleanup := wrapPCUCleanup(t, w)
+
+	closeErr := make(chan error, 1)
+	go func() { closeErr <- w.Close() }()
+	select {
+	case err := <-closeErr:
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("Writer.Close() = %v, want errors.Is(context.Canceled)", err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("Writer.Close() did not return within 5s of cancellation")
+	}
+
+	waitCleanup()
+
+	srv.mu.Lock()
+	defer srv.mu.Unlock()
+	if len(srv.partWrites) != 2 {
+		t.Fatalf("partWrites count = %d, want 2", len(srv.partWrites))
+	}
+	if len(srv.composeReqs) != 0 {
+		t.Errorf("composeReqs count = %d, want 0 after cancellation", len(srv.composeReqs))
+	}
+	// Both the uploaded part 1 and the failed part 2 attempt are cleaned up.
+	var gotDeleted, wantDeleted []string
+	for _, d := range srv.deleteReqs {
+		gotDeleted = append(gotDeleted, d.GetObject())
+	}
+	for _, pw := range srv.partWrites {
+		wantDeleted = append(wantDeleted, pw.name)
+	}
+	if diff := cmp.Diff(wantDeleted, gotDeleted, cmpopts.SortSlices(func(a, b string) bool { return a < b })); diff != "" {
+		t.Errorf("cleanup deletes mismatch (-want +got):\n%s", diff)
+	}
+}
+
+func TestPCUState_UploadPartPreCanceledSkipsCleanup(t *testing.T) {
+	srv := &pcuFakeGRPCServer{nextGen: 4300}
+	client := newBufconnGRPCClient(t, srv)
+
+	pCtx, cancel := context.WithCancel(t.Context())
+	cancel()
+
+	w := client.Bucket("my-bucket").Object("precanceled-dest").NewWriter(pCtx)
+	s := &pcuState{
+		ctx:             pCtx,
+		cancel:          cancel,
+		w:               w,
+		config:          &ParallelUploadConfig{PartSize: minPartSize, MaxConcurrency: 1},
+		partMap:         make(map[int]*ObjectHandle),
+		intermediateMap: make(map[string]*ObjectHandle),
+		deleteFn: func(ctx context.Context, h *ObjectHandle) error {
+			return h.Delete(ctx)
+		},
+	}
+
+	_, _, err := s.uploadPart(uploadTask{
+		partNumber: 1,
+		buffer:     make([]byte, 1024),
+		size:       1024,
+	})
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("uploadPart() = %v, want errors.Is(context.Canceled)", err)
+	}
+
+	s.doCleanup()
+
+	if len(s.failedParts) != 0 {
+		t.Errorf("failedParts count = %d, want 0", len(s.failedParts))
+	}
+	srv.mu.Lock()
+	defer srv.mu.Unlock()
+	if len(srv.partWrites) != 0 {
+		t.Errorf("partWrites count = %d, want 0", len(srv.partWrites))
+	}
+	if len(srv.deleteReqs) != 0 {
+		t.Errorf("deleteReqs count = %d, want 0", len(srv.deleteReqs))
+	}
+}
+
+func TestPCUState_CanceledWriteDoesNotReuseBuffer(t *testing.T) {
+	// Run multiple iterations so Go's pseudo-random select hits both
+	// <-s.ctx.Done() and <-s.bufferCh when both are ready, covering both the
+	// non-blocking (pool-not-full) and blocking (pool-full) select paths.
+	const iterations = 50
+	for _, tc := range []struct {
+		name           string
+		bufferPoolSize int
+	}{
+		{name: "pool_has_capacity", bufferPoolSize: 2},
+		{name: "pool_exhausted", bufferPoolSize: 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			for i := 0; i < iterations; i++ {
+				ctx, cancel := context.WithCancel(t.Context())
+				partBuf := bytes.Repeat([]byte("a"), 16)
+				s := &pcuState{
+					ctx:           ctx,
+					cancel:        cancel,
+					started:       true,
+					config:        &ParallelUploadConfig{PartSize: 16, MaxConcurrency: 1},
+					settings:      &pcuSettings{bufferPoolSize: tc.bufferPoolSize},
+					currentBuffer: partBuf,
+					buffersAlloc:  1,
+					bufferCh:      make(chan []byte, tc.bufferPoolSize),
+					uploadCh:      make(chan uploadTask),
+					resultCh:      make(chan uploadResult, 1),
+				}
+
+				done := make(chan struct{})
+				go func() {
+					defer close(done)
+					task := <-s.uploadCh
+					// Cancel before returning the buffer, matching worker cleanup.
+					cancel()
+					s.bufferCh <- task.buffer
+				}()
+
+				// Write 2 parts ("b" then "c"): part 1 flushes partBuf, so part 2
+				// enters buffer acquisition after ctx is alive at write() entry.
+				payload := append(bytes.Repeat([]byte("b"), 16), bytes.Repeat([]byte("c"), 16)...)
+				_, err := s.write(payload)
+				<-done
+
+				if !errors.Is(err, context.Canceled) {
+					t.Fatalf("iter %d: write() = %v, want errors.Is(context.Canceled)", i, err)
+				}
+				if s.currentBuffer != nil && &s.currentBuffer[0] == &partBuf[0] {
+					t.Fatalf("iter %d: currentBuffer reused partBuf after cancellation", i)
+				}
+				if !bytes.Equal(partBuf, bytes.Repeat([]byte("b"), 16)) {
+					t.Fatalf("iter %d: partBuf overwritten by second part after cancellation", i)
+				}
+			}
+		})
+	}
 }
