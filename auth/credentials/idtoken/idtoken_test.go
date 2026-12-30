@@ -670,6 +670,12 @@ func TestNewCredentials_UniverseDomainMismatch(t *testing.T) {
 			optsUD:   internal.DefaultUniverseDomain,
 		},
 		{
+			name:     "TPC SA with empty Options.UniverseDomain",
+			credType: credentials.ServiceAccount,
+			json:     saTPC,
+			optsUD:   "",
+		},
+		{
 			name:     "TPC SA with different TPC Options.UniverseDomain",
 			credType: credentials.ServiceAccount,
 			json:     saTPC,
@@ -731,6 +737,37 @@ func TestNewCredentials_UniverseDomainMismatch(t *testing.T) {
 		}
 		if got != "example.com" {
 			t.Errorf("creds.UniverseDomain() = %q, want %q", got, "example.com")
+		}
+	})
+
+	t.Run("TPC SA with custom Client and empty Options.UniverseDomain", func(t *testing.T) {
+		client := &http.Client{
+			Transport: RoundTripFn(func(req *http.Request) *http.Response {
+				t.Fatalf("unexpected HTTP request to %s", req.URL)
+				return nil
+			}),
+		}
+		if _, err := NewCredentials(&Options{
+			Audience:        "aud",
+			CredentialsJSON: saTPC,
+			Client:          client,
+		}); err == nil || !strings.Contains(err.Error(), "does not match") {
+			t.Errorf("NewCredentials() err = %v, want mismatch error", err)
+		}
+		if _, err := NewCredentialsFromJSON(credentials.ServiceAccount, saTPC, &Options{
+			Audience: "aud",
+			Client:   client,
+		}); err == nil || !strings.Contains(err.Error(), "does not match") {
+			t.Errorf("NewCredentialsFromJSON() err = %v, want mismatch error", err)
+		}
+	})
+
+	t.Run("TPC SA ignores GOOGLE_CLOUD_UNIVERSE_DOMAIN when Options.UniverseDomain is empty", func(t *testing.T) {
+		t.Setenv(internal.UniverseDomainEnvVar, "example.com")
+		if _, err := NewCredentialsFromJSON(credentials.ServiceAccount, saTPC, &Options{
+			Audience: "aud",
+		}); err == nil || !strings.Contains(err.Error(), "does not match") {
+			t.Errorf("NewCredentialsFromJSON() err = %v, want mismatch error", err)
 		}
 	})
 }
