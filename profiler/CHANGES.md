@@ -1,5 +1,12 @@
 # Changes
 
+## [0.7.3](https://github.com/googleapis/google-cloud-go/compare/profiler/v0.7.2...profiler/v0.7.3) (2026-12-30)
+
+
+### Bug Fixes
+
+* **test:** Update integration test org policies ([#21263](https://github.com/googleapis/google-cloud-go/issues/21263)) ([4b74e18](https://github.com/googleapis/google-cloud-go/commit/4b74e181ee981fb411194d50b717694a538f49f5))
+
 ## [0.7.2](https://github.com/googleapis/google-cloud-go/compare/profiler/v0.7.1...profiler/v0.7.2) (2026-11-25)
 
 
