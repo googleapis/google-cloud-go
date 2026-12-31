@@ -20,6 +20,7 @@ import (
 	"errors"
 	"fmt"
 	"reflect"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -151,6 +152,9 @@ func TestHandleGoAway_PreservesInFlightRPC(t *testing.T) {
 	s.handleGoAway(&spb.GoAwayResponse{Reason: "test"})
 	if got := s.State(); got != StateClosing {
 		t.Errorf("state = %v, want StateClosing", got)
+	}
+	if events := s.snapshotEvents(); len(events) != 1 || events[0].Kind != SessionEventGoAway || !strings.Contains(events[0].Message, "in_flight=1") {
+		t.Errorf("snapshotEvents() = %+v, want 1 %q event with in_flight=1", events, SessionEventGoAway)
 	}
 	if s.activeVRPC() != rpc {
 		t.Error("in-flight RPC should remain in slot; GOAWAY must not cancel it")
@@ -844,6 +848,207 @@ func TestClose_SendFailureStillCountsAbnormalClose(t *testing.T) {
 
 	if got := p.consecutiveFailures.Load(); got != 1 {
 		t.Errorf("consecutiveFailures = %d, want 1 after CloseSessionRequest send error", got)
+	}
+}
+
+func TestGoAway_RecordsDebugEventAndTracksCloseGoroutine(t *testing.T) {
+	streamCtx, streamCancel := context.WithCancel(t.Context())
+	defer streamCancel()
+	stream := newFakeStream().bindCtx(streamCtx)
+
+	closeSendStarted := make(chan struct{})
+	releaseCloseSend := make(chan struct{})
+	var releaseOnce sync.Once
+	defer releaseOnce.Do(func() { close(releaseCloseSend) })
+	stream.sendFn = func(req *spb.SessionRequest) error {
+		if req.GetCloseSession() != nil {
+			close(closeSendStarted)
+			<-releaseCloseSend
+		}
+		return nil
+	}
+
+	var (
+		onClosingMu     sync.Mutex
+		onClosingReason string
+		onClosingEvents []SessionEvent
+	)
+	s := newTestSession(t, stream, SessionHooks{
+		OnClosing: func(sess *Session) {
+			onClosingMu.Lock()
+			onClosingReason = sess.CloseReason()
+			onClosingEvents = sess.snapshotEvents()
+			onClosingMu.Unlock()
+		},
+	})
+	if err := s.Start(streamCtx, &spb.OpenSessionRequest{}); err != nil {
+		t.Fatalf("Start: %v", err)
+	}
+	stream.recv <- recvOp{resp: &spb.SessionResponse{
+		Payload: &spb.SessionResponse_OpenSession{OpenSession: &spb.OpenSessionResponse{}},
+	}}
+	waitFor(t, time.Second, func() bool { return s.State() == StateReady }, "StateReady")
+
+	stream.recv <- recvOp{resp: &spb.SessionResponse{
+		Payload: &spb.SessionResponse_GoAway{
+			GoAway: &spb.GoAwayResponse{
+				Reason:      "server_drain",
+				Description: "maintenance",
+			},
+		},
+	}}
+	select {
+	case <-closeSendStarted:
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for handleGoAway Close to reach Send")
+	}
+
+	// Tear down readLoop and heartbeatLoop while handleGoAway's Close
+	// goroutine is still blocked inside stream.Send(CloseSessionRequest).
+	stream.Close()
+	streamCancel()
+	waitFor(t, time.Second, func() bool { return s.State() == StateClosed }, "StateClosed")
+
+	waitDone := make(chan struct{})
+	go func() {
+		s.WaitGoroutines()
+		close(waitDone)
+	}()
+
+	select {
+	case <-waitDone:
+		t.Fatal("WaitGoroutines() returned while handleGoAway Close goroutine was still blocked in Send")
+	case <-time.After(30 * time.Millisecond):
+	}
+
+	releaseOnce.Do(func() { close(releaseCloseSend) })
+	select {
+	case <-waitDone:
+	case <-time.After(time.Second):
+		t.Fatal("WaitGoroutines() did not return after releasing handleGoAway Close Send")
+	}
+
+	onClosingMu.Lock()
+	gotClosingReason := onClosingReason
+	gotClosingEvents := onClosingEvents
+	onClosingMu.Unlock()
+	if gotClosingReason != "GoAway" {
+		t.Errorf("OnClosing CloseReason() = %q, want %q", gotClosingReason, "GoAway")
+	}
+	if len(gotClosingEvents) != 1 || gotClosingEvents[0].Kind != SessionEventGoAway {
+		t.Errorf("OnClosing snapshotEvents() = %+v, want 1 %q event", gotClosingEvents, SessionEventGoAway)
+	}
+
+	var goAwayEvents []SessionEvent
+	for _, ev := range s.snapshotEvents() {
+		if ev.Kind == SessionEventGoAway {
+			goAwayEvents = append(goAwayEvents, ev)
+		}
+	}
+	if len(goAwayEvents) != 1 {
+		t.Fatalf("got %d %q events (%+v), want exactly 1", len(goAwayEvents), SessionEventGoAway, goAwayEvents)
+	}
+	msg := goAwayEvents[0].Message
+	for _, want := range []string{`reason="server_drain"`, `description="maintenance"`, `in_flight=0`} {
+		if !strings.Contains(msg, want) {
+			t.Errorf("SessionEventGoAway message = %q, want substring %q", msg, want)
+		}
+	}
+}
+
+func TestReadLoop_CtxCancelSupervisorJoinedBeforeWaitGoroutinesReturns(t *testing.T) {
+	loopCtx, loopCancel := context.WithCancel(t.Context())
+	defer loopCancel()
+	// Leave stream unbound from loopCtx so cancelling loopCtx triggers
+	// readLoop's supervisor ForceClose while stream.Recv() is still parked.
+	stream := newFakeStream()
+
+	onCloseEntered := make(chan struct{})
+	releaseOnClose := make(chan struct{})
+	var releaseOnce sync.Once
+	defer releaseOnce.Do(func() { close(releaseOnClose) })
+
+	s := newTestSession(t, stream, SessionHooks{
+		OnClose: func(*Session, error) {
+			close(onCloseEntered)
+			<-releaseOnClose
+		},
+	})
+	if err := s.Start(loopCtx, &spb.OpenSessionRequest{}); err != nil {
+		t.Fatalf("Start: %v", err)
+	}
+	stream.recv <- recvOp{resp: &spb.SessionResponse{
+		Payload: &spb.SessionResponse_OpenSession{OpenSession: &spb.OpenSessionResponse{}},
+	}}
+	waitFor(t, time.Second, func() bool { return s.State() == StateReady }, "StateReady")
+
+	loopCancel()
+	select {
+	case <-onCloseEntered:
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for readLoop ctx.Done supervisor to enter OnClose")
+	}
+
+	// Unblock stream.Recv() so readLoop exits its loop; it must wait on
+	// the supervisor goroutine before returning to WaitGoroutines().
+	stream.Close()
+
+	waitDone := make(chan struct{})
+	go func() {
+		s.WaitGoroutines()
+		close(waitDone)
+	}()
+
+	select {
+	case <-waitDone:
+		t.Fatal("WaitGoroutines() returned while readLoop ctx.Done supervisor was still in OnClose")
+	case <-time.After(30 * time.Millisecond):
+	}
+
+	releaseOnce.Do(func() { close(releaseOnClose) })
+	select {
+	case <-waitDone:
+	case <-time.After(time.Second):
+		t.Fatal("WaitGoroutines() did not return after releasing OnClose")
+	}
+}
+
+func TestHandleGoAway_UnstartedSessionDoesNotMutateLoops(t *testing.T) {
+	streamCtx, streamCancel := context.WithCancel(t.Context())
+	defer streamCancel()
+	stream := newFakeStream().bindCtx(streamCtx)
+
+	sendStarted := make(chan struct{})
+	releaseSend := make(chan struct{})
+	defer close(releaseSend)
+	stream.sendFn = func(req *spb.SessionRequest) error {
+		if req.GetCloseSession() != nil {
+			close(sendStarted)
+			<-releaseSend
+		}
+		return nil
+	}
+
+	s := newTestSession(t, stream, SessionHooks{})
+	s.state.Store(int32(StateReady))
+
+	s.handleGoAway(&spb.GoAwayResponse{Reason: "test"})
+	select {
+	case <-sendStarted:
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for handleGoAway Close Send")
+	}
+
+	// WaitGoroutines must remain a no-op when Start was never called.
+	done := make(chan struct{})
+	go func() {
+		s.WaitGoroutines()
+		close(done)
+	}()
+	select {
+	case <-done:
+	case <-time.After(time.Second):
+		t.Fatal("WaitGoroutines() blocked on unstarted session after handleGoAway")
 	}
 }
 

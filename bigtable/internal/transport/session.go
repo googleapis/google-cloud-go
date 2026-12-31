@@ -216,12 +216,21 @@ type Session struct {
 	// ...) continues to compile once vRPC / lifecycle land.
 	sessionDebug
 
-	// loops tracks readLoop + heartbeatLoop so a supervising owner
-	// (SessionPoolImpl.Close) can wait for them to fully unwind — through
-	// their notifyClosing / notifyClosed callback chains — before it
-	// returns. Prevents readLoop's recordClose from racing package-level
-	// metric var writes across test boundaries.
-	loops sync.WaitGroup
+	// loops tracks readLoop, heartbeatLoop, and any post-Start helper
+	// goroutine (such as handleGoAway's graceful close drain) so a
+	// supervising owner (SessionPoolImpl.Close / createSession) can wait
+	// for them to fully unwind — through their notifyClosing /
+	// notifyClosed callback chains — before returning. Prevents readLoop's
+	// recordClose from racing package-level metric var writes across test
+	// boundaries.
+	//
+	// loopsMu + activeLoops serialize 0→1 / N→0 transitions around
+	// loops.Add so a helper spawn cannot race Wait() with a 0→1 Add
+	// (which panics sync.WaitGroup) and unstarted sessions preserve
+	// WaitGoroutines's "no-op if Start was never called" contract.
+	loopsMu     sync.Mutex
+	activeLoops int
+	loops       sync.WaitGroup
 
 	// closeErr preserves the raw Recv error handed to handleClose. The
 	// pool surfaces this on consecutive-failure breaker trips so operators

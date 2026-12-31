@@ -73,15 +73,42 @@ func (s *Session) Start(ctx context.Context, req *spb.OpenSessionRequest) error 
 	// their callback chains (notifyClosed → recordClose, etc.) have
 	// unwound. Owners (SessionPoolImpl.Close) call WaitGoroutines during
 	// teardown so no session-owned goroutine outlives the pool.
+	s.loopsMu.Lock()
+	s.activeLoops = 2
 	s.loops.Add(2)
-	go func() { defer s.loops.Done(); s.readLoop(ctx) }()
-	go func() { defer s.loops.Done(); s.heartbeatLoop(ctx) }()
+	s.loopsMu.Unlock()
+	go func() { defer s.doneLoop(); s.readLoop(ctx) }()
+	go func() { defer s.doneLoop(); s.heartbeatLoop(ctx) }()
 	return nil
 }
 
-// WaitGoroutines blocks until readLoop and heartbeatLoop have fully
-// returned (including their notifyClosed / recordClose callback
-// chains). No-op if Start was never called.
+// tryTrackLoop registers a post-Start helper goroutine with s.loops if and
+// only if Start's loops are still active (activeLoops > 0). Holding loopsMu
+// across the check and loops.Add(1) prevents a concurrent Wait() from racing
+// a 0→1 WaitGroup Add and preserves WaitGoroutines's no-op contract on
+// unstarted sessions.
+func (s *Session) tryTrackLoop() bool {
+	s.loopsMu.Lock()
+	defer s.loopsMu.Unlock()
+	if s.activeLoops == 0 {
+		return false
+	}
+	s.activeLoops++
+	s.loops.Add(1)
+	return true
+}
+
+func (s *Session) doneLoop() {
+	s.loopsMu.Lock()
+	s.activeLoops--
+	s.loops.Done()
+	s.loopsMu.Unlock()
+}
+
+// WaitGoroutines blocks until readLoop, heartbeatLoop, and any post-Start
+// helper goroutines (such as handleGoAway's graceful close drain) have fully
+// returned (including their notifyClosed / recordClose callback chains).
+// No-op if Start was never called.
 func (s *Session) WaitGoroutines() {
 	s.loops.Wait()
 }
@@ -259,9 +286,13 @@ func (s *Session) readLoop(ctx context.Context) {
 
 	// Supervisor: if ctx is cancelled, mark the session closed so callers
 	// observe state immediately. Unblocking Recv() requires the underlying
-	// stream's context to be cancelled by the caller.
+	// stream's context to be cancelled by the caller. Join the supervisor
+	// locally before readLoop returns so ForceClose's callback chain cannot
+	// outlive readLoop / WaitGoroutines without mutating s.loops.
 	readLoopDone := make(chan struct{})
+	supDone := make(chan struct{})
 	go func() {
+		defer close(supDone)
 		select {
 		case <-ctx.Done():
 			s.ForceClose(&spb.CloseSessionRequest{
@@ -271,7 +302,10 @@ func (s *Session) readLoop(ctx context.Context) {
 		case <-readLoopDone:
 		}
 	}()
-	defer close(readLoopDone)
+	defer func() {
+		close(readLoopDone)
+		<-supDone
+	}()
 
 	for {
 		resp, err := s.stream.Recv()
@@ -390,7 +424,7 @@ func (s *Session) handleSessionRefreshConfig(cfg *spb.SessionRefreshConfig) {
 //  1. Transitions to StateClosing so pool.CheckoutSession stops handing
 //     this session out for new work.
 //  2. Stamps "GoAway" as the close reason so it survives the eventual
-//     handleClose stamp.
+//     handleClose stamp, and records a SessionEventGoAway debug event.
 //  3. Does NOT cancel the in-flight RPC. If the server sends the response
 //     before dropping the stream, the RPC completes successfully. Only
 //     when the stream actually terminates does the RPC get failed with
@@ -422,16 +456,24 @@ func (s *Session) handleGoAway(goAway *spb.GoAwayResponse) {
 		recordDebugTag(tagSessionGoawayAfterClose)
 		return
 	}
+	s.setCloseReason("GoAway")
+	s.debugf("received GOAWAY reason=%q description=%q",
+		goAway.GetReason(), goAway.GetDescription())
+	if s.debugEnabled {
+		inFlight := 0
+		if s.activeVRPC() != nil {
+			inFlight = 1
+		}
+		s.recordEvent(SessionEventGoAway, "reason=%q description=%q in_flight=%d %s",
+			goAway.GetReason(), goAway.GetDescription(), inFlight, s.peerInfoSummary())
+	}
+
 	// Fire onClosing immediately so the pool can pull this session out of
 	// routing structures. Firing here (not just from Close's transitionTo
 	// below) matters because handleGoAway is the earliest point we know
 	// the session is dying — up to waitServerCloseGrace seconds before
 	// the actual stream close.
 	s.notifyClosing()
-	s.setCloseReason("GoAway")
-
-	s.debugf("received GOAWAY reason=%q description=%q",
-		goAway.GetReason(), goAway.GetDescription())
 
 	// Drive the lifecycle to completion off the readLoop. s.Close
 	// sends CloseSession, transitions to WaitServerClose, and then the
@@ -440,7 +482,11 @@ func (s *Session) handleGoAway(goAway *spb.GoAwayResponse) {
 	// Derive the drain ctx from the stream's ctx so a pool teardown that
 	// cancels the stream also unblocks this drain wait cleanly, instead of
 	// hanging up to 30s on a detached background ctx.
+	tracked := s.tryTrackLoop()
 	go func() {
+		if tracked {
+			defer s.doneLoop()
+		}
 		ctx, cancel := context.WithTimeout(s.stream.Context(), 30*time.Second)
 		defer cancel()
 		_ = s.Close(ctx, &spb.CloseSessionRequest{
