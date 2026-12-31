@@ -6259,8 +6259,9 @@ func TestIntegration_CustomTime(t *testing.T) {
 			t.Fatalf("checking CustomTime: %v", err)
 		}
 
-		// Update CustomTime to the future should succeed.
-		laterTime := ct.Add(10 * time.Hour)
+		// Update CustomTime to the future should succeed. The sub-second part
+		// checks that both transports keep the fractional seconds.
+		laterTime := ct.Add(10*time.Hour + 500*time.Millisecond)
 		if _, err := obj.Update(ctx, ObjectAttrsToUpdate{CustomTime: laterTime}); err != nil {
 			t.Fatalf("updating CustomTime: %v", err)
 		}

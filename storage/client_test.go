@@ -380,7 +380,7 @@ func TestUpdateObjectEmulated(t *testing.T) {
 			ContentEncoding:    "gzip",
 			ContentDisposition: "",
 			CacheControl:       "",
-			CustomTime:         ct.Add(10 * time.Hour),
+			CustomTime:         ct.Add(10*time.Hour + 500*time.Millisecond), // sub-second, so both transports must keep the fraction
 		}
 
 		params := &updateObjectParams{bucket: bucket, object: o.Name, uattrs: want, gen: defaultGen, conds: &Conditions{MetagenerationMatch: 1}}

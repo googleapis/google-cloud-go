@@ -2293,7 +2293,7 @@ func TestRawObjectToObjectAttrs(t *testing.T) {
 				Bucket:                  "Test",
 				ContentLanguage:         "en-us",
 				ContentType:             "video/mpeg",
-				CustomTime:              "2020-08-25T19:33:36Z",
+				CustomTime:              "2020-08-25T19:33:36.123456789Z",
 				EventBasedHold:          false,
 				Etag:                    "Zkyw9ACJZUvcYmlFaKGChzhmtnE/dt1zHSfweiWpwzdGsqXwuJZqiD0",
 				Generation:              7,
@@ -2314,7 +2314,7 @@ func TestRawObjectToObjectAttrs(t *testing.T) {
 				Finalized:               time.Date(2019, 3, 31, 19, 32, 10, 0, time.UTC),
 				ContentLanguage:         "en-us",
 				ContentType:             "video/mpeg",
-				CustomTime:              time.Date(2020, 8, 25, 19, 33, 36, 0, time.UTC),
+				CustomTime:              time.Date(2020, 8, 25, 19, 33, 36, 123456789, time.UTC),
 				Deleted:                 time.Date(2019, 3, 31, 19, 33, 39, 0, time.UTC),
 				EventBasedHold:          false,
 				Etag:                    "Zkyw9ACJZUvcYmlFaKGChzhmtnE/dt1zHSfweiWpwzdGsqXwuJZqiD0",
@@ -2374,6 +2374,42 @@ func TestObjectAttrsToRawObject(t *testing.T) {
 			t.Errorf("toRawObject mismatches:\ngot=-, want=+:\n%s", diff)
 		}
 	}
+
+	t.Run("custom_time", func(t *testing.T) {
+		for _, test := range []struct {
+			name string
+			in   time.Time
+			want string
+		}{
+			{
+				name: "whole_seconds",
+				in:   time.Date(2019, 3, 31, 19, 33, 36, 0, time.UTC),
+				want: "2019-03-31T19:33:36Z",
+			},
+			{
+				name: "milliseconds",
+				in:   time.Date(2019, 3, 31, 19, 33, 36, 5*int(time.Millisecond), time.UTC),
+				want: "2019-03-31T19:33:36.005Z",
+			},
+			{
+				name: "nanoseconds",
+				in:   time.Date(2019, 3, 31, 19, 33, 36, 123456789, time.UTC),
+				want: "2019-03-31T19:33:36.123456789Z",
+			},
+			{
+				name: "zero",
+				in:   time.Time{},
+				want: "",
+			},
+		} {
+			t.Run(test.name, func(t *testing.T) {
+				got := (&ObjectAttrs{CustomTime: test.in}).toRawObject(bucketName).CustomTime
+				if got != test.want {
+					t.Errorf("toRawObject().CustomTime = %q, want %q", got, test.want)
+				}
+			})
+		}
+	})
 }
 
 func TestProtoObjectToObjectAttrs(t *testing.T) {
