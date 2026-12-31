@@ -192,13 +192,10 @@ func getNumVal(part intervalPart, s string) (string, int32, error) {
 		}
 		return "", 0, fmt.Errorf("no value parsed for part %s", part.String())
 	}
-	// special case: subsecs is a mantissa, convert it to nanos
+	// special case: subsecs is a mantissa, convert it to nanos by padding or
+	// cutting it to nine digits.  Multiplying it as a float isn't exact.
 	if part == subsecsPart {
-		parsed, err := strconv.ParseFloat(fmt.Sprintf("0.%s", captured), 64)
-		if err != nil {
-			return "", 0, fmt.Errorf("couldn't parse %s as %s", captured, part.String())
-		}
-		return s, int32(parsed * 1e9), nil
+		captured = (captured + "00000000")[:9]
 	}
 	parsed, err := strconv.ParseInt(captured, 10, 32)
 	if err != nil {
@@ -242,7 +239,7 @@ func (iv *IntervalValue) ToDuration() time.Duration {
 	// seconds
 	accum = accum*60 + int64(iv.Seconds)
 	// subsecs
-	accum = accum*1e9 + int64(iv.SubSecondNanos*1e9)
+	accum = accum*1e9 + int64(iv.SubSecondNanos)
 	return time.Duration(accum)
 }
 
