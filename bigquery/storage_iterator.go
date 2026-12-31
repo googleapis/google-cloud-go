@@ -21,7 +21,6 @@ import (
 	"io"
 	"sync"
 	"sync/atomic"
-	"time"
 
 	"cloud.google.com/go/bigquery/internal/query"
 	"cloud.google.com/go/bigquery/storage/apiv1/storagepb"
@@ -251,18 +250,23 @@ func (it *storageArrowIterator) processStream(readStream string) {
 			Offset:     offset,
 		})
 		if err != nil {
-			serr := it.handleProcessStreamError(readStream, bo, err)
+			serr := it.handleProcessStreamError(readStream, &bo, err)
 			if serr != nil {
 				return
 			}
 			continue
 		}
-		offset, err = it.consumeRowStream(readStream, rowStream, offset)
+		nextOffset, err := it.consumeRowStream(readStream, rowStream, offset)
+		if nextOffset > offset {
+			// A new interruption after making progress starts a fresh retry sequence.
+			bo = gax.Backoff{}
+			offset = nextOffset
+		}
 		if errors.Is(err, io.EOF) {
 			return
 		}
 		if err != nil {
-			serr := it.handleProcessStreamError(readStream, bo, err)
+			serr := it.handleProcessStreamError(readStream, &bo, err)
 			if serr != nil {
 				return
 			}
@@ -275,16 +279,12 @@ func (it *storageArrowIterator) processStream(readStream string) {
 // waiting with exponential backoff in that scenario.
 // If error is not retryable, queue up err to be sent to user.
 // Return error if should exit the goroutine.
-func (it *storageArrowIterator) handleProcessStreamError(readStream string, bo gax.Backoff, err error) error {
+func (it *storageArrowIterator) handleProcessStreamError(readStream string, bo *gax.Backoff, err error) error {
 	if it.rs.ctx.Err() != nil { // context cancelled, don't try again
 		return it.rs.ctx.Err()
 	}
-	backoff, shouldRetry := retryReadRows(bo, err)
-	if shouldRetry {
-		if err := gax.Sleep(it.rs.ctx, backoff); err != nil {
-			return err // context cancelled
-		}
-		return nil
+	if retryReadRows(err) {
+		return gax.Sleep(it.rs.ctx, bo.Pause())
 	}
 	select {
 	case it.errs <- fmt.Errorf("failed to read rows on stream %s: %w", readStream, err):
@@ -294,10 +294,10 @@ func (it *storageArrowIterator) handleProcessStreamError(readStream string, bo g
 	}
 }
 
-func retryReadRows(bo gax.Backoff, err error) (time.Duration, bool) {
+func retryReadRows(err error) bool {
 	s, ok := status.FromError(err)
 	if !ok {
-		return bo.Pause(), false
+		return false
 	}
 	switch s.Code() {
 	case codes.Aborted,
@@ -305,9 +305,9 @@ func retryReadRows(bo gax.Backoff, err error) (time.Duration, bool) {
 		codes.DeadlineExceeded,
 		codes.Internal,
 		codes.Unavailable:
-		return bo.Pause(), true
+		return true
 	}
-	return bo.Pause(), false
+	return false
 }
 
 func (it *storageArrowIterator) consumeRowStream(readStream string, rowStream storagepb.BigQueryRead_ReadRowsClient, offset int64) (int64, error) {
