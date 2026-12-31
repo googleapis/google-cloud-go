@@ -20,6 +20,7 @@ import (
 	"fmt"
 	"io"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"cloud.google.com/go/bigquery/storage/apiv1/storagepb"
@@ -28,7 +29,28 @@ import (
 	"google.golang.org/grpc/status"
 )
 
+func TestStorageIteratorBackoff(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		it := &storageArrowIterator{rs: &readSession{ctx: t.Context()}}
+		var bo, want gax.Backoff
+		for i := 0; i < 3; i++ {
+			if err := it.handleProcessStreamError("stream", &bo, status.Error(codes.Unavailable, "retry")); err != nil {
+				t.Fatal(err)
+			}
+			// Compare the backoff state, not the randomly jittered sleep duration.
+			want.Pause()
+			if bo != want {
+				t.Fatalf("retry %d: backoff = %+v, want %+v", i+1, bo, want)
+			}
+		}
+	})
+}
+
 func TestStorageIteratorRetry(t *testing.T) {
+	synctest.Test(t, testStorageIteratorRetry)
+}
+
+func testStorageIteratorRetry(t *testing.T) {
 	settings := defaultReadClientSettings()
 	randomErrors := []error{} // generate more errors than the # of workers
 	for i := 0; i < settings.maxWorkerCount+2; i++ {
@@ -120,7 +142,7 @@ func TestStorageIteratorRetry(t *testing.T) {
 			if baseCtx == nil {
 				baseCtx = context.Background()
 			}
-			ctx, cancel := context.WithTimeout(baseCtx, 5*time.Second)
+			ctx, cancel := context.WithTimeout(baseCtx, time.Minute)
 			defer cancel()
 
 			it, err := newRawStorageRowIterator(&readSession{
