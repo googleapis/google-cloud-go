@@ -280,8 +280,8 @@ func TestAgentIntegration(t *testing.T) {
 				ProjectID:    projectID,
 				Name:         fmt.Sprintf("profiler-test-go%s-%s", goVersionName, runID),
 				MachineType:  "n1-standard-1",
-				ImageProject: "debian-cloud",
-				ImageFamily:  "debian-13",
+				ImageProject: "ubuntu-os-cloud",
+				ImageFamily:  "ubuntu-2404-lts-amd64",
 			},
 			name:             fmt.Sprintf("profiler-test-go%s", goVersionName),
 			wantProfileTypes: []string{"CPU", "HEAP", "THREADS", "CONTENTION", "HEAP_ALLOC"},
@@ -304,8 +304,8 @@ func TestAgentIntegration(t *testing.T) {
 					// machine type with more memory for backoff test.
 					MachineType: "n1-highmem-2",
 
-					ImageProject: "debian-cloud",
-					ImageFamily:  "debian-13",
+					ImageProject: "ubuntu-os-cloud",
+					ImageFamily:  "ubuntu-2404-lts-amd64",
 				},
 				name:          fmt.Sprintf("profiler-backoff-test-go%s", goVersionName),
 				goVersion:     goVersion,
