@@ -29,6 +29,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
+	"testing/iotest"
 	"time"
 
 	"cloud.google.com/go/auth"
@@ -51,6 +52,7 @@ import (
 	"google.golang.org/protobuf/reflect/protoreflect"
 	"google.golang.org/protobuf/testing/protocmp"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
+	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
 type projectionServer struct {
@@ -1145,33 +1147,59 @@ func TestBidiReadStreamSessionGracefulShutdown(t *testing.T) {
 }
 
 func TestGRPCReaderCloseDrainOnCompletion(t *testing.T) {
-	var canceled bool
-	mockCancel := func() {
-		canceled = true
+	for _, tc := range []struct {
+		name      string
+		finalized bool
+		limit     int64
+		wantDrain bool
+	}{
+		{name: "finalized", finalized: true, wantDrain: true},
+		{name: "unfinalized_bounded", limit: 100, wantDrain: true},
+		{name: "unfinalized_open_ended", limit: -1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var canceled bool
+			fakeStream := &fakeBidiReadObjectClient{}
+			r := &gRPCReader{
+				size: 100, seen: 100, finalized: tc.finalized, readLimit: tc.limit,
+				cancel: func() { canceled = true }, stream: fakeStream, settings: &settings{},
+			}
+			if err := r.Close(); err != nil {
+				t.Fatalf("r.Close(): %v", err)
+			}
+			if fakeStream.recvd != tc.wantDrain {
+				t.Errorf("drained = %t, want %t", fakeStream.recvd, tc.wantDrain)
+			}
+			if !canceled {
+				t.Errorf("expected cancel to be called")
+			}
+			if r.stream != nil {
+				t.Errorf("expected r.stream to be nil after Close")
+			}
+		})
 	}
+}
 
-	fakeStream := &fakeBidiReadObjectClient{}
-	r := &gRPCReader{
-		size:      100,
-		seen:      100,
-		finalized: true,
-		cancel:    mockCancel,
-		stream:    fakeStream,
-		settings:  &settings{},
-	}
-
-	if err := r.Close(); err != nil {
-		t.Fatalf("r.Close(): %v", err)
-	}
-
-	if !fakeStream.recvd {
-		t.Errorf("expected stream.RecvMsg to be drained on completed read Close")
-	}
-	if !canceled {
-		t.Errorf("expected cancel to be called")
-	}
-	if r.stream != nil {
-		t.Errorf("expected r.stream to be nil after Close")
+func TestGRPCReaderCloseFreesUnreadBuffers(t *testing.T) {
+	for _, bidi := range []bool{false, true} {
+		t.Run(fmt.Sprintf("bidi_%t", bidi), func(t *testing.T) {
+			var frees int
+			buf := &trackingBuffer{Buffer: mem.SliceBuffer([]byte("unread")), frees: &frees}
+			var reader io.Closer
+			if bidi {
+				reader = &gRPCReader{currMsg: &readResponseDecoder{databufs: mem.BufferSlice{buf}}}
+			} else {
+				reader = &gRPCReadObjectReader{currMsg: &readObjectResponseDecoder{databufs: mem.BufferSlice{buf}}}
+			}
+			for i := 1; i <= 2; i++ {
+				if err := reader.Close(); err != nil {
+					t.Fatalf("Close %d: %v", i, err)
+				}
+				if frees != 1 {
+					t.Fatalf("after Close %d: frees = %d, want 1", i, frees)
+				}
+			}
+		})
 	}
 }
 
@@ -2029,6 +2057,272 @@ func TestGRPCReadReopenNotFound(t *testing.T) {
 				t.Errorf("server saw %d streams, want %d", got, tc.notFoundFrom)
 			}
 		})
+	}
+}
+
+// rangeRetryServer fails the first stream after sending firstBytes bytes.
+type rangeRetryServer struct {
+	storagepb.UnimplementedStorageServer
+	data         []byte
+	firstBytes   int64
+	streams      atomic.Int32
+	retryOffset  atomic.Int64
+	retryLength  atomic.Int64
+	handleOnly   bool
+	echoSuffix   bool
+	rangeEnd     bool
+	omitMetadata bool
+	initialSize  int64
+	unfinalized  bool
+	badCRC       bool
+	failure      codes.Code
+}
+
+func (s *rangeRetryServer) response(offset, limit int64) (*storagepb.ReadObjectResponse, error) {
+	size := int64(len(s.data))
+	attempt := s.streams.Add(1)
+	if attempt == 2 {
+		s.retryOffset.Store(offset)
+		s.retryLength.Store(limit)
+	}
+	if offset < 0 && s.initialSize > 0 {
+		size = s.initialSize
+	}
+	if offset < 0 {
+		offset = max(0, size+offset)
+	}
+	if offset > size {
+		return nil, status.Error(codes.OutOfRange, "offset past object")
+	}
+	end := size
+	if limit > 0 {
+		end = min(size, offset+limit)
+	}
+	obj := &storagepb.Object{Size: size, Generation: reopenTestGeneration}
+	if attempt == 1 && s.initialSize > 0 {
+		obj.Size = s.initialSize
+	}
+	if !s.unfinalized {
+		obj.FinalizeTime = timestamppb.Now()
+	}
+	crc := crc32.Checksum(s.data, crc32cTable)
+	if s.badCRC {
+		crc++
+	}
+	obj.Checksums = &storagepb.ObjectChecksums{Crc32C: &crc}
+	data := s.data[offset:end]
+	var err error
+	if attempt == 1 {
+		data = data[:min(int64(len(data)), s.firstBytes)]
+		err = status.Error(s.failure, "transient")
+	}
+	return &storagepb.ReadObjectResponse{
+		Metadata:        obj,
+		ContentRange:    &storagepb.ContentRange{Start: offset, End: end, CompleteLength: size},
+		ChecksummedData: &storagepb.ChecksummedData{Content: data},
+		ObjectChecksums: obj.Checksums,
+	}, err
+}
+
+func (s *rangeRetryServer) ReadObject(req *storagepb.ReadObjectRequest, stream storagepb.Storage_ReadObjectServer) error {
+	resp, err := s.response(req.GetReadOffset(), req.GetReadLimit())
+	if resp != nil {
+		if sendErr := stream.Send(resp); sendErr != nil {
+			return sendErr
+		}
+	}
+	return err
+}
+
+func (s *rangeRetryServer) BidiReadObject(stream storagepb.Storage_BidiReadObjectServer) error {
+	req, err := stream.Recv()
+	if err != nil {
+		return err
+	}
+	if len(req.GetReadRanges()) != 1 {
+		return status.Error(codes.InvalidArgument, "expected one range")
+	}
+	rr := req.GetReadRanges()[0]
+	resp, err := s.response(rr.GetReadOffset(), rr.GetReadLength())
+	if resp != nil {
+		if s.handleOnly && s.streams.Load() == 1 {
+			if sendErr := stream.Send(&storagepb.BidiReadObjectResponse{
+				ReadHandle: &storagepb.BidiReadHandle{Handle: []byte("handle")},
+			}); sendErr != nil {
+				return sendErr
+			}
+			if s.firstBytes == 0 {
+				return err
+			}
+		}
+		if s.echoSuffix && s.streams.Load() == 1 {
+			resp.ContentRange.Start = rr.GetReadOffset()
+		}
+		if s.omitMetadata {
+			resp.Metadata = nil
+		}
+		if sendErr := stream.Send(&storagepb.BidiReadObjectResponse{
+			Metadata:   resp.Metadata,
+			ReadHandle: &storagepb.BidiReadHandle{Handle: []byte("handle")},
+			ObjectDataRanges: []*storagepb.ObjectRangeData{{
+				ReadRange:       &storagepb.ReadRange{ReadId: rr.GetReadId(), ReadOffset: resp.ContentRange.Start, ReadLength: rr.GetReadLength()},
+				ChecksummedData: resp.ChecksummedData,
+				RangeEnd:        s.rangeEnd,
+			}},
+		}); sendErr != nil {
+			return sendErr
+		}
+	}
+	return err
+}
+
+func TestObserveReadRange(t *testing.T) {
+	offset := int64(-3)
+	msg := &storagepb.BidiReadObjectResponse{ObjectDataRanges: []*storagepb.ObjectRangeData{
+		{ReadRange: &storagepb.ReadRange{ReadId: defaultReadID + 1, ReadOffset: 5}, RangeEnd: true},
+		{ReadRange: &storagepb.ReadRange{ReadId: defaultReadID, ReadOffset: 9}},
+	}}
+	if end := observeReadRange(msg, &offset, 2); end || offset != 7 {
+		t.Fatalf("after two bytes: end = %v, offset = %d, want false, 7", end, offset)
+	}
+	msg.ObjectDataRanges[1].RangeEnd = true
+	if end := observeReadRange(msg, &offset, 3); !end || offset != 7 {
+		t.Errorf("after pinning: end = %v, offset = %d, want true, 7", end, offset)
+	}
+}
+
+func TestGRPCReadRangeRetryLimit(t *testing.T) {
+	for _, tc := range []struct {
+		name            string
+		offset, length  int64
+		firstBytes      int64
+		want            string
+		wantStreams     int32
+		unfinalized     bool
+		initialSize     int64
+		omitMetadata    bool
+		wantRetryOffset int64
+		wantRetryLength int64
+		handleOnly      bool
+		echoSuffix      bool
+		rangeEnd        bool
+		badCRC          bool
+		aborted         bool
+	}{
+		{name: "complete", offset: 2, length: 3, firstBytes: 3, want: "234", wantStreams: 1},
+		{name: "retry_from_zero", offset: 0, length: 3, firstBytes: 0, want: "012", wantStreams: 2, wantRetryOffset: 0, wantRetryLength: 3},
+		{name: "partial", offset: 2, length: 3, firstBytes: 2, want: "234", wantStreams: 2, wantRetryOffset: 4, wantRetryLength: 1},
+		{name: "past_eof", offset: 7, length: 8, firstBytes: 3, want: "789", wantStreams: 1},
+		{name: "open_ended", offset: 7, length: -1, firstBytes: 3, want: "789", wantStreams: 1},
+		{name: "suffix", offset: -3, length: -1, firstBytes: 3, want: "789", wantStreams: 1},
+		{name: "partial_suffix", wantRetryOffset: 9, offset: -3, length: -1, firstBytes: 2, want: "789", wantStreams: 2},
+		{name: "bad_crc", length: -1, firstBytes: 10, want: "0123456789", wantStreams: 1, badCRC: true},
+		{name: "suffix_without_metadata", offset: -3, length: -1, firstBytes: 3, want: "789", wantStreams: 1, omitMetadata: true},
+		{name: "partial_suffix_without_metadata", offset: -3, length: -1, firstBytes: 2, want: "789", wantStreams: 2, omitMetadata: true, wantRetryOffset: 9, wantRetryLength: 1},
+		{name: "clamped_suffix_without_metadata", offset: -12, length: -1, firstBytes: 2, want: "0123456789", wantStreams: 2, omitMetadata: true, wantRetryOffset: 2, wantRetryLength: 10},
+		{name: "handle_only_retry", offset: -3, length: -1, want: "789", wantStreams: 2, omitMetadata: true, handleOnly: true, wantRetryOffset: -3, wantRetryLength: 3},
+		{name: "handle_then_data", offset: -3, length: -1, firstBytes: 2, want: "789", wantStreams: 2, omitMetadata: true, handleOnly: true, wantRetryOffset: 9, wantRetryLength: 1},
+		{name: "negative_reply_offset", offset: -3, length: -1, firstBytes: 2, want: "789", wantStreams: 2, omitMetadata: true, echoSuffix: true, wantRetryOffset: -1, wantRetryLength: 1},
+		{name: "clamped_range_end", offset: -12, length: -1, firstBytes: 10, want: "0123456789", wantStreams: 1, omitMetadata: true, rangeEnd: true},
+		{name: "clamped_growing_suffix", offset: -12, length: -1, firstBytes: 2, want: "0123", wantStreams: 2, unfinalized: true, initialSize: 4, wantRetryOffset: 2, wantRetryLength: 2},
+		{name: "partial_growing", initialSize: 4, offset: 2, length: 3, firstBytes: 2, want: "234", wantStreams: 2, unfinalized: true, wantRetryOffset: 4, wantRetryLength: 1},
+		{name: "growing_open", offset: 2, length: -1, firstBytes: 3, want: "23456789", wantStreams: 2, unfinalized: true, initialSize: 4, wantRetryOffset: 5, wantRetryLength: 0},
+		{name: "growing_suffix", offset: -3, length: -1, firstBytes: 2, want: "123", wantStreams: 2, unfinalized: true, initialSize: 4, wantRetryOffset: 3, wantRetryLength: 1},
+		{name: "growing", initialSize: 4, offset: 2, length: 3, firstBytes: 3, want: "234", wantStreams: 1, unfinalized: true},
+		{name: "aborted", offset: 2, length: 3, firstBytes: 3, want: "234", wantStreams: 1, aborted: true},
+		{name: "partial_aborted", offset: 2, length: 3, firstBytes: 2, want: "234", wantStreams: 2, aborted: true, wantRetryOffset: 4, wantRetryLength: 1},
+	} {
+		for _, bidi := range []bool{false, true} {
+			if !bidi && (tc.unfinalized || tc.aborted || tc.omitMetadata) {
+				continue
+			}
+			for _, method := range []string{"Read", "WriteTo"} {
+				t.Run(fmt.Sprintf("%s_bidi_%t_%s", tc.name, bidi, method), func(t *testing.T) {
+					srv := &rangeRetryServer{
+						data:         []byte("0123456789"),
+						firstBytes:   tc.firstBytes,
+						initialSize:  tc.initialSize,
+						omitMetadata: tc.omitMetadata,
+						handleOnly:   tc.handleOnly,
+						echoSuffix:   tc.echoSuffix,
+						rangeEnd:     tc.rangeEnd,
+						unfinalized:  tc.unfinalized,
+						badCRC:       tc.badCRC,
+						failure:      codes.Unavailable,
+					}
+					if tc.aborted {
+						srv.failure = codes.Aborted
+					}
+					client := newBufconnGRPCClient(t, srv)
+					client.tc.(*grpcStorageClient).config.grpcBidiReads = bidi
+					ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+					defer cancel()
+					r, err := client.Bucket("bucket").Object("object").NewRangeReader(ctx, tc.offset, tc.length)
+					if err != nil {
+						t.Fatal(err)
+					}
+					wantStart := tc.offset
+					if tc.offset < 0 {
+						size := int64(len(srv.data))
+						if tc.initialSize > 0 {
+							size = tc.initialSize
+						}
+						wantStart = max(0, size+tc.offset)
+						if tc.handleOnly || tc.echoSuffix {
+							wantStart = 0 // No absolute offset in the opening response.
+						}
+					}
+					if r.Attrs.StartOffset != wantStart {
+						t.Errorf("start offset = %d, want %d", r.Attrs.StartOffset, wantStart)
+					}
+					var wantErr error
+					if tc.badCRC {
+						wantErr = errChecksumMismatch
+					}
+					defer func() {
+						if err := r.Close(); !errors.Is(err, wantErr) {
+							t.Errorf("Close() = %v, want %v", err, wantErr)
+						}
+					}()
+
+					var got []byte
+					if method == "Read" {
+						got, err = io.ReadAll(iotest.OneByteReader(r))
+					} else {
+						var buf bytes.Buffer
+						var n int64
+						n, err = io.Copy(&buf, r)
+						if n != int64(len(tc.want)) {
+							t.Errorf("copied %d bytes, want %d", n, len(tc.want))
+						}
+						got = buf.Bytes()
+					}
+					if !errors.Is(err, wantErr) || string(got) != tc.want {
+						t.Errorf("got %q, %v, want %q, %v", got, err, tc.want, wantErr)
+					}
+					var wantRemain int64
+					if tc.unfinalized || tc.omitMetadata {
+						wantRemain = -1
+					}
+					if r.Remain() != wantRemain {
+						t.Errorf("Remain() = %d, want %d", r.Remain(), wantRemain)
+					}
+					if tc.wantStreams == 2 {
+						if off, length := srv.retryOffset.Load(), srv.retryLength.Load(); off != tc.wantRetryOffset || length != tc.wantRetryLength {
+							t.Errorf("retry (offset, length) = (%d, %d), want (%d, %d)", off, length, tc.wantRetryOffset, tc.wantRetryLength)
+						}
+					}
+					if !tc.badCRC {
+						if n, err := r.Read(make([]byte, 1)); n != 0 || err != io.EOF {
+							t.Errorf("follow-up Read() = %d, %v, want 0, EOF", n, err)
+						}
+					}
+					if n := srv.streams.Load(); n != tc.wantStreams {
+						t.Errorf("got %d streams, want %d", n, tc.wantStreams)
+					}
+				})
+			}
+		}
 	}
 }
 

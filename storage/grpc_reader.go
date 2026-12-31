@@ -239,10 +239,19 @@ func (c *grpcStorageClient) NewRangeReaderReadObject(ctx context.Context, params
 		wantCRC = checksums.GetCrc32C()
 	}
 
+	remain := rangeReaderRemain(size, startOffset, params.length)
+	if cr := msg.GetContentRange(); cr != nil {
+		startOffset = cr.GetStart()
+		remain = cr.GetEnd() - startOffset
+	}
+
+	// A retry must use the absolute start even for a suffix read.
+	params.offset = startOffset
 	metadata := obj.GetMetadata()
 	r = &Reader{
 		Attrs: ReaderObjectAttrs{
 			Size:            size,
+			StartOffset:     startOffset,
 			ContentType:     obj.GetContentType(),
 			ContentEncoding: obj.GetContentEncoding(),
 			CacheControl:    obj.GetCacheControl(),
@@ -257,7 +266,7 @@ func (c *grpcStorageClient) NewRangeReaderReadObject(ctx context.Context, params
 			stream: res.stream,
 			reopen: reopen,
 			cancel: cancel,
-			size:   size,
+			size:   remain,
 			// Preserve the decoder to read out object data when Read/WriteTo is called.
 			currMsg:         res.decoder,
 			wantChunkCRC:    chunkCRC,
@@ -269,18 +278,9 @@ func (c *grpcStorageClient) NewRangeReaderReadObject(ctx context.Context, params
 			disableCRCCheck: params.disableCRCCheck,
 		},
 		checkCRC: checkCRC,
+		remain:   remain,
 		bucket:   params.bucket,
 		object:   params.object,
-	}
-
-	cr := msg.GetContentRange()
-	if cr != nil {
-		r.Attrs.StartOffset = cr.GetStart()
-		r.remain = cr.GetEnd() - cr.GetStart()
-	} else {
-		// Without a content range, derive the expected byte count from the
-		// request rather than assuming the whole object is returned.
-		r.remain = rangeReaderRemain(size, startOffset, params.length)
 	}
 
 	// For a zero-length request, explicitly close the stream and set remaining
@@ -351,9 +351,9 @@ func (r *gRPCReadObjectReader) Read(p []byte) (int, error) {
 	if r.writeErr != nil {
 		return 0, r.writeErr
 	}
-	// The entire object has been read by this reader, check the checksum if
+	// The requested range has been read by this reader, check the checksum if
 	// necessary and return EOF.
-	if r.size == r.seen || r.zeroRange {
+	if r.seen >= r.size || r.zeroRange {
 		if err := r.runCRCCheck(); err != nil {
 			return 0, err
 		}
@@ -436,9 +436,9 @@ func (r *gRPCReadObjectReader) WriteTo(w io.Writer) (int64, error) {
 	if r.writeErr != nil {
 		return 0, r.writeErr
 	}
-	// The entire object has been read by this reader, check the checksum if
+	// The requested range has been read by this reader, check the checksum if
 	// necessary and return nil.
-	if r.size == r.seen || r.zeroRange {
+	if r.seen >= r.size || r.zeroRange {
 		if err := r.runCRCCheck(); err != nil {
 			return 0, err
 		}
@@ -484,6 +484,9 @@ func (r *gRPCReadObjectReader) WriteTo(w io.Writer) (int64, error) {
 			}
 		}
 
+		if r.seen >= r.size {
+			return r.seen - alreadySeen, r.runCRCCheck()
+		}
 		// Attempt to receive the next message on the stream.
 		// Will terminate with io.EOF once data has all come through.
 		// recv() handles stream reopening and retry logic so no need for retries here.
@@ -509,13 +512,16 @@ func (r *gRPCReadObjectReader) WriteTo(w io.Writer) (int64, error) {
 // Close drains a completed stream (bounded by defaultStreamDrainTimeout) so
 // the RPC ends cleanly, then cancels the context and frees buffers.
 func (r *gRPCReadObjectReader) Close() error {
-	if r.stream != nil && (r.size == r.seen || r.zeroRange) {
+	if r.stream != nil && (r.seen >= r.size || r.zeroRange) {
 		drainStreamOnCompletion(r.cancel, r.stream)
 	}
 	if r.cancel != nil {
 		r.cancel()
 	}
 	r.stream = nil
+	if r.currMsg != nil && !r.currMsg.done {
+		r.currMsg.databufs.Free()
+	}
 	r.currMsg = nil
 	return nil
 }
