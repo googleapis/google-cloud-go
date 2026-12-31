@@ -23,8 +23,8 @@ import (
 	"maps"
 	"net/url"
 	"slices"
-	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	sppb "cloud.google.com/go/spanner/apiv1/spannerpb"
@@ -41,7 +41,6 @@ import (
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/encoding/protowire"
 	"google.golang.org/protobuf/proto"
-	proto3 "google.golang.org/protobuf/types/known/structpb"
 )
 
 const (
@@ -63,7 +62,7 @@ func (rawProtoCodec) Unmarshal(data mem.BufferSlice, v any) error {
 func (c rawProtoCodec) Marshal(v any) (mem.BufferSlice, error) {
 	if _, ok := v.(*sppb.ExecuteSqlRequest); ok {
 		// Copy into a pooled ref-counted buffer because gRPC's transport writer may
-		// read the returned buffer asynchronously after ExecuteStreamingSQL exits.
+		// read the returned buffer asynchronously after the stream is closed.
 		return mem.BufferSlice{mem.Copy(c.raw, mem.DefaultBufferPool())}, nil
 	}
 	return defaultProtoCodecV2.Marshal(v)
@@ -136,7 +135,8 @@ func applyStreamTimeout(ctx context.Context, retry RetrySettings) (context.Conte
 		outCtx, cancel := context.WithTimeout(ctx, timeout)
 		return outCtx, cancel, nil
 	}
-	return ctx, func() {}, nil
+	outCtx, cancel := context.WithCancel(ctx)
+	return outCtx, cancel, nil
 }
 
 // stripDefaultSessionParam removes any "session=<val>" segment from an
@@ -266,37 +266,50 @@ func optionalFloat64(v float64, ok bool) *float64 {
 	return &v
 }
 
+// SQLStream reads a streaming SQL result on demand. Only Close may run
+// concurrently with NextBatch. Callers must close a stream they stop reading.
+type SQLStream struct {
+	streamExecState
+	decoder              *stream.ResumableDecoder
+	rowd                 stream.PartialResultSetDecoder
+	batchSize            int
+	flushOnChunkBoundary bool
+	pending              RawBatch
+	sawEOF               bool
+	seenMetadata         bool
+	hasPrecommit         bool
+	maxPrecommitSeq      int32
+
+	cancel      context.CancelFunc
+	closeOnce   sync.Once
+	onDrainDone func()
+	err         error
+	telemetry   StreamTelemetry
+}
+
+// streamExecState tracks the logical request across RPC attempts.
 type streamExecState struct {
 	ctx                 context.Context
 	transport           *Transport
 	client              ChannelClient
-	onBatch             func(RawBatch) error
-	rowd                stream.PartialResultSetDecoder
 	baseReq             *sppb.ExecuteSqlRequest
 	requestBytes        []byte
 	learnedTxID         []byte
 	lastStream          sppb.Spanner_ExecuteStreamingSqlClient
-	lastRecvErr         error
 	reqIDWrap           *requestid.Wrap
 	attemptStart        time.Time
+	attemptEnd          time.Time
 	failedAttempts      []attemptTelemetry
-	pendingMetadata     *sppb.ResultSetMetadata
-	pendingStats        *sppb.ResultSetStats
-	pendingPrecommit    *sppb.MultiplexedSessionPrecommitToken
-	pendingRows         [][]*proto3.Value
 	attemptCount        int64
-	maxPrecommitSeq     int32
 	currentResumeToken  []byte
 	callerReqID         string
 	currentAttemptReqID string
 	sessionStr          string
 	skipTelemetry       bool
-	seenMetadata        bool
-	hasPrecommit        bool
 }
 
-func (s *streamExecState) hasPending() bool {
-	return len(s.pendingRows) > 0 || s.pendingMetadata != nil || s.pendingStats != nil || s.pendingPrecommit != nil
+func (s *SQLStream) hasPending() bool {
+	return len(s.pending.Rows) > 0 || s.pending.Metadata != nil || s.pending.Stats != nil || s.pending.PrecommitToken != nil
 }
 
 func (s *streamExecState) isLocalCanceled(err error) bool {
@@ -305,10 +318,6 @@ func (s *streamExecState) isLocalCanceled(err error) bool {
 }
 
 func (s *streamExecState) onAttemptStart(attemptCtx context.Context, attempt uint32, resumeToken []byte) (context.Context, []gax.CallOption, error) {
-	// Clear prior-attempt state first so a local pre-attempt failure (e.g.
-	// Transport.Close during retry backoff) never stamps a stale request ID.
-	s.lastStream = nil
-	s.currentAttemptReqID = ""
 	if s.transport.isClosed() {
 		return attemptCtx, nil, ErrTransportClosed
 	}
@@ -342,10 +351,7 @@ func (s *streamExecState) onAttemptStart(attemptCtx context.Context, attempt uin
 			}
 			s.reqIDWrap = w
 		}
-		if key := s.reqIDWrap.LogicalRequestKey(); key != "" {
-			reqID = key + "." + strconv.FormatUint(uint64(attempt), 10)
-		}
-		reqIDOpt = s.reqIDWrap.WithNextRetryAttempt(attempt)
+		reqID, reqIDOpt = s.reqIDWrap.RequestIDForAttempt(attempt)
 	}
 
 	s.attemptCount = int64(attempt)
@@ -386,12 +392,17 @@ func (s *streamExecState) openAttemptStream(rpcCtx context.Context, resumeToken 
 
 func (s *streamExecState) onAttemptEnd(recv stream.Receiver, err error) {
 	if err == nil {
+		// A consumer may pause between pulls after the last response arrived.
+		if s.attemptCount > 1 {
+			s.attemptEnd = time.Now()
+		}
 		return
 	}
-	s.lastRecvErr = err
+	if s.isLocalCanceled(err) {
+		return
+	}
 	if errors.Is(err, ErrTransportClosed) {
 		s.lastStream = nil
-		s.recordFailedAttempt(ErrTransportClosed, nil)
 		return
 	}
 	streamClient, _ := recv.(sppb.Spanner_ExecuteStreamingSqlClient)
@@ -408,9 +419,13 @@ func (s *streamExecState) serverTiming(streamClient sppb.Spanner_ExecuteStreamin
 }
 
 func (s *streamExecState) newAttemptTelemetry(code codes.Code, timing transport.ServerTiming) attemptTelemetry {
+	end := s.attemptEnd
+	if end.IsZero() {
+		end = time.Now()
+	}
 	return attemptTelemetry{
 		Code:         int32(code),
-		LatencyMs:    float64(time.Since(s.attemptStart)) / float64(time.Millisecond),
+		LatencyMs:    float64(end.Sub(s.attemptStart)) / float64(time.Millisecond),
 		GFELatencyMs: optionalFloat64(timing.GFELatencyMs, timing.HasGFELatency),
 		AFELatencyMs: optionalFloat64(timing.AFELatencyMs, timing.HasAFELatency),
 		ResumeToken:  s.currentResumeToken,
@@ -425,7 +440,7 @@ func (s *streamExecState) recordFailedAttempt(err error, streamClient sppb.Spann
 	s.failedAttempts = append(s.failedAttempts, s.newAttemptTelemetry(code, s.serverTiming(streamClient)))
 }
 
-func (s *streamExecState) buildTelemetry(finalSuccess bool) StreamTelemetry {
+func (s *streamExecState) buildTelemetry() StreamTelemetry {
 	timing := s.serverTiming(s.lastStream)
 	tel := StreamTelemetry{
 		AttemptCount:  s.attemptCount,
@@ -440,7 +455,7 @@ func (s *streamExecState) buildTelemetry(finalSuccess bool) StreamTelemetry {
 	}
 	if s.attemptCount > 1 && len(s.failedAttempts) > 0 {
 		attempts := slices.Clip(s.failedAttempts)
-		if finalSuccess && s.attemptCount == int64(len(attempts)+1) {
+		if !s.attemptEnd.IsZero() && s.attemptCount == int64(len(attempts)+1) {
 			attempts = append(attempts, s.newAttemptTelemetry(codes.OK, timing))
 		}
 		encoded, err := json.Marshal(attempts)
@@ -455,62 +470,27 @@ func (s *streamExecState) buildTelemetry(finalSuccess bool) StreamTelemetry {
 	return tel
 }
 
-func (s *streamExecState) flushBatch(isLast bool) (StreamTelemetry, error) {
-	if !s.hasPending() && !isLast {
-		return StreamTelemetry{}, nil
-	}
-	var tel StreamTelemetry
-	var batchTel *StreamTelemetry
-	if isLast {
-		tel = s.buildTelemetry(true)
-		if s.onBatch != nil {
-			cp := tel
-			batchTel = &cp
-		}
-	}
-	batch := RawBatch{
-		Fields:         s.rowd.Fields(),
-		Rows:           s.pendingRows,
-		Metadata:       s.pendingMetadata,
-		Stats:          s.pendingStats,
-		PrecommitToken: s.pendingPrecommit,
-		IsLast:         isLast,
-		Telemetry:      batchTel,
-	}
-	s.pendingRows, s.pendingMetadata, s.pendingStats, s.pendingPrecommit = nil, nil, nil, nil
-	if s.onBatch != nil {
-		return tel, s.onBatch(batch)
-	}
-	return tel, nil
-}
-
-func (s *streamExecState) observeMetadataAndTokens(prs *sppb.PartialResultSet) {
+func (s *SQLStream) observeMetadataAndTokens(prs *sppb.PartialResultSet) {
 	if prs.Metadata != nil {
 		s.rowd.ObserveMetadata(prs.Metadata)
 		if prs.Metadata.Transaction != nil && len(prs.Metadata.Transaction.Id) > 0 && len(s.learnedTxID) == 0 {
 			s.learnedTxID = bytes.Clone(prs.Metadata.Transaction.Id)
 		}
 		if !s.seenMetadata {
-			s.pendingMetadata = prs.Metadata
+			s.pending.Metadata = prs.Metadata
 			s.seenMetadata = true
 		}
 	}
 	if prs.PrecommitToken != nil {
 		if seq := prs.PrecommitToken.GetSeqNum(); !s.hasPrecommit || seq > s.maxPrecommitSeq {
-			s.pendingPrecommit = prs.PrecommitToken
+			s.pending.PrecommitToken = prs.PrecommitToken
 			s.maxPrecommitSeq = seq
 			s.hasPrecommit = true
 		}
 	}
 }
 
-func (s *streamExecState) flushPendingOnError() {
-	if _, flushErr := s.flushBatch(false); flushErr != nil && s.transport != nil && s.transport.logger != nil {
-		s.transport.logger.Printf("spanner sharedcore: onBatch error while flushing pending metadata: %v", flushErr)
-	}
-}
-
-func (s *streamExecState) onAbort(items []stream.ReceivedPartialResultSet, err error) {
+func (s *SQLStream) onAbort(items []stream.ReceivedPartialResultSet, err error) {
 	if s.isLocalCanceled(err) || errors.Is(err, ErrTransportClosed) {
 		return
 	}
@@ -519,182 +499,214 @@ func (s *streamExecState) onAbort(items []stream.ReceivedPartialResultSet, err e
 	for _, item := range items {
 		s.observeMetadataAndTokens(item.(*sppb.PartialResultSet))
 	}
-	s.flushPendingOnError()
 }
 
-func (s *streamExecState) failDecode(err error) (StreamTelemetry, error) {
-	s.flushPendingOnError()
-	s.recordFailedAttempt(err, s.lastStream)
-	return s.handleStreamError(err, false)
+// OpenStreamingSQL prepares a stream. The first NextBatch starts the RPC.
+// The total timeout starts at OpenStreamingSQL, including time between pulls.
+func (t *Transport) OpenStreamingSQL(ctx context.Context, req StreamRequest) (*SQLStream, error) {
+	return t.openStreamingSQL(ctx, nil, req, nil)
 }
 
-func (s *streamExecState) finishFlushErr(flushErr error) (StreamTelemetry, error) {
-	s.recordFailedAttempt(flushErr, s.lastStream)
-	tel := s.buildTelemetry(false)
-	if s.isLocalCanceled(flushErr) || errors.Is(flushErr, ErrTransportClosed) {
-		tel.RequestID = ""
-	}
-	return tel, flushErr
-}
-
-func (s *streamExecState) handleStreamError(err error, collectTrailers bool) (StreamTelemetry, error) {
-	// Map transport-close cancellation before normalizeGRPCError converts raw
-	// context.Canceled to a gRPC status error.
-	if errors.Is(err, context.Canceled) && errors.Is(context.Cause(s.ctx), ErrTransportClosed) {
-		err = ErrTransportClosed
-	}
-	err = normalizeGRPCError(err)
-	tel := s.buildTelemetry(false)
-	localCanceled := s.isLocalCanceled(err)
-	if localCanceled || errors.Is(err, ErrTransportClosed) {
-		tel.RequestID = ""
-	}
-	if collectTrailers && s.lastStream != nil && !localCanceled && !errors.Is(err, ErrTransportClosed) {
-		if tr := s.lastStream.Trailer(); len(tr) > 0 {
-			tel.ErrorTrailers = tr.Copy()
-		}
-	}
-	return tel, err
-}
-
-// ExecuteStreamingSQL runs a streaming SQL query across the transport pool,
-// assembling chunked PartialResultSets and delivering complete row batches to onBatch.
-// onBatch may be nil; returning an error aborts the stream. StreamTelemetry is
-// returned on both success and failure. All RPC and transport failures are returned
-// as standard gRPC status errors; errors returned by onBatch are propagated unchanged
-// (except secondary errors while flushing pending metadata on a prior failure, which
-// are logged and suppressed).
-func (t *Transport) ExecuteStreamingSQL(ctx context.Context, req StreamRequest, onBatch func(RawBatch) error) (StreamTelemetry, error) {
-	return t.executeStreamingSQL(ctx, nil, req, onBatch, nil)
-}
-
-func (t *Transport) executeStreamingSQL(
-	ctx context.Context,
-	client ChannelClient,
-	req StreamRequest,
-	onBatch func(RawBatch) error,
-	onDrainDone func(),
-) (StreamTelemetry, error) {
+func (t *Transport) openStreamingSQL(ctx context.Context, client ChannelClient, req StreamRequest, onDrainDone func()) (*SQLStream, error) {
 	if t.isClosed() || (client == nil && t.pool == nil) {
-		return StreamTelemetry{}, ErrTransportClosed
+		return nil, ErrTransportClosed
 	}
-
-	ctx, cancelTimeout, timeoutErr := applyStreamTimeout(ctx, req.Retry)
-	if timeoutErr != nil {
-		return StreamTelemetry{}, timeoutErr
+	ctx, cancel, err := applyStreamTimeout(ctx, req.Retry)
+	if err != nil {
+		return nil, err
 	}
-	ctx, cancelClose := context.WithCancelCause(ctx)
-	stopCloseWatch := context.AfterFunc(t.closedContext(), func() {
-		cancelClose(ErrTransportClosed)
-	})
-	cancelStream := func() {
-		stopCloseWatch()
-		cancelClose(nil)
-		cancelTimeout()
-	}
-	defer func() { cancelStream() }() // closure: reassigned on Last=true async drain
-
 	if client == nil {
-		var err error
-		if client, err = t.PickClient(ctx); err != nil {
-			return StreamTelemetry{}, normalizeGRPCError(err)
+		client, err = t.PickClient(ctx)
+		if err != nil {
+			cancel()
+			return nil, normalizeGRPCError(err)
 		}
 	}
-
-	sessionStr := extractSessionFromRequestBytes(req.RequestBytes)
-	ctx, callerReqID := buildOutgoingContext(ctx, t.sessionMD, req, sessionStr)
-
-	batchRowSize := req.Batch.BatchRowSize
-	if batchRowSize <= 0 {
-		batchRowSize = defaultBatchRowSize
+	session := extractSessionFromRequestBytes(req.RequestBytes)
+	ctx, callerReqID := buildOutgoingContext(ctx, t.sessionMD, req, session)
+	s := &SQLStream{
+		streamExecState: streamExecState{
+			ctx:           ctx,
+			transport:     t,
+			client:        client,
+			requestBytes:  req.RequestBytes,
+			sessionStr:    session,
+			callerReqID:   callerReqID,
+			skipTelemetry: req.Options.SkipTelemetry,
+		},
+		batchSize:            req.Batch.BatchRowSize,
+		flushOnChunkBoundary: req.Batch.FlushOnChunkBoundary,
+		cancel:               cancel,
+		onDrainDone:          onDrainDone,
 	}
-
-	execState := streamExecState{
-		ctx:           ctx,
-		transport:     t,
-		client:        client,
-		onBatch:       onBatch,
-		requestBytes:  req.RequestBytes,
-		sessionStr:    sessionStr,
-		callerReqID:   callerReqID,
-		skipTelemetry: req.Options.SkipTelemetry,
+	if s.batchSize <= 0 {
+		s.batchSize = defaultBatchRowSize
 	}
-
 	hooks := stream.Hooks{
 		Logger:                  t.logger,
 		MaxUncheckpointedChunks: req.Batch.MaxUncheckpointedChunks,
 		RetryResourceExhausted:  true,
-		OnAttemptStart:          execState.onAttemptStart,
-		OnAttemptEnd:            execState.onAttemptEnd,
-		OnAbort:                 execState.onAbort,
+		OnAttemptStart:          s.onAttemptStart,
+		OnAttemptEnd:            s.onAttemptEnd,
+		OnAbort:                 s.onAbort,
+		RetrySleep:              s.retrySleep,
 		Recv: func(recv stream.Receiver) (stream.ReceivedPartialResultSet, error) {
 			prs, err := recv.Recv()
-			if err != nil {
-				if err != io.EOF && t.isClosed() {
-					return nil, ErrTransportClosed
-				}
-				return nil, err
+			if err == io.EOF {
+				s.sawEOF = true
+			} else if err != nil && t.isClosed() {
+				return nil, ErrTransportClosed
 			}
-			return prs, nil
+			return prs, err
 		},
 	}
 	if !req.Retry.HasTimeout || req.Retry.Timeout == 0 {
 		hooks.RetryBudget = req.Retry.UntimedRetryBudget
 	}
+	s.decoder = stream.NewResumableDecoder(ctx, s.openAttemptStream, hooks)
+	return s, nil
+}
 
-	streamd := stream.NewResumableDecoder(ctx, execState.openAttemptStream, hooks)
+// Pool shutdown interrupts active RPCs, but not a decoder sleeping between attempts.
+func (s *streamExecState) retrySleep(ctx context.Context, delay time.Duration) error {
+	// A canceled backoff or failed preparation of the next attempt must not
+	// report headers, trailers or a request ID from the previous attempt.
+	s.lastStream = nil
+	s.currentAttemptReqID = ""
+	timer := time.NewTimer(delay)
+	defer timer.Stop()
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-s.transport.closeSignal():
+		return ErrTransportClosed
+	case <-timer.C:
+		return nil
+	}
+}
 
-	for streamd.Next() {
-		prs := streamd.Get().(*sppb.PartialResultSet)
-		streamd.ClearCurrent()
-		execState.observeMetadataAndTokens(prs)
-		var addErr error
-		execState.pendingRows, _, addErr = execState.rowd.AppendRows(execState.pendingRows, prs)
-		if addErr != nil {
-			return execState.failDecode(addErr)
+// Close stops reading and cancels any in-flight RPC or retry. It is safe to
+// call repeatedly, including while NextBatch is blocked.
+func (s *SQLStream) Close() {
+	s.closeOnce.Do(s.cancel)
+}
+
+// Telemetry returns a snapshot of the stream metrics. After an early Close,
+// AttemptsJSON omits any unfinished attempt instead of recording an RPC failure.
+func (s *SQLStream) Telemetry() StreamTelemetry {
+	if s.err != nil {
+		return s.telemetry
+	}
+	tel := s.buildTelemetry()
+	if s.ctx.Err() == context.Canceled {
+		tel.RequestID = ""
+	}
+	return tel
+}
+
+func (s *SQLStream) batchReady() bool {
+	return len(s.pending.Rows) >= s.batchSize || s.pending.IsLast ||
+		(s.flushOnChunkBoundary && s.hasPending() && s.decoder.Queue().Empty())
+}
+
+// NextBatch returns at most BatchRowSize complete rows. The last batch may be
+// empty and has IsLast set; subsequent calls return io.EOF. Pending complete
+// rows and transaction metadata precede an RPC or decode error. Closing or
+// timing out between pulls discards the unread remainder.
+func (s *SQLStream) NextBatch() (RawBatch, error) {
+	if s.err != nil {
+		return RawBatch{}, s.err
+	}
+	if s.transport.isClosed() {
+		return s.fail(ErrTransportClosed, false)
+	}
+	if err := s.ctx.Err(); err != nil {
+		// A deadline can expire while the consumer holds a split response.
+		s.pending = RawBatch{}
+		return s.fail(err, false)
+	}
+	// Fill a short remainder from the next chunk unless the caller requested
+	// a flush at the checkpoint. A full slice needs no further reads.
+	for !s.batchReady() {
+		if !s.decoder.Next() {
+			if err := s.decoder.LastErr(); err != nil {
+				return s.fail(err, true)
+			}
+			if !s.rowd.Done() {
+				s.recordFailedAttempt(stream.ErrEarlyReadEnd, s.lastStream)
+				return s.fail(stream.ErrEarlyReadEnd, false)
+			}
+			s.pending.IsLast = true
+			break
+		}
+		prs := s.decoder.Get().(*sppb.PartialResultSet)
+		s.decoder.ClearCurrent()
+		s.observeMetadataAndTokens(prs)
+		var err error
+		s.pending.Rows, _, err = s.rowd.AppendRows(s.pending.Rows, prs)
+		if err != nil {
+			s.recordFailedAttempt(err, s.lastStream)
+			return s.fail(err, false)
 		}
 		if prs.Stats != nil {
-			execState.pendingStats = prs.Stats
+			s.pending.Stats = prs.Stats
 		}
+		// The decoder can observe EOF before yielding its buffered chunks.
+		s.pending.IsLast = (prs.GetLast() || s.sawEOF) && s.decoder.Queue().Empty() && s.rowd.Done()
+	}
+	return s.takeBatch(), nil
+}
 
-		isStreamLast := prs.GetLast() && streamd.Queue().Empty() && execState.rowd.Done()
-		shouldFlushChunk := req.Batch.FlushOnChunkBoundary && execState.hasPending() && streamd.Queue().Empty()
-		if len(execState.pendingRows) >= batchRowSize || isStreamLast || shouldFlushChunk {
-			tel, flushErr := execState.flushBatch(isStreamLast)
-			if flushErr != nil {
-				return execState.finishFlushErr(flushErr)
-			}
-			if isStreamLast {
-				if streamClient, drainCancel := execState.lastStream, cancelStream; streamClient != nil {
-					cancelStream = func() {}
-					go func() {
-						timer := time.AfterFunc(stream.DrainStreamTimeout, drainCancel)
-						_, _ = streamClient.Recv()
-						timer.Stop()
-						drainCancel()
-						if onDrainDone != nil {
-							onDrainDone()
-						}
-					}()
-				}
-				return tel, nil
-			}
+func (s *SQLStream) takeBatch() RawBatch {
+	b := s.pending
+	b.Fields = s.rowd.Fields()
+	if len(b.Rows) > s.batchSize {
+		// Deliver metadata and tokens once, and keep stats with the last slice.
+		s.pending = RawBatch{Rows: b.Rows[s.batchSize:], Stats: b.Stats, IsLast: b.IsLast}
+		b.Rows = b.Rows[:s.batchSize:s.batchSize]
+		b.Stats = nil
+		b.IsLast = false
+		return b
+	}
+	s.pending = RawBatch{}
+	if b.IsLast {
+		s.err = io.EOF
+		s.telemetry = s.buildTelemetry()
+		if s.sawEOF {
+			s.Close()
+		} else {
+			// With Last=true, transfer cancellation to the trailing EOF drain
+			// so a deferred Close does not reset the successful HTTP/2 stream.
+			s.closeOnce.Do(func() { go drainStream(s.lastStream, s.cancel, s.onDrainDone) })
 		}
 	}
+	return b
+}
 
-	if streamErr := streamd.LastErr(); streamErr != nil {
-		if (errors.Is(streamErr, context.Canceled) || errors.Is(streamErr, context.DeadlineExceeded)) && !errors.Is(streamErr, execState.lastRecvErr) {
-			execState.lastStream = nil
-			execState.currentAttemptReqID = ""
+func drainStream(recv stream.Receiver, cancel context.CancelFunc, done func()) {
+	timer := time.AfterFunc(stream.DrainStreamTimeout, cancel)
+	_, _ = recv.Recv()
+	timer.Stop()
+	cancel()
+	if done != nil {
+		done()
+	}
+}
+
+func (s *SQLStream) fail(err error, collectTrailers bool) (RawBatch, error) {
+	s.err = normalizeGRPCError(err)
+	s.telemetry = s.buildTelemetry()
+	if s.isLocalCanceled(err) || errors.Is(err, ErrTransportClosed) {
+		s.telemetry.RequestID = ""
+		s.pending = RawBatch{}
+	} else if collectTrailers && s.lastStream != nil {
+		if trailers := s.lastStream.Trailer(); len(trailers) != 0 {
+			s.telemetry.ErrorTrailers = trailers.Copy()
 		}
-		return execState.handleStreamError(streamErr, true)
 	}
-	if !execState.rowd.Done() {
-		return execState.failDecode(stream.ErrEarlyReadEnd)
+	s.Close()
+	if s.hasPending() {
+		return s.takeBatch(), nil
 	}
-	tel, flushErr := execState.flushBatch(true)
-	if flushErr != nil {
-		return execState.finishFlushErr(flushErr)
-	}
-	return tel, nil
+	return RawBatch{}, s.err
 }

@@ -329,8 +329,7 @@ func (c *dcpResolvingChannelClient) ExecuteStreamingSql(ctx context.Context, req
 type Transport struct {
 	closed         atomic.Bool
 	closeOnce      sync.Once
-	closeCtx       context.Context
-	closeCancel    context.CancelFunc
+	closeCh        chan struct{}
 	pool           gtransport.ConnPool
 	dcp            *transport.DynamicChannelPool[managedChannelClient]
 	fallbackClient ChannelClient
@@ -615,8 +614,7 @@ func (t *Transport) Close() error {
 	if t == nil || !t.closed.CompareAndSwap(false, true) {
 		return nil
 	}
-	t.closedContext()
-	t.closeCancel()
+	close(t.closeSignal())
 	if t.pool != nil {
 		return t.pool.Close()
 	}
@@ -625,14 +623,8 @@ func (t *Transport) Close() error {
 
 func (t *Transport) isClosed() bool { return t == nil || t.closed.Load() }
 
-// closedContext returns a context that is canceled when Close is called.
-// Safe on zero-value Transports constructed by unit tests.
-func (t *Transport) closedContext() context.Context {
-	t.closeOnce.Do(func() {
-		t.closeCtx, t.closeCancel = context.WithCancel(context.Background())
-		if t.closed.Load() {
-			t.closeCancel()
-		}
-	})
-	return t.closeCtx
+// Only retrying streams need to wait for shutdown outside the gRPC pool.
+func (t *Transport) closeSignal() chan struct{} {
+	t.closeOnce.Do(func() { t.closeCh = make(chan struct{}) })
+	return t.closeCh
 }

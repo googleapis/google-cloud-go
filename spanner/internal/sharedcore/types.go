@@ -108,7 +108,7 @@ type ClientConfig struct {
 // DefaultStreamingTimeout is the default 60-minute total stream deadline.
 const DefaultStreamingTimeout = 60 * time.Minute
 
-// RetrySettings configures total stream timeout and retry budget for ExecuteStreamingSQL
+// RetrySettings configures total stream timeout and retry budget for OpenStreamingSQL
 // (retries follow Spanner's resumable stream rules with stream.DefaultRetryBackoff).
 //
 // Timeout modes:
@@ -128,7 +128,7 @@ type RetrySettings struct {
 
 // StreamBatchConfig configures row batching and chunk checkpointing.
 type StreamBatchConfig struct {
-	// BatchRowSize is the target number of rows per RawBatch callback (defaults to 128 when <= 0).
+	// BatchRowSize is the maximum number of rows per RawBatch (defaults to 128 when <= 0).
 	BatchRowSize int
 	// FlushOnChunkBoundary flushes pending rows, metadata, stats, or tokens whenever the stream queue drains.
 	FlushOnChunkBoundary bool
@@ -143,7 +143,7 @@ type StreamOptions struct {
 	SkipTelemetry bool
 }
 
-// StreamRequest encapsulates a single ExecuteStreamingSQL invocation from a host language binding.
+// StreamRequest encapsulates a single streaming SQL request from a host language binding.
 type StreamRequest struct {
 	// RequestID optionally sets x-goog-spanner-request-id, taking precedence over OutgoingMD and ctx.
 	RequestID string
@@ -152,23 +152,17 @@ type StreamRequest struct {
 	// clear lower-precedence entries from session metadata or ctx.
 	OutgoingMD metadata.MD
 	// RequestBytes holds the protobuf-encoded ExecuteSqlRequest payload.
-	// Callers must not mutate RequestBytes while ExecuteStreamingSQL is running
-	// (including inside onBatch), as it may be re-read on retries. Callers retain
-	// ownership and may mutate or reuse it after ExecuteStreamingSQL returns, because
-	// gRPC marshaling copies the slice before handing it to the transport.
+	// Callers retain ownership. Keep the bytes immutable until the stream ends
+	// or is closed and any in-flight NextBatch returns. Retries may re-read them.
 	RequestBytes []byte
 	Retry        RetrySettings
 	Batch        StreamBatchConfig
 	Options      StreamOptions
 }
 
-// RawBatch contains complete decoded rows plus stream metadata, stats, precommit tokens,
-// and final-batch Telemetry (non-nil only when IsLast is true).
-//
-// Buffer ownership: all pointer and slice fields (Fields, Rows, Metadata, Stats,
-// PrecommitToken, and Telemetry, including Telemetry.AttemptsJSON) are read-only and may
-// alias internal decoder state or received protobuf messages. Callers that need to mutate
-// any of them during or after onBatch must copy them first.
+// RawBatch contains complete rows and any metadata, stats or precommit token.
+// All fields are read-only and may alias received protobuf messages. Callers
+// that need to mutate them must copy them first.
 type RawBatch struct {
 	Fields         []*sppb.StructType_Field
 	Rows           [][]*proto3.Value
@@ -176,7 +170,6 @@ type RawBatch struct {
 	Stats          *sppb.ResultSetStats
 	PrecommitToken *sppb.MultiplexedSessionPrecommitToken
 	IsLast         bool
-	Telemetry      *StreamTelemetry
 }
 
 // PackedCell is a 24-byte, 8-byte-aligned, pointer-free value descriptor

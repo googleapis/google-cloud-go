@@ -136,7 +136,7 @@ func TestResumableDecoderMaxUncheckpointedChunksRetriesAtLimitAndResetsOnNewToke
 	}, Hooks{
 		MaxUncheckpointedChunks: 2,
 	})
-	dec.sleep = func(context.Context, time.Duration) error { return nil }
+	dec.hooks.RetrySleep = func(context.Context, time.Duration) error { return nil }
 
 	var got []string
 	for dec.Next() {
@@ -172,7 +172,7 @@ func TestResumableDecoderMaxUncheckpointedChunksStopsRetryingPastLimit(t *testin
 	}, Hooks{
 		MaxUncheckpointedChunks: 2,
 	})
-	dec.sleep = func(context.Context, time.Duration) error { return nil }
+	dec.hooks.RetrySleep = func(context.Context, time.Duration) error { return nil }
 
 	var got []string
 	for dec.Next() {
@@ -204,7 +204,7 @@ func TestResumableDecoderRetryBudgetRejectsRetryInfoExceedingBudget(t *testing.T
 		RetryBudget: time.Second,
 	})
 	dec.now = func() time.Time { return now }
-	dec.sleep = func(context.Context, time.Duration) error {
+	dec.hooks.RetrySleep = func(context.Context, time.Duration) error {
 		slept = true
 		return nil
 	}
@@ -248,7 +248,7 @@ func TestResumableDecoderRetryBudgetExhaustionAndResetOnNewToken(t *testing.T) {
 		RetryBudget: 600 * time.Millisecond,
 	})
 	dec.now = func() time.Time { return now }
-	dec.sleep = func(_ context.Context, d time.Duration) error {
+	dec.hooks.RetrySleep = func(_ context.Context, d time.Duration) error {
 		now = now.Add(d)
 		sleptTotal += d
 		return nil
@@ -300,7 +300,7 @@ func TestResumableDecoderOnAbortDeliversOnlyCurrentAttemptBuffer(t *testing.T) {
 			abortedErr = err
 		},
 	})
-	dec.sleep = func(context.Context, time.Duration) error { return nil }
+	dec.hooks.RetrySleep = func(context.Context, time.Duration) error { return nil }
 
 	if dec.Next() {
 		t.Fatalf("Next() unexpectedly returned true")
@@ -335,7 +335,7 @@ func TestResumableDecoderSleepCancellationDuringRecvBackoff(t *testing.T) {
 			abortedErr = err
 		},
 	})
-	dec.sleep = func(context.Context, time.Duration) error { return context.DeadlineExceeded }
+	dec.hooks.RetrySleep = func(context.Context, time.Duration) error { return context.DeadlineExceeded }
 
 	if dec.Next() {
 		t.Fatalf("Next() unexpectedly returned true")
@@ -363,7 +363,7 @@ func TestResumableDecoderSleepCancellationDuringOpenBackoff(t *testing.T) {
 	}, Hooks{
 		OnAbort: func([]ReceivedPartialResultSet, error) { abortCalls++ },
 	})
-	dec.sleep = func(context.Context, time.Duration) error { return context.Canceled }
+	dec.hooks.RetrySleep = func(context.Context, time.Duration) error { return context.Canceled }
 
 	if dec.Next() {
 		t.Fatalf("Next() unexpectedly returned true")

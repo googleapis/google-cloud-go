@@ -104,6 +104,25 @@ func TestRequestID_LogicalRequestKey(t *testing.T) {
 	}
 }
 
+func TestWrap_RequestIDForAttempt(t *testing.T) {
+	t.Parallel()
+
+	var nth atomic.Uint32
+	wrap := NewTracker(7, 3, &nth).NewWrap()
+	first, opt := wrap.RequestIDForAttempt(1)
+	second, _ := wrap.RequestIDForAttempt(2)
+	key := "1." + RandIDForProcess() + ".7.3.1"
+	if first != key+".1" || second != key+".2" || nth.Load() != 1 {
+		t.Fatalf("attempt IDs = (%q, %q), ordinal = %d; want %s.1, %s.2 and one ordinal", first, second, nth.Load(), key, key)
+	}
+	// Resolving an earlier option after a retry must still send its original ID.
+	var settings gax.CallSettings
+	opt.Resolve(&settings)
+	if got, md, ok := extractRequestIDOption(settings.GRPC); !ok || string(got) != first || md != nil {
+		t.Fatalf("request-ID option = (%q, %v, %t), want (%q, nil, true)", got, md, ok, first)
+	}
+}
+
 func TestWrap_LogicalRequestKey(t *testing.T) {
 	t.Parallel()
 

@@ -459,6 +459,13 @@ func (riw *Wrap) LogicalRequestKey() string {
 	return riw.tracker.formatLogicalRequestKey(riw.nthRequest)
 }
 
+// RequestIDForAttempt returns the request ID and an immutable option carrying
+// that same ID, without updating the mutable metadata used by WithNextRetryAttempt.
+func (riw *Wrap) RequestIDForAttempt(attempt uint32) (string, gax.CallOption) {
+	id := riw.tracker.formatRequestID(riw.nthRequest, attempt)
+	return id, WithRequestID(id)
+}
+
 // WithNextRetryAttempt updates the wrapped metadata with the given attempt number and returns a CallOption.
 func (riw *Wrap) WithNextRetryAttempt(attempt uint32) gax.CallOption {
 	riw.tracker.generateAndInsertRequestID(riw.md, riw.nthRequest, attempt)

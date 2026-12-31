@@ -265,6 +265,25 @@ func (s *inCompressionStats) compression() string {
 	return s.enc
 }
 
+// collectBatches consumes the full result for tests of wire and retry behavior.
+func collectBatches(s *SQLStream, err error) ([]RawBatch, StreamTelemetry, error) {
+	if err != nil {
+		return nil, StreamTelemetry{}, err
+	}
+	defer s.Close()
+	var batches []RawBatch
+	for {
+		batch, err := s.NextBatch()
+		if err != nil {
+			return batches, s.Telemetry(), err
+		}
+		batches = append(batches, batch)
+		if batch.IsLast {
+			return batches, s.Telemetry(), nil
+		}
+	}
+}
+
 func TestRawProtoCodecCopiesRequestBuffer(t *testing.T) {
 	t.Parallel()
 
@@ -534,7 +553,7 @@ func TestApplyStreamTimeout_UnsetAppliesDefaultDeadline(t *testing.T) {
 	}
 }
 
-func TestExecuteStreamingSQL_WireHeadersAndGzip(t *testing.T) {
+func TestOpenStreamingSQL_WireHeadersAndGzip(t *testing.T) {
 	t.Parallel()
 
 	escapedSession := url.QueryEscape(testStreamSession)
@@ -569,21 +588,21 @@ func TestExecuteStreamingSQL_WireHeadersAndGzip(t *testing.T) {
 	})
 	ctx := metadata.NewOutgoingContext(context.Background(), metadata.Pairs("x-caller-hdr", "keep-me"))
 	var gotVal string
-	tel, err := tr.ExecuteStreamingSQL(ctx, StreamRequest{
+	batches, tel, err := collectBatches(tr.OpenStreamingSQL(ctx, StreamRequest{
 		RequestBytes: rawReq,
 		// Omit transport.RequestsCompressionHeader so tr.sessionMD propagation is verified.
 		OutgoingMD: metadata.Pairs(
 			requestParamsHeader, "session="+escapedSession,
 			requestParamsHeader, "session="+testStreamSession+"&route=1",
 		),
-	}, func(b RawBatch) error {
+	}))
+	for _, b := range batches {
 		if len(b.Rows) == 1 {
 			gotVal = b.Rows[0][0].GetStringValue()
 		}
-		return nil
-	})
+	}
 	if err != nil {
-		t.Fatalf("ExecuteStreamingSQL() unexpected error: %v", err)
+		t.Fatalf("OpenStreamingSQL() unexpected error: %v", err)
 	}
 
 	mu.Lock()
@@ -622,7 +641,7 @@ func TestExecuteStreamingSQL_WireHeadersAndGzip(t *testing.T) {
 	}
 }
 
-func TestExecuteStreamingSQL_MultiColumnMidRowSplitAndDrainExit(t *testing.T) {
+func TestOpenStreamingSQL_MultiColumnMidRowSplitAndDrainExit(t *testing.T) {
 	t.Parallel()
 
 	release := make(chan struct{})
@@ -675,29 +694,18 @@ func TestExecuteStreamingSQL_MultiColumnMidRowSplitAndDrainExit(t *testing.T) {
 	drainDone := make(chan struct{})
 	var gotRows [][2]string
 	var batchSizes []int
-	var sawLast bool
-	tel, err := tr.executeStreamingSQL(context.Background(), nil, StreamRequest{
+	batches, tel, err := collectBatches(tr.openStreamingSQL(context.Background(), nil, StreamRequest{
 		RequestBytes: rawReq,
 		Batch:        StreamBatchConfig{BatchRowSize: 2},
-	}, func(b RawBatch) error {
+	}, func() { close(drainDone) }))
+	for _, b := range batches {
 		batchSizes = append(batchSizes, len(b.Rows))
 		for _, r := range b.Rows {
 			gotRows = append(gotRows, [2]string{r[0].GetStringValue(), r[1].GetStringValue()})
 		}
-		if b.IsLast {
-			sawLast = true
-			if b.Telemetry == nil {
-				t.Error("expected non-nil Telemetry on final batch")
-			}
-		} else if b.Telemetry != nil {
-			t.Errorf("non-final batch Telemetry mismatch\n Want: nil\n  Got: %+v", b.Telemetry)
-		}
-		return nil
-	}, func() {
-		close(drainDone)
-	})
+	}
 	if err != nil {
-		t.Fatalf("executeStreamingSQL() unexpected error: %v", err)
+		t.Fatalf("openStreamingSQL() unexpected error: %v", err)
 	}
 	select {
 	case <-drainDone:
@@ -715,7 +723,7 @@ func TestExecuteStreamingSQL_MultiColumnMidRowSplitAndDrainExit(t *testing.T) {
 	if !slices.Equal(gotRows, wantRows) {
 		t.Fatalf("decoded rows mismatch\n Want: %v\n  Got: %v", wantRows, gotRows)
 	}
-	if !sawLast {
+	if batches[0].IsLast || !batches[1].IsLast {
 		t.Fatal("expected final batch with IsLast=true")
 	}
 	if tel.AttemptCount != 1 {
@@ -732,7 +740,7 @@ func TestExecuteStreamingSQL_MultiColumnMidRowSplitAndDrainExit(t *testing.T) {
 	}
 }
 
-func TestExecuteStreamingSQL_EmptyStream(t *testing.T) {
+func TestOpenStreamingSQL_EmptyStream(t *testing.T) {
 	t.Parallel()
 
 	mock, addr := startMockServer(t)
@@ -744,15 +752,11 @@ func TestExecuteStreamingSQL_EmptyStream(t *testing.T) {
 	})
 
 	tr := newTestTransport(t, addr, 1)
-	var batches []RawBatch
-	_, err := tr.ExecuteStreamingSQL(context.Background(), StreamRequest{
+	batches, _, err := collectBatches(tr.OpenStreamingSQL(context.Background(), StreamRequest{
 		RequestBytes: mustMarshalSQLReq(t, &sppb.ExecuteSqlRequest{Session: testStreamSession, Sql: "SELECT 1 WHERE FALSE"}),
-	}, func(b RawBatch) error {
-		batches = append(batches, b)
-		return nil
-	})
+	}))
 	if err != nil {
-		t.Fatalf("ExecuteStreamingSQL() unexpected error: %v", err)
+		t.Fatalf("OpenStreamingSQL() unexpected error: %v", err)
 	}
 	if len(batches) != 1 {
 		t.Fatalf("batch count mismatch\n Want: 1\n  Got: %d", len(batches))
@@ -768,7 +772,7 @@ func TestExecuteStreamingSQL_EmptyStream(t *testing.T) {
 	}
 }
 
-func TestExecuteStreamingSQL_DMLStats(t *testing.T) {
+func TestOpenStreamingSQL_DMLStats(t *testing.T) {
 	t.Parallel()
 
 	mock, addr := startMockServer(t)
@@ -787,23 +791,23 @@ func TestExecuteStreamingSQL_DMLStats(t *testing.T) {
 	tr := newTestTransport(t, addr, 1)
 	var gotStats *sppb.ResultSetStats
 	var gotTxID []byte
-	_, err := tr.ExecuteStreamingSQL(context.Background(), StreamRequest{
+	batches, _, err := collectBatches(tr.OpenStreamingSQL(context.Background(), StreamRequest{
 		RequestBytes: mustMarshalSQLReq(t, &sppb.ExecuteSqlRequest{
 			Session: testStreamSession,
 			Sql:     "UPDATE T SET x = 1 WHERE TRUE",
 			Seqno:   1,
 		}),
-	}, func(b RawBatch) error {
+	}))
+	for _, b := range batches {
 		if b.Stats != nil {
 			gotStats = b.Stats
 		}
 		if b.Metadata != nil && b.Metadata.Transaction != nil {
 			gotTxID = b.Metadata.Transaction.Id
 		}
-		return nil
-	})
+	}
 	if err != nil {
-		t.Fatalf("ExecuteStreamingSQL(DML) unexpected error: %v", err)
+		t.Fatalf("OpenStreamingSQL(DML) unexpected error: %v", err)
 	}
 	if gotStats == nil || gotStats.GetRowCountExact() != 5 {
 		t.Fatalf("DML stats mismatch\n Want: RowCountExact=5\n  Got: %v", gotStats)
@@ -813,44 +817,35 @@ func TestExecuteStreamingSQL_DMLStats(t *testing.T) {
 	}
 }
 
-func TestExecuteStreamingSQL_EOFTerminatedStreamWithoutLastFlag(t *testing.T) {
+func TestOpenStreamingSQL_EOFTerminatedStreamWithoutLastFlag(t *testing.T) {
 	t.Parallel()
 
-	tr := &Transport{}
-	client := newStaticStreamClient(
-		fakeStreamItem{prs: &sppb.PartialResultSet{
-			Metadata: makeStreamMetadata("c0"),
-			Values:   []*proto3.Value{proto3.NewStringValue("r1")},
-		}},
-		fakeStreamItem{err: io.EOF},
-	)
-
-	var got []string
-	var sawLast bool
-	tel, err := tr.executeStreamingSQL(context.Background(), client, StreamRequest{}, func(b RawBatch) error {
-		for _, r := range b.Rows {
-			got = append(got, r[0].GetStringValue())
-		}
-		if b.IsLast {
-			sawLast = true
-		}
-		return nil
-	}, nil)
+	// The decoder already consumed EOF while waiting for a resume token.
+	// Even an exact multiple of the limit should not need an extra empty batch.
+	client := newStaticStreamClient(fakeStreamItem{prs: &sppb.PartialResultSet{
+		Metadata: makeStreamMetadata("c0"),
+		Values:   []*proto3.Value{proto3.NewStringValue("r1"), proto3.NewStringValue("r2")},
+	}}, fakeStreamItem{err: io.EOF})
+	batches, tel, err := collectBatches((&Transport{}).openStreamingSQL(t.Context(), client, StreamRequest{
+		Batch: StreamBatchConfig{BatchRowSize: 1},
+	}, nil))
 	if err != nil {
-		t.Fatalf("executeStreamingSQL() unexpected error: %v", err)
+		t.Fatal(err)
 	}
-	if !sawLast {
-		t.Fatal("expected IsLast=true on EOF final flush")
+	if len(batches) != 2 || batches[0].IsLast || !batches[1].IsLast {
+		t.Fatalf("got %+v, want two batches with IsLast only on the second", batches)
 	}
-	if !slices.Equal(got, []string{"r1"}) {
-		t.Fatalf("rows mismatch\n Want: [r1]\n  Got: %v", got)
+	for i, want := range []string{"r1", "r2"} {
+		if rows := batches[i].Rows; len(rows) != 1 || rows[0][0].GetStringValue() != want {
+			t.Fatalf("batch %d: rows = %v, want [%q]", i, rows, want)
+		}
 	}
 	if tel.AttemptCount != 1 {
-		t.Fatalf("AttemptCount mismatch\n Want: 1\n  Got: %d", tel.AttemptCount)
+		t.Fatalf("AttemptCount = %d, want 1", tel.AttemptCount)
 	}
 }
 
-func TestExecuteStreamingSQL_DoesNotEndCallerOTelSpanOnLast(t *testing.T) {
+func TestOpenStreamingSQL_DoesNotEndCallerOTelSpanOnLast(t *testing.T) {
 	t.Parallel()
 
 	exporter := tracetest.NewInMemoryExporter()
@@ -874,21 +869,21 @@ func TestExecuteStreamingSQL_DoesNotEndCallerOTelSpanOnLast(t *testing.T) {
 	})
 
 	tr := newTestTransport(t, addr, 1)
-	if _, err := tr.ExecuteStreamingSQL(ctx, StreamRequest{
+	if _, _, err := collectBatches(tr.OpenStreamingSQL(ctx, StreamRequest{
 		RequestBytes: mustMarshalSQLReq(t, &sppb.ExecuteSqlRequest{Session: testStreamSession, Sql: "SELECT 'ok'"}),
-	}, nil); err != nil {
-		t.Fatalf("ExecuteStreamingSQL() unexpected error: %v", err)
+	})); err != nil {
+		t.Fatalf("OpenStreamingSQL() unexpected error: %v", err)
 	}
 
 	if !span.IsRecording() {
-		t.Fatal("ExecuteStreamingSQL ended the caller's active OpenTelemetry span")
+		t.Fatal("OpenStreamingSQL ended the caller's active OpenTelemetry span")
 	}
 	if ended := exporter.GetSpans(); len(ended) != 0 {
 		t.Fatalf("exported spans before caller ends span\n Want: 0\n  Got: %d", len(ended))
 	}
 }
 
-func TestExecuteStreamingSQL_BinaryResumeTokenBase64InAttemptsJSON(t *testing.T) {
+func TestOpenStreamingSQL_BinaryResumeTokenBase64InAttemptsJSON(t *testing.T) {
 	t.Parallel()
 
 	binaryToken := []byte{0xff, 0xfe, 0x00, 0x80, 0xab}
@@ -938,14 +933,12 @@ func TestExecuteStreamingSQL_BinaryResumeTokenBase64InAttemptsJSON(t *testing.T)
 	})
 
 	drainDone := make(chan struct{})
-	tel, err := tr.executeStreamingSQL(context.Background(), nil, StreamRequest{
+	_, tel, err := collectBatches(tr.openStreamingSQL(context.Background(), nil, StreamRequest{
 		RequestID:    "1.caller.1.1.5.1",
 		RequestBytes: rawReq,
-	}, nil, func() {
-		close(drainDone)
-	})
+	}, func() { close(drainDone) }))
 	if err != nil {
-		t.Fatalf("executeStreamingSQL() unexpected error: %v", err)
+		t.Fatalf("openStreamingSQL() unexpected error: %v", err)
 	}
 	<-drainDone
 	if got := tr.dcp.TotalRPCLoad.Load(); got != 0 {
@@ -994,7 +987,7 @@ func TestExecuteStreamingSQL_BinaryResumeTokenBase64InAttemptsJSON(t *testing.T)
 	}
 }
 
-func TestExecuteStreamingSQL_FailedRetryAttemptsJSON(t *testing.T) {
+func TestOpenStreamingSQL_FailedRetryAttemptsJSON(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
@@ -1033,10 +1026,10 @@ func TestExecuteStreamingSQL_FailedRetryAttemptsJSON(t *testing.T) {
 
 			tr := newTestTransport(t, addr, 1)
 			rawReq := mustMarshalSQLReq(t, &sppb.ExecuteSqlRequest{Session: testStreamSession, Sql: "SELECT 1"})
-			tel, err := tr.ExecuteStreamingSQL(context.Background(), StreamRequest{
+			_, tel, err := collectBatches(tr.OpenStreamingSQL(context.Background(), StreamRequest{
 				RequestBytes: rawReq,
 				Options:      StreamOptions{SkipTelemetry: tc.skipTelemetry},
-			}, nil)
+			}))
 			if status.Code(err) != codes.PermissionDenied {
 				t.Fatalf("error code mismatch\n Want: %v\n  Got: %v", codes.PermissionDenied, status.Code(err))
 			}
@@ -1085,7 +1078,7 @@ func TestExecuteStreamingSQL_FailedRetryAttemptsJSON(t *testing.T) {
 	}
 }
 
-func TestExecuteStreamingSQL_DirectPathUsedAndSkipTelemetry(t *testing.T) {
+func TestOpenStreamingSQL_DirectPathUsedAndSkipTelemetry(t *testing.T) {
 	t.Parallel()
 
 	dpCtx := peer.NewContext(context.Background(), &peer.Peer{AuthInfo: testALTSAuthInfo{}})
@@ -1134,11 +1127,11 @@ func TestExecuteStreamingSQL_DirectPathUsedAndSkipTelemetry(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 
-			tel, err := tr.executeStreamingSQL(context.Background(), makeClient(), StreamRequest{
+			_, tel, err := collectBatches(tr.openStreamingSQL(context.Background(), makeClient(), StreamRequest{
 				Options: StreamOptions{SkipTelemetry: tc.skipTelemetry},
-			}, nil, nil)
+			}, nil))
 			if err != nil {
-				t.Fatalf("executeStreamingSQL() unexpected error: %v", err)
+				t.Fatalf("openStreamingSQL() unexpected error: %v", err)
 			}
 			if tel.DirectPathUsed != tc.wantDirectPath {
 				t.Fatalf("DirectPathUsed mismatch\n Want: %v\n  Got: %v", tc.wantDirectPath, tel.DirectPathUsed)
@@ -1153,7 +1146,7 @@ func TestExecuteStreamingSQL_DirectPathUsedAndSkipTelemetry(t *testing.T) {
 	}
 }
 
-func TestExecuteStreamingSQL_PrecommitTokenSeqNumRules(t *testing.T) {
+func TestOpenStreamingSQL_PrecommitTokenSeqNumRules(t *testing.T) {
 	t.Parallel()
 
 	tr := &Transport{}
@@ -1178,21 +1171,19 @@ func TestExecuteStreamingSQL_PrecommitTokenSeqNumRules(t *testing.T) {
 	)
 
 	var tokens []*sppb.MultiplexedSessionPrecommitToken
-	var batchCount int
-	_, err := tr.executeStreamingSQL(context.Background(), client, StreamRequest{
+	batches, _, err := collectBatches(tr.openStreamingSQL(context.Background(), client, StreamRequest{
 		Batch: StreamBatchConfig{FlushOnChunkBoundary: true},
-	}, func(b RawBatch) error {
-		batchCount++
+	}, nil))
+	for _, b := range batches {
 		if b.PrecommitToken != nil {
 			tokens = append(tokens, b.PrecommitToken)
 		}
-		return nil
-	}, nil)
-	if err != nil {
-		t.Fatalf("executeStreamingSQL() unexpected error: %v", err)
 	}
-	if batchCount != 3 {
-		t.Fatalf("batch count mismatch\n Want: 3\n  Got: %d", batchCount)
+	if err != nil {
+		t.Fatalf("openStreamingSQL() unexpected error: %v", err)
+	}
+	if len(batches) != 3 {
+		t.Fatalf("batch count mismatch\n Want: 3\n  Got: %d", len(batches))
 	}
 	if len(tokens) != 2 {
 		t.Fatalf("emitted precommit token count mismatch\n Want: 2\n  Got: %d", len(tokens))
@@ -1205,7 +1196,7 @@ func TestExecuteStreamingSQL_PrecommitTokenSeqNumRules(t *testing.T) {
 	}
 }
 
-func TestExecuteStreamingSQL_MaxUncheckpointedChunksRetriesAtLimitAndResetsOnNewToken(t *testing.T) {
+func TestOpenStreamingSQL_MaxUncheckpointedChunksRetriesAtLimitAndResetsOnNewToken(t *testing.T) {
 	t.Parallel()
 
 	var attempts atomic.Int32
@@ -1251,16 +1242,16 @@ func TestExecuteStreamingSQL_MaxUncheckpointedChunksRetriesAtLimitAndResetsOnNew
 
 	tr := &Transport{}
 	var got []string
-	tel, err := tr.executeStreamingSQL(context.Background(), client, StreamRequest{
+	batches, tel, err := collectBatches(tr.openStreamingSQL(context.Background(), client, StreamRequest{
 		Batch: StreamBatchConfig{MaxUncheckpointedChunks: 2},
-	}, func(b RawBatch) error {
+	}, nil))
+	for _, b := range batches {
 		for _, r := range b.Rows {
 			got = append(got, r[0].GetStringValue())
 		}
-		return nil
-	}, nil)
+	}
 	if err != nil {
-		t.Fatalf("executeStreamingSQL() unexpected error: %v", err)
+		t.Fatalf("openStreamingSQL() unexpected error: %v", err)
 	}
 	if tel.AttemptCount != 3 {
 		t.Fatalf("AttemptCount mismatch\n Want: 3\n  Got: %d", tel.AttemptCount)
@@ -1273,7 +1264,7 @@ func TestExecuteStreamingSQL_MaxUncheckpointedChunksRetriesAtLimitAndResetsOnNew
 	}
 }
 
-func TestExecuteStreamingSQL_MaxUncheckpointedChunksStopsRetryingPastLimit(t *testing.T) {
+func TestOpenStreamingSQL_MaxUncheckpointedChunksStopsRetryingPastLimit(t *testing.T) {
 	t.Parallel()
 
 	var attempts atomic.Int32
@@ -1294,14 +1285,14 @@ func TestExecuteStreamingSQL_MaxUncheckpointedChunksStopsRetryingPastLimit(t *te
 
 	tr := &Transport{}
 	var gotRows []string
-	tel, err := tr.executeStreamingSQL(context.Background(), client, StreamRequest{
+	batches, tel, err := collectBatches(tr.openStreamingSQL(context.Background(), client, StreamRequest{
 		Batch: StreamBatchConfig{MaxUncheckpointedChunks: 2},
-	}, func(b RawBatch) error {
+	}, nil))
+	for _, b := range batches {
 		for _, r := range b.Rows {
 			gotRows = append(gotRows, r[0].GetStringValue())
 		}
-		return nil
-	}, nil)
+	}
 	if status.Code(err) != codes.Unavailable {
 		t.Fatalf("error code mismatch\n Want: %v\n  Got: %v", codes.Unavailable, status.Code(err))
 	}
@@ -1313,7 +1304,7 @@ func TestExecuteStreamingSQL_MaxUncheckpointedChunksStopsRetryingPastLimit(t *te
 	}
 }
 
-func TestExecuteStreamingSQL_UntimedRetryBudgetAbortsWhenRetryInfoExceedsBudget(t *testing.T) {
+func TestOpenStreamingSQL_UntimedRetryBudgetAbortsWhenRetryInfoExceedsBudget(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
@@ -1338,9 +1329,9 @@ func TestExecuteStreamingSQL_UntimedRetryBudgetAbortsWhenRetryInfoExceedsBudget(
 			}
 
 			tr := &Transport{}
-			tel, gotErr := tr.executeStreamingSQL(context.Background(), client, StreamRequest{
+			_, tel, gotErr := collectBatches(tr.openStreamingSQL(context.Background(), client, StreamRequest{
 				Retry: tc.retry,
-			}, nil, nil)
+			}, nil))
 			if status.Code(gotErr) != codes.Unavailable {
 				t.Fatalf("error code mismatch\n Want: %v\n  Got: %v", codes.Unavailable, status.Code(gotErr))
 			}
@@ -1351,7 +1342,7 @@ func TestExecuteStreamingSQL_UntimedRetryBudgetAbortsWhenRetryInfoExceedsBudget(
 	}
 }
 
-func TestExecuteStreamingSQL_UntimedRetryBudgetIgnoredWhenTimeoutSet(t *testing.T) {
+func TestOpenStreamingSQL_UntimedRetryBudgetIgnoredWhenTimeoutSet(t *testing.T) {
 	t.Parallel()
 
 	shortRetryErr := mustRetryInfoErr(t, codes.Unavailable, "brief", 5*time.Millisecond)
@@ -1371,22 +1362,22 @@ func TestExecuteStreamingSQL_UntimedRetryBudgetIgnoredWhenTimeoutSet(t *testing.
 	}
 
 	tr := &Transport{}
-	tel, gotErr := tr.executeStreamingSQL(context.Background(), client, StreamRequest{
+	_, tel, gotErr := collectBatches(tr.openStreamingSQL(context.Background(), client, StreamRequest{
 		Retry: RetrySettings{
 			HasTimeout:         true,
 			Timeout:            5 * time.Second,
 			UntimedRetryBudget: time.Nanosecond, // must be ignored because positive Timeout is set
 		},
-	}, nil, nil)
+	}, nil))
 	if gotErr != nil {
-		t.Fatalf("executeStreamingSQL() unexpected error: %v", gotErr)
+		t.Fatalf("openStreamingSQL() unexpected error: %v", gotErr)
 	}
 	if tel.AttemptCount != 2 {
 		t.Fatalf("AttemptCount mismatch\n Want: 2\n  Got: %d", tel.AttemptCount)
 	}
 }
 
-func TestExecuteStreamingSQL_DeadlineExpiryDuringRetryBackoff(t *testing.T) {
+func TestOpenStreamingSQL_DeadlineExpiryDuringRetryBackoff(t *testing.T) {
 	t.Parallel()
 
 	longRetryErr := mustRetryInfoErr(t, codes.Unavailable, "overloaded", 30*time.Second)
@@ -1421,9 +1412,10 @@ func TestExecuteStreamingSQL_DeadlineExpiryDuringRetryBackoff(t *testing.T) {
 	tr := &Transport{}
 	var emittedRows int
 	var sawTxID, sawToken []byte
-	tel, gotErr := tr.executeStreamingSQL(ctx, client, StreamRequest{
+	batches, tel, gotErr := collectBatches(tr.openStreamingSQL(ctx, client, StreamRequest{
 		RequestID: "1.caller.1.1.7.1",
-	}, func(b RawBatch) error {
+	}, nil))
+	for _, b := range batches {
 		emittedRows += len(b.Rows)
 		if b.Metadata != nil && b.Metadata.Transaction != nil {
 			sawTxID = b.Metadata.Transaction.Id
@@ -1431,8 +1423,7 @@ func TestExecuteStreamingSQL_DeadlineExpiryDuringRetryBackoff(t *testing.T) {
 		if b.PrecommitToken != nil {
 			sawToken = b.PrecommitToken.GetPrecommitToken()
 		}
-		return nil
-	}, nil)
+	}
 	if status.Code(gotErr) != codes.DeadlineExceeded {
 		t.Fatalf("error code mismatch\n Want: %v\n  Got: %v", codes.DeadlineExceeded, status.Code(gotErr))
 	}
@@ -1462,7 +1453,7 @@ func TestExecuteStreamingSQL_DeadlineExpiryDuringRetryBackoff(t *testing.T) {
 	}
 }
 
-func TestExecuteStreamingSQL_RemoteCanceledKeepsMetadataAndTrailers(t *testing.T) {
+func TestOpenStreamingSQL_RemoteCanceledKeepsMetadataAndTrailers(t *testing.T) {
 	t.Parallel()
 
 	client := &fakeChannelClient{
@@ -1487,15 +1478,15 @@ func TestExecuteStreamingSQL_RemoteCanceledKeepsMetadataAndTrailers(t *testing.T
 	tr := &Transport{}
 	var emittedRows int
 	var gotTxID []byte
-	tel, err := tr.executeStreamingSQL(context.Background(), client, StreamRequest{
+	batches, tel, err := collectBatches(tr.openStreamingSQL(context.Background(), client, StreamRequest{
 		RequestID: "1.caller.1.1.9.1",
-	}, func(b RawBatch) error {
+	}, nil))
+	for _, b := range batches {
 		emittedRows += len(b.Rows)
 		if b.Metadata != nil && b.Metadata.Transaction != nil {
 			gotTxID = b.Metadata.Transaction.Id
 		}
-		return nil
-	}, nil)
+	}
 	if status.Code(err) != codes.Canceled {
 		t.Fatalf("error code mismatch\n Want: %v\n  Got: %v", codes.Canceled, status.Code(err))
 	}
@@ -1513,7 +1504,7 @@ func TestExecuteStreamingSQL_RemoteCanceledKeepsMetadataAndTrailers(t *testing.T
 	}
 }
 
-func TestExecuteStreamingSQL_LocalCanceledClearsRequestIDAndOmitsTrailers(t *testing.T) {
+func TestOpenStreamingSQL_LocalCanceledClearsRequestIDAndOmitsTrailers(t *testing.T) {
 	t.Parallel()
 
 	ctx, cancel := context.WithCancel(context.Background())
@@ -1537,13 +1528,9 @@ func TestExecuteStreamingSQL_LocalCanceledClearsRequestIDAndOmitsTrailers(t *tes
 	}
 
 	tr := &Transport{}
-	batchCalled := false
-	tel, err := tr.executeStreamingSQL(ctx, client, StreamRequest{
+	batches, tel, err := collectBatches(tr.openStreamingSQL(ctx, client, StreamRequest{
 		RequestID: "1.caller.1.1.9.1",
-	}, func(RawBatch) error {
-		batchCalled = true
-		return nil
-	}, nil)
+	}, nil))
 	if status.Code(err) != codes.Canceled {
 		t.Fatalf("error code mismatch\n Want: %v\n  Got: %v", codes.Canceled, status.Code(err))
 	}
@@ -1553,12 +1540,12 @@ func TestExecuteStreamingSQL_LocalCanceledClearsRequestIDAndOmitsTrailers(t *tes
 	if len(tel.ErrorTrailers) != 0 {
 		t.Fatalf("expected no ErrorTrailers on local cancel, got %v", tel.ErrorTrailers)
 	}
-	if batchCalled {
-		t.Fatal("expected onBatch not to be called on local cancel")
+	if len(batches) != 0 {
+		t.Fatalf("local cancel delivered %d batches, want none", len(batches))
 	}
 }
 
-func TestExecuteStreamingSQL_SyncRPCErrorPreservesStatusDetails(t *testing.T) {
+func TestOpenStreamingSQL_SyncRPCErrorPreservesStatusDetails(t *testing.T) {
 	t.Parallel()
 
 	wantSt, err := status.New(codes.PermissionDenied, "denied").WithDetails(&errdetails.ErrorInfo{Reason: "IAM_DENIED"})
@@ -1572,9 +1559,9 @@ func TestExecuteStreamingSQL_SyncRPCErrorPreservesStatusDetails(t *testing.T) {
 	}
 
 	tr := &Transport{}
-	tel, gotErr := tr.executeStreamingSQL(context.Background(), client, StreamRequest{
+	_, tel, gotErr := collectBatches(tr.openStreamingSQL(context.Background(), client, StreamRequest{
 		RequestID: "1.caller.1.1.2.1",
-	}, nil, nil)
+	}, nil))
 	if status.Code(gotErr) != codes.PermissionDenied {
 		t.Fatalf("error code mismatch\n Want: %v\n  Got: %v", codes.PermissionDenied, status.Code(gotErr))
 	}
@@ -1585,58 +1572,58 @@ func TestExecuteStreamingSQL_SyncRPCErrorPreservesStatusDetails(t *testing.T) {
 		t.Fatalf("RequestID mismatch\n Want: %q\n  Got: %q", "1.caller.1.1.2.1", tel.RequestID)
 	}
 
-	_, plainErr := tr.executeStreamingSQL(context.Background(), &fakeChannelClient{
+	_, _, plainErr := collectBatches(tr.openStreamingSQL(context.Background(), &fakeChannelClient{
 		streamFn: func(context.Context, *sppb.ExecuteSqlRequest, ...gax.CallOption) (sppb.Spanner_ExecuteStreamingSqlClient, error) {
 			return nil, errors.New("plain transport failure")
 		},
-	}, StreamRequest{}, nil, nil)
+	}, StreamRequest{}, nil))
 	if st, ok := status.FromError(plainErr); !ok || st.Code() != codes.Unknown {
 		t.Fatalf("non-status RPC error mismatch\n Want: gRPC status %v\n  Got: %v (ok=%v)", codes.Unknown, plainErr, ok)
 	}
 }
 
-func TestExecuteStreamingSQL_PreCanceledAndUninitializedTransport(t *testing.T) {
+func TestOpenStreamingSQL_PreCanceledAndUninitializedTransport(t *testing.T) {
 	t.Parallel()
 
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
 	var nilTr *Transport
-	if _, err := nilTr.ExecuteStreamingSQL(ctx, StreamRequest{}, nil); !errors.Is(err, ErrTransportClosed) {
+	if _, err := nilTr.OpenStreamingSQL(ctx, StreamRequest{}); !errors.Is(err, ErrTransportClosed) {
 		t.Fatalf("nil Transport error mismatch\n Want: %v\n  Got: %v", ErrTransportClosed, err)
 	}
-	if _, err := (&Transport{}).ExecuteStreamingSQL(ctx, StreamRequest{}, nil); !errors.Is(err, ErrTransportClosed) {
+	if _, err := (&Transport{}).OpenStreamingSQL(ctx, StreamRequest{}); !errors.Is(err, ErrTransportClosed) {
 		t.Fatalf("uninitialized Transport error mismatch\n Want: %v\n  Got: %v", ErrTransportClosed, err)
 	}
 
 	_, addr := startMockServer(t)
 	tr := newTestTransport(t, addr, 1)
-	if _, err := tr.ExecuteStreamingSQL(ctx, StreamRequest{}, nil); status.Code(err) != codes.Canceled {
+	if _, err := tr.OpenStreamingSQL(ctx, StreamRequest{}); status.Code(err) != codes.Canceled {
 		t.Fatalf("canceled ctx error code mismatch\n Want: %v\n  Got: %v", codes.Canceled, status.Code(err))
 	}
 }
 
-func TestExecuteStreamingSQL_PickClientFailure(t *testing.T) {
+func TestOpenStreamingSQL_PickClientFailure(t *testing.T) {
 	t.Parallel()
 
 	_, addr := startMockServer(t)
 	tr := newTestTransport(t, addr, 1, withTestDCP)
 	tr.dcp.GetEntries()[0].State.Store(transport.DCPStateDraining)
 
-	if _, err := tr.ExecuteStreamingSQL(context.Background(), StreamRequest{}, nil); !errors.Is(err, transport.ErrDCPNoEntries) {
+	if _, err := tr.OpenStreamingSQL(context.Background(), StreamRequest{}); !errors.Is(err, transport.ErrDCPNoEntries) {
 		t.Fatalf("PickClient failure mismatch\n Want: %v\n  Got: %v", transport.ErrDCPNoEntries, err)
 	}
 }
 
-func TestExecuteStreamingSQL_RequestIDHeaderInjectorFailures(t *testing.T) {
+func TestOpenStreamingSQL_RequestIDHeaderInjectorFailures(t *testing.T) {
 	t.Parallel()
 
 	wantErr := status.Error(codes.Internal, "injector failed")
 	tr := &Transport{}
 
-	tel, err := tr.executeStreamingSQL(context.Background(), &fakeChannelClient{
+	_, tel, err := collectBatches(tr.openStreamingSQL(context.Background(), &fakeChannelClient{
 		injectorFn: func(context.Context) (*requestid.Wrap, error) { return nil, wantErr },
-	}, StreamRequest{}, nil, nil)
+	}, StreamRequest{}, nil))
 	if !errors.Is(err, wantErr) {
 		t.Fatalf("injector error mismatch\n Want: %v\n  Got: %v", wantErr, err)
 	}
@@ -1644,15 +1631,15 @@ func TestExecuteStreamingSQL_RequestIDHeaderInjectorFailures(t *testing.T) {
 		t.Fatalf("RequestID mismatch\n Want: %q\n  Got: %q", "", tel.RequestID)
 	}
 
-	_, nilErr := tr.executeStreamingSQL(context.Background(), &fakeChannelClient{
+	_, _, nilErr := collectBatches(tr.openStreamingSQL(context.Background(), &fakeChannelClient{
 		injectorFn: func(context.Context) (*requestid.Wrap, error) { return nil, nil },
-	}, StreamRequest{}, nil, nil)
+	}, StreamRequest{}, nil))
 	if status.Code(nilErr) != codes.Internal {
 		t.Fatalf("nil injector error code mismatch\n Want: %v\n  Got: %v", codes.Internal, status.Code(nilErr))
 	}
 }
 
-func TestExecuteStreamingSQL_MidRecvTransportClose(t *testing.T) {
+func TestOpenStreamingSQL_MidRecvTransportClose(t *testing.T) {
 	t.Parallel()
 
 	tr := &Transport{}
@@ -1672,9 +1659,9 @@ func TestExecuteStreamingSQL_MidRecvTransportClose(t *testing.T) {
 		},
 	}
 
-	tel, gotErr := tr.executeStreamingSQL(context.Background(), client, StreamRequest{
+	_, tel, gotErr := collectBatches(tr.openStreamingSQL(context.Background(), client, StreamRequest{
 		RequestID: "1.caller.1.1.6.1",
-	}, nil, nil)
+	}, nil))
 	if !errors.Is(gotErr, ErrTransportClosed) {
 		t.Fatalf("error mismatch\n Want: %v\n  Got: %v", ErrTransportClosed, gotErr)
 	}
@@ -1686,7 +1673,7 @@ func TestExecuteStreamingSQL_MidRecvTransportClose(t *testing.T) {
 	}
 }
 
-func TestExecuteStreamingSQL_MidRetryTransportCloseAbortsBackoffImmediately(t *testing.T) {
+func TestOpenStreamingSQL_MidRetryTransportCloseAbortsBackoffImmediately(t *testing.T) {
 	t.Parallel()
 
 	tr := &Transport{}
@@ -1710,9 +1697,9 @@ func TestExecuteStreamingSQL_MidRetryTransportCloseAbortsBackoffImmediately(t *t
 		},
 	}
 
-	tel, gotErr := tr.executeStreamingSQL(context.Background(), client, StreamRequest{
+	_, tel, gotErr := collectBatches(tr.openStreamingSQL(context.Background(), client, StreamRequest{
 		RequestID: "1.caller.1.1.7.1",
-	}, nil, nil)
+	}, nil))
 	if !errors.Is(gotErr, ErrTransportClosed) {
 		t.Fatalf("error mismatch\n Want: %v\n  Got: %v", ErrTransportClosed, gotErr)
 	}
@@ -1724,87 +1711,282 @@ func TestExecuteStreamingSQL_MidRetryTransportCloseAbortsBackoffImmediately(t *t
 	}
 }
 
-func TestExecuteStreamingSQL_MidStreamOnBatchErrorPropagatesAndStopsStream(t *testing.T) {
+func TestSQLStreamCloseBeforeFirstPull(t *testing.T) {
 	t.Parallel()
 
-	wantErr := errors.New("consumer stopped early")
-	client := newStaticStreamClient(
-		fakeStreamItem{prs: &sppb.PartialResultSet{
-			Metadata:    makeStreamMetadata("c0"),
-			Values:      []*proto3.Value{proto3.NewStringValue("r1")},
-			ResumeToken: []byte("t1"),
-		}},
-		fakeStreamItem{prs: &sppb.PartialResultSet{
-			Values: []*proto3.Value{proto3.NewStringValue("r2")},
-			Last:   true,
-		}},
-	)
-
 	tr := &Transport{}
-	tel, gotErr := tr.executeStreamingSQL(context.Background(), client, StreamRequest{
-		RequestID: "1.caller.1.1.8.1",
-		Batch:     StreamBatchConfig{BatchRowSize: 1},
-	}, func(RawBatch) error {
-		return wantErr
-	}, nil)
-	if !errors.Is(gotErr, wantErr) {
-		t.Fatalf("onBatch error mismatch\n Want: %v\n  Got: %v", wantErr, gotErr)
+	client := &fakeChannelClient{}
+	s, err := tr.openStreamingSQL(t.Context(), client, StreamRequest{}, nil)
+	if err != nil {
+		t.Fatal(err)
 	}
-	if tel.RequestID != "1.caller.1.1.8.1" {
-		t.Fatalf("RequestID mismatch\n Want: %q\n  Got: %q", "1.caller.1.1.8.1", tel.RequestID)
+	s.Close()
+	s.Close()
+	if _, err := s.NextBatch(); status.Code(err) != codes.Canceled || client.nth.Load() != 0 {
+		t.Fatalf("NextBatch after Close = %v, request count = %d; want Canceled without starting an RPC", err, client.nth.Load())
 	}
 }
 
-func TestExecuteStreamingSQL_MidStreamOnBatchCanceledClearsRequestID(t *testing.T) {
+func TestSQLStreamCloseAfterRetry(t *testing.T) {
 	t.Parallel()
 
-	client := newStaticStreamClient(
-		fakeStreamItem{prs: &sppb.PartialResultSet{
-			Metadata: makeStreamMetadata("c0"),
-			Values:   []*proto3.Value{proto3.NewStringValue("r1")},
-			Last:     true,
-		}},
-	)
-
-	tr := &Transport{}
-	tel, gotErr := tr.executeStreamingSQL(context.Background(), client, StreamRequest{
-		RequestID: "1.caller.1.1.8.1",
-	}, func(RawBatch) error {
-		return context.Canceled
-	}, nil)
-	if !errors.Is(gotErr, context.Canceled) {
-		t.Fatalf("error mismatch\n Want: %v\n  Got: %v", context.Canceled, gotErr)
-	}
-	if tel.RequestID != "" {
-		t.Fatalf("RequestID mismatch on canceled onBatch\n Want: %q\n  Got: %q", "", tel.RequestID)
+	for _, tc := range []struct {
+		name string
+		last bool
+		want []codes.Code
+	}{
+		{"still streaming", false, []codes.Code{codes.Unavailable}},
+		{"last response received", true, []codes.Code{codes.Unavailable, codes.OK}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			retryErr := mustRetryInfoErr(t, codes.Unavailable, "retry", time.Millisecond)
+			var attempts int
+			var rpcCtx context.Context
+			client := &fakeChannelClient{
+				streamFn: func(ctx context.Context, _ *sppb.ExecuteSqlRequest, _ ...gax.CallOption) (sppb.Spanner_ExecuteStreamingSqlClient, error) {
+					attempts++
+					if attempts == 1 {
+						return nil, retryErr
+					}
+					rpcCtx = ctx
+					prs := &sppb.PartialResultSet{
+						Metadata:    makeStreamMetadata("x"),
+						Values:      []*proto3.Value{proto3.NewStringValue("x"), proto3.NewStringValue("y")},
+						ResumeToken: []byte("checkpoint"),
+						Last:        tc.last,
+					}
+					return &fakeExecuteStreamingClient{ctx: ctx, items: []fakeStreamItem{{prs: prs}}}, nil
+				},
+			}
+			s, err := (&Transport{}).openStreamingSQL(t.Context(), client, StreamRequest{
+				Batch: StreamBatchConfig{BatchRowSize: 1},
+				Retry: RetrySettings{HasTimeout: true},
+			}, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer s.Close()
+			batch, err := s.NextBatch()
+			if err != nil || batch.IsLast || len(batch.Rows) != 1 {
+				t.Fatalf("first batch = %+v, err = %v; want one non-final row", batch, err)
+			}
+			s.Close()
+			if rpcCtx.Err() != context.Canceled {
+				t.Fatalf("RPC error after Close = %v, want Canceled", rpcCtx.Err())
+			}
+			tel := s.Telemetry()
+			var got []attemptTelemetry
+			if err := json.Unmarshal(tel.AttemptsJSON, &got); err != nil {
+				t.Fatal(err)
+			}
+			if tel.RequestID != "" || tel.AttemptCount != 2 || len(got) != len(tc.want) {
+				t.Fatalf("unexpected telemetry on early close: %+v, attempts: %+v", tel, got)
+			}
+			for i, code := range tc.want {
+				if got[i].Code != int32(code) {
+					t.Fatalf("attempt %d code = %d, want %v", i+1, got[i].Code, code)
+				}
+			}
+			if _, err := s.NextBatch(); status.Code(err) != codes.Canceled {
+				t.Fatalf("NextBatch returned %v, want Canceled instead of buffered rows", err)
+			}
+			if after := s.Telemetry(); after.RequestID != tel.RequestID || !bytes.Equal(after.AttemptsJSON, tel.AttemptsJSON) {
+				t.Fatalf("pull after Close changed telemetry from %+v to %+v", tel, after)
+			}
+		})
 	}
 }
 
-func TestExecuteStreamingSQL_PostLoopEOFOnBatchError(t *testing.T) {
+func TestSQLStreamPullBoundaries(t *testing.T) {
 	t.Parallel()
 
-	wantErr := errors.New("consumer callback failed at EOF")
-	client := newStaticStreamClient(
-		fakeStreamItem{prs: &sppb.PartialResultSet{
-			Metadata: makeStreamMetadata("c0"),
-			Values:   []*proto3.Value{proto3.NewStringValue("r1")},
-		}},
-		fakeStreamItem{err: io.EOF},
-	)
+	for _, tc := range []struct {
+		name        string
+		limit, rows int
+		want        []int
+	}{
+		{"exact multiple", 2, 4, []int{2, 2}},
+		{"remainder", 2, 5, []int{2, 2, 1}},
+		{"default", 0, 257, []int{128, 128, 1}},
+		{"negative", -1, 129, []int{128, 1}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			values := make([]*proto3.Value, tc.rows)
+			for i := range values {
+				values[i] = proto3.NewStringValue(fmt.Sprint(i))
+			}
+			client := newStaticStreamClient(fakeStreamItem{prs: &sppb.PartialResultSet{
+				Metadata:       makeStreamMetadata("x"),
+				Values:         values,
+				PrecommitToken: &sppb.MultiplexedSessionPrecommitToken{SeqNum: 1},
+				Stats:          &sppb.ResultSetStats{},
+				Last:           true,
+			}})
+			s, err := (&Transport{}).openStreamingSQL(t.Context(), client, StreamRequest{
+				Batch: StreamBatchConfig{BatchRowSize: tc.limit},
+			}, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer s.Close()
+			var next int
+			for i, want := range tc.want {
+				batch, err := s.NextBatch()
+				if err != nil || len(batch.Rows) != want || len(batch.Fields) != 1 {
+					t.Fatalf("batch %d: %d rows, %d fields, err = %v; want %d rows, one field", i, len(batch.Rows), len(batch.Fields), err, want)
+				}
+				if (batch.Metadata != nil) != (i == 0) || (batch.PrecommitToken != nil) != (i == 0) {
+					t.Fatalf("batch %d: expected metadata and token only on first batch", i)
+				}
+				last := i == len(tc.want)-1
+				if batch.IsLast != last || (batch.Stats != nil) != last {
+					t.Fatalf("batch %d: expected stats and IsLast only on last batch", i)
+				}
+				for _, row := range batch.Rows {
+					if row[0] != values[next] {
+						t.Fatalf("row %d: got %v, want original value %v", next, row[0], values[next])
+					}
+					next++
+				}
+			}
+			if _, err := s.NextBatch(); err != io.EOF {
+				t.Fatalf("NextBatch after last = %v, want EOF", err)
+			}
+		})
+	}
+}
+
+func TestSQLStreamDoesNotReadAhead(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range []struct {
+		name  string
+		flush bool
+		want  []string
+		reads []int
+	}{
+		{"coalesce remainder", false, []string{"ab", "cd"}, []int{1, 2}},
+		{"flush at checkpoint", true, []string{"ab", "c", "d"}, []int{1, 1, 2}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			receiver := &fakeExecuteStreamingClient{items: []fakeStreamItem{
+				{prs: &sppb.PartialResultSet{
+					Metadata:    makeStreamMetadata("x"),
+					Values:      []*proto3.Value{proto3.NewStringValue("a"), proto3.NewStringValue("b"), proto3.NewStringValue("c")},
+					ResumeToken: []byte("checkpoint"),
+				}},
+				{prs: &sppb.PartialResultSet{Values: []*proto3.Value{proto3.NewStringValue("d")}, ResumeToken: []byte("next")}},
+			}}
+			client := &fakeChannelClient{
+				streamFn: func(ctx context.Context, _ *sppb.ExecuteSqlRequest, _ ...gax.CallOption) (sppb.Spanner_ExecuteStreamingSqlClient, error) {
+					receiver.ctx = ctx
+					return receiver, nil
+				},
+			}
+			s, err := (&Transport{}).openStreamingSQL(t.Context(), client, StreamRequest{
+				Batch: StreamBatchConfig{BatchRowSize: 2, FlushOnChunkBoundary: tc.flush},
+			}, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer s.Close()
+			if receiver.idx != 0 || client.nth.Load() != 0 {
+				t.Fatal("OpenStreamingSQL started an RPC without demand")
+			}
+			for i, want := range tc.want {
+				batch, err := s.NextBatch()
+				if err != nil {
+					t.Fatal(err)
+				}
+				var got string
+				for _, row := range batch.Rows {
+					got += row[0].GetStringValue()
+				}
+				if got != want || receiver.idx != tc.reads[i] {
+					t.Fatalf("pull %d: got (%s, %d reads), want (%s, %d reads)", i, got, receiver.idx, want, tc.reads[i])
+				}
+			}
+			if batch, err := s.NextBatch(); err != nil || !batch.IsLast || len(batch.Rows) > 0 {
+				t.Fatalf("final batch = %+v, %v; want empty last batch", batch, err)
+			}
+		})
+	}
+}
+
+func TestSQLStreamTransportCloseDiscardsBufferedRows(t *testing.T) {
+	t.Parallel()
 
 	tr := &Transport{}
-	_, gotErr := tr.executeStreamingSQL(context.Background(), client, StreamRequest{}, func(b RawBatch) error {
-		if !b.IsLast {
-			t.Error("expected final EOF flush to have IsLast=true")
+	client := newStaticStreamClient(fakeStreamItem{prs: &sppb.PartialResultSet{
+		Metadata: makeStreamMetadata("x"),
+		Values:   []*proto3.Value{proto3.NewStringValue("x"), proto3.NewStringValue("y")},
+		Last:     true,
+	}})
+	s, err := tr.openStreamingSQL(t.Context(), client, StreamRequest{Batch: StreamBatchConfig{BatchRowSize: 1}}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	if _, err := s.NextBatch(); err != nil {
+		t.Fatal(err)
+	}
+	if err := tr.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.NextBatch(); !errors.Is(err, ErrTransportClosed) {
+		t.Fatalf("NextBatch = %v, want ErrTransportClosed", err)
+	}
+}
+
+func TestSQLStreamCloseInterruptsRecv(t *testing.T) {
+	t.Parallel()
+
+	mock, addr := startMockServer(t)
+	started := make(chan struct{})
+	mock.setHandler(func(_ *sppb.ExecuteSqlRequest, srv sppb.Spanner_ExecuteStreamingSqlServer) error {
+		close(started)
+		<-srv.Context().Done()
+		return srv.Context().Err()
+	})
+	tr := newTestTransport(t, addr, 1, withTestDCP)
+	s, err := tr.OpenStreamingSQL(t.Context(), StreamRequest{
+		RequestBytes: mustMarshalSQLReq(t, &sppb.ExecuteSqlRequest{Session: testStreamSession, Sql: "SELECT 1"}),
+		Retry:        RetrySettings{HasTimeout: true},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	result := make(chan error, 1)
+	go func() {
+		_, err := s.NextBatch()
+		result <- err
+	}()
+	select {
+	case <-started:
+	case err := <-result:
+		t.Fatalf("stream failed before server started: %v", err)
+	case <-time.After(5 * time.Second):
+		t.Fatal("stream did not start")
+	}
+	s.Close()
+	select {
+	case err := <-result:
+		if status.Code(err) != codes.Canceled {
+			t.Fatalf("NextBatch error = %v, want Canceled", err)
 		}
-		return wantErr
-	}, nil)
-	if !errors.Is(gotErr, wantErr) {
-		t.Fatalf("post-loop onBatch error mismatch\n Want: %v\n  Got: %v", wantErr, gotErr)
+		if got := tr.dcp.TotalRPCLoad.Load(); got != 0 {
+			t.Fatalf("DCP load after Close = %d, want 0", got)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("Close did not interrupt Recv")
 	}
 }
 
-func TestExecuteStreamingSQL_DecodeErrorFlushesPendingMetadataWithoutBrokenStats(t *testing.T) {
+func TestOpenStreamingSQL_DecodeErrorFlushesPendingMetadataWithoutBrokenStats(t *testing.T) {
 	t.Parallel()
 
 	client := newStaticStreamClient(
@@ -1826,28 +2008,18 @@ func TestExecuteStreamingSQL_DecodeErrorFlushesPendingMetadataWithoutBrokenStats
 		}},
 	)
 
-	var logged []string
-	tr := &Transport{logger: newLogger(func(_, msg string) { logged = append(logged, msg) })}
-	var gotTxID, gotToken []byte
-	var gotStats *sppb.ResultSetStats
-	_, gotErr := tr.executeStreamingSQL(context.Background(), client, StreamRequest{}, func(b RawBatch) error {
-		if b.Metadata != nil && b.Metadata.Transaction != nil {
-			gotTxID = b.Metadata.Transaction.Id
-		}
-		if b.PrecommitToken != nil {
-			gotToken = b.PrecommitToken.GetPrecommitToken()
-		}
-		if b.Stats != nil {
-			gotStats = b.Stats
-		}
-		return errors.New("flush callback failure")
-	}, nil)
+	tr := &Transport{}
+	batches, _, gotErr := collectBatches(tr.openStreamingSQL(context.Background(), client, StreamRequest{}, nil))
+	if len(batches) != 1 || batches[0].IsLast {
+		t.Fatalf("batches before decode error = %+v, want one non-final batch", batches)
+	}
+	gotTxID := batches[0].Metadata.GetTransaction().GetId()
+	gotToken := batches[0].PrecommitToken.GetPrecommitToken()
+	gotStats := batches[0].Stats
 	if status.Code(gotErr) != codes.FailedPrecondition {
 		t.Fatalf("error code mismatch\n Want: %v\n  Got: %v", codes.FailedPrecondition, status.Code(gotErr))
 	}
-	if len(logged) != 1 || !strings.Contains(logged[0], "flush callback failure") {
-		t.Fatalf("logged secondary onBatch error mismatch\n Want: 1 entry containing %q\n  Got: %v", "flush callback failure", logged)
-	}
+
 	if string(gotTxID) != "tx-before-decode-err" {
 		t.Fatalf("flushed metadata tx ID mismatch\n Want: %q\n  Got: %q", "tx-before-decode-err", string(gotTxID))
 	}
@@ -1859,7 +2031,7 @@ func TestExecuteStreamingSQL_DecodeErrorFlushesPendingMetadataWithoutBrokenStats
 	}
 }
 
-func TestExecuteStreamingSQL_MalformedRequestBytesOnRetry(t *testing.T) {
+func TestOpenStreamingSQL_MalformedRequestBytesOnRetry(t *testing.T) {
 	t.Parallel()
 
 	var attempts atomic.Int32
@@ -1880,10 +2052,10 @@ func TestExecuteStreamingSQL_MalformedRequestBytesOnRetry(t *testing.T) {
 	}
 
 	tr := &Transport{}
-	tel, gotErr := tr.executeStreamingSQL(context.Background(), client, StreamRequest{
+	_, tel, gotErr := collectBatches(tr.openStreamingSQL(context.Background(), client, StreamRequest{
 		RequestID:    "1.caller.1.1.3.1",
 		RequestBytes: []byte{0xff, 0xff, 0xff},
-	}, nil, nil)
+	}, nil))
 	if status.Code(gotErr) != codes.InvalidArgument {
 		t.Fatalf("error code mismatch\n Want: %v\n  Got: %v", codes.InvalidArgument, status.Code(gotErr))
 	}
@@ -1896,7 +2068,7 @@ func TestExecuteStreamingSQL_MalformedRequestBytesOnRetry(t *testing.T) {
 	}
 }
 
-func TestExecuteStreamingSQL_EarlyEOFMidRow(t *testing.T) {
+func TestOpenStreamingSQL_EarlyEOFMidRow(t *testing.T) {
 	t.Parallel()
 
 	client := newStaticStreamClient(
@@ -1908,13 +2080,13 @@ func TestExecuteStreamingSQL_EarlyEOFMidRow(t *testing.T) {
 	)
 
 	tr := &Transport{}
-	_, gotErr := tr.executeStreamingSQL(context.Background(), client, StreamRequest{}, nil, nil)
+	_, _, gotErr := collectBatches(tr.openStreamingSQL(context.Background(), client, StreamRequest{}, nil))
 	if !errors.Is(gotErr, stream.ErrEarlyReadEnd) {
 		t.Fatalf("early EOF error mismatch\n Want: %v\n  Got: %v", stream.ErrEarlyReadEnd, gotErr)
 	}
 }
 
-func TestExecuteStreamingSQL_ConcurrentStreamsOnSharedTransport(t *testing.T) {
+func TestOpenStreamingSQL_ConcurrentStreamsOnSharedTransport(t *testing.T) {
 	t.Parallel()
 
 	mock, addr := startMockServer(t)
@@ -1936,14 +2108,14 @@ func TestExecuteStreamingSQL_ConcurrentStreamsOnSharedTransport(t *testing.T) {
 		go func(id int, wantSQL string, rawReq []byte) {
 			defer wg.Done()
 			var gotSQL string
-			_, err := tr.ExecuteStreamingSQL(context.Background(), StreamRequest{
+			batches, _, err := collectBatches(tr.OpenStreamingSQL(context.Background(), StreamRequest{
 				RequestBytes: rawReq,
-			}, func(b RawBatch) error {
+			}))
+			for _, b := range batches {
 				if len(b.Rows) == 1 {
 					gotSQL = b.Rows[0][0].GetStringValue()
 				}
-				return nil
-			})
+			}
 			if err != nil {
 				t.Errorf("stream %d failed: %v", id, err)
 				return
@@ -1956,9 +2128,9 @@ func TestExecuteStreamingSQL_ConcurrentStreamsOnSharedTransport(t *testing.T) {
 	wg.Wait()
 }
 
-// benchmarkExecuteStreamingSQL measures executeStreamingSQL against an in-memory client
+// benchmarkOpenStreamingSQL measures openStreamingSQL against an in-memory client
 // (bypassing PickClient and rawProtoCodec) and awaits the post-Last async drain each iteration.
-func benchmarkExecuteStreamingSQL(b *testing.B, items []fakeStreamItem, wantRows int) {
+func benchmarkOpenStreamingSQL(b *testing.B, items []fakeStreamItem, wantRows int) {
 	b.Helper()
 
 	rawReq := mustMarshalSQLReq(b, &sppb.ExecuteSqlRequest{Session: testStreamSession, Sql: "SELECT id, payload"})
@@ -1972,15 +2144,24 @@ func benchmarkExecuteStreamingSQL(b *testing.B, items []fakeStreamItem, wantRows
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
 		rows := 0
-		if _, err := tr.executeStreamingSQL(context.Background(), client, StreamRequest{
+		s, err := tr.openStreamingSQL(context.Background(), client, StreamRequest{
 			RequestBytes: rawReq,
 			Options:      StreamOptions{SkipTelemetry: true},
-		}, func(batch RawBatch) error {
-			rows += len(batch.Rows)
-			return nil
-		}, onDrainDone); err != nil {
+		}, onDrainDone)
+		if err != nil {
 			b.Fatal(err)
 		}
+		for {
+			batch, err := s.NextBatch()
+			if err != nil {
+				b.Fatal(err)
+			}
+			rows += len(batch.Rows)
+			if batch.IsLast {
+				break
+			}
+		}
+		s.Close()
 		if hasLast {
 			<-drainDone
 		}
@@ -1999,7 +2180,7 @@ func makeBenchmarkRowValues(numRows int) []*proto3.Value {
 	return vals
 }
 
-func BenchmarkExecuteStreamingSQL_SingleChunk(b *testing.B) {
+func BenchmarkOpenStreamingSQL_SingleChunk(b *testing.B) {
 	const numRows = 100
 	items := []fakeStreamItem{{
 		prs: &sppb.PartialResultSet{
@@ -2008,10 +2189,10 @@ func BenchmarkExecuteStreamingSQL_SingleChunk(b *testing.B) {
 			Last:     true,
 		},
 	}}
-	benchmarkExecuteStreamingSQL(b, items, numRows)
+	benchmarkOpenStreamingSQL(b, items, numRows)
 }
 
-func BenchmarkExecuteStreamingSQL_MidRowSplits(b *testing.B) {
+func BenchmarkOpenStreamingSQL_MidRowSplits(b *testing.B) {
 	// 2 columns per row, split across 3 chunks ending mid-row (51, 50, 99 values = 100 rows).
 	const numRows = 100
 	all := makeBenchmarkRowValues(numRows)
@@ -2020,5 +2201,5 @@ func BenchmarkExecuteStreamingSQL_MidRowSplits(b *testing.B) {
 		{prs: &sppb.PartialResultSet{Values: all[51:101], ResumeToken: []byte("t2")}},
 		{prs: &sppb.PartialResultSet{Values: all[101:], Last: true}},
 	}
-	benchmarkExecuteStreamingSQL(b, items, numRows)
+	benchmarkOpenStreamingSQL(b, items, numRows)
 }
