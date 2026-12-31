@@ -82,6 +82,8 @@ type Hooks struct {
 	// QueueingUnretryable and flushes buffered chunks. When <= 0, only
 	// MaxBytesBetweenResumeTokens applies.
 	MaxUncheckpointedChunks int
+	// RetrySleep overrides gax.Sleep while backing off between RPC attempts.
+	RetrySleep func(context.Context, time.Duration) error
 	// RetryBudget optionally bounds consecutive retry elapsed time (measured
 	// from the first error since the last new resume token) and prevents
 	// backoff sleeps from exceeding the remaining budget. When <= 0, disabled.
@@ -138,9 +140,8 @@ type ResumableDecoder struct {
 	retryBudgetStart         time.Time
 	abortedNotified          bool
 
-	// Injectable clock and sleep hooks for deterministic unit tests.
-	now   func() time.Time
-	sleep func(context.Context, time.Duration) error
+	// Injectable clock for deterministic unit tests.
+	now func() time.Time
 }
 
 // NewResumableDecoder creates a ResumableDecoder with the given context, RPC
@@ -152,12 +153,14 @@ func NewResumableDecoder(ctx context.Context, rpc RPCFunc, hooks Hooks) *Resumab
 	if hooks.MaxBytesBetweenResumeTokens <= 0 {
 		hooks.MaxBytesBetweenResumeTokens = DefaultMaxBytesBetweenResumeTokens
 	}
+	if hooks.RetrySleep == nil {
+		hooks.RetrySleep = gax.Sleep
+	}
 	return &ResumableDecoder{
 		ctx:   ctx,
 		rpc:   rpc,
 		hooks: hooks,
 		now:   time.Now,
-		sleep: gax.Sleep,
 	}
 }
 
@@ -269,7 +272,7 @@ func (d *ResumableDecoder) backoffAndRetry(retryer *gax.Retryer, allowRetry bool
 		return false
 	}
 	trace.TracePrintf(d.ctx, nil, "Backing off stream read for %s", delay)
-	if err := d.sleep(d.ctx, delay); err != nil {
+	if err := d.hooks.RetrySleep(d.ctx, delay); err != nil {
 		d.err = err
 		d.changeState(Aborted)
 		return false
