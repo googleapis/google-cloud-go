@@ -45,23 +45,53 @@ const SessionAwareHeadroom = 2
 // interval only adds jitter, not signal.
 const SessionAwareTickInterval = 1 * time.Minute
 
+const (
+	// defaultDownscaleTicksRequired is the number of consecutive ticks with
+	// target < have before removing channels, matching DynamicScaleMonitor's
+	// hysteresis so brief session dips do not cause connection churn.
+	defaultDownscaleTicksRequired = 3
+
+	// maxRemovePerTick caps the number of channels removed in a single
+	// downscale tick, matching DynamicScaleMonitor's MaxRemoveConns default
+	// so downscaling happens gradually.
+	maxRemovePerTick = 2
+)
+
+// sessionScalePool is the narrow surface SessionAwareScaleMonitor needs from
+// BigtableChannelPool. Interfaced so unit tests can drive tick() directly
+// without dialing real gRPC connections.
+type sessionScalePool interface {
+	ActiveStreamCount() int
+	DrainingCount() int
+	Num() int
+	addConnections(increaseDelta, maxConns int) bool
+	removeLeastStreamedConnections(decreaseDelta, minConns, maxRemoveConns int) bool
+}
+
+var _ sessionScalePool = (*BigtableChannelPool)(nil)
+
 // SessionAwareScaleMonitor sizes a BigtableChannelPool from live
 // streaming-RPC count instead of RPC load. Complements (and, in the
 // session client, replaces) DynamicScaleMonitor. On each tick:
 //
-//  1. Read pool.TotalStreamCount() — sum of streamingLoad across
-//     every connEntry. Sessions are bidi streams (one streaming RPC
-//     per open session), so this equals the total session count
-//     riding on the pool without any cross-package plumbing.
+//  1. Read pool.ActiveStreamCount() and pool.DrainingCount() — sum of
+//     streamingLoad across active (non-draining) connEntries plus the number
+//     of channels currently draining. Excluding draining streams prevents
+//     evicted channels with live sessions from inflating active demand and
+//     driving self-reinforcing over-dialing.
 //  2. Read the latest ChannelPoolConfiguration snapshot fed via
 //     OnConfig (minServerCount/maxServerCount/perServerSessionCount).
-//  3. Compute target = ceil((sessions * SessionAwareHeadroom) /
+//  3. Compute target = ceil((activeSessions * SessionAwareHeadroom) /
 //     perServerSessionCount), clamped to [minServerCount, maxServerCount].
-//  4. Call pool.addConnections / removeLeastStreamedConnections to reach target.
+//  4. Grow immediately when target > have, capped so active + draining does
+//     not exceed maxServerCount (while still ensuring at least minFloor
+//     active connections). Shrink gradually via removeLeastStreamedConnections
+//     after defaultDownscaleTicksRequired consecutive ticks with target < have,
+//     removing at most maxRemovePerTick channels per shrink step.
 //
 // Threading model:
 //   - OnConfig races with the tick — snapshot is stored atomically.
-//   - pool.TotalStreamCount is called from the tick goroutine only.
+//   - pool methods and downscaleStreak are accessed from the tick goroutine only.
 //   - Start and Stop are serialized via mu; Stop blocks on goroutine
 //     exit via the done channel so callers can rely on "no more
 //     mutations after Stop returns".
@@ -69,9 +99,10 @@ type SessionAwareScaleMonitor struct {
 	// TODO: Support DirectAccess fallback pool sizing per
 	// ChannelPoolConfiguration.Mode (DirectAccessWithFallback /
 	// DirectAccessOnly / CloudPathOnly) in a follow-up.
-	pool         *BigtableChannelPool
-	config       atomic.Pointer[channelPoolConfigSnapshot]
-	tickInterval time.Duration
+	pool            sessionScalePool
+	config          atomic.Pointer[channelPoolConfigSnapshot]
+	tickInterval    time.Duration
+	downscaleStreak int
 
 	mu              sync.Mutex
 	started         bool
@@ -98,11 +129,19 @@ type channelPoolConfigSnapshot struct {
 }
 
 // NewSessionAwareScaleMonitor constructs a monitor bound to pool.
-// Reads pool.TotalStreamCount() on every tick — no cross-package
-// closure needed because sessions register as streaming RPCs on the
-// pool naturally when they open (bidi stream = one streamingLoad
-// increment on the picked connEntry).
+// Reads pool.ActiveStreamCount() and pool.DrainingCount() on every tick — no
+// cross-package closure needed because sessions register as streaming RPCs on
+// the pool naturally when they open (bidi stream = one streamingLoad increment
+// on the picked connEntry).
 func NewSessionAwareScaleMonitor(pool *BigtableChannelPool) *SessionAwareScaleMonitor {
+	var sp sessionScalePool
+	if pool != nil {
+		sp = pool
+	}
+	return newSessionAwareScaleMonitor(sp)
+}
+
+func newSessionAwareScaleMonitor(pool sessionScalePool) *SessionAwareScaleMonitor {
 	return &SessionAwareScaleMonitor{
 		pool:         pool,
 		tickInterval: SessionAwareTickInterval,
@@ -215,6 +254,12 @@ func NewSessionAwareScaleMonitorForTest(pool *BigtableChannelPool) *SessionAware
 	return m
 }
 
+func newSessionAwareScaleMonitorForTest(pool sessionScalePool) *SessionAwareScaleMonitor {
+	m := newSessionAwareScaleMonitor(pool)
+	m.tickHookEnabled = true
+	return m
+}
+
 // ComputeTarget is the pure sizing function extracted so tests can
 // assert the formula in isolation without wiring a real pool. Public
 // so external harnesses (e.g. simulators) can call it with the same
@@ -261,34 +306,63 @@ func (m *SessionAwareScaleMonitor) loop(ctx context.Context) {
 
 func (m *SessionAwareScaleMonitor) tick() {
 	cfg := m.config.Load()
-	if cfg == nil {
+	if cfg == nil || m.pool == nil {
 		btopt.Debugf(nil, "bigtable_connpool: SessionAwareScaleMonitor tick: no config yet, skip\n")
 		return
 	}
-	sessions := m.pool.TotalStreamCount()
+	sessions := m.pool.ActiveStreamCount()
+	draining := m.pool.DrainingCount()
 	target := ComputeTarget(sessions, cfg.perServerSessionCount, cfg.minServerCount, cfg.maxServerCount)
 	have := m.pool.Num()
-	// One line per tick: inputs + decision. Operators tailing the debug
-	// log see the sizer's reasoning without a separate metric.
-	action := "no-op"
-	if target > 0 {
-		switch {
-		case target > have:
-			action = "grow"
-		case target < have:
-			action = "shrink"
-		}
-	}
-	btopt.Debugf(nil, "bigtable_connpool: SessionAwareScaleMonitor tick: streams=%d perServerSessionCount=%d min=%d max=%d target=%d have=%d action=%s\n",
-		sessions, cfg.perServerSessionCount, cfg.minServerCount, cfg.maxServerCount, target, have, action)
+
 	if target <= 0 {
+		m.downscaleStreak = 0
+		btopt.Debugf(nil, "bigtable_connpool: SessionAwareScaleMonitor tick: activeStreams=%d draining=%d perServerSessionCount=%d min=%d max=%d target=%d have=%d action=no-op\n",
+			sessions, draining, cfg.perServerSessionCount, cfg.minServerCount, cfg.maxServerCount, target, have)
 		return
 	}
+
 	minFloor := max(cfg.minServerCount, 1)
+	action := "no-op"
+	var (
+		addDelta    int
+		growCap     int
+		removeDelta int
+	)
+
 	switch {
 	case target > have:
-		m.pool.addConnections(target-have, cfg.maxServerCount)
+		m.downscaleStreak = 0
+		growCap = max(cfg.maxServerCount-draining, minFloor)
+		cappedTarget := min(target, growCap)
+		if cappedTarget > have {
+			addDelta = cappedTarget - have
+			action = "grow"
+		} else {
+			action = "grow-capped"
+		}
 	case target < have:
-		m.pool.removeLeastStreamedConnections(have-target, minFloor, have-target)
+		m.downscaleStreak++
+		if m.downscaleStreak >= defaultDownscaleTicksRequired {
+			removeDelta = have - target
+			action = "shrink"
+		} else {
+			action = "shrink-pending"
+		}
+	default:
+		m.downscaleStreak = 0
+	}
+
+	// One line per tick: inputs + decision. Operators tailing the debug
+	// log see the sizer's reasoning without a separate metric.
+	btopt.Debugf(nil, "bigtable_connpool: SessionAwareScaleMonitor tick: activeStreams=%d draining=%d perServerSessionCount=%d min=%d max=%d target=%d have=%d downscaleStreak=%d/%d action=%s\n",
+		sessions, draining, cfg.perServerSessionCount, cfg.minServerCount, cfg.maxServerCount, target, have, m.downscaleStreak, defaultDownscaleTicksRequired, action)
+
+	switch action {
+	case "grow":
+		m.pool.addConnections(addDelta, growCap)
+	case "shrink":
+		m.downscaleStreak = 0
+		m.pool.removeLeastStreamedConnections(removeDelta, minFloor, maxRemovePerTick)
 	}
 }
