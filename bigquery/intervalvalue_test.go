@@ -51,6 +51,28 @@ func TestParseInterval(t *testing.T) {
 			inputStr:     "0-0 0 1:1:1.000000001",
 			wantInterval: &IntervalValue{Hours: 1, Minutes: 1, Seconds: 1, SubSecondNanos: 1},
 		},
+		{
+			// The sign applies to the whole time part, even when hours is zero.
+			inputStr:     "0-0 0 -0:0:0.500",
+			wantInterval: &IntervalValue{SubSecondNanos: -500000000},
+		},
+		{
+			inputStr:     "0-0 0 -0:5:0",
+			wantInterval: &IntervalValue{Minutes: -5},
+		},
+		{
+			inputStr:     "0-0 0 -0:0:30",
+			wantInterval: &IntervalValue{Seconds: -30},
+		},
+		{
+			// The sign applies to the whole Y-M part, even when years is zero.
+			inputStr:     "-0-5 0 0:0:0",
+			wantInterval: &IntervalValue{Months: -5},
+		},
+		{
+			inputStr:     "-0-5 -3 -0:0:6.5",
+			wantInterval: &IntervalValue{Months: -5, Days: -3, Seconds: -6, SubSecondNanos: -500000000},
+		},
 	}
 
 	for _, tc := range testcases {
@@ -118,6 +140,36 @@ func TestCanonicalInterval(t *testing.T) {
 			input:         &IntervalValue{SubSecondNanos: 1900000000},
 			wantCanonical: &IntervalValue{Years: 0, Months: 0, Days: 0, Hours: 0, Minutes: 0, Seconds: 1, SubSecondNanos: 900000000},
 			wantString:    "0-0 0 0:0:1.9",
+		},
+		{
+			description:   "negative fraction with zero hours",
+			input:         &IntervalValue{SubSecondNanos: -500000000},
+			wantCanonical: &IntervalValue{SubSecondNanos: -500000000},
+			wantString:    "0-0 0 -0:0:0.5",
+		},
+		{
+			description:   "negative minutes with zero hours",
+			input:         &IntervalValue{Minutes: -5},
+			wantCanonical: &IntervalValue{Minutes: -5},
+			wantString:    "0-0 0 -0:5:0",
+		},
+		{
+			description:   "negative months with zero years",
+			input:         &IntervalValue{Months: -5},
+			wantCanonical: &IntervalValue{Months: -5},
+			wantString:    "-0-5 0 0:0:0",
+		},
+		{
+			description:   "negative time with fraction",
+			input:         &IntervalValue{Hours: -4, Minutes: -5, Seconds: -6, SubSecondNanos: -500000000},
+			wantCanonical: &IntervalValue{Hours: -4, Minutes: -5, Seconds: -6, SubSecondNanos: -500000000},
+			wantString:    "0-0 0 -4:5:6.5",
+		},
+		{
+			description:   "mixed signs in the time part",
+			input:         &IntervalValue{Hours: 1, Seconds: -30},
+			wantCanonical: &IntervalValue{Minutes: 59, Seconds: 30},
+			wantString:    "0-0 0 0:59:30",
 		},
 	}
 
