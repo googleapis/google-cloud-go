@@ -55,8 +55,32 @@ type frontDoor struct {
 
 	mu          sync.Mutex
 	rpcs        []frontDoorRPC
+	unaryHold   func(method string) error                // runs before a unary RPC; an error fails the call
 	hold        func(method string) error                // runs before a stream; an error ends the stream
 	trailerHold func(ctx context.Context, method string) // runs before a stream's trailers
+}
+
+func (d *frontDoor) setUnaryHold(hold func(method string) error) {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	d.unaryHold = hold
+}
+
+func (d *frontDoor) getUnaryHold() func(method string) error {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	return d.unaryHold
+}
+
+func (d *frontDoor) setOutage(err error) {
+	if err == nil {
+		d.setUnaryHold(nil)
+		d.setStreamHold(nil)
+		return
+	}
+	fail := func(string) error { return err }
+	d.setUnaryHold(fail)
+	d.setStreamHold(fail)
 }
 
 func (d *frontDoor) setStreamHold(hold func(method string) error) {
@@ -86,11 +110,15 @@ func (d *frontDoor) streamTrailerHold() func(ctx context.Context, method string)
 type frontDoorRPC struct {
 	method    string
 	channelID uint64
+	md        metadata.MD
 }
 
 func (d *frontDoor) record(ctx context.Context, method string) {
 	rpc := frontDoorRPC{method: method}
 	if md, ok := metadata.FromIncomingContext(ctx); ok {
+		if method == getSessionMethod {
+			rpc.md = md.Copy()
+		}
 		if ids := md.Get(xSpannerRequestIDHeader); len(ids) == 1 {
 			// version.process.client.channel.request.attempt
 			if parts := strings.Split(ids[0], "."); len(parts) == 6 {
@@ -123,6 +151,11 @@ func (d *frontDoor) serverOptions() []grpc.ServerOption {
 	return []grpc.ServerOption{
 		grpc.ChainUnaryInterceptor(func(ctx context.Context, req any, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (any, error) {
 			d.record(ctx, info.FullMethod)
+			if hold := d.getUnaryHold(); hold != nil {
+				if err := hold(info.FullMethod); err != nil {
+					return nil, err
+				}
+			}
 			return handler(ctx, req)
 		}),
 		grpc.ChainStreamInterceptor(func(srv any, ss grpc.ServerStream, info *grpc.StreamServerInfo, handler grpc.StreamHandler) error {
@@ -885,7 +918,7 @@ func forceDirectPathFallbackUnderLoad(t *testing.T, f *directPathFallback) {
 	t.Helper()
 	for i := 0; i < 10000 && !f.current().fallback; i++ {
 		f.closeWindow(time.Now())
-		f.record(f.current().generation, true)
+		f.record(f.current().generation, codes.Unavailable)
 		f.closeWindow(time.Now())
 	}
 	if !f.current().fallback {
@@ -1210,7 +1243,7 @@ func TestDirectPathFallbackCountsReadsTheReaderStopped(t *testing.T) {
 			f.closeWindow(time.Now())
 			readRowBeforeTrailers(t)
 			waitForOutcomes(t, 1)
-			f.record(f.current().generation, true)
+			f.record(f.current().generation, codes.Unavailable)
 			if res := f.closeWindow(time.Now()); res.switched {
 				t.Fatalf("window of %d failures and %d successes switched to CloudPath", res.failures, res.successes)
 			}

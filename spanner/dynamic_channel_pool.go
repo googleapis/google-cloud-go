@@ -190,6 +190,11 @@ func newDynamicChannelPool(
 	setChannelPoolHooks(&hooks, builtinMetrics, fallback)
 	if fallback != nil {
 		hooks.PenaltyEpoch = func() uint64 { return fallback.current().generation }
+		hooks.OnEntryDrain = func(e *dcpEntry) {
+			if slot, ok := e.Pool.(*channelSlot); ok {
+				slot.beginDrain()
+			}
+		}
 	}
 	p, err := transport.NewDynamicChannelPool[spannerClient](ctx, tcfg, hooks)
 	if err != nil {

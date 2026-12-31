@@ -249,9 +249,12 @@ type DCPHooks[C DCPClient] struct {
 	// entry if the number changed while the operation was in flight.
 	PenaltyEpoch func() uint64
 	// OnCallStart optionally runs when a call starts on an entry, with the
-	// entry's in-flight call count including it. A fixed pool counts its
+	// entry and its in-flight call count including it. A fixed pool counts its
 	// calls only when OnCallStart is set.
-	OnCallStart func(ctx context.Context, load int32)
+	OnCallStart func(ctx context.Context, e *DCPEntry[C], load int32)
+	// OnEntryDrain optionally runs when an entry transitions to draining during
+	// scale-down, before the idle drain grace period finishes.
+	OnEntryDrain func(e *DCPEntry[C])
 	// PrimeRetryBaseDelay optionally overrides the base exponential backoff delay
 	// between failed channel-priming attempts. When <= 0, defaults to 100ms.
 	PrimeRetryBaseDelay time.Duration
@@ -281,7 +284,8 @@ type DynamicChannelPool[C DCPClient] struct {
 	primeNotReadyErr    error
 	onClose             func()
 	penaltyEpoch        func() uint64
-	onCallStart         func(ctx context.Context, load int32)
+	onCallStart         func(ctx context.Context, e *DCPEntry[C], load int32)
+	onEntryDrain        func(e *DCPEntry[C])
 	primeRetryBaseDelay time.Duration
 
 	rrIndex          atomic.Uint64
@@ -431,6 +435,7 @@ func newEmptyDCP[C DCPClient](cfg DCPConfig, hooks DCPHooks[C]) *DynamicChannelP
 		onClose:             hooks.OnClose,
 		penaltyEpoch:        hooks.PenaltyEpoch,
 		onCallStart:         hooks.OnCallStart,
+		onEntryDrain:        hooks.OnEntryDrain,
 		primeRetryBaseDelay: hooks.PrimeRetryBaseDelay,
 		DrainIdleFloor:      DCPDrainIdleFloor,
 	}
@@ -1093,6 +1098,9 @@ func (p *DynamicChannelPool[C]) RemoveEntries(count int) {
 		p.Metrics.RecordScaleDown(p.Ctx, removed)
 	}
 	for e := range toDrain {
+		if p.onEntryDrain != nil {
+			p.onEntryDrain(e)
+		}
 		go p.WaitForDrainAndClose(e)
 	}
 }
@@ -1390,7 +1398,7 @@ func (p *DynamicChannelPool[C]) ClearStaleErrorPenalties() {
 
 func (p *DynamicChannelPool[C]) callStarted(ctx context.Context, e *DCPEntry[C]) {
 	if p.onCallStart != nil {
-		p.onCallStart(ctx, e.RPCLoad())
+		p.onCallStart(ctx, e, e.RPCLoad())
 	}
 }
 
