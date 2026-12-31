@@ -28,6 +28,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	sppb "cloud.google.com/go/spanner/apiv1/spannerpb"
@@ -1648,7 +1649,8 @@ func TestOpenStreamingSQL_MidRecvTransportClose(t *testing.T) {
 		streamFn: func(ctx context.Context, _ *sppb.ExecuteSqlRequest, _ ...gax.CallOption) (sppb.Spanner_ExecuteStreamingSqlClient, error) {
 			attempts.Add(1)
 			return &fakeExecuteStreamingClient{
-				ctx: ctx,
+				ctx:      ctx,
+				headerMD: metadata.Pairs(transport.ServerTimingHeaderKey, "gfet4t7; dur=3.5"),
 				onRecv: func(int) {
 					if err := tr.Close(); err != nil {
 						t.Errorf("Transport.Close failed: %v", err)
@@ -1671,44 +1673,189 @@ func TestOpenStreamingSQL_MidRecvTransportClose(t *testing.T) {
 	if attempts.Load() != 1 || tel.AttemptCount != 1 {
 		t.Fatalf("attempt count mismatch\n Want: (rpc=1, tel=1)\n  Got: (rpc=%d, tel=%d)", attempts.Load(), tel.AttemptCount)
 	}
+	if !tel.HasGFELatency {
+		t.Fatal("expected HasGFELatency preserved on mid-Recv Transport.Close")
+	}
 }
 
 func TestOpenStreamingSQL_MidRetryTransportCloseAbortsBackoffImmediately(t *testing.T) {
 	t.Parallel()
 
-	tr := &Transport{}
-	longRetryErr := mustRetryInfoErr(t, codes.Unavailable, "retry later", 30*time.Second)
-	var closedOnce atomic.Bool
-	client := &fakeChannelClient{
-		streamFn: func(ctx context.Context, _ *sppb.ExecuteSqlRequest, _ ...gax.CallOption) (sppb.Spanner_ExecuteStreamingSqlClient, error) {
-			return &fakeExecuteStreamingClient{
-				ctx:   ctx,
-				items: []fakeStreamItem{{err: longRetryErr}},
-				onHeader: func() {
-					// Close right after Attempt 1 fails (before 30s backoff sleep completes);
-					// Transport.Close must interrupt backoff immediately without sleeping 30s.
-					if closedOnce.CompareAndSwap(false, true) {
-						if err := tr.Close(); err != nil {
-							t.Errorf("Transport.Close failed: %v", err)
+	synctest.Test(t, func(t *testing.T) {
+		tr := &Transport{}
+		longRetryErr := mustRetryInfoErr(t, codes.Unavailable, "retry later", 30*time.Second)
+		client := &fakeChannelClient{
+			streamFn: func(ctx context.Context, _ *sppb.ExecuteSqlRequest, _ ...gax.CallOption) (sppb.Spanner_ExecuteStreamingSqlClient, error) {
+				return &fakeExecuteStreamingClient{
+					ctx:   ctx,
+					items: []fakeStreamItem{{err: longRetryErr}},
+				}, nil
+			},
+		}
+
+		start := time.Now()
+		done := make(chan struct{})
+		var tel StreamTelemetry
+		var gotErr error
+		go func() {
+			defer close(done)
+			_, tel, gotErr = collectBatches(tr.openStreamingSQL(t.Context(), client, StreamRequest{
+				RequestID: "1.caller.1.1.7.1",
+			}, nil))
+		}()
+
+		synctest.Wait()
+		select {
+		case <-done:
+			t.Fatal("stream exited before Transport.Close")
+		default:
+		}
+
+		if err := tr.Close(); err != nil {
+			t.Fatalf("Transport.Close failed: %v", err)
+		}
+		<-done
+
+		if elapsed := time.Since(start); elapsed != 0 {
+			t.Fatalf("retrySleep did not wake immediately on Transport.Close: elapsed %v", elapsed)
+		}
+		if !errors.Is(gotErr, ErrTransportClosed) {
+			t.Fatalf("error mismatch\n Want: %v\n  Got: %v", ErrTransportClosed, gotErr)
+		}
+		if tel.RequestID != "" {
+			t.Fatalf("mid-retry Close must not stamp Attempt 1 RequestID\n Want: %q\n  Got: %q", "", tel.RequestID)
+		}
+		if tel.AttemptCount != 1 {
+			t.Fatalf("AttemptCount mismatch\n Want: 1\n  Got: %d", tel.AttemptCount)
+		}
+	})
+}
+
+func TestSQLStreamRetrySleepZeroDelayPrioritizesStop(t *testing.T) {
+	t.Parallel()
+
+	for _, delay := range []time.Duration{0, -time.Millisecond} {
+		for _, mode := range []string{"deadline", "canceled", "transport_closed"} {
+			t.Run(fmt.Sprintf("%s/%s", mode, delay), func(t *testing.T) {
+				t.Parallel()
+
+				tr := &Transport{}
+				retryErr := mustRetryInfoErr(t, codes.Unavailable, "retry now", delay)
+				var dctx *deadlineCtx
+				var cancel context.CancelFunc
+				var ctx context.Context
+				switch mode {
+				case "deadline":
+					dctx = newDeadlineCtx()
+					ctx = dctx
+				case "canceled":
+					ctx, cancel = context.WithCancel(t.Context())
+					defer cancel()
+				default:
+					ctx = t.Context()
+				}
+
+				var attempts int
+				client := &fakeChannelClient{
+					streamFn: func(rpcCtx context.Context, _ *sppb.ExecuteSqlRequest, _ ...gax.CallOption) (sppb.Spanner_ExecuteStreamingSqlClient, error) {
+						attempts++
+						return &fakeExecuteStreamingClient{
+							ctx: rpcCtx,
+							onHeader: func() {
+								switch mode {
+								case "deadline":
+									dctx.expire()
+									<-rpcCtx.Done()
+								case "canceled":
+									cancel()
+									<-rpcCtx.Done()
+								case "transport_closed":
+									if err := tr.Close(); err != nil {
+										t.Errorf("Transport.Close failed: %v", err)
+									}
+								}
+							},
+							items: []fakeStreamItem{
+								{prs: &sppb.PartialResultSet{
+									Metadata: &sppb.ResultSetMetadata{
+										RowType:     makeStreamMetadata("c0").RowType,
+										Transaction: &sppb.Transaction{Id: []byte("tx-zero")},
+									},
+									PrecommitToken: &sppb.MultiplexedSessionPrecommitToken{PrecommitToken: []byte("pc-3"), SeqNum: 3},
+									Values:         []*proto3.Value{proto3.NewStringValue("uncheckpointed")},
+								}},
+								{err: retryErr},
+							},
+						}, nil
+					},
+				}
+
+				batches, tel, gotErr := collectBatches(tr.openStreamingSQL(ctx, client, StreamRequest{
+					RequestID: "1.caller.1.1.8.1",
+				}, nil))
+				if attempts != 1 || tel.AttemptCount != 1 {
+					t.Fatalf("attempt count = (rpc=%d, tel=%d), want (1, 1)", attempts, tel.AttemptCount)
+				}
+				switch mode {
+				case "deadline":
+					if status.Code(gotErr) != codes.DeadlineExceeded {
+						t.Fatalf("error = %v, want DeadlineExceeded", gotErr)
+					}
+					var sawTxID string
+					var sawSeq int32
+					for _, b := range batches {
+						if b.Metadata != nil && b.Metadata.Transaction != nil {
+							sawTxID = string(b.Metadata.Transaction.Id)
+						}
+						if b.PrecommitToken != nil {
+							sawSeq = b.PrecommitToken.SeqNum
 						}
 					}
-				},
-			}, nil
-		},
+					if sawTxID != "tx-zero" || sawSeq != 3 {
+						t.Fatalf("abort metadata/token = (%q, %d), want (%q, 3)", sawTxID, sawSeq, "tx-zero")
+					}
+				case "canceled":
+					if status.Code(gotErr) != codes.Canceled {
+						t.Fatalf("error = %v, want Canceled", gotErr)
+					}
+				case "transport_closed":
+					if !errors.Is(gotErr, ErrTransportClosed) {
+						t.Fatalf("error = %v, want ErrTransportClosed", gotErr)
+					}
+				}
+			})
+		}
 	}
 
-	_, tel, gotErr := collectBatches(tr.openStreamingSQL(context.Background(), client, StreamRequest{
-		RequestID: "1.caller.1.1.7.1",
-	}, nil))
-	if !errors.Is(gotErr, ErrTransportClosed) {
-		t.Fatalf("error mismatch\n Want: %v\n  Got: %v", ErrTransportClosed, gotErr)
-	}
-	if tel.RequestID != "" {
-		t.Fatalf("mid-retry Close must not stamp Attempt 1 RequestID\n Want: %q\n  Got: %q", "", tel.RequestID)
-	}
-	if tel.AttemptCount != 1 {
-		t.Fatalf("AttemptCount mismatch\n Want: 1\n  Got: %d", tel.AttemptCount)
-	}
+	t.Run("live/0s", func(t *testing.T) {
+		t.Parallel()
+
+		retryErr := mustRetryInfoErr(t, codes.Unavailable, "retry now", 0)
+		var attempts int
+		client := &fakeChannelClient{
+			streamFn: func(ctx context.Context, _ *sppb.ExecuteSqlRequest, _ ...gax.CallOption) (sppb.Spanner_ExecuteStreamingSqlClient, error) {
+				attempts++
+				if attempts == 1 {
+					return &fakeExecuteStreamingClient{ctx: ctx, items: []fakeStreamItem{{err: retryErr}}}, nil
+				}
+				return &fakeExecuteStreamingClient{ctx: ctx, items: []fakeStreamItem{{prs: &sppb.PartialResultSet{
+					Metadata: makeStreamMetadata("x"),
+					Values:   []*proto3.Value{proto3.NewStringValue("ok")},
+					Last:     true,
+				}}}}, nil
+			},
+		}
+
+		batches, tel, gotErr := collectBatches((&Transport{}).openStreamingSQL(t.Context(), client, StreamRequest{
+			RequestID: "1.caller.1.1.8.1",
+		}, nil))
+		if gotErr != nil || attempts != 2 || tel.AttemptCount != 2 {
+			t.Fatalf("got err=%v, attempts=(%d, %d); want nil, (2, 2)", gotErr, attempts, tel.AttemptCount)
+		}
+		if len(batches) != 1 || len(batches[0].Rows) != 1 || batches[0].Rows[0][0].GetStringValue() != "ok" {
+			t.Fatalf("unexpected batches: %+v", batches)
+		}
+	})
 }
 
 func TestSQLStreamCloseBeforeFirstPull(t *testing.T) {
@@ -1844,6 +1991,9 @@ func TestSQLStreamPullBoundaries(t *testing.T) {
 				if batch.IsLast != last || (batch.Stats != nil) != last {
 					t.Fatalf("batch %d: expected stats and IsLast only on last batch", i)
 				}
+				if last && cap(batch.Rows) != len(batch.Rows) {
+					t.Fatalf("batch %d: cap=%d != len=%d", i, cap(batch.Rows), len(batch.Rows))
+				}
 				for _, row := range batch.Rows {
 					if row[0] != values[next] {
 						t.Fatalf("row %d: got %v, want original value %v", next, row[0], values[next])
@@ -1920,12 +2070,20 @@ func TestSQLStreamTransportCloseDiscardsBufferedRows(t *testing.T) {
 	t.Parallel()
 
 	tr := &Transport{}
-	client := newStaticStreamClient(fakeStreamItem{prs: &sppb.PartialResultSet{
-		Metadata: makeStreamMetadata("x"),
-		Values:   []*proto3.Value{proto3.NewStringValue("x"), proto3.NewStringValue("y")},
-		Last:     true,
-	}})
-	s, err := tr.openStreamingSQL(t.Context(), client, StreamRequest{Batch: StreamBatchConfig{BatchRowSize: 1}}, nil)
+	client := newStaticStreamClient(
+		fakeStreamItem{prs: &sppb.PartialResultSet{
+			Metadata: makeStreamMetadata("x"),
+			Values:   []*proto3.Value{proto3.NewStringValue("x"), proto3.NewStringValue("y")},
+		}},
+		fakeStreamItem{prs: &sppb.PartialResultSet{
+			Values: []*proto3.Value{proto3.NewStringValue("z")},
+			Last:   true,
+		}},
+	)
+	s, err := tr.openStreamingSQL(t.Context(), client, StreamRequest{
+		RequestID: "1.caller.1.1.10.1",
+		Batch:     StreamBatchConfig{BatchRowSize: 1},
+	}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1933,56 +2091,92 @@ func TestSQLStreamTransportCloseDiscardsBufferedRows(t *testing.T) {
 	if _, err := s.NextBatch(); err != nil {
 		t.Fatal(err)
 	}
+	if s.decoder.Queue().Empty() {
+		t.Fatal("expected unyielded chunk queued before Transport.Close")
+	}
 	if err := tr.Close(); err != nil {
 		t.Fatal(err)
 	}
+	if got := s.Telemetry().RequestID; got != "" {
+		t.Fatalf("Telemetry().RequestID before NextBatch = %q, want empty", got)
+	}
 	if _, err := s.NextBatch(); !errors.Is(err, ErrTransportClosed) {
 		t.Fatalf("NextBatch = %v, want ErrTransportClosed", err)
+	}
+	if !s.decoder.Queue().Empty() {
+		t.Fatal("expected decoder queue cleared after Transport.Close failure")
+	}
+	if got := s.Telemetry().RequestID; got != "" {
+		t.Fatalf("Telemetry().RequestID after NextBatch = %q, want empty", got)
 	}
 }
 
 func TestSQLStreamCloseInterruptsRecv(t *testing.T) {
 	t.Parallel()
 
-	mock, addr := startMockServer(t)
-	started := make(chan struct{})
-	mock.setHandler(func(_ *sppb.ExecuteSqlRequest, srv sppb.Spanner_ExecuteStreamingSqlServer) error {
-		close(started)
-		<-srv.Context().Done()
-		return srv.Context().Err()
-	})
-	tr := newTestTransport(t, addr, 1, withTestDCP)
-	s, err := tr.OpenStreamingSQL(t.Context(), StreamRequest{
-		RequestBytes: mustMarshalSQLReq(t, &sppb.ExecuteSqlRequest{Session: testStreamSession, Sql: "SELECT 1"}),
-		Retry:        RetrySettings{HasTimeout: true},
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer s.Close()
-	result := make(chan error, 1)
-	go func() {
-		_, err := s.NextBatch()
-		result <- err
-	}()
-	select {
-	case <-started:
-	case err := <-result:
-		t.Fatalf("stream failed before server started: %v", err)
-	case <-time.After(5 * time.Second):
-		t.Fatal("stream did not start")
-	}
-	s.Close()
-	select {
-	case err := <-result:
-		if status.Code(err) != codes.Canceled {
-			t.Fatalf("NextBatch error = %v, want Canceled", err)
-		}
-		if got := tr.dcp.TotalRPCLoad.Load(); got != 0 {
-			t.Fatalf("DCP load after Close = %d, want 0", got)
-		}
-	case <-time.After(5 * time.Second):
-		t.Fatal("Close did not interrupt Recv")
+	for _, tc := range []struct {
+		name           string
+		closeTransport bool
+		opts           []func(*ClientConfig)
+	}{
+		{name: "stream close/DCP", opts: []func(*ClientConfig){withTestDCP}},
+		{name: "transport close/fixed", closeTransport: true},
+		{name: "transport close/DCP", closeTransport: true, opts: []func(*ClientConfig){withTestDCP}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			mock, addr := startMockServer(t)
+			started := make(chan struct{})
+			var startOnce sync.Once
+			mock.setHandler(func(_ *sppb.ExecuteSqlRequest, srv sppb.Spanner_ExecuteStreamingSqlServer) error {
+				startOnce.Do(func() { close(started) })
+				<-srv.Context().Done()
+				return srv.Context().Err()
+			})
+			tr := newTestTransport(t, addr, 1, tc.opts...)
+			s, err := tr.OpenStreamingSQL(t.Context(), StreamRequest{
+				RequestBytes: mustMarshalSQLReq(t, &sppb.ExecuteSqlRequest{Session: testStreamSession, Sql: "SELECT 1"}),
+				Retry:        RetrySettings{HasTimeout: true},
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer s.Close()
+			result := make(chan error, 1)
+			go func() {
+				_, err := s.NextBatch()
+				result <- err
+			}()
+			select {
+			case <-started:
+			case err := <-result:
+				t.Fatalf("stream failed before server started: %v", err)
+			case <-time.After(5 * time.Second):
+				t.Fatal("stream did not start")
+			}
+			if tc.closeTransport {
+				if err := tr.Close(); err != nil {
+					t.Fatalf("Transport.Close failed: %v", err)
+				}
+			} else {
+				s.Close()
+			}
+			select {
+			case err := <-result:
+				if tc.closeTransport {
+					if !errors.Is(err, ErrTransportClosed) {
+						t.Fatalf("NextBatch error = %v, want ErrTransportClosed", err)
+					}
+				} else if status.Code(err) != codes.Canceled {
+					t.Fatalf("NextBatch error = %v, want Canceled", err)
+				}
+				if got := tr.dcp.TotalRPCLoad.Load(); got != 0 {
+					t.Fatalf("DCP load after close = %d, want 0", got)
+				}
+			case <-time.After(5 * time.Second):
+				t.Fatal("close did not interrupt Recv")
+			}
+		})
 	}
 }
 

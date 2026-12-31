@@ -317,9 +317,16 @@ func (s *streamExecState) isLocalCanceled(err error) bool {
 		(status.Code(err) == codes.Canceled && errors.Is(s.ctx.Err(), context.Canceled))
 }
 
-func (s *streamExecState) onAttemptStart(attemptCtx context.Context, attempt uint32, resumeToken []byte) (context.Context, []gax.CallOption, error) {
+func (s *streamExecState) stopErr(ctx context.Context) error {
 	if s.transport.isClosed() {
-		return attemptCtx, nil, ErrTransportClosed
+		return ErrTransportClosed
+	}
+	return ctx.Err()
+}
+
+func (s *streamExecState) onAttemptStart(attemptCtx context.Context, attempt uint32, resumeToken []byte) (context.Context, []gax.CallOption, error) {
+	if err := s.stopErr(attemptCtx); err != nil {
+		return attemptCtx, nil, err
 	}
 
 	// Unmarshal baseReq lazily before advancing attemptCount or minting a request ID
@@ -398,11 +405,7 @@ func (s *streamExecState) onAttemptEnd(recv stream.Receiver, err error) {
 		}
 		return
 	}
-	if s.isLocalCanceled(err) {
-		return
-	}
-	if errors.Is(err, ErrTransportClosed) {
-		s.lastStream = nil
+	if s.isLocalCanceled(err) || errors.Is(err, ErrTransportClosed) {
 		return
 	}
 	streamClient, _ := recv.(sppb.Spanner_ExecuteStreamingSqlClient)
@@ -552,12 +555,15 @@ func (t *Transport) openStreamingSQL(ctx context.Context, client ChannelClient, 
 		RetrySleep:              s.retrySleep,
 		Recv: func(recv stream.Receiver) (stream.ReceivedPartialResultSet, error) {
 			prs, err := recv.Recv()
-			if err == io.EOF {
-				s.sawEOF = true
-			} else if err != nil && t.isClosed() {
-				return nil, ErrTransportClosed
+			if err != nil {
+				if err == io.EOF {
+					s.sawEOF = true
+				} else if t.isClosed() {
+					return nil, ErrTransportClosed
+				}
+				return nil, err
 			}
-			return prs, err
+			return prs, nil
 		},
 	}
 	if !req.Retry.HasTimeout || req.Retry.Timeout == 0 {
@@ -573,16 +579,20 @@ func (s *streamExecState) retrySleep(ctx context.Context, delay time.Duration) e
 	// report headers, trailers or a request ID from the previous attempt.
 	s.lastStream = nil
 	s.currentAttemptReqID = ""
+	if err := s.stopErr(ctx); err != nil {
+		return err
+	}
+	if delay <= 0 {
+		return nil
+	}
 	timer := time.NewTimer(delay)
 	defer timer.Stop()
 	select {
 	case <-ctx.Done():
-		return ctx.Err()
 	case <-s.transport.closeSignal():
-		return ErrTransportClosed
 	case <-timer.C:
-		return nil
 	}
+	return s.stopErr(ctx)
 }
 
 // Close stops reading and cancels any in-flight RPC or retry. It is safe to
@@ -598,7 +608,7 @@ func (s *SQLStream) Telemetry() StreamTelemetry {
 		return s.telemetry
 	}
 	tel := s.buildTelemetry()
-	if s.ctx.Err() == context.Canceled {
+	if errors.Is(s.ctx.Err(), context.Canceled) || s.transport.isClosed() {
 		tel.RequestID = ""
 	}
 	return tel
@@ -662,7 +672,7 @@ func (s *SQLStream) takeBatch() RawBatch {
 	b.Fields = s.rowd.Fields()
 	if len(b.Rows) > s.batchSize {
 		// Deliver metadata and tokens once, and keep stats with the last slice.
-		s.pending = RawBatch{Rows: b.Rows[s.batchSize:], Stats: b.Stats, IsLast: b.IsLast}
+		s.pending = RawBatch{Rows: slices.Clip(b.Rows[s.batchSize:]), Stats: b.Stats, IsLast: b.IsLast}
 		b.Rows = b.Rows[:s.batchSize:s.batchSize]
 		b.Stats = nil
 		b.IsLast = false
@@ -705,6 +715,7 @@ func (s *SQLStream) fail(err error, collectTrailers bool) (RawBatch, error) {
 		}
 	}
 	s.Close()
+	s.decoder.Queue().Clear(nil)
 	if s.hasPending() {
 		return s.takeBatch(), nil
 	}
