@@ -26,6 +26,7 @@ import (
 	spb "cloud.google.com/go/bigtable/apiv2/bigtablepb"
 	btmetrics "cloud.google.com/go/bigtable/internal/metrics"
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/credentials/alts"
 	"google.golang.org/grpc/peer"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
@@ -598,6 +599,17 @@ func (s *Session) extractPeerInfo(peerInfoData []string) {
 	if err := proto.Unmarshal(decoded, &peerInfo); err != nil {
 		s.debugf("unmarshal PeerInfo proto failed: %v", err)
 		return
+	}
+	if peerInfo.GetTransportType() == spb.PeerInfo_TRANSPORT_TYPE_UNKNOWN {
+		resolved := spb.PeerInfo_TRANSPORT_TYPE_SESSION_UNKNOWN
+		if s.stream != nil {
+			if p, ok := peer.FromContext(s.stream.Context()); ok && p.AuthInfo != nil {
+				if _, isALTS := p.AuthInfo.(alts.AuthInfo); isALTS {
+					resolved = spb.PeerInfo_TRANSPORT_TYPE_SESSION_DIRECT_ACCESS
+				}
+			}
+		}
+		peerInfo.TransportType = resolved
 	}
 	s.peerInfo.Store(&peerInfo)
 	s.debugf("parsed PeerInfo: transport_type=%s afe=%s",
