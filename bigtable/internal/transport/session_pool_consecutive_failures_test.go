@@ -383,3 +383,219 @@ func TestConsecutiveFailures_CheckoutSessionReturnsSentinelOnTrip(t *testing.T) 
 		t.Fatal("CheckoutSession did not return after trip")
 	}
 }
+
+func TestConsecutiveFailures_EstablishedReadyEOF_DoesNotIncrement(t *testing.T) {
+	p := newTestPool(t, 1, 10)
+	p.consecutiveFailureThreshold.Store(1)
+
+	stream := newFakeStream()
+	sh := newSessionHandle(nil, time.Now())
+	s := NewSession("ready-eof", stream, SessionHooks{
+		OnStart:   p.onStart,
+		OnActive:  func(_ *Session) { p.onActive(sh) },
+		OnClosing: func(_ *Session) { p.onClosing(sh) },
+		OnClose:   func(_ *Session, err error) { p.onClose(sh, err) },
+	}, SessionTypeTable)
+	sh.session = s
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	if err := s.Start(ctx, &spb.OpenSessionRequest{}); err != nil {
+		t.Fatalf("Start: %v", err)
+	}
+	stream.recv <- recvOp{resp: &spb.SessionResponse{
+		Payload: &spb.SessionResponse_OpenSession{OpenSession: &spb.OpenSessionResponse{}},
+	}}
+	waitFor(t, time.Second, func() bool { return s.State() == StateReady && sh.activated.Load() }, "StateReady")
+
+	// Park a waiter AFTER onActive (which calls signalFree) so any wake
+	// below could only come from a false breaker trip.
+	w := &waiter{ready: make(chan struct{})}
+	p.waitersMu.Lock()
+	w.elem = p.waiters.PushBack(w)
+	p.waitersMu.Unlock()
+	p.waitersCount.Add(1)
+	defer func() {
+		p.drainWaitersWithErr(ErrPoolClosed)
+		<-w.ready
+		p.waitersCount.Add(-1)
+	}()
+
+	// Freeze scaling so onClosing's replace-on-death kick doesn't spawn
+	// unrelated sessions during the assertion.
+	p.mu.Lock()
+	p.scalingInProgress = true
+	p.mu.Unlock()
+
+	// Drop the established stream directly with EOF (e.g. AFE restart).
+	stream.Close()
+	s.WaitGoroutines()
+
+	if got := State(s.prevStateAtClose.Load()); got != StateReady {
+		t.Fatalf("prevStateAtClose = %v, want %v", got, StateReady)
+	}
+	if got := p.consecutiveFailures.Load(); got != 0 {
+		t.Fatalf("consecutiveFailures = %d, want 0 (established Ready EOF must not increment breaker)", got)
+	}
+	select {
+	case <-w.ready:
+		t.Fatal("parked waiter was woken by established Ready EOF drop")
+	default:
+	}
+}
+
+func TestConsecutiveFailures_GoAwayClosingEOFBeforeWSC_DoesNotIncrement(t *testing.T) {
+	p := newTestPool(t, 1, 10)
+	p.consecutiveFailureThreshold.Store(1)
+
+	stream := newFakeStream()
+	sh := newSessionHandle(nil, time.Now())
+	s := NewSession("goaway-closing-eof", stream, SessionHooks{
+		OnStart:   p.onStart,
+		OnActive:  func(_ *Session) { p.onActive(sh) },
+		OnClosing: func(_ *Session) { p.onClosing(sh) },
+		OnClose:   func(_ *Session, err error) { p.onClose(sh, err) },
+	}, SessionTypeTable)
+	sh.session = s
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	if err := s.Start(ctx, &spb.OpenSessionRequest{}); err != nil {
+		t.Fatalf("Start: %v", err)
+	}
+	stream.recv <- recvOp{resp: &spb.SessionResponse{
+		Payload: &spb.SessionResponse_OpenSession{OpenSession: &spb.OpenSessionResponse{}},
+	}}
+	waitFor(t, time.Second, func() bool { return s.State() == StateReady && sh.activated.Load() }, "StateReady")
+
+	// Park a waiter AFTER onActive (which calls signalFree) so any wake
+	// below could only come from a false breaker trip.
+	w := &waiter{ready: make(chan struct{})}
+	p.waitersMu.Lock()
+	w.elem = p.waiters.PushBack(w)
+	p.waitersMu.Unlock()
+	p.waitersCount.Add(1)
+	defer func() {
+		p.drainWaitersWithErr(ErrPoolClosed)
+		<-w.ready
+		p.waitersCount.Add(-1)
+	}()
+
+	p.mu.Lock()
+	p.scalingInProgress = true
+	p.mu.Unlock()
+
+	// Hold an active vRPC slot so handleGoAway's async s.Close() parks on
+	// s.quiescent in StateClosing and cannot advance to StateWaitServerClose
+	// before the server EOF lands.
+	rpc := &vrpcImpl{id: 1, method: "ReadRow", resultChan: make(chan vrpcResult, 1)}
+	if !s.claimSlot(rpc) {
+		t.Fatal("claimSlot failed on Ready session")
+	}
+
+	stream.recv <- recvOp{resp: &spb.SessionResponse{
+		Payload: &spb.SessionResponse_GoAway{GoAway: &spb.GoAwayResponse{Reason: "drain"}},
+	}}
+	waitFor(t, time.Second, func() bool { return s.State() == StateClosing }, "StateClosing")
+
+	// Server drops the stream with EOF while session is still in StateClosing.
+	stream.Close()
+	s.WaitGoroutines()
+
+	if got := State(s.prevStateAtClose.Load()); got != StateClosing {
+		t.Fatalf("prevStateAtClose = %v, want %v", got, StateClosing)
+	}
+	if got := p.consecutiveFailures.Load(); got != 0 {
+		t.Fatalf("consecutiveFailures = %d, want 0 (GOAWAY Closing EOF before WaitServerClose must not increment breaker)", got)
+	}
+	select {
+	case <-w.ready:
+		t.Fatal("parked waiter was woken by GOAWAY Closing EOF drop")
+	default:
+	}
+}
+
+func TestConsecutiveFailures_StartingFailures_IncrementAndTripBreaker(t *testing.T) {
+	p := newTestPool(t, 1, 10)
+	p.consecutiveFailureThreshold.Store(2)
+
+	// Freeze scaling so onClose's replace-on-death re-drive doesn't spawn
+	// background sessions while we drive two explicit Starting failures.
+	p.mu.Lock()
+	p.scalingInProgress = true
+	p.mu.Unlock()
+
+	w := &waiter{ready: make(chan struct{})}
+	p.waitersMu.Lock()
+	w.elem = p.waiters.PushBack(w)
+	p.waitersMu.Unlock()
+	p.waitersCount.Add(1)
+
+	done := make(chan error, 1)
+	go func() {
+		<-w.ready
+		p.waitersCount.Add(-1)
+		done <- w.err
+	}()
+
+	failStarting := func(name string, recvErr error) *Session {
+		if err := p.budget.Acquire(context.Background()); err != nil {
+			t.Fatalf("budget.Acquire(%s): %v", name, err)
+		}
+		stream := newFakeStream()
+		sh := newSessionHandle(nil, time.Now())
+		s := NewSession(name, stream, SessionHooks{
+			OnStart:   p.onStart,
+			OnActive:  func(_ *Session) { p.onActive(sh) },
+			OnClosing: func(_ *Session) { p.onClosing(sh) },
+			OnClose:   func(_ *Session, err error) { p.onClose(sh, err) },
+		}, SessionTypeTable)
+		sh.session = s
+		p.mu.Lock()
+		p.startingSessions[sh] = struct{}{}
+		p.mu.Unlock()
+
+		ctx, cancel := context.WithCancel(context.Background())
+		defer cancel()
+		if err := s.Start(ctx, &spb.OpenSessionRequest{}); err != nil {
+			t.Fatalf("Start(%s): %v", name, err)
+		}
+		stream.recv <- recvOp{err: recvErr}
+		s.WaitGoroutines()
+		return s
+	}
+
+	s1 := failStarting("start-fail-1", status.Error(codes.Unavailable, "open failed 1"))
+	if got := State(s1.prevStateAtClose.Load()); got != StateStarting {
+		t.Fatalf("s1 prevStateAtClose = %v, want %v", got, StateStarting)
+	}
+	if got := p.consecutiveFailures.Load(); got != 1 {
+		t.Fatalf("consecutiveFailures after 1 Starting failure = %d, want 1", got)
+	}
+	select {
+	case err := <-done:
+		t.Fatalf("waiter woken early on 1st failure: %v", err)
+	default:
+	}
+
+	s2 := failStarting("start-fail-2", status.Error(codes.FailedPrecondition, "open failed 2"))
+	if got := State(s2.prevStateAtClose.Load()); got != StateStarting {
+		t.Fatalf("s2 prevStateAtClose = %v, want %v", got, StateStarting)
+	}
+
+	select {
+	case err := <-done:
+		if !errors.Is(err, ErrConsecutiveFailures) {
+			t.Fatalf("waiter err = %v, want ErrConsecutiveFailures", err)
+		}
+		if code := status.Code(err); code != codes.FailedPrecondition {
+			t.Fatalf("status.Code(err) = %v, want FailedPrecondition", code)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("waiter not woken after 2nd Starting failure tripped breaker")
+	}
+
+	if got := p.consecutiveFailures.Load(); got != 0 {
+		t.Fatalf("consecutiveFailures after trip = %d, want 0 (reset on trip)", got)
+	}
+}

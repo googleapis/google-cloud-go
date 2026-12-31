@@ -15,11 +15,13 @@
 package internal
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"runtime"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -420,6 +422,152 @@ func TestSweepStuckSessions_ForceClosesStale(t *testing.T) {
 	if State(sh.session.state.Load()) != StateClosed {
 		t.Errorf("stale WaitServerClose session state = %v, want Closed (ForceClose should have fired)",
 			State(sh.session.state.Load()))
+	}
+}
+
+func TestSweepStuckSessions_LeavesFreshStartingAlone(t *testing.T) {
+	p := newTestPool(t, 1, 10)
+	sh := injectStartingSession(t, p, "s-starting-fresh")
+	sh.session.lastStateChangeNano.Store(time.Now().UnixNano())
+
+	p.sweepStuckSessions()
+
+	if got := sh.session.State(); got != StateStarting {
+		t.Errorf("fresh Starting session was swept; state = %v", got)
+	}
+	p.mu.Lock()
+	_, stillStarting := p.startingSessions[sh]
+	p.mu.Unlock()
+	if !stillStarting {
+		t.Error("fresh Starting session removed from startingSessions")
+	}
+}
+
+func TestSweepStuckSessions_ForceClosesStaleStarting(t *testing.T) {
+	baseFactory, closeStreams := newStubStreamFactory()
+	var dials atomic.Int32
+	factory := func(ctx context.Context) (Stream, error) {
+		dials.Add(1)
+		return baseFactory(ctx)
+	}
+
+	p := NewSessionPoolImpl(
+		uint64(1),
+		"sweep-starting-pool",
+		factory,
+		&spb.OpenSessionRequest{ProtocolVersion: 1},
+		nil,
+		SessionTypeTable, true,
+	)
+	p.sizer.UpdateConfig(&spb.SessionClientConfiguration_SessionPoolConfiguration{
+		MinSessionCount: 1, MaxSessionCount: 2,
+	})
+	// Capacity 2 + 5s penalty lets us assert that the swept session released
+	// its slot WITH a penalty while still giving the re-driven Tick a free
+	// slot to dial a replacement.
+	p.budget.UpdateConfig(2, 5*time.Second)
+
+	go func() {
+		<-p.poolCtx.Done()
+		closeStreams()
+	}()
+	t.Cleanup(func() {
+		closeStreams()
+		_ = p.Close()
+	})
+
+	// Seed one hung session (fakeStream never replies to OpenSession).
+	p.Tick(p.poolCtx)
+
+	var sh *SessionHandle
+	waitFor(t, 2*time.Second, func() bool {
+		p.mu.Lock()
+		defer p.mu.Unlock()
+		for h := range p.startingSessions {
+			if h.session != nil && h.session.State() == StateStarting {
+				sh = h
+				return true
+			}
+		}
+		return false
+	}, "hung session enters startingSessions in StateStarting")
+
+	if got := dials.Load(); got != 1 {
+		t.Fatalf("dials before sweep = %d, want 1", got)
+	}
+
+	tr := p.budget.(*AdaptiveSessionThrottler)
+	tr.mu.Lock()
+	inUseBefore, penBefore := tr.inUse, len(tr.penalties)
+	tr.mu.Unlock()
+	if inUseBefore != 1 || penBefore != 0 {
+		t.Fatalf("budget before sweep: inUse=%d penalties=%d, want 1 and 0", inUseBefore, penBefore)
+	}
+
+	// Backdate state change past startingSessionGrace so sweepStuckSessions
+	// treats the handshake as hung without sleeping 30s.
+	sh.session.lastStateChangeNano.Store(time.Now().Add(-startingSessionGrace - time.Second).UnixNano())
+
+	p.sweepStuckSessions()
+
+	if got := sh.session.State(); got != StateClosed {
+		t.Fatalf("stale Starting session state = %v, want %v", got, StateClosed)
+	}
+	if got := State(sh.session.prevStateAtClose.Load()); got != StateStarting {
+		t.Errorf("prevStateAtClose = %v, want %v", got, StateStarting)
+	}
+
+	p.mu.Lock()
+	_, stillStarting := p.startingSessions[sh]
+	p.mu.Unlock()
+	if stillStarting {
+		t.Error("swept Starting session still present in startingSessions")
+	}
+
+	if got := p.consecutiveFailures.Load(); got != 1 {
+		t.Errorf("consecutiveFailures after swept Starting session = %d, want 1", got)
+	}
+
+	// Verify budget slot was released with failure penalty.
+	tr.mu.Lock()
+	penAfter := len(tr.penalties)
+	tr.mu.Unlock()
+	if penAfter != 1 {
+		t.Errorf("budget penalties after sweep = %d, want 1 (Release(false) must apply penalty)", penAfter)
+	}
+
+	// ForceClose must have cancelled sessionCtx so readLoop/heartbeatLoop unwind.
+	unwound := make(chan struct{})
+	go func() {
+		sh.session.WaitGoroutines()
+		close(unwound)
+	}()
+	select {
+	case <-unwound:
+	case <-time.After(2 * time.Second):
+		t.Fatal("swept Starting session goroutines did not unwind after ForceClose")
+	}
+
+	// onClose's starting branch must re-drive spawnTickOnce to dial a replacement.
+	waitFor(t, 2*time.Second, func() bool { return dials.Load() >= 2 }, "spawnTickOnce re-drives dial")
+}
+
+func TestSweepStuckSessions_ForceClosesStaleNew(t *testing.T) {
+	p := newTestPool(t, 1, 10)
+	sh := injectStartingSession(t, p, "s-new-stale")
+	sh.session.state.Store(int32(StateNew))
+	sh.session.lastStateChangeNano.Store(time.Now().Add(-startingSessionGrace - time.Second).UnixNano())
+
+	p.sweepStuckSessions()
+
+	if got := sh.session.State(); got != StateClosed {
+		t.Errorf("stale StateNew starting session state = %v, want %v", got, StateClosed)
+	}
+	p.mu.Lock()
+	_, stillStarting := p.startingSessions[sh]
+	p.mu.Unlock()
+	if stillStarting {
+		t.Error("swept StateNew session still present in startingSessions")
 	}
 }
 

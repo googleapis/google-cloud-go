@@ -38,11 +38,18 @@ import (
 // certainly a hung server or lost stream and needs reclamation.
 const waitServerCloseGrace = 5 * time.Minute
 
-// sweepStuckSessionsInterval is the cadence for the WSC-stuck sweeper.
-// Decoupled from waitServerCloseGrace so worst-case detection is
-// grace + interval (~5m30s) instead of 2×grace (10 min) — no reason
-// to make the loop wake up as slowly as the grace itself, since the
-// per-iteration work is just a stateless walk of sl.AllHandles.
+// startingSessionGrace bounds StateStarting (and StateNew) before the pool
+// force-closes a session whose OpenSession handshake hung. 30s matches
+// Java's SessionPoolImpl open-session timeout: long enough for slow dial
+// or backend warmups, short enough to reclaim a leaked creation budget
+// slot and re-drive session creation.
+const startingSessionGrace = 30 * time.Second
+
+// sweepStuckSessionsInterval is the cadence for the stuck-session sweeper
+// (covering both StateWaitServerClose and StateStarting). Decoupled from
+// waitServerCloseGrace so worst-case detection is grace + interval instead
+// of 2×grace — the per-iteration work is just a stateless walk of
+// sl.AllHandles and a snapshot of startingSessions.
 const sweepStuckSessionsInterval = 30 * time.Second
 
 // sampleActiveUptimes records each Ready session's current age into the
@@ -62,12 +69,15 @@ func (p *SessionPoolImpl) sampleActiveUptimes(ctx context.Context) {
 }
 
 // sweepStuckSessions force-closes sessions parked in StateWaitServerClose
-// beyond waitServerCloseGrace. Driven by startSweepStuckSessionsLoop;
+// beyond waitServerCloseGrace or stuck in StateStarting (or StateNew)
+// beyond startingSessionGrace. Driven by startSweepStuckSessionsLoop;
 // ForceClose calls fire outside the pool lock.
 func (p *SessionPoolImpl) sweepStuckSessions() {
 	type victim struct {
 		sess     *Session
 		stuckFor time.Duration
+		stateStr string
+		desc     string
 	}
 	var victims []victim
 
@@ -78,7 +88,43 @@ func (p *SessionPoolImpl) sweepStuckSessions() {
 		stuck := State(sh.session.state.Load()) == StateWaitServerClose
 		since := time.Since(time.Unix(0, sh.session.lastStateChangeNano.Load()))
 		if stuck && since > waitServerCloseGrace {
-			victims = append(victims, victim{sess: sh.session, stuckFor: since})
+			victims = append(victims, victim{
+				sess:     sh.session,
+				stuckFor: since,
+				stateStr: StateWaitServerClose.String(),
+				desc:     "stuck in WaitServerClose past grace",
+			})
+		}
+	}
+
+	// Snapshot startingSessions under p.mu and release before ForceClose
+	// (ForceClose synchronously fires onClose, which re-acquires p.mu).
+	p.mu.Lock()
+	var starting []*SessionHandle
+	if len(p.startingSessions) > 0 {
+		starting = make([]*SessionHandle, 0, len(p.startingSessions))
+		for sh := range p.startingSessions {
+			starting = append(starting, sh)
+		}
+	}
+	p.mu.Unlock()
+
+	for _, sh := range starting {
+		if sh == nil || sh.session == nil {
+			continue
+		}
+		st := State(sh.session.state.Load())
+		if st != StateStarting && st != StateNew {
+			continue
+		}
+		since := time.Since(time.Unix(0, sh.session.lastStateChangeNano.Load()))
+		if since > startingSessionGrace {
+			victims = append(victims, victim{
+				sess:     sh.session,
+				stuckFor: since,
+				stateStr: st.String(),
+				desc:     "stuck in Starting past grace",
+			})
 		}
 	}
 
@@ -86,11 +132,11 @@ func (p *SessionPoolImpl) sweepStuckSessions() {
 		// One tag per swept victim — the count is the "stuck sessions
 		// per minute" gauge.
 		recordDebugTag(tagSessionPoolStuckSessionSwept)
-		btopt.Debugf(nil, "POOL %s sweepStuckSessions: force-closing %s stuck in WaitServerClose for %v",
-			p.poolName, v.sess.LogName(), v.stuckFor.Round(time.Second))
+		btopt.Debugf(nil, "POOL %s sweepStuckSessions: force-closing %s stuck in %s for %v",
+			p.poolName, v.sess.LogName(), v.stateStr, v.stuckFor.Round(time.Second))
 		v.sess.ForceClose(&spb.CloseSessionRequest{
 			Reason:      spb.CloseSessionRequest_CLOSE_SESSION_REASON_ERROR,
-			Description: "stuck in WaitServerClose past grace",
+			Description: v.desc,
 		})
 	}
 }
@@ -409,18 +455,16 @@ func (p *SessionPoolImpl) onClose(sh *SessionHandle, err error) {
 }
 
 // noteAbnormalCloseIfAny bumps the consecutive-failure counter when a
-// session's terminal transition did NOT come through StateWaitServerClose.
-// Classification is state-based via Session.prevStateAtClose, captured
-// at the two transitionTo(StateClosed, …) call sites — no reason-string
-// whitelist to keep in lockstep with new close reasons; the
-// state-transition history is the source of truth. A clean shutdown
-// (Close() → WSC → server ack → Closed) skips the counter; a
-// server-initiated GoAway / heartbeat trip / stream error on a Ready
-// session counts. Also emits `tagSessionAbnormalClose` on the counted
-// path so operators can see per-abnormal-close volume in debug-tag
-// counters. Crossing the threshold drains every parked waiter with
-// ErrConsecutiveFailures and resets. CAS on reset guards against two
-// goroutines double-draining.
+// session fails before reaching StateReady (matching Java SessionPoolImpl's
+// open-failure breaker). Established sessions that already reached
+// StateReady — whether dropped by server EOF, a GOAWAY EOF race before
+// StateWaitServerClose, a heartbeat miss, or an AFE restart — are exempt so
+// post-establishment transport churn on one AFE cannot trip the pool-wide
+// breaker and abort waiters across healthy AFEs. Also emits
+// `tagSessionAbnormalClose` on the counted path so operators can see
+// pre-Ready open-failure volume in debug-tag counters. Crossing the
+// threshold drains every parked waiter with ErrConsecutiveFailures and
+// resets. CAS on reset guards against two goroutines double-draining.
 func (p *SessionPoolImpl) noteAbnormalCloseIfAny(sh *SessionHandle) {
 	// Defensive nil-guard: production callers always pass a live sh
 	// with sh.session backfilled (createSession sets it before wiring
@@ -430,17 +474,17 @@ func (p *SessionPoolImpl) noteAbnormalCloseIfAny(sh *SessionHandle) {
 	if sh == nil || sh.session == nil {
 		return
 	}
-	// State-history gate: skip the trip counter only when the session's
-	// state immediately before Closed was StateWaitServerClose — i.e.,
-	// the client-initiated clean-close path (Close() sent CloseSession,
-	// server acked, handleClose completed WSC → Closed). Every other
-	// terminal transition counts:
-	//   - never activated → open failure (prev = Starting)
-	//   - activated then server GoAway / heartbeat miss / stream error
-	//     → prev = Closing (transport failure worth surfacing)
-	//   - sweep of stuck WSC session via ForceClose → prev = WSC
-	//     already, so those stay exempt.
-	if State(sh.session.prevStateAtClose.Load()) == StateWaitServerClose {
+	// Scope the breaker to sessions that never reached StateReady:
+	//   - sh.activated == true means onActive ran (session became Ready).
+	//   - prevStateAtClose outside {StateNew, StateStarting} also excludes
+	//     sessions that reached StateReady/StateClosing/StateWaitServerClose
+	//     even if a close raced handleOpenSession before onActive set
+	//     sh.activated, or if a Starting session went through clean Close().
+	if sh.activated.Load() {
+		return
+	}
+	prev := State(sh.session.prevStateAtClose.Load())
+	if prev != StateStarting && prev != StateNew {
 		return
 	}
 	recordDebugTag(tagSessionAbnormalClose)
@@ -637,10 +681,10 @@ func (p *SessionPoolImpl) pruneOnce() {
 
 // startSweepStuckSessionsLoop runs sweepStuckSessions on
 // sweepStuckSessionsInterval cadence until the pool closes.
-// Deliberately OFF the 1s Tick — a stuck WaitServerClose session only
-// becomes actionable after waitServerCloseGrace has elapsed, so
-// checking more often just burns CPU walking sl.AllHandles. Worst-case
-// detection is waitServerCloseGrace + sweepStuckSessionsInterval.
+// Deliberately OFF a tight 1s Tick — stuck WaitServerClose and Starting
+// sessions only become actionable after their grace windows elapse, so
+// checking more often just burns CPU walking sl.AllHandles and
+// startingSessions. Worst-case detection is grace + sweepStuckSessionsInterval.
 func (p *SessionPoolImpl) startSweepStuckSessionsLoop() {
 	p.startMaintenanceLoop(sweepStuckSessionsInterval, p.sweepStuckSessionsOnce)
 }
