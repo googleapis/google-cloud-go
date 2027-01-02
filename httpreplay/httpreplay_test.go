@@ -415,6 +415,80 @@ func TestRemoveAndClear(t *testing.T) {
 	}
 }
 
+func TestAPIKeyNotRecorded(t *testing.T) {
+	// Disable logging for this test, since it generates a lot.
+	log.SetOutput(io.Discard)
+	const (
+		apiKey = "fake-api-key"
+		cookie = "fake-session"
+	)
+	var gotKey string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotKey = r.URL.Query().Get("key")
+		http.SetCookie(w, &http.Cookie{Name: "session", Value: cookie})
+		fmt.Fprint(w, "LGTM")
+	}))
+	defer srv.Close()
+
+	replayFilename := tempFilename(t, "TestAPIKeyNotRecorded*.replay")
+	defer os.Remove(replayFilename)
+
+	get := func(hc *http.Client) {
+		t.Helper()
+		resp, err := hc.Get(srv.URL + "?a=1")
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close()
+		body, err := io.ReadAll(resp.Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if resp.StatusCode != 200 || string(body) != "LGTM" {
+			t.Errorf("got %d %q, want 200 %q", resp.StatusCode, body, "LGTM")
+		}
+	}
+
+	ctx := context.Background()
+	// Record
+	rec, err := httpreplay.NewRecorder(replayFilename, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	hc, err := rec.Client(ctx, option.WithAPIKey(apiKey))
+	if err != nil {
+		t.Fatal(err)
+	}
+	get(hc)
+	if err := rec.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if gotKey != apiKey {
+		t.Errorf("server got key %q, want %q", gotKey, apiKey)
+	}
+	recording, err := os.ReadFile(replayFilename)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, secret := range []string{apiKey, cookie} {
+		if bytes.Contains(recording, []byte(secret)) {
+			t.Errorf("recording contains %q", secret)
+		}
+	}
+
+	// Replay. The replaying client does not send a key.
+	rep, err := httpreplay.NewReplayer(replayFilename)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer rep.Close()
+	hc, err = rep.Client(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	get(hc)
+}
+
 func tempFilename(t *testing.T, pattern string) string {
 	f, err := os.CreateTemp("", pattern)
 	if err != nil {

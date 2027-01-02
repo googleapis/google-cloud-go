@@ -27,6 +27,11 @@
 //     You will get back the recorded responses.
 //  3. Close the Replayer when you're done.
 //
+// Common credentials are left out of the recording: the Authorization, Cookie,
+// Set-Cookie and X-Goog-Api-Key headers, and the key, access_token and oauth_token
+// query parameters. Use the methods of Recorder to remove or clear others. Request
+// and response bodies are not scrubbed.
+//
 // This package is EXPERIMENTAL and is subject to change or removal without notice.
 // It requires Go version 1.8 or higher.
 package httpreplay

@@ -73,6 +73,7 @@ var (
 		"Proxy-Authorization",
 		"Connection",
 		"Content-Type", // because it may contain a random multipart boundary
+		"Cookie",       // like Authorization, secret and probably missing on replay
 		"Date",
 		"Host",
 		"Transfer-Encoding",
@@ -81,7 +82,12 @@ var (
 		// Google-specific
 		"X-Cloud-Trace-Context",        // OpenCensus traces have a random ID
 		"X-Goog-Api-Client",            // can differ for, e.g., different Go versions
+		"X-Goog-Api-Key",               // secret, and probably missing on replay
 		"X-Goog-Gcs-Idempotency-Token", // Used by Cloud Storage
+	}
+
+	defaultRemoveResponseHeaders = []string{
+		"Set-Cookie",
 	}
 
 	defaultRemoveBothHeaders = []string{
@@ -99,6 +105,14 @@ var (
 		// Used by Cloud Storage for customer-supplied encryption.
 		"X-Goog-*Encryption-Key",
 	}
+
+	// Query parameters that Google APIs accept as credentials. Like the
+	// Authorization header, they are secret and probably missing on replay.
+	defaultRemoveParams = []string{
+		"access_token",
+		"key", // API key, set by option.WithAPIKey
+		"oauth_token",
+	}
 )
 
 func defaultConverter() *Converter {
@@ -109,9 +123,15 @@ func defaultConverter() *Converter {
 	for _, h := range defaultRemoveRequestHeaders {
 		c.registerRemoveRequestHeaders(h)
 	}
+	for _, h := range defaultRemoveResponseHeaders {
+		c.RemoveResponseHeaders = append(c.RemoveResponseHeaders, pattern(h))
+	}
 	for _, h := range defaultRemoveBothHeaders {
 		c.registerRemoveRequestHeaders(h)
 		c.RemoveResponseHeaders = append(c.RemoveResponseHeaders, pattern(h))
+	}
+	for _, p := range defaultRemoveParams {
+		c.registerRemoveParams(p)
 	}
 	return c
 }
