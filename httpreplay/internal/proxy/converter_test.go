@@ -39,7 +39,7 @@ func TestConvertRequest(t *testing.T) {
 	conv := defaultConverter()
 	conv.registerClearParams("secret")
 	conv.registerRemoveParams("rm*")
-	url, err := url.Parse("https://www.example.com?a=1&rmx=x&secret=2&c=3&rmy=4")
+	url, err := url.Parse("https://www.example.com?a=1&rmx=x&secret=2&key=api-key&c=3&rmy=4&access_token=tok&oauth_token=tok")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -50,6 +50,8 @@ func TestConvertRequest(t *testing.T) {
 		Header: http.Header{
 			"Content-Type":                      {"text/plain"},
 			"Authorization":                     {"oauth2-token"},
+			"Cookie":                            {"session=abc"},
+			"X-Goog-Api-Key":                    {"api-key"},
 			"X-Goog-Encryption-Key":             {"a-secret-key"},
 			"X-Goog-Copy-Source-Encryption-Key": {"another-secret-key"},
 		},
@@ -77,6 +79,35 @@ func TestConvertRequest(t *testing.T) {
 	// The original headers should be the same.
 	if got, want := in.Header, origHeader; !testutil.Equal(got, want) {
 		t.Errorf("got  %+v\nwant %+v", got, want)
+	}
+}
+
+func TestConvertResponse(t *testing.T) {
+	body := []byte("hello")
+	in := &http.Response{
+		StatusCode: 200,
+		Body:       io.NopCloser(bytes.NewReader(body)),
+		Header: http.Header{
+			"Content-Type": {"text/plain"},
+			"Set-Cookie":   {"session=abc", "other=def"},
+		},
+	}
+	got, err := defaultConverter().convertResponse(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := &Response{
+		StatusCode: 200,
+		Header:     http.Header{"Content-Type": {"text/plain"}},
+		Body:       body,
+		Trailer:    http.Header{},
+	}
+	if diff := cmp.Diff(got, want); diff != "" {
+		t.Error(diff)
+	}
+	// The client must still see the cookies while recording.
+	if got, want := len(in.Header["Set-Cookie"]), 2; got != want {
+		t.Errorf("got %d Set-Cookie values in the original response, want %d", got, want)
 	}
 }
 
